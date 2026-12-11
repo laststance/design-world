@@ -9,21 +9,10 @@ const CHIP_ROW = '[data-blume-search-filters]'
 const PAGE_LOAD_EVENT = 'astro:page-load'
 
 /**
- * Reads a length that a computed style gives in px: `0` for one the browser leaves out.
- *
- * @param value - A computed length, such as `2px`.
- * @returns Its px.
- */
-function pixelsOf(value: string): number {
-  const pixels = Number.parseFloat(value)
-  return Number.isNaN(pixels) ? 0 : pixels
-}
-
-/**
  * Scrolls the row of chips so that the chip the keyboard has reached stands whole, with its focus ring, clear of the
- * fades at the row's edges. The row's `scroll-padding-inline` is as wide as its fades, but Chromium and WebKit leave a
- * control where it is once 32px of it shows, so the Tab key left a chip under the end fade, its ring cut (the review's
- * `pr564-wd-101`).
+ * fades at the row's edges. The row's `scroll-padding-inline` is the fade's width and the reach of the ring
+ * (`components/search-dialog.css`), but Chromium and WebKit leave a control where it is once 32px of it shows, so the
+ * Tab key left a chip under the end fade, its ring cut (the review's `pr564-wd-101`).
  *
  * @param row - The row of chips.
  * @param chip - The chip that has the focus.
@@ -32,10 +21,6 @@ function revealChip(row: HTMLElement, chip: Element): void {
   const rowBox = row.getBoundingClientRect()
   const innerLeft = rowBox.left + row.clientLeft
   const chipBox = chip.getBoundingClientRect()
-  const chipStyle = getComputedStyle(chip)
-  // The double ring reaches past the chip by its offset and its width
-  const ringReach =
-    pixelsOf(chipStyle.outlineOffset) + pixelsOf(chipStyle.outlineWidth)
   const nextScrollLeft = scrollLeftToRevealPill(
     {
       left: innerLeft,
@@ -44,8 +29,8 @@ function revealChip(row: HTMLElement, chip: Element): void {
       clientWidth: row.clientWidth,
       scrollWidth: row.scrollWidth,
     },
-    { left: chipBox.left - ringReach, right: chipBox.right + ringReach },
-    pixelsOf(getComputedStyle(row).scrollPaddingInlineStart),
+    { left: chipBox.left, right: chipBox.right },
+    Number.parseFloat(getComputedStyle(row).scrollPaddingInlineStart),
   )
   // A chip that stood under a fade or past an edge: the row moves
   if (nextScrollLeft !== row.scrollLeft) {

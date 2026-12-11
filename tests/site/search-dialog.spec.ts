@@ -1,10 +1,14 @@
 import { expect, test } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
+
+import { AREA_IDS, AREA_LABELS } from '../../lib/schemas.ts'
 
 import { axeResultsOf } from './axe-results.ts'
 import { entryStates } from './content-state.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { contrastOutside } from './page-contrast.ts'
-import { pressTab } from './tab-key.ts'
+import { colourAt, paintedPictureOf } from './painted-picture.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** A query that no page of the site matches: it has no word the index knows. */
 const MISS_QUERY = 'zxqvj kwpf'
@@ -47,6 +51,22 @@ function pressTargetsOf(element: Element): {
       .at(-1)
   return { shade: last('filter'), give: last('scale') }
 }
+
+/** The three descriptions the dialog offers before a word is typed (`SEARCH_EXAMPLES` of components/search-dialog.ts). */
+const EXAMPLES = [
+  'a panel that slides in from the edge of the screen',
+  'a short message that pops up in a corner and goes away by itself',
+  'the trail of links at the top that shows the pages above this one',
+]
+
+/** What the dialog says while the search's client and index are on their way. */
+const LOADING_WORDS =
+  'Loading the search… On a slow connection this can take some seconds.'
+
+/** The names of the areas that hold no entry yet, in the Atlas's order: the miss state names them in one sentence. */
+const AREAS_NOT_OPEN = AREA_IDS.filter(
+  (area) => !LIVE_AREA_ADDRESSES.includes(`/atlas/${area}`),
+).map((area) => AREA_LABELS[area])
 
 /** The screens the dialog is judged on: a phone, a tablet and a laptop. */
 const WIDTHS = [390, 768, 1280]
@@ -153,41 +173,6 @@ function startOfChipRow(row: Element): {
   }
 }
 
-/**
- * Reads where the chip that has the focus stands in the dialog's row of filter chips: whether it and its focus ring lie
- * inside the row and clear of a fade, the start's once the row has moved and the end's while more chips lie beyond (each
- * as wide as the row's `scroll-padding-inline`). Runs in the page.
- *
- * @param row - The row of filter chips.
- * @returns The chip's words and whether its ring is clear, or `null` when no chip of the row has the focus.
- */
-function ringOfTheFocusedChip(
-  row: Element,
-): { chip: string; isClear: boolean } | null {
-  const chip = document.activeElement
-  // The focus on another control, or on the row itself, is no chip's
-  if (chip === null || chip === row || !row.contains(chip)) {
-    return null
-  }
-  const style = getComputedStyle(chip)
-  const reach =
-    Number.parseFloat(style.outlineOffset) +
-    Number.parseFloat(style.outlineWidth)
-  const box = chip.getBoundingClientRect()
-  const left = row.getBoundingClientRect().left + row.clientLeft
-  const right = left + row.clientWidth
-  const fade = Number.parseFloat(getComputedStyle(row).scrollPaddingInlineStart)
-  const clearStart = left + (row.scrollLeft > 1 ? fade : 0)
-  const clearEnd =
-    right - (row.scrollLeft + row.clientWidth < row.scrollWidth - 1 ? fade : 0)
-  return {
-    chip: (chip.textContent ?? '').trim().replaceAll(/\s+/gu, ' '),
-    isClear:
-      box.left - reach >= clearStart - 0.5 &&
-      box.right + reach <= clearEnd + 0.5,
-  }
-}
-
 // The meaning layer arrives some moments after the dialog first opens and puts the list on screen in another order, in
 // one step. The tests below read, measure and press the rows of the answer they have just seen, and a list replaced
 // in the middle of a measure is no fault of the dialog, so the file is held back from all of them. The dialog with the
@@ -221,12 +206,15 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       dialog.locator('[data-blume-search-results]').getByText('Browse by area'),
     ).toBeVisible()
     const rows = dialog.getByRole('option')
-    await expect(rows).toHaveCount(LIVE_AREA_ADDRESSES.length)
-    const addresses = await rows.evaluateAll((links) =>
-      links.map(
-        (link) => new URL(link.getAttribute('href') ?? '', 'http://x').pathname,
-      ),
-    )
+    await expect(rows).toHaveCount(EXAMPLES.length + LIVE_AREA_ADDRESSES.length)
+    const addresses = await dialog
+      .locator('a[role="option"]')
+      .evaluateAll((links) =>
+        links.map(
+          (link) =>
+            new URL(link.getAttribute('href') ?? '', 'http://x').pathname,
+        ),
+      )
     expect(addresses.toSorted()).toEqual(LIVE_AREA_ADDRESSES)
   })
 
@@ -299,6 +287,435 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Assert
     await expect(page).toHaveURL(/\/atlas\/[a-z-]+$/u)
+  })
+
+  test('before a word is typed the dialog offers three example descriptions, and a press on one asks it and lists its entry first', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const results = dialog.locator('[data-blume-search-results]')
+    await expect(results.getByText('Try a description')).toBeVisible()
+    // The examples are the rows that are buttons: the areas under them are links
+    const examples = results.locator('button[role="option"]')
+    await expect(examples).toHaveText([
+      '"a panel that slides in from the edge of the screen"',
+      '"a short message that pops up in a corner and goes away by itself"',
+      '"the trail of links at the top that shows the pages above this one"',
+    ])
+
+    // Act
+    await examples.first().click()
+
+    // Assert
+    await expect(dialog.getByRole('combobox')).toHaveValue(
+      'a panel that slides in from the edge of the screen',
+    )
+    await expect(dialog.getByRole('combobox')).toBeFocused()
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
+  })
+
+  test('each example description puts its entry first: Drawer, Toast and Breadcrumbs', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const field = dialog.getByRole('combobox')
+    const firstTitle = dialog
+      .getByRole('option')
+      .first()
+      .locator('span.block')
+      .first()
+
+    // Act
+    await field.fill('a panel that slides in from the edge of the screen')
+
+    // Assert
+    await expect(firstTitle).toHaveText('Drawer')
+
+    // Act
+    await field.fill(
+      'a short message that pops up in a corner and goes away by itself',
+    )
+
+    // Assert
+    await expect(firstTitle).toHaveText('Toast')
+
+    // Act
+    await field.fill(
+      'the trail of links at the top that shows the pages above this one',
+    )
+
+    // Assert
+    await expect(firstTitle).toHaveText('Breadcrumbs')
+  })
+
+  test('every list of results ends with a link to browse the areas of the Atlas, after a word and after a long question', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // A word and a long question: each list ends with the link
+    for (const query of ['drawer', LONG_QUESTION]) {
+      // Act
+      await dialog.getByRole('combobox').fill(query)
+
+      // Assert
+      const last = dialog.getByRole('option').last()
+      await expect(last).toHaveText('Browse the areas of the Atlas')
+      await expect(last).toHaveAttribute('href', '/atlas')
+      await expect(last).toHaveAttribute('data-blume-search-browse', '')
+      await expect(dialog.getByRole('option').first()).not.toHaveText(
+        'Browse the areas of the Atlas',
+      )
+    }
+
+    // Act
+    await dialog.getByRole('option').last().click()
+
+    // Assert
+    await expect(page).toHaveURL(/\/atlas$/u)
+  })
+
+  test('the arrows reach the closing link like any row, and while it is the current row the preview says where it leads', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill('drawer')
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
+    const rows = await dialog.getByRole('option').count()
+    const preview = dialog.locator('[data-blume-search-preview]')
+    const listWidth = await dialog
+      .locator('[data-blume-search-results]')
+      .evaluate((list) => list.getBoundingClientRect().width)
+
+    // Act
+    // Down every row to the last one, the closing link
+    for (let press = 1; press < rows; press += 1) {
+      await page.keyboard.press('ArrowDown')
+    }
+
+    // Assert
+    const last = dialog.getByRole('option').last()
+    await expect(last).toHaveAttribute('aria-selected', 'true')
+    await expect(last).toHaveText('Browse the areas of the Atlas')
+    await expect(preview).toContainText(
+      'The Atlas lists its areas, each with the entries it holds.',
+    )
+    expect(
+      await dialog
+        .locator('[data-blume-search-results]')
+        .evaluate((list) => list.getBoundingClientRect().width),
+    ).toBe(listWidth)
+
+    // Act
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(page).toHaveURL(/\/atlas$/u)
+  })
+
+  test('Enter on a row the Tab key reached opens that row, though the arrows chose another after it', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill('drawer')
+    const first = dialog.getByRole('option').first()
+    await expect(first).toHaveText(/^\s*Drawer\s/u)
+    // Firefox stops on the list itself, a box that scrolls, before its first row
+    await pressTabToControl(page)
+    await expect(first).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(dialog.getByRole('option').nth(1)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+
+    // Act
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(page).toHaveURL(/\/atlas\/components\/drawer$/u)
+  })
+
+  test('a search that finds nothing names in one sentence the areas that are not open yet, in words and not as links', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill(MISS_QUERY)
+
+    // Assert
+    const miss = dialog.locator('[data-blume-search-miss]')
+    await expect(miss.getByText('0 results for')).toBeVisible()
+    const sentence = miss.getByText(/not open yet\.$/u)
+    // With every area open there is nothing to name
+    if (AREAS_NOT_OPEN.length === 0) {
+      await expect(sentence).toHaveCount(0)
+      return
+    }
+    await expect(sentence).toBeVisible()
+    // Each area not open yet is named, and never linked
+    for (const name of AREAS_NOT_OPEN) {
+      await expect(sentence).toContainText(name)
+      await expect(miss.getByRole('link', { name })).toHaveCount(0)
+    }
+  })
+
+  test('a misspelled name finds nothing, and the miss state offers "Did you mean" with the name, which a press asks', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const field = dialog.getByRole('combobox')
+
+    // Act
+    await field.fill('accordian')
+
+    // Assert
+    const miss = dialog.locator('[data-blume-search-miss]')
+    await expect(miss.getByText('0 results for')).toHaveText(
+      '0 results for "accordian"',
+    )
+    const offer = miss.getByRole('button', {
+      name: 'Did you mean "accordion"?',
+    })
+    await expect(offer).toBeVisible()
+
+    // Act
+    await offer.click()
+
+    // Assert
+    await expect(field).toHaveValue('accordion')
+    await expect(field).toBeFocused()
+    await expect(dialog.getByRole('option').first()).toHaveText(
+      /^\s*Accordion\s/u,
+    )
+  })
+
+  test('a query that is no misspelling of a name finds nothing and offers no "Did you mean"', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill(MISS_QUERY)
+
+    // Assert
+    const miss = dialog.locator('[data-blume-search-miss]')
+    await expect(miss.getByText('0 results for')).toBeVisible()
+    await expect(
+      miss.getByRole('button', { name: /Did you mean/u }),
+    ).toHaveCount(0)
+  })
+
+  test('a search that cannot load says that it is not available right now, offers Try again and the link to browse, and Try again brings the search back', async ({
+    page,
+  }) => {
+    // Arrange
+    let isIndexBroken = true
+    await page.route('**/blume-search.json', async (route) => {
+      // The index fails until the test mends it
+      if (isIndexBroken) {
+        await route.abort()
+        return
+      }
+      await route.continue()
+    })
+    await page.goto('/')
+
+    // Act
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Assert
+    const failure = dialog.locator('[data-blume-search-failure]')
+    await expect(
+      failure.getByText('Search is not available right now.'),
+    ).toBeVisible()
+    await expect(
+      failure.getByRole('button', { name: 'Try again' }),
+    ).toBeVisible()
+    await expect(
+      failure.getByRole('link', { name: 'Browse the areas of the Atlas' }),
+    ).toHaveAttribute('href', '/atlas')
+    await expect(dialog.locator('[data-blume-search-miss-state]')).toBeHidden()
+    await expect(dialog.getByRole('option')).toHaveCount(0)
+    expect((await axeResultsOf(page)).violations).toEqual([])
+
+    // Act
+    isIndexBroken = false
+    await failure.getByRole('button', { name: 'Try again' }).click()
+    await dialog.getByRole('combobox').fill('drawer')
+
+    // Assert
+    await expect(failure).toBeHidden()
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
+  })
+
+  test('an index that the server answers with an error shows the same failure state, not Blume’s "Something went wrong"', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.route('**/blume-search.json', async (route) => {
+      await route.fulfill({ status: 500, body: 'not an index' })
+    })
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill('drawer')
+
+    // Assert
+    await expect(
+      dialog.getByText('Search is not available right now.'),
+    ).toBeVisible()
+    await expect(dialog.getByText('Something went wrong')).toHaveCount(0)
+  })
+
+  test('a row shows the line of its entry that holds the match, marked, rather than the definition, which opens the preview', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill('slides in from the edge')
+
+    // Assert
+    const firstRow = dialog.getByRole('option').first()
+    await expect(firstRow.locator('mark').first()).toBeVisible()
+    await expect(
+      dialog.locator('[data-blume-search-preview] mark').first(),
+    ).toBeVisible()
+  })
+
+  test('the search button starts the index on its way when a mouse hovers it, before any press, and the meaning layer only when the dialog opens', async ({
+    page,
+  }) => {
+    // Arrange
+    const asked: string[] = []
+    page.on('request', (request) => {
+      asked.push(new URL(request.url()).pathname)
+    })
+    await page.goto('/')
+    const button = page
+      .locator('[data-blume-header]')
+      .getByRole('button', { name: 'Search' })
+    const indexDownloaded = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === '/blume-search.json',
+    )
+
+    // Act
+    await button.hover()
+
+    // Assert
+    await expect.poll(() => asked.includes('/blume-search.json')).toBe(true)
+    await indexDownloaded
+    expect(asked.filter((path) => path.endsWith('.bin.gz'))).toEqual([])
+    await expect(page.getByRole('dialog')).toBeHidden()
+
+    // Act
+    await button.click()
+
+    // Assert
+    await expect
+      .poll(() => asked.filter((path) => path === '/search-meaning.bin.gz'))
+      .toEqual(['/search-meaning.bin.gz'])
+  })
+
+  test('the search button starts the index on its way when the keyboard brings the focus to it', async ({
+    page,
+  }) => {
+    // Arrange
+    const asked: string[] = []
+    page.on('request', (request) => {
+      asked.push(new URL(request.url()).pathname)
+    })
+    await page.goto('/')
+
+    // Act
+    await page
+      .locator('[data-blume-header]')
+      .getByRole('button', { name: 'Search' })
+      .focus()
+
+    // Assert
+    await expect.poll(() => asked.includes('/blume-search.json')).toBe(true)
+    await expect(page.getByRole('dialog')).toBeHidden()
+  })
+
+  test('Enter on a filter chip the keyboard reached chooses its area as Space does, and the page stays where it is', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/atlas/components/drawer')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill('menu')
+    const chips = dialog.locator('[data-blume-search-filters] button')
+    await expect(chips.nth(1)).toBeVisible()
+    const chipWords = ((await chips.nth(1).textContent()) ?? '').trim()
+    // Tab through the rows to the chip after "All", as a reader of the keyboard does
+    for (let step = 0; step < 40; step += 1) {
+      await pressTab(page)
+      const isOnTheChip = await chips
+        .nth(1)
+        .evaluate((chip) => chip === document.activeElement)
+      // The second chip has the focus: stop there
+      if (isOnTheChip) {
+        break
+      }
+    }
+    await expect(chips.nth(1)).toBeFocused()
+
+    // Act
+    await page.keyboard.press('Enter')
+    // Whichever comes first: the chip chooses its area, or the page goes to another address (the fault named by #639)
+    const outcome = await Promise.race([
+      expect(
+        dialog.locator(
+          '[data-blume-search-filters] button[aria-pressed="true"]',
+        ),
+      )
+        .toHaveText(chipWords)
+        .then(() => 'the chip chose its area')
+        .catch(() => 'the chip chose nothing'),
+      page
+        .waitForURL((url) => !url.pathname.endsWith('/atlas/components/drawer'))
+        .then(() => `the page went to ${new URL(page.url()).pathname}`)
+        .catch(() => 'the page stayed'),
+    ])
+
+    // Assert
+    expect(outcome).toBe('the chip chose its area')
+    await expect(dialog).toBeVisible()
+    await expect(page).toHaveURL(/\/atlas\/components\/drawer$/u)
   })
 
   test('the miss state goes when the reader types a word that finds something, and comes back for one that does not', async ({
@@ -554,20 +971,24 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Assert
     await expect(dialog.getByRole('option')).toHaveCount(
-      LIVE_AREA_ADDRESSES.length,
+      EXAMPLES.length + LIVE_AREA_ADDRESSES.length,
     )
     await expect(
       dialog.locator('[data-blume-search-results]').getByText('Browse by area'),
     ).toBeVisible()
+    // The status that will say it loads is in the page before it has words, so that a screen reader hears them
+    const status = dialog.locator('[data-blume-search-message]')
+    await expect(status).toHaveAttribute('role', 'status')
+    await expect(status).toHaveText('')
 
     // Act
     // A word typed while the index is on its way waits for it
     await dialog.getByRole('combobox').fill('drawer')
 
     // Assert
-    const waiting = dialog.locator('[data-blume-search-message]')
-    await expect(waiting).toHaveText('…')
-    await expect(waiting).toBeVisible()
+    await expect(
+      dialog.getByRole('status').filter({ hasText: LOADING_WORDS }),
+    ).toBeVisible()
 
     // Act
     release()
@@ -933,52 +1354,6 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect
       .poll(async () => chips.evaluate(startOfChipRow))
       .toEqual({ fadeOpacity: '1', isAChipCutAtTheStart: true })
-  })
-
-  // protects=the Tab key brings each chip whole into view, its ring clear of the row's fades (pr564-wd-101: Accessibility
-  // 3 stood 84px past the end under the fade, Patterns 2 46px past the start); fails_when=a chip that Tab or Shift+Tab
-  // reaches has its ring under a fade or past the row's edge; no_claim=a finger's row, which has no Tab key
-  test('with a keyboard at 1280 px every chip that Tab or Shift+Tab reaches stands whole in the row, its ring clear of the fades', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1280, height: 720 })
-    await page.goto('/')
-    await page.keyboard.press('Control+k')
-    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
-    // "a" is in nearly every page, so that its chips are more than the row shows
-    await dialog.getByRole('combobox').fill('a')
-    const chips = dialog.locator('[data-blume-search-filters]')
-    await expect(chips.getByRole('button').first()).toBeVisible()
-    const count = await chips.getByRole('button').count()
-    await chips.getByRole('button').first().focus()
-
-    // Act
-    const onTheWayOut: ({ chip: string; isClear: boolean } | null)[] = []
-    // Each chip in turn, to the last
-    for (let step = 0; step < count; step += 1) {
-      onTheWayOut.push(await chips.evaluate(ringOfTheFocusedChip))
-      // The last chip is where the walk turns back
-      if (step < count - 1) {
-        await pressTab(page)
-      }
-    }
-    const onTheWayBack: ({ chip: string; isClear: boolean } | null)[] = []
-    // Each chip in turn, back to the first
-    for (let step = 1; step < count; step += 1) {
-      await pressTab(page, 'back')
-      onTheWayBack.push(await chips.evaluate(ringOfTheFocusedChip))
-    }
-
-    // Assert
-    const places = [...onTheWayOut, ...onTheWayBack]
-    expect(count).toBeGreaterThan(5)
-    expect(places.filter((place) => place === null)).toEqual([])
-    expect(
-      places
-        .filter((place) => place?.isClear === false)
-        .map((place) => place?.chip),
-    ).toEqual([])
   })
 
   // protects=the row of chips is no Tab stop of its own (pr564-wd-106: Firefox stopped on the row between the results and
@@ -1525,7 +1900,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(dialog.getByRole('group', { name: 'Results' })).toBeVisible()
     await field.fill('')
     await expect(dialog.getByRole('option')).toHaveCount(
-      LIVE_AREA_ADDRESSES.length,
+      EXAMPLES.length + LIVE_AREA_ADDRESSES.length,
     )
 
     // Act
@@ -1550,8 +1925,12 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(dialog.getByRole('option').first()).toBeVisible()
 
     // Act
-    // Down the whole list of areas, past the foot of the box
-    for (let press = 0; press < LIVE_AREA_ADDRESSES.length - 1; press += 1) {
+    // Down the whole list of examples and areas, past the foot of the box
+    for (
+      let press = 0;
+      press < EXAMPLES.length + LIVE_AREA_ADDRESSES.length - 1;
+      press += 1
+    ) {
       await page.keyboard.press('ArrowDown')
     }
     const gap = await list.evaluate((box) => {
@@ -2157,7 +2536,10 @@ test.describe(
       await expect(dialog.getByRole('option').first()).toHaveText(
         /^\s*Drawer\s/u,
       )
-      const rows = dialog.getByRole('option')
+      // Every result: the closing link to browse the areas has no page to preview
+      const rows = dialog.locator(
+        '[role="option"]:not([data-blume-search-browse])',
+      )
       const firstLines: string[] = []
 
       // Act
@@ -2211,4 +2593,545 @@ for (const width of [768, 1280] as const) {
     expect(Math.max(...perRow)).toBeGreaterThan(1)
     expect(perRow.filter((count) => count === 1)).toEqual([])
   })
+}
+
+/**
+ * The style a picture of the row of chips is taken with: both fades solid red, their opacity left as it is, so that the
+ * start fade shows only once the row has moved, as the reader sees it.
+ */
+const FADES_IN_RED =
+  '[data-blume-search-filters]::before, [data-blume-search-filters]::after { background: rgb(255 0 0) !important; }'
+
+/** How far the site's focus mark reaches past a control: its 2px offset and its 2px width (theme.css, `:focus-visible`). */
+const RING_REACH_PX = 4
+
+/** A run of columns of a picture of the row of chips, in px from the row's left edge; `to` is the column after its last. */
+interface ColumnRun {
+  readonly from: number
+  readonly to: number
+}
+
+/**
+ * Photographs the row of chips with its fades painted red and reads, along the row's middle line, the runs of columns
+ * where the red reached the screen: the fades' painted boxes, read from the picture and not from a model of the style.
+ *
+ * @param page - The page with the dialog open.
+ * @param row - The row of chips.
+ * @returns The picture's width and the red runs, from left to right.
+ */
+async function paintedFadesOf(
+  page: Page,
+  row: Locator,
+): Promise<{ width: number; reds: ColumnRun[] }> {
+  // The start fade's opacity follows the row's scroll timeline, which a picture taken with animations disabled cancels
+  const picture = await paintedPictureOf(page, row, FADES_IN_RED, 'allow')
+  const middle = Math.floor(picture.height / 2)
+  const reds: ColumnRun[] = []
+  // Each column of the middle line
+  for (let column = 0; column < picture.width; column += 1) {
+    const [red, green, blue] = colourAt(picture, column, middle)
+    // A column the red did not reach: the row's greys and white hold none of it
+    if (red - Math.max(green, blue) <= 48) {
+      continue
+    }
+    const last = reds.at(-1)
+    // A red column goes on the run before it, or starts a run of its own
+    if (last?.to === column) {
+      reds[reds.length - 1] = { from: last.from, to: column + 1 }
+    } else {
+      reds.push({ from: column, to: column + 1 })
+    }
+  }
+  return { width: picture.width, reds }
+}
+
+/**
+ * Reads the span of a chip with the reach of its ring, in px from the row's left edge, as the picture of the row counts
+ * them. Runs in the page.
+ *
+ * @param row - The row of chips.
+ * @param chip - Which chip, and how far its ring reaches.
+ * @param chip.selector - A selector of the chip inside the row, or `null` for the focused chip.
+ * @param chip.reach - The reach of its ring when it has none of its own on screen, or `null` to read its outline.
+ * @returns The chip's words and its span with its ring, or `null` when no such chip is in the row.
+ */
+function ringSpanOf(
+  row: Element,
+  chip: { selector: string | null; reach: number | null },
+): { chip: string; from: number; to: number } | null {
+  const element =
+    chip.selector === null
+      ? document.activeElement
+      : row.querySelector(chip.selector)
+  // No chip of the row has the focus, or none matches
+  if (element === null || element === row || !row.contains(element)) {
+    return null
+  }
+  const style = getComputedStyle(element)
+  const reach =
+    chip.reach ??
+    Number.parseFloat(style.outlineOffset) +
+      Number.parseFloat(style.outlineWidth)
+  const box = element.getBoundingClientRect()
+  const left = row.getBoundingClientRect().left
+  return {
+    chip: (element.textContent ?? '').trim().replaceAll(/\s+/gu, ' '),
+    from: box.left - reach - left,
+    to: box.right + reach - left,
+  }
+}
+
+/**
+ * Names a span that a red run of the painted fades overlaps by more than a pixel: a row that stands on a fraction of a
+ * pixel is photographed from the whole pixel next to it.
+ *
+ * @param span - A chip's span with its ring.
+ * @param reds - The red runs of the picture.
+ * @returns The chip's words with the overlapped runs, or `null` when the span is clear of them all.
+ */
+function overlapOf(
+  span: { chip: string; from: number; to: number },
+  reds: ColumnRun[],
+): string | null {
+  const overlapped = reds.filter(
+    (run) => span.to > run.from + 1 && span.from < run.to - 1,
+  )
+  return overlapped.length === 0
+    ? null
+    : `${span.chip} (${span.from.toFixed(1)} to ${span.to.toFixed(1)}) under ${overlapped.map((run) => `${String(run.from)} to ${String(run.to)}`).join(', ')}`
+}
+
+/** Where a chip of the row stands: its words, its span in px from the row's left edge, and the window's point to press. */
+interface ChipPlace {
+  readonly words: string
+  readonly from: number
+  readonly to: number
+  readonly rowLeft: number
+  readonly middle: number
+}
+
+/**
+ * Reads where each chip of the row stands. Runs in the page.
+ *
+ * @param row - The row of chips.
+ * @returns Each chip's words, its span from the row's left edge, the row's left edge in the window and the chip's middle
+ * line.
+ */
+function chipPlacesOf(row: Element): ChipPlace[] {
+  const rowLeft = row.getBoundingClientRect().left
+  return [...row.querySelectorAll('button')].map((chip) => {
+    const box = chip.getBoundingClientRect()
+    return {
+      words: (chip.textContent ?? '').trim(),
+      from: box.left - rowLeft,
+      to: box.right - rowLeft,
+      rowLeft,
+      middle: box.top + box.height / 2,
+    }
+  })
+}
+
+/**
+ * Finds the first chip that reaches into the painted end fade, and the point of it a press takes: a part that shows, or
+ * a part under the fade, which lets a press through.
+ *
+ * @param chips - Where the chips stand.
+ * @param reds - The red runs of the row's picture, the end fade last.
+ * @returns The chip's words and the window's point to press.
+ * @throws When no chip reaches into the end fade, which a row longer than its box always has.
+ */
+function pressOnTheChipCutAtTheEnd(
+  chips: ChipPlace[],
+  reds: ColumnRun[],
+): { words: string; x: number; y: number } {
+  const fadeFrom = reds.at(-1)?.from ?? 0
+  const chip = chips.find((place) => place.to > fadeFrom)
+  // A row whose chips all show has no chip for a press to bring in
+  if (chip === undefined) {
+    throw new Error('no chip reaches into the end fade')
+  }
+  return {
+    words: chip.words,
+    x: chip.rowLeft + Math.min(chip.from + 8, fadeFrom + 24),
+    y: chip.middle,
+  }
+}
+
+/**
+ * Finds the last chip that reaches into the painted start fade, and the point of it a press takes.
+ *
+ * @param chips - Where the chips stand.
+ * @param reds - The red runs of the row's picture, the start fade first.
+ * @returns The chip's words and the window's point to press.
+ * @throws When no chip reaches into the start fade, which a row at its end always has.
+ */
+function pressOnTheChipCutAtTheStart(
+  chips: ChipPlace[],
+  reds: ColumnRun[],
+): { words: string; x: number; y: number } {
+  const fadeTo = reds[0]?.to ?? 0
+  const chip = chips.findLast((place) => place.from < fadeTo)
+  // A row whose chips all show has no chip for a press to bring in
+  if (chip === undefined) {
+    throw new Error('no chip reaches into the start fade')
+  }
+  return {
+    words: chip.words,
+    x: chip.rowLeft + Math.max(chip.to - 8, fadeTo - 24),
+    y: chip.middle,
+  }
+}
+
+/**
+ * Photographs the row and says whether the pressed chip, with the room of its ring, stands clear of the painted fades.
+ *
+ * @param page - The page with the dialog open.
+ * @param row - The row of chips.
+ * @returns `'clear'`, or the chip's words with the fades it stands under.
+ */
+async function pressedChipAgainstTheFades(
+  page: Page,
+  row: Locator,
+): Promise<string> {
+  const span = await row.evaluate(ringSpanOf, {
+    selector: '[aria-pressed="true"]',
+    reach: RING_REACH_PX,
+  })
+  const { reds } = await paintedFadesOf(page, row)
+  // A row with no pressed chip has nothing to judge
+  if (span === null) {
+    return 'no pressed chip'
+  }
+  return overlapOf(span, reds) ?? 'clear'
+}
+
+// Each window a reader's mouse and keyboard meet the dialog in
+for (const [width, height] of [
+  [390, 844],
+  [768, 1024],
+  [1280, 800],
+] as const) {
+  test.describe(
+    `the row of chips at ${String(width)}px`,
+    { tag: '@desktop' },
+    () => {
+      test.use({ viewport: { width, height } })
+
+      // protects=a chip cut at either edge of the row shows no letter at full ink outside a fade (pr610-dr-101,
+      // pr610-mi-101, pr610-wd-101: both fades stood 12px inside the row's edges, inside its padding); fails_when=either
+      // fade's painted box starts inside the row's edge, or the end fade covers the last chip at the row's end;
+      // no_claim=the fades' gradients, which the style test holds
+      test(`at ${String(width)}px each fade of the row of chips is painted from the row's own edge, and at the row's end the end fade stands after the last chip`, async ({
+        page,
+      }) => {
+        // Arrange
+        await page.goto('/')
+        await page.keyboard.press('Control+k')
+        const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+        // "a" is in nearly every page, so that its chips are more than the row shows
+        await dialog.getByRole('combobox').fill('a')
+        const row = dialog.locator('[data-blume-search-filters]')
+        await expect(row.getByRole('button').nth(5)).toBeAttached()
+
+        // Act
+        const atRest = await paintedFadesOf(page, row)
+        const middle = await row.evaluate((element) => {
+          element.scrollLeft = Math.floor(
+            (element.scrollWidth - element.clientWidth) / 2,
+          )
+          return element.scrollLeft
+        })
+        const moved = await paintedFadesOf(page, row)
+        const lastChipEnd = await row.evaluate((element) => {
+          element.scrollLeft = element.scrollWidth
+          return (
+            (element
+              .querySelector('button:last-of-type')
+              ?.getBoundingClientRect().right ?? 0) -
+            element.getBoundingClientRect().left
+          )
+        })
+        const atTheEnd = await paintedFadesOf(page, row)
+
+        // Assert
+        // The row moves far enough for its start fade to come in whole
+        expect(middle).toBeGreaterThan(48)
+        // At rest the end fade alone, painted to the row's end edge (a row that stands on a fraction of a pixel may
+        // leave its last column too faint to count)
+        expect(atRest.reds).toHaveLength(1)
+        expect(atRest.width - (atRest.reds[0]?.to ?? 0)).toBeLessThanOrEqual(1)
+        // Once the row has moved, the start fade from its start edge and the end fade to its end edge
+        expect(moved.reds).toHaveLength(2)
+        expect(moved.reds[0]?.from).toBeLessThanOrEqual(1)
+        expect(moved.width - (moved.reds[1]?.to ?? 0)).toBeLessThanOrEqual(1)
+        // At the row's end the start fade from its start edge, and the end fade after the last chip
+        expect(atTheEnd.reds).toHaveLength(2)
+        expect(atTheEnd.reds[0]?.from).toBeLessThanOrEqual(1)
+        expect(atTheEnd.reds[1]?.from).toBeGreaterThanOrEqual(lastChipEnd)
+      })
+
+      // protects=the keyboard brings each chip whole into view with its double ring clear of both fades (pr610-vl-102: the
+      // fades reached 44px in while a chip's ring stopped 32px from the edge, so the fade's end dimmed the ring and the chip);
+      // fails_when=a chip that Tab or Shift+Tab reaches has its ring under a painted fade; no_claim=a finger's row, which has
+      // no Tab key
+      test(`at ${String(width)}px every chip that Tab or Shift+Tab brings into view has its ring clear of the painted fades`, async ({
+        page,
+      }) => {
+        // Arrange
+        await page.goto('/')
+        await page.keyboard.press('Control+k')
+        const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+        // "a" is in nearly every page, so that its chips are more than the row shows
+        await dialog.getByRole('combobox').fill('a')
+        const row = dialog.locator('[data-blume-search-filters]')
+        await expect(row.getByRole('button').nth(5)).toBeAttached()
+        const count = await row.getByRole('button').count()
+        await row.getByRole('button').first().focus()
+
+        // Act
+        const overlaps: (string | null)[] = []
+        // The fades are painted alike wherever the row stands alike, so each place of the row is photographed once
+        const fadesAtPlace = new Map<number, ColumnRun[]>()
+        // Each chip in turn to the last, then back to the first
+        for (let step = 1; step < count * 2 - 1; step += 1) {
+          await pressTab(page, step < count ? 'on' : 'back')
+          const span = await row.evaluate(ringSpanOf, {
+            selector: null,
+            reach: null,
+          })
+          const place = await row.evaluate((element) => element.scrollLeft)
+          const reds =
+            fadesAtPlace.get(place) ?? (await paintedFadesOf(page, row)).reds
+          fadesAtPlace.set(place, reds)
+          overlaps.push(
+            span === null
+              ? `step ${String(step)}: no chip`
+              : overlapOf(span, reds),
+          )
+        }
+
+        // Assert
+        expect(count).toBeGreaterThan(5)
+        expect(overlaps.filter((overlap) => overlap !== null)).toEqual([])
+      })
+
+      // protects=a press on a chip cut by a fade brings it whole into view, clear of the fade with the room of its ring
+      // (pr610-vl-102: after a press Components 27 stood 32px from the edge, under the fade's end); fails_when=the chip
+      // that a press selects stands under a painted fade, at the row's end or at its start; no_claim=where a finger's
+      // swipe leaves the row
+      test(`at ${String(width)}px a chip that a press brings into view stands with the reach of its ring clear of the painted fades`, async ({
+        page,
+      }) => {
+        // Arrange
+        await page.goto('/')
+        await page.keyboard.press('Control+k')
+        const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+        // "a" is in nearly every page, so that its chips are more than the row shows
+        await dialog.getByRole('combobox').fill('a')
+        const row = dialog.locator('[data-blume-search-filters]')
+        await expect(row.getByRole('button').nth(5)).toBeAttached()
+
+        // Act
+        const chipsAtRest = await row.evaluate(chipPlacesOf)
+        const fadesAtRest = await paintedFadesOf(page, row)
+        const cutAtTheEnd = pressOnTheChipCutAtTheEnd(
+          chipsAtRest,
+          fadesAtRest.reds,
+        )
+        await page.mouse.click(cutAtTheEnd.x, cutAtTheEnd.y)
+        await expect(row.locator('[aria-pressed="true"]')).toHaveText(
+          cutAtTheEnd.words,
+        )
+        const atTheEnd = await pressedChipAgainstTheFades(page, row)
+        await row.evaluate((element) => {
+          element.scrollLeft = element.scrollWidth
+        })
+        const chipsAtTheEnd = await row.evaluate(chipPlacesOf)
+        const fadesAtTheEnd = await paintedFadesOf(page, row)
+        const cutAtTheStart = pressOnTheChipCutAtTheStart(
+          chipsAtTheEnd,
+          fadesAtTheEnd.reds,
+        )
+        await page.mouse.click(cutAtTheStart.x, cutAtTheStart.y)
+        await expect(row.locator('[aria-pressed="true"]')).toHaveText(
+          cutAtTheStart.words,
+        )
+        const atTheStart = await pressedChipAgainstTheFades(page, row)
+
+        // Assert
+        expect({ atTheEnd, atTheStart }).toEqual({
+          atTheEnd: 'clear',
+          atTheStart: 'clear',
+        })
+      })
+    },
+  )
+}
+
+/**
+ * Makes every way to the clipboard fail in the page, in every browser alike, before its scripts run: the asynchronous
+ * Clipboard API rejects both its writes, as a refused permission does, and the old copy command does nothing.
+ *
+ * @param page - The page, before it goes to the address.
+ */
+async function refuseTheClipboard(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const refuse = async (): Promise<never> => {
+      throw new DOMException('Write permission denied.', 'NotAllowedError')
+    }
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { write: refuse, writeText: refuse },
+    })
+    document.execCommand = () => false
+  })
+}
+
+// Each window a reader's mouse and keyboard meet an entry page in
+for (const [width, height] of [
+  [390, 844],
+  [768, 1024],
+  [1280, 800],
+] as const) {
+  test.describe(
+    `a copy of the page that failed at ${String(width)}px`,
+    { tag: '@desktop' },
+    () => {
+      test.use({ viewport: { width, height } })
+
+      // protects=a reader whose browser refuses the clipboard still gets the page's text (#485, design review D22 rule 1:
+      // on a copy failure the text appears on the spot, selected, with a line asking the reader to copy it by hand);
+      // fails_when="Copy page" only flashes "Copy failed", the Markdown is not selected whole in a focused field, the dialog
+      // leaves the window, axe finds a fault in it, a control of it is under a mouse's 40px, or it moves as it opens;
+      // no_claim=a touch screen's long press, which no headless browser makes
+      test(`at ${String(width)}px a copy the browser refuses opens the page's Markdown on the spot, selected whole, under a line that asks the reader to copy it by hand`, async ({
+        page,
+      }) => {
+        // Arrange
+        await refuseTheClipboard(page)
+        await page.goto('/atlas/components/drawer')
+        const markdown = await (
+          await page.request.get('/atlas/components/drawer.md')
+        ).text()
+        const copyPage = page.locator(
+          '[data-entry-actions] [data-blume-copy-page]',
+        )
+
+        // Act
+        await copyPage.click()
+
+        // Assert
+        const dialog = page.getByRole('dialog', {
+          name: 'Copy the page by hand',
+        })
+        const field = dialog.getByRole('textbox', {
+          name: "The page's Markdown",
+        })
+        await expect(copyPage).toHaveText('Copy failed')
+        await expect(
+          dialog.getByText(
+            'The page could not be copied for you. Its Markdown is selected below: copy it by hand.',
+          ),
+        ).toBeVisible()
+        await expect(field).toBeVisible()
+        await expect(field).toBeFocused()
+        expect(markdown).toContain('Escape closes the drawer.')
+        await expect(field).toHaveValue(markdown)
+        expect(
+          await field.evaluate((element) =>
+            element instanceof HTMLTextAreaElement
+              ? [element.selectionStart, element.selectionEnd]
+              : [],
+          ),
+        ).toEqual([0, markdown.length])
+        // The field shows the Markdown's first lines, where a selection would have scrolled it to its end
+        expect(await field.evaluate((element) => element.scrollTop)).toBe(0)
+        // The dialog stands inside the window, in its middle
+        const box = await dialog.boundingBox()
+        expect(box !== null && box.x >= 0 && box.y >= 0).toBe(true)
+        expect(
+          box !== null &&
+            box.x + box.width <= width &&
+            box.y + box.height <= height,
+        ).toBe(true)
+        expect(
+          box === null ? width : Math.abs(width - box.width - 2 * box.x),
+        ).toBeLessThanOrEqual(1)
+        expect(
+          await dialog.evaluate(
+            (element) => element.getAnimations({ subtree: true }).length,
+          ),
+        ).toBe(0)
+        expect((await axeResultsOf(page)).violations).toEqual([])
+        expect(
+          (await measureHitAreas(dialog, { minimum: MOUSE_TARGET_PX }))
+            .filter((area) => !area.isEnough)
+            .map(
+              (area) =>
+                `${area.target}: ${String(area.hit.width)}x${String(area.hit.height)}`,
+            ),
+        ).toEqual([])
+      })
+
+      // protects=the dialog lets the reader go back to where they were (#485); fails_when=Escape leaves the dialog open,
+      // or the focus lands anywhere but "Copy page"; no_claim="Close", which the dialog's own form closes the same way
+      test(`at ${String(width)}px Escape closes the dialog of a copy that failed and gives the focus back to "Copy page"`, async ({
+        page,
+      }) => {
+        // Arrange
+        await refuseTheClipboard(page)
+        await page.goto('/atlas/components/drawer')
+        const copyPage = page.locator(
+          '[data-entry-actions] [data-blume-copy-page]',
+        )
+        await copyPage.click()
+        const dialog = page.getByRole('dialog', {
+          name: 'Copy the page by hand',
+        })
+        await expect(dialog.getByRole('textbox')).toBeFocused()
+
+        // Act
+        await page.keyboard.press('Escape')
+
+        // Assert
+        await expect(dialog).toBeHidden()
+        await expect(copyPage).toBeFocused()
+      })
+
+      // protects=a reader whose Markdown did not load is told so and can reach it at its own address (#485); fails_when=the
+      // dialog offers an empty field or no link to the page's `.md` address; no_claim=why the load failed
+      test(`at ${String(width)}px a copy whose Markdown did not load says so and links the Markdown at its own address`, async ({
+        page,
+      }) => {
+        // Arrange
+        await page.route('**/atlas/components/drawer.md', async (route) => {
+          await route.fulfill({ status: 500, body: '' })
+        })
+        await page.goto('/atlas/components/drawer')
+        const copyPage = page.locator(
+          '[data-entry-actions] [data-blume-copy-page]',
+        )
+
+        // Act
+        await copyPage.click()
+        const dialog = page.getByRole('dialog', {
+          name: 'Copy the page by hand',
+        })
+        await expect(dialog).toBeVisible()
+        const results = await axeResultsOf(page)
+
+        // Assert
+        await expect(
+          dialog.getByText(
+            'The page could not be copied for you, and its Markdown did not load. Open it at its own address and copy it from there.',
+          ),
+        ).toBeVisible()
+        await expect(
+          dialog.getByRole('link', { name: "Open the page's Markdown" }),
+        ).toHaveAttribute('href', '/atlas/components/drawer.md')
+        await expect(dialog.getByRole('textbox')).toHaveCount(0)
+        expect(results.violations).toEqual([])
+      })
+    },
+  )
 }

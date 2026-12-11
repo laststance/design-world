@@ -68,10 +68,24 @@ const readServerSearch = (): string => ''
 /** The place under the tiles where "Show more" stands (`VariantsIndex.astro`): the tiles are the page's, not the island's. */
 const MORE_PLACE = '[data-variants-more]'
 
-/** The place under the tiles never changes once the page is there, so its store has nothing to subscribe to. */
-const subscribeToNothing = (): (() => void) => (): void => {}
+/**
+ * Subscribes a store to the moment the parser has read the whole page. `client:load` can start the island, which stands
+ * above the tiles, while the parser is still in the list of a long page (#710).
+ */
+const subscribeToParse = (onChange: () => void): (() => void) => {
+  document.addEventListener('DOMContentLoaded', onChange)
+  return (): void => {
+    document.removeEventListener('DOMContentLoaded', onChange)
+  }
+}
 
-/** Finds the place under the tiles on the page. */
+/** Whether the parser has read the whole page, so that every tile and the place under them are in it. */
+const readIsPageWhole = (): boolean => document.readyState !== 'loading'
+
+/** What the server renders and the island hydrates with: a page not yet read, so that no tile is touched. */
+const readServerIsPageWhole = (): boolean => false
+
+/** Finds the place under the tiles on the page, which is there once the parser has read past the tiles. */
 const readMorePlace = (): Element | null => document.querySelector(MORE_PLACE)
 
 /** What the server renders and the island hydrates with: no place yet, so no "Show more" in the server's HTML. */
@@ -196,7 +210,9 @@ function FacetChips({
  * more and moves the keyboard's focus to the first of them; other filters start the window anew.
  *
  * The tiles are the page's own HTML, not this island's: with no script the page lists every variant, and the line
- * above the controls ({@link VariantFiltersProps}) says that they will not answer.
+ * above the controls ({@link VariantFiltersProps}) says that they will not answer. The island takes the tiles over only
+ * once the parser has read the whole list: until then the head line's marks hide the tiles the address rules out, also
+ * those the parser has still to read.
  *
  * `VariantsIndex.astro` renders it with `client:load`.
  *
@@ -230,8 +246,13 @@ export function VariantFilters({
     setShown(TILE_WINDOW)
   }
   const onScreen = useMemo(() => windowedTiles(kept, shown), [kept, shown])
+  const isPageWhole = useSyncExternalStore(
+    subscribeToParse,
+    readIsPageWhole,
+    readServerIsPageWhole,
+  )
   const morePlace = useSyncExternalStore(
-    subscribeToNothing,
+    subscribeToParse,
     readMorePlace,
     readServerMorePlace,
   )
@@ -239,6 +260,11 @@ export function VariantFilters({
   // The tiles are the page's HTML, outside React: this keeps them in step with what the address asks for and the window
   // holds, and takes away the marks the head line put on <html> for the first paint, which the island now does the work of
   useEffect(() => {
+    // Until the parser has read the whole list the marks go on hiding the tiles it reads: the island would hide only the
+    // tiles read so far, and the rest would come in after the marks were gone, every one of them on screen
+    if (!isPageWhole) {
+      return
+    }
     showKeptTiles(document, onScreen)
     unmarkFiltersFromAddress(document)
     const tile = document.querySelectorAll('[data-variant-tile]')[
@@ -249,7 +275,7 @@ export function VariantFilters({
     if (tile !== undefined) {
       tile.querySelector<HTMLElement>('a')?.focus()
     }
-  }, [onScreen])
+  }, [isPageWhole, onScreen])
   const showMore = (): void => {
     tileToFocus.current = firstTileAfterWindow(kept, shown)
     setShown(shown + TILE_WINDOW)

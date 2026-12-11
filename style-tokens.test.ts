@@ -161,9 +161,10 @@ test('every transition and animation of the site’s own style sheets stands und
 
 // protects=a part whose look follows where a box is scrolled is drawn in the frame of the scroll, for every reader, and
 // moves nothing (pr564-mi-102: a script that hid the page tree's cut row answered the scroll a frame late);
-// fails_when=an animation that a scroll drives changes a place, a size or a turn, or the four that keep the tree's rows,
-// the chips' start fade and the fades of a row of pills or tabs (the section track's, the stage's: #611) in step with
-// their scroll are gone; no_claim=how the rows and the fade look, which
+// fails_when=an animation that a scroll drives changes a place, a size or a turn, the chips' start fade or the fades of
+// a row of pills or tabs (the section track's, the stage's: #611) are gone, or a rule that a scroll drives names no
+// animation and is not one of the page tree's covers, whose keyframes a script writes and whose unit test holds that
+// they change only their height; no_claim=how the rows and the fade look, which
 // tests/site/page-tree.spec.ts and tests/site/search-dialog.spec.ts read
 test('an animation that a scroll drives changes only how much of a part is drawn and whether it takes a press, never its place, its size or its turn', () => {
   // Arrange
@@ -197,14 +198,25 @@ test('an animation that a scroll drives changes only how much of a part is drawn
     ),
   ].toSorted()
 
+  const rulesWithoutAName = rules
+    .filter(
+      ({ declarations }) =>
+        isDrivenByAScroll(declarations) &&
+        !declarations.some(({ property }) =>
+          ['animation', 'animation-name'].includes(property),
+        ),
+    )
+    .map(({ file, selector }) => `${file}: ${selector}`)
+
   // Assert
-  expect(names).toEqual([
-    'chip-row-moved',
-    'row-end-fade',
-    'row-start-fade',
-    'tree-row-under-names',
+  expect(names).toEqual(['chip-row-moved', 'row-end-fade', 'row-start-fade'])
+  expect(keyframeProperties).toEqual(['opacity'])
+  // The two rules whose keyframes a script writes (components/tree-covers.ts, held by tree-covers.test.ts): the covers
+  // under the stuck names, and the covers the rows of the first level draw over themselves
+  expect(rulesWithoutAName).toEqual([
+    'components/page-tree.css: [data-blume-nav-tree] details[open] > summary.blume-nav-summary::after',
+    'components/page-tree.css: [data-blume-nav-tree] > div > ul > li > a.blume-nav-link:not(:focus-visible)::after, [data-blume-nav-tree] > div > ul > li > details > summary.blume-nav-summary:not(:focus-visible)::before, [data-menu-tree] > ul > li > a.blume-nav-link:not(:focus-visible)::after, [data-menu-tree] > ul > li > details > summary.blume-nav-summary:not(:focus-visible)::before',
   ])
-  expect(keyframeProperties).toEqual(['opacity', 'pointer-events'])
 })
 
 // protects=an animation that a scroll drives reaches the browser at all; fails_when=a rule sets the `animation` shorthand

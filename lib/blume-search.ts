@@ -13,6 +13,7 @@ import {
   buildOramaIndex,
   queryOramaFused,
   queryOramaIndex,
+  suggestSpelling,
 } from 'blume/search/orama-index.ts'
 import { z } from 'zod'
 
@@ -100,6 +101,42 @@ export async function searchRoutes(
     answers.push(pages.map((page) => page.route))
   }
   return answers
+}
+
+/**
+ * Asks Blume's search what it offers in place of results for each of several queries: the query spelt as the names of
+ * the pages spell it, which the dialog shows as "Did you mean" when a query finds nothing ("accordion" for
+ * "accordian").
+ *
+ * It makes the calls the dialog's client makes for a query: the search by words, then `buildResult` with the index's
+ * `suggestSpelling`, which `buildResult` asks only when no page matched. `lib/blume-search.test.ts` calls it.
+ *
+ * @param documents - The documents of the built site's `blume-search.json`, as the file holds them.
+ * @param queries - The words typed into the search box, one string for each search.
+ * @returns For each query, the suggestion; `undefined` for a query that found a page, or whose words no name is near.
+ *
+ * @example
+ * ```ts
+ * await suggestionsOf(documents, ['accordian', 'accordion']) // => ['accordion', undefined]
+ * ```
+ */
+export async function suggestionsOf(
+  documents: readonly IndexedDocument[],
+  queries: readonly string[],
+): Promise<(string | undefined)[]> {
+  const database = await buildOramaIndex([...documents], undefined)
+  const filters = { locale: undefined, version: undefined }
+  const suggestions: (string | undefined)[] = []
+  // One search after the other, on the one index, as a reader's searches are
+  for (const query of queries) {
+    const pages = await queryOramaIndex(database, query, RESULT_POOL, filters)
+    suggestions.push(
+      buildResult(pages, query, undefined, () =>
+        suggestSpelling(database, query),
+      ).suggestion,
+    )
+  }
+  return suggestions
 }
 
 /**

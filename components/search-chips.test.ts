@@ -117,7 +117,8 @@ test('a chip that the Tab key reaches under the end fade is brought into view wi
   // Arrange
   const row = document.createElement('div')
   row.setAttribute('data-blume-search-filters', '')
-  row.style.scrollPaddingInlineStart = '32px'
+  // The fade's 32px and the 4px the chip's ring reaches past it
+  row.style.scrollPaddingInlineStart = '36px'
   let scrollLeft = 0
   Object.defineProperty(row, 'scrollLeft', {
     configurable: true,
@@ -132,8 +133,6 @@ test('a chip that the Tab key reaches under the end fade is brought into view wi
   row.getBoundingClientRect = () => new DOMRect(400, 600, 351, 57)
   const chip = document.createElement('button')
   chip.textContent = 'Accessibility 3'
-  chip.style.outline = '2px solid white'
-  chip.style.outlineOffset = '2px'
   // The chip begins 315px into the row and ends 84px past its edge
   chip.getBoundingClientRect = () => new DOMRect(715, 608, 120, 40)
   row.append(chip)
@@ -147,7 +146,7 @@ test('a chip that the Tab key reaches under the end fade is brought into view wi
   chip.focus()
 
   // Assert
-  // The fade starts at 751 - 32 = 719 and the ring ends at 835 + 4 = 839: the row moves by 120px
+  // The chip must end 36px before the row's edge, at 751 - 36 = 715, and ends at 835: the row moves by 120px
   expect(scrollLeft).toBe(120)
 })
 
@@ -157,7 +156,8 @@ test('a chip that Shift+Tab reaches under the start fade is brought back into vi
   // Arrange
   const row = document.createElement('div')
   row.setAttribute('data-blume-search-filters', '')
-  row.style.scrollPaddingInlineStart = '32px'
+  // The fade's 32px and the 4px the chip's ring reaches past it
+  row.style.scrollPaddingInlineStart = '36px'
   let scrollLeft = 616
   Object.defineProperty(row, 'scrollLeft', {
     configurable: true,
@@ -172,8 +172,6 @@ test('a chip that Shift+Tab reaches under the start fade is brought back into vi
   row.getBoundingClientRect = () => new DOMRect(400, 600, 351, 57)
   const chip = document.createElement('button')
   chip.textContent = 'Patterns 2'
-  chip.style.outline = '2px solid white'
-  chip.style.outlineOffset = '2px'
   // The chip begins 46px before the row's start
   chip.getBoundingClientRect = () => new DOMRect(354, 608, 100, 40)
   row.append(chip)
@@ -187,7 +185,7 @@ test('a chip that Shift+Tab reaches under the start fade is brought back into vi
   chip.focus()
 
   // Assert
-  // The start fade ends at 400 + 32 = 432 and the ring begins at 354 - 4 = 350: the row moves back by 82px
+  // The chip must begin 36px after the row's start, at 400 + 36 = 436, and begins at 354: the row moves back by 82px
   expect(scrollLeft).toBe(534)
 })
 
@@ -198,7 +196,7 @@ test('a chip that a mouse presses under the end fade stays under the pointer: th
   // Arrange
   const row = document.createElement('div')
   row.setAttribute('data-blume-search-filters', '')
-  row.style.scrollPaddingInlineStart = '32px'
+  row.style.scrollPaddingInlineStart = '36px'
   let scrollLeft = 0
   Object.defineProperty(row, 'scrollLeft', {
     configurable: true,

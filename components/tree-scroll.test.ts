@@ -8,6 +8,12 @@ import {
   scrollTopToReveal,
 } from './tree-scroll.ts'
 
+// happy-dom has no set of the page's faces, which every browser has: the covers listen for its faces to load
+Object.defineProperty(document, 'fonts', {
+  configurable: true,
+  value: new EventTarget(),
+})
+
 /** A panel from 64px (under the top bar) to 800px, whose group and area names take 80px at its top. */
 const VIEW = { top: 64, bottom: 800 }
 
