@@ -126,12 +126,19 @@ async function watchPresses(
       }
       const isBetween = (value: number, limit: number): boolean =>
         value > 0 && value < limit
+      /** What a look read of a frame round a control: whether it scrolls, and its box. */
+      interface FrameRead {
+        isScrolling: boolean
+        box: DOMRect
+      }
       // Whether a panel that scrolls hides the point: a row scrolled past the page tree's own edge is no row the window
-      // shows, though its middle lies inside the window (under the top bar)
+      // shows, though its middle lies inside the window (under the top bar). A look reads each frame once, however many
+      // controls it holds (`frames`): the page tree's rows share their ancestors
       const isScrolledOut = (
         control: Element,
         x: number,
         y: number,
+        frames: Map<Element, FrameRead>,
       ): boolean => {
         // Each ancestor, up to the document, is a frame that may hide the control
         for (
@@ -139,11 +146,20 @@ async function watchPresses(
           frame !== null && frame !== document.documentElement;
           frame = frame.parentElement
         ) {
-          const { overflowX, overflowY } = getComputedStyle(frame)
-          const { left, right, top, bottom } = frame.getBoundingClientRect()
+          let seen = frames.get(frame)
+          // A frame this look has not read yet is read now, once
+          if (seen === undefined) {
+            const { overflowX, overflowY } = getComputedStyle(frame)
+            seen = {
+              isScrolling: /auto|scroll/u.test(`${overflowX} ${overflowY}`),
+              box: frame.getBoundingClientRect(),
+            }
+            frames.set(frame, seen)
+          }
+          const { left, right, top, bottom } = seen.box
           // Only a frame that scrolls hides what lies beyond its edge
           if (
-            /auto|scroll/u.test(`${overflowX} ${overflowY}`) &&
+            seen.isScrolling &&
             (x < left || x > right || y < top || y > bottom)
           ) {
             return true
@@ -173,15 +189,19 @@ async function watchPresses(
       }
       const pressOn = (
         control: Element,
+        frames: Map<Element, FrameRead>,
       ): { isShown: boolean; instead: string | null } => {
         const { left, top, width, height } = control.getBoundingClientRect()
         const [x, y] = [left + width / 2, top + height / 2]
+        // A control whose middle lies outside the window is not shown, and nothing else is asked of it: the page tree's
+        // rows below the window are hundreds on an area's index (#768)
+        if (!isBetween(x, innerWidth) || !isBetween(y, innerHeight)) {
+          return { isShown: false, instead: null }
+        }
         const hit = document.elementFromPoint(x, y)
         const isShown =
           control.checkVisibility({ visibilityProperty: true }) &&
-          isBetween(x, innerWidth) &&
-          isBetween(y, innerHeight) &&
-          !isScrolledOut(control, x, y) &&
+          !isScrolledOut(control, x, y, frames) &&
           !isUnderStuckName(control, hit)
         // In a row of an index only its link takes a press, wherever the row is pressed
         const link = control.matches('.link-rows li')
@@ -219,8 +239,10 @@ async function watchPresses(
       ): { shown: Element[]; missed: string[] } => {
         const all = [...document.querySelectorAll(controls)]
         const shown: Element[] = []
+        // The frames round the controls, each read once in this look
+        const frames = new Map<Element, FrameRead>()
         const covered = all.flatMap((control) => {
-          const { isShown, instead } = pressOn(control)
+          const { isShown, instead } = pressOn(control, frames)
           // Only a control the window shows is looked at
           if (isShown) {
             shown.push(control)
@@ -231,9 +253,14 @@ async function watchPresses(
           }
           return instead === null ? [] : [`${wordsOf(control)}: ${instead}`]
         })
-        const drawnWords = new Set(all.filter(hasBox).map(wordsOf))
+        // The words of every control drawn, read only when a control of the first look has lost its box
+        let drawnWords: Set<string> | null = null
+        const isDrawnElsewhere = (words: string): boolean => {
+          drawnWords ??= new Set(all.filter(hasBox).map(wordsOf))
+          return drawnWords.has(words)
+        }
         const gone = [...shownAtFirst].flatMap(([control, words]) =>
-          hasBox(control) || drawnWords.has(words) ? [] : [`${words}: gone`],
+          hasBox(control) || isDrawnElsewhere(words) ? [] : [`${words}: gone`],
         )
         return { shown, missed: [...covered, ...gone] }
       }
