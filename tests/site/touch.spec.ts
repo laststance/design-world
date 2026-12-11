@@ -113,10 +113,10 @@ async function overflowLineOf(
  * It exists because a page's measure costs what its targets and their hit tests cost, and the pages of one kind lie
  * side by side in the build's order: at 1024 px every entry of the Components area shows the page tree's largest group
  * (some 240 targets), and the area's index has 196 rows whose positioned links make each hit test cost six to nine
- * times as much as on an entry. The ten pages from the index on took 43.3 s against 14.3 s for the mean part in WebKit
- * (the iPhone project, on a loaded development machine) and ran out of their 80 s on CI's iPhone (#644). Dealt out,
- * that part took 23.8 s and no other more than 17.9 s. Each part keeps its number of pages (`pagesInParts`), and with it
- * its time.
+ * times as much as on an entry. The ten pages from the index on took 45.2 s against 15.2 s for the mean part in WebKit
+ * (the iPhone project at 1024 px, on a loaded development machine) and ran out of their 80 s on CI's iPhone (#644).
+ * Dealt out, the part that holds the index took 22.4 s and no other more than 14.1 s, and on CI's iPhone at 2 workers
+ * 32.0 s. Each part keeps its number of pages ({@link pagesInParts}), and with it its time.
  *
  * @param addresses - The pages the sweep reads, in the build's order.
  * @returns The parts, each with the name its test bears and its pages in the build's order.
