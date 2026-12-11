@@ -8,6 +8,7 @@ import { findingsWithoutCoverage } from '../../lib/findings-without-coverage.ts'
 import { encodePng } from '../../lib/png-pixels.ts'
 
 import { coverCropProblems } from './area-cover-scan.ts'
+import { SYSTEMS_COVER_VARIANT_ID } from './atlas-view.ts'
 
 /** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
 let catalogOfTheFile: Catalog | undefined
@@ -27,15 +28,25 @@ function catalogOnce(): Catalog {
   return catalogOfTheFile
 }
 
+/**
+ * Lists the stills the Atlas shows a crop of: the cover of each area (`areaCover`) and the Systems tile's
+ * ({@link SYSTEMS_COVER_VARIANT_ID}), which carries no mark since its entry's area has a cover of its own.
+ *
+ * @returns The variants, from the catalog read once.
+ */
+function atlasCovers(): Catalog['variants'] {
+  return catalogOnce().variants.filter(
+    (variant) =>
+      variant.areaCover === true || variant.id === SYSTEMS_COVER_VARIANT_ID,
+  )
+}
+
 // The crops are read from the real variant files and their stills: a crop that cuts a word is a fault of the content, which
 // no unit test of a made-up still could see (`lib/area-covers.test.ts` holds the marks themselves).
 
-test('every cover carries an areaCrop that lies inside its still and whose four edges cross no word, shape or border, so that each Atlas tile shows whole things', async () => {
+test('every cover carries an areaCrop that lies inside its still and whose four edges cross no word, shape or border, so that each Atlas tile shows whole things, the Systems tile’s too', async () => {
   // Arrange
-  const catalog = catalogOnce()
-  const covers = catalog.variants.filter(
-    (variant) => variant.areaCover === true,
-  )
+  const covers = atlasCovers()
 
   // Act
   // The stills are read in a worker thread, where the coverage of the test's own thread does not slow their rows
@@ -57,16 +68,15 @@ test('every cover carries an areaCrop that lies inside its still and whose four 
   )
 
   // Assert
-  // A catalog that read no cover would pass on nothing
-  expect(covers.length).toBeGreaterThanOrEqual(13)
+  // A catalog that read no cover would pass on nothing; the Systems tile's cover is one of them
+  expect(covers.length).toBeGreaterThanOrEqual(14)
+  expect(covers.map(({ id }) => id)).toContain('color-token--accent')
   expect(problems).toEqual([])
 })
 
 test('a cover’s crop is 304 to 608px wide, so that a tile at 1280px enlarges it a quarter at most and one at 390px draws it at 0.55 or more', () => {
   // Arrange
-  const covers = catalogOnce().variants.filter(
-    (variant) => variant.areaCover === true,
-  )
+  const covers = atlasCovers()
 
   // Act
   const widths = covers.map((cover) => [cover.id, cover.areaCrop?.width ?? 0])
@@ -76,7 +86,7 @@ test('a cover’s crop is 304 to 608px wide, so that a tile at 1280px enlarges i
   })
 
   // Assert
-  expect(widths.length).toBeGreaterThanOrEqual(13)
+  expect(widths.length).toBeGreaterThanOrEqual(14)
   expect(outside).toEqual([])
 })
 

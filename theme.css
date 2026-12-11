@@ -174,6 +174,115 @@ pre.astro-code > code:focus-visible {
   box-shadow: inset 0 0 0 2px var(--bg);
 }
 
+/* A line of code longer than its block shows that it goes on (DESIGN.md, "A scroll area shows that more lies beyond its
+   edge"): the box fades its text out over 64px at each edge that holds more, as the section track's row of pills does,
+   where the commands of the page For agents stopped mid-word at the block's edge with nothing to say they scroll (#812).
+   It is a mask on the box that scrolls, so that it lies over the text at its edge however the line is scrolled. A mask
+   cuts what the box paints, its focus ring too, so the focused box keeps the 2px band of the ring's white out of the
+   fade (the rule below): the ring stands whole, where it faded out at the edge with the text. How much of each fade is
+   drawn is a number the browser ties to the
+   box's own scroll (a scroll timeline: DESIGN.md "Focus and motion"): the start's comes in over the first 16px the line
+   moves and the end's goes over the last 16px, so that the line's last letters stand clear once it is scrolled to its
+   end. A block whose lines all fit scrolls nowhere and draws neither. The copy button copies the whole line whatever
+   the mask covers. */
+@property --code-start-fade {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --code-end-fade {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+pre.astro-code > code {
+  /* Four strips where the focus ring stands, drawn at no size until the box has the focus (below), then the fade */
+  mask-image:
+    linear-gradient(var(--bg), var(--bg)),
+    linear-gradient(var(--bg), var(--bg)),
+    linear-gradient(var(--bg), var(--bg)),
+    linear-gradient(var(--bg), var(--bg)),
+    linear-gradient(
+      to right,
+      color-mix(
+        in srgb,
+        var(--bg) calc(100% - var(--code-start-fade) * 100%),
+        transparent
+      ),
+      var(--bg) var(--space-64),
+      var(--bg) calc(100% - var(--space-64)),
+      color-mix(
+        in srgb,
+        var(--bg) calc(100% - var(--code-end-fade) * 100%),
+        transparent
+      )
+    );
+  mask-position:
+    0 var(--space-2),
+    0 calc(100% - var(--space-2)),
+    var(--space-2) 0,
+    calc(100% - var(--space-2)) 0,
+    0 0;
+  mask-size:
+    0 0,
+    0 0,
+    0 0,
+    0 0,
+    100% 100%;
+  mask-repeat: no-repeat;
+  animation-name: code-start-fade, code-end-fade;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(self inline);
+  animation-range:
+    0 var(--space-16),
+    calc(100% - var(--space-16)) 100%;
+}
+
+/* The focused box keeps its ring whole: the four strips of the mask, each 2px wide and 2px in from an edge, where the
+   ring's white stands (`outline-offset: -4px`), are drawn whole over the fade. The text under them is under the ring. */
+pre.astro-code > code:focus-visible {
+  mask-size:
+    100% var(--space-2),
+    100% var(--space-2),
+    var(--space-2) 100%,
+    var(--space-2) 100%,
+    100% 100%;
+}
+
+/* A browser that cannot tie an animation to a scroll (Safari before 26) runs the fades' animations at once and holds
+   their ends: the start's fade would stand over the first letters of every block, a block that fits too. There the box
+   draws no fade, as the section track draws none. */
+@supports not (animation-timeline: scroll()) {
+  pre.astro-code > code {
+    mask-image: none;
+  }
+}
+
+/* The two fades of a line of code, on the box's scroll timeline: the start's comes in as the line leaves its start, the
+   end's goes as the line reaches its end. They change only how much of the mask's fade is drawn. */
+@keyframes code-start-fade {
+  from {
+    --code-start-fade: 0;
+  }
+
+  to {
+    --code-start-fade: 1;
+  }
+}
+
+@keyframes code-end-fade {
+  from {
+    --code-end-fade: 1;
+  }
+
+  to {
+    --code-end-fade: 0;
+  }
+}
+
 /* The image outline (DESIGN.md, "Image outline"): every still drawn as a picture, a tile's still on the Atlas and on the
    Variants index, stands in a box of this class. The box clips the still to the media corners and draws a 1px outline of
    pure white at 10% just inside its edge, so that a dark still does not dissolve into the black page. It is the box's
@@ -387,7 +496,7 @@ input[type='range'].drawn-range {
   background: var(--s3);
   list-style: none;
   /* A pill brought into view by the keyboard stops short of the fade, whose width it is */
-  scroll-padding-inline: var(--space-56);
+  scroll-padding-inline: var(--space-64);
   scrollbar-width: none;
   pointer-events: auto;
 }
@@ -397,9 +506,13 @@ input[type='range'].drawn-range {
 }
 
 /* The sign that more pills lie beyond an edge, as the stage's row of tabs has it: the row fades into the capsule's ground
-   there, over as wide as a pill brought into view keeps clear. The fades are the track's own first and last items,
-   stuck to the edges of the box that scrolls, so that they stay where they are while the pills pass under them and take
-   no press. Each takes back its width and the gap beside it with a negative margin, so that no pill moves for it.
+   there, over as wide as a pill brought into view keeps clear. A fade drawn on the capsule's own ground shows only
+   through the letters it covers, so it has no solid part and is 64px, about twice the 34px between the words of two pills
+   (16px of a pill's side, the 2px gap, 16px of the next): wherever the track stands, the letters of a pill are in it,
+   faded and still seen. A fade of 56px whose last 24px were solid hid the next pill's words whole when they began in
+   those 24px, and the track at 390px showed two pills and an empty band (#811). The fades are the track's own first and
+   last items, stuck to the edges of the box that scrolls, so that they stay where they are while the pills pass under
+   them and take no press. Each takes back its width and the gap beside it with a negative margin, so that no pill moves for it.
    Whether an edge holds pills is where the track is scrolled, and the browser ties each fade to that itself (a scroll
    timeline of the track, DESIGN.md "Focus and motion"), so that under a wheel or a finger no frame shows a pill cut at
    an edge with no fade, which a script that marked the sides on each scroll drew a frame late (#611): the start's fade
@@ -411,7 +524,7 @@ input[type='range'].drawn-range {
   z-index: 1;
   flex: none;
   align-self: stretch;
-  width: var(--space-56);
+  width: var(--space-64);
   content: '';
   opacity: 0;
   pointer-events: none;
@@ -422,8 +535,8 @@ input[type='range'].drawn-range {
 
 .section-track::before {
   inset-inline-start: 0;
-  margin-inline-end: calc(-1 * (var(--space-56) + var(--space-2)));
-  background: linear-gradient(to right, var(--s3) var(--space-24), transparent);
+  margin-inline-end: calc(-1 * (var(--space-64) + var(--space-2)));
+  background: linear-gradient(to right, var(--s3), transparent);
   animation-name: row-start-fade;
   animation-timing-function: linear;
   animation-fill-mode: both;
@@ -433,8 +546,8 @@ input[type='range'].drawn-range {
 
 .section-track::after {
   inset-inline-end: 0;
-  margin-inline-start: calc(-1 * (var(--space-56) + var(--space-2)));
-  background: linear-gradient(to left, var(--s3) var(--space-24), transparent);
+  margin-inline-start: calc(-1 * (var(--space-64) + var(--space-2)));
+  background: linear-gradient(to left, var(--s3), transparent);
   animation-name: row-end-fade;
   animation-timing-function: linear;
   animation-fill-mode: both;

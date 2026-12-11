@@ -434,19 +434,19 @@ const SYSTEM_FILE: ContentFile = {
   },
 }
 
-test('stands Systems last on the Atlas while a system is published: its name, the number of systems, its sentence, a link to the systems’ index and the crop of the design tokens’ still', () => {
+test('stands Systems last on the Atlas while a system is published: its name, the number of systems, its sentence, a link to the systems’ index and the crop of the cover’s still', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [
       ...INDEX_FILES,
       entryFile('drawer', 'Drawer', 'components'),
-      entryFile('design-tokens', 'Design tokens', 'layout'),
+      entryFile('color-token', 'Token', 'layout'),
       SYSTEM_FILE,
     ],
     variantFiles: [
       variantFile('drawer--states', 'drawer'),
-      variantFile('design-tokens--sets', 'design-tokens', {
-        areaCrop: { x: 190, y: 316, width: 384 },
+      variantFile('color-token--accent', 'color-token', {
+        areaCrop: { x: 524, y: 156, width: 352 },
       }),
     ],
   })
@@ -462,10 +462,10 @@ test('stands Systems last on the Atlas while a system is published: its name, th
     description: 'The design systems, one page for each.',
     count: '1 system',
     titleStyle: '',
-    coverStyle: '--crop-zoom:2.66667;--crop-left:0.49479;--crop-top:0.82292',
+    coverStyle: '--crop-zoom:2.90909;--crop-left:1.48864;--crop-top:0.44318',
   })
   expect(systems?.cover?.address).toBe(
-    '/atlas/layout/design-tokens?variant=design-tokens--sets',
+    '/atlas/layout/color-token?variant=color-token--accent',
   )
 })
 
@@ -506,7 +506,7 @@ test('lays out the Systems tile with the areas: three tiles stand in one row at 
   ])
 })
 
-test('the Systems tile of the real catalog stands last, counts every system and shows a crop of the published design tokens’ still', () => {
+test('the Systems tile of the real catalog stands last, counts every system and shows a crop of the published color token’s still, its three tiers on the dark ground (#814)', () => {
   // Arrange
   const catalog = loadCatalog()
 
@@ -517,14 +517,14 @@ test('the Systems tile of the real catalog stands last, counts every system and 
   )
 
   // Assert
-  expect(SYSTEMS_COVER_VARIANT_ID).toBe('design-tokens--sets')
+  expect(SYSTEMS_COVER_VARIANT_ID).toBe('color-token--accent')
   expect([cover?.hasStill, cover?.areaCrop]).toEqual([
     true,
-    { x: 190, y: 316, width: 384 },
+    { x: 524, y: 156, width: 352 },
   ])
   expect([systems?.label, systems?.count, systems?.cover?.still]).toEqual([
     'Systems',
     '8 systems',
-    '/stills/design-tokens--sets.png',
+    '/stills/color-token--accent.png',
   ])
 })

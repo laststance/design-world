@@ -728,7 +728,20 @@ there and nowhere else on the page.
 
 The reading part follows 64px lower: from 64rem the contents ("On this page", 14px links, the second grey) stand in a
 column 200px wide beside a column of text 760px wide, and stay in view while the page scrolls, 24px under the top bar;
-below 64rem they stand above the text. The text is the article as Blume sets any article (its paragraphs and lists at
+below 64rem they stand above the text. The contents are a scrollspy, as Blume's own "On this page" is: the link of the
+part on screen is `aria-current="location"`, white, weight 600 and with the page tree's white bar of 2px beside it, 12px
+left of the column, never told by its colour alone (`features/decision/decision-contents.ts`). A part is on screen once
+its heading has come up to the line a press on its link scrolls it to (the page's `scroll-padding-top` and the heading's
+own `scroll-margin-top`: Read and Used for land 96px lower than the article's headings, so a line of 72px alone left
+the mark on the part before them); before any has, the first part is, and at the end of the page the last. A press on a
+link marks it at once and holds the mark while the page scrolls there, so that the mark does not run through the parts
+in between, until the heading arrives at its line, the scroll the press started ends, or the reader's own wheel,
+finger, key or Back takes over; the end of a scroll from before the press is not that end, nor is the end of the page
+when the part could not come up to its line (a short last part in a tall window). The wheel, a finger and the keyboard
+move the mark as they scroll, and nothing of it moves but the mark itself. The page decision names its first layout "Scrollspy",
+and its contents were a column that marked nothing (#813, the review's `pr747-dr-101`): a page that is its own specimen
+shows the thing its switch names. `tests/site/decision-page.spec.ts` scrolls the page with a wheel, a finger and the
+keyboard and presses a link, at 1280 and 390px. The text is the article as Blume sets any article (its paragraphs and lists at
 the measure; its tables, whose words stand in columns, at the column's width, their cells at 17px like any text to
 read), then the entry page's sections: Read and Used for (each entry the variants belong to, once, with its name,
 which leads to the entry, and what it is used for).
@@ -943,9 +956,13 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
     press and focus").
   - **Systems** is the twelfth area of the design: it holds system pages and not entries, so its tile links `/systems`
     (the top bar's own link to the section) and counts systems ("8 systems", the count the systems' index gives itself),
-    while the facts still count the areas that hold entries. Its picture is the part of the still of `design-tokens--sets`
-    (`SYSTEMS_COVER_VARIANT_ID`) that the variant's `areaCrop` boxes; the variant carries no `areaCover`, since its entry
-    stands in Styles, whose cover stays. Its title shares no name with another page's (#482).
+    while the facts still count the areas that hold entries. Its picture is the part of the still of `color-token--accent`
+    (`SYSTEMS_COVER_VARIANT_ID`) that the variant's `areaCrop` boxes: a token's three tiers written out (a primitive, the
+    semantic token that points at it, the component token that asks for that), how a design system names what it hands
+    a team, on the dark ground of every tile. The variant carries no `areaCover`, since its entry stands in Colour, whose
+    cover stays, and its crop is held to the rules of every cover (`area-cover-crops.test.ts`). It was the light shopping
+    form of `design-tokens--sets`, the one white picture of the grid and nothing of a system (#814, the reviews'
+    `pr747-dr-102`, `pr747-wd-101`). Its title shares no name with another page's (#482).
 - **The reading paths** stand under the Atlas's tiles, before its decisions, under the heading "Reading paths" and one
   sentence: four jobs, each a heading (22px, weight 500) with the number of its entries and its entries in order, as an
   ordered list of rows (#487). A row is the step's number (14px, the third grey, no part of the link) and the entry's name
@@ -2539,12 +2556,17 @@ takes no press where the track is not) and `section-track` (`theme.css`).
 - It is one row at every width. A window too narrow for every pill scrolls the track inside itself, as the stage's tabs
   scroll: a row of pills that wrapped took a second row from 640 to 1023px and left "Read" alone on it.
 - A track that scrolls says so, as the stage's row of tabs does: the row fades into the capsule's ground over
-  `--space-56` at each edge that holds more pills, tied to the track's scroll by the browser (a scroll timeline:
+  `--space-64` at each edge that holds more pills, a gradient with no solid part, tied to the track's scroll by the browser (a scroll timeline:
   "Focus and motion"; the start's fade comes in over the first 16px the track moves, the end's goes over the last 16px),
   so that no frame of a wheel or a swipe shows a pill cut with no fade (#611: marks that a script set on each scroll drew
   the fade a frame late; a browser with no scroll timelines, Safari before 26, draws no fade rather than one over the
   first pill at rest), and so that "Read" never lies wholly outside the capsule with nothing to say it is there (at 390px the system page showed 4
-  of its 5 pills and the exhibition 2 of its 6: the reviews' `pr339-vl-101`, `pr339-wd-101`). The fades are the track's
+  of its 5 pills and the exhibition 2 of its 6: the reviews' `pr339-vl-101`, `pr339-wd-101`). A fade of the capsule's own
+  ground shows only through the letters under it, so it is about twice the 34px between the words of two pills (16px of
+  a pill's side, the 2px gap, 16px of the next) and has no solid part: wherever the track stands, a pill's letters are in
+  it, faded and still seen. A fade of 56px whose last 24px were solid left Five ways to wait at 390px with two pills and
+  an empty band, the third pill's words starting in the solid part (#811, the reviews' `pr700-mi-104`, `pr700-wd-101`,
+  `pr723-mi-103`). The fades are the track's
   own `::before` and `::after`, stuck to the edges of the box that scrolls, and take no press. A pill the keyboard
   brings into view stops short of the fade (`scroll-padding-inline`). The stage's tabs also have a step with the number
   of tabs out of sight; the section track has the fade alone, since each pill is a link and a step would be one more
@@ -2563,7 +2585,9 @@ takes no press where the track is not) and `section-track` (`theme.css`).
 - Proof: `tests/site/frame-fit.spec.ts` counts the rows of the pills of the three exhibitions and the eight systems at
   390, 640, 768, 1023 and 1280px, and reads the track's ground; at 390px, with no script running, it reads that a track
   which holds pills out of sight draws its fade on that side and none at the other end, and
-  `components/section-track.test.ts` holds the reveal of a focused pill.
+  `components/section-track.test.ts` holds the reveal of a focused pill. `tests/site/section-track.spec.ts` reads every
+  page with a track at rest at 342, 390, 768 and 1280px: the fade has no solid part, and a track that holds pills past its
+  end has a pill's letters between a fifth and four fifths covered under its end fade.
 
 ### Equal cards
 
@@ -2813,7 +2837,11 @@ function, keyword or property and a package or model name (`ease-in`, `cubic-bez
 written in backticks in every page of the site's own that is no entry, so that it is code and one unit: the line of a
 frontmatter that is plain text (a source's "Look for:", an exhibition piece's "Try:") draws a name in backticks as code
 too (`lib/code-spans.ts`), where plain words broke "cubic-" over "bezier(0.16, 1, 0.3, 1)" and "ease-" over "in-out" (the
-reviews' `pr339-wd-107`, `pr350-wd-104`); `content-names.test.ts` fails on such a name written as plain words. A block of
+reviews' `pr339-wd-107`, `pr350-wd-104`); `content-names.test.ts` fails on such a name written as plain words. A name of
+a library's code in the sentences of a system page's library (`createTheme`, `theme.spacing(2)`,
+`--mui-palette-primary-main`, written by `features/system/system-libraries.ts`) stands in backticks too and is drawn as
+code (`ProseRuns`), where on a phone "--" ended a line and "--mui-palette-primary-" broke from "main" (#812, the review's
+`pr747-vl-101`; `tests/site/code-lines.spec.ts`). A block of
 words (a paragraph, a list item of any page, a definition, a table cell, a caption) is set with `pretty`, so that none
 ends on one word alone ("only." alone on the About and Licence list items: the reviews' `pr339-mi-102`);
 `feedback-rules.test.ts` fails when a documentation page or an entry page leaves one of them out. A short block of two
@@ -3394,7 +3422,7 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   stuck names and its first level's rows at the box's edge ("The page tree"), the start fade of the search dialog's
   chips ("Search"), and the fades at the ends of a row of pills or tabs that scrolls sideways, the section track's
   ("Section track") and the stage's tabs' ("The stage"), whose keyframes `row-start-fade` and `row-end-fade` stand in
-  `theme.css` (#611). A browser scrolls a box on a thread of its own under a wheel or a finger and draws the frame
+  `theme.css` (#611), and the fades of a line of code longer than its block (`code-start-fade` and `code-end-fade`, #812). A browser scrolls a box on a thread of its own under a wheel or a finger and draws the frame
   before a script hears the scroll, so a script that answered the scroll hid the tree's cut row a frame late, and each
   row blinked cut through its letters (`pr564-mi-102`). Nor does every scroll-driven animation keep up: a view timeline
   on each row of the tree was drawn a frame late in all three engines under a wheel (`pr610-dr-102`), where one
@@ -3402,8 +3430,9 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   film of the painted frames tells them apart (`tests/site/page-tree.spec.ts`). Such an animation is a state of where
   the box stands, not a movement in time: it stands outside `prefers-reduced-motion: no-preference` and holds for a
   reader who asked for less (the scroll is its clock, so the 0.01ms of `reduce` changes nothing of it). Its keyframes
-  change only how much of a part is drawn: its `opacity`, whether it takes a press (`pointer-events`), or the height of
-  one of the tree's covers (`transform: scaleY`), whose edge follows the edge of a row the content carries, so that it
+  change only how much of a part is drawn: its `opacity`, how much of a mask's fade is drawn (a code block's
+  `--code-start-fade` and `--code-end-fade`, numbers from 0 to 1 registered with `@property`, so that they ease), whether
+  it takes a press (`pointer-events`), or the height of one of the tree's covers (`transform: scaleY`), whose edge follows the edge of a row the content carries, so that it
   moves only as the content moves; never a place or a turn (`style-tokens.test.ts` holds the style sheets' rules and
   names each such animation, and `components/tree-covers.test.ts` holds the keyframes the covers' script writes). It is
   written in longhands: the
@@ -4070,6 +4099,16 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   area. A box whose subject is the lack of a sign (a bar that is hidden, shown beside the box that gives the cue) says so,
   `data-no-scroll-cue="<why, in 20 characters or more>"`. Test: `tests/site/specimen-scroll-cues.spec.ts` opens every specimen page as a
   phone at 342 and 390px and reads every scroll area (`tests/site/scroll-cues.ts`), proved on a page that is wrong in one way each.
+  The site's own pages hold to it as well, and a fade there is judged by what it covers, not by being drawn: a fade of the
+  box's own ground shows only through the letters under it, so it is about twice the gap between the letters of two
+  items and has no solid part, so that wherever the box stands an item's letters are in it, faded and still seen (the
+  section track, 64px: "Section track", #811; the search dialog's lists, 64px: "Search"). A code block whose line is
+  longer than its box fades its text over 64px at each edge that holds more, by a mask on the box tied to its own scroll
+  (`pre.astro-code > code`, `theme.css`); the copy button still copies the whole line. A mask cuts what the box paints,
+  its focus ring too, so the focused box keeps the 2px band of the ring's white out of the fade (four strips of the mask
+  over it), and a browser with no scroll timelines draws no fade, where it would hold the start's fade over every block.
+  The commands of the page For agents stopped mid-word at the box's edge at every width (#812, the reviews'
+  `pr747-mi-102`, `pr747-vl-102`). Test: `tests/site/section-track.spec.ts` and `tests/site/code-lines.spec.ts`.
   A table whose width follows the window does not count on a column the edge happens to cut: at one width the edge falls
   between two columns, and at another it cuts a column through the blank end of its short values, so that nothing looks
   cut. It fades its edge while more lies past it, and the fade is gone at the end; a column the keyboard brings in from

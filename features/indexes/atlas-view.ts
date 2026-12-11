@@ -46,10 +46,13 @@ export const ATLAS_LEAD =
 const EAGER_TILES = 3
 
 /**
- * The variant whose still stands for Systems on the Atlas: a made-up app styled by a switch of token sets, which is what a
- * design system hands a team. Its file names the box of the still the tile shows (`areaCrop`), as an area's cover does.
+ * The variant whose still stands for Systems on the Atlas: a token's three tiers written out (a primitive, the semantic
+ * token that points at it, the component token that asks for that), which is how a design system names what it hands a
+ * team, on the dark ground every tile shares. Its file names the box of the still the tile shows (`areaCrop`), as an
+ * area's cover does. It was a light shopping form of a made-up app, the one white picture of the grid and nothing of a
+ * system (#814).
  */
-export const SYSTEMS_COVER_VARIANT_ID = 'design-tokens--sets'
+export const SYSTEMS_COVER_VARIANT_ID = 'color-token--accent'
 
 /**
  * One place the Atlas draws as a tile: a live area, or Systems, the twelfth area of the design, which holds system pages

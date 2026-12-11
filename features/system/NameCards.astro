@@ -2,8 +2,9 @@
 /**
  * Cards whose headings are names as code writes them (a token family, a part of a library's theme): each name in `<code>`
  * with a break opportunity after each of its parts ({@link tokenNameParts}), so that a long identifier wraps between its
- * parts and never inside a word, and the site's words under it. The columns come from the number of cards and the longest
- * name ({@link cardColumnsStyle}).
+ * parts and never inside a word, and the site's words under it, a name of code among them set as code and one unit
+ * ({@link ProseRuns}: `--mui-palette-primary-main` broke at its hyphens as plain words, #812). The columns come from the
+ * number of cards and the longest name ({@link cardColumnsStyle}).
  *
  * Rendered by {@link SystemPage} for a system's token families and for the parts of its library's theme.
  *
@@ -12,6 +13,7 @@
  * <NameCards cards={[{ name: 'md.sys.*', says: 'System tokens.' }]} longestWord={8} />
  * ```
  */
+import ProseRuns from '../entry/ProseRuns.astro'
 import { cardColumnsStyle } from './card-columns.ts'
 import { tokenNameParts } from './system-view.ts'
 
@@ -41,7 +43,9 @@ const { cards, longestWord } = Astro.props
           ))}
         </code>
       </h3>
-      <p>{card.says}</p>
+      <p>
+        <ProseRuns text={card.says} />
+      </p>
     </li>
   ))}
 </ul>
