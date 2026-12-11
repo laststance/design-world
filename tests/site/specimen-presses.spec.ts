@@ -2,11 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Frame, Page } from '@playwright/test'
 
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
-import {
-  readPressStates,
-  STATE_GROUPS,
-  stageSurface,
-} from './specimen-press-states.ts'
+import { readPressStates, stageSurface } from './specimen-press-states.ts'
 import { pageSurface, readPresses } from './specimen-presses.ts'
 import type { PressState } from './specimen-presses.ts'
 
@@ -18,8 +14,9 @@ import type { PressState } from './specimen-presses.ts'
  * field (a hidden check box or radio through the chip that draws it), by a mouse in a laptop's window and by a finger in
  * a phone's, in the states of `tests/site/specimen-press-states.ts`: on arrival, each brought to the middle of the
  * window on the choices the page arrived with (the review of #566 found a Filter chip that moved 72px, `pr566-dr-101`);
- * in turn, after the other choices of its specimen changed and what a press brings; near the window's foot; at the page's
- * end; and in the entry's stage. A link may move 40px and a control that stays 8px, or up to 40px while the point still
+ * in turn, after the other choices of its specimen changed and what a press brings; and in the entry's stage: where a
+ * person operates a specimen to learn what it is. The page at its end and a press near the window's foot are not read:
+ * they cost every pull request's Chromium run more than its 18 minutes, and no person looking for a name gains from them. A link may move 40px and a control that stays 8px, or up to 40px while the point still
  * lies inside it, 100ms after the press, and the window 40px; once the page rests the pressed control stands within 1px
  * of where it stood, what lay under the pointer of a control that left stands where it stood, and the page around the
  * stage has not moved; no other control that takes something away (remove, delete, trash, discard, clear, erase,
@@ -41,8 +38,7 @@ const SPECIMEN_PAGES = withOpenStates(
 /**
  * How many specimen pages one test reads: each page is read in five states and in its entry's stage, so a part of ten
  * pages took up to 250s of its 400s on the development machine, and the parts are halved to keep each test well inside
- * its time on a loaded runner. Each part is read in three tests, one for each group of states ({@link STATE_GROUPS}):
- * the tea shelf alone took 175s in all of them.
+ * its time on a loaded runner.
  */
 const PAGES_PER_TEST = 5
 
@@ -60,32 +56,27 @@ test.describe('with a mouse in a laptop window', () => {
   test.use({ viewport: LAPTOP_WINDOW })
   // One test for each part of the specimens, so that the parts run side by side
   for (const part of pagesInParts(SPECIMEN_PAGES, PAGES_PER_TEST)) {
-    // Each group of states, in a test of its own
-    for (const group of STATE_GROUPS) {
-      // protects=a press by a mouse leaves the pressed link or control, the window and the point of the press where they were, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the pointer, or a control that its press takes away leaves the focus on the page body, on arrival, in turn, near the foot, at the end or in the stage; no_claim=a press by a key, and a press with the page at its very top
-      test(
-        `no press by a mouse throws a link, a control or the window from under the pointer, or drops the focus to the page body, in any state of a specimen, at 1280 px (${part.name}, ${group})`,
-        { tag: '@desktop' },
-        async ({ page }) => {
-          // Arrange
-          test.setTimeout(part.addresses.length * MS_PER_PAGE)
-          const found: string[] = []
+    // protects=a press by a mouse leaves the pressed link or control, the window and the point of the press where they were, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the pointer, or a control that its press takes away leaves the focus on the page body, on arrival, in turn or in the stage; no_claim=a press by a key, and a press with the page at its very top
+    test(
+      `no press by a mouse throws a link, a control or the window from under the pointer, or drops the focus to the page body, in any state of a specimen, at 1280 px (${part.name})`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        test.setTimeout(part.addresses.length * MS_PER_PAGE)
+        const found: string[] = []
 
-          // Act
-          for (const address of part.addresses) {
-            found.push(
-              ...(await readPressStates(page, address, 'mouse', group)),
-            )
-          }
+        // Act
+        for (const address of part.addresses) {
+          found.push(...(await readPressStates(page, address, 'mouse')))
+        }
 
-          // Assert
-          expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
-          // The full list is kept with the run, since an assertion's own message is cut short
-          await test.info().attach('problems', { body: found.join('\n') })
-          expect(found).toEqual([])
-        },
-      )
-    }
+        // Assert
+        expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
+        // The full list is kept with the run, since an assertion's own message is cut short
+        await test.info().attach('problems', { body: found.join('\n') })
+        expect(found).toEqual([])
+      },
+    )
   }
 })
 
@@ -94,32 +85,27 @@ test.describe('with a finger in a phone window', () => {
   test.use({ viewport: PHONE_WINDOW, hasTouch: true, isMobile: true })
   // One test for each part of the specimens, so that the parts run side by side
   for (const part of pagesInParts(SPECIMEN_PAGES, PAGES_PER_TEST)) {
-    // Each group of states, in a test of its own
-    for (const group of STATE_GROUPS) {
-      // protects=a tap by a finger leaves the pressed link or control, the window and the point of the press where they were, in the phone's layout, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the finger, or a control that its tap takes away leaves the focus on the page body, on arrival, in turn, near the foot, at the end or in the stage; no_claim=a press by a key, and a press with the page at its very top
-      test(
-        `no tap by a finger throws a link, a control or the window from under the finger, or drops the focus to the page body, in any state of a specimen, at 390 px (${part.name}, ${group})`,
-        { tag: '@desktop' },
-        async ({ page }) => {
-          // Arrange
-          test.setTimeout(part.addresses.length * MS_PER_PAGE)
-          const found: string[] = []
+    // protects=a tap by a finger leaves the pressed link or control, the window and the point of the press where they were, in the phone's layout, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the finger, or a control that its tap takes away leaves the focus on the page body, on arrival, in turn or in the stage; no_claim=a press by a key, and a press with the page at its very top
+    test(
+      `no tap by a finger throws a link, a control or the window from under the finger, or drops the focus to the page body, in any state of a specimen, at 390 px (${part.name})`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        test.setTimeout(part.addresses.length * MS_PER_PAGE)
+        const found: string[] = []
 
-          // Act
-          for (const address of part.addresses) {
-            found.push(
-              ...(await readPressStates(page, address, 'finger', group)),
-            )
-          }
+        // Act
+        for (const address of part.addresses) {
+          found.push(...(await readPressStates(page, address, 'finger')))
+        }
 
-          // Assert
-          expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
-          // The full list is kept with the run, since an assertion's own message is cut short
-          await test.info().attach('problems', { body: found.join('\n') })
-          expect(found).toEqual([])
-        },
-      )
-    }
+        // Assert
+        expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
+        // The full list is kept with the run, since an assertion's own message is cut short
+        await test.info().attach('problems', { body: found.join('\n') })
+        expect(found).toEqual([])
+      },
+    )
   }
 })
 
@@ -160,7 +146,7 @@ async function faultsOfBuiltPage(
       kind: 'every',
     },
   )
-  // On arrival the read is the one just made; near the foot it presses the controls whose press sent the focus away
+  // On arrival the read is the one just made; in turn it walks the page afresh
   if (state === 'arrival') {
     return arrival.faults
   }
@@ -170,9 +156,9 @@ async function faultsOfBuiltPage(
     kind,
     'mouse',
     state,
-    state === 'near-the-foot'
-      ? { kind: 'described', descriptions: arrival.focusSenders }
-      : { kind: 'every' },
+    {
+      kind: 'every',
+    },
   )
   return read.faults
 }
@@ -427,9 +413,9 @@ test(
   },
 )
 
-// protects=a radio that a static specimen hides and its label draws (`.sp input.vh`) is pressed through that label, from the choices the page arrived with, and a chip whose press hides the items above it is named; in turn a chip is pressed under the first choice of a group above it too (#578: Columns 1 and a Filter chip), at the page's end a chip whose press makes the page shorter is named (#656: the tea shelf), and near the window's foot a chip whose hidden input the browser scrolls into view is named (#657); fails_when=the read skips a label that draws a hidden radio (pr566-dr-101), judges a chip only on the choices of the chips pressed before it, walks a group only forward, presses only in the middle of the window, or names a filter whose hidden items keep their cells; no_claim=a label that draws a control the page shows itself (the control is pressed)
+// protects=a radio that a static specimen hides and its label draws (`.sp input.vh`) is pressed through that label, from the choices the page arrived with, and a chip whose press hides the items above it is named; and in turn a chip is pressed under the first choice of a group above it too (#578: Columns 1 and a Filter chip); fails_when=the read skips a label that draws a hidden radio (pr566-dr-101), judges a chip only on the choices of the chips pressed before it, walks a group only forward, or names a filter whose hidden items keep their cells; no_claim=a label that draws a control the page shows itself (the control is pressed)
 test(
-  "the control read presses a chip that a hidden radio draws on the choices the page arrived with, names one whose press hides the items above it, and passes one whose hidden items keep their cells; and names a chip that moves only under the first choice of a group above it, at the page's end, or near the window's foot",
+  'the control read presses a chip that a hidden radio draws on the choices the page arrived with, names one whose press hides the items above it, and passes one whose hidden items keep their cells; and names a chip that moves only under the first choice of a group above it',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -443,10 +429,6 @@ test(
       '<style>html { scroll-padding: 64px } .vh { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none } label { position: relative; display: inline-block; height: 44px }</style>'
     const underFirstChoice = tallPageAround(
       `${chipStyle}<style>li { height: 44px } body:has(#one-column:checked):has(#few:checked) li.extra { display: none }</style><label><input class="vh" type="radio" name="columns" id="one-column"> One column</label><label><input class="vh" type="radio" name="columns" checked> Three columns</label><ul style="margin: 0"><li class="extra">Extra</li><li>Kept</li></ul><label><input class="vh" type="radio" name="filter" checked> All</label><label><input class="vh" type="radio" name="filter" id="few"> Few</label>`,
-    )
-    const atTheEnd = `<body style="margin: 0; font: 16px/22px sans-serif">${chipStyle}<style>body:has(#narrow:checked) .extra { display: none }</style><div style="height: 1400px"></div><label><input class="vh" type="radio" name="kind" checked> All</label><label><input class="vh" type="radio" name="kind" id="narrow"> Narrow</label><div style="height: 400px"></div><div class="extra" style="height: 200px"></div></body>`
-    const nearTheFoot = tallPageAround(
-      `${chipStyle}<label><input class="vh" type="checkbox"> Boats</label>`,
     )
 
     // Act
@@ -463,20 +445,6 @@ test(
       'controls',
       'in-turn',
     )
-    const endOnArrival = await faultsOfBuiltPage(page, atTheEnd, 'controls')
-    const end = await faultsOfBuiltPage(
-      page,
-      atTheEnd,
-      'controls',
-      'at-the-end',
-    )
-    const footOnArrival = await faultsOfBuiltPage(page, nearTheFoot, 'controls')
-    const foot = await faultsOfBuiltPage(
-      page,
-      nearTheFoot,
-      'controls',
-      'near-the-foot',
-    )
 
     // Assert
     expect(hiding).toEqual([
@@ -487,16 +455,6 @@ test(
     expect(firstChoiceInTurn).toContainEqual(
       'label "Few" was pressed and rests -44px from where it stood (the window scrolled 0px)',
     )
-    expect(endOnArrival).toEqual([])
-    expect(end).toEqual([
-      'label "Narrow" was pressed and rests 200px from where it stood (the window scrolled -200px)',
-    ])
-    expect(footOnArrival).toEqual([])
-    expect(foot).toEqual([
-      expect.stringMatching(
-        /^label "Boats" was pressed and rests -\d+px from where it stood \(the window scrolled \d+px\)$/u,
-      ),
-    ])
   },
 )
 

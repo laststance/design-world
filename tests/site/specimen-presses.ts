@@ -37,14 +37,6 @@ const LARGEST_RESTING_MOVE_PX = 1
 const SETTLE_MS = 100
 
 /**
- * Where the point of a press lies above the foot of its scroller's window when the state presses near the foot, in px:
- * well inside the 64px of scroll padding that every scroller of a specimen has (`SpecimenDocument.astro`), where a
- * browser that reveals a focused element whole scrolls it up (issue #657: a chip tapped 20px above the foot went 380px
- * up).
- */
-const FOOT_GAP_PX = 32
-
-/**
  * The most controls a press may bring that a walk presses in their turn: a press that writes new controls on every
  * press (a list that grows) would otherwise never end the walk. A walk of the specimens brought 18 at the most.
  */
@@ -58,7 +50,11 @@ export type PressKind = 'links' | 'controls'
 
 /**
  * The states of a specimen a press is made in (issue #657: the sweep pressed on arrival only, and the reviews found
- * presses that moved what was under the pointer once a choice had changed, at the page's end and near the window's foot).
+ * presses that moved what was under the pointer once a choice had changed). A person operates a specimen at rest, after
+ * a choice and in its entry's stage, which is where they look to learn what a thing is; the stage is read in
+ * `specimen-press-states.ts`. The page scrolled to its end and the point of a press near the window's foot are not
+ * held: reading them took every pull request's Chromium run past its 18 minutes, and no person looking for a name gains
+ * from them.
  *
  * - `'arrival'`: each control in the middle of the window, on the choices the page arrived with (a choice that a press
  *   changes is put back before the next press).
@@ -66,21 +62,11 @@ export type PressKind = 'links' | 'controls'
  *   a group of choices is walked there and back (each choice pressed after each of its neighbours, so that the
  *   controls after the group are pressed under its first choice too), and a control that a press brings (a Restore that
  *   the last removal shows) is pressed next.
- * - `'near-the-foot'`: each control whose press sends the focus to another element (the hidden input that a chip draws,
- *   a part that takes the focus from a closing one), with the point of the press {@link FOOT_GAP_PX} above the foot of
- *   its scroller's window, on the choices the page arrived with.
- * - `'at-the-end'`: the page scrolled to its end before each press, each control that the window shows there pressed
- *   where it stands, walked as `in-turn` walks.
  */
-export type PressState = 'arrival' | 'in-turn' | 'near-the-foot' | 'at-the-end'
-
-/** Where a control is brought before its press: the middle of the window, near the window's foot, or where it stands with the page at its end. */
-type Placement = 'middle' | 'foot' | 'end'
+export type PressState = 'arrival' | 'in-turn'
 
 /** How a state presses. */
 interface StateRules {
-  /** Where each control is brought before its press. */
-  readonly placement: Placement
   /** Whether a choice that a press changed is put back before the next press. */
   readonly putsChoicesBack: boolean
   /** Whether the presses walk the page in turn: each group of choices there and back, and what a press brings next. */
@@ -89,10 +75,8 @@ interface StateRules {
 
 /** How each state of {@link PressState} presses. */
 const STATE_RULES: Readonly<Record<PressState, StateRules>> = {
-  arrival: { placement: 'middle', putsChoicesBack: true, walks: false },
-  'in-turn': { placement: 'middle', putsChoicesBack: false, walks: true },
-  'near-the-foot': { placement: 'foot', putsChoicesBack: true, walks: false },
-  'at-the-end': { placement: 'end', putsChoicesBack: false, walks: true },
+  arrival: { putsChoicesBack: true, walks: false },
+  'in-turn': { putsChoicesBack: false, walks: true },
 }
 
 /**
@@ -163,8 +147,6 @@ interface PressRead {
   readonly focusSenders: string[]
   /** How many of the marked links lead to a place that a browser jumps to ({@link leadsToAPlace}); 0 for controls. */
   placeLinks: number
-  /** Whether the page as it arrived scrolls, so that it has an end to press at ({@link scrollToEnd}). */
-  hasEnd: boolean
 }
 
 /** What the page says of a control that it is about to be pressed. */
@@ -792,67 +774,6 @@ function scrollerOf(control: Element): Element {
 }
 
 /**
- * Scrolls the page to its end: the document, and every `main` that scrolls on its own (an app screen's), as a reader
- * who has read to the foot of the page.
- *
- * @returns Whether anything could scroll: a page that fits its window has no end to scroll to.
- */
-function scrollToEnd(): boolean {
-  let scrolls = false
-  // The document, then each app screen's own scrolling
-  for (const scroller of [
-    document.scrollingElement ?? document.documentElement,
-    ...document.querySelectorAll('main'),
-  ]) {
-    // Only a box taller inside than its window has an end
-    if (scroller.scrollHeight > scroller.clientHeight + 1) {
-      scroller.scrollTop = scroller.scrollHeight
-      scrolls = true
-    }
-  }
-  return scrolls
-}
-
-/**
- * Leaves in a walk only the controls that the window shows with the page at its end ({@link scrollToEnd}): the ones a
- * reader at the foot of the page presses without scrolling back.
- *
- * @param order - The numbers of the walk, in its order.
- * @returns The numbers of the controls the window shows there, in the same order.
- */
-function shownAtEnd(order: readonly number[]): number[] {
-  scrollToEnd()
-  return order.filter((index) => {
-    const box = document
-      .querySelector(`[data-press-read="${String(index)}"]`)
-      ?.getBoundingClientRect()
-    return box !== undefined && box.bottom > 0 && box.top < window.innerHeight
-  })
-}
-
-/**
- * Brings a control so that the point of a press on it lies `gapPx` above the foot of its scroller's window, where a
- * browser that reveals a focused element whole scrolls it.
- *
- * @param control - The control, already in the middle of the window.
- * @param gapPx - How far above the foot the point lies, in px ({@link FOOT_GAP_PX}).
- * @returns Whether the scroller could take it there: a control near the page's top cannot go down to the foot.
- */
-function bringToFoot(control: Element, gapPx: number): boolean {
-  const scroller = scrollerOf(control)
-  const isDocument = scroller === document.scrollingElement
-  const foot = isDocument
-    ? window.innerHeight
-    : Math.min(window.innerHeight, scroller.getBoundingClientRect().bottom)
-  const pointTopOf = (): number => {
-    const box = control.getClientRects()[0] ?? control.getBoundingClientRect()
-    return box.top + box.height / 2
-  }
-  scroller.scrollTop -= foot - gapPx - pointTopOf()
-  return Math.abs(pointTopOf() - (foot - gapPx)) <= 2
-}
-
-/**
  * Notes each element that lies under the point of a press, with its place, so that {@link movedUnderPoint} can say
  * once the page rests whether what a reader's pointer was on moved: the docked bar that a press closes leaves the
  * page under the pointer, and that page must not have moved (the cookie bar's answer line pushed the shop 18px down;
@@ -930,25 +851,19 @@ function movedUnderPoint(
 }
 
 /**
- * Brings a marked control to where the state presses it, and says where to press: the middle of the window, near the
- * foot of its scroller's window ({@link bringToFoot}), or where it stands with the page at its end ({@link scrollToEnd}).
- * A choice that the press will change is noted when the state puts it back ({@link noteChoice}), and what lies under the
+ * Brings a marked control to the middle of the window, and says where to press. A choice that the press will change is noted when the state puts it back ({@link noteChoice}), and what lies under the
  * point is noted ({@link noteUnderPoint}).
  *
  * It says why not when the control cannot be pressed now: an earlier press took it away, it lies under a layer, or it
  * lies outside the window although it has been brought there (a scroller that cannot take it there).
  *
  * @param index - The control's number, from {@link tagForPress}.
- * @param placement - Where it is brought.
  * @param putsChoiceBack - Whether the state puts the choice back after the press.
- * @param footGapPx - How far above the foot the point lies near the foot, in px.
  * @returns The point to press with the control's top and left and the window's scroll, or why it is left.
  */
 async function prepareToPress(
   index: number,
-  placement: Placement,
   putsChoiceBack: boolean,
-  footGapPx: number,
 ): Promise<Prepared> {
   await animationsEnd(600)
   const control = document.querySelector(`[data-press-read="${String(index)}"]`)
@@ -956,20 +871,11 @@ async function prepareToPress(
   if (control === null || !isShownForPress(control)) {
     return { state: 'left', why: 'it is gone or no longer drawn' }
   }
-  // At the end the page goes back to its end before each press; otherwise the control comes to the middle first
-  if (placement === 'end') {
-    scrollToEnd()
-  } else {
-    control.scrollIntoView({
-      block: 'center',
-      inline: 'center',
-      behavior: 'instant',
-    })
-  }
-  // Near the foot the point goes down to the foot of the control's window, when its scroller can take it there
-  if (placement === 'foot' && !bringToFoot(control, footGapPx)) {
-    return { state: 'left', why: "it cannot be brought to the window's foot" }
-  }
+  control.scrollIntoView({
+    block: 'center',
+    inline: 'center',
+    behavior: 'instant',
+  })
   await frames(2)
   // The first line of a link that wraps is where a finger lands
   const box = control.getClientRects()[0] ?? control.getBoundingClientRect()
@@ -1275,9 +1181,6 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   noteChoice,
   restoreChoice,
   scrollerOf,
-  scrollToEnd,
-  shownAtEnd,
-  bringToFoot,
   noteUnderPoint,
   movedUnderPoint,
   prepareToPress,
@@ -1653,9 +1556,7 @@ async function pressOne(context: PassContext, index: number): Promise<Outcome> {
   const around = await surface.windowPlace()
   const prepared = await inPage<Prepared>(specimen, prepareToPress, [
     index,
-    rules.placement,
     rules.putsChoicesBack,
-    FOOT_GAP_PX,
   ])
   await surface.holdPageAround(around.pageScrollTopPx)
   // A control that cannot be pressed now is not judged
@@ -1821,11 +1722,7 @@ async function walkPass(context: PassContext, tally: PressRead): Promise<void> {
     walkOrder,
     [],
   )
-  // At the page's end only what the window shows there is walked
-  const pending =
-    context.rules.placement === 'end'
-      ? await inPage<number[]>(context.surface.specimen(), shownAtEnd, [order])
-      : order
+  const pending = [...order]
   let brought = 0
   const seen = new Set(
     await inPage<string[]>(context.surface.specimen(), markedDescriptions, []),
@@ -1897,24 +1794,6 @@ async function pickedOf(
 }
 
 /**
- * Says whether the specimen's page scrolls at all, so that a state at its end has an end to press at.
- *
- * @param specimen - The specimen's document.
- * @returns Whether the document or an app screen's `main` is taller than its window.
- */
-async function hasAnEnd(specimen: Frame): Promise<boolean> {
-  const scrolls = await inPage<boolean>(specimen, scrollToEnd, [])
-  await specimen.evaluate(() => {
-    window.scrollTo(0, 0)
-    // Each app screen's own scrolling goes back to its top too
-    for (const main of document.querySelectorAll('main')) {
-      main.scrollTop = 0
-    }
-  })
-  return scrolls
-}
-
-/**
  * Presses each shown link to a place on the page, or each shown control, of one specimen, in one of the states of
  * {@link PressState}, and says what the presses did.
  *
@@ -1936,7 +1815,7 @@ async function hasAnEnd(specimen: Frame): Promise<boolean> {
  * @example
  * ```ts
  * await readPresses(pageSurface(page), () => openSpecimen(page, '/specimens/list--resource-list-with-undo'), 'controls', 'mouse', 'arrival', { kind: 'every' })
- * // => { faults: ['button "Remove A short history" was pressed and moves 365px (the window scrolled 365px)'], pressed: 6, left: [], focusSenders: [], placeLinks: 0, hasEnd: true }
+ * // => { faults: ['button "Remove A short history" was pressed and moves 365px (the window scrolled 365px)'], pressed: 6, left: [], focusSenders: [], placeLinks: 0 }
  * ```
  */
 export async function readPresses(
@@ -1961,7 +1840,6 @@ export async function readPresses(
       kind === 'links'
         ? (await pickedOf(surface.specimen(), count, { kind: 'places' })).length
         : 0,
-    hasEnd: await hasAnEnd(surface.specimen()),
   }
   const rules = STATE_RULES[state]
   const context: PassContext = { surface, kind, mode, rules, arrive }

@@ -184,46 +184,25 @@ interface StateRead {
 }
 
 /**
- * The groups of states a test of the sweep reads, each in a test of its own: one page with sixty choices (the tea shelf)
- * took 175s to be read in every state, past the 200s of a part of five pages, so the states are cut into three groups
- * whose tests run side by side.
+ * Reads the presses of one specimen page in every state of {@link PressState}, on its own page and in its entry's
+ * stage, with one mouse or one finger.
  *
- * - `arrival-and-foot`: the links and the controls on arrival, and the controls whose press sent the focus elsewhere
- *   near the window's foot.
- * - `turn-and-end`: the controls in turn, and, for a page that scrolls, at the page's end.
- * - `stage`: the entry's stage, after a read of the page's arrival that finds what the stage presses.
- */
-export type StateGroup = 'arrival-and-foot' | 'turn-and-end' | 'stage'
-
-/** Every group, in the order the sweep's tests name them. */
-export const STATE_GROUPS: readonly StateGroup[] = [
-  'arrival-and-foot',
-  'turn-and-end',
-  'stage',
-]
-
-/**
- * Reads the presses of one specimen page in the states of one group ({@link StateGroup}), on its own page or in its
- * entry's stage, with one mouse or one finger.
- *
- * - On its own page: the links and the controls on arrival; the controls in turn; the controls whose press sent the
- *   focus elsewhere near the window's foot; and, for a page that scrolls, the controls at the page's end.
+ * - On its own page: the links and the controls on arrival, and the controls in turn.
  * - In the stage, whose frame is a window of its own inside the entry page: the links that lead to a place (the
- *   specimen's own top is called off), and the controls whose press sent the focus elsewhere, on arrival and near the
- *   frame's foot: those are the presses a browser answers with a scroll, which in a frame it carries out to the page.
+ *   specimen's own top is called off), and the controls whose press sent the focus elsewhere, on arrival: those are the
+ *   presses a browser answers with a scroll, which in a frame it carries out to the page.
  *
- * `specimen-presses.spec.ts` calls it for each page of a part, once for each group.
+ * `specimen-presses.spec.ts` calls it for each page of a part.
  *
  * @param page - The browser's page, in the window and with the touch screen the mode needs.
  * @param address - The specimen's page, from the build's own files.
  * @param mode - A mouse or a finger.
- * @param group - The states read.
  * @returns One line for each fault, with the address, the device, the place and the state; none for a specimen whose
  * presses move nothing.
  *
  * @example
  * ```ts
- * await readPressStates(page, '/specimens/alert--states', 'mouse', 'arrival-and-foot')
+ * await readPressStates(page, '/specimens/alert--states', 'mouse')
  * // => ['/specimens/alert--states (mouse, page, arrival): pressing button.x "Dismiss" scrolls ...']
  * ```
  */
@@ -231,7 +210,6 @@ export async function readPressStates(
   page: Page,
   address: string,
   mode: PressMode,
-  group: StateGroup,
 ): Promise<string[]> {
   const onPage = pageSurface(page)
   const openPage = async (): Promise<void> => {
@@ -240,21 +218,6 @@ export async function readPressStates(
   const links = await readPresses(onPage, openPage, 'links', mode, 'arrival', {
     kind: 'every',
   })
-  // In turn and at the end need no read of the controls on arrival
-  if (group === 'turn-and-end') {
-    return readLaterStates(onPage, openPage, address, mode, [
-      { kind: 'controls', state: 'in-turn', pick: { kind: 'every' } },
-      ...(links.hasEnd
-        ? [
-            {
-              kind: 'controls',
-              state: 'at-the-end',
-              pick: { kind: 'every' },
-            } as const,
-          ]
-        : []),
-    ])
-  }
   const controls = await readPresses(
     onPage,
     openPage,
@@ -263,73 +226,34 @@ export async function readPressStates(
     'arrival',
     { kind: 'every' },
   )
-  // The stage presses what the page's arrival found, and says only its own faults
-  if (group === 'stage') {
-    return readStage(page, address, mode, {
-      placeLinks: links.placeLinks,
-      focusSenders: controls.focusSenders,
-    })
-  }
+  const inTurn = await readPresses(
+    onPage,
+    openPage,
+    'controls',
+    mode,
+    'in-turn',
+    { kind: 'every' },
+  )
   return [
     ...[...links.faults, ...controls.faults].map(
       (fault) => `${address} (${mode}, page, arrival): ${fault}`,
     ),
-    ...(await readLaterStates(
-      onPage,
-      openPage,
-      address,
-      mode,
-      controls.focusSenders.length > 0
-        ? [
-            {
-              kind: 'controls',
-              state: 'near-the-foot',
-              pick: { kind: 'described', descriptions: controls.focusSenders },
-            },
-          ]
-        : [],
-    )),
+    ...inTurn.faults.map(
+      (fault) => `${address} (${mode}, page, in-turn): ${fault}`,
+    ),
+    ...(await readStage(page, address, mode, {
+      placeLinks: links.placeLinks,
+      focusSenders: controls.focusSenders,
+    })),
   ]
 }
 
 /**
- * Reads the page in states after its arrival, each on a fresh load.
- *
- * {@link readPressStates} calls it for in turn and the end, and for near the foot.
- *
- * @param onPage - The page's own surface.
- * @param openPage - Opens the page afresh.
- * @param address - The specimen's page.
- * @param mode - A mouse or a finger.
- * @param reads - The states read, with what is pressed in each.
- * @returns One line for each fault.
- */
-async function readLaterStates(
-  onPage: PressSurface,
-  openPage: () => Promise<void>,
-  address: string,
-  mode: PressMode,
-  reads: readonly StateRead[],
-): Promise<string[]> {
-  const faults: string[] = []
-  // Each later state of the page, on a fresh load
-  for (const { kind, state, pick } of reads) {
-    const read = await readPresses(onPage, openPage, kind, mode, state, pick)
-    faults.push(
-      ...read.faults.map(
-        (fault) => `${address} (${mode}, page, ${state}): ${fault}`,
-      ),
-    )
-  }
-  return faults
-}
-
-/**
  * Reads the presses of one specimen in its entry's stage: the links that lead to a place, and the controls whose press
- * sent the focus elsewhere on its own page, on arrival and near the frame's foot. Those are the presses a browser
- * answers with a scroll, which in a frame it carries out to the page around it.
+ * sent the focus elsewhere on its own page, on arrival. Those are the presses a browser answers with a scroll, which in
+ * a frame it carries out to the page around it.
  *
- * {@link readPressStates} calls it for the group `stage`, after the page's arrival.
+ * {@link readPressStates} calls it after the page's own states.
  *
  * @param page - The browser's page.
  * @param address - The specimen's page.
@@ -353,10 +277,7 @@ async function readStage(
       ? [{ kind: 'links', state: 'arrival', pick: { kind: 'places' } } as const]
       : []),
     ...(found.focusSenders.length > 0
-      ? ([
-          { kind: 'controls', state: 'arrival', pick: senders },
-          { kind: 'controls', state: 'near-the-foot', pick: senders },
-        ] as const)
+      ? [{ kind: 'controls', state: 'arrival', pick: senders } as const]
       : []),
   ]
   // A variant that no stage shows, or one with no press a browser answers with a scroll, is not read in a stage

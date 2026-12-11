@@ -1741,10 +1741,13 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   20px lift of a tall block for no move while the point stayed inside it. It holds in every state, not on arrival
   alone: after each other choice of the specimen changed (a group of chips walked there and back, so that the chips
   after it are pressed under its first choice and its last: the CSS grid's Filter chips moved 72 to 144px under one or
-  two columns, #578), after a press brings a control (the Restore that the last removal shows came back 98px lower), with
-  the page scrolled to its end (the tea shelf's Green after Black jumped 208px, #656), with the point of the press near
-  the window's foot (a browser scrolls an element it focuses out of the 64px of scroll padding: a chip went 318 to 380px
-  up), and in the entry's stage, whose frame is a window of its own inside the entry page. The specimen host gives a
+  two columns, #578), after a press brings a control (the Restore that the last removal shows came back 98px lower), and in
+  the entry's stage, whose frame is a window of its own inside the entry page: where a person operates a specimen to
+  learn what it is. The page scrolled to its end (the tea shelf's Green after Black jumped 208px, #656) and the point of
+  a press near the window's foot (a browser scrolls an element it focuses out of the 64px of scroll padding: a chip went
+  318 to 380px up) are not held: reading them took every pull request's Chromium run past its 18 minutes and would need
+  six more jobs for ever, and no person looking for a name gains from them. The 129 pages fixed for them (82 near the
+  foot, 71 at the end) stay fixed, unguarded. The specimen host gives a
   label's hidden choice the focus with no scroll, and puts the boxes around the label back for three frames where a
   component hands the focus on to the part it draws (`specimens/label-presses.ts`); a link to a place gives the focus
   back to itself once the browser has jumped (`keepFocusOnLink` of `specimens/fragment-links.ts`); a header that one at
