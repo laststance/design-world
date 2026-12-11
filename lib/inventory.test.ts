@@ -13,6 +13,7 @@ import {
   sourceCountOf,
   type InventoryRow,
 } from './inventory.ts'
+import { readSourceLedger } from './source-ledger.ts'
 
 /** The catalog, read once for the whole file: a read of all the content takes seconds under coverage in CI. */
 let catalogOfTheFile: Catalog | undefined
@@ -254,21 +255,65 @@ test('every one of the 115 names NameThatUI lists (66 web, 35 macOS, 14 visual s
   expect(missingEntries).toEqual([])
 })
 
-test('no two rows share a name or a spelling, whatever the letter case, the spaces and the punctuation, and no row repeats one of its own', () => {
+test('no two rows share a name or a spelling, whatever the letter case, the spaces and the punctuation, and no row repeats one of its own, but for the 21 names MDN writes as code that another row gives to another thing (#469)', () => {
   // Arrange
   const inventory = readInventory()
+  const rowsByFoldedName = new Map<string, string[]>()
+  // Each row is listed once under each of its folded names
+  for (const row of inventory.rows) {
+    // A row's names that fold alike are listed once, so that the check of a row's own repeats below sees them
+    for (const folded of new Set(namesOf(row).map((name) => foldName(name)))) {
+      rowsByFoldedName.set(folded, [
+        ...(rowsByFoldedName.get(folded) ?? []),
+        row.name,
+      ])
+    }
+  }
   const foldedNames = inventory.rows.flatMap((row) =>
     namesOf(row).map((name) => foldName(name)),
   )
 
   // Act
-  const repeated = foldedNames.filter(
-    (name, index) => foldedNames.indexOf(name) !== index,
-  )
+  const rowsRepeatingTheirOwn = inventory.rows
+    .filter(
+      (row) =>
+        new Set(namesOf(row).map((name) => foldName(name))).size !==
+        namesOf(row).length,
+    )
+    .map((row) => row.name)
+  const namesTwoRowsShare = [...rowsByFoldedName.values()]
+    .filter((names) => names.length > 1)
+    .map((names) =>
+      names.toSorted((first, second) => first.localeCompare(second)),
+    )
+    .toSorted((first, second) => first.join().localeCompare(second.join()))
 
   // Assert
-  expect(foldedNames).toHaveLength(7112)
-  expect(repeated).toEqual([])
+  expect(foldedNames).toHaveLength(6970)
+  expect(rowsRepeatingTheirOwn).toEqual([])
+  expect(namesTwoRowsShare).toEqual([
+    [':modal', 'Modal'],
+    ['@page', 'Page'],
+    ['<address>', 'Address'],
+    ['<em>', 'Em'],
+    ['<map>', 'Map'],
+    ['<object>', 'Object'],
+    ['<track>', 'Track'],
+    ['<var>', 'var()'],
+    ['application', 'Application'],
+    ['content', 'Content'],
+    ['cursor', 'Cursor'],
+    ['filter', 'Filter'],
+    ['log', 'log()'],
+    ['note', 'Note'],
+    ['overlay', 'Overlay'],
+    ['presentation', 'Presentation'],
+    ['Progress', 'progress()'],
+    ['rule', 'Rule'],
+    ['text-box', 'textbox'],
+    ['timer', 'Timer'],
+    ['white-space', 'Whitespace'],
+  ])
 })
 
 test('every row names at least one https page, each of a source the file lists', () => {
@@ -307,6 +352,8 @@ test('every row names at least one https page, each of a source the file lists',
     'land-book',
     'layers',
     'v0-templates',
+    'refero',
+    'dribbble',
     'mui-storybook',
     'entries-cited',
   ])
@@ -363,7 +410,7 @@ test('every live entry of the Atlas is named by a row: its title or one of its o
   expect(entriesNoRowNames.map((entry) => entry.id)).toEqual([])
 })
 
-test('the inventory holds 3175 rows, from the 3978 pages of 20 sources, so that a row added or lost by a change of the file is seen', () => {
+test('the inventory holds 3030 rows, from the 3935 pages of 22 sources, so that a row added or lost by a change of the file is seen', () => {
   // Arrange
   const inventory = readInventory()
 
@@ -371,9 +418,9 @@ test('the inventory holds 3175 rows, from the 3978 pages of 20 sources, so that 
   const pages = inventory.rows.flatMap((row) => row.sources)
 
   // Assert
-  expect(inventory.rows).toHaveLength(3175)
-  expect(pages).toHaveLength(3978)
-  expect(inventory.sources).toHaveLength(20)
+  expect(inventory.rows).toHaveLength(3030)
+  expect(pages).toHaveLength(3935)
+  expect(inventory.sources).toHaveLength(22)
 })
 
 test('the inventory holds this many rows of each of the goal’s thirteen kinds of name', () => {
@@ -404,23 +451,23 @@ test('the inventory holds this many rows of each of the goal’s thirteen kinds 
 
   // Assert
   expect(rowsOfEachCategory).toEqual({
-    techniques: 372,
-    components: 649,
-    patterns: 270,
-    colour: 128,
-    'device-optimisation': 84,
-    'interaction-moments': 225,
-    layout: 345,
-    typography: 210,
+    techniques: 375,
+    components: 588,
+    patterns: 320,
+    colour: 121,
+    'device-optimisation': 55,
+    'interaction-moments': 136,
+    layout: 346,
+    typography: 214,
     'css-effects': 97,
-    animation: 157,
-    'page-types': 317,
+    animation: 158,
+    'page-types': 328,
     'ux-laws': 33,
-    accessibility: 288,
+    accessibility: 259,
   })
 })
 
-test('the inventory holds 566 rows that have a destination in the Atlas, 14 of them with more than one entry', () => {
+test('the inventory holds 573 rows that have a destination in the Atlas, 14 of them with more than one entry', () => {
   // Arrange
   const catalog = catalogOnce()
   const inventory = readInventory()
@@ -429,11 +476,11 @@ test('the inventory holds 566 rows that have a destination in the Atlas, 14 of t
   const destinations = inventory.rows.map((row) => destinationsOf(catalog, row))
 
   // Assert
-  expect(destinations.filter((entries) => entries.length > 0)).toHaveLength(566)
+  expect(destinations.filter((entries) => entries.length > 0)).toHaveLength(573)
   expect(destinations.filter((entries) => entries.length > 1)).toHaveLength(14)
 })
 
-test('this many rows are held by one source, by two, and so on up to eleven', () => {
+test('this many rows are held by one source, by two, and so on up to twelve', () => {
   // Arrange
   const inventory = readInventory()
 
@@ -447,17 +494,18 @@ test('this many rows are held by one source, by two, and so on up to eleven', ()
 
   // Assert
   expect(rowsBySourceCount).toEqual({
-    1: 2816,
-    2: 222,
-    3: 63,
-    4: 25,
-    5: 14,
-    6: 11,
-    7: 9,
-    8: 9,
-    9: 3,
-    10: 1,
-    11: 2,
+    1: 2643,
+    2: 237,
+    3: 59,
+    4: 34,
+    5: 17,
+    6: 9,
+    7: 10,
+    8: 7,
+    9: 9,
+    10: 2,
+    11: 1,
+    12: 2,
   })
 })
 
@@ -487,16 +535,18 @@ test('each source holds this many rows of the inventory: a source with two pages
     bootstrap: 76,
     'wai-aria-apg': 36,
     'laws-of-ux': 30,
-    mdn: 1225,
+    mdn: 1002,
     'wcag-2-2': 78,
-    mobbin: 538,
+    mobbin: 513,
     'page-flows': 39,
     'twenty-first-dev': 78,
     'land-book': 20,
     layers: 28,
-    'v0-templates': 8,
+    'v0-templates': 10,
+    refero: 192,
+    dribbble: 7,
     'mui-storybook': 41,
-    'entries-cited': 22,
+    'entries-cited': 21,
   })
 })
 
@@ -523,8 +573,6 @@ test('accounts for every one of the twelve galleries on /galleries as either a r
   // Assert
   expect(unaccounted).toEqual([])
   expect(unreadableIds).toEqual([
-    'dribbble',
-    'refero',
     'godly',
     'web-motion-catalog',
     'land-book-html',
@@ -532,6 +580,347 @@ test('accounts for every one of the twelve galleries on /galleries as either a r
   expect(
     inventory.unreadableSources.every((source) => source.reason.length > 20),
   ).toBe(true)
+})
+
+test("holds no DOM event and no media feature, and of MDN's attributes only the ones that name a state or a part a reader meets (#469)", () => {
+  // Arrange
+  const inventory = readInventory()
+  const pagesOfMdn = inventory.rows.flatMap((row) =>
+    row.sources
+      .filter((mention) => mention.source === 'mdn')
+      .map((mention) => ({ row: row.name, url: mention.url })),
+  )
+
+  // Act
+  const events = pagesOfMdn.filter((page) => /\/API\/.+_event$/u.test(page.url))
+  const mediaFeatures = pagesOfMdn.filter((page) =>
+    page.url.includes('/At-rules/@media/'),
+  )
+  const htmlAttributes = pagesOfMdn
+    .filter((page) =>
+      /\/HTML\/Reference\/(?:Global_attributes|Attributes)\//u.test(page.url),
+    )
+    .map((page) => page.row)
+    .toSorted()
+  const ariaAttributes = pagesOfMdn
+    .filter((page) => page.url.includes('/ARIA/Reference/Attributes/'))
+    .map((page) => page.row)
+    .toSorted()
+
+  // Assert
+  expect(events).toEqual([])
+  expect(mediaFeatures).toEqual([])
+  expect(htmlAttributes).toEqual([
+    'accesskey attribute',
+    'autocomplete attribute',
+    'autofocus attribute',
+    'contenteditable attribute',
+    'disabled attribute',
+    'draggable attribute',
+    'hidden attribute',
+    'inert attribute',
+    'multiple attribute',
+    'placeholder attribute',
+    'popover attribute',
+    'readonly attribute',
+    'required attribute',
+    'spellcheck attribute',
+    'tabindex attribute',
+    'title attribute',
+  ])
+  expect(ariaAttributes).toEqual([
+    'aria-atomic',
+    'aria-autocomplete',
+    'aria-busy',
+    'aria-checked',
+    'aria-current',
+    'aria-disabled',
+    'aria-expanded',
+    'aria-haspopup',
+    'aria-hidden',
+    'aria-invalid',
+    'aria-keyshortcuts',
+    'aria-label',
+    'aria-level',
+    'aria-live',
+    'aria-modal',
+    'aria-multiline',
+    'aria-multiselectable',
+    'aria-orientation',
+    'aria-placeholder',
+    'aria-pressed',
+    'aria-readonly',
+    'aria-relevant',
+    'aria-required',
+    'aria-roledescription',
+    'aria-selected',
+    'aria-sort',
+    'aria-valuemax',
+    'aria-valuemin',
+    'aria-valuenow',
+    'aria-valuetext',
+  ])
+})
+
+test('no row that only galleries hold keeps a gallery\'s marketing words around its name, so "Tooltip Design" and "Refresh Button UI for Web Apps" are the names Tooltip and Refresh Button, and the three that hold such a word inside are names their sources give (#469)', () => {
+  // Arrange
+  const inventory = readInventory()
+  const galleries = [
+    'mobbin',
+    'page-flows',
+    'refero',
+    'dribbble',
+    'land-book',
+    'v0-templates',
+    'twenty-first-dev',
+    'layers',
+  ]
+  const rowOfPage = (url: string) =>
+    inventory.rows.find((row) =>
+      row.sources.some((mention) => mention.url === url),
+    )?.name
+
+  // Act
+  const decorated = inventory.rows
+    .filter((row) =>
+      row.sources.every((mention) => galleries.includes(mention.source)),
+    )
+    .filter(
+      (row) =>
+        /^(?:Web|Mobile|iOS|Android|App|Website|UI|UX)\s/u.test(row.name) ||
+        /\s(?:Designs?|UI|UX|Apps?|Web|Mobile|Examples?|Inspiration|for Websites?|for Web Apps?|for Mobile(?: Apps?)?|in Mobile Apps?)$/u.test(
+          row.name,
+        ),
+    )
+    .map((row) => row.name)
+  const holdingAMarketingWord = inventory.rows
+    .filter((row) =>
+      row.sources.every((mention) => galleries.includes(mention.source)),
+    )
+    .filter((row) =>
+      /\b(?:Designs?|Designers?|UI|UX|Apps?|Websites?|Agency|Services|Examples?|Inspiration)\b/u.test(
+        row.name,
+      ),
+    )
+    .map((row) => row.name)
+  const rowsOfTheAuditsExamples = [
+    rowOfPage('https://mobbin.com/explore/mobile/ui-elements/tooltip'),
+    rowOfPage('https://mobbin.com/explore/mobile/ui-elements/ux-carousel'),
+    rowOfPage('https://mobbin.com/explore/mobile/ui-elements/app-badges'),
+    rowOfPage('https://mobbin.com/explore/web/flows/search-ux'),
+    rowOfPage('https://mobbin.com/explore/web/ui-elements/refresh-button'),
+    rowOfPage('https://mobbin.com/explore/mobile/screens/streak'),
+    rowOfPage('https://mobbin.com/explore/web/screens/log-dashboard'),
+    rowOfPage('https://mobbin.com/explore/mobile/ui-elements/toggle-login'),
+    rowOfPage('https://mobbin.com/explore/mobile/flows/logging-in'),
+    rowOfPage(
+      'https://mobbin.com/explore/web/screens/restaurant-website-design-agency',
+    ),
+    rowOfPage(
+      'https://mobbin.com/explore/mobile/screens/mobile-ux-design-services',
+    ),
+  ]
+
+  // Assert
+  expect(decorated).toEqual([])
+  expect(holdingAMarketingWord).toEqual([
+    'Design Editing',
+    'Design Systems',
+    'Services section',
+  ])
+  expect(rowsOfTheAuditsExamples).toEqual([
+    'Tooltip',
+    'Carousel',
+    'Badge',
+    'Search',
+    'Refresh Button',
+    'Streak Tracker',
+    'Log Dashboard',
+    'Toggle Login',
+    'Login',
+    undefined,
+    undefined,
+  ])
+})
+
+test('a row whose name begins in lower case is a name written as code, as MDN writes it or with a mark of code in its first word ("color-mix()", "sRGB"), never a cut heading such as "or Log Dashboard Designs" (#469)', () => {
+  // Arrange
+  const inventory = readInventory()
+
+  // Act
+  const lowerCase = inventory.rows.filter((row) => /^\p{Ll}/u.test(row.name))
+  const proseInLowerCase = lowerCase
+    .filter(
+      (row) =>
+        !row.sources.some(
+          (mention) =>
+            mention.source === 'mdn' && (mention.name ?? row.name) === row.name,
+        ),
+    )
+    .filter((row) => !/[-().<>:@]|.\p{Lu}/u.test(row.name.split(' ')[0] ?? ''))
+    .map((row) => row.name)
+
+  // Assert
+  expect(lowerCase).toHaveLength(673)
+  expect(proseInLowerCase).toEqual([])
+})
+
+test("the element <address> and Mobbin's Address screen stand in two rows, and <em> never leads to the unit Em: a name MDN writes as code is one row with another source's name only when both name one kind of thing (#469)", () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const inventory = readInventory()
+  const rowNamed = (name: string) =>
+    inventory.rows.find((row) => row.name === name)
+
+  // Act
+  const addressElement = rowNamed('<address>')
+  const addressScreen = rowNamed('Address')
+  const emElement = rowNamed('<em>')
+  const emUnit = rowNamed('Em')
+
+  // Assert
+  expect(addressElement?.sources.map((mention) => mention.url)).toEqual([
+    'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/address',
+  ])
+  expect(addressScreen?.sources.map((mention) => mention.url)).toEqual([
+    'https://mobbin.com/explore/mobile/screens/location-address',
+  ])
+  expect(
+    emElement === undefined ? ['no row'] : destinationsOf(catalog, emElement),
+  ).toEqual([])
+  expect(
+    emUnit === undefined
+      ? ['no row']
+      : destinationsOf(catalog, emUnit).map((entry) => entry.id),
+  ).toEqual(['em'])
+})
+
+test('the names v0\'s template categories hold are the names its page writes: "E-commerce" and "Blog & Portfolio", never "Ecommerce storefront" or "Portfolio page" (#469)', () => {
+  // Arrange
+  const inventory = readInventory()
+
+  // Act
+  const namesOfV0 = inventory.rows
+    .flatMap((row) =>
+      row.sources
+        .filter((mention) => mention.source === 'v0-templates')
+        .map((mention) => mention.name ?? row.name),
+    )
+    .toSorted()
+  const rowsOfNamesNoSourceHolds = inventory.rows
+    .filter((row) =>
+      ['Ecommerce storefront', 'Portfolio page', 'Sign-in page'].includes(
+        row.name,
+      ),
+    )
+    .map((row) => row.name)
+
+  // Assert
+  expect(namesOfV0).toEqual([
+    'Animations',
+    'Blog & Portfolio',
+    'Blog & Portfolio',
+    'Dashboards',
+    'Design Systems',
+    'E-commerce',
+    'Landing Pages',
+    'Layouts',
+    'Login & Sign Up',
+    'Login & Sign Up',
+  ])
+  expect(rowsOfNamesNoSourceHolds).toEqual([])
+})
+
+test("Refero's three lists and the Dribbble tags the site's picks cite are sources of rows, read in a headless browser with no sign-in, and neither stands among the unreadable sources (#514)", () => {
+  // Arrange
+  const inventory = readInventory()
+  const mentionsOf = (source: string) =>
+    inventory.rows.flatMap((row) =>
+      row.sources
+        .filter((mention) => mention.source === source)
+        .map((mention) => ({
+          row: row.name,
+          name: mention.name ?? row.name,
+          url: mention.url,
+        })),
+    )
+
+  // Act
+  const referoPagesByList = Object.fromEntries(
+    [
+      'https://refero.design/pagetypes',
+      'https://refero.design/patterns',
+      'https://refero.design/elements',
+    ].map((list) => [
+      list,
+      mentionsOf('refero').filter((mention) => mention.url === list).length,
+    ]),
+  )
+  const drawerOfRefero = mentionsOf('refero').find(
+    (mention) => mention.row === 'Drawer',
+  )
+  const tagsOfDribbble = mentionsOf('dribbble')
+    .map((mention) => `${mention.row} | ${mention.url}`)
+    .toSorted()
+  const unreadable = inventory.unreadableSources.map((source) => source.id)
+
+  // Assert
+  expect(referoPagesByList).toEqual({
+    'https://refero.design/pagetypes': 41,
+    'https://refero.design/patterns': 83,
+    'https://refero.design/elements': 68,
+  })
+  expect(drawerOfRefero).toEqual({
+    row: 'Drawer',
+    name: 'Sidebar & Drawer',
+    url: 'https://refero.design/elements',
+  })
+  expect(tagsOfDribbble).toEqual([
+    'Bento | https://dribbble.com/tags/bento',
+    'Command Palette | https://dribbble.com/tags/command_palette',
+    'Dark mode | https://dribbble.com/tags/dark_mode',
+    'Empty State | https://dribbble.com/tags/empty_state',
+    'Microinteraction | https://dribbble.com/tags/micro_interaction',
+    'Pricing page | https://dribbble.com/tags/pricing_page',
+    'Settings | https://dribbble.com/tags/settings',
+  ])
+  expect(unreadable).not.toContain('refero')
+  expect(unreadable).not.toContain('dribbble')
+})
+
+test("the names of the owner's captures and trials are rows: the file says so, and every entry the source ledger sends a capture, a trial's file or a session to is named by a row (#470)", () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const inventory = readInventory()
+  const ledger = readSourceLedger()
+  const entryOfVariant = new Map(
+    catalog.variants.map((variant) => [variant.id, variant.entry]),
+  )
+
+  // Act
+  const entriesOfCapturesAndTrials = new Set([
+    ...ledger.sessions.map((session) => session.entry),
+    ...ledger.files.flatMap((file) =>
+      file.to.kind === 'variant'
+        ? [entryOfVariant.get(file.to.variant) ?? file.to.variant]
+        : file.to.kind === 'check'
+          ? [file.to.entry]
+          : [],
+    ),
+  ])
+  const entriesNamedByARow = new Set(
+    inventory.rows.flatMap((row) =>
+      destinationsOf(catalog, row).map((entry) => entry.id),
+    ),
+  )
+  const entriesNoRowNames = [...entriesOfCapturesAndTrials].filter(
+    (entry) => !entriesNamedByARow.has(entry),
+  )
+
+  // Assert
+  expect(inventory.capturesAndTrials).toMatch(/lib\/source-ledger\.json/u)
+  expect(entriesOfCapturesAndTrials.size).toBeGreaterThan(0)
+  expect(entriesNoRowNames).toEqual([])
 })
 
 test('Captions leads only to captions and never to shopping-cart-page via its all-caps CART spelling, while Shopping cart page leads to shopping-cart-page (#54)', () => {
@@ -559,7 +948,7 @@ test('Captions leads only to captions and never to shopping-cart-page via its al
   expect(cartDestinations).toEqual(['shopping-cart-page'])
 })
 
-test('matches all-caps acronyms only against all-caps acronyms while still folding case and punctuation on ordinary names (#54)', () => {
+test('matches all-caps acronyms only against all-caps acronyms and code only against code, while still folding case and punctuation on ordinary names (#54, #469)', () => {
   // Arrange
   const catalog = catalogOnce()
   const fabRow: InventoryRow = {
@@ -587,12 +976,15 @@ test('matches all-caps acronyms only against all-caps acronyms while still foldi
     namesMatch('CART', 'CART'),
     namesMatch('Box shadow', 'box-shadow'),
     namesMatch('Side sheets', 'SIDE SHEETS'),
+    namesMatch('<em>', 'Em'),
+    namesMatch('@media', '@media'),
+    namesMatch('log()', 'Log'),
   ]
 
   // Assert
   expect(fabDestinations).toEqual(['floating-action-button'])
   expect(cartAcronymDestinations).toEqual([])
-  expect(checks).toEqual([false, true, true, true])
+  expect(checks).toEqual([false, true, true, true, false, true, false])
 })
 
 test('a name written with other letter case, spaces or punctuation than the row writes it leads to the same live entry', () => {

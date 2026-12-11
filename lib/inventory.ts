@@ -7,8 +7,9 @@ import { shownEntries, type Catalog, type Entry } from './catalog.ts'
 
 /**
  * The file the inventory is kept in, from the project's root. It is the one list of the world's interface names the
- * site collects entries from (`PRODUCT_GOAL.md`, "載せるもの 3"): data, written from the sources' own indexes by a
- * script that is not part of the site, and read by {@link readInventory} alone.
+ * site collects entries from (`PRODUCT_GOAL.md`, "載せるもの 3"): data, written from the sources' own indexes by
+ * `scripts/build-inventory.py` (`python3 -I scripts/build-inventory.py`), which is not part of the site, and read by
+ * {@link readInventory} alone.
  */
 export const INVENTORY_FILE = 'lib/inventory.json'
 
@@ -92,12 +93,16 @@ const ROW = z.strictObject({
   sources: z.array(MENTION).min(1),
 })
 
-/** The inventory: where it came from, any sources checked and found unreadable, and its rows from the most seen to the least. */
+/**
+ * The inventory: where it came from, any sources checked and found unreadable, why the owner's captures and trials are
+ * no source of their own (`capturesAndTrials`, the site's own sentence), and its rows from the most seen to the least.
+ */
 const INVENTORY = z
   .strictObject({
     generatedOn: z.iso.date(),
     sources: z.array(SOURCE).min(1),
     unreadableSources: z.array(UNREADABLE_SOURCE).default([]),
+    capturesAndTrials: TEXT.optional(),
     rows: z.array(ROW).min(1),
   })
   .superRefine((inventory, context) => {
@@ -215,23 +220,45 @@ export function foldName(name: string): string {
   return name.toLowerCase().replaceAll(/[^\p{L}\p{N}]+/gu, '')
 }
 
+/** How a name is written: an all-caps acronym (`CART`), code (`<em>`, `::backdrop`, `@media`, `log()`) or a word. */
+type NameWriting = 'acronym' | 'code' | 'word'
+
+/** Every way a name can be written, so that the name index keeps one table for each. */
+const NAME_WRITINGS: readonly NameWriting[] = ['acronym', 'code', 'word']
+
 /**
- * Tells whether a name is written as an all-caps acronym (two or more uppercase letters with no other characters), such
- * as `CART`, `RTE` or `FAB`. Such a spelling must only match another all-caps acronym, never an ordinary word like
- * `Cart`.
+ * Tells how a name is written. A name matches only a name written the same way: an all-caps acronym (`CART`) never an
+ * ordinary word (`Cart`), and a name written as code (the element `<em>`, the selector `::backdrop`, the at-rule
+ * `@media`, the function `log()`) never a word, which folds alike but names another thing (the unit Em, the Log role).
  *
  * @param name - A name or spelling from the inventory or catalog.
- * @returns Whether the trimmed name consists solely of two or more uppercase letters.
+ * @returns `acronym` for two or more capitals and nothing else, `code` for an element, a selector, an at-rule or a
+ * function, and `word` for anything else (a CSS property such as `box-shadow` is written as words would be).
+ *
+ * @example
+ * ```ts
+ * writingOf('<em>') // => 'code'
+ * ```
  */
-function isAllCapsAcronym(name: string): boolean {
-  return /^\p{Lu}{2,}$/u.test(name.trim())
+function writingOf(name: string): NameWriting {
+  const trimmed = name.trim()
+  // Two or more capitals and nothing else is an acronym
+  if (/^\p{Lu}{2,}$/u.test(trimmed)) {
+    return 'acronym'
+  }
+  // An element, a pseudo-class or pseudo-element, an at-rule or a function is code
+  if (/^(?:<[^<>]+>|::?[a-z]|@[a-z])|\(\)$/u.test(trimmed)) {
+    return 'code'
+  }
+  return 'word'
 }
 
 /**
- * Tells whether two interface names refer to the same folded name while keeping all-caps acronyms (such as `CART`)
- * distinct from ordinary words (such as `Cart`).
+ * Tells whether two interface names refer to the same folded name while keeping names written otherwise apart: an
+ * all-caps acronym (such as `CART`) from an ordinary word (such as `Cart`), and code (such as `<em>`) from a word
+ * (such as `Em`).
  *
- * {@link destinationsOf} and system row matching use this rule so acronym spellings only match all-caps names.
+ * {@link destinationsOf} and system row matching use this rule.
  *
  * @param candidate - One name (for example a row's spelling).
  * @param target - Another name (for example an entry's title or a system's part name).
@@ -247,8 +274,8 @@ export function namesMatch(candidate: string, target: string): boolean {
   if (foldName(candidate) !== foldName(target)) {
     return false
   }
-  // An all-caps acronym only matches an all-caps acronym
-  return isAllCapsAcronym(candidate) === isAllCapsAcronym(target)
+  // An acronym only matches an acronym, code only code
+  return writingOf(candidate) === writingOf(target)
 }
 
 /**
@@ -283,7 +310,7 @@ function lookupEntries(
 /**
  * Finds where a row leads in the site: the live entries whose title or other name matches a name of the row, folding
  * letter case, spaces and punctuation while requiring an all-caps acronym (such as `CART`) to match only an all-caps
- * name.
+ * name and a name written as code (such as `<em>`) only code ({@link namesMatch}).
  *
  * The destination is never stored: it is read from the catalog each time, so that a new entry takes its rows in the
  * moment it is written.
@@ -299,10 +326,10 @@ function lookupEntries(
  */
 export function destinationsOf(catalog: Catalog, row: InventoryRow): Entry[] {
   const index = nameIndexOf(catalog)
-  return lookupEntries(index, namesOf(row), (name) =>
-    isAllCapsAcronym(name)
-      ? index.positionsByAcronym
-      : index.positionsByPlainName,
+  return lookupEntries(
+    index,
+    namesOf(row),
+    (name) => index.positionsByWriting[writingOf(name)],
   )
 }
 
@@ -329,12 +356,13 @@ export function entriesCalled(
   return lookupEntries(index, names, () => index.positionsByName)
 }
 
-/** What {@link nameIndexOf} keeps of a catalog: its live entries, and where each folded name stands by all, plain and acronym buckets. */
+/** What {@link nameIndexOf} keeps of a catalog: its live entries, and where each folded name stands, for all names and for each way a name is written. */
 interface NameIndex {
   readonly entries: readonly Entry[]
   readonly positionsByName: ReadonlyMap<string, readonly number[]>
-  readonly positionsByPlainName: ReadonlyMap<string, readonly number[]>
-  readonly positionsByAcronym: ReadonlyMap<string, readonly number[]>
+  readonly positionsByWriting: Readonly<
+    Record<NameWriting, ReadonlyMap<string, readonly number[]>>
+  >
 }
 
 /** The name index of each catalog looked up so far, so that a catalog's entries are folded once for all the rows. */
@@ -364,7 +392,7 @@ function addPosition(
  * catalog is read once and never changed, so its index is kept for as long as the catalog lives.
  *
  * @param catalog - The catalog.
- * @returns The live entries, and folded lookup tables for all names, plain names and all-caps acronyms.
+ * @returns The live entries, and folded lookup tables for all names and for the names written each way.
  */
 function nameIndexOf(catalog: Catalog): NameIndex {
   const known = nameIndexes.get(catalog)
@@ -374,36 +402,33 @@ function nameIndexOf(catalog: Catalog): NameIndex {
   }
   const entries = shownEntries(catalog)
   const positionsByName = new Map<string, number[]>()
-  const positionsByPlainName = new Map<string, number[]>()
-  const positionsByAcronym = new Map<string, number[]>()
+  const positionsByWriting: Record<NameWriting, Map<string, number[]>> = {
+    acronym: new Map(),
+    code: new Map(),
+    word: new Map(),
+  }
   // Every entry is folded once, whatever the number of rows
   for (const [position, entry] of entries.entries()) {
     const rawNames = [entry.title, ...entry.otherNames, ...(entry.kinds ?? [])]
-    const allFolded = new Set(rawNames.map(foldName))
-    const plainFolded = new Set(
-      rawNames.filter((name) => !isAllCapsAcronym(name)).map(foldName),
-    )
-    const acronymFolded = new Set(
-      rawNames.filter(isAllCapsAcronym).map(foldName),
-    )
     // Each entry is listed once under each folded name for general lookup
-    for (const key of allFolded) {
+    for (const key of new Set(rawNames.map(foldName))) {
       addPosition(positionsByName, key, position)
     }
-    // Ordinary names stay separate from all-caps acronyms during row-to-entry matching
-    for (const key of plainFolded) {
-      addPosition(positionsByPlainName, key, position)
-    }
-    // All-caps acronyms match only all-caps acronyms during row-to-entry matching
-    for (const key of acronymFolded) {
-      addPosition(positionsByAcronym, key, position)
+    // For row-to-entry matching, names written one way stay apart from names written another way
+    for (const writing of NAME_WRITINGS) {
+      const folded = rawNames
+        .filter((name) => writingOf(name) === writing)
+        .map(foldName)
+      // Each entry is listed once under each folded name written that way
+      for (const key of new Set(folded)) {
+        addPosition(positionsByWriting[writing], key, position)
+      }
     }
   }
   const index = {
     entries,
     positionsByName,
-    positionsByPlainName,
-    positionsByAcronym,
+    positionsByWriting,
   }
   nameIndexes.set(catalog, index)
   return index
