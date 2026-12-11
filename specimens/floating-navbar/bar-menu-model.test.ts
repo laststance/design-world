@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  arrowStop,
   hasScrolledAway,
   initialBarMenuState,
   isScrolled,
@@ -165,4 +166,36 @@ test('counts a page that moved up to 8 px from where the panel opened as still t
 
   // Assert
   expect(answers).toEqual([false, false, true, true])
+})
+
+test('walks the open dropdown by the arrows: ArrowDown from the trigger to the first destination and on, ArrowUp back to the trigger, neither past an end', () => {
+  // Arrange
+  const stopCount = 5
+
+  // Act
+  const fromTrigger = arrowStop('ArrowDown', 0, stopCount)
+  const fromSecond = arrowStop('ArrowDown', 2, stopCount)
+  const pastLast = arrowStop('ArrowDown', 4, stopCount)
+  const backToTrigger = arrowStop('ArrowUp', 1, stopCount)
+  const pastTrigger = arrowStop('ArrowUp', 0, stopCount)
+  const fromNowhere = arrowStop('ArrowDown', -1, stopCount)
+
+  // Assert
+  expect(fromTrigger).toBe(1)
+  expect(fromSecond).toBe(3)
+  expect(pastLast).toBe(4)
+  expect(backToTrigger).toBe(0)
+  expect(pastTrigger).toBe(0)
+  expect(fromNowhere).toBe(0)
+})
+
+test('leaves every key but the two arrows to the page', () => {
+  // Arrange
+  const keys = ['Tab', 'Enter', 'ArrowLeft', 'Home', ' ']
+
+  // Act
+  const stops = keys.map((key) => arrowStop(key, 0, 5))
+
+  // Assert
+  expect(stops).toEqual([null, null, null, null, null])
 })

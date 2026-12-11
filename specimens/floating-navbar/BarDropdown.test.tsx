@@ -355,3 +355,57 @@ test('closes a pinned panel at the first key press of the keyboard after a press
   // Assert
   expect(trigger().getAttribute('aria-expanded')).toBe('false')
 })
+
+test('ArrowDown in the open panel moves the focus from Product to the first destination and keeps the page still, and ArrowUp takes it back', async () => {
+  // Arrange
+  await draw('open')
+  trigger().focus()
+  const down = new KeyboardEvent('keydown', {
+    key: 'ArrowDown',
+    bubbles: true,
+    cancelable: true,
+  })
+
+  // Act
+  await act(async () => {
+    trigger().dispatchEvent(down)
+  })
+  const afterDown = document.activeElement?.textContent
+  await act(async () => {
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowUp',
+        bubbles: true,
+        cancelable: true,
+      }),
+    )
+  })
+
+  // Assert
+  expect(afterDown).toBe(
+    'BuildCompile a project in the background and keep the output tidy.',
+  )
+  expect(down.defaultPrevented).toBe(true)
+  expect(trigger().getAttribute('aria-expanded')).toBe('true')
+  expect(document.activeElement).toBe(trigger())
+})
+
+test('ArrowDown on the closed Product is left to the page', async () => {
+  // Arrange
+  await draw('closed')
+  trigger().focus()
+  const down = new KeyboardEvent('keydown', {
+    key: 'ArrowDown',
+    bubbles: true,
+    cancelable: true,
+  })
+
+  // Act
+  await act(async () => {
+    trigger().dispatchEvent(down)
+  })
+
+  // Assert
+  expect(down.defaultPrevented).toBe(false)
+  expect(document.activeElement).toBe(trigger())
+})

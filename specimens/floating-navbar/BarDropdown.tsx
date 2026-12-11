@@ -9,6 +9,7 @@ import { canHover } from '../shared/pointer-kind.ts'
 
 import { PRODUCT_DESTINATIONS } from './bar-content.ts'
 import {
+  arrowStop,
   hasScrolledAway,
   initialBarMenuState,
   LEAVE_GRACE_MS,
@@ -41,7 +42,8 @@ interface BarDropdownProps {
  * followed by a press pins it at the moment of the press (a mouse button that goes down on the trigger, wherever it
  * comes up), so that the reader is not shut out of what they were reading. It stays open while the
  * pointer crosses the gap into the panel, and closes on Escape and when a destination is chosen (the focus going back to
- * the button, never to the page body), on a press elsewhere, when the page scrolls, and when the focus leaves.
+ * the button, never to the page body), on a press elsewhere, when the page scrolls, and when the focus leaves. While it
+ * is open, ArrowDown and ArrowUp move the focus from the trigger through the destinations and back, and scroll nothing.
  *
  * The bar renders it as the first item of its list at 768px and above.
  *
@@ -152,12 +154,35 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     // A key starts something new: a press that was let go elsewhere has no click left to swallow
     pinnedByThisPress.current = false
+    // An arrow in the open panel walks its stops and scrolls nothing
+    if (state.isOpen && moveByArrow(event)) {
+      return
+    }
     // Only an Escape of the page, with something to close, is the dropdown's
     if (!isEscapeOfPage(event.nativeEvent) || !state.isOpen) {
       return
     }
     dispatch('escape')
     triggerRef.current?.focus()
+  }
+
+  const moveByArrow = (event: KeyboardEvent<HTMLDivElement>): boolean => {
+    const stops = [
+      triggerRef.current,
+      ...(frameRef.current?.querySelectorAll('a') ?? []),
+    ]
+    const next = arrowStop(
+      event.key,
+      stops.findIndex((stop) => stop === document.activeElement),
+      stops.length,
+    )
+    // A key that is no arrow, or an arrow with a modifier, is left to the page
+    if (next === null || event.altKey || event.ctrlKey || event.metaKey) {
+      return false
+    }
+    event.preventDefault()
+    stops[next]?.focus()
+    return true
   }
 
   const closeWhenFocusLeaves = (event: FocusEvent<HTMLDivElement>): void => {

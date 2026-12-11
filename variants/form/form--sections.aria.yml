@@ -28,32 +28,6 @@
       - checkbox "I agree to be contacted about this request"
       - text: I agree to be contacted about this request
       - button "Send the request"
-  - heading "Accordion, one open at a time" [level=2]
-  - paragraph: "Native details elements that share a name: opening one closes the others."
-  - form "Accordion request form":
-    - group:
-      - text: About you Name
-      - textbox "Name"
-      - text: Team name
-      - textbox "Team name"
-    - group: Your project
-    - group: Review and send
-  - heading "Steps" [level=2]
-  - paragraph: One section at a time. Pick the step; the arrow keys move between the steps and the fields of the open one stay in order.
-  - form "Steps request form":
-    - group "Step 1 of 3":
-      - text: Step 1 of 3
-      - radio "About you" [checked]
-      - text: About you
-      - radio "Your project"
-      - text: Your project
-      - radio "Review and send"
-      - text: Review and send
-    - group "About you":
-      - text: About you Name
-      - textbox "Name"
-      - text: Team name
-      - textbox "Team name"
   - heading "Errors, with a summary" [level=2]
   - paragraph: The summary names every problem and each line leads to its field; each field says what is wrong beside it.
   - form "Request form with errors":
@@ -77,6 +51,22 @@
         - option "Under 5 thousand"
         - option "Over 5 thousand"
       - paragraph: Choose a budget range.
+  - heading "Steps" [level=2]
+  - paragraph: One section at a time. Pick the step; the arrow keys move between the steps and the fields of the open one stay in order.
+  - form "Steps request form":
+    - group "Step 1 of 3":
+      - text: Step 1 of 3
+      - radio "About you" [checked]
+      - text: About you
+      - radio "Your project"
+      - text: Your project
+      - radio "Review and send"
+      - text: Review and send
+    - group "About you":
+      - text: About you Name
+      - textbox "Name"
+      - text: Team name
+      - textbox "Team name"
   - heading "Sending" [level=2]
   - paragraph: The fields lock, the button says what is happening and a status line says it in words.
   - form "Request form while sending":
@@ -85,3 +75,13 @@
       - textbox "Notes for us" [disabled]: Please call after noon.
     - button "Sending…" [disabled]
     - status: Sending your request. Please wait.
+  - heading "Accordion, one open at a time" [level=2]
+  - paragraph: "Native details elements that share a name: opening one closes the others."
+  - form "Accordion request form":
+    - group:
+      - text: About you Name
+      - textbox "Name"
+      - text: Team name
+      - textbox "Team name"
+    - group: Your project
+    - group: Review and send

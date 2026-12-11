@@ -46,6 +46,6 @@ export const CHECKBOX_CLASS =
 export const SUCCESS_CLASS =
   'grid gap-3 rounded-lg border border-emerald-400/50 bg-emerald-950/40 p-4'
 
-/** The heading of the success panel: the focus lands on it, so it shows no ring of its own beyond the outline. */
+/** The heading of the success panel: the focus lands on it, and it draws the keyboard's ring after a key. */
 export const SUCCESS_TITLE_CLASS =
-  'text-base font-semibold text-emerald-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
+  'text-base font-semibold text-emerald-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'

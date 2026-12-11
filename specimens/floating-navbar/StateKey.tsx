@@ -3,7 +3,9 @@ import type { ReactElement, ReactNode } from 'react'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
+import { PRODUCT_DESTINATIONS } from './bar-content.ts'
 import {
+  PANEL_FACE_CLASS,
   PINNED_DESTINATION_CLASS,
   PINNED_FOCUS_CLASS,
   PINNED_GROUND_CLASS,
@@ -41,12 +43,65 @@ function SampleItem({ pinned = '', children }: SampleItemProps): ReactElement {
   )
 }
 
+/**
+ * The trigger's chevron turned up, as the open dropdown draws it: the same stroke as the real one, held still.
+ *
+ * @returns The chevron.
+ *
+ * @example
+ * ```tsx
+ * <SampleItem pinned={PINNED_OPEN_CLASS}>Product<ChevronUp /></SampleItem>
+ * ```
+ */
+function ChevronUp(): ReactElement {
+  return (
+    <svg
+      className="ml-1 size-4 shrink-0 rotate-180 fill-none stroke-current stroke-2"
+      viewBox="0 0 24 24"
+    >
+      <path d="m7 10 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/**
+ * The open dropdown's panel, held still under its bar for the key: the panel's own face (the bar's material one step
+ * denser), with its first two destinations, the first lit as a hovered row.
+ *
+ * @returns The sample panel.
+ *
+ * @example
+ * ```tsx
+ * <SampleBar ground="scrolled" below={<SamplePanel />}>...</SampleBar>
+ * ```
+ */
+function SamplePanel(): ReactElement {
+  return (
+    <span className={`relative mt-2 block max-w-80 ${PANEL_FACE_CLASS}`}>
+      {/* The first two destinations, the first held as hovered */}
+      {PRODUCT_DESTINATIONS.slice(0, 2).map((destination, index) => (
+        <span
+          className={`grid gap-0.5 rounded-xl px-3 py-2 ${index === 0 ? PINNED_DESTINATION_CLASS : ''}`}
+          key={destination.id}
+        >
+          <span className="text-sm font-medium text-neutral-50">
+            {destination.title}
+          </span>
+          <span className="text-sm text-neutral-300">{destination.text}</span>
+        </span>
+      ))}
+    </span>
+  )
+}
+
 /** What {@link SampleBar} draws. */
 interface SampleBarProps {
   /** The classes of the bar's ground in the state: a key of {@link PINNED_GROUND_CLASS}. */
   readonly ground: keyof typeof PINNED_GROUND_CLASS
   /** The items on the bar. */
   readonly children: ReactNode
+  /** What hangs under the bar over the same picture: the open dropdown's panel. None by default. */
+  readonly below?: ReactNode
 }
 
 /**
@@ -61,7 +116,11 @@ interface SampleBarProps {
  * <SampleBar ground="scrolled"><SampleItem>Pricing</SampleItem></SampleBar>
  * ```
  */
-function SampleBar({ ground, children }: SampleBarProps): ReactElement {
+function SampleBar({
+  ground,
+  children,
+  below = null,
+}: SampleBarProps): ReactElement {
   return (
     <span className="relative block overflow-hidden rounded-3xl bg-gradient-to-br from-amber-200 via-rose-300 to-indigo-400 p-2">
       <span className="absolute -top-6 left-6 size-24 rounded-full bg-white/70" />
@@ -70,6 +129,7 @@ function SampleBar({ ground, children }: SampleBarProps): ReactElement {
       >
         {children}
       </span>
+      {below}
     </span>
   )
 }
@@ -138,9 +198,12 @@ const NAMED_STATES: readonly NamedState[] = [
     description:
       'The trigger keeps its lighter ground while its panel is open, and its chevron points up. The panel is the same material, one step denser.',
     sample: (
-      <SampleBar ground="scrolled">
-        <SampleItem pinned={PINNED_OPEN_CLASS}>Product</SampleItem>
-        <SampleItem pinned={PINNED_DESTINATION_CLASS}>Build</SampleItem>
+      <SampleBar below={<SamplePanel />} ground="scrolled">
+        <SampleItem pinned={PINNED_OPEN_CLASS}>
+          Product
+          <ChevronUp />
+        </SampleItem>
+        <SampleItem>Pricing</SampleItem>
       </SampleBar>
     ),
   },
