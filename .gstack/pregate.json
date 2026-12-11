@@ -3,6 +3,7 @@
     "allow": [
       ".claude",
       ".gstack",
+      "AGENTS.md",
       "astro-components.d.ts",
       "browser-launch-tags.test.ts",
       "code-rules-worker.ts",
@@ -17,6 +18,7 @@
       "host-headers.test.ts",
       "pr-cycle-document.test.ts",
       "PR_CYCLE.md",
+      "product-purpose.test.ts",
       "search-dialog-style.test.ts",
       "site-marks.test.ts",
       "social-cards.test.ts",

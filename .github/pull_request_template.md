@@ -8,6 +8,8 @@ Closes #
 
 Every pull request follows `PR_CYCLE.md`.
 
+- [ ] Purpose: what does this pull request do for a person who is looking for a name? One line, from the issue's
+      "Purpose:" line (`PR_CYCLE.md`, step 1; `PRODUCT_GOAL.md`, "The purpose"):
 - [ ] Spec: the issue above was filed with `/spec`. A fix for a review finding names the finding's id in it.
 - [ ] Implement: built from that issue with `/pstack:poteto-mode`. Every question was answered with the recommended
       option and written down, here or in the issue.
