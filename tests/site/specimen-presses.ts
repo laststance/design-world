@@ -849,7 +849,10 @@ function noteUnderPoint(pointLeftPx: number, pointTopPx: number): void {
   // Each element under the point, from the top of the paint down
   for (const element of document.elementsFromPoint(pointLeftPx, pointTopPx)) {
     const box = element.getBoundingClientRect()
-    element.setAttribute('data-press-under', `${box.left},${box.top}`)
+    element.setAttribute(
+      'data-press-under',
+      `${box.left},${box.top},${box.right},${box.bottom}`,
+    )
   }
 }
 
@@ -873,12 +876,20 @@ function movedUnderPoint(
   let moved: { description: string; movedPx: number } | null = null
   // The element the pointer is on that lay there before, if any, must not have moved
   if (before !== undefined) {
-    const [left = 0, top = 0] = (before.getAttribute('data-press-under') ?? '')
+    const [left = 0, top = 0, right = 0, bottom = 0] = (
+      before.getAttribute('data-press-under') ?? ''
+    )
       .split(',')
       .map(Number)
     const box = before.getBoundingClientRect()
-    const downPx = box.top - top
-    const sidewaysPx = box.left - left
+    // The move both edges share, as a box that grows from one edge has moved nothing
+    const shared = (startMove: number, endMove: number): number =>
+      Math.sign(startMove) === Math.sign(endMove)
+        ? Math.sign(startMove) *
+          Math.min(Math.abs(startMove), Math.abs(endMove))
+        : 0
+    const downPx = shared(box.top - top, box.bottom - bottom)
+    const sidewaysPx = shared(box.left - left, box.right - right)
     const movedPx =
       Math.abs(downPx) >= Math.abs(sidewaysPx) ? downPx : sidewaysPx
     moved =
