@@ -1,12 +1,14 @@
 - main:
   - checkbox "Play"
   - text: Play
-  - heading "Open, with choices" [level=2]
+  - heading "Closed, with choices" [level=2]
   - paragraph: Press the field to open the list under it, tick or untick rows, and press Escape to close. Each choice becomes a chip in the field, and the line above counts them.
   - button "Design Urgent"
   - paragraph
+  - heading "Open, with choices" [level=2]
+  - paragraph: "The list as it stands open, drawn here as a picture: Design and Urgent are ticked, each is a chip in the field, and the line above counts them."
   - heading "Rest" [level=2]
-  - paragraph: "Closed and empty: the placeholder says what to pick. Close and clear the field above to see it live."
+  - paragraph: "Closed and empty: the placeholder says what to pick. Untick every row of the live field at the top to see it live."
   - heading "Count summary" [level=2]
   - paragraph: A closed field can show a count instead of chips when room is short.
   - heading "Row hover and focus" [level=2]
