@@ -3540,7 +3540,11 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   stands inside `@supports (anchor-name: …)`: a browser without anchor positioning shows the popover in the middle of
   the window (`position: fixed; inset: 0; margin: auto` and a `max-height` of the window), never at its corner. A
   dialog (`role="dialog"` or `"alertdialog"`: the save panel's Replace? alert) is a view of its own over the window and
-  stands in its middle. A popover opens and closes where it stands, as one box: it fades in over 150ms and out the
+  stands in its middle. While it is open it keeps Tab inside itself, as a modal dialog does: the specimen host sends Tab
+  from its last stop to its first and Shift+Tab from its first to its last (`keepTabInOpenDialogs` of
+  `specimens/popover-focus.ts`), since a popover has no trap of its own and the browser sent Tab from the masonry
+  layout's Close to the next picture under the dim, whose ring showed faint behind the open view (#671, `pr607-dr-103`).
+  Measured in `specimens/popover-focus.test.ts` and `tests/site/masonry-larger-view.spec.ts`. A popover opens and closes where it stands, as one box: it fades in over 150ms and out the
   same way, with `display` and `overlay` held to the end of a close (`allow-discrete`), under `no-preference` only, and
   neither clips nor moves, so that no line of it is drawn past its border and nothing of it stands further from its
   button than it rests (the `<details>` folds clipped the floating navbar's sheet across its own border and showed the
@@ -3938,12 +3942,35 @@ more>"`, and the test leaves that file out: a rule has no list of exceptions kep
   `flex: 1 1 0; min-width: min-content`, so that each is at least as wide as its widest choice and they grow alike, and the
   second wraps under the first where they do not fit. A line for each fieldset put the floating action button's sizes'
   column under its corners' and the Mail screen's first row at 906px. On `floating-action-button--app-screens` the
-  nine choices were nine full-width rows and the three app screens began at 843px (609px now, the four corners beside the
-  three sizes, the Mail screen's header and first row in view); on
-  `css-grid-layout--columns-and-gap` the fifteen rows put the first tile at 863px (641px now). At 390 by 844 the first screen
-  holds the first row of the specimen's own picture. Test: `tests/site/specimen-first-screen.spec.ts` reads the two pages as a
-  phone and proves the measure on a page whose fifteen choices push its picture to 810px. `columns--two-columns` (frame at
-  759px) and `holy-grail-layout--three-columns` (681px) show their frame's top in the first screen and are left as they are.
+  nine choices were nine full-width rows and the three app screens began at 843px (609px after #615, the four corners beside
+  the three sizes; 687px now, below); on
+  `css-grid-layout--columns-and-gap` the fifteen rows put the first tile at 863px (641px now). The stage's 342 by 576 window
+  is a phone's first screen too (#659, `pr612-dr-101`, `pr612-dr-106`): the stack's nine bars put the stack at 915px of a
+  phone and 737px of the stage, and the outline view's tree and the Mail screen stood at 586px and 593px of the stage. The
+  stack's spacing steps and dividers and the outline view's branches and depths now stand side by side (the stack at 681px
+  and 502px, the tree at 690px and 400px), and the floating action button's sizes say their pixels alone, three numbers
+  in one row of the stage's 260px, so that the Mail screen begins at 489px of the stage (687px of a phone, where the sizes
+  stand in one row under the corners). The read found the product listing too, whose cards it counts as its picture:
+  Clear filters took a row of its own under the column of chips, and the first product began at 616px of the stage and
+  814px of a phone; it stands beside the column now, and the note above says one sentence (525px and 723px). On a 390 by
+  844 phone and in the stage's window the first screen shows 44px of the specimen's picture, or the whole of a shorter
+  one. The picture is what the specimen marks `data-specimen-picture`: a specimen whose choices stand above its picture
+  marks it (the stack's frame, the outline view's trees, the app screens, and the spacing scale's list of bars, which
+  draws no box of its own). On a page with no mark it is any drawn part: an image, a drawing, or a box 40 by 60px or more
+  with a ground, an edge or a shadow that holds no choice and is no control, or a control 88px tall or more that is
+  pressed whole (a product's card, a picture's tile). The rule holds a page that marks its picture, and a page on which a
+  set of choices that holds no drawn part starts in the first screen and comes, in its card, before the card's first
+  drawn part. A set of choices is a live `fieldset` or `radiogroup` of two or more radios or check boxes, or the nearest
+  box that holds two or more live radios of one name; its card is the nearest drawn box that holds it. A panel that holds
+  the controls alone is their card, and the read cannot tell it from a cell whose choices are the specimen: a specimen
+  whose choices stand in a panel of their own above its picture marks the picture. Test: `tests/site/specimen-first-screen.spec.ts` reads
+  every specimen page of the build in both windows (each window's size given before the page opens), keeps the first
+  scan's two checks (the grid's first tile and the Mail screen's first row whole on a phone), and proves the read on pages
+  wrong in one way each (sixteen choices over a picture in a `fieldset`, as radios of one name, over cards pressed whole,
+  and in a panel of their own over a marked picture; a marked picture below the first screen; a marked picture that is
+  hidden) and on pages that pass (choices over a picture in view, a set of choices that is the specimen, a picture before
+  the choices, a set that holds a drawing, choices held still, a page with no choices). `columns--two-columns` (frame at 759px) and
+  `holy-grail-layout--three-columns` (681px) show their frame's top in the first screen and are left as they are.
 - **A specimen of a gesture can be done by a mouse, a finger and the keyboard, beside the named states.** `drag-and-drop--states`
   held every moment of a drag as a picture, and the lead said "Pick an item up, move it, and drop it", so that the page's own
   action was not there (the visual scan of production, finding `v1-scan-S02-4`). It is one live list now (`BacklogList.tsx`): a

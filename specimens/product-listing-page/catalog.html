@@ -9,9 +9,8 @@
     <section class="cell wide">
       <h2 class="state">The catalogue</h2>
       <p class="note">
-        Switch the view and the density, narrow the list with the chips and turn
-        a page. A chip that is on is an active filter, and pressing it again
-        removes it.
+        Narrow the list with the chips, set its view and density, and turn a
+        page.
       </p>
       <form id="sp-filters" class="filters" aria-label="Filters">
         <fieldset>
@@ -252,24 +251,27 @@
           <span class="card"
             ><span class="thumb ld"></span
             ><span class="body"
-              ><span class="bar w1"></span><span class="bar w2"></span
-              ><span class="bar w3"></span></span
+              ><span class="bar name w1"></span
+              ><span class="bar price w2"></span
+              ><span class="bar tag w3"></span></span
           ></span>
         </li>
         <li class="item">
           <span class="card"
             ><span class="thumb ld"></span
             ><span class="body"
-              ><span class="bar w1"></span><span class="bar w2"></span
-              ><span class="bar w3"></span></span
+              ><span class="bar name w1"></span
+              ><span class="bar price w2"></span
+              ><span class="bar tag w3"></span></span
           ></span>
         </li>
         <li class="item">
           <span class="card"
             ><span class="thumb ld"></span
             ><span class="body"
-              ><span class="bar w1"></span><span class="bar w2"></span
-              ><span class="bar w3"></span></span
+              ><span class="bar name w1"></span
+              ><span class="bar price w2"></span
+              ><span class="bar tag w3"></span></span
           ></span>
         </li>
       </ul>
@@ -514,10 +516,20 @@
     align-items: flex-end;
     gap: 8px 16px;
   }
-  /* Clear filters is an action, not a fifth filter: no ring and no chip edge, a cross before its words in the
-     filters' amber, on a ground that a hover and a press bring. The cross is a mark, so its side takes less room than
-     the words' side (DESIGN.md, "An icon beside words takes less room on its own side"), 8px against 12px: the button
-     keeps the width that equal sides of 10px gave it (#616) */
+  /* Below the chips' stack point they stand in a column, and Clear filters stands beside the column, at its foot, where
+     both fit: under the column it took a row of its own, and with the two lines of the note that the column pushed down,
+     the products began at 616px of the stage's 576 and at 814px of a phone's 844 (#659) */
+  @container (width < 396px) {
+    .sp form.filters > fieldset {
+      flex: 1 1 0;
+      min-width: min-content;
+    }
+  }
+  /* Clear filters is an action, not a fifth filter: no ring and no chip edge, a cross before its words, on a ground
+     that a hover and a press bring. The cross is a mark, so its side takes less room than the words' side (DESIGN.md,
+     "An icon beside words takes less room on its own side"), 8px against 12px: the button keeps the width that equal
+     sides of 10px gave it (#616). While no filter is on it has nothing to clear and stands quiet in the notes' grey;
+     once a filter is on it takes the filters' amber, and only its colour changes, so nothing moves (#673) */
   .sp .clear {
     display: inline-flex;
     align-items: center;
@@ -528,11 +540,14 @@
     border: 0;
     border-radius: 10px;
     background: transparent;
-    color: #f5a524;
+    color: #b3b3b3;
     font: inherit;
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
+  }
+  .sp:has(#sp-filters input:checked) .clear {
+    color: #f5a524;
   }
   .sp .clear .x {
     flex: none;
@@ -771,6 +786,11 @@
   .sp:has(#f-gift:checked):has(#f-new:checked) .empty {
     display: grid;
   }
+  /* A result with no products has no pages to turn, so it shows no pager (#673: it offered page 2 and said "Page 2 of
+     2" under "0 products on this page") */
+  .sp:has(#f-gift:checked):has(#f-new:checked) .pager {
+    display: none;
+  }
   .sp .et {
     font-weight: 600;
   }
@@ -784,10 +804,13 @@
     border: 1px solid #3a3a3a;
     background: #262626;
   }
+  /* A bar holds the place of one line of the card and takes that line's class (the name, the price, the tag), so it is
+     one line of that line's size tall (1lh) and the row is as tall as the card; it draws 0.9rem of it, in the middle.
+     Three bars of 0.9rem left each row 21px shorter than the card it stood for (#673) */
   .sp .bar {
     display: block;
-    height: 0.9rem;
-    border-radius: 2px;
+    height: 1lh;
+    clip-path: inset(calc((1lh - 0.9rem) / 2) 0 round 2px);
     background: #2e2e2e;
   }
   .sp .w1 {

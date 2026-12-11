@@ -12,54 +12,60 @@
         Each folder is a native disclosure: press it, or press Enter or Space on
         it, to open or close it. The first row of each page is a link.
       </p>
-      <fieldset>
-        <legend class="cap">Branches</legend>
-        <div class="row-ctl branches">
-          <label class="pick"
-            ><input
-              class="vh"
-              type="radio"
-              name="sp-pre"
-              id="pre-built"
-              checked
-            />As built</label
-          >
-          <label class="pick"
-            ><input class="vh" type="radio" name="sp-pre" id="pre-open" />Expand
-            all</label
-          >
-          <label class="pick"
-            ><input
-              class="vh"
-              type="radio"
-              name="sp-pre"
-              id="pre-closed"
-            />Collapse all</label
-          >
-          <label class="pick"
-            ><input class="vh" type="radio" name="sp-pre" id="pre-acc" />One at
-            a time</label
-          >
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend class="cap">Depth shown</legend>
-        <div class="row-ctl depth">
-          <label class="pick"
-            ><input class="vh" type="radio" name="sp-dp" id="dp-1" />1
-            level</label
-          >
-          <label class="pick"
-            ><input class="vh" type="radio" name="sp-dp" id="dp-2" />2
-            levels</label
-          >
-          <label class="pick"
-            ><input class="vh" type="radio" name="sp-dp" id="dp-3" checked />3
-            levels</label
-          >
-        </div>
-      </fieldset>
-      <div class="tree t-built">
+      <div class="controls">
+        <fieldset>
+          <legend class="cap">Branches</legend>
+          <div class="row-ctl branches">
+            <label class="pick"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-pre"
+                id="pre-built"
+                checked
+              />As built</label
+            >
+            <label class="pick"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-pre"
+                id="pre-open"
+              />Expand all</label
+            >
+            <label class="pick"
+              ><input
+                class="vh"
+                type="radio"
+                name="sp-pre"
+                id="pre-closed"
+              />Collapse all</label
+            >
+            <label class="pick"
+              ><input class="vh" type="radio" name="sp-pre" id="pre-acc" />One
+              at a time</label
+            >
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="cap">Depth shown</legend>
+          <div class="row-ctl depth">
+            <label class="pick"
+              ><input class="vh" type="radio" name="sp-dp" id="dp-1" />1
+              level</label
+            >
+            <label class="pick"
+              ><input class="vh" type="radio" name="sp-dp" id="dp-2" />2
+              levels</label
+            >
+            <label class="pick"
+              ><input class="vh" type="radio" name="sp-dp" id="dp-3" checked />3
+              levels</label
+            >
+          </div>
+        </fieldset>
+      </div>
+      <div class="tree t-built" data-specimen-picture>
         <div class="head" aria-hidden="true">
           <span>Name</span><span>Modified</span><span>Size</span>
         </div>
@@ -198,7 +204,7 @@
           </li>
         </ul>
       </div>
-      <div class="tree t-open">
+      <div class="tree t-open" data-specimen-picture>
         <div class="head" aria-hidden="true">
           <span>Name</span><span>Modified</span><span>Size</span>
         </div>
@@ -337,7 +343,7 @@
           </li>
         </ul>
       </div>
-      <div class="tree t-closed">
+      <div class="tree t-closed" data-specimen-picture>
         <div class="head" aria-hidden="true">
           <span>Name</span><span>Modified</span><span>Size</span>
         </div>
@@ -476,7 +482,7 @@
           </li>
         </ul>
       </div>
-      <div class="tree t-acc">
+      <div class="tree t-acc" data-specimen-picture>
         <div class="head" aria-hidden="true">
           <span>Name</span><span>Modified</span><span>Size</span>
         </div>
@@ -1124,7 +1130,7 @@
      width. Each row stacks at its own width, one row of its choices as the widest engine lays it out and 2px: one
      length for every row stacked the narrower rows where they fit (#503). */
   .sp .row-ctl > label.pick {
-    flex: 0 1 calc((var(--one-row) - 100%) * 999);
+    flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
     min-width: max-content;
     justify-content: flex-start;
   }
@@ -1133,6 +1139,26 @@
   }
   .sp .row-ctl.depth {
     --one-row: 292px;
+  }
+  /* The holder of the two sets is a container: each set is as wide as its choices, so their choices read their stack point
+     against the holder's width (100cqw), never their own row's, which would hand them their own width back */
+  .sp .controls {
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+  }
+  .sp .controls > fieldset {
+    flex: 1 1 auto;
+  }
+  /* Below the lower of the two stack points both the branches and the depths stand in a column, and the two columns stand
+     side by side where both fit, each at least as wide as its widest choice and growing alike, so that the stage's first
+     screen holds the tree (#659, the rule of #615); where they do not fit, the depths wrap under the branches */
+  @container (width < 292px) {
+    .sp .controls > fieldset {
+      flex: 1 1 0;
+      min-width: min-content;
+    }
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {
