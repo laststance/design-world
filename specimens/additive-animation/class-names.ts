@@ -67,3 +67,11 @@ export const DIRECTION_PAD_CLASS =
 /** A drawing of a field in the state key: it takes the width of its cell. */
 export const SAMPLE_PLOT_CLASS =
   'block h-auto w-full rounded-md border border-white/15 bg-neutral-950'
+
+/**
+ * The status panel: the shared panel's look, with the room of its tallest state. Under 34rem the panel's longest
+ * sentence takes one more line than the shared panel's 96px hold, so the panel holds 114px there: a press that wrote a
+ * shorter sentence after a longer one moved the direction buttons under it 2 to 18px (#657).
+ */
+export const STATUS_PANEL_ROOM_CLASS =
+  'min-h-[7.125rem] min-[34rem]:min-h-24 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 tabular-nums'
