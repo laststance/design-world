@@ -3,6 +3,8 @@ import type { Page } from '@playwright/test'
 
 import { decodePng } from '../../lib/png-pixels.ts'
 
+import { waitForArrivalToEnd } from './arrival-settled.ts'
+
 /** The command of the page For agents that adds the MCP server, as its block writes it and its copy button copies it. */
 const MCP_COMMAND =
   'claude mcp add --transport http design-world https://design-world-two.vercel.app/api/mcp'
@@ -126,6 +128,8 @@ test('the focus ring of a command on the page For agents stands whole at the end
   // Arrange
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/agents')
+  // The page's blocks rise and fade in as it arrives: the ring is read once they stand still
+  await waitForArrivalToEnd(page)
   const code = page.locator('pre.astro-code > code').first()
   await code.focus()
   const box = await code.boundingBox()

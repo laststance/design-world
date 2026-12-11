@@ -198,35 +198,7 @@ pre.astro-code > code:focus-visible {
 }
 
 pre.astro-code > code {
-  mask-image: linear-gradient(
-    to right,
-    color-mix(
-      in srgb,
-      var(--bg) calc(100% - var(--code-start-fade) * 100%),
-      transparent
-    ),
-    var(--bg) var(--space-64),
-    var(--bg) calc(100% - var(--space-64)),
-    color-mix(
-      in srgb,
-      var(--bg) calc(100% - var(--code-end-fade) * 100%),
-      transparent
-    )
-  );
-  animation-name: code-start-fade, code-end-fade;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-  animation-timeline: scroll(self inline);
-  animation-range:
-    0 var(--space-16),
-    calc(100% - var(--space-16)) 100%;
-}
-
-/* The two fades of a line of code, on the box's scroll timeline: the start's comes in as the line leaves its start, the
-   end's goes as the line reaches its end. They change only how much of the mask's fade is drawn. */
-/* The focused box keeps its ring whole: four strips of the mask, each 2px wide and 2px in from an edge, where the ring's
-   white stands (`outline-offset: -4px`), are drawn whole over the fade. The text under them is under the ring. */
-pre.astro-code > code:focus-visible {
+  /* Four strips where the focus ring stands, drawn at no size until the box has the focus (below), then the fade */
   mask-image:
     linear-gradient(var(--bg), var(--bg)),
     linear-gradient(var(--bg), var(--bg)),
@@ -254,24 +226,43 @@ pre.astro-code > code:focus-visible {
     calc(100% - var(--space-2)) 0,
     0 0;
   mask-size:
+    0 0,
+    0 0,
+    0 0,
+    0 0,
+    100% 100%;
+  mask-repeat: no-repeat;
+  animation-name: code-start-fade, code-end-fade;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(self inline);
+  animation-range:
+    0 var(--space-16),
+    calc(100% - var(--space-16)) 100%;
+}
+
+/* The focused box keeps its ring whole: the four strips of the mask, each 2px wide and 2px in from an edge, where the
+   ring's white stands (`outline-offset: -4px`), are drawn whole over the fade. The text under them is under the ring. */
+pre.astro-code > code:focus-visible {
+  mask-size:
     100% var(--space-2),
     100% var(--space-2),
     var(--space-2) 100%,
     var(--space-2) 100%,
     100% 100%;
-  mask-repeat: no-repeat;
 }
 
 /* A browser that cannot tie an animation to a scroll (Safari before 26) runs the fades' animations at once and holds
    their ends: the start's fade would stand over the first letters of every block, a block that fits too. There the box
    draws no fade, as the section track draws none. */
 @supports not (animation-timeline: scroll()) {
-  pre.astro-code > code,
-  pre.astro-code > code:focus-visible {
+  pre.astro-code > code {
     mask-image: none;
   }
 }
 
+/* The two fades of a line of code, on the box's scroll timeline: the start's comes in as the line leaves its start, the
+   end's goes as the line reaches its end. They change only how much of the mask's fade is drawn. */
 @keyframes code-start-fade {
   from {
     --code-start-fade: 0;
