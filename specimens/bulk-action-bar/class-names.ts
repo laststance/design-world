@@ -31,10 +31,11 @@ export const CONTENT_CLASS = 'block text-neutral-300'
 
 /**
  * A check box: 20 px, with a stretched `::after` that makes its target 48 px. It is white and holds a mark when it is
- * ticked or mixed, and a white outline stands off it while the keyboard is on it.
+ * ticked or mixed, and a white outline stands off it while the keyboard is on it. It stands on the middle of its line, not
+ * on the baseline of the mark it holds: the mark that a tick brings lowered the box 1.5px under the pointer (#657).
  */
 export const CHECKBOX_CLASS =
-  'relative inline-flex size-5 shrink-0 scroll-mb-44 cursor-pointer items-center justify-center rounded border border-white/50 bg-neutral-900 text-neutral-950 after:absolute after:-inset-3.5 after:content-[""] hover:border-white active:brightness-[0.82] data-checked:border-white data-checked:bg-white data-checked:hover:bg-neutral-100 data-checked:active:bg-neutral-300 data-indeterminate:border-white data-indeterminate:bg-white data-indeterminate:hover:bg-neutral-100 data-indeterminate:active:bg-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
+  'relative inline-flex size-5 shrink-0 scroll-mb-44 cursor-pointer align-middle items-center justify-center rounded border border-white/50 bg-neutral-900 text-neutral-950 after:absolute after:-inset-3.5 after:content-[""] hover:border-white active:brightness-[0.82] data-checked:border-white data-checked:bg-white data-checked:hover:bg-neutral-100 data-checked:active:bg-neutral-300 data-indeterminate:border-white data-indeterminate:bg-white data-indeterminate:hover:bg-neutral-100 data-indeterminate:active:bg-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
 
 /** The pinned look of a check box in the states of the key. */
 export const PINNED_CHECKBOX_CLASS = {
