@@ -346,12 +346,27 @@ patch of Blume in `scripts/patches/` that gives it a slot for each of the last t
 field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT` of `lib/site.ts`, "The frame").
 
 - **Words.** The dialog names itself "Search Design World" and asks "Search or describe a UI"; Blume's words for
-  documentation ("Search docs", "Search documentation…", "Popular") are not heard. Before a word is typed it lists the
-  areas that have an entry, under "Browse by area", and nothing else: it links to no area with nothing published
-  (`isLive`, through `liveAreas`). That list needs no index, so it stands in the frame the dialog opens in: the first
-  open is never a blank panel while the client and the index arrive (350ms on a fast line, 2.8s on Slow 4G), and only a
-  word typed meanwhile waits for them (Blume's "…" line stands in its place). A page that sits in no group of the page
-  tree is filed under "About", the site's own section: no filter chip says "Docs".
+  documentation ("Search docs", "Search documentation…", "Popular") are not heard. Before a word is typed it offers
+  three example descriptions under "Try a description" (a press, or Enter, asks one in the field; each puts its entry
+  first: Drawer, Toast, Breadcrumbs), then lists the areas that have an entry, under "Browse by area", and nothing else:
+  it links to no area with nothing published (`isLive`, through `liveAreas`), and with no entry it offers no example.
+  Those lists need no index, so they stand in the frame the dialog opens in: the first open is never a blank panel while
+  the client and the index arrive (350ms on a fast line, 2.8s on Slow 4G, about 14s at 500 kbit/s), and only a word
+  typed meanwhile waits for them. In its place the dialog says "Loading the search… On a slow connection this can take
+  some seconds." in a status that is in the page before it has words, so that a screen reader hears them (#536). The
+  client and the index start on their way when the search button takes the hover or the focus, so most readers never
+  see the wait. That is the download alone: the index is built when the dialog opens, since its build is one long task
+  that a press landing during it would wait for, and the meaning layer waits for the dialog to open ("Meaning"). A page that sits in no group of the
+  page tree is filed under "About", the site's own section: no filter chip says "Docs".
+- **The end of every list.** Every list of results, whatever its length, ends with a row "Browse the areas of the Atlas"
+  that opens the Atlas index (`/atlas`), for a reader whose thing is not in the list (design review D7; its words name
+  what it opens, MISS-W1). It is a row of the list, which the arrows and Tab reach as any other; while it is the
+  current row the preview says where it leads, so that the pane keeps its place and the list does not widen under the
+  reader. With no area published it is not drawn.
+- **A search that cannot answer** (its client or index does not load, or the search rejects) puts a panel in the place of
+  the results: "Search is not available right now.", a "Try again" pill that loads the search once more and answers the
+  field, and a pill "Browse the areas of the Atlas" (design review D22). Blume's "Something went wrong. Please try
+  again." is not heard. It is a status, as the miss state is.
 - **Ground.** The dialog is a panel: the second surface (`--s2`), the panel's corners (`--r-panel`) and no blur. The
   row the keys or the pointer are on is the fourth surface (`--s4`), a key cap the third (`--s3`). What lies behind is
   dimmed by black (`--bg`) at 0.72 where a mouse is the pointer and the window is 64rem wide or more: a laptop's page
@@ -383,9 +398,11 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   `prefers-reduced-motion: no-preference`.
 - **Names.** A name typed whole puts its entry first: the title in English, and in Japanese a name the entry holds in
   `namesJa` (`ドロワー`, `パンくずリスト`), which the build writes among the entry's search keywords. A name typed alone
-  (one English word, or one Japanese name that stands for one English word, "ダイアログ" for "dialog") has two more tiers
-  under that first one, each above every page that only holds the word: the pages it is another name of (the line "Also
-  called: Modal dialog, Dialog." of the entry's copy), then the pages whose title holds it ("Alert dialog"). A name
+  (one English word, or one Japanese name that stands for one English word, "ダイアログ" for "dialog") has three more
+  tiers under that first one, four in all, each above every page that only holds the word: the pages it is another name
+  of (the line "Also called: Modal dialog, Dialog." of the entry's copy), then the pages whose title holds it ("Alert
+  dialog"), then the pages whose title begins with it, three letters or more, a name still being typed ("drawe" for
+  Drawer; search round 15 measured it on the first letters of every entry's name). A name
   written in Katakana alone lists the pages that write it, or the English words it stands for, and no page that holds
   only a pair of its letters: such a row carries no mark and gives the reader nothing to read; a name no page writes
   keeps the pages it matches by pairs, as a description does. The question and
@@ -393,7 +410,12 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   so "ドラッグ・アンド・ドロップ" and "ドラッグアンドドロップ" are one name; only a name can equal a question, since a
   phrase of `describedAsJa` is a sentence. No page shows `namesJa`: the entry page, its Markdown copy and the dialog's
   preview say what they said before. A name is one that a Japanese page holds (its `url` is beside it): a name that is
-  made up, a sentence or a name in Latin letters alone is no entry of the list (`DW3401` to `DW3403`).
+  made up, a sentence or a name in Latin letters alone is no entry of the list (`DW3401` to `DW3403`). For a question
+  that finds nothing the search gives the question as the pages' names spell it (`suggestion` of its result, for "Did
+  you mean"): each word of five letters or more that no page holds becomes the nearest word of a page's title
+  or "Also called" names within two edits (a swap of two letters side by side counts as one), the fewest edits first,
+  then the word most pages hold ("accordion" for "accordian", "mode" for "modle"). It ranks nothing: a question that
+  finds a page keeps its rows, misspelt or not.
 - **Phrases.** An entry's `describedAs` and `describedAsJa` hold two to twenty phrases each, the words a person says
   before the name is known. The first ten are the vague descriptions of someone who does not know the name; each
   phrase after the tenth brings words that no other field of the entry holds yet: another noun the person calls the
@@ -477,6 +499,11 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   fences it stands only where the text goes on in the middle of a sentence: none after a full stop or before a line, and
   none before a sentence's first word. The count in a filter chip is `--fg-3` on an unselected chip and the chip's own black on the selected
   one, with no opacity: Blume's count, the chip's grey at 0.6 of its strength, was 4.05:1.
+- **A row's line.** The design review agreed that a result shows the entry's definition (D15). A row shows instead the
+  line of the entry that holds the match, with the match marked ("Excerpt"), and the preview opens on the definition:
+  a description asks in words the definition rarely holds, so its line is the row's reason for being in the list, and a
+  row of definitions would read alike for near entries (a drawer and a sheet, a toast and a snackbar) while their lines
+  tell them apart. Below 48rem, where no preview stands, the entry's page opens on its definition.
 - **Excerpt.** The excerpt under a result's title is cut from one part of the entry: the first line of the page's plain text
   that holds the match and says something about the thing (its definition, a near entry, its used-for text, a variant's
   line), and not the line of its other names ("Also called: …"), a credit or a citation ("… Look for: …") unless only such
@@ -498,10 +525,17 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   row's first item, stuck to the box's start, which takes back its width and the gap beside it so that no chip moves
   for it): the start edge cut a chip through its words with no cue ("evices 1", "ecisions 2"; the reviews'
   `pr564-mi-101`, `pr564-dr-101`, `pr564-vl-101`, `pr564-wd-102`). The start fade comes in over the first 32px the row
-  moves, on a scroll timeline of the row ("Focus and motion"). A chip that the Tab key or Shift+Tab reaches stands
-  whole, its double ring clear of the fade: `components/search-chips.ts` moves the row (`scrollLeftToRevealPill` of
-  `components/section-track.ts`), since Chromium and WebKit leave a control where it is once 32px of it shows, whatever
-  the row's `scroll-padding-inline`, and so left every third chip under the end fade with its ring cut (`pr564-wd-101`).
+  moves, on a scroll timeline of the row ("Focus and motion"). Each fade starts at the row's own edge: a box sticks its
+  items inside its padding, so each is pulled out by the row's 12px of padding (`--space-12`, written by the site and
+  no longer Blume's `px-3`); stuck 12px inside, the fades left the letters of a cut chip at full ink in the outer 12px
+  ("rn" of Patterns, "cc" of Accessibility; the reviews' `pr610-dr-101`, `pr610-mi-101`, `pr610-wd-101`). A chip that
+  the Tab key, Shift+Tab or a press brings into view stands whole, its double ring clear of the fade: the row's
+  `scroll-padding-inline` is the fade's 32px and the 4px the ring reaches past a chip, so that a chip stands 36px from
+  the edge and its ring ends where the fade ends (the fades reached 44px in while a ring stopped 32px from the edge:
+  `pr610-vl-102`). Blume's scroll to the chosen chip after a press keeps it, and `components/search-chips.ts` moves the
+  row to it for the keyboard (`scrollLeftToRevealPill` of `components/section-track.ts`), since Chromium and WebKit
+  leave a control where it is once 32px of it shows, whatever the row's `scroll-padding-inline`, and so left every third
+  chip under the end fade with its ring cut (`pr564-wd-101`).
   It moves for the keyboard alone (`:focus-visible`): a chip that a mouse presses stays under the pointer, since
   Chromium focuses a button on the press and a row that moved before the release would send the click to the row.
   The row is no Tab stop of its own (`tabindex="-1"`): Firefox makes a box that scrolls one, and stopped on the row with
@@ -529,6 +563,11 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   arrows choose a row while the focus stays in the field; the Tab key then takes the focus to a row of the list, and
   that row becomes the current one, so that the ring never stands on one row with the fill and the pane on another
   (the review's `pr350-wd-102`: the ring on the first row and the fill on the third).
+- **A key acts on the control that has the focus.** Enter in the field opens the current row, and Enter on a row that
+  has the focus opens that row, whichever row the arrows chose since; on any other control of the dialog (a filter
+  chip, an area or a pill of the miss state) Enter is that control's own, as Space is. Enter on a chip chooses its area
+  and the page stays; it opened the last row the Tab key had passed and left the page (#639, the review's
+  `pr610-wd-103`).
 - **Typing.** A typed query is answered once the field has rested for 150ms, and an emptied field at once: the word
   being typed matches by its first letters, so a list that follows every key flashes entries that have nothing to do
   with the question (the first row changed 17 times in 43 keys). Enter and the arrows wait for the answer to the words
@@ -552,7 +591,11 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   4, 3, 3 and 3 where four fit, 3, 3, 3, 2 and 2 where three do, and a card that has a row of its own, with two to a
   row, takes the whole row, as the "Page not found" page's odd pill does); the widths of the panel that change the
   count are 27, 40 and 53.5rem of its own width (a container query), and a phone has one column. With no area published the advice reads "Try other
-  words." and neither the label nor a list stands. It is a status, so a screen reader hears it. None of the three keys
+  words." and neither the label nor a list stands. Under the advice one sentence names the areas that are not open yet,
+  in words and never as links ("The Systems area is not open yet."; design review D16), and none stands once every area
+  is open. When a word of five letters or more matches no page and lies one or two edits from a word of an entry's
+  name, a pill offers the nearest names ("Did you mean "accordion"?"), which a press asks in the field (#532); it is a
+  control of its own, never a link inside the advice. It is a status, so a screen reader hears it. None of the three keys
   of the strip of hints does anything there (the arrows and Enter belong to the list of results, "Preview" to the pane),
   so the strip and its row are not drawn.
 - **Touch.** On a device with a touch screen (`any-pointer: coarse`) every control of the dialog is a 44px target: the
@@ -568,10 +611,19 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   the browser where a press lands on every control of the dialog in each state (before a word is typed, a word with
   results, a long question, a query that finds nothing) and wants 40px each way; it counts the rows of the areas (40px),
   the chips (40px, one row whose end fade shows while more chips lie beyond and goes at its end, which the wheel reaches,
-  whose start fade shows once a wheel has moved it and not at rest, each chip that Tab and Shift+Tab reach whole with its
-  ring clear of the fades, and no Tab stop on the row itself), the
+  whose start fade shows once a wheel has moved it and not at rest, and no Tab stop on the row itself), the
   whole rows of the list above its fade at 1280 by 800 (six), and that the dialog stays inside the window at four
-  sizes; and it reads every row's excerpt against the page's text, so that none runs two parts together.
+  sizes; and it reads every row's excerpt against the page's text, so that none runs two parts together. It holds the
+  states of the design review: the three examples before typing (each puts its entry first), the link that ends every
+  list, the sentence of the areas not open yet, the "Did you mean" of a misspelt name, the failure state with "Try
+  again" (the index aborted, then mended), the words while the search loads (the index held back) and the fetch of the
+  index on the hover or the focus of the search button with no meaning file before the dialog opens, a row's marked
+  line, and Enter on a chip that chooses its area and leaves the page where it is. At 390, 768 and 1280 px it
+  photographs the row of chips with both fades painted red (`paintedPictureOf`, with the scroll timeline left to run)
+  and reads the red columns: each fade's box starts at the row's edge, at rest, once moved and at the row's end, where
+  the end fade stands after the last chip; and every chip that Tab, Shift+Tab or a press on a cut chip brings into view
+  has its ring clear of the red. It also opens "Copy page" on an entry with the clipboard refused, and with the
+  Markdown refused ("The pill").
   `lib/blume-search.test.ts` holds the rules of the marks, the windows, the excerpt and the preview,
   `scripts/blume-search-patch.test.ts` what the patch gives the dialog, `components/area-tiles.test.ts` the rows of the
   miss state's areas, and `search-dialog-style.test.ts` what the dialog's style sheet holds, tokens included.
@@ -2799,6 +2851,18 @@ alike: a check with "Copied!", and the copy icon still with "Copy failed" (`comp
 `SiteHeader.astro`, tells the two apart by the words Blume flashes). The check stands over the copy icon, so the width
 holds; under `prefers-reduced-motion: no-preference` the two cross-fade from `scale: 0.25; filter: blur(4px)` to
 `scale: 1; filter: blur(0px)` over `--dur-hint`, and swap at once for a reader who asked for less motion.
+
+A copy that failed hands the reader the text on the spot (the design review's D22, rule 1; #485): while the label
+reads "Copy failed", a dialog, "Copy the page by hand", opens over the page with the page's Markdown in a field that
+cannot be edited, selected whole and focused, under the line "The page could not be copied for you. Its Markdown is
+selected below: copy it by hand." When the Markdown did not load either, the line says so and a pill, "Open the page's
+Markdown", leads to its `.md` address. "Close" or Escape closes it and gives the focus back to "Copy page" (Safari
+gives a pressed button no focus, so the browser's own return would go nowhere). A dialog, and not a panel under the pill, because the pill stands in six places (the rail, the "On this page"
+disclosure, the end of a page, the entry's row beside "Report a problem", the centred openings of a decision, a system
+and an exhibition), and a dialog moves none of them. It is a panel as the search dialog is (the second surface, the
+panel's corners, the scrim at 0.72), stands inside the window at 390, 768 and 1280 px, and opens and closes in one
+frame. `components/copy-state.ts` loads the Markdown again (the browser answers from what it has just loaded) and opens
+it; `components/search-dialog.css`, which the top bar loads on every page, draws it.
 
 ## Hit areas
 

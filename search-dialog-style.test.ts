@@ -114,9 +114,11 @@ test('the list takes the dialog whole width while the preview has nothing in it,
 })
 
 // protects=the dialog's chips are one row that moves sideways under every pointer, with a fade at its end while more
-// lie beyond and one at its start once it has moved, and no box of rows that cuts its third row (#537, pr564-mi-101);
-// fails_when=the row wraps into a box again, loses either fade, or its start fade takes room from the chips or waits for a
-// script; no_claim=what the browser draws, which tests/site/search-dialog.spec.ts measures
+// lie beyond and one at its start once it has moved, each pulled out by the row's padding to its edge, and no box of rows
+// that cuts its third row (#537, pr564-mi-101, pr610-dr-101); fails_when=the row wraps into a box again, loses either
+// fade, a fade sticks inside the row's padding, the row's scroll padding leaves no room for a chip's ring, or the start
+// fade takes room from the chips or waits for a script; no_claim=what the browser draws, which
+// tests/site/search-dialog.spec.ts measures
 test('the chips are one row that moves sideways, fades out at its end and, once it has moved, at its start, 40px under a mouse and 44px under a finger', () => {
   // Arrange
   const finger = '@media (any-pointer: coarse)'
@@ -142,9 +144,10 @@ test('the chips are one row that moves sideways, fades out at its end and, once 
     'flex-wrap: nowrap',
     'gap: var(--space-6)',
     'max-height: none',
+    'padding-inline: var(--space-12)',
     'overflow-x: auto',
     'overflow-y: hidden',
-    'scroll-padding-inline: var(--space-32)',
+    'scroll-padding-inline: calc(var(--space-32) + var(--space-4))',
   ])
   expect(chip).toEqual([
     'flex-shrink: 0',
@@ -153,7 +156,7 @@ test('the chips are one row that moves sideways, fades out at its end and, once 
   ])
   expect(fingerChip).toEqual(['min-height: 44px'])
   expect(fade).toContain('position: sticky')
-  expect(fade).toContain('inset-inline-end: 0')
+  expect(fade).toContain('inset-inline-end: calc(-1 * var(--space-12))')
   expect(fade).toContain(
     'background: linear-gradient(to right, transparent, var(--s2))',
   )
@@ -161,7 +164,7 @@ test('the chips are one row that moves sideways, fades out at its end and, once 
     'position: sticky',
     'flex: none',
     'align-self: stretch',
-    'inset-inline-start: 0',
+    'inset-inline-start: calc(-1 * var(--space-12))',
     'width: var(--space-32)',
     'margin-inline-end: calc(-1 * (var(--space-32) + var(--space-6)))',
     'background: linear-gradient(to left, transparent, var(--s2))',
@@ -268,9 +271,9 @@ test('a box of the dialog that scrolls ends in a sticky fade of the panel ground
   )
 })
 
-test('the line that stands in place of an empty list (the "…" of a word typed while the index loads) is centred in the panel and the empty list is not drawn', () => {
+test('the line that stands in place of an empty list (the words of a search still loading) is centred in the panel while it has words, and the empty list is not drawn', () => {
   // Arrange
-  const message = '[data-blume-search-message]:not([hidden])'
+  const message = '[data-blume-search-message]:not(:empty)'
 
   // Act
   const line = dialogDeclarations(message)
