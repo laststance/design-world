@@ -1002,37 +1002,47 @@ test.describe('the reconnect overlay, Offline indicator', () => {
     await page.clock.install()
     await page.clock.pauseAt(Date.now() + 1_000)
     await page.goto(ADDRESS)
-    const disconnected = page.getByText('Disconnected').first()
+    const overlay = page.locator('[data-phase]')
     // React reveals the specimen from its Suspense boundary on a timer (304 ms of the clock, measured), which a held
-    // clock fires only as far as it is turned: a frame's 16 ms at a time until the specimen shows, so that its loop is
+    // clock fires only as far as it is turned: a frame's 16 ms at a time until the overlay shows, so that its loop is
     // never turned as far as its first step
-    while (!(await disconnected.isVisible())) {
+    while (!(await overlay.isVisible())) {
       await page.clock.runFor(16)
     }
     const found: string[] = []
 
     // Act
+    await expect(overlay).toContainText('Disconnected')
     await page.getByRole('button', { name: 'Pause the loop' }).click()
     found.push(
       ...(await violationsIn(page, 'disconnected', { isClockHeld: true })),
     )
     await page.getByRole('button', { name: 'Try again now' }).click()
-    await expect(page.getByText('Connecting…').first()).toBeVisible()
+    await expect(overlay).toContainText('Connecting…')
     found.push(
       ...(await violationsIn(page, 'connecting', { isClockHeld: true })),
     )
-    const blur = await page.evaluate(() => {
-      const overlay = document.querySelector('[data-phase]')
-      return overlay === null ? '' : getComputedStyle(overlay).backdropFilter
-    })
-    // The loop runs on the machine's own clock again, to Connected
-    await page.clock.resume()
+    const blur = await overlay.evaluate(
+      (element) => getComputedStyle(element).backdropFilter,
+    )
     await page.getByRole('button', { name: 'Play the loop' }).click()
+    // The loop runs on the held clock, half a second at a time, until it connects (on its third try, 8.4 s of the
+    // clock after Try again now) and for 20 s of the clock at most: each step is drawn before it asks for the next,
+    // and no window of the machine's clock bounds it, which a loaded engine overran
+    for (
+      let turnedMs = 0;
+      turnedMs < 20_000 && (await overlay.isVisible());
+      turnedMs += 500
+    ) {
+      await page.clock.runFor(500)
+    }
+    found.push(
+      ...(await violationsIn(page, 'connected', { isClockHeld: true })),
+    )
 
     // Assert
     expect(blur).toContain('blur(8px)')
-    await expect(page.locator('[data-phase]')).toBeHidden({ timeout: 15_000 })
-    found.push(...(await violationsIn(page, 'connected')))
+    await expect(overlay).toBeHidden()
     expect(found).toEqual([])
   })
 
