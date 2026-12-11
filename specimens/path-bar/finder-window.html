@@ -466,7 +466,8 @@
       <h2 class="state">Rest</h2>
       <p class="note">
         Icon and name for each folder, a small chevron between them, the
-        selected item last. Nothing is lit until you point at it.
+        selected item last. In a narrow bar a folder between the ends shows its
+        icon alone. Nothing is lit until you point at it.
       </p>
       <div class="pbar" aria-hidden="true">
         <div class="crumbs short">
@@ -1404,6 +1405,20 @@
   /* Names between the first and last item hide below 41rem; below 30rem the middle folds into one button */
   @container pb (max-width: 41rem) {
     .sp .crumbs:not(.short) .mid .nm {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+  /* A three-item bar of the states keeps the names of its ends too: where its three names need more than it holds (the
+     disabled bar's need most, 264px, in the 342px stage's cells), its middle folder shows its icon alone, as a long
+     bar's do */
+  @container pb (max-width: 16.5rem) {
+    .sp .crumbs.short .mid .nm {
       position: absolute;
       width: 1px;
       height: 1px;

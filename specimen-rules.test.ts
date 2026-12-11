@@ -1113,9 +1113,10 @@ test('every static specimen whose <details> folds on a grid track folds it to no
   )
 
   // Assert
-  // A scan that read no fold would pass on nothing: 32 specimens fold a <details> on 2026-12-11, once #559 took seven
-  // popups out of their <details> and their folds with them
-  expect(folds.length).toBeGreaterThanOrEqual(32)
+  // A scan that read no fold would pass on nothing: 31 specimens fold a <details> on 2026-12-11, once #559 took seven
+  // popups out of their <details> and their folds with them, and #682 made the picker's Save routine a button that
+  // saves once, no fold
+  expect(folds.length).toBeGreaterThanOrEqual(31)
   expect(found).toEqual([])
 })
 

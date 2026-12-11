@@ -1724,8 +1724,18 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   what it speaks of, and the room stretches after them. The catalogue's count stood at the end of a `justify-between`
   title row in a box held for its longest press sentence, so "112 connectors" floated 528px from "Connectors" at 1280px
   (`pr563-dr-107`, `pr563-wd-105`, `pr563-mi-106`); it follows the heading 16px after it now, and stands right under
-  it on a phone. Test: `tests/site/held-room.spec.ts`, at 342, 390, 768 and 1280px, and the count in
-  `tests/site/found-layout.spec.ts`.
+  it on a phone. A line held for the sentences a press brings says something at rest in the room it keeps: the hint
+  whose place an error takes, or what the press will do, and that sentence is the longest the line holds, so that its
+  room is never taller than its words at rest (#689, `pr608-wd-103`: the browser bubble's card held 64px of blank card
+  between the email box and Log in at 390px, and the social login's one card 60px under Continue with Quillon; the
+  first says "Use the address you sign in with, such as name@example.com." there now, with an icon as its error has, and
+  the second "Quillon confirms who you are, then brings you back to this card."). A row whose send can bring several
+  errors at once keeps the room of all of them, one line each, and that room is the one band this rule allows: the
+  table form's Address and Phone number rows show three errors together when an empty form is sent, so one line for a
+  row's longest error would push the rows under it and Send membership from under the pointer (#756, `pr321-mi-102`,
+  declined for that reason: 70 to 156px under a row at rest). Test: `tests/site/held-room.spec.ts`, at 342, 390, 768
+  and 1280px, the count in `tests/site/found-layout.spec.ts`, and the table form's Send membership in
+  `tests/site/press-keeps-place.spec.ts`.
 - **A line that a press writes, and a row that a press moves, keep their room from the start** (the review of #266 and
   #218, `pr266-mi-1`, `pr266-mi-2`). A status line that is empty at rest and takes a sentence at the first press, an error
   line that appears under a box, and a row that leaves one list for another (a workspace to the trash and back) all push
@@ -2548,6 +2558,16 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   sample takes the live part's own class list (`CELL_CLASS`, not a copy that wraps). Proof:
   `tests/site/specimen-shared-parts.spec.ts` counts the lines of every such text that a key's sample shares with the live
   part.
+- **A sample draws its state in the live part's own look** (#676, #688, #689). What tells the state apart in the live
+  part (the edge, the corner, the words of its message, a selection, where its words stand in its box) is drawn in the
+  sample from the live part's own class list and its own sentence, never from a copy: the inspector's sample of a
+  colour that is not six digits drew a grey edge, a 2px corner and a shorter sentence where the live field drew a red
+  edge, a 6px corner and "Use a # and six digits, such as #2f6f5a." (`pr631-wd-102`: it now takes `INPUT_CLASS` with
+  the field's `aria-invalid` and the model's `HEX_RULE`); the inline edit's Editing sample, whose words say the value is
+  selected, drew no selection (`pr608-dr-105`: the live input's `::selection` and the sample's selected words take one
+  pair of colours, `SELECTED_TEXT_CLASS`); the social login's pinned Email box set its word at the top of its 48px box
+  where the live input centres it (`pr608-vl-106`). Proof: `tests/site/states-match-their-words.spec.ts` sets the live
+  part in the state and reads the sample beside it.
 - A key of four states stands two and two (or four in a row), never three and one: where the shared list's three columns
   from 1024px would leave one card alone, the specimen sets two columns in its own `StateKey.tsx`
   (`lg:[&_ul]:grid-cols-2`). Proof: `tests/site/status-specimens.spec.ts` and `tests/site/applied-filters.spec.ts`.
@@ -3576,7 +3596,11 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   still in the specimen; it reads each popover's box at five moments of its open and its close, on its own transitions'
   timeline, and wants it on its own side of the button, no further from it than it rests and inside its own far edges;
   it also wants the popover specimen's live bubble inside its Closed cell and never over the Open cell, and the hero's
-  sheet solid.
+  sheet solid. A sheet that drops from a window's title bar is such a surface (#674, `pr613-dr-104`: the sheet
+  specimen's live sheet was a check box's state, so Escape left it open and its buttons came before its own button in
+  the Tab order): a popover (`role="dialog"`) placed over a hidden copy of its box that its window keeps, its foot at
+  its button's gap above the button, and in the middle of the window where its window's head is out of view. The held
+  copy of the open sheet beside it is `inert` (`pr613-dr-102`).
 - **A box that only clips uses `overflow: clip`, never `overflow: hidden`** (issue #373). `overflow: hidden` makes a
   programmatic scroll container that silently scrolls out of shape when Tab focuses a control near an edge beside a
   decorative child that reaches past the box (a phone frame's glow, a banner's background sheets, a hero's wash, a
@@ -3894,11 +3918,13 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   A table whose width follows the window does not count on a column the edge happens to cut: at one width the edge falls
   between two columns, and at another it cuts a column through the blank end of its short values, so that nothing looks
   cut. It fades its edge while more lies past it, and the fade is gone at the end; a column the keyboard brings in from
-  that edge stops clear of the fade, and one too wide for the room beside the pinned columns starts where they end (the
-  review of #564, `pr564-dr-103`: in the stage's 1024px window the edge cut the
-  data grid's Shelf column after its heading and its values, "A-01", and Note lay behind it, in three engines). Test:
+  that edge stops clear of the fade, and so does one too wide for the room beside the pinned columns, its start under
+  them, so that the focus ring is never under the fade (the review of #564, `pr564-dr-103`: in the stage's 1024px window
+  the edge cut the data grid's Shelf column after its heading and its values, "A-01", and Note lay behind it, in three
+  engines; #684, `pr604-dr-101`: on a phone every column is wider than the 100px between the pinned Item and the fade,
+  none fits it in the stage's 342px window, and each started beside Item with its ring's far side under the fade). Test:
   `tests/site/data-grid.spec.ts` reads the fade at 1024px and at 390px, at rest, scrolled to the end and with a cell
-  brought in by the keyboard.
+  brought in by the keyboard, and the ring of each cell the keyboard brings in at 342 and 390px.
 - **A specimen's own sentences and labels write the straight marks** (the visual scan of production, finding
   `v1-scan-S04-14`, and v1 review `v1-dr-8`). `DW3102` judges the pages and the variants' files and `site-marks.test.ts` the chrome's code, and a
   specimen is none of them: 45 files wrote "No results for “invoce”", "window’s title bar", "Archive project “Brand

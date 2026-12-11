@@ -46,3 +46,12 @@ export const MODE_WORDS: Readonly<Record<CardMode, ModeWords>> = {
 export function otherMode(mode: CardMode): CardMode {
   return mode === 'sign-in' ? 'sign-up' : 'sign-in'
 }
+
+/**
+ * What the line under the button says while the button is at rest: what a press will do. The line keeps the room of
+ * two lines for the sentences a press brings, so that the card does not grow when it speaks, and at rest this sentence
+ * fills that room, which was a blank band of 60px under the button (#689, `DESIGN.md`, "Room held for a press is a
+ * place the layout already has, never a blank band at rest").
+ */
+export const RESTING_LINE =
+  'Quillon confirms who you are, then brings you back to this card.'

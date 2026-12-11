@@ -175,6 +175,93 @@ test('the caption of the first long-path bar changes at the width where the bar 
   })
 })
 
+/**
+ * Reads how each name of each three-item bar of the states is drawn: whole, cut short with an ellipsis, or hidden (a
+ * folder between the ends that shows its icon alone).
+ *
+ * @param page - The specimen page.
+ * @returns For each state card that holds a three-item bar, its heading and the form of each name from the first item
+ * on, as `<name>: whole`, `<name>: cut` or `<name>: hidden`.
+ */
+async function stateBarNames(
+  page: Page,
+): Promise<Record<string, readonly string[]>> {
+  return page.locator('.cell').evaluateAll((cells) =>
+    Object.fromEntries(
+      cells.flatMap((cell) => {
+        const crumbs = cell.querySelector('.pbar[aria-hidden] .crumbs.short')
+        // A card with no three-item bar (the live window, the long paths, the pop-up style) is read by other tests
+        if (crumbs === null) return []
+        const names = Array.from(crumbs.querySelectorAll('li .nm')).map(
+          (name) => {
+            // A name clipped to one pixel is not drawn; a name wider than its box is cut by the ellipsis
+            const form =
+              name.clientWidth <= 1
+                ? 'hidden'
+                : name.scrollWidth > name.clientWidth
+                  ? 'cut'
+                  : 'whole'
+            return `${name.textContent}: ${form}`
+          },
+        )
+        return [[cell.querySelector('h2')?.textContent ?? '', names]]
+      }),
+    ),
+  )
+}
+
+/** The states' bars where they hold the three names: every name whole. */
+const STATE_BARS_WHOLE = {
+  Rest: ['Disk: whole', 'Drafts: whole', 'plan.txt: whole'],
+  'Hover (held on)': ['Disk: whole', 'Drafts: whole', 'plan.txt: whole'],
+  'Focus (held on)': ['Disk: whole', 'Drafts: whole', 'plan.txt: whole'],
+  'Pressed (held on)': ['Disk: whole', 'Drafts: whole', 'plan.txt: whole'],
+  'Nothing selected': ['Disk: whole', 'Seeds: whole', 'Drafts: whole'],
+  'Disabled (unreachable volume)': [
+    'Disk: whole',
+    'Drafts: whole',
+    'plan.txt: whole',
+  ],
+}
+
+/** The states' bars in the phone's stage, too narrow for three names: the ends keep theirs, the middle shows its icon. */
+const STATE_BARS_MIDDLE_HIDDEN = {
+  Rest: ['Disk: whole', 'Drafts: hidden', 'plan.txt: whole'],
+  'Hover (held on)': ['Disk: whole', 'Drafts: hidden', 'plan.txt: whole'],
+  'Focus (held on)': ['Disk: whole', 'Drafts: hidden', 'plan.txt: whole'],
+  'Pressed (held on)': ['Disk: whole', 'Drafts: hidden', 'plan.txt: whole'],
+  'Nothing selected': ['Disk: whole', 'Seeds: hidden', 'Drafts: whole'],
+  'Disabled (unreachable volume)': [
+    'Disk: whole',
+    'Drafts: hidden',
+    'plan.txt: whole',
+  ],
+}
+
+// Each window of the review and the stages of the tablet (704px) and the laptop (1024px)
+for (const [width, expected] of [
+  [342, STATE_BARS_MIDDLE_HIDDEN],
+  [390, STATE_BARS_WHOLE],
+  [704, STATE_BARS_WHOLE],
+  [768, STATE_BARS_WHOLE],
+  [1024, STATE_BARS_WHOLE],
+  [1280, STATE_BARS_WHOLE],
+] as const) {
+  test(`every state's bar keeps the names of its first and last item whole in a window ${String(width)}px wide`, async ({
+    page,
+  }) => {
+    // protects=the states' pictures keep their first and last item's names, as the specimen says a path bar does (#664: in the 342px stage they cut the selected plan.txt to "pla…" and Nothing selected's Drafts); fails_when=an end's name is cut by the ellipsis, or a middle folder's name is cut where it should show whole or hide; no_claim=the live bar and the long paths, which other tests read
+    // Arrange
+    await openSpecimen(page, width)
+
+    // Act
+    const names = await stateBarNames(page)
+
+    // Assert
+    expect(names).toEqual(expected)
+  })
+}
+
 test('the caption under the second long-path bar is true in every window: the bar is folded and holds the focus', async ({
   page,
 }) => {

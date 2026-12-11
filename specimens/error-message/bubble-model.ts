@@ -76,6 +76,14 @@ export function problemWords(value: string, flags: ValidityFlags): string {
 }
 
 /**
+ * What the line under the box says while nothing is wrong with the address: the hint whose place an error takes. It is
+ * the longest sentence the line can say, so that the room the line keeps for every error is filled at rest and shows no
+ * blank band (#689, `DESIGN.md`, "Room held for a press is a place the layout already has, never a blank band at rest").
+ */
+export const HINT_WORDS =
+  'Use the address you sign in with, such as name@example.com.'
+
+/**
  * Lists every sentence the page's own line can say about an address, for the room the line keeps. The longest of them
  * holds what the reader typed, so the list is read for the address the fill button types.
  *

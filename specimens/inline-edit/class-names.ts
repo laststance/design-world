@@ -77,8 +77,16 @@ export const SAMPLE_BUTTON_WORD_CLASS = 'hidden @min-[24rem]:inline'
 /** The cross of a sample's Cancel: shown where the sample is narrower than 24rem, where the word is not. */
 export const SAMPLE_CANCEL_ICON_CLASS = 'size-4 @min-[24rem]:hidden'
 
-/** The input: the shared text control, a little quieter while its value is on its way to the server. */
-export const EDIT_INPUT_CLASS = 'read-only:opacity-70'
+/**
+ * The input: the shared text control, a little quieter while its value is on its way to the server. Its selected text
+ * takes {@link SELECTED_TEXT_CLASS}'s colours, which the Editing sample draws, so that the two are one look in every
+ * browser (#688: the sample drew no selection, and each browser's own was another blue).
+ */
+export const EDIT_INPUT_CLASS =
+  'read-only:opacity-70 selection:bg-sky-500/50 selection:text-white'
+
+/** The value's text drawn selected, in the Editing sample: the colours of the live input's selection. */
+export const SELECTED_TEXT_CLASS = 'bg-sky-500/50 text-white'
 
 /** The Save and Cancel buttons side by side. */
 export const EDIT_BUTTONS_CLASS = 'flex items-center gap-2'

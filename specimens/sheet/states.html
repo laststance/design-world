@@ -4,15 +4,17 @@
     A panel that hangs from the title bar of one window and blocks only that
     window until it is answered.
   </p>
-  <label class="opt"><input type="checkbox" id="sp-play" />Play</label>
+  <label class="opt"
+    ><input type="checkbox" id="sp-play" />Play the Saving state's ring</label
+  >
   <div class="grid">
     <section class="cell">
       <h2 class="state">Closed</h2>
       <p class="note">
-        Press the button and a sheet drops from this window's title bar. Cancel
-        or Archive closes it again.
+        Press the button and a sheet drops from this window's title bar. Cancel,
+        Archive or Escape closes it again.
       </p>
-      <form class="win l">
+      <div class="win l">
         <div class="tb">
           <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
           ><span class="wt">Brand site</span>
@@ -21,21 +23,50 @@
           <div class="ct" aria-hidden="true">
             <i class="h"></i><i></i><i class="s"></i>
           </div>
-          <div class="sh">
+          <div class="sh room" aria-hidden="true" inert>
             <p class="stt">Archive project "Brand site"?</p>
             <p class="cn">
               It leaves the active list. You can restore it later.
             </p>
             <div class="row">
-              <button type="reset" class="btn">Cancel</button
-              ><button type="reset" class="btn pri">Archive</button>
+              <span class="btn">Cancel</span
+              ><span class="btn pri">Archive</span>
             </div>
           </div>
-          <label class="btn tr"
-            ><input class="vh" type="checkbox" />Archive project…</label
+          <button type="button" class="btn tr" popovertarget="sp-sheet">
+            Archive project…
+          </button>
+          <div
+            class="sh live"
+            id="sp-sheet"
+            popover
+            role="dialog"
+            aria-labelledby="sp-sheet-title"
           >
+            <p class="stt" id="sp-sheet-title">Archive project "Brand site"?</p>
+            <p class="cn">
+              It leaves the active list. You can restore it later.
+            </p>
+            <div class="row">
+              <button
+                type="button"
+                class="btn"
+                popovertarget="sp-sheet"
+                popovertargetaction="hide"
+              >
+                Cancel</button
+              ><button
+                type="button"
+                class="btn pri"
+                popovertarget="sp-sheet"
+                popovertargetaction="hide"
+              >
+                Archive
+              </button>
+            </div>
+          </div>
         </div>
-      </form>
+      </div>
     </section>
     <section class="cell">
       <h2 class="state">Open</h2>
@@ -43,7 +74,7 @@
         The sheet hangs from the title bar. The window under it is dimmed and
         cannot be used. Archive is the default button.
       </p>
-      <div class="win d">
+      <div class="win d" aria-hidden="true" inert>
         <div class="tb">
           <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
           ><span class="wt">Brand site</span>
@@ -105,11 +136,9 @@
           <span class="cn">Real focus</span>
         </div>
         <div class="it">
-          <div class="row">
+          <div class="row" inert>
             <button type="button" class="btn">Cancel</button
-            ><button inert type="button" class="btn pri is-focus">
-              Archive
-            </button>
+            ><button type="button" class="btn pri is-focus">Archive</button>
           </div>
           <span class="cn">Focus, held on</span>
         </div>
@@ -121,9 +150,9 @@
         Create stays dimmed until the field has a name, and a line of text says
         why. Here the field is held empty.
       </p>
-      <div class="sh on flat">
+      <div class="sh on flat" inert>
         <p class="stt">New invoice</p>
-        <label class="fld" inert
+        <label class="fld"
           >Invoice name<input
             type="text"
             placeholder="For example, Spring retainer"
@@ -139,7 +168,8 @@
       <h2 class="state">Saving</h2>
       <p class="note">
         While it works, both buttons lock and the window stays blocked. The ring
-        turns only while Play is ticked; with reduced motion it stands still.
+        turns only while its Play box at the top is ticked; with reduced motion
+        it stands still.
       </p>
       <div class="sh on flat">
         <p class="stt">
@@ -162,7 +192,7 @@
         working.
       </p>
       <div class="two">
-        <div class="win d">
+        <div class="win d" aria-hidden="true" inert>
           <div class="tb">
             <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
             ><span class="wt">Brand site</span>
@@ -278,38 +308,10 @@
     align-items: flex-start;
     gap: 12px 16px;
   }
-  .sp .vh {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
-  }
-  .sp input.vh {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    clip: auto;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .sp :has(> input.vh) {
-    position: relative;
-  }
   .sp :focus-visible,
-  .sp .is-focus,
-  .sp :has(> input.vh:focus-visible) {
+  .sp .is-focus {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
-  }
-  .sp input.vh:focus-visible {
-    outline: none;
   }
   .sp .btn {
     display: inline-flex;
@@ -439,7 +441,7 @@
     background: #141414;
   }
   .sp .win.d,
-  .sp .win:has(.tr input:checked) {
+  .sp .win:has(.sh.live:popover-open) {
     background: #080808;
   }
   .sp .tb {
@@ -480,28 +482,29 @@
     padding: 13px;
     border-radius: 0 0 13px 13px;
   }
-  /* The sheet hangs from the title bar over the window's content, in the content's own cell, and is laid out while it is
-     closed too: the window is as tall as the open sheet from the first frame, and the button that opens the sheet stands
-     under the sheet's reach, so that a press moves nothing and never lands on the sheet's own Archive */
+  /* The sheet hangs from the title bar over the window's content, in the content's own cell. The live window holds the
+     open sheet's room there while it is closed too (`.room`, a hidden copy of its box): the window is as tall as the open
+     sheet from the first frame, and the button that opens the sheet stands under the sheet's reach, so that a press
+     moves nothing and never lands on the sheet's own Archive */
   .sp .wb > .ct,
-  .sp .wb > .sh {
+  .sp .wb > .room,
+  .sp .wb > .sh.on {
     grid-area: top;
     align-self: start;
   }
   .sp .wb > .btn {
     grid-area: foot;
   }
-  .sp .wb > .sh {
+  .sp .wb > .room,
+  .sp .wb > .sh.on {
     display: grid;
     margin-top: -13px;
+  }
+  .sp .wb > .room {
     visibility: hidden;
   }
-  .sp .wb > .sh.on,
-  .sp .win:has(.tr input:checked) .wb > .sh {
-    visibility: visible;
-  }
   .sp .wb.dim::after,
-  .sp .win:has(.tr input:checked) .wb::after {
+  .sp .win:has(.sh.live:popover-open) .wb::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -540,9 +543,53 @@
     background: #262626;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
   }
-  .sp .sh.on,
-  .sp .win:has(.tr input:checked) .sh {
+  .sp .sh.on {
     display: grid;
+  }
+  /* The live sheet is a popover (DESIGN.md, "A static specimen never uses <details> for a popup"): Escape closes it as
+     Cancel does and the focus goes back to its button, Tab from the button goes into it, and it fades in and out where
+     it stands. It lies over the room its window holds, its foot 12px above the button as the room's is; where that place
+     is not inside the window (its title bar scrolled out of view), it stands in the middle of the window, as a dialog
+     does. A browser without anchor positioning shows it in the middle of the window. */
+  .sp .sh.live {
+    position: fixed;
+    margin: auto;
+    color: inherit;
+    opacity: 1;
+  }
+  .sp .sh.live:popover-open {
+    display: grid;
+  }
+  .sp .sh.live:not(:popover-open) {
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .sh.live:popover-open {
+      opacity: 0;
+    }
+  }
+  @position-try --sp-sheet-in-view {
+    position-area: none;
+    inset: 0;
+    margin: auto;
+  }
+  @supports (anchor-name: --sp-sheet-room) {
+    .sp .win.l .tr {
+      anchor-name: --sp-sheet-opener;
+    }
+    .sp .win.l .room {
+      anchor-name: --sp-sheet-room;
+    }
+    .sp .sh.live {
+      position-anchor: --sp-sheet-opener;
+      position-area: top span-all;
+      position-try-fallbacks: --sp-sheet-in-view;
+      align-self: end;
+      inset: auto;
+      left: anchor(--sp-sheet-room left);
+      width: anchor-size(--sp-sheet-room width);
+      margin: 0 0 12px;
+    }
   }
   .sp .sh.flat {
     width: 100%;
@@ -624,6 +671,13 @@
     }
     .sp .dn {
       transition: transform 0.15s ease;
+    }
+    /* The live sheet fades in over 150ms where it stands, and out the same way */
+    .sp .sh.live {
+      transition:
+        opacity 150ms ease-out,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
     }
     @keyframes sp-turn {
       to {
