@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 
 import { expect, test } from 'vitest'
+import { z } from 'zod'
 
 import { searchRoutes } from './blume-search.ts'
 import { loadCatalog } from './catalog.ts'
@@ -137,11 +138,11 @@ test('puts the entry first for each Japanese name of a plain part that a reviewe
     questions.map(({ question }) => question),
   )
 
-  // Assert
-  const notFirst = questions.flatMap(({ question, entry }, index) =>
+  // Assert: a miss is named by its id and the pages first, never by the words of the question
+  const notFirst = questions.flatMap(({ id, entry }, index) =>
     answers[index]?.[0] === addressOf(entry)
       ? []
-      : [`${question}: ${answers[index]?.slice(0, 3).join(', ')}`],
+      : [`${id}: ${answers[index]?.slice(0, 3).join(', ')}`],
   )
   expect(notFirst).toEqual([])
 })
@@ -155,4 +156,62 @@ test('holds the Japanese names of at least 274 entries, so that the names do not
 
   // Assert
   expect(named.length).toBeGreaterThanOrEqual(274)
+})
+
+/**
+ * Why an entry has no Japanese name, from a fixed list (#502):
+ * - `written in Latin letters`: the Japanese pages write the thing's name in Latin letters (a CSS name, an acronym);
+ * - `no page names it`: no page searched names the thing in Japanese in its title, its first heading, its lead or a
+ *   section (`pnpm names:check`).
+ */
+const NO_NAME_REASONS = [
+  'written in Latin letters',
+  'no page names it',
+] as const
+
+/** The pages searched for the Japanese name of each entry that has none (`lib/japanese-names-searched.json`). */
+const SEARCHED_PAGES = z.strictObject({
+  entries: z.array(
+    z.strictObject({
+      /** The entry's id. */
+      entry: z.string(),
+      /** Why no name was taken. */
+      reason: z.enum(NO_NAME_REASONS),
+      /** The Japanese pages opened in the search, each a full https address. */
+      searched: z.array(z.url({ protocol: /^https$/u })).min(1),
+    }),
+  ),
+})
+
+test('names the pages searched and the reason for each entry with no Japanese name, and lists no entry that has one', () => {
+  // Arrange
+  const { entries } = catalogOnce()
+  const { entries: rows } = SEARCHED_PAGES.parse(
+    JSON.parse(
+      readFileSync(
+        new URL('./japanese-names-searched.json', import.meta.url),
+        'utf8',
+      ),
+    ),
+  )
+
+  // Act
+  const unnamed = new Set(
+    entries
+      .filter((entry) => entry.namesJa.length === 0)
+      .map((entry) => entry.id),
+  )
+  const listed = rows.map((row) => row.entry)
+  const ledger = {
+    unnamedWithoutRow: [...unnamed].filter((id) => !listed.includes(id)),
+    rowsOfNoUnnamedEntry: listed.filter((id) => !unnamed.has(id)),
+    rowsTwice: listed.filter((id, index) => listed.indexOf(id) !== index),
+  }
+
+  // Assert
+  expect(ledger).toEqual({
+    unnamedWithoutRow: [],
+    rowsOfNoUnnamedEntry: [],
+    rowsTwice: [],
+  })
 })
