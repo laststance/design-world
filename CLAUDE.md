@@ -1016,7 +1016,10 @@ no-preference`.
   a sum of over 50 looks read 28, one look of the area index's 28 controls, on a loaded runner, #749); a transition is
   noted by asking for the animations when the change that starts it is made, never by waiting a time for
   `transitionrun`; and a key to a menu waits for the focus that the menu moves at its next frame (Base UI's
-  `enqueueFocus`).
+  `enqueueFocus`). A key that closes a popover waits for the popover's `toggle` event, in which a specimen's document
+  answers the close (`returnFocusFromPopovers` scrolls the button that keeps the focus into the window): Chromium fired
+  that event after the test had scrolled the next button into place, and the answer undid the scroll (#802,
+  `closeWithEscape` of `static-popovers.spec.ts`).
 - A sampler of a move starts once the move before it has ended, its starting style gone and its transitions settled
   (`waitForMenuToHaveEntered` of `accordion-meter-menu-bar.spec.ts`): Base UI takes a popup's starting style off a frame
   after it comes and React writes that a task later, so a loaded runner began a menu's opening fade as late as the
