@@ -17,7 +17,7 @@ const FUNCTION_MODULE = z.object({
   }),
 })
 
-test('the build bundles the MCP server into one module that Node loads as it is, with Blume’s search inside, and its function answers a call', async () => {
+test('the build bundles the MCP server into one module that Node loads as it is, with Blume’s search inside, and its function answers a page’s preflight', async () => {
   // Arrange
   const folder = mkdtempSync(join(tmpdir(), 'mcp-bundle-'))
   const outFile = join(folder, 'mcp-server.mjs')

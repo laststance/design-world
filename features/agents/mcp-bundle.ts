@@ -40,9 +40,6 @@ export async function bundleMcpServer(
     cwd: projectRoot,
     platform: 'node',
     logLevel: 'warn',
-    // The server takes two names of addresses from the catalog's module, not the reader of the content behind it: a
-    // module whose exports go unused brings nothing in
-    treeshake: { moduleSideEffects: false },
     output: {
       file: resolve(projectRoot, outFile),
       format: 'esm',

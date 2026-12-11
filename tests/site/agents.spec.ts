@@ -71,6 +71,40 @@ test('the files the quickstart names answer: the index, the file of the Atlas an
   ])
 })
 
+test('the page For agents gives agents its Markdown copy with the list of addresses as links and no component tag', async ({
+  request,
+}) => {
+  // Arrange
+  const markdownPath = '/agents.md'
+
+  // Act
+  const markdown = await (await request.get(markdownPath)).text()
+
+  // Assert
+  expect(markdown).toContain(
+    '- [/llms.txt](/llms.txt): Every page of the site with its one-line definition, section by section\n',
+  )
+  expect(markdown).toContain(
+    '- [/variants/drawer--overlay.json](/variants/drawer--overlay.json): One variant as JSON',
+  )
+  expect(markdown).not.toContain('<AgentAddresses')
+})
+
+test('a row of the list leads to its file with the browser’s own navigation: the client router is told to leave it alone', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/agents')
+  const row = page.getByRole('link', { name: '/llms.txt', exact: true })
+
+  // Act
+  await row.click()
+
+  // Assert
+  await expect(page).toHaveURL(/\/llms\.txt$/u)
+  await expect(page.locator('body')).toContainText('# Design World')
+})
+
 test('the page says where the MCP server stands, how to add it and what each of its four tools does', async ({
   page,
 }) => {
