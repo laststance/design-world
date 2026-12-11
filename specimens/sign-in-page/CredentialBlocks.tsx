@@ -23,6 +23,7 @@ import {
   INITIAL_CREDENTIALS,
   credentialReducer,
   isAcceptable,
+  statusSentencesOf,
   wrongFields,
 } from './credential-model.ts'
 import type { CredentialField } from './credential-model.ts'
@@ -156,12 +157,23 @@ export default function CredentialBlocks(): ReactElement {
             </button>
           ))}
         </div>
-        <p className={`${STATUS_LINE_CLASS} mt-5`}>
-          <span className={STATUS_LABEL_CLASS}>Last step: </span>
-          <span className="tabular-nums" role="status">
-            {state.message}
-          </span>
-        </p>
+        {/* The line lies in one cell over an invisible copy of each sentence it can say, so it keeps the longest's room */}
+        <div className="mt-5 grid">
+          {statusSentencesOf(RECOVERY_ROUTES).map((sentence) => (
+            <span
+              aria-hidden="true"
+              className={`${STATUS_LINE_CLASS} invisible col-start-1 row-start-1 tabular-nums before:font-medium before:content-['Last_step:_'] after:content-[attr(data-sentence)]`}
+              data-sentence={sentence}
+              key={sentence}
+            />
+          ))}
+          <p className={`${STATUS_LINE_CLASS} col-start-1 row-start-1`}>
+            <span className={STATUS_LABEL_CLASS}>Last step: </span>
+            <span className="tabular-nums" role="status">
+              {state.message}
+            </span>
+          </p>
+        </div>
         <button
           className={`${SAMPLE_FILL_CLASS} mt-3`}
           onClick={() => {
