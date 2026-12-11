@@ -14,8 +14,8 @@ import {
   pageTitleStyles,
   sharedTitleName,
 } from '../../lib/shared-transitions.ts'
-import { entrySystemNamesOf } from '../system/system-atlas.ts'
-import type { EntrySystemName } from '../system/system-atlas.ts'
+import { entrySystemNamesOf } from '../../lib/system-names.ts'
+import type { EntrySystemName } from '../../lib/system-names.ts'
 
 import { reportProblemAddress } from './report-problem.ts'
 import {
