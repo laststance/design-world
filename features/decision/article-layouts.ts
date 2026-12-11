@@ -1,4 +1,8 @@
-import { comparedVariantsOf, decisionAtAddress } from '../../lib/catalog.ts'
+import {
+  comparedVariantsOf,
+  decisionAtAddress,
+  decisionLayoutAddress,
+} from '../../lib/catalog.ts'
 import type { Catalog, Decision } from '../../lib/catalog.ts'
 
 /**
@@ -72,26 +76,29 @@ interface AddressedLayout {
 }
 
 /**
- * Builds the address of one layout of a page decision: the first is the decision's own page, each after it the
- * decision's address and the variant's id, one name for the layout and the variant.
+ * Gives the address of one layout of a page decision: the first is the decision's own page, each after it the address
+ * the catalog builds from the decision's id and the variant's id ({@link decisionLayoutAddress}), one name for the
+ * layout and the variant.
  *
- * @param decision - The decision's address.
+ * @param decision - The decision's id and its address.
  * @param position - The layout's place among the decision's layouts, from 0.
  * @param variantId - The variant the layout stands for.
  * @returns The root-relative address.
  *
  * @example
  * ```ts
- * layoutAddressOf({ address: '/decisions/a-or-b' }, 1, 'accordion--help-list') // => '/decisions/a-or-b/accordion--help-list'
+ * layoutAddressOf({ id: 'a-or-b', address: '/decisions/a-or-b' }, 1, 'accordion--help-list') // => '/decisions/a-or-b/accordion--help-list'
  * ```
  */
 function layoutAddressOf(
-  decision: Pick<Decision, 'address'>,
+  decision: Pick<Decision, 'id' | 'address'>,
   position: number,
   variantId: string,
 ): `/${string}` {
   // The first layout is the decision's own page
-  return position === 0 ? decision.address : `${decision.address}/${variantId}`
+  return position === 0
+    ? decision.address
+    : decisionLayoutAddress(decision.id, variantId)
 }
 
 /**

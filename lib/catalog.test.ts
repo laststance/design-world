@@ -26,6 +26,7 @@ import {
   CatalogError,
   DECISIONS_ADDRESS,
   decisionAddress,
+  decisionLayoutAddress,
   entriesNamed,
   entryAddress,
   entryAtAddress,
@@ -2432,6 +2433,20 @@ test('builds the address of a decision from its id', () => {
 
   // Assert
   expect(address).toBe('/decisions/drawer-over-or-beside')
+})
+
+test("builds the address of a later layout of a page decision under the decision's own address, named by the variant", () => {
+  // Arrange
+  const id = 'contents-beside-or-sections-folded'
+  const variantId = 'accordion--help-list'
+
+  // Act
+  const address = decisionLayoutAddress(id, variantId)
+
+  // Assert
+  expect(address).toBe(
+    '/decisions/contents-beside-or-sections-folded/accordion--help-list',
+  )
 })
 
 test('a content without decisions has none, and a find needs none: a variant belongs to its entry alone, with no question to decide', () => {

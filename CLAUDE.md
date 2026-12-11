@@ -427,14 +427,17 @@ A reference site about interface design for developers who build UI with a codin
     `_PieceWithHost.astro`, which puts the island of a piece in its figure (only `pages/` may import the specimens' public
     files). The Exhibitions section is live while the catalog holds an exhibition (`isLive`).
   - `decision/`: the decision page (`DecisionPage.astro`, `decision-view.ts`, `decision-markdown.ts`,
-    `decision-pages.ts`, `article-sections.ts`).
+    `decision-pages.ts`, `article-sections.ts`), and the page decisions (`article-layouts.ts`: `PAGE_DECISIONS`, the one
+    table that names a decision whose own article is set in each variant's layout).
   - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies; also the Decisions index
     (`DecisionsIndex.astro`, `decisions-index.ts`) and the A to Z index (`AToZ.astro`, `a-to-z.ts`), which open with
     `page-opening/page-opening.css` at the left (`index-page.css` holds the rest every index page of the whole width shares).
   - `home/`: the home page's body (`HomePage.astro`, `home-view.ts`): the opening (with the search field of
     `page-opening/`), the stage "Try the parts" (`HomeParts.astro`, `home-parts-view.ts`, `home-parts.ts`: six native
     controls named from their entries, framework-free, nothing from `specimens/`; `DESIGN.md`, "Home's parts"), the areas
-    under "Atlas" and the decisions. The Atlas index's body is `indexes/AtlasAreas.astro` (one tile for each area, `atlas-view.ts`). Both
+    under "Atlas", the decisions, and the worked example and the panel for agents (`home-view.ts`). The Atlas index's body
+    is `indexes/AtlasAreas.astro` (one tile for each area and one for Systems, `atlas-view.ts`; the reading paths,
+    `reading-paths.ts`). Both
     stand at the whole width, open with `page-opening/` and have one white main action (`DESIGN.md`, "The opening of a
     front door"). `not-found/`: the "Page not found" page's body (a search field that presses Blume's search button, and
     a pill for each live section).
@@ -495,7 +498,8 @@ no-preference`.
   the four files).
 - `pages/`: `404.astro` (the "Page not found" page, in `SiteLayout`), `decisions/index.astro` (the Decisions index),
   `variants/index.astro` (the Variants index), `atlas/a-z.astro` (the A to Z index), `decisions/[slug].astro` (the
-  decision route, one page for each decision) and `_specimens/[id].astro` (the specimen page of each variant, mounted by the integration in
+  decision route, one page for each decision), `decisions/[slug]/[variant].astro` (each later layout of a page
+  decision, unlisted) and `_specimens/[id].astro` (the specimen page of each variant, mounted by the integration in
   `blume.config.ts` at `/specimens/<variant-id>`; `SPECIMEN_ROUTE` in `specimens/specimen-styles.ts` is its path). The
   `_` keeps Blume from mounting it on its own. `.fallowrc.json` has `pages/**/*.astro` as an entry point.
 - `scripts/`: `record-specimens.ts` (`pnpm specimens:record`) builds, serves the build on port 8823 with

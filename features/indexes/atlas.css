@@ -155,7 +155,7 @@
 
 /* The reading paths (`ReadingPaths.astro`): under the tiles, each path its job, its count and its entries in order. The
    paths stand one under another on a phone, two across from 48rem and four from 80rem. Each entry is a row whose whole
-   box is its link, 44px high (a finger's target and more than a mouse's), with its number before it and a rule under it;
+   box is its link, 45px high (a finger's target and more than a mouse's), with its number before it and a rule under it;
    the list reaches 12px past the words on each side for a lit row's shade, and its rules stop at the words' edges, as the
    rules of every list of link rows do (DESIGN.md, "Link rows"). */
 .atlas-page[data-atlas-page]

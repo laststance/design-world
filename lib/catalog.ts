@@ -543,6 +543,30 @@ export function decisionAddress(id: string): `/${string}` {
 }
 
 /**
+ * Builds the address of a later layout of a page decision: the decision's page set in the layout of one of the variants
+ * it compares, under the decision's own address. The first layout is the decision's own page ({@link decisionAddress}).
+ *
+ * The page decisions' table (`features/decision/article-layouts.ts`) calls it for each layout after the first, which
+ * the route `pages/decisions/[slug]/[variant].astro` serves.
+ *
+ * @param id - The decision's id: its file name.
+ * @param variantId - The id of the variant whose layout the page is set in.
+ * @returns The root-relative address, without a trailing slash.
+ *
+ * @example
+ * ```ts
+ * decisionLayoutAddress('contents-beside-or-sections-folded', 'accordion--help-list')
+ * // => '/decisions/contents-beside-or-sections-folded/accordion--help-list'
+ * ```
+ */
+export function decisionLayoutAddress(
+  id: string,
+  variantId: string,
+): `/${string}` {
+  return `${decisionAddress(id)}/${variantId}`
+}
+
+/**
  * Builds the address of the Galleries page, the landing page of the Galleries section.
  *
  * The catalog's {@link isLive} and the lists that link to the section read it.
