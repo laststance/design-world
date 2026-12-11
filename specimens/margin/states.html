@@ -70,7 +70,7 @@
           <div class="mb">Neighbour</div>
         </div>
       </div>
-      <p class="note">
+      <p class="note now">
         Now: <code class="rv rv0">margin: 0</code
         ><code class="rv rv8">margin: 8px</code
         ><code class="rv rv16">margin: 16px</code
@@ -288,12 +288,21 @@
   .sp .mlive .a {
     margin: 16px;
   }
+  /* The five sentences share one cell beside "Now:", so the line keeps the room of the longest at the page's width:
+     Auto's took a second line on a phone, and the page at its end pulled up 20px under the next pressed margin
+     (DESIGN.md, "A line that a press writes, and a row that a press moves, keep their room from the start"; #657) */
+  .sp .now {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.3em;
+  }
   .sp .rv {
-    display: none;
+    grid-area: 1 / 2;
+    visibility: hidden;
     color: #f5a524;
   }
   .sp .rv16 {
-    display: inline;
+    visibility: visible;
   }
   .sp:has(#mg-0:checked) .mlive .a {
     margin: 0;
@@ -312,13 +321,13 @@
   .sp:has(#mg-8:checked) .rv8,
   .sp:has(#mg-32:checked) .rv32,
   .sp:has(#mg-a:checked) .rva {
-    display: inline;
+    visibility: visible;
   }
   .sp:has(#mg-0:checked) .rv16,
   .sp:has(#mg-8:checked) .rv16,
   .sp:has(#mg-32:checked) .rv16,
   .sp:has(#mg-a:checked) .rv16 {
-    display: none;
+    visibility: hidden;
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .mlive .a {
