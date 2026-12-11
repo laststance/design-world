@@ -40,13 +40,13 @@ test('lists the two llms files first and then, for each section that has pages, 
   expect(titles).toContain('/decisions/llms-full.txt')
 })
 
-test('gives the Drawer entry and its first variant as the examples: its Markdown copy, its page in the JSON API, and its variant as data, as a page of its own and as a picture', () => {
+test('gives the Drawer entry and its first variant as the examples: its Markdown copy, its page in the JSON API, and its variant as data, as a page of its own, as a picture and as a registry item, with the registry’s index last', () => {
   // Arrange
   const catalog = catalogOnce()
 
   // Act
   const rows = agentAddressRows(catalog)
-  const examples = rows.slice(-10).map((row) => row.address)
+  const examples = rows.slice(-12).map((row) => row.address)
 
   // Assert
   expect(examples).toEqual([
@@ -60,6 +60,8 @@ test('gives the Drawer entry and its first variant as the examples: its Markdown
     '/variants/drawer--overlay.json',
     '/specimens/drawer--overlay',
     '/stills/drawer--overlay.png',
+    '/r/drawer--overlay.json',
+    '/r/registry.json',
   ])
 })
 

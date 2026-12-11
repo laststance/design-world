@@ -81,11 +81,39 @@ export async function searchRoutes(
   meaning?: MeaningData,
   japanese?: MeaningData,
 ): Promise<string[][]> {
-  const database = await buildOramaIndex([...documents], undefined)
-  const filters = { locale: undefined, version: undefined }
+  const ask = await searchOf(documents, meaning, japanese)
   const answers: string[][] = []
   // One search after the other, on the one index, as a reader's searches are
   for (const query of queries) {
+    answers.push(await ask(query))
+  }
+  return answers
+}
+
+/**
+ * Builds Blume's search once over a build's index and gives back a function that answers one query at a time, so that
+ * a caller that asks many times, over a long time, builds the Orama index once: {@link searchRoutes} asks it for its
+ * list of queries, and the site's MCP server (`features/agents/mcp-server.ts`) for each `search` call.
+ *
+ * @param documents - The documents of the built site's `blume-search.json`.
+ * @param meaning - The meaning layer's file, read; without it the words alone rank ({@link searchRoutes} says how).
+ * @param japanese - The Japanese table's file, read; without it a Japanese question keeps the fused order.
+ * @returns A function that answers a query with the routes the search ranks, best first, at most {@link RESULT_POOL}.
+ *
+ * @example
+ * ```ts
+ * const ask = await searchOf(documents, meaning, japanese)
+ * (await ask('the little red number on an app icon'))[0] // => '/atlas/components/badge'
+ * ```
+ */
+export async function searchOf(
+  documents: readonly IndexedDocument[],
+  meaning?: MeaningData,
+  japanese?: MeaningData,
+): Promise<(query: string) => Promise<string[]>> {
+  const database = await buildOramaIndex([...documents], undefined)
+  const filters = { locale: undefined, version: undefined }
+  return async (query) => {
     // With the meaning layer the dialog answers by the fused order, without it by the words
     const pages =
       meaning === undefined
@@ -98,9 +126,8 @@ export async function searchRoutes(
             meaning,
             japanese,
           )
-    answers.push(pages.map((page) => page.route))
+    return pages.map((page) => page.route)
   }
-  return answers
 }
 
 /**
@@ -156,7 +183,24 @@ export async function suggestionsOf(
  * ```
  */
 function readSearchIndex(path: string): IndexedDocument[] {
-  return z.array(INDEX_DOCUMENT).parse(JSON.parse(readFileSync(path, 'utf8')))
+  return searchIndexOf(readFileSync(path, 'utf8'))
+}
+
+/**
+ * Reads the text of a build's search index, wherever it came from: {@link readSearchIndex} hands it the file on disk,
+ * and the site's MCP server the file the deployment answers at `/blume-search.json`.
+ *
+ * @param text - The index's JSON.
+ * @returns The documents, in the order the build wrote them.
+ * @throws When the text is no JSON or holds a document without a route, a title, a description or a text.
+ *
+ * @example
+ * ```ts
+ * searchIndexOf('[{"route":"/a","title":"A","description":"","content":""}]')[0]?.route // => '/a'
+ * ```
+ */
+export function searchIndexOf(text: string): IndexedDocument[] {
+  return z.array(INDEX_DOCUMENT).parse(JSON.parse(text))
 }
 
 /** Where a build writes the index that the search box builds its Orama index from. */

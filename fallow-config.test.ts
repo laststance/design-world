@@ -232,7 +232,7 @@ test('names a baseline of fallow by its path but not an entry about the baseline
   expect(flaggedAtlasFiles).toEqual([])
 })
 
-test("names Blume's folders as fallow entry points (content, pages and the variant files' endpoints) and ignores the astro:* and blume:* virtual modules, each entry-point pattern matching a file", () => {
+test("names Blume's folders as fallow entry points (content, pages, the variant files' and the registry's endpoints, and the MCP server's function) and ignores the astro:* and blume:* virtual modules, each entry-point pattern matching a file", () => {
   // Arrange
   const configuration = readConfiguration()
   const blume = configuration.framework.find(
@@ -251,6 +251,9 @@ test("names Blume's folders as fallow entry points (content, pages and the varia
     'content/**/meta.ts',
     'pages/**/*.astro',
     'features/variant-files/*-endpoint.ts',
+    'features/registry/*-endpoint.ts',
+    'features/agents/mcp-function.ts',
+    'api/*.ts',
     'features/search-meaning/*-endpoint.ts',
     'features/site-icon/*-endpoint.ts',
   ])

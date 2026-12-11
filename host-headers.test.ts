@@ -1,12 +1,22 @@
-import { readFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { expect, test } from 'vitest'
 
 import {
+  assertCheckoutRootLetsOnlyTheSiteFrame,
   hostRewriteFilesIn,
   vercelConfigHasImmutableAssetCacheRule,
   vercelConfigHasSpecimenFrameRule,
+  vercelFunctionAddressesIn,
 } from './lib/host-headers.ts'
 
 /** One header rule of vercel.json: the addresses it covers and the headers it sends. */
@@ -87,4 +97,43 @@ test('the checkout root holds no file or folder through which a host could rewri
     files,
     'these checks do not read them: remove them, or teach lib/host-headers.ts to read them',
   ).toEqual([])
+})
+
+test('the checkout’s one function, the MCP server, answers at /api/mcp alone, an address no specimen page has, so the specimen pages’ frame rule still covers every specimen page', () => {
+  // Arrange
+  const projectRoot = fileURLToPath(new URL('.', import.meta.url))
+
+  // Act
+  const addresses = vercelFunctionAddressesIn(projectRoot)
+
+  // Assert
+  expect(addresses).toEqual(['/api/mcp'])
+  expect(() => {
+    assertCheckoutRootLetsOnlyTheSiteFrame(projectRoot)
+  }).not.toThrow()
+})
+
+test('Vercel’s functions are read as Vercel reads the api folder: a module in it or in a folder of it is a function at its path, and a type declaration or a name that starts with _ or . is none', () => {
+  // Arrange
+  const projectRoot = mkdtempSync(join(tmpdir(), 'host-functions-'))
+  const files = [
+    'api/mcp.ts',
+    'api/_mcp-server.mjs',
+    'api/_mcp-server.d.mts',
+    'api/tools/search.js',
+    'api/_lib/helper.ts',
+    'api/.hidden.ts',
+  ]
+  // Each file of the folder as a project would hold it
+  for (const file of files) {
+    mkdirSync(join(projectRoot, file, '..'), { recursive: true })
+    writeFileSync(join(projectRoot, file), 'export default {}\n')
+  }
+
+  // Act
+  const addresses = vercelFunctionAddressesIn(projectRoot)
+  rmSync(projectRoot, { recursive: true, force: true })
+
+  // Assert
+  expect(addresses).toEqual(['/api/mcp', '/api/tools/search'])
 })

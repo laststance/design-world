@@ -8,7 +8,7 @@ import { CheckIcon } from '../shared/popup-icons.tsx'
 import { RadioRow } from '../shared/RadioRow.tsx'
 import { usePendingTask } from '../shared/use-pending-task.ts'
 
-import { MODE_WORDS, otherMode } from './one-card-model.ts'
+import { MODE_WORDS, otherMode, RESTING_LINE } from './one-card-model.ts'
 import type { CardMode } from './one-card-model.ts'
 import { OneCardKey } from './OneCardKey.tsx'
 import {
@@ -99,7 +99,12 @@ export default function OneCard(): ReactElement {
               {provider.phase === 'handedOff' ? (
                 <CheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-700" />
               ) : null}
-              <span>{providerLine(provider)}</span>
+              {/* At rest the line says what a press will do, in the room the press's sentences keep */}
+              <span>
+                {provider.phase === 'idle'
+                  ? RESTING_LINE
+                  : providerLine(provider)}
+              </span>
             </p>
           </div>
           <div className={CARD_FOOTER_CLASS}>

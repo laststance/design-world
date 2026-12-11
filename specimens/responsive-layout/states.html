@@ -254,11 +254,20 @@
     outline: 2px solid #ffffff;
     outline-offset: 2px;
   }
+  /* The three drawings stand in a row where the window holds them, and the laptop's is the widest: its header holds the
+     name and two links on one line, with a gap between them, at every width (in the tablet's 704px stage three equal
+     columns left it 158px, and the links broke under the name) */
   .sp .trio {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-    align-items: start;
+    align-items: flex-start;
+  }
+  .sp .trio > .cell {
+    flex: 1 1 11rem;
+  }
+  .sp .trio > .cell:has(.dv.d) {
+    flex-basis: 14rem;
   }
   .sp .dv {
     display: grid;
@@ -281,6 +290,8 @@
   .sp .hd {
     display: flex;
     justify-content: space-between;
+    gap: 8px;
+    white-space: nowrap;
     min-height: 16px;
     padding: 1px 4px;
     font-size: 0.8125rem;

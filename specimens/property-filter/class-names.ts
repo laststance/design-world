@@ -21,6 +21,24 @@ export const FIELD_BASE_CLASS =
 export const FIELD_CLASS =
   'border-white/25 placeholder:text-neutral-400 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-filled:border-white/45 data-invalid:border-rose-400 data-invalid:hover:border-rose-300 motion-safe:transition-colors motion-safe:duration-150'
 
+/**
+ * A date field's own text, in the two engines that draw it as `::-webkit-datetime-edit`: set in the middle of the box's
+ * height, where WebKit set it at the box's top, and hidden while the field is empty (`data-empty`) and the keyboard is
+ * not in it, where WebKit drew today's date in grey as if it were chosen (#685) and {@link DATE_HINT_CLASS} says the
+ * field is empty instead. The third engine reads neither rule and draws its own hint of the date's form. It reads the
+ * focus by `:focus`: WebKit gives a date field the focus without a focus event that the page's script sees.
+ */
+export const DATE_FIELD_CLASS =
+  'peer [&::-webkit-datetime-edit]:inline-flex [&::-webkit-datetime-edit]:h-full [&::-webkit-datetime-edit]:items-center [&[data-empty]:not(:focus)::-webkit-datetime-edit]:opacity-0'
+
+/**
+ * The hint over an empty date field while the keyboard is elsewhere, where the field's own text is hidden
+ * ({@link DATE_FIELD_CLASS}): at the place and in the size of the field's text, in the placeholder's grey. An engine that
+ * has no `::-webkit-datetime-edit` draws its own hint, so it never shows this one.
+ */
+export const DATE_HINT_CLASS =
+  'pointer-events-none absolute inset-y-0 left-3.25 hidden items-center text-sm any-pointer-coarse:text-base text-neutral-400 [@supports_selector(::-webkit-datetime-edit)]:peer-[[data-empty]:not(:focus)]:flex'
+
 /** The pinned look of a field in each state, for the samples of the state key. */
 export const PINNED_FIELD_CLASS = {
   rest: 'border-white/25',

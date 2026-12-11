@@ -6,7 +6,7 @@ import {
   PINNED_FORM_BUTTON_CLASS,
   PINNED_TEXT_CONTROL_CLASS,
 } from '../shared/form-class-names.ts'
-import { ErrorIcon, SpinnerIcon } from '../shared/form-icons.tsx'
+import { ErrorIcon } from '../shared/form-icons.tsx'
 import { CheckIcon, CrossMarkIcon } from '../shared/popup-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -18,9 +18,11 @@ import {
   SAMPLE_BUTTON_WORD_CLASS,
   SAMPLE_CANCEL_ICON_CLASS,
   SAVED_MARK_CLASS,
+  SELECTED_TEXT_CLASS,
 } from './class-names.ts'
 import { statusSentencesOf } from './edit-model.ts'
 import { PencilIcon } from './PencilIcon.tsx'
+import { SavingIcon } from './SavingIcon.tsx'
 
 /** What {@link ReadSample} draws. */
 interface ReadSampleProps {
@@ -79,6 +81,8 @@ interface EditSampleProps {
   readonly isSaving?: boolean
   /** The error that stands in the hint's place under the input; none by default. */
   readonly error?: string
+  /** Whether the value's text is selected, as the live input selects it when it opens; not by default. */
+  readonly isSelected?: boolean
 }
 
 /**
@@ -102,6 +106,7 @@ function EditSample({
   value,
   isSaving = false,
   error,
+  isSelected = false,
 }: EditSampleProps): ReactElement {
   // A save on its way dims the input as `read-only` does, and turns both buttons off
   const inputOff = isSaving ? 'opacity-70' : ''
@@ -112,17 +117,20 @@ function EditSample({
         <div
           className={`${PINNED_TEXT_CONTROL_CLASS[look]} flex items-center ${inputOff}`}
         >
+          {/* An empty input keeps its line; a value opened for editing is drawn selected, in the live input's colours */}
           {value === '' ? (
             <span className="text-neutral-400">&nbsp;</span>
           ) : (
-            value
+            <span className={isSelected ? SELECTED_TEXT_CLASS : undefined}>
+              {value}
+            </span>
           )}
         </div>
         <div className={EDIT_BUTTONS_CLASS}>
           <span className={`${PINNED_FORM_BUTTON_CLASS.primary} ${buttonOff}`}>
             {/* The spinner of a save stands where the check stands, held still as every sample is */}
             {isSaving ? (
-              <SpinnerIcon className="size-4" isStill />
+              <SavingIcon isStill />
             ) : (
               <CheckIcon className="size-4" />
             )}
@@ -178,7 +186,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     name: 'Editing',
     description:
       "The input takes the value's place with the text selected and the focus on it, and Save and Cancel stand on its line. Enter or Save keeps the change, Escape or Cancel throws it away.",
-    sample: <EditSample look="focus" value="Harbour Cup regatta" />,
+    sample: <EditSample isSelected look="focus" value="Harbour Cup regatta" />,
   },
   {
     id: 'saving',
@@ -211,7 +219,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'empty',
     name: 'Empty value',
     description:
-      'A value that may be empty and is says what to do instead: Add a note, in a quiet italic. It is a button like any other value.',
+      'An empty value says what to do instead: Add a note, in a quiet italic. It is a button like any other value.',
     sample: <ReadSample isEmpty look="rest" text="Add a note" />,
   },
   {

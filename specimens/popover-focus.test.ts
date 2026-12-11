@@ -1,7 +1,10 @@
 // @vitest-environment happy-dom
 import { expect, onTestFinished, test, vi } from 'vitest'
 
-import { returnFocusFromPopovers } from './popover-focus.ts'
+import {
+  keepTabInOpenDialogs,
+  returnFocusFromPopovers,
+} from './popover-focus.ts'
 
 /**
  * Builds a static specimen's bar: a note, a settings button that opens a popover card, a switch in the card and a Stop
@@ -300,4 +303,154 @@ test('stops handing the focus on once it is disconnected', () => {
 
   // Assert
   expect(document.activeElement).toBe(document.body)
+})
+
+/**
+ * Builds a static specimen's wall of two pictures and a larger view of the first, a popover that is a dialog with a Close
+ * button and, when asked, a Share link before it, and connects the Tab rule to the document.
+ *
+ * @param isOpen - Whether the view says it is open, as `:popover-open` does in a browser (happy-dom has no popover state).
+ * @param hasShare - Whether the view holds a second stop before Close.
+ * @returns The parts of the page.
+ */
+function wallWithView(
+  isOpen: boolean,
+  hasShare: boolean,
+): {
+  view: HTMLElement
+  close: HTMLButtonElement
+  next: HTMLButtonElement
+  share: HTMLElement | null
+} {
+  document.body.innerHTML = `
+    <button type="button" class="tile" popovertarget="zoom">Moon dust</button>
+    <button type="button" class="next">Slow tide</button>
+    <div id="zoom" popover="auto" role="dialog" aria-label="Moon dust">
+      ${hasShare ? '<a class="share" href="#moon">Share</a>' : ''}
+      <button type="button" class="close" popovertarget="zoom" popovertargetaction="hide">Close</button>
+    </div>`
+  onTestFinished(keepTabInOpenDialogs(window))
+  onTestFinished(() => {
+    document.body.innerHTML = ''
+  })
+  const view = document.getElementById('zoom')
+  const close = document.querySelector<HTMLButtonElement>('.close')
+  const next = document.querySelector<HTMLButtonElement>('.next')
+  // The markup above holds all three
+  if (view === null || close === null || next === null) {
+    throw new Error('The page lacks its view, its Close or the next picture')
+  }
+  const matches = view.matches.bind(view)
+  // happy-dom knows no popover state: the view answers `:popover-open` as the test asks
+  Object.defineProperty(view, 'matches', {
+    value: (selectors: string): boolean =>
+      selectors === ':popover-open' ? isOpen : matches(selectors),
+  })
+  return {
+    view,
+    close,
+    next,
+    share: document.querySelector<HTMLElement>('.share'),
+  }
+}
+
+/**
+ * Presses Tab, or Shift+Tab, on the focused element, as a browser sends it to the document.
+ *
+ * @param isShifted - Whether Shift is held.
+ * @returns Whether the rule kept the key from moving the focus on its own.
+ */
+function pressTab(isShifted: boolean): boolean {
+  const event = new KeyboardEvent('keydown', {
+    key: 'Tab',
+    shiftKey: isShifted,
+    bubbles: true,
+    cancelable: true,
+  })
+  document.activeElement?.dispatchEvent(event)
+  return event.defaultPrevented
+}
+
+test('keeps the focus on Close when Tab is pressed in an open larger view whose one control is Close', () => {
+  // Arrange
+  const { close } = wallWithView(true, false)
+  close.focus()
+
+  // Act
+  const isKept = pressTab(false)
+
+  // Assert
+  expect([isKept, document.activeElement]).toEqual([true, close])
+})
+
+test('sends Tab from the last control of an open view to its first, and Shift+Tab from its first to its last', () => {
+  // Arrange
+  const { close, share } = wallWithView(true, true)
+  close.focus()
+
+  // Act
+  pressTab(false)
+  const afterTab = document.activeElement
+  pressTab(true)
+  const afterShiftTab = document.activeElement
+
+  // Assert
+  expect([afterTab, afterShiftTab]).toEqual([share, close])
+})
+
+test('leaves Tab to the browser between two controls inside an open view', () => {
+  // Arrange
+  const { share } = wallWithView(true, true)
+  share?.focus()
+
+  // Act
+  const isKept = pressTab(false)
+
+  // Assert
+  expect(isKept).toBe(false)
+})
+
+test('leaves Tab to the browser on the wall and in a view that is closed', () => {
+  // Arrange
+  const { close, next } = wallWithView(false, false)
+
+  // Act
+  next.focus()
+  const isKeptOnTheWall = pressTab(false)
+  close.focus()
+  const isKeptInAClosedView = pressTab(false)
+
+  // Assert
+  expect([isKeptOnTheWall, isKeptInAClosedView]).toEqual([false, false])
+})
+
+test('stops keeping Tab once it is disconnected, though the view is still open', () => {
+  // Arrange
+  document.body.innerHTML = `
+    <div id="zoom" popover="auto" role="dialog"><button type="button">Close</button></div>`
+  onTestFinished(() => {
+    document.body.innerHTML = ''
+  })
+  const view = document.getElementById('zoom')
+  const close = document.querySelector('button')
+  // The markup above holds the view and its button
+  if (view === null || close === null) {
+    throw new Error('The view lacks its Close')
+  }
+  const matches = view.matches.bind(view)
+  // happy-dom knows no popover state: the view says it is open, as `:popover-open` does in a browser
+  Object.defineProperty(view, 'matches', {
+    value: (selectors: string): boolean =>
+      selectors === ':popover-open' || matches(selectors),
+  })
+  const disconnect = keepTabInOpenDialogs(window)
+  close.focus()
+  const isKeptWhileConnected = pressTab(false)
+
+  // Act
+  disconnect()
+  const isKeptOnceDisconnected = pressTab(false)
+
+  // Assert
+  expect([isKeptWhileConnected, isKeptOnceDisconnected]).toEqual([true, false])
 })

@@ -6,8 +6,14 @@
  * `motion-safe:` and every hover behind `hover:`, which Tailwind answers only for a pointer that hovers.
  */
 
-/** The sheet: a phone's width at most, with the bar at its foot. */
-export const SHEET_CLASS = 'mx-auto flex min-h-full w-full max-w-md flex-col'
+/**
+ * The sheet: a phone's width at most, with the bar at its foot. It is at least the window's height and never shorter than
+ * what it holds (`shrink-0`): the column round it is as tall as the window, and a sheet that shrank to that height let its
+ * lists and its bar run on over the key of states under it, so that the pinned bar lay over the key's heading, its
+ * sentence and its first samples at every scroll (#668).
+ */
+export const SHEET_CLASS =
+  'mx-auto flex min-h-full w-full max-w-md shrink-0 flex-col'
 
 /** The part of the sheet that scrolls: the title and the lists of what the plan holds. */
 export const BENEFITS_CLASS = 'flex flex-col gap-4 px-3 pt-4 pb-6'

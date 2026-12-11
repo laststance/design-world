@@ -76,8 +76,11 @@ const SHORT_FORMS_OF_TEST = ['it', 'xit', 'fit', 'xtest', 'xdescribe']
 /** How a test's title opens when it names what the code returns or ought to do, where the rule asks for what a reader can observe. */
 const TITLE_OPENING_OF_IMPLEMENTATION = /^(?:returns?|should)\b/iu
 
-/** The names Astro asks of a route's exports: a docstring names one as Astro's word, not as one symbol of the project. */
-const NAMES_ASTRO_ASKS_OF_A_ROUTE = ['getStaticPaths']
+/**
+ * The names a framework asks of a module's exports: Astro's `getStaticPaths` of a route, and Vercel's `config` of a
+ * function (`api/mcp.ts`). A docstring names one as the framework's word, not as one symbol of the project.
+ */
+const NAMES_A_FRAMEWORK_ASKS_OF_A_MODULE = ['getStaticPaths', 'config']
 
 /** A source file of the project: a module, or a test. */
 const SOURCE_FILE = /\.(?:ts|tsx|mts|mjs)$/u
@@ -736,7 +739,7 @@ export function createProjectScanner(
           exportedNamesIn(treeOf(file)),
         ),
         ...astroFiles.map((file) => basename(file, '.astro')),
-      ].filter((name) => !NAMES_ASTRO_ASKS_OF_A_ROUTE.includes(name)),
+      ].filter((name) => !NAMES_A_FRAMEWORK_ASKS_OF_A_MODULE.includes(name)),
     )
   /**
    * Keeps the files of one share, dealt out one by one.

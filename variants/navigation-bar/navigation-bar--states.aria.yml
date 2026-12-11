@@ -55,7 +55,7 @@
       - listitem:
         - link "Team":
           - /url: "#sp-top"
-  - paragraph: Tasks shows the keyboard focus ring. Held on by a class.
+  - paragraph: Projects shows the keyboard focus ring. Held on by a class.
   - heading "Current page" [level=2]
   - navigation "Sections with the current page marked":
     - list:

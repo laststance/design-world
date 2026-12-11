@@ -19,8 +19,8 @@
   - heading "Copied" [level=2]
   - paragraph: The Copy button says Copied after use. This one starts copied; press it to go back.
   - text: worklog.config
-  - checkbox "Copy" [checked]
-  - text: Copy
+  - checkbox "Copied" [checked]
+  - text: Copied
   - region "Copied sample":
     - code: "team: ops month: 2026-11 format: csv out: reports/invoices.csv"
   - heading "Wrapped" [level=2]

@@ -1490,6 +1490,62 @@ test('the right edge of the grid fades while columns lie past it, in the stage w
   await expect(fade).toHaveCSS('opacity', '1')
 })
 
+// The stage's phone window and a phone, where no column fits between the pinned Item and the fade
+for (const width of [342, 390]) {
+  test(`at ${String(width)} px each cell the arrow keys bring in from the right ends clear of the fade, its ring whole beside it, and the last one at the end of the grid`, async ({
+    page,
+  }) => {
+    // protects=the focused cell's ring is never under the fade on a phone (#684: every column was wider than the 100px between the pinned Item and the 40px fade, so the cell started beside Item and the right side of its ring lay under the fade); fails_when=a cell brought in by the keyboard ends past the fade's left edge while the fade is drawn; no_claim=the left side of a cell wider than that room, which lies under the pinned columns
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width, height: 844 })
+    await openGrid(page)
+    await cellOf(page, 'PT-0001', 'item').focus()
+    const ends: string[] = []
+
+    // Act
+    // Seven steps to the right, from the pinned Item to Note, the last column
+    for (let press = 0; press < 7; press++) {
+      await page.keyboard.press('ArrowRight')
+      ends.push(
+        await page.evaluate(() => {
+          const cell = document.activeElement
+          const grid = document.querySelector('[role="grid"]')
+          const fade = document.querySelector('[data-edge-fade]')
+          // The three are in the page once the specimen runs
+          if (
+            !(cell instanceof HTMLElement) ||
+            grid === null ||
+            fade === null
+          ) {
+            return 'no cell'
+          }
+          const cellRight = cell.getBoundingClientRect().right
+          const isFadeShown = getComputedStyle(fade).opacity === '1'
+          const stop = isFadeShown
+            ? fade.getBoundingClientRect().left
+            : grid.getBoundingClientRect().left +
+              grid.clientLeft +
+              grid.clientWidth
+          // A cell is clear of the fade (or, at the end, of the edge) when its right side stands at or before it
+          return `${cell.dataset.columnId ?? ''}: ${cellRight <= stop + 0.5 ? 'clear' : `${String(Math.round(cellRight - stop))}px under`} of the ${isFadeShown ? 'fade' : 'edge'}`
+        }),
+      )
+    }
+
+    // Assert
+    expect(ends).toEqual([
+      'sku: clear of the fade',
+      'category: clear of the fade',
+      'quantity: clear of the fade',
+      'price: clear of the fade',
+      'inStock: clear of the fade',
+      'shelf: clear of the fade',
+      'note: clear of the edge',
+    ])
+  })
+}
+
 test('at 390 px the grid scrolls sideways inside itself with its header and pinned columns in place, and the page does not move', async ({
   page,
 }) => {

@@ -38,10 +38,18 @@
         <p class="empty">No routine tasks. Nothing will be added by itself.</p>
       </div>
       <p class="count sub" role="status"></p>
-      <details class="saved">
-        <summary class="primary">Save routine</summary>
+      <div class="saved">
+        <button
+          type="button"
+          class="primary"
+          popovertarget="pm-saved"
+          popovertargetaction="show"
+        >
+          Save routine
+        </button>
+        <div id="pm-saved" popover="manual" aria-hidden="true"></div>
         <div class="done" role="status"><span class="n"></span></div>
-      </details>
+      </div>
     </div>
   </div>
   <section class="states" aria-labelledby="st-h">
@@ -91,7 +99,7 @@
       <li class="k">
         <div class="smp" aria-hidden="true" inert>
           <div class="saved">
-            <span class="primary is-open">Save routine</span>
+            <span class="primary is-saved">Save routine</span>
             <div class="msg">
               2 tasks will be added every day from tomorrow.
             </div>
@@ -100,8 +108,9 @@
         <div class="kw">
           <h3>Saved</h3>
           <p>
-            Pressing Save routine says how many tasks will be added and from
-            when.
+            Pressing Save routine saves once and says how many tasks will be
+            added and from when; the button stays lit, and a second press
+            changes nothing.
           </p>
         </div>
       </li>
@@ -505,32 +514,14 @@
     justify-content: center;
     gap: 10px;
     min-height: 48px;
-    padding: 0 16px 0 20px;
+    padding: 0 20px;
     border-radius: 24px;
     border: 1px solid #6ee7b7;
     background: #14532d;
     color: #eafff5;
+    font: inherit;
     font-weight: 600;
     cursor: pointer;
-    list-style: none;
-  }
-  .sp .primary::-webkit-details-marker {
-    display: none;
-  }
-  .sp .primary::after {
-    content: '';
-    flex: none;
-    width: 7px;
-    height: 7px;
-    margin-top: -2px;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: rotate(45deg);
-  }
-  .sp details[open] > .primary::after,
-  .sp .primary.is-open::after {
-    margin-top: 2px;
-    transform: rotate(225deg);
   }
   @media (hover: hover) {
     .sp .primary:hover {
@@ -623,9 +614,6 @@
     .sp .primary {
       transition: background-color 150ms ease-out;
     }
-    .sp .primary::after {
-      transition: transform 200ms ease-out;
-    }
   }
 
   .sp .pick {
@@ -657,9 +645,20 @@
   .sp .pick:not(:has(input:checked)) .empty {
     display: block;
   }
+  /* Save routine saves once: it opens a hidden popover that holds the save (DESIGN.md, "A static specimen that must answer
+     a press with no script"), and a second press shows it again, which changes nothing, so that the save is never taken
+     back. The message that says what the save did comes in under the button, fading in. */
   .sp .saved {
     display: grid;
-    gap: 8px;
+  }
+  .sp #pm-saved {
+    display: none;
+  }
+  .sp .saved > .done {
+    display: none;
+  }
+  .sp .saved:has(#pm-saved:popover-open) > .done {
+    display: block;
   }
   .sp .done,
   .sp .msg {
@@ -670,20 +669,20 @@
     background: #0e2a1c;
     font-size: 0.875rem;
   }
-  .sp details[open] .primary,
-  .sp .primary.is-open {
+  .sp .saved:has(#pm-saved:popover-open) .primary,
+  .sp .primary.is-saved {
     background: #1b6b3a;
   }
   /* A button that stays lit (the routine is saved) shows a hover of its own, a shade lighter, and a press after it: the
      plain hover and press stand under the rule above and would show nothing on it. The hover keeps its words at 4.5 to 1
      (#1f7a45 under #eafff5: 5 to 1; the first try, #23844c, held 4.4 to 1 and axe named it after a save) */
   @media (hover: hover) {
-    .sp details[open] .primary:hover {
+    .sp .saved:has(#pm-saved:popover-open) .primary:hover {
       border-color: #a7f3d0;
       background: #1f7a45;
     }
   }
-  .sp details[open] .primary:active {
+  .sp .saved:has(#pm-saved:popover-open) .primary:active {
     background: #0f3d21;
   }
   .sp .done .n::after {
@@ -701,38 +700,8 @@
   /* The note and the saved message fade in as they come. */
   @media (prefers-reduced-motion: no-preference) {
     .sp .pick:not(:has(input:checked)) .empty,
-    .sp .saved[open] .done {
+    .sp .saved:has(#pm-saved:popover-open) .done {
       animation: sp-in 180ms ease-out;
-    }
-  }
-
-  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings once it stands open.
-     While it moves, its body is clipped at the foot of the box, so that no line of it is drawn outside the box. */
-  details::details-content {
-    display: grid;
-    grid-template-rows: minmax(0, 0fr);
-    overflow: clip;
-  }
-  details[open]::details-content {
-    grid-template-rows: minmax(0, 1fr);
-    overflow: visible;
-  }
-  details > :not(summary) {
-    min-height: 0;
-    overflow: clip;
-    overflow-clip-margin: 6px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    details::details-content {
-      transition:
-        grid-template-rows 200ms ease-out,
-        content-visibility 200ms allow-discrete;
-    }
-    details[open]::details-content {
-      transition:
-        grid-template-rows 200ms ease-out,
-        content-visibility 200ms allow-discrete,
-        overflow 200ms step-end allow-discrete;
     }
   }
 </style>
