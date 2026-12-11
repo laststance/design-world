@@ -1,12 +1,13 @@
 /**
  * The plan job of the Production QA workflow: decides which pages a run opens. On a deploy it plans the pages that the
- * merge changed and a fixed sample of every kind of page, which ends in minutes; on a schedule, and before a version, it
- * plans the whole sitemap. It writes the plan as JSON, for `pnpm qa:production --plan`.
+ * merge changed and a fixed sample of every kind of page, which ends in minutes; on the weekly schedule, and before a
+ * version, it plans the whole sitemap. It writes the plan as JSON, for `pnpm qa:production --plan`, and in a workflow
+ * hands the page jobs' matrix the engines of the plan's scope (`GITHUB_OUTPUT`).
  *
  * Run it as `pnpm qa:plan --scope changed --commit <sha>` (with `GH_TOKEN` and `GITHUB_REPOSITORY` in the environment)
  * or `pnpm qa:plan --scope full`. Its rules are in `production-plan.ts`.
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { parseArgs } from 'node:util'
 
@@ -14,7 +15,7 @@ import { loadCatalog } from '../lib/catalog.ts'
 
 import { runGitHubCli } from './github-cli.ts'
 import { PRODUCTION_ADDRESS } from './live-site.ts'
-import { buildPlan, planCatalogOf } from './production-plan.ts'
+import { buildPlan, planCatalogOf, planOutputs } from './production-plan.ts'
 import { askForSitemap, sitemapPaths } from './production-qa.ts'
 import { changedFilesOfCommit } from './pull-request-qa.ts'
 
@@ -46,6 +47,11 @@ async function plan(): Promise<void> {
   )
   mkdirSync(dirname(values.out), { recursive: true })
   writeFileSync(values.out, `${JSON.stringify(result, null, 2)}\n`)
+  const outputs = process.env.GITHUB_OUTPUT
+  // In a workflow the page jobs take their engines from the plan; on a machine there is no output to write
+  if (outputs !== undefined) {
+    appendFileSync(outputs, planOutputs(result))
+  }
   console.log(
     `Plan: ${result.scope}, ${result.addresses.length} addresses named.`,
   )

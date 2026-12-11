@@ -28,6 +28,15 @@ export const COUNT_CLASS =
 /** The toolbar of filters: controls that wrap onto a second row rather than overflow. */
 export const TOOLBAR_CLASS = 'flex flex-wrap items-center gap-2'
 
+/**
+ * The period choices of the preset bar, round the shared row of compact choices: no box of its own (`contents`), and
+ * 14 px beside each choice's words, where the compact choice keeps 6 px and the chosen white pill looked pinched round
+ * "This month" (#755). The choices' one row (249 px) stands well inside a phone's stage (276 px) and well past the room
+ * beside the setting's name everywhere else (301 px against 291 px), so that every machine's fonts lay it out alike: the
+ * full 16 px stacked the choices into a column on the Linux runner's fonts and not on a Mac's.
+ */
+export const PRESET_CHOICES_CLASS = 'contents [&_[role=radio]]:px-3.5'
+
 /** A native select, 44 px tall, with a visible ring for the keyboard. */
 export const SELECT_CLASS =
   'h-11 min-w-0 rounded-md border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-50 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'

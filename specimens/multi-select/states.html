@@ -7,7 +7,7 @@
   <label class="opt"><input type="checkbox" id="sp-play" />Play</label>
   <div class="grid">
     <section class="cell wide">
-      <h2 class="state">Open, with choices</h2>
+      <h2 class="state">Closed, with choices</h2>
       <p class="note">
         Press the field to open the list under it, tick or untick rows, and
         press Escape to close. Each choice becomes a chip in the field, and the
@@ -74,11 +74,43 @@
         <p class="sum"></p>
       </div>
     </section>
+    <section class="cell wide">
+      <h2 class="state">Open, with choices</h2>
+      <p class="note">
+        The list as it stands open, drawn here as a picture: Design and Urgent
+        are ticked, each is a chip in the field, and the line above counts them.
+      </p>
+      <div class="ms-pic" inert aria-hidden="true">
+        <p class="cnt">2 selected</p>
+        <div class="trg pic on">
+          <span class="chip on">Design</span><span class="chip on">Urgent</span
+          ><span class="chev up"></span>
+        </div>
+        <ul class="lst">
+          <li>
+            <span class="rw on"
+              ><span class="bx"></span><span>Design</span></span
+            >
+          </li>
+          <li>
+            <span class="rw"><span class="bx"></span><span>Billing</span></span>
+          </li>
+          <li>
+            <span class="rw on"
+              ><span class="bx"></span><span>Urgent</span></span
+            >
+          </li>
+          <li>
+            <span class="rw"><span class="bx"></span><span>Archive</span></span>
+          </li>
+        </ul>
+      </div>
+    </section>
     <section class="cell">
       <h2 class="state">Rest</h2>
       <p class="note">
-        Closed and empty: the placeholder says what to pick. Close and clear the
-        field above to see it live.
+        Closed and empty: the placeholder says what to pick. Untick every row of
+        the live field at the top to see it live.
       </p>
       <div class="trg pic" aria-hidden="true">
         <span class="ph">Choose labels</span><span class="chev"></span>
@@ -318,6 +350,17 @@
     gap: 8px;
     counter-reset: n;
   }
+  /* The open field as a picture: the count, the field with its chips and the list under it, as the live list stands */
+  .sp .ms-pic {
+    display: grid;
+    gap: 4px;
+  }
+  .sp .ms-pic .cnt {
+    margin-bottom: 4px;
+  }
+  .sp .ms-pic .lst {
+    width: min(22rem, 100%);
+  }
   .sp .trg {
     display: flex;
     flex-wrap: wrap;
@@ -391,7 +434,11 @@
     display: inline-flex;
     counter-increment: n;
   }
-  .sp .sum {
+  .sp .chip.on {
+    display: inline-flex;
+  }
+  .sp .sum,
+  .sp .cnt {
     color: #b3b3b3;
     font-size: 0.875rem;
   }

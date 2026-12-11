@@ -2286,8 +2286,12 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   mark the stage and the tests wait for) once its fonts have loaded, it has painted and every animation that ends by
   itself has ended, so a demonstration that plays once for 4.5 seconds kept its page unready for 5.3 seconds, over the
   five that a test waits (`specimens/spinner/breathing-arc.html` plays its load in 2.1 seconds now, and "Replay the
-  load" runs it again). An animation that repeats for ever is not waited for. Proof: `tests/site/accessibility.spec.ts`
-  waits five seconds, hydration included, for each specimen page to be ready, and names the page that is not.
+  load" runs it again). An animation that repeats for ever is not waited for, nor one that cannot end by itself (a
+  paused one, one at a rate of 0, one in a part the browser skips, as the content of a closed `<details>` or of
+  `content-visibility: auto` below the screen, whose `finished` never settles in Firefox and WebKit), nor one of an
+  element the browser does not draw (`display: none`). An animation of an element that `visibility: hidden` hides ends
+  in every engine and is waited for (#501, `specimens/frame-bridge.ts`). Proof: `tests/site/accessibility.spec.ts` waits
+  five seconds, hydration included, for each specimen page to be ready, and names the page that is not.
 
 - **Every state change moves, and only under `prefers-reduced-motion: no-preference`:** a switch's knob and track, a tab,
   a tile, a row, a check mark, a swapped word or glyph, and the entrance and the exit of a popup, card, tray or column.
@@ -3039,8 +3043,8 @@ short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`)
   wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). `tests/site/touch.spec.ts`
   takes the same overflow measure on every built page at the two tablet widths (768 and 1024px) with a touch screen, and
   proves it fails on a page wider than 768px. The production QA opens its 390px width as a phone (Chromium and WebKit
-  with `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and its 768px width both
-  ways: as a tablet (`hasTouch` in all three engines) and as a narrow desktop window with a mouse, since a width is
+  with `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and, in its weekly run of the
+  whole sitemap, its 768px width both ways: as a tablet (`hasTouch` in all three engines) and as a narrow desktop window with a mouse, since a width is
   judged neither in a desktop window alone nor in a touch window alone (`QA_WINDOWS` and `contextOptionsOf` in
   `scripts/production-qa.ts`, #507).
 
@@ -3448,7 +3452,24 @@ no list of exceptions kept in a test.
   pointer of the element that draws the control (the label) and not of the hidden input: it read the input and passed every
   lit tile, pill and square that showed no hover (the review of round 3, `pr272-mi-101`, `pr268-vl-104`, `pr319-vl-101`: the
   walk listed 135 pages that it had passed). Proof: `tests/site/specimen-feedback.spec.ts` builds a lit radio and a lit
-  label with no hover and finds both.
+  label with no hover and finds both. **A press stands from rest at least a quarter as far as the hover does, and a held
+  press is drawn as a live one** (#769). The distance of two pictures of a control is the mean, over their pixels, of
+  their difference of colour in OKLab (0 to 100). A live press is drawn on the hover's look, since the pointer that
+  presses also hovers, and stands a third to a half as far from rest as the hover, or further. #452 put
+  `brightness(0.82)` in place of each press fill, and a held press (`is-pressed`, `is-active`, `is-press`) took it on
+  rest's look: 0.82 of a near-black ground is near black, so on a dark control with no fill of its own the shade dims
+  only the words and a thin border, a tenth as far as the hover, and the sample named for the press looked like rest
+  beside a plainly lighter hover sample (the plus of `stepper--states`, the Menu of `hamburger-menu--states`, the held
+  event of `agenda-view--week`). A held press names the hover's rule too, as a live press is drawn:
+  `.b.is-hover, .b.is-pressed { background: #333 }` beside `.b:active, .b.is-pressed { filter: brightness(0.82) }`. A
+  press that chooses what it presses is drawn on the chosen look, never on a near-black ground (the tabs of
+  `tabs--scrollable`, whose press turned a tab near black with no underline), and a filled control whose hover is a step
+  lighter presses from its own fill (`hover:bg-red-600 active:bg-red-700 active:brightness-[.82]`), since 0.82 of the
+  hover's step is rest again. Test: the walk measures each live press against its hover, and takes the press class off
+  each held press (`HELD_PRESS_CLASSES` of `lib/held-states.ts`) and lends it the held hover in its place
+  (`HELD_HOVER_CLASS`) to measure it the same way; a held press whose specimen holds no hover for it has nothing to be
+  measured against. Proof: `tests/site/specimen-feedback.spec.ts` builds a live and a held press drawn on rest's look and
+  on the hover's, and finds the two on rest's.
 - **A concept's specimen is operated, and a drawn control works or is a picture** (the audit of version 1, issue
   #530). Every entry has a specimen that a reader operates with a mouse, the keyboard and a finger (`PRODUCT_GOAL.md`:
   "見本は mouse、keyboard、touch で操作できる"). Forty entries had only drawings (Ascender, Cap height, Em and the colour

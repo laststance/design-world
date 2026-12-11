@@ -1,15 +1,24 @@
 import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { PICTURE_SELECTOR } from '../../lib/held-states.ts'
+import {
+  HELD_HOVER_CLASS,
+  HELD_PRESS_CLASSES,
+  PICTURE_SELECTOR,
+} from '../../lib/held-states.ts'
 
-import { meanLuminanceOfPng } from './painted-picture.ts'
+import {
+  meanColourDistanceOfPngs,
+  meanLuminanceOfPng,
+} from './painted-picture.ts'
 
 /**
  * A specimen's controls answer a reader the way the site's own do (`DESIGN.md`, "Specimens: feedback, motion and
  * states"): with a mouse every operable control shows a hover, a press unlike its hover and unlike rest, and eases
  * between them for a reader who welcomes motion. The spec (`specimen-feedback.spec.ts`) and a script that checks one specimen call this module: it moves a mouse over every control of every specimen page,
- * takes a picture of the control at rest, hovered and pressed, and reads the transitions it computes.
+ * takes a picture of the control at rest, hovered and pressed, and reads the transitions it computes. It pictures each
+ * held press too, at rest and with the held hover in its place, so that a press, live or held, that looks like rest fails
+ * (#769).
  */
 
 /** The time a specimen has to start running: its script comes from the build, and a loaded machine is slow to run it. */
@@ -24,12 +33,28 @@ const PICTURE_MARGIN_PX = 4
 /** The time a state is given to be drawn after the mouse moved, in ms: with a reader's reduced motion nothing eases. */
 const SETTLE_MS = 30
 
+/**
+ * The least share of the hover's distance from rest that a press, live or held, stands from rest ({@link meanColourDistanceOfPngs}),
+ * the measure of `DESIGN.md`, "Every control answers a mouse" (#769). A press drawn on the hover's look, as a live press
+ * is, since the pointer that presses also hovers, stands a third to a half as far as the hover or further; one drawn on
+ * rest's look, `brightness(0.82)` on a dark control with no fill of its own, stands a tenth as far and looks like rest.
+ */
+const PRESS_SHARE_OF_HOVER = 0.25
+
 /** What the page says of one control, in the order of the page. */
 interface ControlFound {
   /** The control's `data-probe` mark: its place in the page's order. */
   readonly index: number
   /** The control as a line to read: its tag, id, first classes and the words it carries. */
   readonly name: string
+}
+
+/** An element the walk marked: a control (`data-probe`) or a held press (`data-held-press`), by its number. */
+interface MarkedElement {
+  /** The attribute that marks it. */
+  readonly mark: 'data-probe' | 'data-held-press'
+  /** Its number in the page's order. */
+  readonly index: number
 }
 
 /** Where a control stands once the page has scrolled it into the middle of the window. */
@@ -222,16 +247,22 @@ function findControls(search: {
  *
  * It runs in the page.
  *
- * @param index - The control's `data-probe` mark.
- * @returns Where the control stands, and whether its centre shows it.
+ * A held press is a picture, `inert`, which the browser's hit test passes through: it is reached when no box clips its
+ * centre away, and its pictures are taken where it stands.
+ *
+ * @param target - The mark the walk gave the element (`data-probe` for a control, `data-held-press` for a held press)
+ * and its number.
+ * @returns Where the element stands, and whether its centre shows it.
  *
  * @example
  * ```ts
- * const place = await page.evaluate(placeOf, 3) // => { box: { x: 120, y: 340, width: 96, height: 40 }, isReached: true }
+ * const place = await page.evaluate(placeOf, { mark: 'data-probe', index: 3 }) // => { box: { x: 120, y: 340, width: 96, height: 40 }, isReached: true }
  * ```
  */
-function placeOf(index: number): ControlPlace {
-  const control = document.querySelector(`[data-probe="${String(index)}"]`)
+function placeOf(target: MarkedElement): ControlPlace {
+  const control = document.querySelector(
+    `[${target.mark}="${String(target.index)}"]`,
+  )
   // A control that left the page stands nowhere
   if (control === null) {
     return { box: { x: 0, y: 0, width: 0, height: 0 }, isReached: false }
@@ -277,9 +308,12 @@ function placeOf(index: number): ControlPlace {
   return {
     box: { x: left, y: top, width, height },
     isReached:
-      hit !== null &&
       !isCentreClipped() &&
-      (drawn.contains(hit) || hit.contains(drawn) || control.contains(hit)),
+      (target.mark === 'data-held-press' ||
+        (hit !== null &&
+          (drawn.contains(hit) ||
+            hit.contains(drawn) ||
+            control.contains(hit)))),
   }
 }
 
@@ -364,6 +398,10 @@ interface ControlAnswer {
   readonly hasPress: boolean
   /** Whether the pressed control had a higher mean luminance than the hovered one. */
   readonly pressIsLighter: boolean
+  /** How far the pressed picture stands from the one at rest ({@link meanColourDistanceOfPngs}). */
+  readonly pressFromRest: number
+  /** How far the hovered picture stands from the one at rest. */
+  readonly hoverFromRest: number
 }
 
 /**
@@ -395,7 +433,10 @@ async function answerOf(
   page: Page,
   control: ControlFound,
 ): Promise<ControlAnswer | undefined> {
-  const { box, isReached } = await page.evaluate(placeOf, control.index)
+  const { box, isReached } = await page.evaluate(placeOf, {
+    mark: 'data-probe',
+    index: control.index,
+  } satisfies MarkedElement)
   // A control that another element lies over cannot be pressed, and a picture of it would say nothing
   if (!isReached) {
     return undefined
@@ -423,12 +464,181 @@ async function answerOf(
     !openedPopupOnPress &&
     (await meanLuminanceOfPng(page, pressed)) >
       (await meanLuminanceOfPng(page, hovered))
+  const pressFromRest = await meanColourDistanceOfPngs(page, pressed, rest)
+  const hoverFromRest = await meanColourDistanceOfPngs(page, hovered, rest)
   return {
     control,
     hasHover: !rest.equals(hovered),
     hasPress,
     pressIsLighter,
+    pressFromRest,
+    hoverFromRest,
   }
+}
+
+/**
+ * Marks every held press of the page with `data-held-press` and names each: the outermost element that holds a press on
+ * by a class ({@link HELD_PRESS_CLASSES}), drawn at a size a reader sees. A held press inside another is part of that
+ * one's picture.
+ *
+ * It runs in the page.
+ *
+ * @param search - The most held presses to mark, and the selector of a held press.
+ * @returns The held presses found, in the order of the page.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(findHeldPresses, { limit: 80, presses: '.is-active, .is-pressed, .is-press' }) // => [{ index: 0, name: 'span.b.p.is-pressed' }]
+ * ```
+ */
+function findHeldPresses(search: {
+  readonly limit: number
+  readonly presses: string
+}): ControlFound[] {
+  const found: ControlFound[] = []
+  // Each element that holds a press on, in the order of the page
+  for (const held of document.querySelectorAll(search.presses)) {
+    const { width, height } = held.getBoundingClientRect()
+    // A press inside another held press, a speck and a hidden one are no picture of their own
+    if (
+      held.parentElement?.closest(search.presses) === null &&
+      width >= 6 &&
+      height >= 6 &&
+      held.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+    ) {
+      held.setAttribute('data-held-press', String(found.length))
+      const words = held.textContent.replaceAll(/\s+/gu, ' ').trim()
+      found.push({
+        index: found.length,
+        name: `${held.localName}.${[...held.classList].join('.')} "${words.slice(0, 24)}"`,
+      })
+    }
+    // A page with more held presses than the walk can take is cut
+    if (found.length >= search.limit) {
+      break
+    }
+  }
+  return found
+}
+
+/** The look {@link holdPress} gives a held press, and what it needs to know to give it. */
+interface HeldLook {
+  /** The held press's `data-held-press` mark. */
+  readonly index: number
+  /** The classes that hold a press on. */
+  readonly presses: readonly string[]
+  /** The class that holds a hover on. */
+  readonly hover: string
+  /** As it is held, with its press taken off, or with the held hover in the press's place. */
+  readonly look: 'press' | 'rest' | 'hover'
+}
+
+/**
+ * Shows a held press in one of three looks where it stands: as it is held (`press`), with its press classes taken off
+ * it and off every press it holds (`rest`), or with each press class swapped for the held hover class (`hover`), the
+ * look a specimen holds for the same control under the pointer. The classes taken off are kept in `data-held-classes`
+ * and put back for `press`.
+ *
+ * It runs in the page.
+ *
+ * @param target - The held press's `data-held-press` mark, the press classes, the held hover class and the look.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(holdPress, { index: 0, presses: ['is-active', 'is-pressed', 'is-press'], hover: 'is-hover', look: 'rest' })
+ * ```
+ */
+function holdPress(target: HeldLook): void {
+  const held = document.querySelector(
+    `[data-held-press="${String(target.index)}"]`,
+  )
+  // A held press that left the page has nothing to change
+  if (held === null) {
+    return
+  }
+  const parts = [held, ...held.querySelectorAll('*')]
+  // Each part of the picture: back to its press first, then to the look asked for
+  for (const part of parts) {
+    const kept = part.getAttribute('data-held-classes')
+    // A part that lost its press classes takes them back, and loses the hover it was lent
+    if (kept !== null) {
+      part.classList.add(...kept.split(' '))
+      part.removeAttribute('data-held-classes')
+      // Only a hover the walk lent is taken away
+      if (part.hasAttribute('data-held-hover')) {
+        part.classList.remove(target.hover)
+        part.removeAttribute('data-held-hover')
+      }
+    }
+    const pressing = target.presses.filter((name) =>
+      part.classList.contains(name),
+    )
+    // Only a part that holds a press changes, and only for a look other than the press
+    if (target.look !== 'press' && pressing.length > 0) {
+      part.setAttribute('data-held-classes', pressing.join(' '))
+      part.classList.remove(...pressing)
+      // The hover look lends the part the held hover class, unless it holds one already
+      if (target.look === 'hover' && !part.classList.contains(target.hover)) {
+        part.classList.add(target.hover)
+        part.setAttribute('data-held-hover', '')
+      }
+    }
+  }
+}
+
+/** What a held press shows: how far it stands from the same element with its press taken off. */
+interface HeldPressAnswer {
+  /** The held press. */
+  readonly held: ControlFound
+  /** How far the held press stands from the same element at rest ({@link meanColourDistanceOfPngs}). */
+  readonly pressFromRest: number
+  /** How far the same element with the held hover class in place of its press stands from rest. */
+  readonly hoverFromRest: number
+}
+
+/**
+ * Takes the picture of a held press, and of the same element with its press classes off, with the mouse away from it.
+ *
+ * @param page - The page, with the reader's reduced motion on.
+ * @param held - The held press.
+ * @returns How far the press stands from rest, or undefined when a clipping box hides it.
+ */
+async function heldPressAnswerOf(
+  page: Page,
+  held: ControlFound,
+): Promise<HeldPressAnswer | undefined> {
+  const { box, isReached } = await page.evaluate(placeOf, {
+    mark: 'data-held-press',
+    index: held.index,
+  } satisfies MarkedElement)
+  // A held press that a clipping box hides has no picture to judge
+  if (!isReached) {
+    return undefined
+  }
+  await page.mouse.move(2, 2)
+  const pressed = await pictureOf(page, box)
+  const classes = {
+    index: held.index,
+    presses: [...HELD_PRESS_CLASSES],
+    hover: HELD_HOVER_CLASS,
+  }
+  await page.evaluate(holdPress, {
+    ...classes,
+    look: 'rest',
+  } satisfies HeldLook)
+  const rest = await pictureOf(page, box)
+  await page.evaluate(holdPress, {
+    ...classes,
+    look: 'hover',
+  } satisfies HeldLook)
+  const hovered = await pictureOf(page, box)
+  await page.evaluate(holdPress, {
+    ...classes,
+    look: 'press',
+  } satisfies HeldLook)
+  const pressFromRest = await meanColourDistanceOfPngs(page, pressed, rest)
+  const hoverFromRest = await meanColourDistanceOfPngs(page, hovered, rest)
+  return { held, pressFromRest, hoverFromRest }
 }
 
 /**
@@ -439,7 +649,14 @@ async function answerOf(
  * @returns One line for each fault: no hover, a press like the hover or like rest, a press lighter than its hover, a hover that snaps.
  */
 async function faultsOf(page: Page, answer: ControlAnswer): Promise<string[]> {
-  const { control, hasHover, hasPress, pressIsLighter } = answer
+  const {
+    control,
+    hasHover,
+    hasPress,
+    pressIsLighter,
+    pressFromRest,
+    hoverFromRest,
+  } = answer
   const faults: string[] = []
   // A hover that shows nothing is the first way to answer wrongly
   if (!hasHover) {
@@ -448,6 +665,12 @@ async function faultsOf(page: Page, answer: ControlAnswer): Promise<string[]> {
   // A press that looks like the hover, or like rest, is the second
   if (!hasPress) {
     faults.push(`${control.name}: its press looks like its hover or like rest`)
+  }
+  // A press drawn on rest's look, a dimmed border and dimmed words, looks like rest
+  if (hasPress && pressFromRest < PRESS_SHARE_OF_HOVER * hoverFromRest) {
+    faults.push(
+      `${control.name}: its press looks like rest, ${pressFromRest.toFixed(1)} from it where its hover stands ${hoverFromRest.toFixed(1)}`,
+    )
   }
   // A press that is lighter than its hover reads as a second hover rather than a press
   if (pressIsLighter) {
@@ -467,8 +690,38 @@ async function faultsOf(page: Page, answer: ControlAnswer): Promise<string[]> {
 }
 
 /**
+ * Lists the held presses of the open page that look like rest: each is pictured as it is held, at rest and with the
+ * held hover in place of its press, and a press that stands nearer rest than its rule allows is a line.
+ *
+ * @param page - The page, open, with the reader's reduced motion on.
+ * @returns One line for each held press that looks like rest.
+ */
+async function heldPressProblemsOf(page: Page): Promise<string[]> {
+  const heldPresses = await page.evaluate(findHeldPresses, {
+    limit: MOST_CONTROLS,
+    presses: HELD_PRESS_CLASSES.map((name) => `.${name}`).join(', '),
+  })
+  const problems: string[] = []
+  // Each held press in turn: as it is held, at rest and hovered
+  for (const held of heldPresses) {
+    const answer = await heldPressAnswerOf(page, held)
+    // A held press drawn on rest's look, beside the hover its specimen holds for the same control, looks like rest
+    if (
+      answer !== undefined &&
+      answer.pressFromRest < PRESS_SHARE_OF_HOVER * answer.hoverFromRest
+    ) {
+      problems.push(
+        `${held.name}: its held press looks like rest, ${answer.pressFromRest.toFixed(1)} from it where its held hover stands ${answer.hoverFromRest.toFixed(1)}`,
+      )
+    }
+  }
+  return problems
+}
+
+/**
  * Moves a mouse over every operable control of the open page and lists what answers wrongly: no hover, no press, a
- * press that looks like the hover, or a hover that snaps where motion is welcome.
+ * press that looks like the hover or like rest, a press lighter than its hover, or a hover that snaps where motion is
+ * welcome; and lists each held press that looks like rest beside the held hover of the same control.
  *
  * Pictures are taken for a reader who asked for less motion, since the hover and the press must show for every
  * reader; the transitions are read for one who welcomes motion. It lets the button go away from the control, so
@@ -509,8 +762,8 @@ export async function feedbackProblemsOf(page: Page): Promise<string[]> {
       answers.push(answer)
     }
   }
+  const problems = await heldPressProblemsOf(page)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  const problems: string[] = []
   // With motion welcome each control's eases are read, and each way a control answers wrongly is a line of its own
   for (const answer of answers) {
     problems.push(...(await faultsOf(page, answer)))

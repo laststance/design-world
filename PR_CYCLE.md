@@ -280,16 +280,17 @@ Chromium, Firefox and WebKit in four windows: 390 px with a touch screen, 768 px
 mouse and 1280 px with a mouse (`QA_WINDOWS` in `scripts/production-qa.ts`). It fails on any of:
 
 - an answer that is not 200;
-- an axe violation;
 - horizontal overflow of the page, with the element that reaches furthest named;
 - a console error or a page error.
+
+The production QA runs no axe (#794).
 
 The 390 px width is opened as a phone: Chromium and WebKit with `isMobile` and `hasTouch` (a touch screen, so the
 pointer is coarse, as a phone's is), Firefox with `hasTouch` alone, since Playwright's Firefox has no mobile mode (its
 pointer is coarse, its layout viewport is not a phone's). A desktop window of that width has a fine pointer and read a
 page as sound that was wider than a phone's window (`DESIGN.md`, "Text and controls fit a phone"). The 768 px width is
 opened both ways (#507): as a tablet with `hasTouch` in all three engines (a coarse pointer, so touch-layout overflow
-and accessibility are measured there too), and as a narrow desktop window with a mouse (a fine pointer, as a desktop
+is measured there too), and as a narrow desktop window with a mouse (a fine pointer, as a desktop
 browser that a reader makes narrow has), since a width is judged neither in a desktop window alone nor in a touch
 window alone. The 1280 px width stays a desktop window. A failure names its window (`768 px mouse`).
 
@@ -305,17 +306,26 @@ deployment older than the commit). It writes its result as JSON (`.qa-production
 
 **CI runs it after the merge, and no pull request waits for it.** The workflow `.github/workflows/production-qa.yml`
 reads the status that Vercel gives the commit, as the Live workflow does. It must not lengthen the cycle, so on each
-production deploy it opens the pages that the merge changed and a fixed sample, and the whole sitemap on a schedule:
+production deploy it opens the pages that the merge changed and a fixed sample, and the whole sitemap on a schedule.
+Each page it opens is a request that Vercel bills, so a deploy asks production only what production alone can tell
+(`QA_SCOPE_BROWSERS` in `scripts/production-qa.ts`, #794):
 
 - **On a deploy:** a plan job (`pnpm qa:plan`) names the pages of the merged pull request (the page of each file of
   `content/`, and the specimen and entry pages of each variant or specimen folder it changed) and a fixed sample: each
   page of the sitemap that is no entry, and for each area its first and its last entry with their specimen pages. The
   sample stays the same size as the entries grow, and holds one page of every type, so a change of the theme or of a
-  shared component is seen on each of them. 71 addresses today, of 377 in all.
-- **Once a day** (after the daily rebuild), **and when the workflow is started by hand:** the whole sitemap and every
-  specimen page. So does `pnpm qa:production` on a machine, and it is run before a version (step 8).
-- The jobs check out the commit the status is of, then one job for each engine and share (4 shares) opens its part of
-  the plan. The last job finds the pull request that was merged with the commit and:
+  shared component is seen on each of them. It opens them in Chromium alone, in the phone's window (390 px, touch) and
+  the laptop's (1280 px, mouse): each address answers 200, raises no console error and fits both. How a page draws in
+  each engine at each width is the commit's HTML and CSS, which E2E reads on the runner before the merge, at no
+  request to Vercel. The merge of #786 (2026-12-11) planned 137 addresses of the 1,148 of the whole sitemap: 274 page
+  loads in two windows of one engine, where three engines in four windows made 1,644.
+- **Once a week** (Sunday, after the rebuild), **and when the workflow is started by hand:** the whole sitemap and every
+  specimen page, in the three engines and the four windows: 13,776 page loads on 2026-12-11, which a daily run made seven
+  times a week. So does `pnpm qa:production` on a machine, and it is run before a version (step 8).
+- The jobs check out the commit the status is of. The plan job hands the page jobs the engines of its scope, and one job
+  for each of those engines and each share (4 shares) opens its part of the plan, in the windows of the scope. The last
+  job reads the plan, so that a share of an engine of the scope that did not report fails the run, finds the pull
+  request that was merged with the commit and:
   - posts the mechanical result as a comment under the heading `## Production QA (mechanical)` (a rerun writes over
     it);
   - puts the label `qa: visual pending` on the pull request when the merge changed what a page shows: `theme.css`,
@@ -336,8 +346,9 @@ time for each engine, so a runner of CI should do no worse):
 The whole sitemap in one process took 2261 s (3393 page loads). With the set-up of each job (checkout, install, the
 browser: about 3 minutes) and the plan and report jobs, the whole sitemap in 4 shares ends in about 10 to 12 minutes
 today and grows with every entry: at 3000 entries it would take hours. A deploy's plan ends in about 6 to 8 minutes
-and stays so. The times above are of three windows; since #507 the QA opens a fourth (768 px with a mouse), so a share
-makes a third more page loads and takes about a third longer (counted from the loads, not measured).
+and stays so. The times above are of three windows and of axe on every page; since #507 the whole sitemap opens a fourth
+window (768 px with a mouse), so a share of it makes a third more page loads, and since #794 a deploy's plan is opened
+in Chromium alone, in two windows, and no page runs axe (counted from the loads, not measured).
 
 A failing run is a fault of the live site. Fix it in a pull request of its own, now.
 
@@ -458,7 +469,8 @@ Before a version's tag:
 3. No finding is open.
 4. Every workflow of `main` is green. A pull request runs E2E's Chromium project alone, and E2E's other four projects,
    Production QA's whole sitemap and the weekly link check run on no pull request, so a version is where they are
-   looked at. A red one is fixed first. No check is removed or weakened to make it green.
+   looked at. Start Production QA by hand (`gh workflow run production-qa.yml`) when its weekly whole run is older than
+   7 days. A red one is fixed first. No check is removed or weakened to make it green.
 5. The version's file is written: `reviews/v<N>.json`. It holds the round's date and commit, the four counts, and every
    finding of the version, each with its status (`open`, `fixed`, `fixed-with-rule` or `declined`) and its closing
    fields: `fixedBy` (the pull request that fixed it), `rule` (`heading` of `DESIGN.md`, and `test`, the test file, or
@@ -467,10 +479,10 @@ Before a version's tag:
 6. Run `pnpm qa:release <N>`. It asks GitHub (`gh`) for merged pull requests that still carry the label; for the runs of
    every workflow of `.github/workflows/` (`REQUIRED_WORKFLOWS` of `scripts/release-gate.ts`: the eight of the merge
    queue by their runs of the commit at `main`'s head, the others by their newest runs on `main`), and
-   names a workflow with no run, with only cancelled or skipped runs, still running, red, or, for Source links, older
-   than 7 days. The daily runs of E2E (all five projects) and of Production QA (the whole sitemap) count on their own,
-   so that a green run of a part never hides a red run of the whole, and only Live's runs for production (run name
-   `Live production`) count; for the open issues (a version ships with none); and for the merged pull requests, which
+   names a workflow with no run, with only cancelled or skipped runs, still running, red, or, for Source links and for
+   Production QA's whole sitemap, older than 7 days. The daily run of E2E (all five projects) and the weekly run of
+   Production QA (the whole sitemap, on its schedule or started by hand) count on their own, so that a green run of a
+   part never hides a red run of the whole; for the open issues (a version ships with none); and for the merged pull requests, which
    each `fixedBy` of `reviews/v<N>.json` must be. It names each problem and fails when there is one. It also fails when
    `reviews/v<N>.json` is missing or has an open finding. It cannot see `pnpm verify`, and its last line says so: run it
    on the commit to be tagged.

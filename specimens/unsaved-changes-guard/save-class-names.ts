@@ -84,12 +84,16 @@ const BAR_BUTTON_SHAPE_CLASS =
 /**
  * Reset: red, the answer that throws the edits away. While a save runs it is dimmed and takes no press: the ground is
  * half as strong and the words stay light (8 to 1), where `opacity-50` dimmed the words too (3 to 1, and a sample of it
- * is no disabled control, so axe reads it).
+ * is no disabled control, so axe reads it). A press darkens its own red, not the lighter red of the hover, which 0.82
+ * turned back into rest's (#769).
  */
-export const RESET_BUTTON_CLASS = `${BAR_BUTTON_SHAPE_CLASS} bg-red-700 hover:bg-red-600 active:brightness-[.82] data-disabled:cursor-not-allowed data-disabled:bg-red-700/50 data-disabled:text-neutral-200 data-disabled:hover:bg-red-700/50 data-disabled:active:brightness-100`
+export const RESET_BUTTON_CLASS = `${BAR_BUTTON_SHAPE_CLASS} bg-red-700 hover:bg-red-600 active:bg-red-700 active:brightness-[.82] data-disabled:cursor-not-allowed data-disabled:bg-red-700/50 data-disabled:text-neutral-200 data-disabled:hover:bg-red-700/50 data-disabled:active:bg-red-700/50 data-disabled:active:brightness-100`
 
-/** Save: green, the answer that keeps them. While a save runs, or the name is empty, it is dimmed and takes no press. */
-export const SAVE_BUTTON_CLASS = `${BAR_BUTTON_SHAPE_CLASS} bg-emerald-700 hover:bg-emerald-600 active:brightness-[.82] data-disabled:cursor-not-allowed data-disabled:bg-emerald-700/50 data-disabled:text-neutral-200 data-disabled:hover:bg-emerald-700/50 data-disabled:active:brightness-100`
+/**
+ * Save: green, the answer that keeps them. While a save runs, or the name is empty, it is dimmed and takes no press. A
+ * press darkens its own green, as Reset's does its red (#769).
+ */
+export const SAVE_BUTTON_CLASS = `${BAR_BUTTON_SHAPE_CLASS} bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-700 active:brightness-[.82] data-disabled:cursor-not-allowed data-disabled:bg-emerald-700/50 data-disabled:text-neutral-200 data-disabled:hover:bg-emerald-700/50 data-disabled:active:bg-emerald-700/50 data-disabled:active:brightness-100`
 
 /** The mark in front of the words: a dot for unsaved, a tick for saved. */
 export const BAR_MARK_CLASS = 'size-4 shrink-0'

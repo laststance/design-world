@@ -113,12 +113,10 @@ test('lets a version be tagged when nothing is pending, the version file and its
  *
  * @param conclusion - How the run ended; empty while it runs.
  * @param createdAt - When it was made.
- * @param displayTitle - The run's name; the workflow's own unless given.
  * @returns The run.
  */
-function runOf(conclusion: string, createdAt: string, displayTitle = 'Run') {
+function runOf(conclusion: string, createdAt: string) {
   return {
-    displayTitle,
     status: conclusion === '' ? 'in_progress' : 'completed',
     conclusion,
     createdAt,
@@ -272,12 +270,12 @@ test('asks GitHub for the runs of a workflow on the branch main by its file, and
       '--limit',
       '100',
       '--json',
-      'displayTitle,status,conclusion,createdAt,url',
+      'status,conclusion,createdAt,url',
     ],
   ])
 })
 
-test('reads a red daily run of all five projects that a newer green run of one project would hide, and reads only the runs a row names by their run name', () => {
+test('reads a red daily run of all five projects that a newer green run of one project would hide, asking for the runs of its trigger alone', () => {
   // Arrange
   const calls: string[][] = []
   const gh = ghWithRuns(
@@ -287,10 +285,6 @@ test('reads a red daily run of all five projects that a newer green run of one p
         runOf('failure', '2026-12-05T03:00:00Z'),
       ],
       'e2e.yml schedule': [runOf('failure', '2026-12-05T03:00:00Z')],
-      'live.yml': [
-        runOf('success', '2026-12-05T12:00:00Z', 'Live preview'),
-        runOf('failure', '2026-12-05T11:00:00Z', 'Live production'),
-      ],
     },
     calls,
   )
@@ -299,12 +293,7 @@ test('reads a red daily run of all five projects that a newer green run of one p
     {
       file: 'e2e.yml',
       name: 'E2E, the daily run of all five projects',
-      event: 'schedule',
-    },
-    {
-      file: 'live.yml',
-      name: 'Live, for production',
-      title: 'Live production',
+      events: ['schedule'],
     },
   ]
 
@@ -318,13 +307,89 @@ test('reads a red daily run of all five projects that a newer green run of one p
   // Assert
   expect(problems).toEqual([
     'The workflow E2E, the daily run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/2026-12-05T03:00:00Z',
-    'The workflow Live, for production is red on main (failure): https://github.com/o/r/actions/runs/2026-12-05T11:00:00Z',
   ])
-  expect(calls.map((call) => call.slice(2, 7))).toEqual([
-    ['--workflow', 'e2e.yml', '--branch', 'main', '--limit'],
-    ['--workflow', 'e2e.yml', '--branch', 'main', '--event'],
-    ['--workflow', 'live.yml', '--branch', 'main', '--limit'],
+  expect(calls.map((call) => call.slice(2, 8))).toEqual([
+    ['--workflow', 'e2e.yml', '--branch', 'main', '--limit', '100'],
+    ['--workflow', 'e2e.yml', '--branch', 'main', '--event', 'schedule'],
   ])
+})
+
+test("takes the whole sitemap's newest run of Production QA, on its weekly schedule or started by hand before a version, whichever is newer, so that a red whole run hides behind no green deploy (#794)", () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = ghWithRuns(
+    {
+      'production-qa.yml': [runOf('success', '2026-12-05T12:00:00Z')],
+      'production-qa.yml schedule': [runOf('success', '2026-11-29T22:47:00Z')],
+      'production-qa.yml workflow_dispatch': [
+        runOf('failure', '2026-12-04T09:00:00Z'),
+      ],
+    },
+    calls,
+  )
+  const required = [
+    { file: 'production-qa.yml', name: 'Production QA' },
+    {
+      file: 'production-qa.yml',
+      name: 'Production QA, the weekly run of the whole sitemap',
+      events: ['schedule', 'workflow_dispatch'],
+      maxAgeDays: 7,
+    },
+  ]
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-06T00:00:00Z'),
+    required,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'The workflow Production QA, the weekly run of the whole sitemap is red on main (failure): https://github.com/o/r/actions/runs/2026-12-04T09:00:00Z',
+  ])
+  expect(calls.map((call) => call.slice(3, 8).join(' '))).toEqual([
+    'production-qa.yml --branch main --limit 100',
+    'production-qa.yml --branch main --event schedule',
+    'production-qa.yml --branch main --event workflow_dispatch',
+  ])
+})
+
+test('fails a whole run of the sitemap that is green but over 7 days old, and passes one that a run by hand renewed within the week', () => {
+  // Arrange
+  const row = {
+    file: 'production-qa.yml',
+    name: 'Production QA, the weekly run of the whole sitemap',
+    events: ['schedule', 'workflow_dispatch'],
+    maxAgeDays: 7,
+  }
+  const stale = ghWithRuns({
+    'production-qa.yml schedule': [runOf('success', '2026-11-28T22:47:00Z')],
+  })
+  const renewed = ghWithRuns({
+    'production-qa.yml schedule': [runOf('success', '2026-11-28T22:47:00Z')],
+    'production-qa.yml workflow_dispatch': [
+      runOf('success', '2026-12-05T08:00:00Z'),
+    ],
+  })
+
+  // Act
+  const ofStale = requiredWorkflowProblems(
+    stale,
+    new Date('2026-12-06T00:00:00Z'),
+    [row],
+  )
+  const ofRenewed = requiredWorkflowProblems(
+    renewed,
+    new Date('2026-12-06T00:00:00Z'),
+    [row],
+  )
+
+  // Assert
+  expect(ofStale).toEqual([
+    'The workflow Production QA, the weekly run of the whole sitemap last ran on main on 2026-11-28, over 7 days ago: run it again (gh workflow run production-qa.yml): https://github.com/o/r/actions/runs/2026-11-28T22:47:00Z',
+  ])
+  expect(ofRenewed).toEqual([])
 })
 
 /**
@@ -385,8 +450,8 @@ test("fails a workflow that the merge queue tests when its merge group's run of 
   // Arrange
   const gh = ghWithHead('84ebc6d57eb24962b7461ecd55357621625b68ea', {
     'walk.yml 84ebc6d57eb24962b7461ecd55357621625b68ea': [
-      runOf('cancelled', '2026-12-05T12:00:00Z', 'Walk'),
-      runOf('failure', '2026-12-05T11:00:00Z', 'Walk'),
+      runOf('cancelled', '2026-12-05T12:00:00Z'),
+      runOf('failure', '2026-12-05T11:00:00Z'),
     ],
   })
   const required = [
@@ -410,7 +475,7 @@ test("fails a workflow that the merge queue tests while its run of main's head i
   // Arrange
   const gh = ghWithHead('84ebc6d57eb24962b7461ecd55357621625b68ea', {
     'e2e.yml 84ebc6d57eb24962b7461ecd55357621625b68ea': [
-      runOf('', '2026-12-05T11:00:00Z', 'E2E'),
+      runOf('', '2026-12-05T11:00:00Z'),
     ],
   })
   const required = [
@@ -437,12 +502,12 @@ test("passes the workflows that the merge queue tests when main's head has a gre
     '84ebc6d57eb24962b7461ecd55357621625b68ea',
     {
       'lint.yml 84ebc6d57eb24962b7461ecd55357621625b68ea': [
-        runOf('success', '2026-12-05T11:00:00Z', 'Lint'),
+        runOf('success', '2026-12-05T11:00:00Z'),
       ],
       'walk.yml 84ebc6d57eb24962b7461ecd55357621625b68ea': [
-        runOf('success', '2026-12-05T11:00:00Z', 'Walk'),
+        runOf('success', '2026-12-05T11:00:00Z'),
       ],
-      'walk.yml main': [runOf('failure', '2026-12-05T12:00:00Z', 'Walk')],
+      'walk.yml main': [runOf('failure', '2026-12-05T12:00:00Z')],
     },
     calls,
   )
@@ -472,7 +537,7 @@ test("passes the workflows that the merge queue tests when main's head has a gre
       '--limit',
       '100',
       '--json',
-      'displayTitle,status,conclusion,createdAt,url',
+      'status,conclusion,createdAt,url',
     ],
     [
       'run',
@@ -484,12 +549,12 @@ test("passes the workflows that the merge queue tests when main's head has a gre
       '--limit',
       '100',
       '--json',
-      'displayTitle,status,conclusion,createdAt,url',
+      'status,conclusion,createdAt,url',
     ],
   ])
 })
 
-test("reads the runs of main's head for the eight workflows the merge queue tests, and the runs of the branch main for the daily run of E2E, Live, Production QA, Rebuild and Source links", () => {
+test("reads the runs of main's head for the eight workflows the merge queue tests, and the runs of the branch main for the daily run of E2E, Live, Production QA and its weekly whole run, Rebuild and Source links", () => {
   // Arrange
   const calls: string[][] = []
   const gh = ghWithHead('84ebc6d57eb24962b7461ecd55357621625b68ea', {}, calls)
@@ -518,6 +583,7 @@ test("reads the runs of main's head for the eight workflows the merge queue test
     'live.yml --branch main',
     'production-qa.yml --branch main',
     'production-qa.yml --branch main --event schedule',
+    'production-qa.yml --branch main --event workflow_dispatch',
     'rebuild.yml --branch main',
     'source-links.yml --branch main',
     'test.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
@@ -558,7 +624,7 @@ test('marks as tested by the merge queue exactly the workflows of .github/workfl
   ])
 })
 
-test('requires every workflow of .github/workflows, each under the name its file gives, the daily whole runs of E2E and Production QA on their own, Live for production alone, and the weekly link check 7 days old at most, so that no workflow falls out of the gate', () => {
+test('requires every workflow of .github/workflows, each under the name its file gives, the daily whole run of E2E and the weekly whole run of Production QA on their own, Live for production, and the weekly runs 7 days old at most, so that no workflow falls out of the gate', () => {
   // Arrange
   const files = readdirSync('.github/workflows').filter((file) =>
     /\.ya?ml$/u.test(file),
@@ -584,29 +650,23 @@ test('requires every workflow of .github/workflows, each under the name its file
   expect(rowsNamedOtherwise).toEqual([])
   expect(
     REQUIRED_WORKFLOWS.filter(
-      (row) =>
-        row.event !== undefined ||
-        row.title !== undefined ||
-        row.maxAgeDays !== undefined,
+      (row) => row.events !== undefined || row.maxAgeDays !== undefined,
     ),
   ).toEqual([
     {
       file: 'e2e.yml',
       name: 'E2E, the daily run of all five projects',
-      event: 'schedule',
-    },
-    {
-      file: 'live.yml',
-      name: 'Live, for production',
-      title: 'Live production',
+      events: ['schedule'],
     },
     {
       file: 'production-qa.yml',
-      name: 'Production QA, the daily run of the whole sitemap',
-      event: 'schedule',
+      name: 'Production QA, the weekly run of the whole sitemap',
+      events: ['schedule', 'workflow_dispatch'],
+      maxAgeDays: 7,
     },
     { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },
   ])
+  expect(REQUIRED_WORKFLOWS).toContainEqual({ file: 'live.yml', name: 'Live' })
 })
 
 test('asks GitHub for the open issues and lists them by number', () => {

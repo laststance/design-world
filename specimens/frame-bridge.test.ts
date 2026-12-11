@@ -915,11 +915,12 @@ test('an Escape that only puts away what an input method is composing does not l
   // Assert
   expect([postedWhileComposing, stage.posted.length]).toEqual([0, 1])
 })
-test('reports ready without waiting on a finite animation of a hidden element, a paused animation or a zero-rate animation', async () => {
+test('reports ready without waiting on a finite animation of an element the browser skips, as the content of a closed details, a paused animation or a zero-rate animation', async () => {
   // Arrange
   document.documentElement.removeAttribute('data-specimen-ready')
   document.body.innerHTML = '<div class="hidden-panel"></div>'
   const hidden = document.querySelector('.hidden-panel')
+  // The browser's own answer for content it does not render or skips
   Object.defineProperty(hidden, 'checkVisibility', {
     configurable: true,
     value: () => false,
@@ -974,4 +975,116 @@ test('reports ready without waiting on a finite animation of a hidden element, a
     true,
   )
   expect(stage.posted).toHaveLength(1)
+})
+
+test('waits for an animation of an element that visibility: hidden hides, which is rendered and whose animation ends in every engine, and reports ready once it has ended', async () => {
+  // Arrange
+  document.documentElement.removeAttribute('data-specimen-ready')
+  document.body.innerHTML = '<div class="invisible-panel"></div>'
+  const invisible = document.querySelector('.invisible-panel')
+  // Rendered, so the browser's own answer is yes; only the check of the visibility property says no
+  Object.defineProperty(invisible, 'checkVisibility', {
+    configurable: true,
+    value: (options?: CheckVisibilityOptions) =>
+      options?.visibilityProperty !== true,
+  })
+  let endFade = (): void => undefined
+  const fadeEnded = new Promise<void>((resolve) => {
+    endFade = resolve
+  })
+  const stage = fakeStage()
+  Object.defineProperty(document, 'getAnimations', {
+    configurable: true,
+    value: (): unknown[] => [
+      {
+        playState: 'running',
+        playbackRate: 1,
+        effect: {
+          target: invisible,
+          getComputedTiming: () => ({ endTime: 200 }),
+        },
+        finished: fadeEnded,
+      },
+    ],
+  })
+  onTestFinished(() => {
+    Object.defineProperty(document, 'getAnimations', {
+      configurable: true,
+      value: (): Animation[] => [],
+    })
+  })
+
+  // Act
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: stage.parentWindow,
+      variantId: 'aperture--openings',
+      token: 'v1',
+    }),
+  )
+  await settle()
+  const isReadyWhileItRuns = document.documentElement.hasAttribute(
+    'data-specimen-ready',
+  )
+  endFade()
+  await settle()
+
+  // Assert
+  expect([
+    isReadyWhileItRuns,
+    document.documentElement.hasAttribute('data-specimen-ready'),
+    stage.posted.length,
+  ]).toEqual([false, true, 1])
+})
+
+test('reports ready without waiting on an animation in a part of content-visibility: auto below the screen, which Firefox and WebKit skip and never finish', async () => {
+  // Arrange
+  document.documentElement.removeAttribute('data-specimen-ready')
+  document.body.innerHTML = '<div class="far-panel"></div>'
+  const far = document.querySelector('.far-panel')
+  // Drawn as far as the plain check goes; skipped while it is off the screen, as the browser's check of the part says
+  Object.defineProperty(far, 'checkVisibility', {
+    configurable: true,
+    value: (options?: CheckVisibilityOptions) =>
+      options?.contentVisibilityAuto !== true,
+  })
+  const stage = fakeStage()
+  Object.defineProperty(document, 'getAnimations', {
+    configurable: true,
+    value: (): unknown[] => [
+      {
+        playState: 'running',
+        playbackRate: 1,
+        effect: {
+          target: far,
+          getComputedTiming: () => ({ endTime: 200 }),
+        },
+        finished: new Promise(() => undefined),
+      },
+    ],
+  })
+  onTestFinished(() => {
+    Object.defineProperty(document, 'getAnimations', {
+      configurable: true,
+      value: (): Animation[] => [],
+    })
+  })
+
+  // Act
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: stage.parentWindow,
+      variantId: 'aperture--openings',
+      token: 'c1',
+    }),
+  )
+  await settle()
+
+  // Assert
+  expect([
+    document.documentElement.hasAttribute('data-specimen-ready'),
+    stage.posted.length,
+  ]).toEqual([true, 1])
 })

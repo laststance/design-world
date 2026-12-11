@@ -7,7 +7,8 @@ import { feedbackProblemsOf, openSpecimen } from './specimen-feedback.ts'
  * A specimen's controls answer a reader the way the site's own do (`DESIGN.md`, "Specimens: feedback, motion and
  * states"): with a mouse every operable control shows a hover, a press unlike its hover and unlike rest, and eases
  * between them for a reader who welcomes motion. This file moves a mouse over every control of every specimen page,
- * takes a picture of the control at rest, hovered and pressed, and reads the transitions it computes.
+ * takes a picture of the control at rest, hovered and pressed, and reads the transitions it computes; it pictures each
+ * held press too, at rest and with the held hover in its place, so that a held press drawn on rest's look fails (#769).
  */
 
 /** The specimens' pages, from the build's own files, so that a specimen is under the rule from the build that first writes it. */
@@ -136,7 +137,7 @@ test(
 )
 
 test(
-  'the feedback walk judges interactive grid headers and fails a sort header with no hover and a control whose press is lighter than its hover (#255, #307)',
+  'the feedback walk fails a sort header with no hover, a press lighter than its hover, and a live and a held press drawn on rest, which look like rest on a dark control with no fill, and passes both drawn on the hover (#255, #307, #769)',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -145,19 +146,27 @@ test(
     <style>
       body { margin: 24px; font: 16px sans-serif; background: #111; color: #eee; }
       [role="columnheader"], button { display: inline-block; margin: 8px; padding: 12px 20px; border: 1px solid #555; background: #222; color: #eee; }
+      button.dark { border-color: #333; background: transparent; }
       @media (prefers-reduced-motion: no-preference) {
-        #sort-good, #lighter-press { transition: background-color 150ms, filter 150ms; }
+        #sort-good, #lighter-press, button.dark { transition: background-color 150ms, filter 150ms; }
       }
       @media (hover: hover) {
-        #sort-good:hover, #lighter-press:hover { background: #444; }
+        #sort-good:hover, #lighter-press:hover, #live-on-hover:hover, #live-on-rest:hover:not(:active) { background: #444; }
       }
-      #sort-good:active { filter: brightness(0.82); }
+      .on-hover.is-hover, .on-hover.is-pressed, .on-rest.is-hover { background: #444; }
+      #sort-good:active, button.dark:active, button.dark.is-pressed { filter: brightness(0.82); }
       #lighter-press:active { background: #666; }
     </style>
     <div role="columnheader" id="static-header">Static</div>
     <div role="columnheader" aria-sort="none" id="sort-good">Sort good</div>
     <div role="columnheader" aria-sort="none" id="sort-mute">Sort mute</div>
     <button id="lighter-press">Lighter press</button>
+    <button class="dark" id="live-on-hover">Pressed on the hover</button>
+    <button class="dark" id="live-on-rest">Pressed on rest</button>
+    <div inert>
+      <button class="dark on-hover is-pressed">Held on the hover</button>
+      <button class="dark on-rest is-pressed">Held on rest</button>
+    </div>
   `)
 
     // Act
@@ -165,9 +174,15 @@ test(
 
     // Assert
     expect(problems).toEqual([
+      expect.stringMatching(
+        /^button\.dark\.on-rest\.is-pressed "Held on rest": its held press looks like rest, \d+\.\d from it where its held hover stands \d+\.\d$/u,
+      ),
       'div#sort-mute "Sort mute": it shows no hover',
       'div#sort-mute "Sort mute": its press looks like its hover or like rest',
       'button#lighter-press "Lighter press": its press is lighter than its hover',
+      expect.stringMatching(
+        /^button#live-on-rest\.dark "Pressed on rest": its press looks like rest, \d+\.\d from it where its hover stands \d+\.\d$/u,
+      ),
     ])
   },
 )
