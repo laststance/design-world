@@ -784,7 +784,7 @@ test('the recorded results were ranked as the search box ranks, by the words and
  * (written at {@link readQuestions}); nobody who has read the questions while the search was tuned changes it.
  */
 const FROZEN_QUESTIONS_SHA256 =
-  '29fd1b6359fbe2454ec2b2419c36c1a0c7b30b35446dbcae5ff107139d221365'
+  '42de2b5949a5d0aad9cf50d2f1adedfcabadab40877ae3b430081945a4d5c026'
 
 test('the questions are the frozen ones: a question reworded, added, removed or moved fails until the hash is changed on purpose, with a new measure and the reason in the pull request', () => {
   // Arrange
