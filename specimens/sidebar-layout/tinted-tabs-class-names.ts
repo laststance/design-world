@@ -35,12 +35,10 @@ export const SPACE_TINT: Readonly<
  * for every space, the dots at its foot as on a laptop, where it fills the screen's height: a sidebar as tall as its list
  * lifted the dots from under the finger when a space with fewer tabs came. It takes no part in the window's scroll
  * anchoring: a browser that anchored the window to one of its rows scrolled the page by the rows' move when a space changed
- * them, and the dot just pressed went with the page. In a short window (a phone's stage, 576px) it keeps at least the
- * height that shows the selected tab of the first space whole above its dots: at 78% of the window the sidebar cut the
- * selected Roadmap at its foot, under the page card (#771), and the page card then stands below the fold of the page.
+ * them, and the dot just pressed went with the page.
  */
 export const BROWSER_SIDEBAR_CLASS =
-  'flex-col gap-2 overflow-y-auto p-3 text-neutral-100 backdrop-blur-xl [overflow-anchor:none] motion-safe:transition-colors motion-safe:duration-300 max-md:h-[78dvh] max-md:min-h-[min(33rem,calc(100dvh-4rem))] md:w-72 md:shrink-0'
+  'flex-col gap-2 overflow-y-auto p-3 text-neutral-100 backdrop-blur-xl [overflow-anchor:none] motion-safe:transition-colors motion-safe:duration-300 max-md:h-[78dvh] md:w-72 md:shrink-0'
 
 /** A control of the sidebar's top row: the hide toggle, 40 px with a mouse and 44 px under a finger. */
 export const BROWSER_ICON_BUTTON_CLASS = `grid size-10 any-pointer-coarse:size-11 shrink-0 cursor-pointer place-items-center rounded-xl text-neutral-100 hover:bg-white/15 ${PRESS_CLASS} ${RING_DARK_CLASS} motion-safe:transition-colors motion-safe:duration-150`

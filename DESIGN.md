@@ -1764,7 +1764,7 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   aside took the cards 387px down at the page's end); parts that a choice swaps stand in one grid cell, the unseen ones
   `visibility: hidden` (the colour roles, the role swatches' sentences, the confirmation's gate line); a page whose
   parts a press opens below the window's top takes `overflow-anchor: none` (the avatar group, the outline view, the
-  content chunks, the onboarding checklist); and a select whose list takes the focus as it opens keeps the page round
+  content chunks, the job log, the onboarding checklist); and a select whose list takes the focus as it opens keeps the page round
   its button (`holdPageAroundPress` of `specimens/label-presses.ts`). Test: `tests/site/specimen-presses.spec.ts`, every
   specimen page by a mouse at 1280px and a finger at 390px in each state of `tests/site/specimen-press-states.ts`, with
   the proof of each state on a page built wrong in that one way.
