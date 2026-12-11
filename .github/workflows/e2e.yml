@@ -153,13 +153,20 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
-      # The download of the builds and of the browser (network and apt) do not wait for each other.
-      - parallel:
-          - name: Download the builds
-            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-            with:
-              name: site-builds
+      # apt reads Ubuntu's own archive alone: every system library a browser needs comes from it, and `playwright install
+      # --with-deps` runs `apt-get update` over every list of the runner's image, so a list it takes nothing from failed
+      # the install when its host answered 403 (packages.microsoft.com, run 48717198400, #750). The image's other lists
+      # go to a folder apt does not read, for the rest of the job.
+      - name: Leave out the apt lists of other hosts
+        run: |
+          sudo mkdir -p /etc/apt/sources-left-out
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
 
+      # The download of the builds and of the browser (network and apt) do not wait for each other. The download starts
+      # last: the runner writes the event's file (`GITHUB_EVENT_PATH`) anew as each step starts, so the install that
+      # started beside it emptied the file while the download's action read it ("Unexpected end of JSON input", run
+      # 48721991592, #751); after the group's last step no step starts until both have ended.
+      - parallel:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
@@ -170,6 +177,11 @@ jobs:
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
+
+          - name: Download the builds
+            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+            with:
+              name: site-builds
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -257,13 +269,20 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
-      # The download of the builds and of the browser (network and apt) do not wait for each other.
-      - parallel:
-          - name: Download the builds
-            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-            with:
-              name: site-builds
+      # apt reads Ubuntu's own archive alone: every system library a browser needs comes from it, and `playwright install
+      # --with-deps` runs `apt-get update` over every list of the runner's image, so a list it takes nothing from failed
+      # the install when its host answered 403 (packages.microsoft.com, run 48717198400, #750). The image's other lists
+      # go to a folder apt does not read, for the rest of the job.
+      - name: Leave out the apt lists of other hosts
+        run: |
+          sudo mkdir -p /etc/apt/sources-left-out
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
 
+      # The download of the builds and of the browser (network and apt) do not wait for each other. The download starts
+      # last: the runner writes the event's file (`GITHUB_EVENT_PATH`) anew as each step starts, so the install that
+      # started beside it emptied the file while the download's action read it ("Unexpected end of JSON input", run
+      # 48721991592, #751); after the group's last step no step starts until both have ended.
+      - parallel:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
@@ -274,6 +293,11 @@ jobs:
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
+
+          - name: Download the builds
+            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+            with:
+              name: site-builds
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -365,13 +389,20 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
-      # The download of the builds and of the browser (network and apt) do not wait for each other.
-      - parallel:
-          - name: Download the builds
-            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-            with:
-              name: site-builds
+      # apt reads Ubuntu's own archive alone: every system library a browser needs comes from it, and `playwright install
+      # --with-deps` runs `apt-get update` over every list of the runner's image, so a list it takes nothing from failed
+      # the install when its host answered 403 (packages.microsoft.com, run 48717198400, #750). The image's other lists
+      # go to a folder apt does not read, for the rest of the job.
+      - name: Leave out the apt lists of other hosts
+        run: |
+          sudo mkdir -p /etc/apt/sources-left-out
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
 
+      # The download of the builds and of the browser (network and apt) do not wait for each other. The download starts
+      # last: the runner writes the event's file (`GITHUB_EVENT_PATH`) anew as each step starts, so the install that
+      # started beside it emptied the file while the download's action read it ("Unexpected end of JSON input", run
+      # 48721991592, #751); after the group's last step no step starts until both have ended.
+      - parallel:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
@@ -382,6 +413,11 @@ jobs:
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
+
+          - name: Download the builds
+            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+            with:
+              name: site-builds
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -465,13 +501,20 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
-      # The download of the builds and of the browser (network and apt) do not wait for each other.
-      - parallel:
-          - name: Download the builds
-            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-            with:
-              name: site-builds
+      # apt reads Ubuntu's own archive alone: every system library a browser needs comes from it, and `playwright install
+      # --with-deps` runs `apt-get update` over every list of the runner's image, so a list it takes nothing from failed
+      # the install when its host answered 403 (packages.microsoft.com, run 48717198400, #750). The image's other lists
+      # go to a folder apt does not read, for the rest of the job.
+      - name: Leave out the apt lists of other hosts
+        run: |
+          sudo mkdir -p /etc/apt/sources-left-out
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
 
+      # The download of the builds and of the browser (network and apt) do not wait for each other. The download starts
+      # last: the runner writes the event's file (`GITHUB_EVENT_PATH`) anew as each step starts, so the install that
+      # started beside it emptied the file while the download's action read it ("Unexpected end of JSON input", run
+      # 48721991592, #751); after the group's last step no step starts until both have ended.
+      - parallel:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
@@ -482,6 +525,11 @@ jobs:
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
+
+          - name: Download the builds
+            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+            with:
+              name: site-builds
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -561,13 +609,20 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
-      # The download of the builds and of the browser (network and apt) do not wait for each other.
-      - parallel:
-          - name: Download the builds
-            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-            with:
-              name: site-builds
+      # apt reads Ubuntu's own archive alone: every system library a browser needs comes from it, and `playwright install
+      # --with-deps` runs `apt-get update` over every list of the runner's image, so a list it takes nothing from failed
+      # the install when its host answered 403 (packages.microsoft.com, run 48717198400, #750). The image's other lists
+      # go to a folder apt does not read, for the rest of the job.
+      - name: Leave out the apt lists of other hosts
+        run: |
+          sudo mkdir -p /etc/apt/sources-left-out
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
 
+      # The download of the builds and of the browser (network and apt) do not wait for each other. The download starts
+      # last: the runner writes the event's file (`GITHUB_EVENT_PATH`) anew as each step starts, so the install that
+      # started beside it emptied the file while the download's action read it ("Unexpected end of JSON input", run
+      # 48721991592, #751); after the group's last step no step starts until both have ended.
+      - parallel:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
@@ -578,6 +633,11 @@ jobs:
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
+
+          - name: Download the builds
+            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+            with:
+              name: site-builds
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules

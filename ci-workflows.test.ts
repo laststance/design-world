@@ -768,6 +768,7 @@ test('runs lint, type check, unit tests with V8 coverage and the Playwright test
   // browser's install beside the download of the builds (Chromium's headless shell alone), and the Playwright run
   expect(commandsByWorkflow.build).toEqual(['pnpm build:e2e'])
   expect(commandsByWorkflow.e2e).toEqual([
+    'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
     'pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}',
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm test:e2e:built --project=${{ matrix.project }}',
@@ -1120,6 +1121,7 @@ test('runs the project of a job with the share of the tests the job is dealt, an
 
   // Assert
   expect(runCommandsOf(e2e)).toEqual([
+    'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
     'pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}',
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm test:e2e:built --project=${{ matrix.project }}',
@@ -2411,6 +2413,98 @@ test('installs the browsers beside the builds in the E2E and Walk jobs: one para
   )
 })
 
+test("leaves out every apt list but Ubuntu's own right before each install of a browser with its system libraries, so that a host the install takes nothing from cannot fail it (#750: packages.microsoft.com answered 403)", () => {
+  // Arrange
+  const files = readdirSync('.github/workflows').filter((file) =>
+    file.endsWith('.yml'),
+  )
+
+  // Act
+  const installs = files.flatMap((file) =>
+    Object.entries(readWorkflow(file).jobs).flatMap(([name, job]) => {
+      const steps = flattenSteps(job.steps)
+      return steps.flatMap((step, index) =>
+        // Each step that installs a browser's system libraries, with the step the job runs before it
+        (step.run ?? '').includes('playwright install --with-deps')
+          ? [{ job: `${file}: ${name}`, before: steps[index - 1]?.run }]
+          : [],
+      )
+    }),
+  )
+
+  // Assert
+  expect(installs).toEqual(
+    [
+      'e2e.yml: e2e',
+      'e2e.yml: e2e_firefox',
+      'e2e.yml: e2e_webkit',
+      'e2e.yml: e2e_iphone',
+      'e2e.yml: e2e_ipad',
+      'production-qa.yml: pages',
+      'walk.yml: walk',
+    ].map((job) => ({
+      job,
+      before:
+        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+    })),
+  )
+})
+
+test('starts the one step of a parallel group that uses an action last, since the runner writes the event file anew as each step starts and an action reads it as it starts (#751: the install that started beside the download emptied it)', () => {
+  // Arrange
+  const files = readdirSync('.github/workflows').filter((file) =>
+    file.endsWith('.yml'),
+  )
+
+  // Act
+  const groups = files.flatMap((file) =>
+    Object.entries(readWorkflow(file).jobs).flatMap(([name, job]) =>
+      job.steps.flatMap((step) =>
+        // Each parallel group of the job, with its steps in the order they start
+        step.parallel === undefined
+          ? []
+          : [
+              {
+                job: `${file}: ${name}`,
+                steps: step.parallel.map(
+                  (member) =>
+                    `${member.uses === undefined ? 'run' : 'uses'}: ${String(member.name)}`,
+                ),
+              },
+            ],
+      ),
+    ),
+  )
+  const anActionBeforeTheLast = groups.filter(({ steps }) =>
+    steps.slice(0, -1).some((member) => member.startsWith('uses: ')),
+  )
+
+  // Assert
+  expect(anActionBeforeTheLast).toEqual([])
+  expect(groups).toEqual([
+    ...[
+      'e2e.yml: e2e',
+      'e2e.yml: e2e_firefox',
+      'e2e.yml: e2e_webkit',
+      'e2e.yml: e2e_iphone',
+      'e2e.yml: e2e_ipad',
+    ].map((job) => ({
+      job,
+      steps: [
+        'run: Install the browser for Playwright',
+        'uses: Download the builds',
+      ],
+    })),
+    {
+      job: 'walk.yml: walk',
+      steps: [
+        'run: Install the browsers for Playwright',
+        'run: Build the site',
+      ],
+    },
+  ])
+})
+
 test('keeps the similar-code vectors of fallow between runs of the report-only job, in the folder that fallow is told to keep them in, so that a run embeds only the functions that changed', () => {
   // Arrange
   const steps = readWorkflow('fallow.yml').jobs.analyses?.steps ?? []
@@ -2816,7 +2910,12 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
   })
   expect(taggedIn).toEqual({
     'accessibility.spec.ts': ['@desktop'],
-    'accordion-meter-menu-bar.spec.ts': ['@desktop', '@desktop', '@desktop'],
+    'accordion-meter-menu-bar.spec.ts': [
+      '@desktop',
+      '@desktop',
+      '@desktop',
+      '@desktop',
+    ],
     'advanced-search.spec.ts': ['@desktop', '@desktop'],
     'access-key.spec.ts': Array.from({ length: 8 }, () => '@desktop'),
     'activity-feed.spec.ts': Array.from({ length: 6 }, () => '@desktop'),
@@ -2910,7 +3009,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'native-controls.spec.ts': ['@desktop', '@desktop', '@desktop'],
     'node-graph.spec.ts': ['@desktop', '@chromium', '@chromium'],
     'page-tree-move.spec.ts': ['@desktop'],
-    'page-change-work.spec.ts': ['@chromium'],
+    'page-change-work.spec.ts': ['@chromium', '@chromium'],
     'page-tree.spec.ts': [
       ...Array.from({ length: 16 }, () => '@desktop'),
       ...Array.from({ length: 4 }, () => '@chromium'),
@@ -3112,6 +3211,7 @@ test('once Vercel reports the production deployment of a commit of main as done,
   })
   expect(pages.strategy?.['fail-fast']).toBe(false)
   expect(runCommandsOf(pages)).toEqual([
+    'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
     'pnpm exec playwright install --with-deps ${{ matrix.engine }}',
     "pnpm qa:production --engine ${{ matrix.engine }} --shard ${{ matrix.shard }}/4 ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }} --plan .qa-production/plan.json --concurrency 4 --wait-minutes 10 --out .qa-production/${{ matrix.engine }}-${{ matrix.shard }}.json",
   ])

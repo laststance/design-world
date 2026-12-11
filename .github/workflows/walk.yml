@@ -46,6 +46,15 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
+      # apt reads Ubuntu's own archive alone: every system library a browser needs comes from it, and `playwright install
+      # --with-deps` runs `apt-get update` over every list of the runner's image, so a list it takes nothing from failed
+      # the install when its host answered 403 (packages.microsoft.com, run 48717198400, #750). The image's other lists
+      # go to a folder apt does not read, for the rest of the job.
+      - name: Leave out the apt lists of other hosts
+        run: |
+          sudo mkdir -p /etc/apt/sources-left-out
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
+
       # The browser download (network and apt) and the build (CPU) do not wait for each other.
       - parallel:
           # The three engines the walker compares; --with-deps adds the system libraries they need on the runner. At
