@@ -149,7 +149,7 @@
       </fieldset>
     </div>
     <p class="note">
-      <span class="val fl-b">column-fill: balance</span
+      <span class="val fl-b">column-fill: balance; height: 15rem</span
       ><span class="val fl-a">column-fill: auto; height: 15rem</span> Numbers
       show the reading order: down one column, then the next.
     </p>
@@ -538,10 +538,14 @@
   .sp .now b {
     color: #f5a524;
   }
+  /* Both fills stand in the one box of 15rem, so that the reader sees where each puts the blocks, and the choice moves
+     nothing under it: a balanced box that was 70px shorter pulled the page up under the pressed choice at its end
+     (DESIGN.md, "A press holds in every state of its specimen"; #657) */
   .sp .fillbox {
     column-count: 3;
     column-gap: 12px;
     column-fill: balance;
+    height: 15rem;
     padding: 12px;
     border: 1px dashed #8a8a8a;
     border-radius: 8px;
@@ -549,7 +553,6 @@
   }
   .sp:has(#f-auto:checked) .fillbox {
     column-fill: auto;
-    height: 15rem;
     overflow: hidden;
   }
   .sp .blk {

@@ -75,7 +75,7 @@ export default function LauncherHome(): ReactElement {
         hasRail={false}
         mainClassName="bg-neutral-100 text-neutral-900"
         start={
-          <div className={SIDEBAR_SLOT_CLASS}>
+          <div className={`${SIDEBAR_SLOT_CLASS} [--top-height:3.5rem]`}>
             <LauncherSidebar
               dispatch={dispatch}
               onEscape={putAway}
@@ -84,59 +84,63 @@ export default function LauncherHome(): ReactElement {
             />
           </div>
         }
+        top={
+          // The strip stands across the whole screen, above the sidebar's column, so that hiding the sidebar moves
+          // nothing in it: in the main area the toggle went 256px to the side with the page, off the pointer (#657)
+          <header className={LAUNCHER_STRIP_CLASS}>
+            <button
+              aria-controls="launcher-sidebar"
+              aria-expanded={state.isSidebarOpen}
+              aria-label={state.isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+              className={STRIP_BUTTON_CLASS}
+              data-specimen-start=""
+              onClick={() => {
+                dispatch({ type: 'toggle-sidebar' })
+              }}
+              ref={toggleRef}
+              type="button"
+            >
+              <ScreenIcon className="size-5" name="sidebar" />
+            </button>
+            <h1 className="min-w-0 flex-1 truncate px-2 text-lg font-semibold text-neutral-950">
+              Foldwork Studio
+            </h1>
+            <button
+              aria-label="Sync status"
+              className={STRIP_BUTTON_CLASS}
+              onClick={() => {
+                announce('Everything is saved.')
+              }}
+              type="button"
+            >
+              <ScreenIcon className="size-5" name="cloud" />
+            </button>
+            <button
+              aria-label="Messages"
+              className={`${STRIP_BUTTON_CLASS} max-sm:hidden`}
+              onClick={() => {
+                announce('Messages would open here.')
+              }}
+              type="button"
+            >
+              <ScreenIcon className="size-5" name="chat" />
+            </button>
+            <button
+              aria-label="Notifications, 5 new"
+              className={STRIP_BUTTON_CLASS}
+              onClick={() => {
+                announce('Notifications would open here.')
+              }}
+              type="button"
+            >
+              <ScreenIcon className="size-5" name="bell" />
+              <span aria-hidden="true" className={BELL_COUNT_CLASS}>
+                5
+              </span>
+            </button>
+          </header>
+        }
       >
-        <header className={LAUNCHER_STRIP_CLASS}>
-          <button
-            aria-controls="launcher-sidebar"
-            aria-expanded={state.isSidebarOpen}
-            aria-label={state.isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-            className={STRIP_BUTTON_CLASS}
-            data-specimen-start=""
-            onClick={() => {
-              dispatch({ type: 'toggle-sidebar' })
-            }}
-            ref={toggleRef}
-            type="button"
-          >
-            <ScreenIcon className="size-5" name="sidebar" />
-          </button>
-          <h1 className="min-w-0 flex-1 truncate px-2 text-lg font-semibold text-neutral-950">
-            Foldwork Studio
-          </h1>
-          <button
-            aria-label="Sync status"
-            className={STRIP_BUTTON_CLASS}
-            onClick={() => {
-              announce('Everything is saved.')
-            }}
-            type="button"
-          >
-            <ScreenIcon className="size-5" name="cloud" />
-          </button>
-          <button
-            aria-label="Messages"
-            className={`${STRIP_BUTTON_CLASS} max-sm:hidden`}
-            onClick={() => {
-              announce('Messages would open here.')
-            }}
-            type="button"
-          >
-            <ScreenIcon className="size-5" name="chat" />
-          </button>
-          <button
-            aria-label="Notifications, 5 new"
-            className={STRIP_BUTTON_CLASS}
-            onClick={() => {
-              announce('Notifications would open here.')
-            }}
-            type="button"
-          >
-            <ScreenIcon className="size-5" name="bell" />
-            <span aria-hidden="true" className={BELL_COUNT_CLASS}>
-              5
-            </span>
-          </button>
-        </header>
         <Tabs.Root
           className="flex min-w-0 flex-col gap-4 p-4 md:p-6"
           onValueChange={(value) => {

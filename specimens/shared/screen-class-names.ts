@@ -27,6 +27,9 @@ export const RING_LIGHT_CLASS =
  */
 export const SIDEBAR_SLOT_CLASS = 'relative z-30 h-0 md:contents'
 
-/** Where a sidebar stands: over the page below 768 px (a panel 18 rem wide, at most 88 per cent of the window), a column from there. */
+/**
+ * Where a sidebar stands: over the page below 768 px (a panel 18 rem wide, at most 88 per cent of the window, as tall as
+ * the window under the bar across the screen's top, `--top-height` of the slot), a column from there.
+ */
 export const SIDEBAR_PLACE_CLASS =
-  'max-md:absolute max-md:top-0 max-md:left-0 max-md:h-dvh max-md:w-[min(18rem,88vw)] md:h-auto md:w-64 md:shrink-0'
+  'max-md:absolute max-md:top-0 max-md:left-0 max-md:h-[calc(100dvh-var(--top-height,0px))] max-md:w-[min(18rem,88vw)] md:h-auto md:w-64 md:shrink-0'

@@ -48,7 +48,7 @@
           ><input type="radio" name="fs-size" id="fs-48" />48px / 3rem</label
         >
       </fieldset>
-      <div class="bigbox">
+      <div class="bigbox" data-sentence="Twelve invoices are open this month.">
         <p class="big">Twelve invoices are open this month.</p>
       </div>
     </section>
@@ -248,11 +248,27 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
+  /* The box keeps the room of the sentence at its largest size, painted unseen from data-sentence in the sentence's
+     own cell, and the sentence stands in the middle of it: a box that grew and shrank with the size pulled the page
+     6 to 148px under the pressed size near the page's end (DESIGN.md, "A press holds in every state of its specimen";
+     #657). */
   .sp .bigbox {
+    display: grid;
+    align-items: center;
     padding: 16px;
     border: 1px solid #2e2e2e;
     border-radius: 8px;
     background: #0a0a0a;
+  }
+  .sp .bigbox::before {
+    content: attr(data-sentence);
+    grid-area: 1 / 1;
+    visibility: hidden;
+    font-size: 3rem;
+    line-height: 1.1;
+  }
+  .sp .bigbox > .big {
+    grid-area: 1 / 1;
   }
 
   .sp .val {

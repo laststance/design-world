@@ -7,6 +7,7 @@ import {
   outcomeNoteOf,
   outcomeOfSubmit,
   pasteNoteOf,
+  pasteNotesOf,
   phaseOf,
   sampleOf,
   toneOf,
@@ -50,6 +51,35 @@ test('a field that has had no paste invites one', () => {
   expect(note).toBe(
     'No paste tried yet. Press Ctrl+V or Command+V in the field, or use the button.',
   )
+})
+
+test('the code field keeps the room of every sentence a sample paste can make it say', () => {
+  // Arrange
+  const sample = '482913'
+
+  // Act
+  const notes = pasteNotesOf('code-code', sample)
+
+  // Assert
+  expect(notes).toEqual([
+    'No paste tried yet. Press Ctrl+V or Command+V in the field, or use the button.',
+    'Paste accepted: The clipboard held no text, so nothing arrived. The whole code goes into one field, so a pasted code, or the one a phone offers, arrives in one piece.',
+    'Paste accepted: 6 characters arrived in one piece. The whole code goes into one field, so a pasted code, or the one a phone offers, arrives in one piece.',
+  ])
+})
+
+test('a field that blocks paste keeps the room of its one verdict beside the invitation', () => {
+  // Arrange
+  const sample = '16'
+
+  // Act
+  const notes = pasteNotesOf('blocked-puzzle', sample)
+
+  // Assert
+  expect(notes).toEqual([
+    'No paste tried yet. Press Ctrl+V or Command+V in the field, or use the button.',
+    'Paste blocked: this field cancels the paste too, so the answer has to be worked out and typed by hand.',
+  ])
 })
 
 test('pasting into the blocked password field is blocked, nothing is inserted, and the reason says what it costs', () => {

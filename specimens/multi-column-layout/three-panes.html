@@ -554,14 +554,18 @@
     border: 1px solid #7cb7ff;
     background: #1d3350;
   }
+  /* The fold button stands at the head's start, where the rail keeps it: at the end of the head it went 109px to the
+     side as the pane folded, off the pointer that pressed it (DESIGN.md, "A press holds in every state of its
+     specimen"; #657) */
   .sp .fp-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 6px;
     min-height: 44px;
   }
   .sp .fold {
+    order: -1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -723,9 +727,6 @@
       overflow: hidden;
       clip: rect(0 0 0 0);
       white-space: nowrap;
-    }
-    .sp:has(#c-fold:checked) .fp-head {
-      justify-content: center;
     }
     .sp:has(#c-fold:checked) .frow {
       justify-content: center;

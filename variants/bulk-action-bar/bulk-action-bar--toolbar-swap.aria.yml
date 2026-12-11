@@ -123,7 +123,7 @@
         - paragraph: "A mouse button or a finger is down on an action: it turns a little darker."
       - listitem:
         - heading "Delete asks again" [level=3]
-        - paragraph: Delete turns the bar into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.
+        - paragraph: Delete turns the row into a question with Delete and Cancel, Cancel where Delete stood, and the focus goes to Cancel, the safe answer.
       - listitem:
         - heading "Locked pack skipped" [level=3]
         - paragraph: A locked pack can be selected, and Delete says in words that it will be left alone; the count on the button is of the packs that go.

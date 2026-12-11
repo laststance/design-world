@@ -1,11 +1,15 @@
 import { Field } from '@base-ui/react/field'
+import { useRef } from 'react'
 import type { ReactElement, Ref } from 'react'
+import { flushSync } from 'react-dom'
 
 import {
   ERROR_ICON_CLASS,
   FIELD_ERROR_CLASS,
 } from '../shared/form-class-names.ts'
 import { ErrorIcon } from '../shared/form-icons.tsx'
+import { handFocus } from '../shared/hand-focus.ts'
+import { ReservedLines } from '../shared/ReservedLines.tsx'
 
 import {
   BADGE_CLASS,
@@ -103,6 +107,7 @@ function KeypadSection({
   onKey,
   onClose,
 }: KeypadSectionProps): ReactElement {
+  const toggleRef = useRef<HTMLButtonElement>(null)
   return (
     <div
       className={KEYPAD_SLOT_CLASS}
@@ -122,6 +127,7 @@ function KeypadSection({
         aria-expanded={isOpen}
         className={KEYPAD_BUTTON_CLASS}
         onClick={onToggle}
+        ref={toggleRef}
         type="button"
       >
         On-page keypad
@@ -130,7 +136,12 @@ function KeypadSection({
         <Keypad
           id={`keypad-${field}`}
           label={`Keypad for ${BLOCKS[field].label.toLowerCase()}`}
-          onClose={onClose}
+          onClose={() => {
+            flushSync(onClose)
+            // The keypad's Close goes with the keypad: the button that opened it takes the focus where it stands, which
+            // fell to the page body (DESIGN.md, "Focus never falls to the page body"; #657)
+            handFocus(toggleRef.current, { preventScroll: true })
+          }}
           onKey={onKey}
         />
       ) : null}
@@ -225,10 +236,14 @@ export function CredentialBlock({
             <RevealControl isRevealed={isRevealed} onReveal={onReveal} />
           ) : null}
         </div>
-        <Field.Error className={FIELD_ERROR_CLASS} match={isWrong}>
-          <ErrorIcon className={ERROR_ICON_CLASS} />
-          <span>Error: {words.error}</span>
-        </Field.Error>
+        {/* The error's line is held from the start, so that a Sign in that shows it and a fill that takes it away move
+            nothing below the box: the sample fill lifted the page 20px under the pointer (#657) */}
+        <ReservedLines lines={[[`Error: ${words.error}`]]}>
+          <Field.Error className={FIELD_ERROR_CLASS} match={isWrong}>
+            <ErrorIcon className={ERROR_ICON_CLASS} />
+            <span>Error: {words.error}</span>
+          </Field.Error>
+        </ReservedLines>
       </Field.Root>
       {/* The keypad button stands under the boxes that have a keypad */}
       {KEYPAD_FIELDS.includes(field) ? (

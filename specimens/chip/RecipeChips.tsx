@@ -6,12 +6,12 @@ import { AppScreen } from '../shared/AppScreen.tsx'
 import { changeAndFocusInPlace } from '../shared/focus-in-place.ts'
 import { handFocus } from '../shared/hand-focus.ts'
 import { listSlotsOf, slotIndexOf } from '../shared/held-rooms.ts'
+import type { HeldRoom } from '../shared/held-rooms.ts'
 import {
   STATUS_LABEL_CLASS,
   STATUS_LINE_CLASS,
 } from '../shared/popup-class-names.ts'
 import { PopupDemoPage } from '../shared/PopupDemoPage.tsx'
-import { useHeldRooms } from '../shared/use-held-rooms.ts'
 
 import {
   chipReducer,
@@ -56,7 +56,12 @@ export default function RecipeChips(): ReactElement {
   const inputRef = useRef<HTMLInputElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
   const filtersRef = useRef<HTMLDivElement>(null)
-  const { rooms, holdRoom, boxProps } = useHeldRooms()
+  // A removed chip keeps its place, empty and dashed, for good, as the pills and the tags do: a room let go 1.5s after a
+  // finger's press closed the field up under a later press, 52px (#657)
+  const [rooms, setRooms] = useState<readonly HeldRoom[]>([])
+  const holdRoom = (room: HeldRoom): void => {
+    setRooms((held) => [...held.filter((one) => one.id !== room.id), room])
+  }
   const dishes = dishesFor(state.filters)
   const suggestions = suggestionsFor(state.ingredients)
   const ingredientSlots = listSlotsOf(
@@ -143,7 +148,6 @@ export default function RecipeChips(): ReactElement {
           aria-labelledby="ingredients-heading"
           className={FIELD_CLASS}
           onSubmit={submit}
-          {...boxProps}
         >
           {ingredientSlots.length === 0 ? (
             <p className={FIELD_EMPTY_CLASS}>No ingredients yet.</p>
@@ -164,7 +168,7 @@ export default function RecipeChips(): ReactElement {
                     key={slot.item.id}
                     name={slot.item.id}
                     onRemove={(event) => {
-                      // A pointer press holds the chip's room until the pointer leaves; a keyboard press moves focus directly
+                      // A pointer press leaves the chip's room for good; a keyboard press moves the focus on directly
                       if (event.detail > 0) {
                         const rect = event.currentTarget
                           .closest('li')

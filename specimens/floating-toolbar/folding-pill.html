@@ -1018,13 +1018,16 @@
     list-style: disc;
   }
 
-  /* The pill: solid, with its tools in a row that can fold away */
+  /* The pill: solid, with its tools in a row that can fold away. It stands at the dock's end, where its fold button
+     is, so that the tools fold away towards the button and the pressed button stays under the pointer: a pill in the
+     middle of the dock shrank round its middle and took the button 90 to 116px to the side (DESIGN.md, "A press holds
+     in every state of its specimen"; #657). */
   .sp .dock {
     position: sticky;
     bottom: 14px;
     z-index: 2;
     display: flex;
-    justify-content: center;
+    justify-content: flex-end;
     padding: 0 12px;
     pointer-events: none;
   }

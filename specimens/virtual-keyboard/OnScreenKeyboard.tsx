@@ -137,10 +137,11 @@ export default function OnScreenKeyboard({
    */
   const putAway = (fieldId: FieldId): void => {
     const input = inputs.current.get(fieldId)
-    // The focus is back in the field without raising the keyboard again
+    // The focus is back in the field without raising the keyboard again, and with no scroll: the field stands above the
+    // keys, and the browser's scroll to it moved the card 92 to 459px under the pointer (#657)
     if (input !== undefined && document.activeElement !== input) {
       isRestoringFocus.current = true
-      input.focus()
+      input.focus({ preventScroll: true })
     }
     dispatch({ type: 'hide' })
   }
@@ -159,9 +160,9 @@ export default function OnScreenKeyboard({
     // A return key that says next moves to the next field, which raises its own keyboard when it takes the focus
     if (key.action.type === 'return') {
       const outcome = returnOutcome(activeField, text)
-      // Next takes the focus to the field after this one
+      // Next takes the focus to the field after this one, where it stands
       if (outcome.kind === 'next') {
-        inputs.current.get(outcome.nextField)?.focus()
+        inputs.current.get(outcome.nextField)?.focus({ preventScroll: true })
       }
       // A done key puts the keys away, and the reader keeps their place
       if (outcome.kind === 'hide') {

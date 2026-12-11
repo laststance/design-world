@@ -42,14 +42,16 @@
         </div>
       </fieldset>
     </div>
-    <p class="note summary-wall">
-      Showing: <b>Flat wall of text</b> — wide top sweep, shorter second band,
-      then left-edge stem.
-    </p>
-    <p class="note summary-landmarks">
-      Showing: <b>Front-loaded landmarks</b> — subheadings and bullet openings
-      restart attention.
-    </p>
+    <div class="summaries">
+      <p class="note summary-wall">
+        Showing: <b>Flat wall of text</b> — wide top sweep, shorter second band,
+        then left-edge stem.
+      </p>
+      <p class="note summary-landmarks">
+        Showing: <b>Front-loaded landmarks</b> — subheadings and bullet openings
+        restart attention.
+      </p>
+    </div>
     <div class="frame">
       <ol class="legend" aria-label="Strokes of the F scan">
         <li><span class="no">1</span> Wide top sweep</li>
@@ -371,19 +373,31 @@
     }
   }
 
+  /* The two summaries share one cell, and so do the two documents: the frame keeps the room of the wall of text,
+     the taller of the two at every width, so that Landmarks moves nothing under it and does not pull a reader at the
+     page's end up 92px (DESIGN.md, "A press holds in every state of its specimen"; #657). The shorter document leaves
+     the frame's foot empty, as a short page leaves its window. */
+  .sp .summaries {
+    display: grid;
+  }
+  .sp .summaries > .note {
+    grid-area: 1 / 1;
+  }
+  .sp .frame > .doc {
+    grid-area: 2 / 1;
+    align-self: start;
+  }
   .sp .summary-landmarks,
   .sp .doc.doc-landmarks {
-    display: none;
+    visibility: hidden;
   }
   .sp:has(#f-landmarks:checked) .summary-wall,
   .sp:has(#f-landmarks:checked) .doc.doc-wall {
-    display: none;
+    visibility: hidden;
   }
-  .sp:has(#f-landmarks:checked) .summary-landmarks {
-    display: block;
-  }
+  .sp:has(#f-landmarks:checked) .summary-landmarks,
   .sp:has(#f-landmarks:checked) .doc.doc-landmarks {
-    display: grid;
+    visibility: visible;
   }
 
   .sp .frame {

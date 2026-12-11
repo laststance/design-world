@@ -76,9 +76,21 @@ export default function SetupWait(): ReactElement {
     <AppScreen>
       <div className={STATUS_PAGE_CLASS}>
         <section aria-label="Saving setup" className={WAIT_PAGE_CLASS}>
-          <h1 className={WAIT_LEAD_CLASS}>
-            {WAIT_WORDS[state.phase].lead}{' '}
-            <strong className="font-semibold">field-notes-app</strong>
+          {/* The lead lies in one cell over an unseen copy of each of its wordings, painted from data-lead, so that a
+              wording that wraps to another line moves nothing below it */}
+          <h1 className={`${WAIT_LEAD_CLASS} grid`}>
+            {Object.values(WAIT_WORDS).map((words) => (
+              <span
+                aria-hidden="true"
+                className="invisible col-start-1 row-start-1 before:content-[attr(data-lead)] after:font-semibold after:content-['_field-notes-app']"
+                data-lead={words.lead}
+                key={words.lead}
+              />
+            ))}
+            <span className="col-start-1 row-start-1">
+              {WAIT_WORDS[state.phase].lead}{' '}
+              <strong className="font-semibold">field-notes-app</strong>
+            </span>
           </h1>
           <div
             aria-label="Saving setup"
@@ -98,21 +110,8 @@ export default function SetupWait(): ReactElement {
             Tip: Brindle is good at small fixes and tidy-ups. Hand it a short
             backlog and see what comes back.
           </p>
-          <a
-            className={TIP_LINK_CLASS}
-            href="#"
-            onClick={(event) => {
-              // The link is a stand-in: the page stays where it is and says what a real one would do
-              event.preventDefault()
-              setIsLinkNoteShown(true)
-            }}
-          >
-            See how teams use it
-          </a>
-          <p className={LINK_NOTE_CLASS} role="status">
-            {isLinkNoteShown ? 'A real page opens the teams page here.' : ''}
-          </p>
-          {/* A failed wait offers the way on, in the column and not only in the controls below */}
+          {/* A failed wait offers the way on in the column, in the place of the tip's link, which is as tall: the button
+              that came under the link pushed the controls below 41 to 57px down (#657) */}
           {state.phase === 'failed' ? (
             <div className="w-full max-w-60">
               <StatusButton
@@ -125,7 +124,22 @@ export default function SetupWait(): ReactElement {
                 Try again
               </StatusButton>
             </div>
-          ) : null}
+          ) : (
+            <a
+              className={TIP_LINK_CLASS}
+              href="#"
+              onClick={(event) => {
+                // The link is a stand-in: the page stays where it is and says what a real one would do
+                event.preventDefault()
+                setIsLinkNoteShown(true)
+              }}
+            >
+              See how teams use it
+            </a>
+          )}
+          <p className={LINK_NOTE_CLASS} role="status">
+            {isLinkNoteShown ? 'A real page opens the teams page here.' : ''}
+          </p>
         </section>
         <div className={CONTROL_ROW_CLASS} ref={controls}>
           <StatusButton

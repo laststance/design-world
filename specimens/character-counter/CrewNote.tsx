@@ -1,6 +1,7 @@
 import { Field } from '@base-ui/react/field'
 import { useReducer, useRef } from 'react'
 import type { ClipboardEvent, ReactElement } from 'react'
+import { flushSync } from 'react-dom'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 import {
@@ -16,6 +17,7 @@ import {
   TEXT_CONTROL_CLASS,
 } from '../shared/form-class-names.ts'
 import { ErrorIcon } from '../shared/form-icons.tsx'
+import { handFocus } from '../shared/hand-focus.ts'
 import { PopupDemoPage } from '../shared/PopupDemoPage.tsx'
 
 import {
@@ -192,8 +194,17 @@ export default function CrewNote(): ReactElement {
           {state.isSent ? (
             <button
               className={SECONDARY_BUTTON_CLASS}
-              onClick={() => {
-                dispatch({ type: 'write-another' })
+              onClick={(event) => {
+                const note =
+                  event.currentTarget.ownerDocument.querySelector<HTMLElement>(
+                    'textarea[data-specimen-start]',
+                  )
+                // The button goes with the sent note, and the box it opens for the next one takes the focus, with no
+                // scroll: the focus fell to the page body (DESIGN.md, "Focus never falls to the page body"; #657)
+                flushSync(() => {
+                  dispatch({ type: 'write-another' })
+                })
+                handFocus(note, { preventScroll: true })
               }}
               type="button"
             >

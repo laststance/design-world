@@ -55,6 +55,7 @@
     </section>
     <section class="cell wide">
       <h2 class="state">Try it: reading size</h2>
+      <p class="note">Body text set in a serif stays at 16&nbsp;px or more.</p>
       <fieldset>
         <legend class="note">Size of the paragraph</legend>
         <div class="opts">
@@ -80,7 +81,6 @@
         later, and the file moved to the archive. Each task in the project now
         shows a clear owner and a due date.
       </p>
-      <p class="note">Body text set in a serif stays at 16&nbsp;px or more.</p>
     </section>
   </div>
 </main>
@@ -312,13 +312,17 @@
     height: 4.5rem;
     overflow: hidden;
   }
+  /* The box is as tall at every size as at the largest, 20px (six lines of it, ten and a half on a phone), so that a
+     size moves nothing under the pressed choice at the page's end, where a box of 6em pulled the page 12 to 21px; it
+     stands last in its card, so the lines a smaller size leaves stand at the card's foot (DESIGN.md, "A press holds in
+     every state of its specimen"; #657). */
   .sp .rs {
-    height: 6em;
+    height: calc(6 * 1.25rem);
     overflow: hidden;
   }
   @media (max-width: 40rem) {
     .sp .rs {
-      height: 10.5em;
+      height: calc(10.5 * 1.25rem);
     }
   }
 

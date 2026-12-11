@@ -5,6 +5,7 @@ import {
   applyKey,
   credentialReducer,
   isAcceptable,
+  statusSentencesOf,
   wrongFields,
 } from './credential-model.ts'
 
@@ -132,4 +133,24 @@ test('a sign-in with the sample details goes through', () => {
 
   // Assert
   expect(tried.message).toBe('Signed in. A real page opens your accounts here.')
+})
+
+test('the status line keeps the room of every sentence it can say, a full keypad box and each route among them', () => {
+  // Arrange
+  const routes = ['Forgot your password', 'Get a reset code by post']
+
+  // Act
+  const sentences = statusSentencesOf(routes)
+
+  // Assert
+  expect(sentences).toEqual([
+    'Nothing has been sent.',
+    'Signed in. A real page opens your accounts here.',
+    'Not signed in. Fix the blocks marked Error.',
+    'The boxes hold sample details.',
+    'Account number: 7 of 7 characters.',
+    'Login password: 32 of 32 characters.',
+    'A real page opens "Forgot your password" here.',
+    'A real page opens "Get a reset code by post" here.',
+  ])
 })
