@@ -1,6 +1,12 @@
 import type { ClipboardEvent, Dispatch, ReactElement, ReactNode } from 'react'
 
-import { FIELDS, FORMS, pasteNoteOf, sampleOf } from './authentication-model.ts'
+import {
+  FIELDS,
+  FORMS,
+  pasteNoteOf,
+  pasteNotesOf,
+  sampleOf,
+} from './authentication-model.ts'
 import type {
   AuthAction,
   AuthState,
@@ -14,6 +20,7 @@ import {
   FIELD_LABEL_CLASS,
   INPUT_CLASS,
   PASTE_NOTE_CLASS,
+  PASTE_NOTE_ROOM_CLASS,
   TOKEN_CLASS,
 } from './class-names.ts'
 
@@ -120,14 +127,25 @@ export function PasteField({
         </button>
         {extraAction}
       </div>
-      <p
-        className={PASTE_NOTE_CLASS}
-        data-paste={result?.verdict}
-        id={`${spec.id}-note`}
-        role="status"
-      >
-        {pasteNoteOf(spec.id, result)}
-      </p>
+      {/* The region lies in one cell over an invisible copy of each sentence it can say, so a paste moves nothing below it */}
+      <div className="grid">
+        {pasteNotesOf(spec.id, sample).map((sentence) => (
+          <span
+            aria-hidden="true"
+            className={PASTE_NOTE_ROOM_CLASS}
+            data-sentence={sentence}
+            key={sentence}
+          />
+        ))}
+        <p
+          className={`${PASTE_NOTE_CLASS} col-start-1 row-start-1`}
+          data-paste={result?.verdict}
+          id={`${spec.id}-note`}
+          role="status"
+        >
+          {pasteNoteOf(spec.id, result)}
+        </p>
+      </div>
     </div>
   )
 }

@@ -1,5 +1,7 @@
 import { readdirSync } from 'node:fs'
 
+import { shardOfTestAt } from '../../lib/e2e-shard.ts'
+
 /** The folder the build writes its files into (`pnpm build`). */
 const REVIEW_OUTPUT = new URL('../../dist/', import.meta.url)
 
@@ -104,7 +106,8 @@ export function withOpenStates(addresses: readonly string[]): string[] {
  * Splits the build's pages into the parts that the tests of a rule of every page take: one test opens one part, so a
  * rule of every page is as many tests as the build has parts, and they run side by side.
  *
- * The parts hold the same number of pages, give or take one, and ten at the most. A part that took ten pages and left the
+ * The parts hold the same number of pages, give or take one, and ten at the most unless a rule asks for fewer (the press
+ * sweep reads each page in five states, and asks for five). A part that took ten pages and left the
  * rest to the last one made a part of one page whenever the build had 1071 pages: its test had the time of one page
  * (`MS_PER_PAGE`), which the load of a page and the rule's own work in Firefox did not fit, though the same pages fit in a
  * part of ten, where one slow page gives its time to the others.
@@ -112,6 +115,7 @@ export function withOpenStates(addresses: readonly string[]): string[] {
  * The specs of the rules that stand on every page call it as they are read, once for each rule.
  *
  * @param addresses - The pages the rule reads, in the build's order.
+ * @param pagesPerPart - The most pages a part holds: {@link PAGES_PER_PART} unless the rule's work on a page is heavier.
  * @returns The parts in that order, each with the name its test bears and its pages.
  *
  * @example
@@ -122,8 +126,9 @@ export function withOpenStates(addresses: readonly string[]): string[] {
  */
 export function pagesInParts(
   addresses: readonly string[],
+  pagesPerPart: number = PAGES_PER_PART,
 ): { readonly name: string; readonly addresses: readonly string[] }[] {
-  const partCount = Math.ceil(addresses.length / PAGES_PER_PART)
+  const partCount = Math.ceil(addresses.length / pagesPerPart)
   const smallestPart = Math.floor(addresses.length / partCount)
   const partsOfOneMore = addresses.length % partCount
   const parts: { name: string; addresses: readonly string[] }[] = []
@@ -139,4 +144,48 @@ export function pagesInParts(
     first += size
   }
   return parts
+}
+
+/**
+ * Deals the build's pages out to the parts of a sweep one by one, as the shard reporter deals the tests out to CI's
+ * jobs, so that each part holds pages from every section of the build and no part is a run of one heavy entry's pages.
+ *
+ * It exists because a page's measure costs what its targets and their hit tests cost, and the pages of one kind lie
+ * side by side in the build's order: at 1024 px every entry of the Components area shows the page tree's largest group
+ * (some 240 targets), and the area's index has 196 rows whose positioned links make each hit test cost six to nine
+ * times as much as on an entry. The ten pages from the index on took 45.2 s against 15.2 s for the mean part in WebKit
+ * (the iPhone project at 1024 px, on a loaded development machine) and ran out of their 80 s on CI's iPhone (#644).
+ * Dealt out, the part that holds the index took 22.4 s and no other more than 14.1 s, and on CI's iPhone at 2 workers
+ * 32.0 s. Each part keeps its number of pages ({@link pagesInParts}), and with it its time. The touch sweep, the press
+ * sweep and the feedback walk deal their parts this way: the tea shelf's five pages stood in one part of the press sweep
+ * (150s of its 200s), and ten pages of one area took 300s in one part of the feedback walk (#657).
+ *
+ * @param addresses - The pages the sweep reads, in the build's order.
+ * @param pagesPerPart - The most pages a part holds, as for {@link pagesInParts}.
+ * @returns The parts, each with the name its test bears and its pages in the build's order.
+ *
+ * @example
+ * ```ts
+ * pagesDealtOut(withOpenStates(builtAddresses('.html')))[8].name // => 'part 9 of 116: pages 9, 125, 241 … 1053 of 1155'
+ * ```
+ */
+export function pagesDealtOut(
+  addresses: readonly string[],
+  pagesPerPart: number = PAGES_PER_PART,
+): { readonly name: string; readonly addresses: readonly string[] }[] {
+  const partCount = pagesInParts(addresses, pagesPerPart).length
+  return Array.from({ length: partCount }, (_unused, index) => {
+    const part = index + 1
+    // Each page whose place falls to this part, with its place from 1
+    const dealt = addresses.flatMap((address, place) =>
+      shardOfTestAt(place, partCount) === part
+        ? [{ address, place: place + 1 }]
+        : [],
+    )
+    const places = dealt.map(({ place }) => place)
+    return {
+      name: `part ${String(part)} of ${String(partCount)}: pages ${places.slice(0, 3).join(', ')} … ${String(places.at(-1))} of ${String(addresses.length)}`,
+      addresses: dealt.map(({ address }) => address),
+    }
+  })
 }

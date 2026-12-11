@@ -39,7 +39,7 @@
     - text: Balanced
     - radio "In order, fixed height"
     - text: In order, fixed height
-  - paragraph: "column-fill: balance Numbers show the reading order: down one column, then the next."
+  - paragraph: "column-fill: balance; height: 15rem Numbers show the reading order: down one column, then the next."
   - text: 1 2 3 4 5 6 7 8 9
   - heading "Auto count follows the width" [level=2]
   - heading "At 1280 px" [level=3]

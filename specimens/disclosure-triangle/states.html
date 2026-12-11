@@ -258,6 +258,11 @@
     gap: 2px;
     margin-left: 20px;
   }
+  /* Nothing of the specimen anchors the window's scroll, which followed a folder that a press opened above the window's
+     part and took Zephyr 36px up (DESIGN.md, "A press holds in every state of its specimen"; #657) */
+  .sp {
+    overflow-anchor: none;
+  }
   .sp .leaf {
     min-height: 36px;
     padding: 6px 8px 6px 24px;

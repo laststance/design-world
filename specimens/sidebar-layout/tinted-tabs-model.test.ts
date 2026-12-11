@@ -42,7 +42,13 @@ test("lists a space's tabs pinned first, then folders, then loose tabs, then the
   const ids = tabsOf(trips, []).map((tab) => tab.id)
 
   // Assert
-  expect(ids).toEqual(['t-maps', 't-train', 't-rooms', 't-packing'])
+  expect(ids).toEqual([
+    't-maps',
+    't-train',
+    't-rooms',
+    't-packing',
+    't-tickets',
+  ])
 })
 
 test('opens a tab from a typed address, keeps its title short and makes it the one on screen', () => {

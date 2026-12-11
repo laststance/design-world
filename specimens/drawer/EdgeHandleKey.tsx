@@ -17,8 +17,8 @@ interface SampleLayoutProps {
 
 /**
  * The window of the hub drawn small, for the key: the stage, the drawer (while it is out), the handle and the hub, each
- * a plain block. The handle sits on the hub's edge while the drawer is back, and on the drawer's outer edge once it is
- * out, with its chevron turned.
+ * a plain block. The handle sits on the hub's edge whether the drawer is back or out, with its chevron turned once it
+ * is out.
  *
  * @param props - Whether the drawer is out.
  * @returns The small window.
@@ -36,9 +36,7 @@ function SampleLayout({ isOut }: SampleLayoutProps): ReactElement {
         className={`my-0 block w-1/3 border-l border-white/10 bg-neutral-800 ${isOut ? '' : 'hidden'}`}
       />
       <span className="block w-1/3 border-l border-white/10 bg-neutral-900" />
-      <span
-        className={`absolute top-1/2 grid h-8 w-4 -translate-y-1/2 place-items-center rounded-l-md border border-r-0 border-white/20 bg-neutral-800 ${isOut ? 'right-2/3' : 'right-1/3'}`}
-      >
+      <span className="absolute top-1/2 right-1/3 grid h-8 w-4 -translate-y-1/2 place-items-center rounded-l-md border border-r-0 border-white/20 bg-neutral-800">
         <svg
           className={`size-3 fill-none stroke-neutral-100 stroke-2 ${isOut ? 'rotate-180' : ''}`}
           viewBox="0 0 24 24"
@@ -100,7 +98,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'out',
     name: 'Drawer out',
     description:
-      'The drawer has slid over the stage and the handle has travelled with its outer edge. The chevron has turned round, and the hub is still all there.',
+      'The drawer has slid over the stage from under the handle, which stays on the hub edge. The chevron has turned round, and the hub is still all there.',
     sample: <SampleLayout isOut />,
   },
   {

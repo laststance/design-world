@@ -6,6 +6,7 @@ import {
   formatTokens,
   initialStatusState,
   labelOf,
+  labelRoomLeftOf,
   statusReducer,
   tokensAt,
 } from './glyph-status-model.ts'
@@ -120,4 +121,19 @@ test('asking for less motion while the job runs pauses it, and a setting that al
   // Assert
   expect(reduced.isPlaying).toBe(false)
   expect(same).toBe(running)
+})
+
+test('the status row keeps the room of the paused label after its counters, so Pause and Stop wrap the row alike', () => {
+  // Arrange
+  const working = initialStatusState(false)
+  const paused = statusReducer(working, { type: 'toggle' })
+  const done = statusReducer(working, { type: 'stop' })
+
+  // Act
+  const rooms = [working, paused, done].map((state) =>
+    labelRoomLeftOf(labelOf(state)),
+  )
+
+  // Assert
+  expect(rooms).toEqual([7, 0, 9])
 })

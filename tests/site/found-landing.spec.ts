@@ -1,6 +1,7 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
+import { unfinishedAnimationsOf } from './animation-end.ts'
 import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
@@ -490,25 +491,28 @@ test('the hub opens its drawer from the edge handle by the keyboard, and Escape 
   await expect(handle).toHaveAttribute('aria-expanded', 'false')
 })
 
-test('the handle travels with the drawer, from the hub edge to the drawer edge, 352 px to the left', async ({
+test('the handle stays on the hub edge under the pointer that pressed it, and the drawer comes out beside it', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, `${DRAWER_PAGE}?state=closed`)
   const handle = page.getByRole('button', { name: 'Game details' })
+  const drawer = page.getByRole('region', { name: 'Marble Mill' })
   const before = await handle.boundingBox()
 
   // Act
   await handle.click()
   await expect(handle).toHaveAttribute('aria-expanded', 'true')
-  await expect
-    .poll(async () => (await handle.boundingBox())?.x ?? 0, { timeout: 3_000 })
-    .toBeLessThan((before?.x ?? 0) - 340)
+  await expect(drawer).toBeVisible()
+  // The drawer's move has ended once no animation of the page is left to run
+  await expect.poll(async () => unfinishedAnimationsOf(page, 2_000)).toEqual([])
   const after = await handle.boundingBox()
+  const drawerBox = await drawer.boundingBox()
 
   // Assert
-  expect((before?.x ?? 0) - (after?.x ?? 0)).toBeCloseTo(352, 0)
+  expect(Math.abs((after?.x ?? 0) - (before?.x ?? 0))).toBeLessThanOrEqual(1)
+  expect(drawerBox?.x ?? 0).toBeLessThan(after?.x ?? 0)
 })
 
 test('a tile of the hub brings the drawer out on its game, and the tile says it controls the drawer', async ({

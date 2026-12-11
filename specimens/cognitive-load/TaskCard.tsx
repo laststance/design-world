@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import type { ReactElement } from 'react'
 
+import { handFocusWherePressed } from '../shared/hand-focus.ts'
 import { ChevronDownIcon } from '../shared/popup-icons.tsx'
 
 import {
@@ -39,7 +40,7 @@ export function TaskCard({ isOpen, onToggle }: TaskCardProps): ReactElement {
   const buttonRef = useRef<HTMLButtonElement>(null)
   // A run has just started: the focus goes to the task, which is what the reader reads first
   useEffect(() => {
-    buttonRef.current?.focus()
+    handFocusWherePressed(buttonRef.current)
   }, [])
   return (
     <div className={TASK_CARD_CLASS}>

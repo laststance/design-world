@@ -278,3 +278,49 @@ export function parcelReducer(
       return { ...initialParcelState(), message: 'The sample list is back.' }
   }
 }
+
+/**
+ * Lists every sentence the list's message line can say about the sample, each at its widest count (all the parcels),
+ * read from {@link parcelReducer} itself so that no sentence is written twice. The line keeps the room of the longest
+ * from the start: in a phone's stage "Opened the details of Parcel 2041." took a second line and pushed the table and
+ * the pressed Details 28px down (`DESIGN.md`, "A line that a press writes, and a row that a press moves, keep their room
+ * from the start"; issue #657).
+ *
+ * The parcel table lays them out, unseen, under the line it shows.
+ *
+ * @returns The sentences, each once.
+ *
+ * @example
+ * ```ts
+ * everyParcelMessage().includes('Archived 6 parcels.') // => true
+ * ```
+ */
+export function everyParcelMessage(): string[] {
+  const start = initialParcelState()
+  const all = parcelReducer(start, { type: 'toggleAll' })
+  const movable = {
+    ...all,
+    selectedIds: all.parcels
+      .filter((parcel) => parcel.status !== 'Held')
+      .map((parcel) => parcel.id),
+  }
+  const steps: readonly (readonly [ParcelState, ParcelAction])[] = [
+    [start, { type: 'toggleAll' }],
+    [all, { type: 'clear' }],
+    [all, { type: 'archive' }],
+    [all, { type: 'move' }],
+    [movable, { type: 'move' }],
+    [all, { type: 'askDelete' }],
+    [all, { type: 'cancelDelete' }],
+    [all, { type: 'confirmDelete' }],
+    [start, { type: 'reset' }],
+    ...start.parcels.map(
+      (parcel) => [start, { type: 'details', id: parcel.id }] as const,
+    ),
+  ]
+  return [
+    ...new Set(
+      steps.map(([state, action]) => parcelReducer(state, action).message),
+    ),
+  ]
+}

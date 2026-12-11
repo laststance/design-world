@@ -1,13 +1,14 @@
 import { Popover } from '@base-ui/react/popover'
 import { Tooltip } from '@base-ui/react/tooltip'
+import { useState } from 'react'
 import type { ReactElement, RefObject } from 'react'
 
 import { listSlotsOf, slotIndexOf } from '../shared/held-rooms.ts'
+import type { HeldRoom } from '../shared/held-rooms.ts'
 import {
   BUTTON_WORDS_CLASS,
   QUIET_BUTTON_CLASS,
 } from '../shared/overlay-class-names.ts'
-import { useHeldRooms } from '../shared/use-held-rooms.ts'
 
 import {
   EMPTY_CLASS,
@@ -52,8 +53,11 @@ interface NoticePanelProps {
  *
  * A row removed by a press (a mouse, a pen or a finger) leaves its room standing, empty and dashed, so that the next
  * row's Remove control does not slide under the point that was pressed and the panel, whose height follows the list,
- * does not move: a second press there removes nothing. The room is let go when the pointer leaves the list, or 1.5
- * seconds after a finger's press. A removal by the keyboard leaves none: the focus has moved to the neighbour row.
+ * does not move: a second press there removes nothing. The room stays for good, as the pills and the tags keep theirs
+ * (a room let go 1.5 seconds after a finger's press closed the list up under a later press, #657), and the last row's
+ * room too: the line that says the reader is all caught up lies over the unseen rooms, so the panel keeps its height
+ * as its last row goes. Show the samples again lets the rooms go. A removal by the keyboard leaves none: the focus has
+ * moved to the neighbour row.
  *
  * The notification center draws it inside its popover's popup.
  *
@@ -77,7 +81,7 @@ export function NoticePanel({
   onRestore,
 }: NoticePanelProps): ReactElement {
   const hasUnread = notices.some((notice) => notice.isUnread)
-  const { rooms, holdRoom, clearRooms, boxProps } = useHeldRooms()
+  const [rooms, setRooms] = useState<readonly HeldRoom[]>([])
   const slots = listSlotsOf(notices, rooms)
 
   return (
@@ -109,21 +113,36 @@ export function NoticePanel({
         </div>
       </div>
       {notices.length === 0 ? (
-        <div className={EMPTY_CLASS}>
-          <p>You are all caught up.</p>
-          <button
-            className={QUIET_BUTTON_CLASS}
-            onClick={() => {
-              clearRooms()
-              onRestore()
-            }}
-            type="button"
+        <div className="grid min-h-0 flex-1">
+          {/* The rooms of the removed rows, unseen, keep the list's height under the empty line */}
+          <ul
+            aria-hidden="true"
+            className={`${LIST_CLASS} invisible col-start-1 row-start-1`}
           >
-            <span className={BUTTON_WORDS_CLASS}>Show the samples again</span>
-          </button>
+            {rooms.map((room) => (
+              <li
+                className={ROW_ROOM_CLASS}
+                key={room.id}
+                style={{ height: room.heightPx }}
+              />
+            ))}
+          </ul>
+          <div className={`${EMPTY_CLASS} col-start-1 row-start-1`}>
+            <p>You are all caught up.</p>
+            <button
+              className={QUIET_BUTTON_CLASS}
+              onClick={() => {
+                setRooms([])
+                onRestore()
+              }}
+              type="button"
+            >
+              <span className={BUTTON_WORDS_CLASS}>Show the samples again</span>
+            </button>
+          </div>
         </div>
       ) : (
-        <ul className={LIST_CLASS} {...boxProps}>
+        <ul className={LIST_CLASS}>
           {slots.map((slot) =>
             // A room stands where a removed row stood, as tall as the row was
             slot.type === 'room' ? (
@@ -142,14 +161,18 @@ export function NoticePanel({
                   onOpenNotice(slot.item.id)
                 }}
                 onRemove={(removal) => {
-                  // A press keeps the row's room, unless it was the last row, which the empty line takes the place of
-                  if (removal.isPress && notices.length > 1) {
-                    holdRoom({
+                  // A press keeps the row's room for good, the last row's too, which the empty line lies over
+                  if (removal.isPress) {
+                    const room = {
                       id: slot.item.id,
                       listId: 'notices',
                       index: slotIndexOf(slots, slot.item.id),
                       heightPx: removal.height,
-                    })
+                    }
+                    setRooms((held) => [
+                      ...held.filter((one) => one.id !== room.id),
+                      room,
+                    ])
                   }
                   onRemoveNotice(slot.item.id)
                 }}

@@ -332,8 +332,21 @@
     font-family: 'Geist Mono', ui-monospace, monospace;
     overflow-wrap: anywhere;
   }
+  /* The tag keeps the room of its wider word under the one it says, so a row wraps alike whichever it says: "applies"
+     closed a row of two lines on a phone, and the page at its end pulled up 25px under the pressed layer (DESIGN.md, "A
+     line that a press writes, and a row that a press moves, keep their room from the start"; #657) */
+  .sp .layers .tag {
+    display: grid;
+    justify-items: end;
+  }
+  .sp .layers .tag::before {
+    content: 'not added';
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
   .sp .layers .tag::after {
     content: 'not added';
+    grid-area: 1 / 1;
     color: #b3b3b3;
   }
   .sp .r1 .tag::after {

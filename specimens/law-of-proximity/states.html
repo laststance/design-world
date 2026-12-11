@@ -328,13 +328,28 @@
   .sp:has(#sp-g3:checked) .live .grp {
     gap: 28px;
   }
+  /* The three readings share one cell, so the one shown takes the room of the longest at the page's width */
+  .sp .read {
+    display: grid;
+  }
   .sp .read span {
-    display: none;
+    grid-area: 1 / 1;
+    visibility: hidden;
   }
   .sp:has(#sp-g1:checked) .read .g1,
   .sp:has(#sp-g2:checked) .read .g2,
   .sp:has(#sp-g3:checked) .read .g3 {
-    display: inline;
+    visibility: visible;
+  }
+  /* The page keeps its height at its foot: the two pairs stand 24px taller each at 28px than at 4px, and the room a
+     smaller gap leaves stands under the last card, where nothing follows, so that a reader at the page's end is not
+     pulled up under the pressed gap (it went 12 to 36px; DESIGN.md, "A press holds in every state of its specimen";
+     #657). */
+  .sp:has(#sp-g1:checked) > .grid {
+    margin-bottom: calc(2 * (28px - 4px));
+  }
+  .sp:has(#sp-g2:checked) > .grid {
+    margin-bottom: calc(2 * (28px - 12px));
   }
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */

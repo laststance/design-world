@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef } from 'react'
 import type { ReactElement } from 'react'
 
+import { handFocusWherePressed } from '../shared/hand-focus.ts'
+
 import {
   CARD_HEADING_CLASS,
   COMPARISON_CLASS,
@@ -55,7 +57,7 @@ export function ResultCard({ result }: ResultCardProps): ReactElement {
   const headingRef = useRef<HTMLHeadingElement>(null)
   // Place order took the form away: the focus goes to the result
   useEffect(() => {
-    headingRef.current?.focus()
+    handFocusWherePressed(headingRef.current)
   }, [])
   return (
     <section

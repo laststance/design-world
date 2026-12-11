@@ -1,6 +1,8 @@
 import { useEffect, useReducer, useRef } from 'react'
 import type { ActionDispatch, KeyboardEvent, RefObject } from 'react'
 
+import { handFocus } from '../shared/hand-focus.ts'
+
 import { initialPackState, keyIntentOf, packReducer } from './pack-model.ts'
 import type { PackAction, PackState } from './pack-model.ts'
 import { isFocusLost } from './use-bar-exit.ts'
@@ -45,7 +47,8 @@ export function usePackList<
   useEffect(() => {
     // The selection was emptied and the page's focus fell to the document, or sits in a bar that is leaving
     if (previousCount.current > 0 && count === 0 && isFocusLost()) {
-      returnFocusRef.current?.focus()
+      // With no scroll: a tall list that took the focus was scrolled into view, the page with it (#657)
+      handFocus(returnFocusRef.current, { preventScroll: true })
     }
     previousCount.current = count
   }, [count])

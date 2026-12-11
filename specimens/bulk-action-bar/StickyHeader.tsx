@@ -13,6 +13,7 @@ import { packsIn, visiblePacks } from './pack-model.ts'
 import { STICKY_HEADER_STATES } from './pack-states.tsx'
 import {
   ClearButton,
+  HeaderDeleteWords,
   MasterCheckbox,
   PackListMessage,
   PackPage,
@@ -26,12 +27,14 @@ import { usePackList } from './use-pack-list.ts'
 
 /**
  * Bulk action bar, Sticky header: a list of made-up packs with its search on top and, right over the rows, a header row
- * that stays at the top of the scroll area, like the header of a database table: the master check box, a Name button that
- * sorts the list and the count of packs. Nothing above the header changes, so the search stays in use while packs are
- * ticked. Ticking a pack swaps the header's own row for the count, Copy to… and Delete with the count in the verb, and a
- * Clear button with its key, in one line of the same height: below 768 px the two actions and Clear are icons, which keep
- * their words as their names. The row check boxes show on hover and stay in sight once anything is ticked. Shift-pressing
- * a second box ticks the range, Ctrl or Command with A ticks every shown pack and Escape puts the selection away.
+ * that stays at the top of the scroll area, like the header of a database table: the master check box, a Name button
+ * that sorts the list and the count of packs. Nothing above the header changes, so the search stays in use while packs
+ * are ticked. Ticking a pack swaps the header's own row for the count, Copy to… and Delete with the count in the verb,
+ * and a Clear button with its key, in one line of the same height: below 768 px the two actions and Clear are icons,
+ * which keep their words as their names. Delete asks again with Delete and Cancel, Cancel where Delete stood, and the
+ * question's words beside them, or under the row on a phone. The row check boxes show on hover and stay in sight once
+ * anything is ticked. Shift-pressing a second box ticks the range, Ctrl or Command with A ticks every shown pack and
+ * Escape puts the selection away.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `bulk-action-bar--sticky-header`.
  * The state a specimen starts in makes no difference to a list, so it takes no props.
@@ -97,7 +100,15 @@ export default function StickyHeader(): ReactElement {
             ) : (
               <>
                 <SelectedCount state={state} />
-                <SelectionActions dispatch={dispatch} isCompact state={state} />
+                {/* Delete's question stands its words apart, and its buttons take the actions' places, Cancel where
+                    Delete stood: the confirming Delete came under the finger that had just pressed Delete (#657) */}
+                <HeaderDeleteWords state={state} />
+                <SelectionActions
+                  dispatch={dispatch}
+                  isCompact
+                  isTextApart
+                  state={state}
+                />
                 <ClearButton dispatch={dispatch} isCompact />
               </>
             )}

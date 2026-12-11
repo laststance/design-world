@@ -101,7 +101,8 @@
       <h2 class="state">Removable</h2>
       <p class="note">
         The text is plain, and the cross is a 44&nbsp;px button named for its
-        pill. The third pill is too long, so its text ends in an ellipsis.
+        pill. The third pill is too long, so its text ends in an ellipsis. A
+        removed pill leaves its place dashed, so that nothing else moves.
       </p>
       <form class="stack">
         <div class="row">
@@ -695,12 +696,21 @@
     color: #e6e6e6;
     cursor: pointer;
   }
+  /* The hover disc and the keyboard's ring stand round the cross's mark, 10px clear of the words, while the hit area
+     stays the 44px circle: a ring drawn on the hit area cut the pill's last letter and stood out of the pill (#691) */
   .sp .x::before {
     content: '';
     position: absolute;
     inset: 6px;
     border-radius: 50%;
     background: transparent;
+  }
+  .sp .x:has(> input.vh:focus-visible) {
+    outline: none;
+  }
+  .sp .x:has(> input.vh:focus-visible)::before {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
   }
   @media (hover: hover) {
     .sp .x:hover::before {
@@ -728,8 +738,15 @@
         transparent 57%
       );
   }
+  /* A removed pill keeps its place, empty and dashed, so that the row keeps its lines: a row that lost its pills was
+     98px shorter, and Restore pills, under it, went 98px down from under the pointer as they came back (DESIGN.md, "A
+     press moves nothing under the pointer"; #657) */
   .sp .pill.rm:has(.x input:checked) {
-    display: none;
+    border-style: dashed;
+    background: transparent;
+  }
+  .sp .pill.rm:has(.x input:checked) > * {
+    visibility: hidden;
   }
 
   @media (prefers-reduced-motion: no-preference) {

@@ -20,6 +20,7 @@ import {
 } from './class-names.ts'
 import {
   EDIT_ROWS,
+  everyMessage,
   FILE_ROWS,
   initialMenuBarState,
   menuBarReducer,
@@ -64,11 +65,25 @@ export default function MenuBar(): ReactElement {
           statesIntro={STATES_INTRO}
           title="Notes window"
         >
-          {/* The status line stands above the window's bar, where no open menu can cover it */}
-          <p className={STATUS_LINE_CLASS} role="status">
-            <span className={STATUS_LABEL_CLASS}>Last choice: </span>
-            {state.message}
-          </p>
+          {/* The status line stands above the window's bar, where no open menu can cover it. It lies in one cell over
+              an unseen copy of each sentence it can say, so that a longer one moves nothing below it on a phone */}
+          <div className="grid">
+            {everyMessage().map((sentence) => (
+              <span
+                aria-hidden="true"
+                className={`${STATUS_LINE_CLASS} invisible col-start-1 row-start-1 before:font-medium before:content-['Last_choice:_'] after:content-[attr(data-sentence)]`}
+                data-sentence={sentence}
+                key={sentence}
+              />
+            ))}
+            <p
+              className={`${STATUS_LINE_CLASS} col-start-1 row-start-1`}
+              role="status"
+            >
+              <span className={STATUS_LABEL_CLASS}>Last choice: </span>
+              {state.message}
+            </p>
+          </div>
           <div className={WINDOW_CLASS}>
             <div aria-hidden="true" className={TITLE_STRIP_CLASS}>
               Trip notes

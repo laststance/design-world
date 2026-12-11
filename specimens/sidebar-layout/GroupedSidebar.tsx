@@ -99,12 +99,15 @@ export default function GroupedSidebar(): ReactElement {
           </div>
         }
       >
+        {/* The toggle stands at the strip's end, at the main area's right edge, which hiding or showing the sidebar does
+            not move: at the strip's start it went 256px to the side with the main area's left edge, off the pointer (#657) */}
         <header className={STRIP_CLASS}>
+          <Breadcrumb currentId={state.currentId} dispatch={dispatch} />
           <button
             aria-controls="workspace-sidebar"
             aria-expanded={state.isSidebarOpen}
             aria-label={state.isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-            className={TOGGLE_CLASS}
+            className={`${TOGGLE_CLASS} ml-auto`}
             data-specimen-start=""
             onClick={() => {
               dispatch({ type: 'toggle-sidebar' })
@@ -114,8 +117,6 @@ export default function GroupedSidebar(): ReactElement {
           >
             <ScreenIcon className="size-5" name="sidebar" />
           </button>
-          <span aria-hidden="true" className="mx-1 h-5 w-px bg-white/15" />
-          <Breadcrumb currentId={state.currentId} dispatch={dispatch} />
         </header>
         <div className="flex flex-col gap-4 p-4">
           <div>

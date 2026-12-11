@@ -1,36 +1,139 @@
-import type { Page } from '@playwright/test'
+import type { Frame, Page } from '@playwright/test'
 
 /**
- * The reads of what a press does to a specimen page (`DESIGN.md`, "Specimens", the rules "A link that leads inside a
- * specimen does not scroll the page", "A press moves nothing under the pointer" and "Focus never falls to the page
- * body"). {@link readPresses} presses each shown link to a place of the page, or each shown control (a check box or radio
- * that its label draws is pressed through that label), the way a reader does (a mouse at a laptop's width, a finger at a
- * phone's), and says which presses threw the thing pressed away from under the pointer, scrolled the window, left another
- * control that takes something away under the pointer, or took the control away with the focus left on the page body.
+ * The reads of what a press does to a specimen (`DESIGN.md`, "Specimens", the rules "A link that leads inside a specimen
+ * does not scroll the page", "A press moves nothing under the pointer" and "Focus never falls to the page body").
+ * {@link readPresses} presses each shown link to a place of the page, or each shown control (a check box or radio that
+ * its label draws is pressed through that label), the way a reader does (a mouse at a laptop's width, a finger at a
+ * phone's), in one of the states of {@link PressState}, and says which presses threw the thing pressed away from under the
+ * pointer, left it or what lay under it off its place once the page rested, scrolled the window or the page around the
+ * specimen, left another control that takes something away under the pointer, or took the control away with the focus
+ * left on the page body.
  *
  * The reads that run in the browser are small function declarations that use nothing outside themselves but one
- * another: {@link inPage} sends the source of every one of them to the page and calls one there, as
+ * another: {@link inPage} sends the source of every one of them to the specimen's document and calls one there, as
  * `tests/site/specimen-fit.ts` does.
  */
 
-/** How far a press may move a link, or the window, in px: a link that moves more has left the screen under the pointer. */
+/** How far a press may move a link, or the window, in px at the moment of the first read: a link that moves more has left the screen under the pointer. */
 const LARGEST_MOVE_PX = 40
 
 /**
- * How far a press may move a control that stays, in px, before the point of the press must still lie inside it: a press
- * sinks a button a pixel or two and a transition is a few px short of its end at the moment of the read, and a control
- * that has moved more than this and no longer holds the point has left from under the pointer.
+ * How far a press may move a control that stays, in px at the moment of the first read, before the point of the press
+ * must still lie inside it: a press sinks a button a pixel or two and a transition is a few px short of its end at that
+ * moment, and a control that has moved more than this and no longer holds the point has left from under the pointer.
  */
 const LARGEST_SETTLING_MOVE_PX = 8
 
-/** How long the page has to answer a press before it is read again, in ms. */
+/**
+ * How far a press may leave what it was made on from its place once the page rests, in px: nothing (issue #657). A read
+ * at {@link SETTLE_MS} saw a header that a closing panel above lifted 88px only part of the way, and the 20px that a
+ * frame's held room gave back left the point inside the pressed block; the place at rest is the place a second press
+ * meets. The pixel is the rounding of a box that a sub-pixel layout places.
+ */
+const LARGEST_RESTING_MOVE_PX = 1
+
+/** How long the page has to answer a press before it is read the first time, in ms. */
 const SETTLE_MS = 100
+
+/**
+ * The most controls a press may bring that a walk presses in their turn: a press that writes new controls on every
+ * press (a list that grows) would otherwise never end the walk. A walk of the specimens brought 18 at the most.
+ */
+const MOST_BROUGHT = 40
 
 /** What a press is made with: a mouse at a laptop's width, a finger at a phone's. */
 export type PressMode = 'mouse' | 'finger'
 
 /** What a pass presses: the links to a place of the page, or the controls (buttons, summaries, fields). */
-type PressKind = 'links' | 'controls'
+export type PressKind = 'links' | 'controls'
+
+/**
+ * The states of a specimen a press is made in (issue #657: the sweep pressed on arrival only, and the reviews found
+ * presses that moved what was under the pointer once a choice had changed). A person operates a specimen at rest, after
+ * a choice and in its entry's stage, which is where they look to learn what a thing is; the stage is read in
+ * `specimen-press-states.ts`. The page scrolled to its end and the point of a press near the window's foot are not
+ * held: reading them took every pull request's Chromium run past its 18 minutes, and no person looking for a name gains
+ * from them.
+ *
+ * - `'arrival'`: each control in the middle of the window, on the choices the page arrived with (a choice that a press
+ *   changes is put back before the next press).
+ * - `'in-turn'`: each control in the middle of the window, on the page the presses before it left: no choice is put back,
+ *   a group of choices is walked there and back (each choice pressed after each of its neighbours, so that the
+ *   controls after the group are pressed under its first choice too), and a control that a press brings (a Restore that
+ *   the last removal shows) is pressed next.
+ */
+export type PressState = 'arrival' | 'in-turn'
+
+/** How a state presses. */
+interface StateRules {
+  /** Whether a choice that a press changed is put back before the next press. */
+  readonly putsChoicesBack: boolean
+  /** Whether the presses walk the page in turn: each group of choices there and back, and what a press brings next. */
+  readonly walks: boolean
+}
+
+/** How each state of {@link PressState} presses. */
+const STATE_RULES: Readonly<Record<PressState, StateRules>> = {
+  arrival: { putsChoicesBack: true, walks: false },
+  'in-turn': { putsChoicesBack: false, walks: true },
+}
+
+/**
+ * Which of the marked links or controls a pass presses: every one, only the links that lead to a place of the page that
+ * a browser jumps to (not the specimen's own top, which the host calls off), or only the controls of these descriptions
+ * (the ones whose press sent the focus elsewhere in a pass before).
+ */
+export type PressPick =
+  | { readonly kind: 'every' }
+  | { readonly kind: 'places' }
+  | { readonly kind: 'described'; readonly descriptions: readonly string[] }
+
+/**
+ * Where the specimen's document is pressed: a page of its own, or the frame of an entry's stage inside a page. The
+ * presses are made on the page; the reads run in the specimen's document.
+ */
+export interface PressSurface {
+  /** The browser's page, which takes the mouse and the finger. */
+  readonly page: Page
+  /** The specimen's document as it stands now: the page's own, or the stage's frame (a fresh one after each opening). */
+  readonly specimen: () => Frame
+  /**
+   * Where the specimen's window stands in the page's window, and at what scale: 0, 0 and 1 for a page of its own.
+   *
+   * @returns The left and the top of the specimen's window in the page's, in px, and its scale.
+   */
+  readonly windowPlace: () => Promise<WindowPlace>
+  /**
+   * Puts the page around the specimen back where it stood, after a scroll inside the specimen that a browser carries
+   * out to the page around it (Chromium's `scrollIntoView` in a frame scrolls the page that frames it).
+   *
+   * @param scrollTopPx - Where the page around the specimen stood, in px.
+   */
+  readonly holdPageAround: (scrollTopPx: number) => Promise<void>
+  /**
+   * Tells whether a point of the page's window reaches the specimen: nothing of the page around it lies over it.
+   *
+   * @param point - The point, in px of the page's window.
+   * @returns Whether a press there lands in the specimen.
+   */
+  readonly reaches: (point: {
+    leftPx: number
+    topPx: number
+  }) => Promise<boolean>
+}
+
+/** Where a specimen's window stands in the page's window. */
+export interface WindowPlace {
+  /** Its left, in px from the page's window's left. */
+  readonly leftPx: number
+  /** Its top, in px from the page's window's top. */
+  readonly topPx: number
+  /** How large it is drawn: the stage scales a laptop's window. */
+  readonly scale: number
+  /** How far the page around it is scrolled, in px: 0 for a page of its own. */
+  readonly pageScrollTopPx: number
+}
 
 /** What a read of a page's presses holds. */
 interface PressRead {
@@ -40,6 +143,10 @@ interface PressRead {
   pressed: number
   /** One line for each shown control that could not be pressed on the page as it arrives (a layer lies over it). */
   readonly left: string[]
+  /** The descriptions of the controls whose press sent the focus to another element: the ones a press near the foot may scroll. */
+  readonly focusSenders: string[]
+  /** How many of the marked links lead to a place that a browser jumps to ({@link leadsToAPlace}); 0 for controls. */
+  placeLinks: number
 }
 
 /** What the page says of a control that it is about to be pressed. */
@@ -48,11 +155,18 @@ type Prepared =
       readonly state: 'ready'
       readonly pointLeftPx: number
       readonly pointTopPx: number
-      readonly topPx: number
       readonly scrollTopPx: number
       readonly description: string
     }
   | { readonly state: 'left'; readonly why: string }
+
+/** Where the four edges of a box stand, in px from the window's corner. */
+interface EdgesOf {
+  readonly top: number
+  readonly left: number
+  readonly bottom: number
+  readonly right: number
+}
 
 /** What the page says of a press once it has had {@link SETTLE_MS} to answer. */
 interface Answered {
@@ -70,6 +184,40 @@ interface Answered {
   readonly destructiveUnder: string | null
 }
 
+/** What lay under the point of a press, still drawn, and stands elsewhere once the page rests. */
+interface MovedUnder {
+  /** The element, described. */
+  readonly description: string
+  /** How far its top moved, in px. */
+  readonly movedPx: number
+}
+
+/** What the page says of a press once its animations have ended. */
+interface Rested {
+  /** Whether the press loaded another document. */
+  readonly isNavigated: boolean
+  /** Whether the pressed element is gone or no longer drawn. */
+  readonly isGone: boolean
+  /** The top of the pressed element, in px from the window's top, or 0 when it is gone. */
+  readonly topPx: number
+  /** The left of the pressed element, in px from the window's left, or 0 when it is gone. */
+  readonly leftPx: number
+  /** The bottom of the pressed element, in px from the window's top, or 0 when it is gone. */
+  readonly bottomPx: number
+  /** The right of the pressed element, in px from the window's left, or 0 when it is gone. */
+  readonly rightPx: number
+  /** Whether the point of the press still lies inside the pressed element. */
+  readonly holdsPoint: boolean
+  /** What the pointer is on now, among what lay under it before the press, when it stands elsewhere ({@link movedUnderPoint}). */
+  readonly movedUnder: MovedUnder | null
+  /** Whether the focus stands on another element than the pressed one, and not on the page body. */
+  readonly isFocusElsewhere: boolean
+  /** Whether the focus stands on the page body, or nowhere. */
+  readonly isFocusOnBody: boolean
+  /** How far the window is scrolled, in px. */
+  readonly scrollTopPx: number
+}
+
 /** What one press left of the page. */
 type Outcome =
   | { readonly state: 'left'; readonly why: string }
@@ -77,6 +225,8 @@ type Outcome =
       readonly state: 'pressed'
       readonly faults: string[]
       readonly isNavigated: boolean
+      /** The pressed control's description when its press sent the focus to another element. */
+      readonly focusSender: string | null
     }
 
 /**
@@ -190,19 +340,15 @@ function pressTargetOf(element: Element): Element | null {
 }
 
 /**
- * Marks each shown link to a place of the page (or each shown control) with its number, so that a press that takes one
- * away or adds one leaves the others where they were counted. A control that its label draws is marked by that label
- * ({@link pressTargetOf}). A link that says its scroll is the subject (`data-scrolls-by-design` with its reason, on the
- * link or the control itself; a mark on a box above it exempts nothing) is left out, and so is a control that the browser
- * disables: it takes no press.
- *
- * It marks the document too, so that a press that loads another one is told from one that does not.
+ * Lists what a reader presses on the page now, in the order it stands: each shown link to a place of the page, or each
+ * shown control, or the label that draws it ({@link pressTargetOf}). A link that says its scroll is the subject
+ * (`data-scrolls-by-design` with its reason, on the link or the control itself; a mark on a box above it exempts
+ * nothing) is left out, and so is a control that the browser disables: it takes no press.
  *
  * @param kind - The links to a place on the page, or the controls.
- * @returns How many are marked.
+ * @returns The elements a press lands on, once each.
  */
-function tagForPress(kind: PressKind): number {
-  document.documentElement.setAttribute('data-press-read-page', '')
+function pressTargets(kind: PressKind): Element[] {
   const candidates = Array.from(
     document.querySelectorAll(
       kind === 'links' ? 'a[href^="#"]' : controlSelector(),
@@ -223,11 +369,156 @@ function tagForPress(kind: PressKind): number {
       found.add(target)
     }
   }
+  return Array.from(found)
+}
+
+/**
+ * Marks each shown link to a place of the page (or each shown control) with its number ({@link pressTargets}), so that
+ * a press that takes one away or adds one leaves the others where they were counted.
+ *
+ * It marks the document too, so that a press that loads another one is told from one that does not.
+ *
+ * @param kind - The links to a place on the page, or the controls.
+ * @returns How many are marked.
+ */
+function tagForPress(kind: PressKind): number {
+  document.documentElement.setAttribute('data-press-read-page', '')
+  const found = pressTargets(kind)
   // Each one carries its place in the list, which no press of another can change
-  Array.from(found).forEach((element, index) => {
+  found.forEach((element, index) => {
     element.setAttribute('data-press-read', String(index))
   })
-  return found.size
+  document.documentElement.setAttribute(
+    'data-press-read-next',
+    String(found.length),
+  )
+  return found.length
+}
+
+/**
+ * Marks what a press has brought: each link or control that is shown now and carries no number yet takes the next
+ * number, so that a walk presses it in its turn (the Restore that the last removal of a list shows).
+ *
+ * @param kind - The links to a place on the page, or the controls.
+ * @returns The numbers of the ones it marked, with their descriptions, in the order they stand.
+ */
+function markBrought(
+  kind: PressKind,
+): { index: number; description: string }[] {
+  // The next number is one no element has ever had: a control that left takes its number with it, never to give it again
+  let next = Number(
+    document.documentElement.getAttribute('data-press-read-next') ?? '0',
+  )
+  const brought: { index: number; description: string }[] = []
+  // Each shown one that no number names yet
+  for (const element of pressTargets(kind)) {
+    // A control counted before keeps its number
+    if (element.hasAttribute('data-press-read')) {
+      continue
+    }
+    element.setAttribute('data-press-read', String(next))
+    brought.push({ index: next, description: pressDescription(element) })
+    next += 1
+  }
+  document.documentElement.setAttribute('data-press-read-next', String(next))
+  return brought
+}
+
+/**
+ * Lists the descriptions of the marked controls ({@link pressDescription}), so that a walk presses a control that a
+ * press swaps in for another of the same words once: Dismiss checklist and Show checklist take each other's place as new
+ * elements, press after press.
+ *
+ * @returns The descriptions, in the order of the numbers.
+ */
+function markedDescriptions(): string[] {
+  return Array.from(document.querySelectorAll('[data-press-read]'), (element) =>
+    pressDescription(element),
+  )
+}
+
+/**
+ * Gives the radios of one name in a radio's form, each as a press reaches it: the radio, or the label that draws it.
+ *
+ * @param control - A marked control, or the label marked in place of its input.
+ * @returns The group's members, or none for a control that is no named radio.
+ */
+function radioGroupOf(control: Element): Element[] {
+  const input = control instanceof HTMLLabelElement ? control.control : control
+  // Only a radio with a name stands in a group
+  if (
+    !(input instanceof HTMLInputElement) ||
+    input.type !== 'radio' ||
+    input.name === ''
+  ) {
+    return []
+  }
+  return Array.from(
+    (input.form ?? document).querySelectorAll(
+      `input[type="radio"][name="${CSS.escape(input.name)}"]`,
+    ),
+    (radio) =>
+      !radio.hasAttribute('data-press-read') &&
+      radio instanceof HTMLInputElement
+        ? (radio.labels?.[0] ?? radio)
+        : radio,
+  )
+}
+
+/**
+ * Gives the numbers of the marked controls that stand in one group of choices with a control: the radios of one name,
+ * the `radio` roles of one `radiogroup`, or the tabs of one `tablist`, in the order they stand.
+ *
+ * @param control - A marked control, or the label marked in place of its input.
+ * @returns The numbers of the group's marked members, or none for a control that stands in no group.
+ */
+function choiceGroupOf(control: Element): number[] | null {
+  let members = radioGroupOf(control)
+  // A radio role's group is its radio group, and a tab's is its tab list
+  for (const [role, groupRole] of [
+    ['radio', 'radiogroup'],
+    ['tab', 'tablist'],
+  ]) {
+    const group = control.closest(`[role="${groupRole}"]`)
+    // Only a control of that role in such a group
+    if (control.matches(`[role="${role}"]`) && group !== null) {
+      members = Array.from(group.querySelectorAll(`[role="${role}"]`))
+    }
+  }
+  const numbers = members
+    .map((member) => member.getAttribute('data-press-read'))
+    .filter((number) => number !== null)
+    .map(Number)
+  return numbers.length > 1 ? numbers : null
+}
+
+/**
+ * Orders the marked controls for a walk: as they stand, and at the last control of a group of choices back through the
+ * group's other choices to its first ({@link choiceGroupOf}), so that each choice is pressed after each of its
+ * neighbours (the tea shelf's Green after Black jumped 208px at the page's end; issue #656) and the controls after the
+ * group are pressed under its first choice as well as its last (the CSS grid's Filter chips moved under one column, and
+ * not under six; issue #578).
+ *
+ * @returns The numbers in the order the walk presses them.
+ */
+function walkOrder(): number[] {
+  const marked = Array.from(document.querySelectorAll('[data-press-read]'))
+    .map((element) => ({
+      element,
+      index: Number(element.getAttribute('data-press-read')),
+    }))
+    .toSorted((one, other) => one.index - other.index)
+  const order: number[] = []
+  // Each control in its turn, and the way back through a group at its last member
+  for (const { element, index } of marked) {
+    order.push(index)
+    const group = choiceGroupOf(element)
+    // The last member of a group turns the walk back through the group
+    if (group !== null && group.at(-1) === index) {
+      order.push(...group.slice(0, -1).toReversed())
+    }
+  }
+  return order
 }
 
 /**
@@ -459,16 +750,121 @@ function restoreChoice(): void {
 }
 
 /**
- * Scrolls a marked control to the middle of the window, as a reader brings a control to hand, and says where to press.
- * A choice that the press will change is noted ({@link noteChoice}).
+ * Finds the box that scrolls a control up and down: the nearest box around it that can scroll that way, or the
+ * document's own scrolling.
+ *
+ * @param control - The control.
+ * @returns The scroller.
+ */
+function scrollerOf(control: Element): Element {
+  let box = control.parentElement
+  // Out from the control, box by box, to the first that scrolls up and down
+  while (box !== null && box !== document.body) {
+    const { overflowY } = getComputedStyle(box)
+    // A box whose content is taller than it and that lets it scroll
+    if (
+      (overflowY === 'auto' || overflowY === 'scroll') &&
+      box.scrollHeight > box.clientHeight
+    ) {
+      return box
+    }
+    box = box.parentElement
+  }
+  return document.scrollingElement ?? document.documentElement
+}
+
+/**
+ * Notes each element that lies under the point of a press, with its place, so that {@link movedUnderPoint} can say
+ * once the page rests whether what a reader's pointer was on moved: the docked bar that a press closes leaves the
+ * page under the pointer, and that page must not have moved (the cookie bar's answer line pushed the shop 18px down;
+ * issue #657). The document's root is among them, so that a scroll of the window is seen. A layer pinned to the window
+ * (`fixed` or `sticky`: the bar itself, a raised keyboard that settles back into the page) is left out: it is no page.
+ *
+ * @param pointLeftPx - Where the press is made, in px from the window's left.
+ * @param pointTopPx - Where the press is made, in px from the window's top.
+ */
+function noteUnderPoint(pointLeftPx: number, pointTopPx: number): void {
+  // Each element under the point, from the top of the paint down
+  for (const element of document.elementsFromPoint(pointLeftPx, pointTopPx)) {
+    const { position } = getComputedStyle(element)
+    // A layer pinned to the window (a docked bar, a raised keyboard) is no part of the page that a pointer rests on
+    if (position === 'fixed' || position === 'sticky') {
+      continue
+    }
+    const box = element.getBoundingClientRect()
+    element.setAttribute(
+      'data-press-under',
+      `${box.left},${box.top},${box.right},${box.bottom}`,
+    )
+  }
+}
+
+/**
+ * Finds what the pointer of a press is on now, among what lay under it before the press ({@link noteUnderPoint}): the
+ * topmost element under the point that was there before, which must stand where it stood. A part that a press brings
+ * over the point (the sidebar that Show sidebar brings back, a button that takes the pressed one's place) is what the
+ * pointer is on, and the read goes down to the first element under it that was there before. It takes the notes away.
+ *
+ * @param pointLeftPx - Where the press was made, in px from the window's left.
+ * @param pointTopPx - Where the press was made, in px from the window's top.
+ * @returns That element and how far it moved, or none when it stands where it stood.
+ */
+function movedUnderPoint(
+  pointLeftPx: number,
+  pointTopPx: number,
+): { description: string; movedPx: number } | null {
+  const before = document
+    .elementsFromPoint(pointLeftPx, pointTopPx)
+    .find((element) => element.hasAttribute('data-press-under'))
+  let moved: { description: string; movedPx: number } | null = null
+  // The element the pointer is on that lay there before, if any, must not have moved
+  if (before !== undefined) {
+    const [left = 0, top = 0, right = 0, bottom = 0] = (
+      before.getAttribute('data-press-under') ?? ''
+    )
+      .split(',')
+      .map(Number)
+    const box = before.getBoundingClientRect()
+    // The move both edges share, as a box that grows from one edge has moved nothing
+    const shared = (startMove: number, endMove: number): number =>
+      Math.sign(startMove) === Math.sign(endMove)
+        ? Math.sign(startMove) *
+          Math.min(Math.abs(startMove), Math.abs(endMove))
+        : 0
+    const downPx = shared(box.top - top, box.bottom - bottom)
+    const sidewaysPx = shared(box.left - left, box.right - right)
+    const movedPx =
+      Math.abs(downPx) >= Math.abs(sidewaysPx) ? downPx : sidewaysPx
+    moved =
+      Math.abs(movedPx) > 1
+        ? {
+            description: pressDescription(before),
+            movedPx: Math.round(movedPx),
+          }
+        : null
+  }
+  // The notes go, so that the next press starts afresh
+  for (const element of document.querySelectorAll('[data-press-under]')) {
+    element.removeAttribute('data-press-under')
+  }
+  return moved
+}
+
+/**
+ * Brings a marked control to the middle of the window, and says where to press. A choice that the press will change is noted when the state puts it back ({@link noteChoice}), and what lies under the
+ * point is noted ({@link noteUnderPoint}).
  *
  * It says why not when the control cannot be pressed now: an earlier press took it away, it lies under a layer, or it
- * lies outside the window although it has been scrolled to the middle (a scroller that cannot take it there).
+ * lies outside the window although it has been brought there (a scroller that cannot take it there).
  *
  * @param index - The control's number, from {@link tagForPress}.
- * @returns The point to press with the control's top and the window's scroll, or why it is left.
+ * @param putsChoiceBack - Whether the state puts the choice back after the press.
+ * @returns The point to press with the control's top and left and the window's scroll, or why it is left.
  */
-async function prepareToPress(index: number): Promise<Prepared> {
+async function prepareToPress(
+  index: number,
+  putsChoiceBack: boolean,
+): Promise<Prepared> {
   await animationsEnd(600)
   const control = document.querySelector(`[data-press-read="${String(index)}"]`)
   // A press before took it out of the page, or out of sight
@@ -490,25 +886,54 @@ async function prepareToPress(index: number): Promise<Prepared> {
   if (why !== null) {
     return { state: 'left', why }
   }
-  noteChoice(control)
+  // Only a state that puts the choice back notes it
+  if (putsChoiceBack) {
+    noteChoice(control)
+  }
   return {
     state: 'ready',
     pointLeftPx,
     pointTopPx,
-    topPx: control.getBoundingClientRect().top,
     scrollTopPx: window.scrollY,
     description: pressDescription(control),
   }
 }
 
 /**
+ * Reads where a control stands just before its press, with the pointer already on it (a mouse's hover has lifted or lit
+ * it, as it does for a reader whose pointer comes to rest there), and notes what lies under the point
+ * ({@link noteUnderPoint}).
+ *
+ * @param index - The control's number.
+ * @param pointLeftPx - Where the press will be made, in px from the window's left.
+ * @param pointTopPx - Where the press will be made, in px from the window's top.
+ * @returns The control's box, in px from the window's corner.
+ */
+async function settleBefore(
+  index: number,
+  pointLeftPx: number,
+  pointTopPx: number,
+): Promise<EdgesOf> {
+  await animationsEnd(600)
+  noteUnderPoint(pointLeftPx, pointTopPx)
+  const box =
+    document
+      .querySelector(`[data-press-read="${String(index)}"]`)
+      ?.getBoundingClientRect() ?? new DOMRect()
+  return { top: box.top, left: box.left, bottom: box.bottom, right: box.right }
+}
+
+/**
  * Says whether a name is one of a control that takes something away.
  *
  * @param name - The control's words.
- * @returns Whether it removes, deletes, trashes, discards, clears, erases or archives.
+ * @returns Whether it removes, deletes, trashes, discards, clears, erases or archives; a word after "from" names a place.
  */
 function isDestructiveName(name: string): boolean {
-  return /\b(?:remove|delete|trash|discard|clear|erase|archive)\b/iu.test(name)
+  // A word that names where a thing comes from ("Send the note from Archive", "Restore from trash") takes nothing away
+  return /\b(?<!from )(?:remove|delete|trash|discard|clear|erase|archive)\b/iu.test(
+    name,
+  )
 }
 
 /**
@@ -567,20 +992,29 @@ function destructiveUnderPoint(
  * @param control - The control that was pressed, or none when it is gone.
  * @param pointLeftPx - Where the press was made, in px from the window's left.
  * @param pointTopPx - Where the press was made, in px from the window's top.
- * @returns Its top in px from the window's top (0 when it is gone) and whether it holds the point.
+ * @returns Its edges in px from the window's corner (0 when it is gone) and whether it holds the point.
  */
 function placeOfPressed(
   control: Element | null,
   pointLeftPx: number,
   pointTopPx: number,
-): { topPx: number; holdsPoint: boolean } {
+): {
+  topPx: number
+  leftPx: number
+  bottomPx: number
+  rightPx: number
+  holdsPoint: boolean
+} {
   // A control that is gone holds nothing
   if (control === null) {
-    return { topPx: 0, holdsPoint: false }
+    return { topPx: 0, leftPx: 0, bottomPx: 0, rightPx: 0, holdsPoint: false }
   }
   const box = control.getBoundingClientRect()
   return {
     topPx: box.top,
+    leftPx: box.left,
+    bottomPx: box.bottom,
+    rightPx: box.right,
     holdsPoint: isInsideBox(box, pointLeftPx, pointTopPx),
   }
 }
@@ -620,16 +1054,57 @@ function readAfterPress(
 }
 
 /**
- * Says whether a pressed control has left for good: once the page's animations have ended (or 600ms are over) it is no
- * longer in the page or no longer drawn, as a control that its press closed or took away.
+ * Reads the page once the press has let go of the control's active look and its animations have ended (or 600ms are
+ * over): whether the control has left for good (no
+ * longer in the page or no longer drawn, as a control that its press closed or took away), where it rests, what that
+ * lay under the point moved ({@link movedUnderPoint}), and whether the focus went to another element.
  *
  * @param index - The control's number.
- * @returns Whether it is gone.
+ * @param pointLeftPx - Where the press was made, in px from the window's left.
+ * @param pointTopPx - Where the press was made, in px from the window's top.
+ * @returns The page at rest.
  */
-async function hasLeft(index: number): Promise<boolean> {
+async function readRested(
+  index: number,
+  pointLeftPx: number,
+  pointTopPx: number,
+): Promise<Rested> {
+  const pressed = document.querySelector(`[data-press-read="${String(index)}"]`)
+  const letGoBy = performance.now() + 500
+  // A finger's press holds the control's active look a moment after the tap: the read waits until the press lets go
+  while (pressed?.matches(':active') === true && performance.now() < letGoBy) {
+    await frames(1)
+  }
   await animationsEnd(600)
+  // A press that loaded another document took the mark of the first with it
+  if (!document.documentElement.hasAttribute('data-press-read-page')) {
+    return {
+      isNavigated: true,
+      isGone: true,
+      topPx: 0,
+      leftPx: 0,
+      bottomPx: 0,
+      rightPx: 0,
+      holdsPoint: false,
+      movedUnder: null,
+      isFocusElsewhere: false,
+      isFocusOnBody: false,
+      scrollTopPx: 0,
+    }
+  }
   const control = document.querySelector(`[data-press-read="${String(index)}"]`)
-  return control === null || !isShownForPress(control)
+  const isGone = control === null || !isShownForPress(control)
+  const focused = document.activeElement
+  return {
+    isNavigated: false,
+    isGone,
+    ...placeOfPressed(isGone ? null : control, pointLeftPx, pointTopPx),
+    movedUnder: movedUnderPoint(pointLeftPx, pointTopPx),
+    isFocusElsewhere:
+      focused !== null && focused !== document.body && focused !== control,
+    isFocusOnBody: focused === null || focused === document.body,
+    scrollTopPx: window.scrollY,
+  }
 }
 
 /**
@@ -645,6 +1120,41 @@ function isFocusOnBody(): boolean {
   )
 }
 
+/**
+ * Tells whether a marked link leads to a place of the page that a browser jumps to: an element of its fragment that is
+ * not the specimen's own top (the document, its body, or the `main` that holds the link), which the specimen host calls
+ * off (`specimens/fragment-links.ts`). Only such a link can scroll a page that frames the specimen.
+ *
+ * @param index - The link's number.
+ * @returns Whether its press is a jump to a place.
+ */
+function leadsToAPlace(index: number): boolean {
+  const link = document.querySelector(`[data-press-read="${String(index)}"]`)
+  const fragment = link?.getAttribute('href')?.slice(1) ?? ''
+  const place =
+    document.getElementById(fragment) ??
+    document.getElementById(decodeURIComponent(fragment))
+  return (
+    link !== null &&
+    place !== null &&
+    place !== document.body &&
+    !(place.localName === 'main' && place.contains(link))
+  )
+}
+
+/**
+ * Gives the numbers of the marked controls whose description is one of a list.
+ *
+ * @param descriptions - The descriptions ({@link pressDescription}).
+ * @returns The numbers, in the order the controls stand.
+ */
+function describedAs(descriptions: readonly string[]): number[] {
+  const wanted = new Set(descriptions)
+  return Array.from(document.querySelectorAll('[data-press-read]'))
+    .filter((element) => wanted.has(pressDescription(element)))
+    .map((element) => Number(element.getAttribute('data-press-read')))
+}
+
 /** Every function that a read needs in the page: {@link inPage} sends the source of each. */
 const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   wordsOf,
@@ -653,7 +1163,13 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   isShownForPress,
   controlSelector,
   pressTargetOf,
+  pressTargets,
   tagForPress,
+  markBrought,
+  markedDescriptions,
+  radioGroupOf,
+  choiceGroupOf,
+  walkOrder,
   gateFieldsOf,
   frames,
   detailsHeights,
@@ -664,21 +1180,37 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   choiceOf,
   noteChoice,
   restoreChoice,
+  scrollerOf,
+  noteUnderPoint,
+  movedUnderPoint,
   prepareToPress,
+  settleBefore,
   isDestructiveName,
   isInsideBox,
   destructiveUnderPoint,
   placeOfPressed,
   readAfterPress,
-  hasLeft,
+  readRested,
   isFocusOnBody,
+  leadsToAPlace,
+  describedAs,
 ]
 
+/** The name under which a document keeps the reads once {@link inPage} has sent them, so that a call sends only its arguments. */
+const READS_GLOBAL = '__specimenPressReads'
+
+/** What a document answers when it holds no reads yet. */
+const READS_MISSING = 'the specimen press reads are not in this document'
+
+/** The source that defines every read of {@link PAGE_FUNCTIONS} in a document and keeps them under {@link READS_GLOBAL}. */
+const READS_SOURCE = `(() => {\n${PAGE_FUNCTIONS.map((fn) => fn.toString()).join('\n')}\nglobalThis.${READS_GLOBAL} = { ${PAGE_FUNCTIONS.map((fn) => fn.name).join(', ')} }\n})()`
+
 /**
- * Runs one of the reads of this file in a page: the source of every function of the file goes to the page, and the
- * read is called there with its arguments.
+ * Runs one of the reads of this file in a specimen's document. The source of every function of the file goes to the
+ * document once, and stays there until the document is replaced; each call then sends the read's name and its
+ * arguments only (a press makes six calls, and the source is some 40 kB).
  *
- * @param page - The browser's page, with a specimen on it.
+ * @param document - The page, or the frame, with a specimen in it.
  * @param read - One of the functions of this file that run in the page.
  * @param args - The read's arguments, which must be JSON.
  * @returns What the read returns in the page.
@@ -689,36 +1221,40 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
  * ```
  */
 async function inPage<Result>(
-  page: Page,
+  document: Page | Frame,
   read: (...args: never[]) => unknown,
   args: readonly unknown[],
 ): Promise<Result> {
-  const sources = PAGE_FUNCTIONS.map((fn) => fn.toString()).join('\n')
-  return page.evaluate(
-    `(() => {\n${sources}\nreturn ${read.name}(...${JSON.stringify(args)})\n})()`,
+  const call = `globalThis.${READS_GLOBAL}.${read.name}(...${JSON.stringify(args)})`
+  const answer = await document.evaluate<Result | typeof READS_MISSING>(
+    `globalThis.${READS_GLOBAL} === undefined ? '${READS_MISSING}' : ${call}`,
   )
+  // A document that has not had the reads yet (a fresh load) takes them with this call
+  return answer === READS_MISSING
+    ? document.evaluate<Result>(`(${READS_SOURCE}, ${call})`)
+    : answer
 }
 
 /**
  * Marks the controls of a page that has just arrived, and types into the fields of a gate what they ask for, so that
  * the control that the gate keeps off (Delete, in a confirmation that asks for the project's name) is pressed on.
  *
- * @param page - The browser's page, with a specimen on it.
+ * @param specimen - The specimen's document.
  * @param kind - The links or the controls.
  * @returns How many are marked.
  */
-async function markPage(page: Page, kind: PressKind): Promise<number> {
-  const count = await inPage<number>(page, tagForPress, [kind])
+async function markPage(specimen: Frame, kind: PressKind): Promise<number> {
+  const count = await inPage<number>(specimen, tagForPress, [kind])
   // A pass of links types nothing
   if (kind === 'controls') {
     const gates = await inPage<{ index: number; text: string }[]>(
-      page,
+      specimen,
       gateFieldsOf,
       [],
     )
     // Each field of a gate takes the words it asks for
     for (const { index, text } of gates) {
-      await page.locator(`[data-press-read="${String(index)}"]`).fill(text)
+      await specimen.locator(`[data-press-read="${String(index)}"]`).fill(text)
     }
   }
   return count
@@ -761,12 +1297,14 @@ interface Moves {
  * Measures how far a press moved the control and the window.
  *
  * @param prepared - The press as it was made.
+ * @param before - Where the control stood just before the press.
  * @param answered - What the page was after {@link SETTLE_MS}.
  * @param hasLeft - Whether the control had gone, with the animations over, for a reason of its press.
  * @returns The moves.
  */
 function movesOf(
   prepared: Extract<Prepared, { state: 'ready' }>,
+  before: EdgesOf,
   answered: Answered,
   hasLeft: boolean,
 ): Moves {
@@ -774,7 +1312,7 @@ function movesOf(
   const stays = !hasLeft && !answered.isGone
   return {
     stays,
-    movedPx: stays ? Math.round(answered.topPx - prepared.topPx) : 0,
+    movedPx: stays ? Math.round(answered.topPx - before.top) : 0,
     scrolledPx: Math.round(answered.scrollTopPx - prepared.scrollTopPx),
   }
 }
@@ -800,39 +1338,159 @@ function isThrown(kind: PressKind, moves: Moves, holdsPoint: boolean): boolean {
   return Math.abs(moves.movedPx) > LARGEST_MOVE_PX || hasLeftThePointer
 }
 
+/** What one press was and what the page said of it, at the first read and at rest. */
+interface PressReading {
+  /** A link to a place on the page, or a control. */
+  readonly kind: PressKind
+  /** The press as it was made. */
+  readonly prepared: Extract<Prepared, { state: 'ready' }>
+  /** Where the control stood just before the press, with the pointer on it. */
+  readonly before: EdgesOf
+  /** What the page was after {@link SETTLE_MS}. */
+  readonly answered: Answered
+  /** What the page was once its animations had ended. */
+  readonly rested: Rested
+  /** Whether the focus stood on the page body once the control had gone. */
+  readonly isFocusDropped: boolean
+  /** How far the specimen's window moved in the page's window, in px: the page around a stage scrolled. */
+  readonly windowMovedPx: number
+  /** Whether the press was on a link that leads to a place of the page ({@link leadsToAPlace}). */
+  readonly isPlaceLink: boolean
+}
+
+/**
+ * Measures how far a box moved along one axis, apart from how it grew: the move its two edges share. A control that
+ * scales round its middle as it takes the focus, or grows a second line below, has moved nothing; one whose two edges
+ * both went down 20px has moved 20px.
+ *
+ * @param startBefore - Its top (or left) before, in px.
+ * @param endBefore - Its bottom (or right) before, in px.
+ * @param startAfter - Its top (or left) after, in px.
+ * @param endAfter - Its bottom (or right) after, in px.
+ * @returns The shared move, in px, signed; 0 when the edges went opposite ways.
+ *
+ * @example
+ * ```ts
+ * sharedMove(100, 144, 120, 164) // => 20
+ * sharedMove(100, 144, 98, 146) // => 0
+ * ```
+ */
+function sharedMove(
+  startBefore: number,
+  endBefore: number,
+  startAfter: number,
+  endAfter: number,
+): number {
+  const start = startAfter - startBefore
+  const end = endAfter - endBefore
+  // Edges that went opposite ways grew or shrank the box round a point that stayed
+  if (Math.sign(start) !== Math.sign(end)) {
+    return 0
+  }
+  return Math.sign(start) * Math.min(Math.abs(start), Math.abs(end))
+}
+
+/**
+ * Says where a press left what it was made on once the page rested ({@link LARGEST_RESTING_MOVE_PX}): the control that
+ * stays rests where it stood (up and down; to the side, it still holds the point), a control that took itself away
+ * leaves what lay under it where it was, and the page around a stage stays.
+ *
+ * @param reading - The press and the page's answers.
+ * @returns A line for each place left, none for a press that kept them all.
+ */
+function restingFaultsOf(reading: PressReading): string[] {
+  const { kind, prepared, rested, windowMovedPx } = reading
+  const faults: string[] = []
+  const scrolledPx = Math.round(rested.scrollTopPx - prepared.scrollTopPx)
+  const pressed = `${prepared.description} ${kind === 'links' ? 'leads inside the page and' : 'was pressed and'}`
+  // The page around the specimen holds still: a press inside a stage scrolls nothing outside it
+  if (Math.abs(windowMovedPx) > LARGEST_RESTING_MOVE_PX) {
+    faults.push(
+      `pressing ${prepared.description} scrolls the page around the specimen ${String(Math.round(windowMovedPx))}px`,
+    )
+  }
+  // A control that took itself away leaves what lay under the pointer where it was
+  if (rested.isGone) {
+    // Only something under the point that moved is named
+    if (rested.movedUnder !== null) {
+      faults.push(
+        `pressing ${prepared.description} takes it away and moves ${rested.movedUnder.description} under the pointer by ${String(rested.movedUnder.movedPx)}px`,
+      )
+    }
+    return faults
+  }
+  const { before } = reading
+  const movedPx = sharedMove(
+    before.top,
+    before.bottom,
+    rested.topPx,
+    rested.bottomPx,
+  )
+  const sidewaysPx = sharedMove(
+    before.left,
+    before.right,
+    rested.leftPx,
+    rested.rightPx,
+  )
+  // A control that stays rests where it stood, up and down, and holds the point if it moved to the side
+  if (Math.abs(movedPx) > LARGEST_RESTING_MOVE_PX) {
+    faults.push(
+      `${pressed} rests ${String(Math.round(movedPx))}px from where it stood (the window scrolled ${String(scrolledPx)}px)`,
+    )
+  } else if (
+    Math.abs(sidewaysPx) > LARGEST_RESTING_MOVE_PX &&
+    !rested.holdsPoint
+  ) {
+    faults.push(
+      `${pressed} rests ${String(Math.round(sidewaysPx))}px to the side, off the pointer`,
+    )
+  }
+  return faults
+}
+
+/**
+ * Says where a press left the focus when it fell to the page body: a control that took itself away hands the focus on
+ * (to the control that opened the thing, or to what takes its place), and a link to a place of the page that stays keeps
+ * it, which a browser's jump to the place gives to the body.
+ *
+ * @param reading - The press and the page's answers.
+ * @returns A line for each focus that fell, none for a press that left the focus on a control.
+ */
+function focusFaultsOf(reading: PressReading): string[] {
+  const { prepared, rested, isFocusDropped, isPlaceLink } = reading
+  const name = prepared.description
+  return [
+    ...(rested.isGone && isFocusDropped
+      ? [`pressing ${name} takes it away and leaves the focus on the page body`]
+      : []),
+    ...(!rested.isGone && isPlaceLink && rested.isFocusOnBody
+      ? [
+          `pressing ${name} leads to a place of the page and leaves the focus on the page body`,
+        ]
+      : []),
+  ]
+}
+
 /**
  * Says what a link or a control did when it was pressed, as lines of faults.
  *
- * @param kind - A link to a place on the page, or a control.
- * @param prepared - The press as it was made.
- * @param answered - What the page was after {@link SETTLE_MS}.
- * @param hasLeft - Whether the control had gone, with the animations over, for a reason of its press.
- * @param isFocusDropped - Whether the focus stood on the page body once the control had gone.
- * @returns A line for the move of what was pressed or the scroll of the window, one for a destructive control under the
- * point, one for a control that took itself away and left the focus on the page body; none for a press that kept all
- * three in place.
+ * @param reading - The press and the page's answers.
+ * @returns A line for the move of what was pressed or the scroll of the window at the first read, lines for what did
+ * not rest where it stood ({@link restingFaultsOf}), one for a destructive control under the point, one for a control
+ * that took itself away and left the focus on the page body; none for a press that kept all of them in place.
  */
-function faultsOfPress(
-  kind: PressKind,
-  prepared: Extract<Prepared, { state: 'ready' }>,
-  answered: Answered,
-  hasLeft: boolean,
-  isFocusDropped: boolean,
-): string[] {
-  const moves = movesOf(prepared, answered, hasLeft)
-  const faults: string[] = []
-  // A control that took itself away hands the focus on: to the control that opened the thing, or to what takes its place
-  if (hasLeft && isFocusDropped) {
-    faults.push(
-      `pressing ${prepared.description} takes it away and leaves the focus on the page body`,
-    )
-  }
-  // A press that threw what it was made on from under the pointer is named
-  if (isThrown(kind, moves, answered.holdsPoint)) {
+function faultsOfPress(reading: PressReading): string[] {
+  const { kind, prepared, answered, rested } = reading
+  const moves = movesOf(prepared, reading.before, answered, rested.isGone)
+  const faults = focusFaultsOf(reading)
+  const resting = restingFaultsOf(reading)
+  // A press that threw what it was made on from under the pointer is named, once: at rest if it is still away
+  if (resting.length === 0 && isThrown(kind, moves, answered.holdsPoint)) {
     faults.push(
       `${prepared.description} ${kind === 'links' ? 'leads inside the page and' : 'was pressed and'} moves ${String(moves.movedPx)}px (the window scrolled ${String(moves.scrolledPx)}px)`,
     )
   }
+  faults.push(...resting)
   // Another control that takes something away lies where the finger or the mouse is
   if (answered.destructiveUnder !== null) {
     faults.push(
@@ -842,61 +1500,125 @@ function faultsOfPress(
   return faults
 }
 
-/**
- * Presses one marked control: brings it to the middle of the window, makes the press, reads the page once it has had
- * {@link SETTLE_MS}, puts back a choice that the press changed ({@link restoreChoice}), and says what the press did.
- *
- * @param page - The browser's page.
- * @param kind - The links or the controls.
- * @param mode - A mouse or a finger.
- * @param index - The control's number.
- * @returns Why the control could not be pressed, or the faults of its press and whether the press loaded another
- * document.
- */
-async function pressOne(
-  page: Page,
-  kind: PressKind,
-  mode: PressMode,
-  index: number,
-): Promise<Outcome> {
-  const prepared = await inPage<Prepared>(page, prepareToPress, [index])
-  // A control that cannot be pressed now is not judged
-  if (prepared.state === 'left') {
-    return prepared
-  }
-  await pressAt(page, mode, prepared.pointLeftPx, prepared.pointTopPx)
-  await page.waitForTimeout(SETTLE_MS)
-  const answered = await inPage<Answered>(page, readAfterPress, [
-    index,
-    prepared.pointLeftPx,
-    prepared.pointTopPx,
-  ])
-  // A press that loaded another document leaves nothing to read
-  if (answered.isNavigated) {
-    return { state: 'pressed', faults: [], isNavigated: true }
-  }
-  const hasGone = await inPage<boolean>(page, hasLeft, [index])
-  // The focus is read once the control has gone and its animations are over, when a hand-over has had its time
-  const isFocusDropped =
-    hasGone && (await inPage<boolean>(page, isFocusOnBody, []))
-  await inPage<undefined>(page, restoreChoice, [])
-  return {
-    state: 'pressed',
-    faults: faultsOfPress(kind, prepared, answered, hasGone, isFocusDropped),
-    isNavigated: false,
-  }
-}
-
 /** What a pass of presses needs of the page it presses on. */
 interface PassContext {
-  /** The browser's page. */
-  readonly page: Page
+  /** Where the specimen is pressed. */
+  readonly surface: PressSurface
   /** The links or the controls. */
   readonly kind: PressKind
   /** A mouse or a finger. */
   readonly mode: PressMode
+  /** How the state presses. */
+  readonly rules: StateRules
   /** Opens the page afresh and marks what is to be pressed. */
   readonly arrive: () => Promise<number>
+}
+
+/**
+ * Reads the page once a press has had {@link SETTLE_MS}, and again once it rests.
+ *
+ * @param surface - Where the specimen is pressed.
+ * @param specimen - The specimen's document.
+ * @param index - The control's number.
+ * @param prepared - The press as it was made.
+ * @returns The two reads, or none when the press loaded another document by either.
+ */
+async function readsAfterPress(
+  surface: PressSurface,
+  specimen: Frame,
+  index: number,
+  prepared: Extract<Prepared, { state: 'ready' }>,
+): Promise<{ answered: Answered; rested: Rested } | null> {
+  const point = [index, prepared.pointLeftPx, prepared.pointTopPx]
+  await surface.page.waitForTimeout(SETTLE_MS)
+  const answered = await inPage<Answered>(specimen, readAfterPress, point)
+  // A press that loaded another document leaves nothing to read
+  if (answered.isNavigated) {
+    return null
+  }
+  const rested = await inPage<Rested>(specimen, readRested, point)
+  return rested.isNavigated ? null : { answered, rested }
+}
+
+/**
+ * Presses one marked control: brings it to where the state presses it, makes the press, reads the page once it has had
+ * {@link SETTLE_MS} and once it rests, puts back a choice that the press changed when the state does
+ * ({@link restoreChoice}), and says what the press did.
+ *
+ * @param context - The surface, what is pressed and how.
+ * @param index - The control's number.
+ * @returns Why the control could not be pressed, or the faults of its press, whether the press loaded another document,
+ * and whether it sent the focus elsewhere.
+ */
+async function pressOne(context: PassContext, index: number): Promise<Outcome> {
+  const { surface, kind, mode, rules } = context
+  const specimen = surface.specimen()
+  const around = await surface.windowPlace()
+  const prepared = await inPage<Prepared>(specimen, prepareToPress, [
+    index,
+    rules.putsChoicesBack,
+  ])
+  await surface.holdPageAround(around.pageScrollTopPx)
+  // A control that cannot be pressed now is not judged
+  if (prepared.state === 'left') {
+    return prepared
+  }
+  const place = await surface.windowPlace()
+  const point = {
+    leftPx: place.leftPx + prepared.pointLeftPx * place.scale,
+    topPx: place.topPx + prepared.pointTopPx * place.scale,
+  }
+  // A point that the page around the specimen covers is no press on the specimen
+  if (!(await surface.reaches(point))) {
+    return { state: 'left', why: 'the page around the specimen lies over it' }
+  }
+  const isPlaceLink =
+    kind === 'links' &&
+    (await inPage<boolean>(specimen, leadsToAPlace, [index]))
+  // A mouse comes to rest on the control before it presses, as a reader's does, so that a hover's lift is no move
+  if (mode === 'mouse') {
+    await surface.page.mouse.move(point.leftPx, point.topPx)
+  }
+  const before = await inPage<EdgesOf>(specimen, settleBefore, [
+    index,
+    prepared.pointLeftPx,
+    prepared.pointTopPx,
+  ])
+  await pressAt(surface.page, mode, point.leftPx, point.topPx)
+  const read = await readsAfterPress(surface, specimen, index, prepared)
+  // A press that loaded another document leaves nothing to read
+  if (read === null) {
+    return {
+      state: 'pressed',
+      faults: [],
+      isNavigated: true,
+      focusSender: null,
+    }
+  }
+  const { answered, rested } = read
+  const restedPlace = await surface.windowPlace()
+  // The focus is read once the control has gone and its animations are over, when a hand-over has had its time
+  const isFocusDropped =
+    rested.isGone && (await inPage<boolean>(specimen, isFocusOnBody, []))
+  // Only a state that puts the choice back clicks it back
+  if (rules.putsChoicesBack) {
+    await inPage<undefined>(specimen, restoreChoice, [])
+  }
+  return {
+    state: 'pressed',
+    faults: faultsOfPress({
+      kind,
+      prepared,
+      before,
+      answered,
+      rested,
+      isFocusDropped,
+      windowMovedPx: restedPlace.topPx - place.topPx,
+      isPlaceLink,
+    }),
+    isNavigated: false,
+    focusSender: rested.isFocusElsewhere ? prepared.description : null,
+  }
 }
 
 /** What a pass of presses leaves to the next. */
@@ -933,8 +1655,26 @@ function keepLeft(
 }
 
 /**
- * Presses the controls of a list one after the other, each on the page the presses before have left, and notes what each
- * press did in the tally.
+ * Notes what one press did in the tally.
+ *
+ * @param tally - The read.
+ * @param outcome - What the press did.
+ */
+function tallyPress(
+  tally: PressRead,
+  outcome: Extract<Outcome, { state: 'pressed' }>,
+): void {
+  tally.pressed += 1
+  tally.faults.push(...outcome.faults)
+  // A press that sent the focus elsewhere is one a press near the foot may scroll
+  if (outcome.focusSender !== null) {
+    tally.focusSenders.push(outcome.focusSender)
+  }
+}
+
+/**
+ * Presses the controls of a list one after the other, each on the page the presses before have left with their choices
+ * put back, and notes what each press did in the tally.
  *
  * @param context - The page, what is pressed and how.
  * @param pending - The numbers of the controls to press, in the order they stand.
@@ -952,19 +1692,13 @@ async function pressPass(
   let isFresh = isFreshLoad
   // One control after the other
   for (const index of pending) {
-    const outcome = await pressOne(
-      context.page,
-      context.kind,
-      context.mode,
-      index,
-    )
+    const outcome = await pressOne(context, index)
     // A control that cannot be pressed waits, unless the page is as it arrived
     if (outcome.state === 'left') {
       keepLeft(tally, waiting, index, outcome.why, isFresh)
       continue
     }
-    tally.pressed += 1
-    tally.faults.push(...outcome.faults)
+    tallyPress(tally, outcome)
     isFresh = outcome.isNavigated
     // The page is opened again for the controls that follow
     if (outcome.isNavigated) {
@@ -975,48 +1709,150 @@ async function pressPass(
 }
 
 /**
- * Presses each shown link to a place on the page, or each shown control, of one page, in the order they stand, each
- * brought to the middle of the window first, and says what the presses did.
+ * Walks the page: presses the controls in the order of {@link walkOrder}, each on the page the presses before it left,
+ * and right after a press the controls it brought ({@link markBrought}), each of those once by its words. A control that cannot be pressed in its turn is
+ * passed by: the walk's state is what it is, and a fresh load would not bring it back.
  *
- * The controls are pressed on one load of the page. One that an earlier press took away or covered (a dialog that
- * Cancel closed) waits and is pressed on a fresh load, and a press that loads another document is no fault: the page is
- * opened again and the presses go on with the next control. A control that cannot be pressed on the page as it arrives
- * is counted and left.
+ * @param context - The page, what is pressed and how.
+ * @param tally - The read, which takes the faults and the counts.
+ */
+async function walkPass(context: PassContext, tally: PressRead): Promise<void> {
+  const order = await inPage<number[]>(
+    context.surface.specimen(),
+    walkOrder,
+    [],
+  )
+  const pending = [...order]
+  let brought = 0
+  const seen = new Set(
+    await inPage<string[]>(context.surface.specimen(), markedDescriptions, []),
+  )
+  // One control after the other, what a press brings first
+  for (
+    let index = pending.shift();
+    index !== undefined;
+    index = pending.shift()
+  ) {
+    const outcome = await pressOne(context, index)
+    // A control that the walk cannot reach now is passed by
+    if (outcome.state === 'left') {
+      continue
+    }
+    tallyPress(tally, outcome)
+    // The page is opened again for the controls that follow, and a press that loaded no other page may bring controls
+    if (outcome.isNavigated) {
+      await context.arrive()
+    } else if (brought < MOST_BROUGHT) {
+      const fresh = await inPage<{ index: number; description: string }[]>(
+        context.surface.specimen(),
+        markBrought,
+        [context.kind],
+      ).then((marked) =>
+        marked.filter(({ description }) => !seen.has(description)),
+      )
+      // Each control a press brings is pressed once, whatever element stands for it next time
+      for (const { description } of fresh) {
+        seen.add(description)
+      }
+      brought += fresh.length
+      pending.unshift(...fresh.map(({ index }) => index))
+    }
+  }
+}
+
+/**
+ * Leaves in a list of marked numbers only the ones a pick takes ({@link PressPick}).
  *
- * @param page - The browser's page, in the window and with the touch screen the mode needs.
+ * @param specimen - The specimen's document, marked.
+ * @param count - How many are marked.
+ * @param pick - Which to press.
+ * @returns The numbers to press, in the order they stand.
+ */
+async function pickedOf(
+  specimen: Frame,
+  count: number,
+  pick: PressPick,
+): Promise<number[]> {
+  const every = Array.from({ length: count }, (_, index) => index)
+  // Every marked one
+  if (pick.kind === 'every') {
+    return every
+  }
+  // The ones of the descriptions asked for
+  if (pick.kind === 'described') {
+    return inPage<number[]>(specimen, describedAs, [pick.descriptions])
+  }
+  const places: number[] = []
+  // The links whose press is a jump to a place
+  for (const index of every) {
+    // A link to the specimen's own top is called off by the host and jumps nowhere
+    if (await inPage<boolean>(specimen, leadsToAPlace, [index])) {
+      places.push(index)
+    }
+  }
+  return places
+}
+
+/**
+ * Presses each shown link to a place on the page, or each shown control, of one specimen, in one of the states of
+ * {@link PressState}, and says what the presses did.
+ *
+ * In a state that puts the choices back, the controls are pressed on one load of the page, each brought to its place
+ * first. One that an earlier press took away or covered (a dialog that Cancel closed) waits and is pressed on a fresh
+ * load, and a press that loads another document is no fault: the page is opened again and the presses go on with the
+ * next control. A control that cannot be pressed on the page as it arrives is counted and left. A state that walks
+ * presses on one load in the order of {@link walkOrder}.
+ *
+ * @param surface - Where the specimen is pressed: a page of its own, or an entry's stage.
  * @param open - Opens the page, and waits until it is whole.
  * @param kind - The links or the controls.
  * @param mode - A mouse or a finger.
- * @returns The faults, one line each, how many presses were made, and the controls that could not be pressed.
+ * @param state - The state the presses are made in.
+ * @param pick - Which of the marked links or controls are pressed.
+ * @returns The faults, one line each, how many presses were made, the controls that could not be pressed, the
+ * controls whose press sent the focus elsewhere, how many links lead to a place, and whether the page has an end.
  *
  * @example
  * ```ts
- * await readPresses(page, () => openSpecimen(page, '/specimens/list--resource-list-with-undo'), 'controls', 'mouse')
- * // => { faults: ['button "Remove A short history" was pressed and moves 365px (the window scrolled 365px)'], pressed: 6, left: [] }
+ * await readPresses(pageSurface(page), () => openSpecimen(page, '/specimens/list--resource-list-with-undo'), 'controls', 'mouse', 'arrival', { kind: 'every' })
+ * // => { faults: ['button "Remove A short history" was pressed and moves 365px (the window scrolled 365px)'], pressed: 6, left: [], focusSenders: [], placeLinks: 0 }
  * ```
  */
 export async function readPresses(
-  page: Page,
+  surface: PressSurface,
   open: () => Promise<void>,
   kind: PressKind,
   mode: PressMode,
+  state: PressState,
+  pick: PressPick,
 ): Promise<PressRead> {
   const arrive = async (): Promise<number> => {
     await open()
-    return markPage(page, kind)
+    return markPage(surface.specimen(), kind)
   }
   const count = await arrive()
-  const tally: PressRead = { faults: [], pressed: 0, left: [] }
-  let pending = Array.from({ length: count }, (_, index) => index)
+  const tally: PressRead = {
+    faults: [],
+    pressed: 0,
+    left: [],
+    focusSenders: [],
+    placeLinks:
+      kind === 'links'
+        ? (await pickedOf(surface.specimen(), count, { kind: 'places' })).length
+        : 0,
+  }
+  const rules = STATE_RULES[state]
+  const context: PassContext = { surface, kind, mode, rules, arrive }
+  // A state that walks presses in its own order on the one load
+  if (rules.walks) {
+    await walkPass(context, tally)
+    return tally
+  }
+  let pending = await pickedOf(surface.specimen(), count, pick)
   let isFreshLoad = true
   // A pass presses what it can on one load; what an earlier press took away waits for a pass on a fresh load
   while (pending.length > 0) {
-    const pass = await pressPass(
-      { page, kind, mode, arrive },
-      pending,
-      isFreshLoad,
-      tally,
-    )
+    const pass = await pressPass(context, pending, isFreshLoad, tally)
     pending = pass.waiting
     isFreshLoad = pass.isFreshLoad
     // The controls that waited are pressed on the page as it arrives
@@ -1026,4 +1862,34 @@ export async function readPresses(
     }
   }
   return tally
+}
+
+/**
+ * The surface of a specimen page of its own: the page is the specimen's document, its window is the specimen's, and no
+ * page lies around it.
+ *
+ * @param page - The browser's page, which shows the specimen page.
+ * @returns The surface.
+ *
+ * @example
+ * ```ts
+ * await readPresses(pageSurface(page), open, 'controls', 'mouse', 'arrival', { kind: 'every' })
+ * ```
+ */
+export function pageSurface(page: Page): PressSurface {
+  return {
+    page,
+    specimen: () => page.mainFrame(),
+    windowPlace: async () => {
+      await Promise.resolve()
+      return { leftPx: 0, topPx: 0, scale: 1, pageScrollTopPx: 0 }
+    },
+    holdPageAround: async (): Promise<void> => {
+      await Promise.resolve()
+    },
+    reaches: async () => {
+      await Promise.resolve()
+      return true
+    },
+  }
 }

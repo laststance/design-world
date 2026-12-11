@@ -58,6 +58,18 @@ export const WIDE_CELL_CLASS = 'max-sm:hidden'
 export const FIGURE_CLASS =
   'font-mono leading-none tabular-nums whitespace-nowrap'
 
+/**
+ * The room the page keeps at its foot for what a press takes away above it: the rows that Only show running leaves out,
+ * each as tall as a row (a 40px button, 44px under a finger, its cell's 6px above and below and its top rule), less the
+ * row that says no service is running when it stands in their place ({@link EMPTY_ROW_HEIGHT}). A page that got
+ * shorter pulled a reader at its end up 36 to 73px under the pressed control (#657).
+ */
+export const HELD_ROWS_CLASS =
+  '[--row-height:calc(2.5rem+0.75rem+1px)] any-pointer-coarse:[--row-height:calc(2.75rem+0.75rem+1px)]'
+
+/** The height of the row that says no service is running: its 16px above and below and one line of small text. */
+export const EMPTY_ROW_HEIGHT = 'calc(2rem + 1.25rem)'
+
 /** The row that says no service is running. */
 export const EMPTY_CLASS = 'px-2 py-4 text-sm text-neutral-300'
 

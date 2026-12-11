@@ -108,6 +108,10 @@
           </figcaption>
         </figure>
       </div>
+      <p class="note">
+        Every pair passes at both text sizes. White reads on the base at 6.1 :
+        1, so white is the role's text-on-base colour.
+      </p>
     </section>
 
     <section class="cell wide role role-moss">
@@ -156,6 +160,10 @@
           </figcaption>
         </figure>
       </div>
+      <p class="note">
+        The base used as text reads at 4.3 : 1: it passes for large text only.
+        White reads on the base at 5.29 : 1.
+      </p>
     </section>
 
     <section class="cell wide role role-ember">
@@ -198,6 +206,10 @@
           </figcaption>
         </figure>
       </div>
+      <p class="note">
+        Every pair passes at both text sizes. White reads on the base at 6.06 :
+        1, so white is the role's text-on-base colour.
+      </p>
     </section>
 
     <section class="cell wide role role-sand">
@@ -427,14 +439,19 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
+  /* The four roles stand in one cell of the grid, under the choices, and only the chosen one is seen: the cell keeps the
+     height of the tallest, so a choice moves nothing (DESIGN.md, "A press holds in every state of its specimen"; #657:
+     the choices rose 26px in the stage as a taller role came). Each role ends on its note, so that none leaves a blank
+     band under its pairs ("Room held for a press is a place the layout already has") */
   .sp .role {
-    display: none;
+    grid-area: 2 / 1;
+    visibility: hidden;
   }
   .sp:has(#r-ocean:checked) .role-ocean,
   .sp:has(#r-moss:checked) .role-moss,
   .sp:has(#r-ember:checked) .role-ember,
   .sp:has(#r-sand:checked) .role-sand {
-    display: grid;
+    visibility: visible;
   }
   /* Four pairs stand in one column, in two by two, or in one row of four: a count that divides four, so that no window
      leaves one pair alone on a row */

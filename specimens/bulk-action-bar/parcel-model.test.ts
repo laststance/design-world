@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  everyParcelMessage,
   initialParcelState,
   moveBlockedReason,
   parcelReducer,
@@ -219,4 +220,29 @@ test('a row action says which parcel it opened, and the sample list comes back w
   expect(reset.parcels).toHaveLength(6)
   expect(reset.message).toBe('The sample list is back.')
   expect(unknown.message).toBe('Opened the details of the parcel.')
+})
+
+test('the message line keeps the room of each sentence it can say, at the widest count and for every parcel', () => {
+  // Arrange
+  const asked = [
+    '6 of 6 parcels selected.',
+    'Selection cleared.',
+    'Archived 6 parcels.',
+    'Move is off. Held parcels cannot move.',
+    'Delete 6 parcels? Confirm or cancel.',
+    'Delete cancelled.',
+    'Deleted 6 parcels.',
+    'The sample list is back.',
+    'Opened the details of Parcel 2041.',
+  ]
+
+  // Act
+  const sentences = everyParcelMessage()
+
+  // Assert
+  expect(sentences).toEqual(expect.arrayContaining(asked))
+  expect(sentences.filter((sentence) => sentence.startsWith('Moved '))).toEqual(
+    ['Moved 4 parcels to shelf B.'],
+  )
+  expect(new Set(sentences).size).toBe(sentences.length)
 })

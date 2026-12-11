@@ -68,7 +68,9 @@ interface DeleteQuestionProps {
   readonly onConfirm: () => void
   /**
    * Whether the words (the question and the note) are drawn by the caller, in a place of their own, and only the two
-   * buttons are drawn here; not by default.
+   * buttons are drawn here; not by default. The two buttons then stand Delete first and Cancel second, in the places of
+   * the two actions they replace, so that a second press where Delete stood answers Cancel: in the swapped row the
+   * confirming Delete came under the pointer that had just pressed Delete (#657).
    */
   readonly isTextApart?: boolean
 }
@@ -96,21 +98,36 @@ export function DeleteQuestion({
   onConfirm,
   isTextApart = false,
 }: DeleteQuestionProps): ReactElement {
+  const cancel = (
+    <button
+      className={ACTION_CLASS}
+      onClick={onCancel}
+      ref={cancelRef}
+      type="button"
+    >
+      Cancel
+    </button>
+  )
+  const confirm = (
+    <button className={DANGER_ACTION_CLASS} onClick={onConfirm} type="button">
+      {confirmLabel}
+    </button>
+  )
+  // Buttons whose words stand apart take the actions' places, Cancel where Delete was
+  if (isTextApart) {
+    return (
+      <>
+        {confirm}
+        {cancel}
+      </>
+    )
+  }
   return (
     <>
-      {isTextApart ? null : <p className={COUNT_CLASS}>{question}</p>}
-      <button
-        className={ACTION_CLASS}
-        onClick={onCancel}
-        ref={cancelRef}
-        type="button"
-      >
-        Cancel
-      </button>
-      <button className={DANGER_ACTION_CLASS} onClick={onConfirm} type="button">
-        {confirmLabel}
-      </button>
-      {isTextApart ? null : <p className={BAR_NOTE_CLASS}>{note}</p>}
+      <p className={COUNT_CLASS}>{question}</p>
+      {cancel}
+      {confirm}
+      <p className={BAR_NOTE_CLASS}>{note}</p>
     </>
   )
 }

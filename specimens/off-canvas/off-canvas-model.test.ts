@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  sentencesOfLayout,
   initialOffCanvasState,
   isPageBehindInert,
   isPanelHidden,
@@ -180,4 +181,24 @@ test('Tab wraps round the panel at its last control, and Shift and Tab at its fi
   expect(backwardFromOutside).toBe(3)
   expect(forwardFromMiddle).toBeNull()
   expect(emptyPanel).toBeNull()
+})
+
+test("the phone's status line keeps the room of the five sentences it can say, and the wide layout of its one", () => {
+  // Arrange
+  const layouts = ['phone', 'desktop'] as const
+
+  // Act
+  const [phone, desktop] = layouts.map((layout) => sentencesOfLayout(layout))
+
+  // Assert
+  expect(phone).toHaveLength(5)
+  expect(phone).toContain(
+    'The menu sits off the left edge. It is hidden from the keyboard and from the screen reader, not only from sight.',
+  )
+  expect(phone).toContain(
+    'The panel is closed and focus is back on the menu button, where the reader left off.',
+  )
+  expect(desktop).toEqual([
+    'The same menu stands beside the content. There is no menu button, no scrim and no trap, so Tab goes straight through.',
+  ])
 })

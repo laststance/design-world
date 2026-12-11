@@ -267,18 +267,43 @@ const EMPTY_LIST_STATE: NamedState = {
   sample: <p className={EMPTY_CLASS}>No packs match.</p>,
 }
 
-/** The states that the four variants with check boxes have in common. */
-const SHARED_STATES: readonly NamedState[] = [
-  ...CHECK_BOX_STATES,
-  ...ACTION_STATES,
-  BAR_DELETE_ASKS_STATE,
-  lockedState(
-    <SampleRow isSelected>
-      <span className={PACK_TAG_CLASS}>Locked</span>
-    </SampleRow>,
+/**
+ * The question that Delete asks in the swapped row and the sticky header, whose words stand apart: Delete, then Cancel
+ * where Delete stood.
+ */
+const SWAPPED_DELETE_ASKS_STATE: NamedState = {
+  id: 'delete-asks',
+  name: 'Delete asks again',
+  description:
+    'Delete turns the row into a question with Delete and Cancel, Cancel where Delete stood, and the focus goes to Cancel, the safe answer.',
+  sample: (
+    <div className={SAMPLE_BAR_CLASS}>
+      <p className={COUNT_CLASS}>Delete 3 packs?</p>
+      <SampleAction isDanger label="Delete 3" pinned="rest" />
+      <SampleAction label="Cancel" pinned="rest" />
+    </div>
   ),
-  EMPTY_LIST_STATE,
-]
+}
+
+/**
+ * Lists the states that the four variants with check boxes have in common, with the question their Delete asks.
+ *
+ * @param deleteAsks - The question's state: in a bar, or in the swapped row or the sticky header.
+ * @returns The states.
+ */
+function sharedStates(deleteAsks: NamedState): readonly NamedState[] {
+  return [
+    ...CHECK_BOX_STATES,
+    ...ACTION_STATES,
+    deleteAsks,
+    lockedState(
+      <SampleRow isSelected>
+        <span className={PACK_TAG_CLASS}>Locked</span>
+      </SampleRow>,
+    ),
+    EMPTY_LIST_STATE,
+  ]
+}
 
 /** A sample of the swapped row: the master box, the count, the actions and the cross. */
 function SampleSwappedRow(): ReactElement {
@@ -324,7 +349,7 @@ export const TOOLBAR_SWAP_STATES: readonly NamedState[] = [
       </span>
     ),
   },
-  ...SHARED_STATES,
+  ...sharedStates(SWAPPED_DELETE_ASKS_STATE),
 ]
 
 /** The states of the floating bar: the shared ones, the hidden box, the bar and the key. */
@@ -367,7 +392,7 @@ export const FLOATING_BAR_STATES: readonly NamedState[] = [
       </kbd>
     ),
   },
-  ...SHARED_STATES,
+  ...sharedStates(BAR_DELETE_ASKS_STATE),
 ]
 
 /** The states of the sticky header: the shared ones, the header at rest and the header while packs are ticked. */
@@ -395,7 +420,7 @@ export const STICKY_HEADER_STATES: readonly NamedState[] = [
       'The same row becomes the count and the actions, in the same one line and the same height. Below 768 px Copy to…, Delete and Clear are icons that keep their words as their names. The check boxes of the rows stay in sight.',
     sample: <SampleSwappedRow />,
   },
-  ...SHARED_STATES,
+  ...sharedStates(SWAPPED_DELETE_ASKS_STATE),
 ]
 
 /** A row of the inspector's list in a sample: no check box, a pack's name and its shelf, with the state held by classes. */
@@ -625,5 +650,5 @@ export const SMART_SELECT_STATES: readonly NamedState[] = [
       'As in the toolbar swap, the search row becomes the count and the actions, with the arrow still beside the master box.',
     sample: <SampleSwappedRow />,
   },
-  ...SHARED_STATES,
+  ...sharedStates(SWAPPED_DELETE_ASKS_STATE),
 ]

@@ -340,6 +340,35 @@ export function pasteNoteOf(
 }
 
 /**
+ * Lists every sentence a field's live region can say with the page's own sample, so that the region keeps the room of
+ * the longest from the start: a paste that wrote two more lines, and Send a new code that took them back, moved the
+ * buttons under the region 14px (`DESIGN.md`, "A line that a press writes, and a row that a press moves, keep their
+ * room from the start"; #657).
+ *
+ * The field's {@link PasteField} draws an invisible copy of each in the region's cell. A real paste of a longer text is
+ * the reader's own and is not reserved.
+ *
+ * @param field - The field.
+ * @param sample - The sample its "Paste a sample" button puts through the field's paste rule.
+ * @returns The sentences, each once: the invitation, and the field's verdict for an empty clipboard and for the sample.
+ *
+ * @example
+ * ```ts
+ * pasteNotesOf('code-code', '482913').length // => 3
+ * ```
+ */
+export function pasteNotesOf(field: FieldId, sample: string): string[] {
+  const { paste } = FIELDS[field]
+  return [
+    ...new Set([
+      pasteNoteOf(field, undefined),
+      pasteNoteOf(field, { verdict: paste, characters: 0 }),
+      pasteNoteOf(field, { verdict: paste, characters: sample.length }),
+    ]),
+  ]
+}
+
+/**
  * Writes what a form's own live region says after the last press of a button.
  *
  * @param outcome - What the last press left the form in.

@@ -353,17 +353,28 @@
   }
   /* The status line: the words that say what the button did. The state is held by an invisible popover that the
      button opens (no script), so the line reads "not sent" until the button is pressed and "sent" after it. */
-  .sp .status .sent,
   .sp .again,
   .sp #sent-flag {
     display: none;
   }
-  .sp:has(#sent-flag:popover-open) .status .unsent,
   .sp:has(#sent-flag:popover-open) .primary {
     display: none;
   }
+  /* The two sentences share one cell, the one not said hidden, so that the line is as tall as the longer of them at the
+     page's width: three lines unsent and two sent on a phone moved Send application and Start again 24px (DESIGN.md, "A
+     line that a press writes, and a row that a press moves, keep their room from the start") */
+  .sp .status {
+    display: grid;
+  }
+  .sp .status > span {
+    grid-area: 1 / 1;
+  }
+  .sp .status .sent,
+  .sp:has(#sent-flag:popover-open) .status .unsent {
+    visibility: hidden;
+  }
   .sp:has(#sent-flag:popover-open) .status .sent {
-    display: inline;
+    visibility: visible;
   }
   .sp:has(#sent-flag:popover-open) .again {
     display: inline-flex;

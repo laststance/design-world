@@ -249,13 +249,20 @@
   .sp:has(#sp-corner:checked) .pic.corner {
     display: block;
   }
+  /* The three readings share one cell, so the shown one takes the room of the longest at the page's width: a shorter
+     one pulled the page up 20px under the pressed place at its end on a phone (DESIGN.md, "A line that a press writes,
+     and a row that a press moves, keep their room from the start"; #657) */
+  .sp .read {
+    display: grid;
+  }
   .sp .read span {
-    display: none;
+    grid-area: 1 / 1;
+    visibility: hidden;
   }
   .sp:has(#sp-mid:checked) .read .m,
   .sp:has(#sp-edge:checked) .read .e,
   .sp:has(#sp-corner:checked) .read .c {
-    display: inline;
+    visibility: visible;
   }
   .sp .caution {
     padding: 12px 16px;

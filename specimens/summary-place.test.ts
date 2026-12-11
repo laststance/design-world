@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { keepPressedSummariesInPlace } from './summary-place.ts'
+import { holdInPlace, keepPressedSummariesInPlace } from './summary-place.ts'
 
 /**
  * Puts an exclusive accordion of two sections on the page, the first open, and gives the second summary a place that
@@ -48,6 +48,8 @@ function accordionOfTwo(placesAfterPress: readonly number[]): {
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
+  // A press keeps the page's height on the document itself, which every test shares
+  document.documentElement.style.removeProperty('min-height')
 })
 
 test('opening a section below an open one scrolls the page back by what the fold above takes away', () => {
@@ -95,4 +97,41 @@ test('the reader’s own wheel ends the hold, so the page never scrolls against 
 
   // Assert
   expect(scrolls).toEqual([])
+})
+
+test('a header button that a folding panel above lifts is held under the pointer by its own press, and a hold its signal ends scrolls nothing more', () => {
+  // Arrange
+  vi.useFakeTimers()
+  const { second: held, scrolls: heldScrolls } = accordionOfTwo([212, 212])
+  holdInPlace(held)
+  vi.advanceTimersByTime(500)
+  const { second: ended, scrolls: endedScrolls } = accordionOfTwo([212, 212])
+  const unmount = new AbortController()
+  unmount.abort()
+
+  // Act
+  holdInPlace(ended, unmount.signal)
+  vi.advanceTimersByTime(500)
+
+  // Assert
+  expect(heldScrolls).toEqual([-88])
+  expect(endedScrolls).toEqual([])
+})
+
+test('a press in a static specimen keeps its page as tall as it was, so that a page at its end does not pull the window up', () => {
+  // Arrange
+  const { block } = accordionOfTwo([300])
+  const page = document.documentElement
+  vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 0, 1280, 1612),
+  )
+  keepPressedSummariesInPlace(block)
+  const [openSummary] = block.querySelectorAll('summary')
+
+  // Act
+  openSummary?.click()
+
+  // Assert
+  expect(page.style.minHeight).toBe('1612px')
+  expect(block.style.minHeight).toBe('')
 })

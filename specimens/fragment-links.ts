@@ -405,6 +405,39 @@ function keepScrollThroughJump(
 }
 
 /**
+ * Gives the focus back to a link once the browser has jumped to its place: Chromium and Firefox take the focus from a
+ * pressed link when they jump to a place that takes no focus, and WebKit never gave it one, so that after Cancel or
+ * Create folder (links to the result their `:target` shows) the focus stood on the page body, and a reader who went on
+ * with Tab started from the top (issue #657). The link stays where it was, so the focus goes back to it with no scroll.
+ * A link that the press took out of sight, and a focus that the place or a script took, are left as they are.
+ *
+ * @param link - The link that was pressed.
+ * @param view - The window of the specimen's document.
+ */
+function keepFocusOnLink(link: HTMLAnchorElement, view: Window): void {
+  let timer: number | null = null
+  const giveBack = (): void => {
+    view.removeEventListener('hashchange', giveBack)
+    // The wait ends with the first answer, the jump's or the timer's
+    if (timer !== null) {
+      view.clearTimeout(timer)
+      timer = null
+    }
+    const focused = view.document.activeElement
+    // Only a focus that fell to the body comes back, and only to a link still drawn
+    if (
+      (focused === null || focused === view.document.body) &&
+      link.isConnected &&
+      link.getClientRects().length > 0
+    ) {
+      link.focus({ preventScroll: true })
+    }
+  }
+  view.addEventListener('hashchange', giveBack)
+  timer = view.setTimeout(giveBack, HASHCHANGE_WAIT_MS)
+}
+
+/**
  * Keeps a press on a link that leads inside a specimen from scrolling the page, and says how it answers the press.
  *
  * It exists because a made-up application has links with nowhere to go (a menu row, a "Download" in a header, "open the
@@ -420,6 +453,7 @@ function keepScrollThroughJump(
  *   takes its `:target` state, and the scrollers go back to where they stood before the browser's jump is drawn
  *   ({@link keepScrollThroughJump}), those of the entry page that frames the specimen in its stage too
  *   ({@link scrollOffsetsAround}). A place with no box, to which no browser jumps, holds nothing ({@link mayJumpTo}).
+ *   The focus stays on the link ({@link keepFocusOnLink}).
  * - A link that says its scroll is the subject (`data-scrolls-by-design` with the reason, on the link itself: an error
  *   summary's link to its field, a dot of a snapping scroller; a mark on a box above it exempts nothing) is left to the
  *   browser, as is a press that
@@ -471,6 +505,7 @@ export function holdFragmentLinks(view: Window): () => void {
       () => mayJumpTo(link, target, view),
       view,
     )
+    keepFocusOnLink(link, view)
   }
   view.document.addEventListener('click', hold)
   return (): void => {

@@ -103,13 +103,76 @@ const SAMPLE_VALUES: CredentialValues = {
   password: 'Birch-Lantern-42',
 }
 
+/** What the status line says before anything is pressed. */
+const NOTHING_SENT = 'Nothing has been sent.'
+
+/** What the status line says after Sign in, with every box right and with a box wrong. */
+const SIGN_IN_SENTENCES = {
+  signedIn: 'Signed in. A real page opens your accounts here.',
+  notSignedIn: 'Not signed in. Fix the blocks marked Error.',
+} as const
+
+/** What the status line says after the sample fill. */
+const FILLED = 'The boxes hold sample details.'
+
+/**
+ * Writes what the status line says after a key of the keypad: how many characters the box holds, never which.
+ *
+ * @param field - The box the keypad is open for.
+ * @param length - How many characters the box holds now.
+ * @returns The sentence.
+ */
+function keySentenceOf(field: CredentialField, length: number): string {
+  const { label, maxLength } = BLOCKS[field]
+  return `${label}: ${String(length)} of ${String(maxLength)} characters.`
+}
+
+/**
+ * Writes what the status line says after a press of a recovery route.
+ *
+ * @param route - The route's words.
+ * @returns The sentence.
+ */
+function routeSentenceOf(route: string): string {
+  return `A real page opens "${route}" here.`
+}
+
 /** The page as it first stands: three empty boxes, the password hidden, no keypad. */
 export const INITIAL_CREDENTIALS: CredentialState = {
   values: { branch: '', account: '', password: '' },
   isRevealed: false,
   keypadFor: null,
   wasTried: false,
-  message: 'Nothing has been sent.',
+  message: NOTHING_SENT,
+}
+
+/**
+ * Lists every sentence the status line can say, a keypad's count at its widest (a full box), so that the line keeps the
+ * room of the longest from the start: a shorter sentence after a longer one lifted Fill sample details 20px under the
+ * pointer (`DESIGN.md`, "A line that a press writes, and a row that a press moves, keep their room from the start";
+ * #657).
+ *
+ * The credential blocks specimen draws an invisible copy of each in the status line's cell.
+ *
+ * @param routes - The words of the recovery routes the page offers.
+ * @returns The sentences.
+ *
+ * @example
+ * ```ts
+ * statusSentencesOf(['Forgot your password']).at(-1) // => 'A real page opens "Forgot your password" here.'
+ * ```
+ */
+export function statusSentencesOf(routes: readonly string[]): string[] {
+  return [
+    NOTHING_SENT,
+    SIGN_IN_SENTENCES.signedIn,
+    SIGN_IN_SENTENCES.notSignedIn,
+    FILLED,
+    ...KEYPAD_FIELDS.map((field) =>
+      keySentenceOf(field, BLOCKS[field].maxLength),
+    ),
+    ...routes.map(routeSentenceOf),
+  ]
 }
 
 /**
@@ -194,12 +257,11 @@ function withKeyPressed(
   field: CredentialField,
   key: KeypadKey,
 ): CredentialState {
-  const { maxLength, label } = BLOCKS[field]
-  const text = applyKey(state.values[field], key, maxLength)
+  const text = applyKey(state.values[field], key, BLOCKS[field].maxLength)
   return {
     ...state,
     values: { ...state.values, [field]: text },
-    message: `${label}: ${String(text.length)} of ${String(maxLength)} characters.`,
+    message: keySentenceOf(field, text.length),
   }
 }
 
@@ -248,19 +310,19 @@ export function credentialReducer(
         wasTried: true,
         message:
           wrongFields(state.values).length === 0
-            ? 'Signed in. A real page opens your accounts here.'
-            : 'Not signed in. Fix the blocks marked Error.',
+            ? SIGN_IN_SENTENCES.signedIn
+            : SIGN_IN_SENTENCES.notSignedIn,
       }
     case 'recover':
       return {
         ...state,
-        message: `A real page opens "${action.route}" here.`,
+        message: routeSentenceOf(action.route),
       }
     case 'fill':
       return {
         ...state,
         values: SAMPLE_VALUES,
-        message: 'The boxes hold sample details.',
+        message: FILLED,
       }
   }
 }

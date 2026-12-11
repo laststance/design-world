@@ -12,6 +12,7 @@
   - paragraph: "Rag serif: feet on the strokes"
   - paragraph: "Rag sans-serif: plain ends"
   - 'heading "Try it: reading size" [level=2]'
+  - paragraph: Body text set in a serif stays at 16 px or more.
   - group "Size of the paragraph":
     - text: Size of the paragraph
     - radio "16 px" [checked]
@@ -21,4 +22,3 @@
     - radio "20 px"
     - text: 20 px
   - paragraph: The team sent the March invoice on Friday. The client paid it three days later, and the file moved to the archive. Each task in the project now shows a clear owner and a due date.
-  - paragraph: Body text set in a serif stays at 16 px or more.

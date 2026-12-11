@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from 'react'
+import { useEffect, useLayoutEffect, useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
@@ -19,6 +19,9 @@ import {
 } from './tinted-tabs-model.ts'
 import { AddressField, SpaceDots, TabList } from './tinted-tabs-parts.tsx'
 import { TINTED_TABS_STATES } from './tinted-tabs-states.tsx'
+
+/** The room under the tab on screen, above the sidebar's foot, when the sidebar brings it up on arrival: its padding. */
+const SIDEBAR_FOOT_ROOM_PX = 12
 
 /**
  * Sidebar layout, Tinted tab sidebar: a made-up browser whose tabs live in a translucent sidebar instead of a strip. The
@@ -52,6 +55,29 @@ export default function TintedTabs(): ReactElement {
     }
     ;(state.isSidebarOpen ? hideRef : showRef).current?.focus()
   }, [state.isSidebarOpen])
+  const sidebarRef = useRef<HTMLElement>(null)
+  // On arrival the sidebar shows the tab on screen whole: in a short window (a phone's stage, 342 by 576) the tab stood
+  // under the sidebar's foot, where the page card begins, and only its top edge showed (#771)
+  useLayoutEffect(() => {
+    const sidebar = sidebarRef.current
+    const current = sidebar?.querySelector<HTMLElement>('[aria-current="true"]')
+    // A sidebar with no tab on screen has nothing to show
+    if (
+      sidebar === null ||
+      sidebar === undefined ||
+      current === null ||
+      current === undefined
+    ) {
+      return
+    }
+    const hiddenPx =
+      current.getBoundingClientRect().bottom -
+      (sidebar.getBoundingClientRect().bottom - SIDEBAR_FOOT_ROOM_PX)
+    // Only a tab that the sidebar's foot cuts is brought up, by what it lacks
+    if (hiddenPx > 0) {
+      sidebar.scrollTop += hiddenPx
+    }
+  }, [])
   const toggle = (): void => {
     hasToggled.current = true
     dispatch({ type: 'toggle-sidebar' })
@@ -64,6 +90,7 @@ export default function TintedTabs(): ReactElement {
           <aside
             aria-label="Browser sidebar"
             id="browser-sidebar"
+            ref={sidebarRef}
             className={`${state.isSidebarOpen ? 'flex' : 'hidden'} ${BROWSER_SIDEBAR_CLASS} ${tint.sidebar}`}
           >
             <div className="flex items-center gap-2">

@@ -638,3 +638,49 @@ test('holds a press on a fragment link whose fragment is already active in the a
   // Assert
   expect(isHeld).toBe(true)
 })
+
+test('gives the focus back to a link to a place once the browser has jumped there and left the focus on the page body, with no scroll', () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="cancel" href="#closed">Cancel</a><p id="closed">A real page closes the card here.</p></main>',
+  )
+  const link = document.querySelector<HTMLAnchorElement>('#cancel')
+  const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+  onTestFinished(() => {
+    focus.mockRestore()
+  })
+  isPressHeld('#cancel')
+  link?.blur()
+
+  // Act
+  window.dispatchEvent(new Event('hashchange'))
+
+  // Assert
+  expect(document.activeElement).toBe(link)
+  expect(focus).toHaveBeenLastCalledWith({ preventScroll: true })
+})
+
+test('leaves the focus where the place or a script put it after a jump, and gives none to a link that the press took out of sight', () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="cancel" href="#closed">Cancel</a><p id="closed">Closed.</p><a id="hide" href="#gone">Hide</a><p id="gone">Gone.</p><input id="field" aria-label="Name"></main>',
+  )
+  const field = document.querySelector<HTMLInputElement>('#field')
+  isPressHeld('#cancel')
+  field?.focus()
+  window.dispatchEvent(new Event('hashchange'))
+  const afterAField = document.activeElement
+  field?.blur()
+  // happy-dom lays out nothing: the pressed link has no box, as a link its press hides has none in a browser
+  Object.defineProperty(document.querySelector('#hide'), 'getClientRects', {
+    value: () => [],
+  })
+  isPressHeld('#hide')
+
+  // Act
+  window.dispatchEvent(new Event('hashchange'))
+
+  // Assert
+  expect(afterAField).toBe(field)
+  expect(document.activeElement).toBe(document.body)
+})

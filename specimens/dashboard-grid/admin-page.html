@@ -302,6 +302,18 @@
     --pad: 10px;
     --gap: 8px;
   }
+  /* The page keeps its height at its foot: Compact takes 6px of padding off each side of every row of panels and 4px
+     off each gap between rows, and that room stands under the board, the page's last part, so that a reader at the
+     page's end is not pulled up 60px under the pressed density (DESIGN.md, "A press holds in every state of its
+     specimen"; #657). The board has six rows on a phone and four from 640px. */
+  .sp:has(#dk:checked) .board {
+    margin-bottom: calc(6 * 2 * (16px - 10px) + 5 * (12px - 8px));
+  }
+  @media (min-width: 640px) {
+    .sp:has(#dk:checked) .board {
+      margin-bottom: calc(4 * 2 * (16px - 10px) + 3 * (12px - 8px));
+    }
+  }
   .sp .board {
     display: grid;
     gap: var(--gap);

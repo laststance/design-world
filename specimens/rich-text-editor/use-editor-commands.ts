@@ -162,7 +162,9 @@ export function useEditorCommands(
         return
       }
       region.replaceChildren()
-      region.focus()
+      // The focus comes with no scroll: a browser scrolled the stage's window to the region, and Clear note went 201px
+      // down from under the finger that pressed it (#657)
+      region.focus({ preventScroll: true })
       readRegion('Note cleared. The placeholder shows.')
     },
     loadSample: (): void => {

@@ -64,9 +64,13 @@ export const TOOLTIP_CLASS =
 export const EMPTY_SECTION_CLASS =
   'rounded-xl border border-dashed border-white/25 px-4 py-5 text-center text-sm text-stone-300'
 
-/** The slot under the list where the toast stands: it keeps its height whether a toast is in it or not. */
+/**
+ * The slot under the list where the toast stands: it keeps its height whether a toast is in it or not. Its height is
+ * the toast's: the 44px Dismiss, the toast's 4px above and below and its border, the slot's 8px above and below and its
+ * top rule; a slot of 64px shrank 7px when Undo took the toast away (#657).
+ */
 export const TOAST_SLOT_CLASS =
-  'flex min-h-16 shrink-0 items-center border-t border-white/10 bg-stone-950 px-3 py-2 md:px-6'
+  'flex min-h-[calc(2.75rem+0.5rem+2px+1rem+1px)] shrink-0 items-center border-t border-white/10 bg-stone-950 px-3 py-2 md:px-6'
 
 /** The toast: a raised card with its words and its Undo button. */
 export const TOAST_CLASS =

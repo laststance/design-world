@@ -5,6 +5,7 @@ import { SPECIMENS } from 'virtual:design-world/specimen-registry'
 import { revealFocusedElements } from './focus-reveal.ts'
 import { holdFragmentLinks } from './fragment-links.ts'
 import { connectSpecimenFrame, holdFramedPage } from './frame-bridge.ts'
+import { holdLabelPresses } from './label-presses.ts'
 import {
   keepTabInOpenDialogs,
   returnFocusFromPopovers,
@@ -140,6 +141,8 @@ function FrameBridge({
   useEffect(() => revealFocusedElements(window), [])
   // A link that leads to the box that holds it (the specimen's own top) leaves the page where it is
   useEffect(() => holdFragmentLinks(window), [])
+  // A press on a label that draws a hidden choice leaves the page where it is, also near the window's foot
+  useEffect(() => holdLabelPresses(window), [])
   // Every engine scrolls a focused horizontal region with the arrow, Home and End keys
   useEffect(() => scrollRegionsByKey(window), [])
   // A popover that closes gives the focus back to its button, in every engine

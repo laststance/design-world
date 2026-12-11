@@ -468,4 +468,42 @@ test.describe('on a laptop with a mouse and a keyboard', () => {
     expect(closed.violations).toEqual([])
     expect(open.violations).toEqual([])
   })
+
+  // protects=in the entry's stage an Escape inside the open panel shuts the panel and hands the focus to Menu, and only a
+  // second Escape leaves the specimen (#667, pr608-dr-102); fails_when=the first Escape also leaves the specimen and puts
+  // the focus on "Operate the specimen"; no_claim=the stage's own ways of leaving (the strip, Shift and Tab)
+  test("in the entry's stage one Escape shuts the open panel with the focus on Menu, and a second leaves the specimen", async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/atlas/devices/off-canvas?variant=off-canvas--phone')
+    const view = page.locator('.stage-view')
+    await expect(view).toHaveAttribute('data-phase', 'ready', {
+      timeout: 15_000,
+    })
+    await page.getByRole('button', { name: 'Operate the specimen' }).click()
+    await expect(view).toHaveAttribute('data-entered', '')
+    const frame = page.frameLocator('iframe.stage-frame')
+    await frame.getByRole('button', { name: 'Menu' }).click()
+    await expect(frame.locator('[data-off-canvas-state]')).toHaveText('Open')
+
+    // Act
+    await page.keyboard.press('Escape')
+    await expect(frame.locator('[data-off-canvas-state]')).toHaveText(
+      'Focus returned',
+    )
+    const enteredAfterFirst = await view.getAttribute('data-entered')
+    const menuFocused = await frame
+      .getByRole('button', { name: 'Menu' })
+      .evaluate((button) => document.activeElement === button)
+    await page.keyboard.press('Escape')
+
+    // Assert
+    expect(enteredAfterFirst).toBe('')
+    expect(menuFocused).toBe(true)
+    await expect(view).not.toHaveAttribute('data-entered')
+    await expect(
+      page.getByRole('button', { name: 'Operate the specimen' }),
+    ).toBeFocused()
+  })
 })

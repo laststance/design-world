@@ -326,15 +326,6 @@ const DOCKED_VARIANTS = VARIANTS.filter(
 )
 
 /**
- * The five docked notices that stand 16px above the window's foot: the cards and the corner panels. The two bars flush
- * with the foot still scroll the page in WebKit a moment after a focus, which issue #724 holds.
- */
-const DOCKED_CARDS = DOCKED_VARIANTS.filter(
-  (variant) =>
-    variant.slug !== 'bottom-bar-manage' && variant.slug !== 'three-column-bar',
-)
-
-/**
  * Presses a control with the mouse at the middle of its box, as a reader does: Playwright's `click` first scrolls a
  * control that stands in the scroller's 64px padding band, which a reader's mouse never does.
  *
@@ -350,8 +341,8 @@ async function pressWithMouse(page: Page, control: Locator): Promise<void> {
   )
 }
 
-// Each docked card or panel, in a laptop's and in a phone's window
-for (const variant of DOCKED_CARDS) {
+// Each docked notice (the two bars flush with the window's foot too, issue #724), in a laptop's and in a phone's window
+for (const variant of DOCKED_VARIANTS) {
   // A laptop's window and a phone's
   for (const size of WINDOWS) {
     test(`${variant.slug} at ${String(size.width)} px: each control of the docked notice takes the focus without scrolling the page`, async ({
@@ -384,7 +375,8 @@ for (const variant of DOCKED_CARDS) {
       }
 
       // Assert
-      // Chromium scrolled 31 px for each button of the card at 1280 px, and the sample bar's first line went under the window's top
+      // Chromium scrolled 31 px for each button of the card at 1280 px, and WebKit about 290 px a moment after a focus on a bar's
+      // button: the sample bar's first line went under the window's top
       expect(count).toBeGreaterThan(0)
       expect(places).toEqual(places.map(() => 0))
     })

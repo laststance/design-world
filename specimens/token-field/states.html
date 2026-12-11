@@ -8,10 +8,12 @@
     <section class="cell wide">
       <h2 class="state">Rest</h2>
       <p class="note">
-        Press the cross on a token to remove only that one. Restore brings them
-        back. The caret waits after the last token.
+        Press the cross on a token to remove only that one: its place stays,
+        dashed, so that nothing else moves. Restore brings them back. The caret
+        waits after the last token; this page has no script, so Return keeps the
+        typed text and makes no token of it.
       </p>
-      <form class="stack">
+      <form class="stack" method="dialog">
         <div class="tf">
           <span class="tok rm"
             ><span class="t">design@example.com</span
@@ -359,17 +361,28 @@
     border-radius: 50%;
     cursor: pointer;
   }
+  /* The hover disc and the keyboard's ring stand round the cross's mark, clear of the token's words, while the hit area
+     stays the 44px circle: drawn on the hit area, they covered the last letter ("billing@example.co|m", #691) */
+  .sp .xb::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+  }
   @media (hover: hover) {
-    .sp .xb:hover {
+    .sp .xb:hover::before {
       background: #2c4a73;
     }
   }
   .sp .xb input:focus-visible {
     outline: none;
   }
-  .sp .xb:has(input:focus-visible) {
+  .sp .xb:has(input:focus-visible)::before {
     outline: 3px solid #7cb7ff;
-    outline-offset: -3px;
+    outline-offset: 2px;
   }
   .sp .xg {
     position: relative;
@@ -396,8 +409,16 @@
   .sp .xg::after {
     transform: rotate(-45deg);
   }
+  /* A removed token keeps its place, empty and dashed, so that the field keeps its lines: a field that lost its
+     tokens was 138px shorter on a phone, and Restore recipients, under it, went 138px down from under the pointer as
+     they came back (DESIGN.md, "A press moves nothing under the pointer"; #657) */
   .sp .tok.rm:has(input:checked) {
-    display: none;
+    border-style: dashed;
+    border-color: #5d82b3;
+    background: transparent;
+  }
+  .sp .tok.rm:has(input:checked) > * {
+    visibility: hidden;
   }
   .sp .typed {
     padding: 0 4px;

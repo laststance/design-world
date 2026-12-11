@@ -975,11 +975,18 @@
     line-height: 1.4;
     color: #e6e6e6;
   }
+  /* The six sentences share one cell, so the line keeps the room of the longest at the page's width: Clear selection
+     brought back the two lines of "Nothing picked" on a phone and went 21px down under the finger that pressed it
+     (DESIGN.md, "A line that a press writes, and a row that a press moves, keep their room from the start"; #657) */
+  .sp .detail {
+    display: grid;
+  }
   .sp .detail span {
-    display: none;
+    grid-area: 1 / 1;
+    visibility: hidden;
   }
   .sp .detail .d0 {
-    display: inline;
+    visibility: visible;
     color: #b3b3b3;
   }
 
@@ -1142,10 +1149,10 @@
     }
   }
   .sp .chart:has(#a1:checked) .d1 {
-    display: inline;
+    visibility: visible;
   }
   .sp .chart:has(#a1:checked) .d0 {
-    display: none;
+    visibility: hidden;
   }
   .sp .chart:has(#a2:focus-visible) .s2 {
     transform: translate(var(--dx), var(--dy));
@@ -1178,10 +1185,10 @@
     }
   }
   .sp .chart:has(#a2:checked) .d2 {
-    display: inline;
+    visibility: visible;
   }
   .sp .chart:has(#a2:checked) .d0 {
-    display: none;
+    visibility: hidden;
   }
   .sp .chart:has(#a3:focus-visible) .s3 {
     transform: translate(var(--dx), var(--dy));
@@ -1214,10 +1221,10 @@
     }
   }
   .sp .chart:has(#a3:checked) .d3 {
-    display: inline;
+    visibility: visible;
   }
   .sp .chart:has(#a3:checked) .d0 {
-    display: none;
+    visibility: hidden;
   }
   .sp .chart:has(#a4:focus-visible) .s4 {
     transform: translate(var(--dx), var(--dy));
@@ -1250,10 +1257,10 @@
     }
   }
   .sp .chart:has(#a4:checked) .d4 {
-    display: inline;
+    visibility: visible;
   }
   .sp .chart:has(#a4:checked) .d0 {
-    display: none;
+    visibility: hidden;
   }
   .sp .chart:has(#a5:focus-visible) .s5 {
     transform: translate(var(--dx), var(--dy));
@@ -1286,10 +1293,10 @@
     }
   }
   .sp .chart:has(#a5:checked) .d5 {
-    display: inline;
+    visibility: visible;
   }
   .sp .chart:has(#a5:checked) .d0 {
-    display: none;
+    visibility: hidden;
   }
   .sp .c6 {
     fill: #ffe066;

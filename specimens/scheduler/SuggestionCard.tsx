@@ -114,6 +114,7 @@ export function SuggestionCard({
         <div className="flex gap-2">
           <button
             className={SCHEDULER_ANSWER_CLASS}
+            data-suggestion-answer=""
             onClick={onYes}
             type="button"
           >

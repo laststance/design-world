@@ -4,7 +4,7 @@
   - list:
     - listitem: Invoice 1041 Design Q3 Quarterly planning workshop notes for the whole team
   - heading "Removable" [level=2]
-  - paragraph: Press the cross or Space on it to remove only that tag. Restore brings them back.
+  - paragraph: "Press the cross or Space on it to remove only that tag: its place stays, dashed, so that nothing else moves. Restore brings them back."
   - text: Design
   - checkbox "Remove design"
   - text: Remove design Urgent

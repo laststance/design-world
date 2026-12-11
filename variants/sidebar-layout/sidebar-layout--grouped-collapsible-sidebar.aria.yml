@@ -32,12 +32,12 @@
       - link "Field trips":
         - /url: "#"
 - main:
-  - button "Hide sidebar" [expanded]
   - navigation "Breadcrumb":
     - list:
       - listitem:
         - button "Pipelines"
       - listitem: Schedules
+  - button "Hide sidebar" [expanded]
   - heading "Schedules" [level=1]
   - status: Showing Schedules under Pipelines.
   - term: Open items

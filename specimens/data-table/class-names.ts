@@ -48,8 +48,13 @@ export const BUTTON_CLASS = `inline-flex h-10 any-pointer-coarse:h-11 shrink-0 i
 /** The line that says how many files show and how they are sorted. */
 export const SUMMARY_CLASS = 'text-sm text-neutral-200 tabular-nums'
 
-/** The slot of the bulk actions: it keeps its height with or without a selection, so that the table never shifts. */
-export const BULK_SLOT_CLASS = 'flex min-h-11 flex-wrap items-center gap-3'
+/**
+ * The slot of the bulk actions: it keeps its height with or without a selection, so that the table never shifts. Its
+ * height is the bar's: a button of 40px (44px for a finger), the bar's 4px above and below, and its border; a slot of
+ * 44px grew 6 to 10px when the bar came, under the row check box just pressed (#657).
+ */
+export const BULK_SLOT_CLASS =
+  'flex min-h-[calc(2.5rem+0.5rem+2px)] any-pointer-coarse:min-h-[calc(2.75rem+0.5rem+2px)] flex-wrap items-center gap-3'
 
 /** The bar of the bulk actions that stands in the slot while rows are selected. */
 export const BULK_BAR_CLASS =

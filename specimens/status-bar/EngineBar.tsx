@@ -19,9 +19,11 @@ import {
   DOT_ON_CLASS,
   DOT_STARTING_CLASS,
   EMPTY_CLASS,
+  EMPTY_ROW_HEIGHT,
   FIGURE_CLASS,
   FIGURE_NAME_CLASS,
   HEAD_CELL_CLASS,
+  HELD_ROWS_CLASS,
   HIGH_CLASS,
   HIGH_MARK_CLASS,
   NOTE_CLASS,
@@ -56,6 +58,23 @@ const DOT_CLASS: Record<EnginePhase, string> = {
 }
 
 /** The words of the engine button for each phase: it stops a running engine and starts a stopped one. */
+/** What the page says under its controls while the engine is stopped. */
+const STOPPED_NOTE = 'The engine is not running, so no service can be switched.'
+
+/**
+ * Gives the height of the room the page keeps at its foot for the rows the switch leaves out.
+ *
+ * @param heldRows - How many rows the switch leaves out.
+ * @param isEmptyShown - Whether the row that says no service is running stands in their place.
+ * @returns A CSS length.
+ */
+function heldRowsHeight(heldRows: number, isEmptyShown: boolean): string {
+  // The row that says no service is running takes part of the room it stands in
+  return isEmptyShown
+    ? `calc(${String(heldRows)} * var(--row-height) - ${EMPTY_ROW_HEIGHT})`
+    : `calc(${String(heldRows)} * var(--row-height))`
+}
+
 const ENGINE_BUTTON_WORDS: Record<EnginePhase, string> = {
   running: 'Stop engine',
   starting: 'Starting',
@@ -138,11 +157,7 @@ export default function EngineBar(): ReactElement {
             </Field.Label>
           </Field.Root>
         </div>
-        {isUp ? null : (
-          <p className={NOTE_CLASS}>
-            The engine is not running, so no service can be switched.
-          </p>
-        )}
+        {isUp ? null : <p className={NOTE_CLASS}>{STOPPED_NOTE}</p>}
         <table className={TABLE_CLASS}>
           <caption className="sr-only">Services of the engine</caption>
           <thead>
@@ -226,6 +241,25 @@ export default function EngineBar(): ReactElement {
           </tbody>
         </table>
         <StateKey />
+        {/* The page keeps its height at its foot: the note a stopped engine shows and the rows the switch leaves out stand
+            here, unseen, while they are away, so that a reader at the page's end is not pulled up under the press */}
+        <div aria-hidden="true" className="invisible -mt-4">
+          {isUp ? (
+            <p
+              className={`mt-4 ${NOTE_CLASS} before:content-[attr(data-sentence)]`}
+              data-sentence={STOPPED_NOTE}
+            />
+          ) : null}
+          <div
+            className={HELD_ROWS_CLASS}
+            style={{
+              height: heldRowsHeight(
+                state.services.length - services.length,
+                services.length === 0,
+              ),
+            }}
+          />
+        </div>
       </div>
       <div aria-label="Engine status" className={BAR_CLASS} role="group">
         <p className={BAR_ENGINE_CLASS} role="status">

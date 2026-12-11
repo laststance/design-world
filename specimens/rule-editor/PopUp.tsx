@@ -2,6 +2,8 @@ import { Select } from '@base-ui/react/select'
 import { use } from 'react'
 import type { ReactElement } from 'react'
 
+import { holdPageAroundPress } from '../label-presses.ts'
+
 import {
   POPUP_CLASS,
   POPUP_ITEM_CLASS,
@@ -73,6 +75,10 @@ export function PopUp({
         className={POPUP_TRIGGER_CLASS}
         data-focus-key={focusKey}
         data-specimen-start={isStart ? '' : undefined}
+        onClick={(event) => {
+          // The list takes the focus as it opens: the page around the button stays where the press found it
+          holdPageAroundPress(event.currentTarget)
+        }}
       >
         <Select.Value className="truncate" />
         <Select.Icon className="shrink-0 text-neutral-300">

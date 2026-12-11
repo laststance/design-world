@@ -423,6 +423,15 @@
   .sp:has(#g4:checked) {
     --g: 4;
   }
+  /* The page keeps its height at its foot: the card is 2 x (padding + gap) x unit taller than its frame and blocks,
+     160px at the largest steps (6 and 4 on the 8px unit), and the room a smaller choice leaves stands under the last
+     card, where nothing follows, so that a reader at the page's end is not pulled up under the pressed step (it went 8
+     to 16px; DESIGN.md, "A press holds in every state of its specimen"; #657). */
+  .sp > .grid {
+    margin-bottom: calc(
+      (2 * (6 + 4) * 8 - 2 * (var(--p) + var(--g)) * var(--u)) * 1px
+    );
+  }
   .sp .card {
     display: grid;
     gap: calc(var(--g) * var(--u) * 1px);

@@ -3,7 +3,7 @@ import type { KeyboardEvent, ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 
-import { BAR_CLASS } from './class-names.ts'
+import { BAR_CLASS, LIST_FOCUS_CLASS } from './class-names.ts'
 import { PACK_TOOLBAR_CLASS } from './pack-class-names.ts'
 import { FLOATING_BAR_STATES } from './pack-states.tsx'
 import {
@@ -32,13 +32,14 @@ function packIdOf(target: EventTarget): string | null {
 }
 
 /**
- * Bulk action bar, Floating bar: a list of made-up packs with its search on top that never changes. A row shows its check
- * box only while the pointer is on it, the keyboard is inside it or the pack is ticked, and a touch screen shows them all.
- * Ticking a pack makes a bar rise at the bottom centre with the count, Copy to… and Delete with the count in the verb and
- * a cross, and the end of the list keeps room for it. The bar leaves as it came, sinking and fading over the same 150 ms
- * (with no motion it is gone at once), and is out of reach while it goes. The x key ticks or unticks the row under the
- * pointer, or the row the keyboard is in. Shift-pressing a second box ticks a range, Ctrl or Command with A ticks every
- * shown pack and Escape puts the bar away.
+ * Bulk action bar, Floating bar: a list of made-up packs with its search on top that never changes. A row shows its
+ * check box only while the pointer is on it, the keyboard is inside it or the pack is ticked, and a touch screen shows
+ * them all. Ticking a pack makes a bar rise at the bottom centre with the count, Copy to… and Delete with the count in
+ * the verb and a cross, and the end of the list keeps room for it. The bar leaves as it came, sinking and fading over
+ * the same 150 ms (with no motion it is gone at once), and is out of reach while it goes; the list takes the focus back
+ * from a button of the bar that goes. The x key ticks or unticks the row under the pointer, or the row the keyboard is
+ * in. Shift-pressing a second box ticks a range, Ctrl or Command with A ticks every shown pack and Escape puts the bar
+ * away.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `bulk-action-bar--floating-bar`.
  * The state a specimen starts in makes no difference to a list, so it takes no props.
@@ -51,7 +52,8 @@ function packIdOf(target: EventTarget): string | null {
  * ```
  */
 export default function FloatingBar(): ReactElement {
-  const { state, dispatch, count, onKeyDown } = usePackList()
+  const { state, dispatch, count, returnFocusRef, onKeyDown } =
+    usePackList<HTMLDivElement>()
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   // The bar stays on the page while it leaves, drawn from the selection it was last drawn from
   const { shown: barState, isLeaving } = useBarExit(state, count > 0)
@@ -82,14 +84,18 @@ export default function FloatingBar(): ReactElement {
           <div className={PACK_TOOLBAR_CLASS}>
             <PackSearchFields dispatch={dispatch} state={state} />
           </div>
-          <PackRows
-            dispatch={dispatch}
-            isCheckShown={false}
-            onHover={(id, isOver) => {
-              setHoveredId(isOver ? id : null)
-            }}
-            state={state}
-          />
+          {/* The list takes the focus back when Copy to…, Delete or Clear takes the bar away from under it: the bar has
+              no check box of the page to hand it to, and the focus fell to the page's body (#657) */}
+          <div className={LIST_FOCUS_CLASS} ref={returnFocusRef} tabIndex={-1}>
+            <PackRows
+              dispatch={dispatch}
+              isCheckShown={false}
+              onHover={(id, isOver) => {
+                setHoveredId(isOver ? id : null)
+              }}
+              state={state}
+            />
+          </div>
           {barState === null ? null : (
             <div
               aria-label="Actions for the ticked packs"

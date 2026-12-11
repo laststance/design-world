@@ -170,7 +170,7 @@ test.describe('on a laptop and a tablet', () => {
     })
   }
 
-  test('a press on a project of the decay timeline marks it and reads its bands in words, and the arrow keys move the cursor', async ({
+  test('a press on a project of the decay timeline marks it and lights its bands in words, and the arrow keys move the cursor', async ({
     page,
   }) => {
     // Arrange
@@ -191,8 +191,15 @@ test.describe('on a laptop and a tablet', () => {
       'Active 4 weeks, then quiet 3 weeks, then active 2 weeks, then quiet 2 weeks, then active 2 weeks.',
     )
     await expect(page.locator('#w4')).toBeChecked()
-    await expect(page.locator('.row:has(#w4) .next')).toBeVisible()
-    await expect(page.locator('.row:has(#w3) .next')).toBeHidden()
+    // Every row says its weeks in words, and only the chosen row's words are lit
+    await expect(page.locator('.row:has(#w4) .next')).toHaveCSS(
+      'color',
+      'rgb(169, 208, 255)',
+    )
+    await expect(page.locator('.row:has(#w3) .next')).toHaveCSS(
+      'color',
+      'rgb(179, 179, 179)',
+    )
   })
 
   test('the decay timeline has no axe violation arrived and with another project marked', async ({
@@ -457,7 +464,7 @@ test.describe('motion', () => {
     })
   }
 
-  test('a project chosen in the decay timeline starts a change of its ground and of its mark, when the reader accepts motion', async ({
+  test('a project chosen in the decay timeline starts a change of its ground, of its mark and of its words, when the reader accepts motion', async ({
     page,
   }) => {
     // Arrange
@@ -471,7 +478,7 @@ test.describe('motion', () => {
     )
 
     // Assert
-    expect(started).toEqual(['background-color', 'border-left-color'])
+    expect(started).toEqual(['background-color', 'border-left-color', 'color'])
   })
 
   test('a look-back chosen in the morning delta starts a change of its ground, its edge and its line, when the reader accepts motion', async ({

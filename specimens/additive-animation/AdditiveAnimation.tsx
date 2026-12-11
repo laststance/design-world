@@ -3,7 +3,6 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { EffectStatus } from '../shared/EffectStatus.tsx'
-import { STATUS_PANEL_CLASS } from '../shared/transport-class-names.ts'
 import { useReducedMotion } from '../shared/use-reduced-motion.ts'
 
 import { canAnimate, hasCompositeAdd } from './additive-dom.ts'
@@ -20,7 +19,11 @@ import {
 } from './additive-model.ts'
 import type { Direction } from './additive-model.ts'
 import { AdditiveControls } from './AdditiveControls.tsx'
-import { LANES_CLASS, PAGE_CLASS } from './class-names.ts'
+import {
+  LANES_CLASS,
+  PAGE_CLASS,
+  STATUS_PANEL_ROOM_CLASS,
+} from './class-names.ts'
 import { Lane } from './Lane.tsx'
 import { StateKey } from './StateKey.tsx'
 import { useMoves } from './use-moves.ts'
@@ -123,7 +126,7 @@ export default function AdditiveAnimation(): ReactElement {
         <EffectStatus
           detail={`Replace ends at ${describePoint(place)} · Add ends at ${describePoint(place)}`}
           message={state.message}
-          panelClassName={`${STATUS_PANEL_CLASS} tabular-nums`}
+          panelClassName={STATUS_PANEL_ROOM_CLASS}
           phaseName={PHASE_NAMES[phaseOf(state)]}
         />
         <AdditiveControls

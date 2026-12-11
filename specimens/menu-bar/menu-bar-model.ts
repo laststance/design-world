@@ -174,6 +174,36 @@ export function menuBarReducer(
 }
 
 /**
+ * Writes every sentence the status line can say: the first one, and what each choice of the three menus writes, through
+ * {@link menuBarReducer} itself, so that no sentence is typed twice. The status line keeps the room of the longest of
+ * them from the start, so that a choice that writes a longer one moves nothing below the line on a phone (#657).
+ *
+ * @returns The sentences, the first one first.
+ *
+ * @example
+ * ```ts
+ * everyMessage()[1] // => 'Chose New note. The menu closed.'
+ * ```
+ */
+export function everyMessage(): readonly string[] {
+  const start = initialMenuBarState()
+  // Every item that acts, from both menus of items; a separator writes nothing
+  const chosen = [...FILE_ROWS, ...EDIT_ROWS].flatMap((row) =>
+    row.type === 'item'
+      ? [menuBarReducer(start, { type: 'choose', label: row.label }).message]
+      : [],
+  )
+  const ruler = [true, false].map(
+    (checked) => menuBarReducer(start, { type: 'ruler', checked }).message,
+  )
+  const sizes = TEXT_SIZES.map(
+    (size) =>
+      menuBarReducer(start, { type: 'size', textSize: size.value }).message,
+  )
+  return [start.message, ...chosen, ...ruler, ...sizes]
+}
+
+/**
  * Who lit the item that stands highlighted: the keys (an arrow, a typed letter, the opening of a menu by the keyboard) or
  * the pointer (a mouse, a pen or a finger). The fill of the highlight is both's; the outline inside it is the keys' alone.
  */

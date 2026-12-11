@@ -55,22 +55,24 @@
       </label>
     </div>
   </fieldset>
-  <p class="rs-detail rs-d1">
-    <strong>1 Primary</strong> carries the main button and the links. Its label
-    is white, because white on #4a2fd6 reads at 7.9&nbsp;to&nbsp;1.
-  </p>
-  <p class="rs-detail rs-d2">
-    <strong>2 Primary dark</strong> is for the pressed state and the app bar.
-    Its label is white, at 13.0&nbsp;to&nbsp;1.
-  </p>
-  <p class="rs-detail rs-d3">
-    <strong>3 Accent</strong> marks what is new or on. Its label flips to the
-    dark ink, because white on #3fd0b8 would read at only 1.9&nbsp;to&nbsp;1.
-  </p>
-  <p class="rs-detail rs-d4">
-    <strong>4 Accent dark</strong> is the accent for text on a light page. Its
-    label is white, at 6.1&nbsp;to&nbsp;1.
-  </p>
+  <div class="rs-details">
+    <p class="rs-detail rs-d1">
+      <strong>1 Primary</strong> carries the main button and the links. Its
+      label is white, because white on #4a2fd6 reads at 7.9&nbsp;to&nbsp;1.
+    </p>
+    <p class="rs-detail rs-d2">
+      <strong>2 Primary dark</strong> is for the pressed state and the app bar.
+      Its label is white, at 13.0&nbsp;to&nbsp;1.
+    </p>
+    <p class="rs-detail rs-d3">
+      <strong>3 Accent</strong> marks what is new or on. Its label flips to the
+      dark ink, because white on #3fd0b8 would read at only 1.9&nbsp;to&nbsp;1.
+    </p>
+    <p class="rs-detail rs-d4">
+      <strong>4 Accent dark</strong> is the accent for text on a light page. Its
+      label is white, at 6.1&nbsp;to&nbsp;1.
+    </p>
+  </div>
 
   <section class="rs-key" aria-labelledby="rs-keyhead">
     <h2 class="rs-keyhead" id="rs-keyhead">States of a swatch</h2>
@@ -303,9 +305,15 @@
     z-index: 1;
   }
 
-  /* The sentence under the row follows the chosen swatch: one is shown at a time */
+  /* The sentence under the row follows the chosen swatch: one is shown at a time. The four stand in one cell, so the
+     part keeps the height of the longest, and a choice moves nothing (DESIGN.md, "A press holds in every state of its
+     specimen"; #657: the swatches rose 11px in the stage as a shorter sentence came) */
+  .sp .rs-details {
+    display: grid;
+  }
   .sp .rs-detail {
-    display: none;
+    grid-area: 1 / 1;
+    visibility: hidden;
     max-width: 38rem;
     color: #d4d4d4;
     font-size: 0.9375rem;
@@ -319,7 +327,7 @@
   .sp:has(#rs-p2:checked) .rs-d2,
   .sp:has(#rs-p3:checked) .rs-d3,
   .sp:has(#rs-p4:checked) .rs-d4 {
-    display: block;
+    visibility: visible;
   }
 
   /* The key: each state of a swatch held still, as a picture that takes no focus */

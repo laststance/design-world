@@ -155,6 +155,12 @@
     font-size: 1rem;
     line-height: 1.5;
   }
+  /* Nothing of the specimen anchors the window's scroll, which followed the total below Add a new method as its form
+     opened at the page's end and took the summary 293px up (DESIGN.md, "A press holds in every state of its specimen";
+     #657) */
+  .sp {
+    overflow-anchor: none;
+  }
   .sp *,
   .sp *::before,
   .sp *::after {

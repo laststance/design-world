@@ -44,10 +44,12 @@ export const PINNED_FORMAT_BUTTON_CLASS = {
 /**
  * The editing region: a text box of many lines under the toolbar, the bottom of the editor's one box. Its placeholder
  * stands in while it is empty (`data-empty`); read only (`aria-readonly`) it takes a quieter surface. The marks and the
- * lists are styled here, because the site's reset takes the browser's own look away.
+ * lists are styled here, because the site's reset takes the browser's own look away. Its floor of 200px holds the
+ * sample note at every width from 320px up (seven lines on a phone), so that Clear note and Load sample move nothing
+ * below it (#657).
  */
 export const REGION_SHAPE_CLASS =
-  'relative min-h-40 max-h-64 overflow-y-auto rounded-b-lg border border-t-0 border-white/20 bg-neutral-950 p-3 text-sm leading-6 text-neutral-100 data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:content-[attr(data-placeholder)] data-empty:before:text-neutral-400 aria-readonly:bg-neutral-900 aria-readonly:text-neutral-200 [&_b]:font-bold [&_em]:italic [&_i]:italic [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:min-h-6 [&_strong]:font-bold [&_u]:underline [&_ul]:list-disc [&_ul]:ps-6'
+  'relative min-h-50 max-h-64 overflow-y-auto rounded-b-lg border border-t-0 border-white/20 bg-neutral-950 p-3 text-sm leading-6 text-neutral-100 data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:content-[attr(data-placeholder)] data-empty:before:text-neutral-400 aria-readonly:bg-neutral-900 aria-readonly:text-neutral-200 [&_b]:font-bold [&_em]:italic [&_i]:italic [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:min-h-6 [&_strong]:font-bold [&_u]:underline [&_ul]:list-disc [&_ul]:ps-6'
 
 /** The real region: the shape above, and the ring that the keyboard's place draws inside its edge. */
 export const REGION_CLASS = `${REGION_SHAPE_CLASS} focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white`

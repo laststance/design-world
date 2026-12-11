@@ -65,12 +65,15 @@ export function MenuPanel({
       })
     })
     // An item that ran closed its menu, which leaves it inert: the menu's name in the bar takes the focus, never the page
-    // body, with the keyboard's ring only after a key
+    // body, with the keyboard's ring only after a key, and with no scroll: the name stands in the bar above the item, in
+    // the window's scroll padding when the item lay near the window's top, and the browser scrolled the menu's room 4 to
+    // 12px under the pointer to bring it out (#657)
     if (item.closest('[inert]') !== null) {
       handFocus(
         item
           .closest('[data-window]')
           ?.querySelector<HTMLElement>(`[data-menu="${menu.id}"]`),
+        { preventScroll: true },
       )
     }
   }

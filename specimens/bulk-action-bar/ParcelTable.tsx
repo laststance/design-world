@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocus } from '../shared/hand-focus.ts'
 
 import { ActionBar } from './ActionBar.tsx'
 import {
@@ -18,6 +19,7 @@ import {
 } from './class-names.ts'
 import { PackPageFrame } from './PackParts.tsx'
 import {
+  everyParcelMessage,
   initialParcelState,
   parcelReducer,
   selectionLevelOf,
@@ -32,7 +34,8 @@ import { isFocusLost, useBarExit } from './use-bar-exit.ts'
  * the count, the actions that apply to every ticked row and a Clear button; unticking the last row, Clear or Escape takes
  * the bar away. While the bar shows, each row's own Details button is off. Move is off, and says why, while a held parcel
  * is ticked, and Delete asks a second question. The bar leaves as it came, sinking and fading over 150 ms. A live region
- * says each change of the selection, and the end of the page keeps room so that the bar never covers the last row.
+ * says each change of the selection in a line that keeps the room of its longest sentence, and the end of the page keeps
+ * room so that the bar never covers the last row.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `bulk-action-bar--parcel-list`. The
  * state a specimen starts in makes no difference to a list, so it takes no props.
@@ -60,7 +63,8 @@ export default function ParcelTable(): ReactElement {
   useEffect(() => {
     // The selection was emptied and the page's focus fell to the document, or sits in a bar that is leaving
     if (previousCount.current > 0 && count === 0 && isFocusLost()) {
-      selectAllRef.current?.focus()
+      // Handed on where it stands: the page does not scroll to the table's head under the pointer that pressed Archive
+      handFocus(selectAllRef.current, { preventScroll: true })
     }
     previousCount.current = count
   }, [count])
@@ -86,9 +90,23 @@ export default function ParcelTable(): ReactElement {
           onKeyDown={leave}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className={MESSAGE_CLASS} role="status">
-              {state.message}
-            </p>
+            <div className="grid">
+              {/* One unseen copy of each sentence the line can say: it keeps the room of the longest, so a press moves no row */}
+              {everyParcelMessage().map((sentence) => (
+                <span
+                  aria-hidden="true"
+                  className={`${MESSAGE_CLASS} invisible col-start-1 row-start-1 before:content-[attr(data-sentence)]`}
+                  data-sentence={sentence}
+                  key={sentence}
+                />
+              ))}
+              <p
+                className={`${MESSAGE_CLASS} col-start-1 row-start-1`}
+                role="status"
+              >
+                {state.message}
+              </p>
+            </div>
             <button
               className={LIST_BUTTON_CLASS}
               onClick={() => {

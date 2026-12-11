@@ -609,6 +609,43 @@ function FilterContext({ state }: StateOnlyProps): ReactElement | null {
   )
 }
 
+/**
+ * The words of Delete's question in a header row whose buttons take the actions' places (Delete, then Cancel where
+ * Delete stood, as {@link SelectionActions} draws them with `isTextApart`): the question and what the delete will do.
+ * From 768 px they stand in the row before the buttons; below it the buttons keep the row's end, where the icons were,
+ * and the words take a line of their own under the row, so that a second press where Delete stood answers Cancel
+ * (#657).
+ *
+ * The sticky header draws it in place of its count while Delete asks.
+ *
+ * @param props - The list's state.
+ * @returns The words, or nothing while Delete asks nothing.
+ *
+ * @example
+ * ```tsx
+ * <HeaderDeleteWords state={state} />
+ * ```
+ */
+export function HeaderDeleteWords({
+  state,
+}: StateOnlyProps): ReactElement | null {
+  // Only a question has words of its own; the count stands there otherwise
+  if (!state.isConfirmingDelete) {
+    return null
+  }
+  const words = deleteWordsOf(state)
+  return (
+    <>
+      {/* Below 768 px an empty part of the row keeps the buttons at its end */}
+      <span aria-hidden="true" className="flex-1 md:hidden" />
+      <div className="flex min-w-0 flex-col max-md:order-last max-md:basis-full max-md:px-1 md:flex-1">
+        <p className={PACK_SWAP_COUNT_CLASS}>{words.question}</p>
+        <p className={PACK_SWAP_NOTE_CLASS}>{words.note}</p>
+      </div>
+    </>
+  )
+}
+
 /** What {@link SwapRowText} draws. */
 interface SwapRowTextProps extends StateOnlyProps {
   /** Whether the chip that names the search is drawn beside the count; it is by default. */

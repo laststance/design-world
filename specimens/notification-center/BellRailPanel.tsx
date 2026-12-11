@@ -175,7 +175,9 @@ export default function BellRailPanel({
                       }}
                       onRemoveNotice={(id) => {
                         // The row is leaving: the focus goes to its neighbour, or to the panel when none is left, before
-                        // the row goes, so that the focus is never on the page's body, which would close the panel
+                        // the row goes, so that the focus is never on the page's body, which would close the panel. It
+                        // goes with no scroll: near the window's foot the list scrolled to the neighbour and slid
+                        // another row's Remove under the finger (#657)
                         const next = neighbourOf(
                           visibleNotices(state).map((notice) => notice.id),
                           id,
@@ -184,7 +186,7 @@ export default function BellRailPanel({
                           next === null
                             ? panel.current
                             : document.getElementById(`notice-row-${next}`)
-                        target?.focus()
+                        target?.focus({ preventScroll: true })
                         dispatch({ type: 'dismiss', id })
                       }}
                       onRestore={() => {

@@ -3,6 +3,7 @@ import { useEffect, useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocusWherePressed } from '../shared/hand-focus.ts'
 import { neighbourOf } from '../shared/list-neighbour.ts'
 import {
   BUTTON_WORDS_CLASS,
@@ -101,7 +102,7 @@ export default function UndoLinks({
     pendingFocusId.current = null
     // Only a draw that follows a request moves the focus
     if (id !== null) {
-      document.getElementById(id)?.focus()
+      handFocusWherePressed(document.getElementById(id))
     }
   })
 
@@ -186,7 +187,7 @@ export default function UndoLinks({
                 onClose={() => {
                   dispatch({ type: 'close' })
                   // The toast is leaving: the focus goes to the heading of the list, never to the page's body
-                  listHeading.current?.focus()
+                  handFocusWherePressed(listHeading.current)
                 }}
                 onGoToTrash={() => {
                   trashHeading.current?.focus()

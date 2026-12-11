@@ -6,6 +6,7 @@ import { useReducedMotion } from '../shared/use-reduced-motion.ts'
 import { CONTENT_CLASS, NOTICE_SLOT_CLASS, PAGE_CLASS } from './class-names.ts'
 import type { ConsentConfig } from './consent-config.ts'
 import { isFirstLayerShown } from './consent-model.ts'
+import { holdPageOnDockedFocus } from './docked-focus.ts'
 import { PreferenceDialog } from './PreferenceDialog.tsx'
 import { SampleBar, ShopFooter, ShopFront } from './ShopPage.tsx'
 import { StateKey } from './StateKey.tsx'
@@ -122,6 +123,7 @@ interface NoticeSlotProps {
  * the docked notice's classes read to fade and sink. The slot is out of reach of a press and of the Tab key (`inert`)
  * once the layer is no longer wanted, so that a button that is fading cannot be pressed twice. {@link ConsentPage} hands
  * the focus on as the layer goes and comes ({@link useNoticeFocus}), and finds the layer's first control in the slot.
+ * A focus on a control of the layer leaves the page where it is ({@link holdPageOnDockedFocus}).
  *
  * {@link ConsentPage} draws it around the first layer of every variant that is not a dialog.
  *
@@ -144,7 +146,15 @@ function NoticeSlot({
       className={NOTICE_SLOT_CLASS}
       data-closed={isInPlace ? undefined : ''}
       inert={!isShown}
-      ref={slotRef}
+      ref={(slot) => {
+        slotRef.current = slot
+        // A focus on a docked control scrolls nothing, in WebKit too, while the slot is in the page
+        const release = slot === null ? null : holdPageOnDockedFocus(slot)
+        return (): void => {
+          release?.()
+          slotRef.current = null
+        }
+      }}
     >
       {children}
     </div>

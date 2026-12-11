@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  everyMessage,
   initialMenuBarState,
   isTextSize,
   labelOfTextSize,
@@ -99,4 +100,30 @@ test('each text size has its words and its Tailwind class', () => {
   // Assert
   expect(labels).toEqual(['Small', 'Medium', 'Large'])
   expect(classes).toEqual(['text-sm', 'text-base', 'text-xl'])
+})
+
+test('the status line keeps the room of every sentence a choice can write, the first one first', () => {
+  // Arrange
+  const expected = [
+    'Nothing chosen yet.',
+    'Chose New note. The menu closed.',
+    'Chose Save. The menu closed.',
+    'Chose Close note. The menu closed.',
+    'Chose Undo. The menu closed.',
+    'Chose Redo. The menu closed.',
+    'Chose Cut. The menu closed.',
+    'Chose Copy. The menu closed.',
+    'Chose Paste. The menu closed.',
+    'The ruler is shown. The menu stayed open.',
+    'The ruler is hidden. The menu stayed open.',
+    'The text is small. The menu stayed open.',
+    'The text is medium. The menu stayed open.',
+    'The text is large. The menu stayed open.',
+  ]
+
+  // Act
+  const sentences = everyMessage()
+
+  // Assert
+  expect(sentences).toEqual(expected)
 })

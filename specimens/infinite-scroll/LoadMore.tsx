@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import { flushSync } from 'react-dom'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
-import { handFocus } from '../shared/hand-focus.ts'
+import { handFocus, handFocusWherePressed } from '../shared/hand-focus.ts'
 
 import {
   BUTTON_CLASS,
@@ -102,7 +102,8 @@ export default function LoadMore(): ReactElement {
     if (state.focusId === null) {
       return
     }
-    handFocus(
+    // The first new note stands where the press was, so a press's hand-over scrolls nothing; a key's brings it into view
+    handFocusWherePressed(
       scrollerRef.current?.querySelector<HTMLElement>(
         `[data-item-id="${state.focusId}"]`,
       ),

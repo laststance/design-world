@@ -31,10 +31,11 @@ export const CONTENT_CLASS = 'block text-neutral-300'
 
 /**
  * A check box: 20 px, with a stretched `::after` that makes its target 48 px. It is white and holds a mark when it is
- * ticked or mixed, and a white outline stands off it while the keyboard is on it.
+ * ticked or mixed, and a white outline stands off it while the keyboard is on it. It stands on the middle of its line, not
+ * on the baseline of the mark it holds: the mark that a tick brings lowered the box 1.5px under the pointer (#657).
  */
 export const CHECKBOX_CLASS =
-  'relative inline-flex size-5 shrink-0 scroll-mb-44 cursor-pointer items-center justify-center rounded border border-white/50 bg-neutral-900 text-neutral-950 after:absolute after:-inset-3.5 after:content-[""] hover:border-white active:brightness-[0.82] data-checked:border-white data-checked:bg-white data-checked:hover:bg-neutral-100 data-checked:active:bg-neutral-300 data-indeterminate:border-white data-indeterminate:bg-white data-indeterminate:hover:bg-neutral-100 data-indeterminate:active:bg-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
+  'relative inline-flex size-5 shrink-0 scroll-mb-44 cursor-pointer align-middle items-center justify-center rounded border border-white/50 bg-neutral-900 text-neutral-950 after:absolute after:-inset-3.5 after:content-[""] hover:border-white active:brightness-[0.82] data-checked:border-white data-checked:bg-white data-checked:hover:bg-neutral-100 data-checked:active:bg-neutral-300 data-indeterminate:border-white data-indeterminate:bg-white data-indeterminate:hover:bg-neutral-100 data-indeterminate:active:bg-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
 
 /** The pinned look of a check box in the states of the key. */
 export const PINNED_CHECKBOX_CLASS = {
@@ -73,6 +74,12 @@ export const SAMPLE_QUIET_OFF_CLASS =
  */
 export const BAR_CLASS =
   'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-center gap-2 rounded-[15px] border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0 data-leaving:translate-y-2 data-leaving:opacity-0'
+
+/**
+ * The floating bar's list as the place the focus goes back to when the bar leaves: no Tab stop, with the site's ring.
+ */
+export const LIST_FOCUS_CLASS =
+  'rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** The count in the bar. */
 export const COUNT_CLASS =

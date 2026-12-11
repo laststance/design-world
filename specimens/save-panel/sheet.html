@@ -596,11 +596,15 @@
   .sp .sheet:has(.dsc:checked) {
     max-width: 100%;
   }
+  /* The fields keep the collapsed sheet's width when the file browser widens the sheet, so that the chevron at the
+     end of the name stays under the pointer that pressed it: it went 270px to the side with the sheet's edge (DESIGN.md,
+     "A press holds in every state of its specimen"; #657) */
   .sp .form {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
     gap: 12px;
     align-items: center;
+    max-width: calc(27rem - 2 * 16px - 2 * 1px);
   }
   .sp .lbl {
     white-space: nowrap;
