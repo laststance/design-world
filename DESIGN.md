@@ -683,6 +683,13 @@ width (`features/page-opening/page-opening.css`), set at the left (`page-opening
   390, 768 and 1280px); there is no card round it. Two tiles across below 40rem, as many as fit from there. A filter that matches nothing says
   "No variant matches these filters." with "Clear filters". Where the script did not come, one line says that the filters
   may not answer, as on an entry page.
+  - **The island takes the tiles over only once the parser has read the whole list.** It stands above the tiles, and
+    `client:load` can start it while a long page is still arriving: until `DOMContentLoaded` the head line's marks on
+    `<html>` hide the tiles the address rules out, those still to come too, and the island hides none and holds "Show
+    more" back. An island that hid the tiles read so far and took the marks off left every later tile on screen,
+    unfiltered (#710). An island that works on the page's own HTML below it waits the same way.
+    `tests/site/variants-index.spec.ts` holds the parser halfway down the list and reads the tiles there and once the
+    rest has come.
 - **A to Z**: pills of one letter (44px wide) link to the groups of the letters that have a name, then each letter as a
   heading (the 30px step) over its names in columns that read down. A column is in order: the first holds the group's
   first names down to its last row and the next goes on with the name after it, so that a reader who knows a name

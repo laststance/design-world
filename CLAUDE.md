@@ -839,6 +839,10 @@ no-preference`.
   serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`. Nothing else may hold the port
   when the tests start: Playwright starts its own server. The recording uses port 8823 and the walker port 8824. Before
   acting on an island, wait for it to hydrate (the stage's `data-phase`, or an `astro-island` without `ssr`).
+  An `astro-island` without `ssr` says only that React has the work (`@astrojs/react` hydrates in `startTransition`),
+  not that it has rendered or run an effect: a test that reads what an island does to the page's own HTML waits for
+  that island's own mark (the Variants index takes its head line's marks off `<html>` in the moment it shows its list,
+  `islandShowsItsList` of `tests/site/variants-show-more.ts`; #710, #720).
 - The walker: `pnpm walk` (`playwright.walk.config.ts`, specs in `tests/walk/`) follows a seeded sample of what a reader
   can do (thirteen actions: tabs, skip links, Back, Forward, links, entering and leaving a specimen) in
   Chromium, Firefox and WebKit, without motion and with it. After every action it compares the page with a model, once
