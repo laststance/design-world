@@ -59,7 +59,7 @@
         - paragraph: The drawer waits behind the hub. Its handle stands on the hub edge with its chevron pointing at the stage.
       - listitem:
         - heading "Drawer out" [level=3]
-        - paragraph: The drawer has slid over the stage and the handle has travelled with its outer edge. The chevron has turned round, and the hub is still all there.
+        - paragraph: The drawer has slid over the stage from under the handle, which stays on the hub edge. The chevron has turned round, and the hub is still all there.
       - listitem:
         - heading "Handle, hover" [level=3]
         - paragraph: A mouse over the handle lightens it. A touch screen has no hover.

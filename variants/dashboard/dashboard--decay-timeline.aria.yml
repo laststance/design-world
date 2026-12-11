@@ -1,13 +1,13 @@
 - main:
   - heading "How each project decayed" [level=1]
-  - paragraph: One row for each project, thirteen weeks from oldest to today. Equal weeks merge into one labelled band, and a band of automation only shows that the last news was a bot. Press a row to read its bands in words.
+  - paragraph: One row for each project, thirteen weeks from oldest to today. Equal weeks merge into one labelled band, and a band of automation only shows that the last news was a bot. Each row reads its bands in words, and a pressed row lights them.
   - radiogroup "Projects, grouped by how recent their last real change is":
     - region "Live 4 real change in the last 7 days":
       - heading "Live 4 real change in the last 7 days" [level=2]
       - list:
         - listitem:
-          - 'radio "amber-api 13 weeks, oldest first: quiet 10 weeks, then active 3 weeks. 1d Quiet 10 weeks, then active 3 weeks." [checked]'
-          - text: "amber-api 13 weeks, oldest first: quiet 10 weeks, then active 3 weeks. 1d Quiet 10 weeks, then active 3 weeks."
+          - 'radio "amber-api 13 weeks, oldest first: quiet 10 weeks, then active 3 weeks. 1d" [checked]'
+          - text: "amber-api 13 weeks, oldest first: quiet 10 weeks, then active 3 weeks. 1d"
         - listitem:
           - 'radio "birch-web 13 weeks, oldest first: quiet 12 weeks, then active 1 week. 2d"'
           - text: "birch-web 13 weeks, oldest first: quiet 12 weeks, then active 1 week. 2d"

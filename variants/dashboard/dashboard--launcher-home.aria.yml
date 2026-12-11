@@ -1,3 +1,9 @@
+- banner:
+  - button "Hide sidebar" [expanded]
+  - heading "Foldwork Studio" [level=1]
+  - button "Sync status"
+  - button "Messages"
+  - button "Notifications, 5 new"
 - navigation "Main":
   - text: Foldwork Studio suite
   - searchbox "Search the suite"
@@ -21,11 +27,6 @@
     - /url: "#"
   - text: Wren Plus
 - main:
-  - button "Hide sidebar" [expanded]
-  - heading "Foldwork Studio" [level=1]
-  - button "Sync status"
-  - button "Messages"
-  - button "Notifications, 5 new"
   - tablist "Home sections":
     - tab "Home" [selected]
     - tab "Apps"
