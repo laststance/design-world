@@ -409,7 +409,10 @@ text, and at least 95 in 100 of them with the right entry among the first three 
 
 - `lib/search-questions.json` holds the questions: `entry` (an entry id), `language` (`en` or `ja`) and `text`. A
   question whose entry is not on the site yet is pending and is not asked; it turns active when the entry is live, so a
-  batch of entries can bring its questions in its own pull request, or after them.
+  batch of entries can bring its questions in its own pull request, or after them. A question whose entry was merged
+  into another or taken out (its page's address is the source of a redirect of `vercel.json`) would wait for ever, so
+  `lib/search-proof.test.ts` fails on it, naming its entry and language: the pull request that merges or retires an
+  entry points the entry's questions to the entry that takes it in.
 - `lib/search-proof.test.ts` fails when a question shares four words (English) or eight characters (Japanese) in a row
   with a text of its entry (name, other names, both kinds of phrase, definition, "Used for", checks), when a question is
   only a name, when the live entries have fewer than one question in three, or when the languages differ by more than
