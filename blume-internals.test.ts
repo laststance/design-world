@@ -150,6 +150,7 @@ test('each internal of Blume the site uses is imported by one file of the site, 
   expect(importersOf).toEqual({
     'blume/components/BlumePage.astro': [
       'pages/decisions/[slug].astro',
+      'pages/decisions/[slug]/[variant].astro',
       'pages/exhibitions/[slug].astro',
       'pages/systems/[slug].astro',
     ],
