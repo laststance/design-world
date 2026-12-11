@@ -709,7 +709,8 @@ function measureInPage(
 
   /**
    * Brings a target to the middle of each area round it that scrolls, the innermost first, and leaves the page where it
-   * is, as a finger does in a surface fixed to the window: it scrolls the surface, not the page under it.
+   * is, as a finger does in a surface fixed to the window: it scrolls the surface, not the page under it. Each scroll is
+   * instant whatever the area's `scroll-behavior`: a smooth one would still carry the target while it is measured.
    */
   const centreInAreas = (
     target: Element,
@@ -719,37 +720,79 @@ function measureInPage(
     for (const { area } of areas) {
       const areaBox = area.getBoundingClientRect()
       const box = target.getBoundingClientRect()
-      area.scrollTop +=
-        box.top +
-        box.height / 2 -
-        (areaBox.top + area.clientTop + area.clientHeight / 2)
-      area.scrollLeft +=
-        box.left +
-        box.width / 2 -
-        (areaBox.left + area.clientLeft + area.clientWidth / 2)
+      area.scrollTo({
+        top:
+          area.scrollTop +
+          box.top +
+          box.height / 2 -
+          (areaBox.top + area.clientTop + area.clientHeight / 2),
+        left:
+          area.scrollLeft +
+          box.left +
+          box.width / 2 -
+          (areaBox.left + area.clientLeft + area.clientWidth / 2),
+        behavior: 'instant',
+      })
+    }
+  }
+
+  /** Puts each area round a target back where it stood before the target was centred in it. */
+  const putAreasBack = (
+    areas: readonly { area: Element; left: number; top: number }[],
+  ): void => {
+    // Each area goes back to the place it was scrolled to
+    for (const { area, left, top } of areas) {
+      area.scrollTo({ left, top, behavior: 'instant' })
     }
   }
 
   /**
-   * Centres a target in the areas round it ({@link centreInAreas}) and says whether that brought it onto the screen: a
-   * box taken for fixed that moves with the page shows its target only after the page's scroll.
+   * Sends the `scroll` event of each area round a target that moved: the browser would send it with the next frame,
+   * and the measure runs in one task, so what the page marks from the scroll (a step over the end of a row) is marked
+   * before the target is measured.
    */
-  const isCentredInAreas = (
-    target: Element,
-    areas: readonly { area: Element }[],
-  ): boolean => {
-    centreInAreas(target, areas)
-    return isOnScreen(target.getBoundingClientRect())
+  const sendScrollOfMovedAreas = (
+    areas: readonly { area: Element; left: number; top: number }[],
+  ): void => {
+    // Each area that moved sends the scroll event that the browser would send with the next frame
+    for (const { area, left, top } of areas) {
+      // An area that stayed where it was sends nothing
+      if (area.scrollLeft !== left || area.scrollTop !== top) {
+        area.dispatchEvent(new Event('scroll'))
+      }
+    }
   }
 
   /**
-   * Brings a target to the middle of the screen, as the finger's scan does, and sends the `scroll` event of each area round
-   * it that moved: the browser would send it with the next frame, and this function runs in one task. A target with no
-   * scrollable ancestor that already lies wholly inside the clear band stays where it is, avoiding redundant scrolls on
-   * long lists such as `/atlas/a-z` (#77). A target in a box fixed to the window is brought to the middle of the areas
-   * round it alone: `scrollIntoView` scrolled the page too, which cannot move a fixed box but moves what such a box is
-   * placed by, so that the HUD settings card, which hangs from its bar, shrank under the row the scan aimed at (#725). One
-   * that its areas leave off the screen is brought there as any other target is, so that no target is lost to the scan.
+   * Centres a target in the areas round it ({@link centreInAreas}) and says whether that placed it where a finger can be
+   * measured with the page left where it is: a target in a box fixed to the window once it is on the screen, any other
+   * once it lies wholly in the clear band.
+   */
+  const isPlacedByAreas = (
+    target: Element,
+    areas: readonly { area: Element }[],
+    isFixed: boolean,
+  ): boolean => {
+    centreInAreas(target, areas)
+    const box = target.getBoundingClientRect()
+    return isFixed ? isOnScreen(box) : isInClearBand(box)
+  }
+
+  /**
+   * Brings a target to the middle of the screen, as the finger's scan does, and sends the `scroll` event of each area
+   * round it that moved ({@link sendScrollOfMovedAreas}). A target with no scrollable ancestor that already lies wholly
+   * inside the clear band stays where it is, avoiding redundant scrolls on long lists such as `/atlas/a-z` (#77).
+   *
+   * A target inside areas that scroll is first brought to the middle of those areas alone, and the page stays where it
+   * is when that places it ({@link isPlacedByAreas}). `scrollIntoView` scrolls the page too, which costs WebKit a style
+   * and layout pass of the whole page for each target (the rows of the page tree, a panel of its own: the Components
+   * index took 13.3 s with it and 11.0 s without, #644), and moves what a fixed box is placed by, so that the HUD
+   * settings card, which hangs from its bar, shrank under the row the scan aimed at (#725).
+   *
+   * A target its areas do not place is brought to the middle of the screen as before, so that no target is lost to the
+   * scan: one outside a fixed box from where its areas stood ({@link putAreasBack}), since centring moved them for
+   * nothing (a hidden input that is fixed to the window's corner, and pressed through its label, does not move with
+   * them, and its label would be carried to the screen's edge).
    */
   const bringToMiddle = (target: Element): void => {
     const areasBefore = scrollAreasAround(target)
@@ -760,21 +803,20 @@ function measureInPage(
     ) {
       return
     }
-    // A fixed box's target is centred in its own areas, and the page stays, unless that leaves it off the screen
-    if (!isInFixedBox(target) || !isCentredInAreas(target, areasBefore)) {
+    const isFixed = isInFixedBox(target)
+    // The areas round the target place it, or the page scrolls too
+    if (!isPlacedByAreas(target, areasBefore, isFixed)) {
+      // A target outside a fixed box goes to the middle from where its areas stood
+      if (!isFixed) {
+        putAreasBack(areasBefore)
+      }
       target.scrollIntoView({
         block: 'center',
         inline: 'center',
         behavior: 'instant',
       })
     }
-    // Each area that moved sends the scroll event that the browser would send with the next frame
-    for (const { area, left, top } of areasBefore) {
-      // An area that stayed where it was sends nothing
-      if (area.scrollLeft !== left || area.scrollTop !== top) {
-        area.dispatchEvent(new Event('scroll'))
-      }
-    }
+    sendScrollOfMovedAreas(areasBefore)
   }
 
   /** Measures a cell block at pixel precision. */

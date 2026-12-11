@@ -2238,8 +2238,12 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   mark the stage and the tests wait for) once its fonts have loaded, it has painted and every animation that ends by
   itself has ended, so a demonstration that plays once for 4.5 seconds kept its page unready for 5.3 seconds, over the
   five that a test waits (`specimens/spinner/breathing-arc.html` plays its load in 2.1 seconds now, and "Replay the
-  load" runs it again). An animation that repeats for ever is not waited for. Proof: `tests/site/accessibility.spec.ts`
-  waits five seconds, hydration included, for each specimen page to be ready, and names the page that is not.
+  load" runs it again). An animation that repeats for ever is not waited for, nor one that cannot end by itself (a
+  paused one, one at a rate of 0, one in a part the browser skips, as the content of a closed `<details>` or of
+  `content-visibility: auto` below the screen, whose `finished` never settles in Firefox and WebKit), nor one of an
+  element the browser does not draw (`display: none`). An animation of an element that `visibility: hidden` hides ends
+  in every engine and is waited for (#501, `specimens/frame-bridge.ts`). Proof: `tests/site/accessibility.spec.ts` waits
+  five seconds, hydration included, for each specimen page to be ready, and names the page that is not.
 
 - **Every state change moves, and only under `prefers-reduced-motion: no-preference`:** a switch's knob and track, a tab,
   a tile, a row, a check mark, a swapped word or glyph, and the entrance and the exit of a popup, card, tray or column.

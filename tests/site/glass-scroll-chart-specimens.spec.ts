@@ -334,9 +334,31 @@ test.describe('on a touch screen, where nothing hovers', () => {
 
       // Act
       await button.tap()
-      const groundAfterTap = await button.evaluate(
-        (node) => getComputedStyle(node).backgroundColor,
-      )
+      // The press darkens the fill for as long as the browser holds the button pressed after a tap (Chromium keeps it
+      // pressed a moment past the finger's lift) and eases it back over 150 ms: the fill is read once the button is no
+      // longer pressed and its own transitions have ended, not part way (#795)
+      const groundAfterTap = await button.evaluate(async (node) => {
+        await new Promise<void>((resolve) => {
+          const lookAgain = (): void => {
+            // A button still pressed is looked at again at the next frame
+            if (node.matches(':active')) {
+              requestAnimationFrame(lookAgain)
+              return
+            }
+            resolve()
+          }
+          lookAgain()
+        })
+        await Promise.allSettled(
+          node
+            .getAnimations()
+            .filter((animation) =>
+              Number.isFinite(animation.effect?.getComputedTiming().endTime),
+            )
+            .map(async (animation) => animation.finished),
+        )
+        return getComputedStyle(node).backgroundColor
+      })
 
       // Assert
       expect(groundAtRest).toBe('rgba(24, 14, 64, 0.9)')

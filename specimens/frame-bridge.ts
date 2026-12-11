@@ -193,14 +193,18 @@ export function holdFramedPage(page: FramedPage): () => void {
 }
 
 /**
- * Tells whether an animation's target element is hidden (not drawn: `display: none` or `visibility: hidden`).
- * On WebKit (iPhone and iPad), `animation.finished` of a transition or animation on an element that is not shown
- * never settles (`tests/site/arrival-settled.ts`), which held `data-specimen-ready` back past 5 s (#411).
+ * Tells whether an animation's target is an element the browser does not draw (`display: none`) or holds in a part
+ * whose content it skips: a closed `<details>`, `content-visibility: hidden`, or `content-visibility: auto` while the
+ * part is off the screen (the browser's own `checkVisibility({ contentVisibilityAuto: true })`). Firefox and WebKit skip
+ * such a part's animations with its layout, so `finished` of an animation inside a closed `<details>`, or inside a part
+ * of `content-visibility: auto` below the screen, never settles, and a page that waited for it would never say it is
+ * ready (measured on specimen pages in CI's Firefox, WebKit, iPhone and iPad: #501). An element that `visibility:
+ * hidden` hides is drawn, though not seen, and its animation ends in every engine, so it is waited for.
  *
  * @param animation - An animation of the specimen page.
- * @returns Whether its target is an element that is not shown.
+ * @returns Whether its target is an element the browser does not render or skips.
  */
-function isTargetHidden(animation: Animation): boolean {
+function isTargetSkipped(animation: Animation): boolean {
   const effect = animation.effect
   // Only a keyframe effect targeting a DOM element with checkVisibility can be checked
   if (
@@ -209,7 +213,7 @@ function isTargetHidden(animation: Animation): boolean {
     effect.target instanceof Element &&
     typeof effect.target.checkVisibility === 'function'
   ) {
-    return !effect.target.checkVisibility({ visibilityProperty: true })
+    return !effect.target.checkVisibility({ contentVisibilityAuto: true })
   }
   return false
 }
@@ -218,7 +222,8 @@ function isTargetHidden(animation: Animation): boolean {
  * Tells whether an animation ends by itself. One that repeats for ever (a spinner, a variant that moves by itself)
  * never does: waiting for it would keep the specimen from ever reporting ready. Neither does one that a scroll or
  * view timeline drives (`animation-timeline: scroll()`), a paused or zero-rate animation (`playState === 'paused'` or
- * `playbackRate === 0`), or an animation on a hidden element (which never settles in WebKit).
+ * `playbackRate === 0`: one paused at its start held a specimen page from ever saying it is ready, in every engine,
+ * #501), or an animation of an element the browser does not render or skips ({@link isTargetSkipped}).
  *
  * @param animation - An animation of the specimen page.
  * @returns Whether its end comes.
@@ -232,8 +237,8 @@ function endsByItself(animation: Animation): boolean {
   if (animation.timeline && 'source' in animation.timeline) {
     return false
   }
-  // WebKit never settles `finished` for an animation on an element that is not shown
-  if (isTargetHidden(animation)) {
+  // An animation in a part the browser skips never settles `finished` in Firefox and WebKit
+  if (isTargetSkipped(animation)) {
     return false
   }
   return animation.effect?.getComputedTiming().endTime !== Infinity
