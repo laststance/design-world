@@ -161,7 +161,8 @@ test('scrolls a section track when focus lands on a pill tucked under the end fa
   pill.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
 
   // Assert
-  expect([afterTheFocus, scrollLeft]).toEqual([52, 0])
+  // The end fade is 64px: it starts at 364 - 64 = 300, so the pill's end at 360 needs 60px
+  expect([afterTheFocus, scrollLeft]).toEqual([60, 0])
 })
 
 test('takes every section track out of the Tab order, the page’s own and one the router brings in later, so that Firefox stops on the first pill and never on the list', () => {

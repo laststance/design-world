@@ -12,9 +12,10 @@
  * width, and so does the layout route (`pages/decisions/[slug]/[variant].astro`) for each later layout of a page
  * decision; the tag finds its decision and the layout by the page's own address ({@link decisionLayoutPageAt}), so one
  * page's code serves every address. The reading part is set in the page's layout ({@link readingOf}): the contents
- * beside the article, which list its sections as they were rendered, or the article with its sections folded and no
- * contents. A page decision shows the switch between its layouts above its article, a pill for each. The page's
- * Markdown copy comes from the tag's serializer, {@link decisionPageMarkdown}. The parts the page shares with an entry
+ * beside the article, which list its sections as they were rendered and mark the one on screen as the page scrolls (a
+ * scrollspy, {@link installDecisionContents}), or the article with its sections folded and no contents. A page decision
+ * shows the switch between its layouts above its article, a pill for each. The page's Markdown copy comes from the tag's
+ * serializer, {@link decisionPageMarkdown}. The parts the page shares with an entry
  * page (the page's actions, the first screen, the closing sections) each stand in a block that carries the entry
  * page's root, `data-entry-page`, which their styles hang from; the article stands outside those blocks, so that it
  * reads as any article Blume renders.
@@ -170,3 +171,9 @@ const reading = readingOf(view.layout, await Astro.slots.render('default'))
     </div>
   </div>
 </div>
+
+<script>
+  import { installDecisionContents } from './decision-contents.ts'
+
+  installDecisionContents(window)
+</script>

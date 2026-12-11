@@ -775,7 +775,7 @@ async function pillsUnderTheFades(page: Page): Promise<string[]> {
   const pills = track.locator('a.pill')
   const count = await pills.count()
   const clipped: string[] = []
-  // Focus every pill in order as keyboard Tab navigation does and verify each pill sits clear of any active 56px edge fade
+  // Focus every pill in order as keyboard Tab navigation does and verify each pill sits clear of any active edge fade
   for (let index = 0; index < count; index += 1) {
     await pills.nth(index).focus()
     const check = await track.evaluate(async (element, pillIndex) => {
@@ -796,11 +796,13 @@ async function pillsUnderTheFades(page: Page): Promise<string[]> {
       const innerLeft = trackBox.left + element.clientLeft
       const innerRight = innerLeft + element.clientWidth
       const pillBox = target.getBoundingClientRect()
-      // A fade that is drawn at an edge, however little of it, is one a pill must clear
-      const isFadeDrawn = (side: '::before' | '::after'): boolean =>
-        getComputedStyle(element, side).opacity !== '0'
-      const clearLeft = innerLeft + (isFadeDrawn('::before') ? 56 : 0)
-      const clearRight = innerRight - (isFadeDrawn('::after') ? 56 : 0)
+      // A fade that is drawn at an edge, however little of it, is one a pill must clear, over the fade's whole width
+      const drawnFadeWidth = (side: '::before' | '::after'): number => {
+        const fade = getComputedStyle(element, side)
+        return fade.opacity === '0' ? 0 : Number.parseFloat(fade.width)
+      }
+      const clearLeft = innerLeft + drawnFadeWidth('::before')
+      const clearRight = innerRight - drawnFadeWidth('::after')
       return {
         label: target.textContent.trim(),
         clipsStart: pillBox.left < clearLeft - 1,

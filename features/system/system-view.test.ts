@@ -513,6 +513,22 @@ test('the Material Design page introduces MUI after Tokens: its words, the rebui
   expect(view.facts.at(-1)).toBe('6 sources')
 })
 
+test('the cards of MUI’s theme are as wide as the longest name in code of their sentences needs, 26 characters, so that no name breaks inside itself at 768px', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DASHBOARD_GRID_FILE, MATERIAL_FILE],
+    variantFiles: [],
+  })
+
+  // Act
+  const view = systemPageView(catalog, [], '/systems/material-design', null)
+
+  // Assert
+  // `theme.breakpoints.up("md")` and `--mui-palette-primary-main` are 26 characters, where the longest card name,
+  // `cssVariables`, is 12
+  expect(view.library?.longestIdeaWord).toBe(26)
+})
+
 test('a system with no library of its own has no library section, no pill for one and every official page under Read', () => {
   // Arrange
   const catalog = buildCatalog({

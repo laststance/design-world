@@ -2995,6 +2995,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'context-menu.spec.ts': ['@chromium'],
     'data-grid.spec.ts': ['@desktop'],
     'data-table.spec.ts': ['@desktop'],
+    // The page decision's scrollspy: a wheel and the keyboard are a desktop's, a finger's swipe is Chromium's DevTools
+    'decision-page.spec.ts': ['@desktop', '@desktop', '@chromium'],
     'dialogs-specimens.spec.ts': Array.from({ length: 6 }, () => '@chromium'),
     'drawer-specimens.spec.ts': ['@desktop'],
     'entry-decisions.spec.ts': ['@desktop'],
