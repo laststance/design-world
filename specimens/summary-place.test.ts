@@ -115,3 +115,23 @@ test('a header button that a folding panel above lifts is held under the pointer
   expect(heldScrolls).toEqual([-88])
   expect(endedScrolls).toEqual([])
 })
+
+test('a press that closes an open section keeps the block as tall as it was, so that a page at its end does not pull the window up, and a press that opens one leaves the height alone', () => {
+  // Arrange
+  const { block } = accordionOfTwo([300])
+  vi.spyOn(block, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 0, 400, 612),
+  )
+  keepPressedSummariesInPlace(block)
+  const [openSummary, closedSummary] = block.querySelectorAll('summary')
+  closedSummary?.parentElement?.removeAttribute('name')
+  closedSummary?.click()
+  const afterOpening = block.style.minHeight
+
+  // Act
+  openSummary?.click()
+
+  // Assert
+  expect(afterOpening).toBe('')
+  expect(block.style.minHeight).toBe('612px')
+})

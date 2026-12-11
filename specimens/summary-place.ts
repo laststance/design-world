@@ -126,6 +126,33 @@ export function holdInPlace(element: Element, until?: AbortSignal): void {
 }
 
 /**
+ * Keeps the block of a static specimen as tall as it was when a press is about to close one of its open sections: a
+ * section that folds near the page's end makes the page shorter, the browser pulls the window up, and the summary just
+ * pressed drops by the body's height under the pointer (40 to 182px on the heading structure, the design tokens' tree
+ * and the disclosure triangle; issue #657, and #788 for a section the reader opened first). The room stands at the
+ * block's foot, after its last line, only once a section has closed.
+ *
+ * @param root - The block that holds the specimen's markup.
+ * @param summary - The summary just pressed.
+ */
+function holdHeightOnClose(root: HTMLElement, summary: Element): void {
+  const details = summary.parentElement
+  // Only the summary of an open section closes it
+  if (
+    !(details instanceof HTMLDetailsElement) ||
+    !details.open ||
+    details.querySelector(':scope > summary') !== summary
+  ) {
+    return
+  }
+  const held = Math.max(
+    root.getBoundingClientRect().height,
+    Number.parseFloat(root.style.minHeight) || 0,
+  )
+  root.style.minHeight = `${String(held)}px`
+}
+
+/**
  * Keeps the summary of an exclusive accordion under the reader's pointer when its press opens it: the open section
  * above it closes and folds, and the host holds the summary in place ({@link holdInPlace}).
  *
@@ -152,11 +179,16 @@ export function keepPressedSummariesInPlace(root: HTMLElement): () => void {
     (event) => {
       const summary =
         event.target instanceof Element ? event.target.closest('summary') : null
-      // Only a press that opens a section below an open one moves the pressed summary
-      if (summary === null || !foldsSectionAbove(summary)) {
+      // A press on no summary leaves the page alone
+      if (summary === null) {
         return
       }
-      holdInPlace(summary, listeners.signal)
+      // A press that closes a section keeps the block's height, so that a page at its end does not pull the window up
+      holdHeightOnClose(root, summary)
+      // Only a press that opens a section below an open one moves the pressed summary
+      if (foldsSectionAbove(summary)) {
+        holdInPlace(summary, listeners.signal)
+      }
     },
     { capture: true, signal: listeners.signal },
   )
