@@ -108,11 +108,11 @@ export async function meanLuminanceOfPng(
  *
  * @example
  * ```ts
- * const lines = await paintedLinesOf(page, { x: 24, y: 496, width: 340, height: 6 })
+ * const lines = await paintedRegionOf(page, { x: 24, y: 496, width: 340, height: 6 })
  * lines.at(-1) // => [[0, 0, 0]], the page's black under the row
  * ```
  */
-export async function paintedLinesOf(
+export async function paintedRegionOf(
   page: Page,
   clip: {
     readonly x: number

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator } from '@playwright/test'
 
 import { decisionStates } from './content-state.ts'
-import { paintedLinesOf } from './painted-picture.ts'
+import { paintedRegionOf } from './painted-picture.ts'
 
 /** Every decision as its file describes it: the index lists each one. */
 const DECISIONS = decisionStates()
@@ -238,7 +238,7 @@ for (const width of [390, 768, 1280] as const) {
         const right = Math.floor(rowBox.x + rowBox.width)
         const top = Math.floor(rowBox.y + rowBox.height) - 4
         const bottom = Math.ceil(rowBox.y + rowBox.height) + 2
-        const lines = await paintedLinesOf(page, {
+        const lines = await paintedRegionOf(page, {
           x: left,
           y: top,
           width: right - left,
