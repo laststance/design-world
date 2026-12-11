@@ -1,6 +1,15 @@
 import { twelveColumnSpans } from '../../lib/balanced-rows.ts'
-import { shownEntries, shownVariantsOf } from '../../lib/catalog.ts'
+import {
+  entryById,
+  isLive,
+  shownEntries,
+  shownVariantsOf,
+} from '../../lib/catalog.ts'
 import type { Catalog, Entry, Variant } from '../../lib/catalog.ts'
+import { AREA_DESCRIPTIONS, AREA_LABELS } from '../../lib/schemas.ts'
+import type { AreaId } from '../../lib/schemas.ts'
+import { SECTIONS } from '../../lib/site.ts'
+import { systemsIndexView } from '../system/systems-index.ts'
 import { variantTile } from '../variants-index/variants-index-view.ts'
 import type { VariantTile } from '../variants-index/variants-index-view.ts'
 
@@ -10,7 +19,6 @@ import {
   entriesInAreasLine,
   liveAreaLinks,
 } from './index-lists.ts'
-import type { AreaLink } from './index-lists.ts'
 
 /** The Atlas index's title: its tab's words, the name of its link in the top bar and its entry in search. */
 export const ATLAS_TITLE = 'Atlas'
@@ -37,8 +45,27 @@ export const ATLAS_LEAD =
 /** How many tiles, from the first, load their picture at once: the ones in the first screen. The rest load as the page scrolls. */
 const EAGER_TILES = 3
 
-/** One live area as the Atlas draws it: a picture, its name, its count and its sentence, all one link's target. */
-interface AtlasTile extends AreaLink {
+/**
+ * The variant whose still stands for Systems on the Atlas: a made-up app styled by a switch of token sets, which is what a
+ * design system hands a team. Its file names the box of the still the tile shows (`areaCrop`), as an area's cover does.
+ */
+export const SYSTEMS_COVER_VARIANT_ID = 'design-tokens--sets'
+
+/**
+ * One place the Atlas draws as a tile: a live area, or Systems, the twelfth area of the design, which holds system pages
+ * and not entries. A picture, its name, its count and its sentence, all one link's target.
+ */
+interface AtlasTile {
+  /** The area's id, which names the tile for a test (`data-area-id`). */
+  readonly id: AreaId
+  readonly label: string
+  readonly address: string
+  /** What the place holds, in one sentence ({@link AREA_DESCRIPTIONS}). */
+  readonly description: string
+  /** What the place holds, counted: "127 entries" for an area, "8 systems" for Systems. */
+  readonly count: string
+  /** The inline style of the tile's title: the name it shares with the area's own headline; none for Systems. */
+  readonly titleStyle: string
   /** The tile of one of the area's variants, whose still is the area's picture; `null` while none of its entries has a variant with a still. */
   readonly cover: VariantTile | null
   /**
@@ -166,25 +193,88 @@ export function coverOf(
   )
 }
 
+/** A place of the Atlas before it is laid out: what its tile says, and the cover found for it. */
+type AtlasPlace = Omit<AtlasTile, 'cover' | 'coverStyle' | 'tileStyle'> & {
+  readonly found: AreaCover | undefined
+}
+
 /**
- * Works out the Atlas index's tiles: one for each live area, in the Atlas's order, with the still that stands for it.
+ * Finds the Systems tile's place: the section's address and name, its sentence, the number of systems and the cover
+ * {@link SYSTEMS_COVER_VARIANT_ID}, only while the systems' index is live, so that the Atlas never links an empty page
+ * (#482). The address is the top bar's own link to the section, so the two cannot lead apart.
  *
- * `AtlasAreas.astro` calls it while the page builds, and the Atlas index's Markdown copy lists the same areas.
+ * {@link atlasTiles} calls it after the areas, so that Systems stands last.
  *
  * @param catalog - The catalog.
- * @returns The tiles; none while no area is live.
+ * @returns The place; none while no system is published.
+ *
+ * @example
+ * ```ts
+ * systemsPlaces(catalog)[0]?.count // => '8 systems'
+ * ```
+ */
+function systemsPlaces(catalog: Catalog): AtlasPlace[] {
+  const label = AREA_LABELS.systems
+  const section = SECTIONS.find((candidate) => candidate.label === label)
+  // A section the top bar does not name, or one with nothing published, has no tile
+  if (section === undefined || !isLive(catalog, section.path)) {
+    return []
+  }
+  const variant = catalog.variants.find(
+    (candidate) => candidate.id === SYSTEMS_COVER_VARIANT_ID,
+  )
+  const entry =
+    variant === undefined ? undefined : entryById(catalog, variant.entry)
+  return [
+    {
+      id: 'systems',
+      label,
+      address: section.path,
+      description: AREA_DESCRIPTIONS.systems,
+      // The count the systems' index gives itself
+      count: systemsIndexView(catalog).count,
+      // No other page takes its title from the tile
+      titleStyle: '',
+      // A cover that is not published, or has no still, leaves the tile its plain ground
+      found:
+        entry === undefined || variant === undefined || !variant.hasStill
+          ? undefined
+          : { entry, variant },
+    },
+  ]
+}
+
+/**
+ * Works out the Atlas index's tiles: one for each live area, in the Atlas's order, with the still that stands for it, then
+ * Systems while a system is published.
+ *
+ * `AtlasAreas.astro` calls it while the page builds, and the Atlas index's Markdown copy lists the same places.
+ *
+ * @param catalog - The catalog.
+ * @returns The tiles; none while no area is live and no system is published.
  *
  * @example
  * ```ts
  * atlasTiles(catalog)[0]?.cover?.title // => 'Button · States'
+ * atlasTiles(catalog).at(-1)?.label // => 'Systems'
  * ```
  */
 export function atlasTiles(catalog: Catalog): AtlasTile[] {
-  const links = liveAreaLinks(catalog)
-  const spansAt3 = twelveColumnSpans(links.length, 3, 'shorter-first')
-  const spansAt4 = twelveColumnSpans(links.length, 4, 'shorter-first')
-  return links.map((link, index) => {
-    const found = coverOf(catalog, shownEntries(catalog, link.id))
+  const places: AtlasPlace[] = [
+    ...liveAreaLinks(catalog).map((link) => ({
+      id: link.id,
+      label: link.label,
+      address: link.address,
+      description: link.description,
+      count: link.entryCount,
+      titleStyle: link.titleStyle,
+      found: coverOf(catalog, shownEntries(catalog, link.id)),
+    })),
+    ...systemsPlaces(catalog),
+  ]
+  const spansAt3 = twelveColumnSpans(places.length, 3, 'shorter-first')
+  const spansAt4 = twelveColumnSpans(places.length, 4, 'shorter-first')
+  return places.map(({ found, ...place }, index) => {
     const cover =
       found === undefined
         ? null
@@ -194,7 +284,7 @@ export function atlasTiles(catalog: Catalog): AtlasTile[] {
             index < EAGER_TILES ? 'eager' : 'lazy',
           )
     return {
-      ...link,
+      ...place,
       cover,
       // A cover that is not marked, or has no crop, is shown whole
       coverStyle:
