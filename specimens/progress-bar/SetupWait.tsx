@@ -112,23 +112,20 @@ export default function SetupWait(): ReactElement {
           <p className={LINK_NOTE_CLASS} role="status">
             {isLinkNoteShown ? 'A real page opens the teams page here.' : ''}
           </p>
-          {/* A failed wait offers the way on, in the column and not only in the controls below. Its room stands in the
-              column from the start, unseen and out of reach until the wait fails, so that Fail moves nothing under the
-              pointer: the button that came pushed the controls 41 to 57px down (#657) */}
-          <div
-            className={`w-full max-w-60 ${state.phase === 'failed' ? '' : 'invisible'}`}
-            inert={state.phase !== 'failed'}
-          >
-            <StatusButton
-              onPress={() => {
-                // The button goes away as it is pressed, so the focus moves to the first control first
-                controls.current?.querySelector('button')?.focus()
-                dispatch({ type: 'restart' })
-              }}
-            >
-              Try again
-            </StatusButton>
-          </div>
+          {/* A failed wait offers the way on, in the column and not only in the controls below */}
+          {state.phase === 'failed' ? (
+            <div className="w-full max-w-60">
+              <StatusButton
+                onPress={() => {
+                  // The button goes away as it is pressed, so the focus moves to the first control first
+                  controls.current?.querySelector('button')?.focus()
+                  dispatch({ type: 'restart' })
+                }}
+              >
+                Try again
+              </StatusButton>
+            </div>
+          ) : null}
         </section>
         <div className={CONTROL_ROW_CLASS} ref={controls}>
           <StatusButton
