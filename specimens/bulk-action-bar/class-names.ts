@@ -75,6 +75,12 @@ export const SAMPLE_QUIET_OFF_CLASS =
 export const BAR_CLASS =
   'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-center gap-2 rounded-[15px] border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0 data-leaving:translate-y-2 data-leaving:opacity-0'
 
+/**
+ * The floating bar's list as the place the focus goes back to when the bar leaves: no Tab stop, with the site's ring.
+ */
+export const LIST_FOCUS_CLASS =
+  'rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+
 /** The count in the bar. */
 export const COUNT_CLASS =
   'mr-auto text-sm font-semibold text-neutral-50 tabular-nums'
