@@ -1756,3 +1756,99 @@ test("the scan of focus-within rings names the two selects' old label, a variant
   ])
   expect(foundInStaticRight).toEqual([])
 })
+
+/** The class that takes the outline away in every state: Tailwind 4's `outline-none` sets `--tw-outline-style: none`. */
+const OUTLINE_NONE = 'outline-none'
+
+/** A ring's width under the keyboard's focus, which takes its style from `--tw-outline-style`. */
+const FOCUS_RING_WIDTH = /^focus-visible:-?outline-(?:\d+|\[[^\]]+\])$/u
+
+/** A ring's own style under the keyboard's focus, which stands whatever `outline-none` set. */
+const FOCUS_RING_STYLE =
+  /^focus-visible:outline-(?:solid|dashed|dotted|double)$/u
+
+/** A run of classes between two quotes on one line: a string of the code or an attribute of the markup. */
+const QUOTED_RUN = /(["'`])([^"'`\n]*)\1/gu
+
+/**
+ * Names the class lists of a specimen's text that hold `outline-none` beside a width of the keyboard's ring and no style
+ * of it: such a control draws no ring at all, since the width reads the style that `outline-none` set to none (issue
+ * #732; Load more's first new note, #627).
+ *
+ * @param text - One specimen file's text.
+ * @param file - The file's path, which the finding names.
+ * @returns One line for each such class list, with the ring's width it holds.
+ *
+ * @example
+ * ```ts
+ * ringsTakenAwayIn("'text-lg outline-none focus-visible:outline-2'", 'specimens/a/a.ts')
+ * // => ['specimens/a/a.ts: outline-none beside focus-visible:outline-2']
+ * ```
+ */
+function ringsTakenAwayIn(text: string, file: string): Findings {
+  return [...text.matchAll(QUOTED_RUN)].flatMap((run) => {
+    const classes = (run[2] ?? '').split(/\s+/u)
+    const width = classes.find((name) => FOCUS_RING_WIDTH.test(name))
+    // Only a list with both, and no style of the ring's own, draws no ring
+    if (
+      !classes.includes(OUTLINE_NONE) ||
+      width === undefined ||
+      classes.some((name) => FOCUS_RING_STYLE.test(name))
+    ) {
+      return []
+    }
+    return [`${file}: ${OUTLINE_NONE} beside ${width}`]
+  })
+}
+
+test('no class list of a specimen holds outline-none beside the width of the keyboard ring, so that every control the keyboard reaches draws its ring', () => {
+  // Arrange
+  const sources = projectFiles().filter(
+    (file) => SPECIMEN_CLASS_SOURCE.test(file) && !TEST_FILE.test(file),
+  )
+
+  // Act
+  const found = sources.flatMap((file) =>
+    ringsTakenAwayIn(readFileSync(file, 'utf8'), file),
+  )
+
+  // Assert
+  // A scan that read no source would pass on nothing
+  expect(sources.length).toBeGreaterThan(1000)
+  expect(found).toEqual([])
+})
+
+test("the scan of rings taken away names the success title of the form's class names as it stood before #732, in a string and in a template, and passes the same list without outline-none, a list that gives the ring its own style, and outline-none under the focus alone", () => {
+  // Arrange
+  const successTitleBefore = `/** The heading of the success panel: the focus lands on it, so it shows no ring of its own beyond the outline. */
+export const SUCCESS_TITLE_CLASS =
+  'text-base font-semibold text-emerald-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'`
+  const footerBefore =
+    'export const FOOTER_CLASS = `flex gap-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 ${FOCUS}`'
+  const right = [
+    "'text-base font-semibold text-emerald-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'",
+    "'rounded-xl border outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-sky-300'",
+    "'cursor-pointer text-sm underline focus-visible:outline-none'",
+    '<button class="lk" type="button">Menu</button>',
+  ].join('\n')
+
+  // Act
+  const foundInSuccessTitle = ringsTakenAwayIn(
+    successTitleBefore,
+    'specimens/form/class-names.ts',
+  )
+  const foundInFooter = ringsTakenAwayIn(
+    footerBefore,
+    'specimens/infinite-scroll/class-names.ts',
+  )
+  const foundInRight = ringsTakenAwayIn(right, 'specimens/right/class-names.ts')
+
+  // Assert
+  expect(foundInSuccessTitle).toEqual([
+    'specimens/form/class-names.ts: outline-none beside focus-visible:outline-2',
+  ])
+  expect(foundInFooter).toEqual([
+    'specimens/infinite-scroll/class-names.ts: outline-none beside focus-visible:outline-2',
+  ])
+  expect(foundInRight).toEqual([])
+})
