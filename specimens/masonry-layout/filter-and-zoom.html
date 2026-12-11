@@ -801,12 +801,13 @@
   .sp .zoom::backdrop {
     background: rgba(0, 0, 0, 0.7);
   }
+  /* The larger view draws the picture its tile draws: a field of dots keeps its tile's size of dot and gap, and a picture
+     that covered the view with one of its tiles showed one dot on a dark panel (#671) */
   .sp .big {
     width: 100%;
     max-height: 62vh;
     margin-inline: auto;
     border-radius: 8px;
-    background-size: cover;
   }
   .sp .big.r3 {
     width: auto;

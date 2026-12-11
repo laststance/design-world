@@ -62,8 +62,9 @@ interface FirstScreen {
  * Reads how much of a specimen's picture a first screen shows, and whether the rule holds the page.
  *
  * The picture is what the specimen marks `data-specimen-picture`; on a page with no mark it is any drawn part: an image,
- * a drawing, or a box 40 by 60px or more that draws a ground, an edge or a shadow, and that is no control, holds no choice
- * and stands in no set of choices. A set of choices is a live `fieldset` or `radiogroup` of two or more radios or check
+ * a drawing, or a box 40 by 60px or more that draws a ground, an edge or a shadow, holds no choice and stands in no set of
+ * choices, and that is no control or a control 88px tall or more that is pressed whole (a product's card, a picture's
+ * tile), never a part inside a control. A set of choices is a live `fieldset` or `radiogroup` of two or more radios or check
  * boxes that holds no drawn part (a set that holds one is part of the picture). Choices stand above a picture when, in the
  * nearest drawn box that holds them, a set of choices comes before the first drawn part, and that set starts in the first
  * screen. It runs in the browser's page, and so it uses nothing outside itself.
@@ -71,6 +72,8 @@ interface FirstScreen {
  * @returns Whether the rule holds the page, and the part of its picture that shows most in the first screen.
  */
 function readFirstScreen(): FirstScreen {
+  // The least height of a control that is a part of the picture: two rows of a finger's 44px
+  const PRESSED_WHOLE_PX = 88
   const choiceSelector =
     'input[type="radio"], input[type="checkbox"], [role="radio"], [role="checkbox"]'
   const controlSelector =
@@ -104,8 +107,14 @@ function readFirstScreen(): FirstScreen {
    * @returns Whether it is a drawn part.
    */
   function isDrawnPart(element: Element): boolean {
-    // A control, or anything inside one, is something to press and no picture
-    if (element.closest(controlSelector) !== null) {
+    const control = element.closest(controlSelector)
+    // A control, or anything inside one, is something to press and no picture, but a card or a tile that is pressed whole
+    // (a product's link, a picture's button) is a part of the picture
+    if (
+      control !== null &&
+      (control !== element ||
+        control.getBoundingClientRect().height < PRESSED_WHOLE_PX)
+    ) {
       return false
     }
     const box = element.getBoundingClientRect()

@@ -9,9 +9,8 @@
     <section class="cell wide">
       <h2 class="state">The catalogue</h2>
       <p class="note">
-        Switch the view and the density, narrow the list with the chips and turn
-        a page. A chip that is on is an active filter, and pressing it again
-        removes it.
+        Narrow the list with the chips, set its view and density, and turn a
+        page.
       </p>
       <form id="sp-filters" class="filters" aria-label="Filters">
         <fieldset>
@@ -516,6 +515,15 @@
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 8px 16px;
+  }
+  /* Below the chips' stack point they stand in a column, and Clear filters stands beside the column, at its foot, where
+     both fit: under the column it took a row of its own, and with the two lines of the note that the column pushed down,
+     the products began at 616px of the stage's 576 and at 814px of a phone's 844 (#659) */
+  @container (width < 396px) {
+    .sp form.filters > fieldset {
+      flex: 1 1 0;
+      min-width: min-content;
+    }
   }
   /* Clear filters is an action, not a fifth filter: no ring and no chip edge, a cross before its words, on a ground
      that a hover and a press bring. The cross is a mark, so its side takes less room than the words' side (DESIGN.md,

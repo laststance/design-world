@@ -1,6 +1,6 @@
 - main:
   - heading "The catalogue" [level=2]
-  - paragraph: Switch the view and the density, narrow the list with the chips and turn a page. A chip that is on is an active filter, and pressing it again removes it.
+  - paragraph: Narrow the list with the chips, set its view and density, and turn a page.
   - form "Filters":
     - group "Filters":
       - text: Filters
