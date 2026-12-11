@@ -319,7 +319,7 @@ Each page it opens is a request that Vercel bills, so a deploy asks production o
   each engine at each width is the commit's HTML and CSS, which E2E reads on the runner before the merge, at no
   request to Vercel. The merge of #786 (2026-12-11) planned 137 addresses of the 1,148 of the whole sitemap: 274 page
   loads in two windows of one engine, where three engines in four windows made 1,644.
-- **Once a week** (Sunday, after the rebuild), **and when the workflow is started by hand:** the whole sitemap and every
+- **Once a week** (Sunday), **and when the workflow is started by hand:** the whole sitemap and every
   specimen page, in the three engines and the four windows: 13,776 page loads on 2026-12-11, which a daily run made seven
   times a week. So does `pnpm qa:production` on a machine, and it is run before a version (step 8).
 - The jobs check out the commit the status is of. The plan job hands the page jobs the engines of its scope, and one job

@@ -112,7 +112,7 @@ test("PR_CYCLE.md says what the production QA asks production for, as the workfl
   // Act
   const missing = [
     "It opens them in Chromium alone, in the phone's window (390 px, touch) and the laptop's (1280 px, mouse)",
-    '**Once a week** (Sunday, after the rebuild), **and when the workflow is started by hand:** the whole sitemap and every specimen page, in the three engines and the four windows',
+    '**Once a week** (Sunday), **and when the workflow is started by hand:** the whole sitemap and every specimen page, in the three engines and the four windows',
     'The production QA runs no axe (#794).',
     '`QA_SCOPE_BROWSERS` in `scripts/production-qa.ts`',
   ].filter((words) => !step5.includes(words))
@@ -121,6 +121,7 @@ test("PR_CYCLE.md says what the production QA asks production for, as the workfl
   expect(missing).toEqual([])
   expect(step5).not.toContain('an axe violation')
   expect(step5).not.toContain('Once a day')
+  expect(step5).not.toContain('rebuild')
 })
 
 test('the pre-gate list in .gstack/pregate.json allows the root files that the PR cycle added, so that the ship step does not stop on them as strays', () => {

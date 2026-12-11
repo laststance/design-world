@@ -47,7 +47,19 @@ export interface SourceFetchResponse {
   readonly status: number
   /** Value of the `cf-mitigated` response header when Cloudflare answered with a challenge. */
   readonly cfMitigated?: string | null
+  /** Value of the `x-amzn-waf-action` response header when AWS WAF answered with a challenge (a `202` with no body). */
+  readonly wafAction?: string | null
 }
+
+/**
+ * What a run made of one source link.
+ *
+ * - `read`: the host answered with the page (a 2xx that no bot wall sent).
+ * - `not read`: the bot wall of a host of {@link BOT_WALL_HOSTS} answered in place of the page, so the run passes it
+ *   and names it.
+ * - `failed`: anything else, a bot wall of any other host among them.
+ */
+type SourceLinkVerdict = 'read' | 'not read' | 'failed'
 
 /** The classified outcome of checking one source URL. */
 export interface SourceLinkOutcome {
@@ -57,13 +69,35 @@ export interface SourceLinkOutcome {
   readonly files: readonly string[]
   /** The final HTTP status code, or `null` when the request failed before an HTTP response arrived. */
   readonly status: number | null
-  /** Whether the source passed the check (2xx response or a verified Cloudflare bot challenge on 403). */
-  readonly ok: boolean
-  /** Whether the passing result came from a Cloudflare 403 bot-challenge header rather than a 2xx response. */
-  readonly challenged: boolean
+  /** Whether the page was read, stood behind a known bot wall, or failed. */
+  readonly verdict: SourceLinkVerdict
   /** A short description of the final HTTP status or network error. */
   readonly reason: string
 }
+
+/** A host whose bot wall a run of the link check met in place of its pages. */
+interface BotWallHost {
+  /** The host's name, as `new URL(url).hostname` gives it. */
+  readonly host: string
+  /** The day (Japan time, `YYYY-MM-DD`) of the record that shows a run meeting the wall. */
+  readonly seen: string
+}
+
+/**
+ * The hosts whose bot wall answers the link check in place of their pages, each with the day a run met it. A wall's
+ * answer from one of them passes as "not read", and the log names each such link; a wall's answer from any other host
+ * fails the run, so that a new wall is seen and either added here with its day or the source replaced (#468). Before,
+ * a Cloudflare challenge passed on any host, a dead page behind one too. The records of the days: land-book.com in
+ * #441, dribbble.com (AWS WAF, a `202` with no body) in the audit of #468, and the other three in run 48812278857 of
+ * the Source links workflow, whose runner met Cloudflare on every one of NameThatUI's 113 addresses.
+ */
+export const BOT_WALL_HOSTS: readonly BotWallHost[] = [
+  { host: 'design.tutsplus.com', seen: '2026-12-12' },
+  { host: 'dribbble.com', seen: '2026-12-09' },
+  { host: 'land-book.com', seen: '2026-12-09' },
+  { host: 'namethatui.com', seen: '2026-12-12' },
+  { host: 'webdesign.tutsplus.com', seen: '2026-12-12' },
+]
 
 /** Options controlling concurrency, retries and retry waits for {@link checkSourceLinks}. */
 interface CheckSourceLinksOptions {
@@ -77,9 +111,8 @@ interface CheckSourceLinksOptions {
 
 /** What a status classifier decides for an HTTP response. */
 interface StatusVerdict {
-  readonly ok: boolean
+  readonly verdict: SourceLinkVerdict
   readonly retryable: boolean
-  readonly challenged: boolean
   readonly reason: string
 }
 
@@ -155,7 +188,8 @@ export function collectSourceLinks(catalog: SourcedCatalog): SourceLink[] {
 }
 
 /**
- * Extracts the host key used to group URLs when spreading requests across hosts.
+ * Extracts the host key used to group URLs when spreading requests across hosts, and to find a host's bot wall in
+ * {@link BOT_WALL_HOSTS}.
  *
  * @param url - A source URL.
  * @returns The lowercased hostname, or the URL itself when unparseable.
@@ -206,51 +240,78 @@ export function orderByHostSpread(links: readonly SourceLink[]): SourceLink[] {
 }
 
 /**
- * Reports whether a `cf-mitigated` header signals a Cloudflare bot challenge.
+ * Reports whether a header's value holds the `challenge` token, as Cloudflare's `cf-mitigated` and AWS WAF's
+ * `x-amzn-waf-action` write it.
  *
- * @param cfMitigated - The raw `cf-mitigated` response header, if present.
- * @returns `true` only when the header contains the `challenge` token.
+ * @param header - The raw response header, if present.
+ * @returns `true` only when the header contains the `challenge` token, in any case.
  */
-function isCloudflareChallenge(
-  cfMitigated: string | null | undefined,
-): boolean {
-  // Missing header means the 403 came from origin access control, not a Cloudflare bot challenge
-  if (cfMitigated === null || cfMitigated === undefined) {
+function saysChallenge(header: string | null | undefined): boolean {
+  // A missing header means no bot wall stood in front of the page
+  if (header === null || header === undefined) {
     return false
   }
-  return cfMitigated
+  return header
     .split(/[,\s]+/u)
     .some((token) => token.toLowerCase() === 'challenge')
 }
 
 /**
- * Classifies an HTTP response as passing, a verified Cloudflare bot challenge, transiently retryable, or permanently failing.
+ * Names the bot wall that answered in place of the page: Cloudflare's (a `403` with `cf-mitigated: challenge`) or AWS
+ * WAF's (`x-amzn-waf-action: challenge`, which Dribbble sends with a `202` and no body).
  *
- * @param response - The final HTTP status and optional `cf-mitigated` header returned by the server.
- * @returns Whether the link passed, whether retrying makes sense, whether it was Cloudflare-challenged, and a short label.
+ * @param response - The final HTTP status and the two headers of the response.
+ * @returns The wall's name, or `null` when the host itself answered.
  */
-function classifyHttpResponse(response: SourceFetchResponse): StatusVerdict {
-  const { status, cfMitigated } = response
-  // Any 2xx response after following redirects confirms the source is live
-  if (status >= 200 && status < 300) {
-    return {
-      ok: true,
-      retryable: false,
-      challenged: false,
-      reason: `HTTP ${status}`,
-    }
+function botWallOf(response: SourceFetchResponse): string | null {
+  // Cloudflare challenges a client it takes for a bot with a 403 that carries the header
+  if (response.status === 403 && saysChallenge(response.cfMitigated)) {
+    return 'Cloudflare challenge'
   }
-  // Cloudflare challenges non-browser clients with 403 + cf-mitigated: challenge while real browsers load the page
-  if (status === 403 && isCloudflareChallenge(cfMitigated)) {
-    return {
-      ok: true,
-      retryable: false,
-      challenged: true,
-      reason: 'HTTP 403 (Cloudflare challenge)',
-    }
+  // AWS WAF's challenge comes with a 2xx, so the header alone tells it from the page
+  if (saysChallenge(response.wafAction)) {
+    return 'AWS WAF challenge'
+  }
+  return null
+}
+
+/**
+ * Classifies an HTTP response as read, not read behind a known bot wall, transiently retryable, or failing.
+ *
+ * @param url - The address that was asked, whose host decides whether a bot wall's answer passes unread.
+ * @param response - The final HTTP status and the bot walls' headers returned by the server.
+ * @returns What the run makes of the link, whether retrying makes sense, and a short label.
+ */
+function classifyHttpResponse(
+  url: string,
+  response: SourceFetchResponse,
+): StatusVerdict {
+  const { status } = response
+  const wall = botWallOf(response)
+  // A bot wall answered: the page was not read, which passes only on a host whose wall a run has met before
+  if (wall !== null) {
+    const host = hostOf(url)
+    const isKnownWall = BOT_WALL_HOSTS.some(
+      (botWallHost) => botWallHost.host === host,
+    )
+    return isKnownWall
+      ? {
+          verdict: 'not read',
+          retryable: false,
+          reason: `HTTP ${status} (${wall})`,
+        }
+      : {
+          verdict: 'failed',
+          retryable: false,
+          reason: `HTTP ${status} (${wall} of a host that BOT_WALL_HOSTS does not name)`,
+        }
+  }
+  // Any other 2xx response after following redirects is the page itself
+  if (status >= 200 && status < 300) {
+    return { verdict: 'read', retryable: false, reason: `HTTP ${status}` }
   }
   const retryable = status === 408 || status === 429 || status >= 500
-  return { ok: false, retryable, challenged: false, reason: `HTTP ${status}` }
+  return { verdict: 'failed', retryable, reason: `HTTP ${status}` }
 }
 
 /**
@@ -289,16 +350,18 @@ async function checkOneLink(
   while (true) {
     try {
       const response = await fetchStatus(link.url)
-      const verdict = classifyHttpResponse(response)
-      // Return immediately when the link succeeds, cannot benefit from a retry, or has no retries left
-      if (verdict.ok || !verdict.retryable || attempt >= retries) {
+      const { verdict, retryable, reason } = classifyHttpResponse(
+        link.url,
+        response,
+      )
+      // Return immediately when the link did not fail, cannot benefit from a retry, or has no retries left
+      if (verdict !== 'failed' || !retryable || attempt >= retries) {
         return {
           url: link.url,
           files: link.files,
           status: response.status,
-          ok: verdict.ok,
-          challenged: verdict.challenged,
-          reason: verdict.reason,
+          verdict,
+          reason,
         }
       }
     } catch (error) {
@@ -308,8 +371,7 @@ async function checkOneLink(
           url: link.url,
           files: link.files,
           status: null,
-          ok: false,
-          challenged: false,
+          verdict: 'failed',
           reason: errorReasonOf(error),
         }
       }
@@ -328,14 +390,14 @@ async function checkOneLink(
  * `scripts/check-source-links.ts` (`pnpm sources:links`) calls it against all catalog source links.
  *
  * @param links - The source links to check, in the order workers should pull them.
- * @param fetchStatus - Fetches one URL and resolves to its final HTTP status and optional challenge header.
+ * @param fetchStatus - Fetches one URL and resolves to its final HTTP status and the bot walls' headers.
  * @param options - Optional concurrency, retry count and retry delay callback.
  * @returns One classified outcome per link, sorted by URL.
  *
  * @example
  * ```ts
  * const outcomes = await checkSourceLinks(links, async () => ({ status: 200 }))
- * outcomes.every((outcome) => outcome.ok) // => true
+ * outcomes.every((outcome) => outcome.verdict === 'read') // => true
  * ```
  */
 export async function checkSourceLinks(
@@ -372,42 +434,38 @@ export async function checkSourceLinks(
  *
  * `scripts/check-source-links.ts` prints its output before exiting with status 0 or 1.
  *
- * A link that passed as a Cloudflare challenge was never read, so the report names each one, so that a reader of the
- * log sees which sources nobody looked at.
+ * A link behind a known bot wall was never read, so the report names each one, so that a reader of the log sees which
+ * sources nobody looked at.
  *
  * @param outcomes - The classified outcomes returned by {@link checkSourceLinks}.
  * @returns A human-readable summary, followed by one line per failing URL and its citing files, then a heading and one
- * line per URL that passed as a Cloudflare challenge, with its citing files.
+ * line per URL that was not read, with its citing files.
  *
  * @example
  * ```ts
- * formatSourceLinkReport([{ url: 'https://example.com', files: ['a.mdx'], status: 200, ok: true, challenged: false, reason: 'HTTP 200' }])
- * // => 'Checked 1 distinct source links: 1 ok, 0 failed.'
+ * formatSourceLinkReport([{ url: 'https://example.com', files: ['a.mdx'], status: 200, verdict: 'read', reason: 'HTTP 200' }])
+ * // => 'Checked 1 distinct source links: 1 read, 0 not read, 0 failed.'
  * ```
  */
 export function formatSourceLinkReport(
   outcomes: readonly SourceLinkOutcome[],
 ): string {
-  const failures = outcomes.filter((outcome) => !outcome.ok)
-  const passed = outcomes.length - failures.length
-  const challenged = outcomes.filter(
-    (outcome) => outcome.ok && outcome.challenged,
-  )
-  const okSummary =
-    challenged.length > 0
-      ? `${passed} ok (${challenged.length} Cloudflare challenge)`
-      : `${passed} ok`
-  const summary = `Checked ${outcomes.length} distinct source links: ${okSummary}, ${failures.length} failed.`
+  const withVerdict = (verdict: SourceLinkVerdict): SourceLinkOutcome[] =>
+    outcomes.filter((outcome) => outcome.verdict === verdict)
+  const read = withVerdict('read')
+  const notRead = withVerdict('not read')
+  const failures = withVerdict('failed')
+  const summary = `Checked ${outcomes.length} distinct source links: ${read.length} read, ${notRead.length} not read, ${failures.length} failed.`
   const lineOf = (outcome: SourceLinkOutcome): string =>
     `- [${outcome.reason}] ${outcome.url} (cited in ${outcome.files.join(', ')})`
   return [
     summary,
     ...failures.map(lineOf),
-    // The challenged links get a heading of their own, so that none reads as a failure
-    ...(challenged.length > 0
+    // The links behind a known wall get a heading of their own, so that none reads as a failure or as read
+    ...(notRead.length > 0
       ? [
-          `Passed as a Cloudflare challenge, so nobody read the page (${challenged.length}):`,
-          ...challenged.map(lineOf),
+          `Not read: a bot wall of a host that BOT_WALL_HOSTS names answered in place of the page (${notRead.length}):`,
+          ...notRead.map(lineOf),
         ]
       : []),
   ].join('\n')

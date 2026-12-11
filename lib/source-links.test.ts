@@ -2,10 +2,12 @@ import { expect, test } from 'vitest'
 
 import type { Source } from './schemas.ts'
 import {
+  BOT_WALL_HOSTS,
   checkSourceLinks,
   collectSourceLinks,
   formatSourceLinkReport,
   orderByHostSpread,
+  type SourceLinkOutcome,
 } from './source-links.ts'
 
 /**
@@ -132,7 +134,7 @@ test('interleaves source links round-robin across hosts and falls back to the ra
   ])
 })
 
-test('marks 2xx responses ok without retrying, retries transient 408/429/5xx and network failures until they succeed or exhaust retries, and stops immediately on non-retryable 4xx responses', async () => {
+test('counts a 2xx response as read without retrying, retries transient 408/429/5xx and network failures until they succeed or exhaust retries, and stops immediately on non-retryable 4xx responses', async () => {
   // Arrange
   const links = [
     { url: 'https://ok.example/a', files: ['a.mdx'] },
@@ -196,64 +198,56 @@ test('marks 2xx responses ok without retrying, retries transient 408/429/5xx and
       url: 'https://blocked-403.example/f',
       files: ['f.mdx'],
       status: 403,
-      ok: false,
-      challenged: false,
+      verdict: 'failed',
       reason: 'HTTP 403',
     },
     {
       url: 'https://dead-404.example/e',
       files: ['e.mdx'],
       status: 404,
-      ok: false,
-      challenged: false,
+      verdict: 'failed',
       reason: 'HTTP 404',
     },
     {
       url: 'https://down-500.example/g',
       files: ['g.mdx'],
       status: 500,
-      ok: false,
-      challenged: false,
+      verdict: 'failed',
       reason: 'HTTP 500',
     },
     {
       url: 'https://down-net.example/h',
       files: ['h.mdx'],
       status: null,
-      ok: false,
-      challenged: false,
+      verdict: 'failed',
       reason: 'timeout',
     },
     {
       url: 'https://flaky-429.example/c',
       files: ['c.mdx'],
       status: 204,
-      ok: true,
-      challenged: false,
+      verdict: 'read',
       reason: 'HTTP 204',
     },
     {
       url: 'https://flaky-503.example/b',
       files: ['b.mdx'],
       status: 200,
-      ok: true,
-      challenged: false,
+      verdict: 'read',
       reason: 'HTTP 200',
     },
     {
       url: 'https://flaky-net.example/d',
       files: ['d.mdx'],
       status: 200,
-      ok: true,
-      challenged: false,
+      verdict: 'read',
       reason: 'HTTP 200',
     },
     {
       url: 'https://ok.example/a',
       files: ['a.mdx'],
       status: 200,
-      ok: true,
-      challenged: false,
+      verdict: 'read',
       reason: 'HTTP 200',
     },
   ])
@@ -300,22 +294,20 @@ test('handles an empty list and Error network failures (with or without cause) c
       url: 'https://offline.example/x',
       files: ['x.mdx'],
       status: null,
-      ok: false,
-      challenged: false,
+      verdict: 'failed',
       reason: 'ENOTFOUND',
     },
     {
       url: 'https://timeout.example/y',
       files: ['y.mdx'],
       status: null,
-      ok: false,
-      challenged: false,
+      verdict: 'failed',
       reason: 'fetch failed: connect timeout',
     },
   ])
 })
 
-test('classifies a 403 carrying cf-mitigated: challenge as a Cloudflare bot challenge without retrying, while failing plain 403, non-challenge 403 and 404 responses', async () => {
+test('a bot wall that answers for a host BOT_WALL_HOSTS names counts as not read without a retry, the same wall on any other host fails, and a plain 403, a 403 that Cloudflare blocked and a 404 fail', async () => {
   // Arrange
   const links = [
     {
@@ -325,6 +317,18 @@ test('classifies a 403 carrying cf-mitigated: challenge as a Cloudflare bot chal
     {
       url: 'https://land-book.com/sections/pricing',
       files: ['content/galleries/picks/pricing-pages.mdx'],
+    },
+    {
+      url: 'https://dribbble.com/tags/bento',
+      files: ['content/galleries/picks/bento-grids.mdx'],
+    },
+    {
+      url: 'https://dead-behind-cloudflare.example/gone',
+      files: ['d.mdx'],
+    },
+    {
+      url: 'https://dead-behind-aws.example/gone',
+      files: ['e.mdx'],
     },
     {
       url: 'https://plain-403.example/forbidden',
@@ -341,12 +345,24 @@ test('classifies a 403 carrying cf-mitigated: challenge as a Cloudflare bot chal
   ]
   const attempts = new Map<string, number>()
   const responses: Readonly<
-    Record<string, { status: number; cfMitigated?: string | null }>
+    Record<
+      string,
+      { status: number; cfMitigated?: string | null; wafAction?: string | null }
+    >
   > = {
     'https://land-book.com/': { status: 403, cfMitigated: 'challenge' },
     'https://land-book.com/sections/pricing': {
       status: 403,
       cfMitigated: 'Challenge',
+    },
+    'https://dribbble.com/tags/bento': { status: 202, wafAction: 'challenge' },
+    'https://dead-behind-cloudflare.example/gone': {
+      status: 403,
+      cfMitigated: 'challenge',
+    },
+    'https://dead-behind-aws.example/gone': {
+      status: 202,
+      wafAction: 'challenge',
     },
     'https://plain-403.example/forbidden': { status: 403, cfMitigated: null },
     'https://other-cf.example/blocked': { status: 403, cfMitigated: 'block' },
@@ -366,107 +382,148 @@ test('classifies a 403 carrying cf-mitigated: challenge as a Cloudflare bot chal
   // Assert
   expect(outcomes).toEqual([
     {
+      url: 'https://dead-behind-aws.example/gone',
+      files: ['e.mdx'],
+      status: 202,
+      verdict: 'failed',
+      reason:
+        'HTTP 202 (AWS WAF challenge of a host that BOT_WALL_HOSTS does not name)',
+    },
+    {
+      url: 'https://dead-behind-cloudflare.example/gone',
+      files: ['d.mdx'],
+      status: 403,
+      verdict: 'failed',
+      reason:
+        'HTTP 403 (Cloudflare challenge of a host that BOT_WALL_HOSTS does not name)',
+    },
+    {
+      url: 'https://dribbble.com/tags/bento',
+      files: ['content/galleries/picks/bento-grids.mdx'],
+      status: 202,
+      verdict: 'not read',
+      reason: 'HTTP 202 (AWS WAF challenge)',
+    },
+    {
       url: 'https://land-book.com/',
       files: ['content/galleries/index.mdx'],
       status: 403,
-      ok: true,
-      challenged: true,
+      verdict: 'not read',
       reason: 'HTTP 403 (Cloudflare challenge)',
     },
     {
       url: 'https://land-book.com/sections/pricing',
       files: ['content/galleries/picks/pricing-pages.mdx'],
       status: 403,
-      ok: true,
-      challenged: true,
+      verdict: 'not read',
       reason: 'HTTP 403 (Cloudflare challenge)',
     },
     {
       url: 'https://missing-404.example/gone',
       files: ['c.mdx'],
       status: 404,
-      ok: false,
-      challenged: false,
+      verdict: 'failed',
       reason: 'HTTP 404',
     },
     {
       url: 'https://other-cf.example/blocked',
       files: ['b.mdx'],
       status: 403,
-      ok: false,
-      challenged: false,
+      verdict: 'failed',
       reason: 'HTTP 403',
     },
     {
       url: 'https://plain-403.example/forbidden',
       files: ['a.mdx'],
       status: 403,
-      ok: false,
-      challenged: false,
+      verdict: 'failed',
       reason: 'HTTP 403',
     },
   ])
   expect(Object.fromEntries(attempts)).toEqual({
     'https://land-book.com/': 1,
     'https://land-book.com/sections/pricing': 1,
+    'https://dribbble.com/tags/bento': 1,
+    'https://dead-behind-cloudflare.example/gone': 1,
+    'https://dead-behind-aws.example/gone': 1,
     'https://missing-404.example/gone': 1,
     'https://other-cf.example/blocked': 1,
     'https://plain-403.example/forbidden': 1,
   })
 })
 
-test('formats a concise summary when every link passes, names every link that passed as a Cloudflare challenge with its citing files so that a reader sees which sources nobody read, and lists every failing link with its citing files when any fail', () => {
+test('every host whose bot wall may pass unread is named once, with the day a run met its wall', () => {
   // Arrange
-  const allOk = [
+  const hosts = BOT_WALL_HOSTS.map(({ host }) => host)
+
+  // Act
+  const rowsWithoutADay = BOT_WALL_HOSTS.filter(
+    ({ seen }) =>
+      !/^\d{4}-\d{2}-\d{2}$/u.test(seen) || Number.isNaN(Date.parse(seen)),
+  )
+
+  // Assert
+  expect(hosts).toEqual([
+    'design.tutsplus.com',
+    'dribbble.com',
+    'land-book.com',
+    'namethatui.com',
+    'webdesign.tutsplus.com',
+  ])
+  expect(rowsWithoutADay).toEqual([])
+})
+
+test('the report counts the links read, not read and failed, never says ok, names every link not read with its citing files so that a reader sees which sources nobody read, and lists every failing link with its citing files', () => {
+  // Arrange
+  const allRead: SourceLinkOutcome[] = [
     {
       url: 'https://vocab.design/modal',
       files: ['content/atlas/components/modal.mdx'],
       status: 200,
-      ok: true,
-      challenged: false,
+      verdict: 'read',
       reason: 'HTTP 200',
     },
   ]
-  const withChallenge = [
-    ...allOk,
+  const withAWall: SourceLinkOutcome[] = [
+    ...allRead,
     {
       url: 'https://land-book.com/',
       files: ['content/galleries/index.mdx'],
       status: 403,
-      ok: true,
-      challenged: true,
+      verdict: 'not read',
       reason: 'HTTP 403 (Cloudflare challenge)',
     },
   ]
-  const withFailures = [
-    ...allOk,
+  const withFailures: SourceLinkOutcome[] = [
+    ...allRead,
     {
       url: 'https://example.invalid/missing',
       files: ['content/atlas/components/a.mdx', 'content/decisions/b.mdx'],
       status: 404,
-      ok: false,
-      challenged: false,
+      verdict: 'failed',
       reason: 'HTTP 404',
     },
   ]
 
   // Act
-  const okReport = formatSourceLinkReport(allOk)
-  const challengeReport = formatSourceLinkReport(withChallenge)
+  const readReport = formatSourceLinkReport(allRead)
+  const wallReport = formatSourceLinkReport(withAWall)
   const failReport = formatSourceLinkReport(withFailures)
 
   // Assert
-  expect(okReport).toBe('Checked 1 distinct source links: 1 ok, 0 failed.')
-  expect(challengeReport).toBe(
+  expect(readReport).toBe(
+    'Checked 1 distinct source links: 1 read, 0 not read, 0 failed.',
+  )
+  expect(wallReport).toBe(
     [
-      'Checked 2 distinct source links: 2 ok (1 Cloudflare challenge), 0 failed.',
-      'Passed as a Cloudflare challenge, so nobody read the page (1):',
+      'Checked 2 distinct source links: 1 read, 1 not read, 0 failed.',
+      'Not read: a bot wall of a host that BOT_WALL_HOSTS names answered in place of the page (1):',
       '- [HTTP 403 (Cloudflare challenge)] https://land-book.com/ (cited in content/galleries/index.mdx)',
     ].join('\n'),
   )
   expect(failReport).toBe(
     [
-      'Checked 2 distinct source links: 1 ok, 1 failed.',
+      'Checked 2 distinct source links: 1 read, 0 not read, 1 failed.',
       '- [HTTP 404] https://example.invalid/missing (cited in content/atlas/components/a.mdx, content/decisions/b.mdx)',
     ].join('\n'),
   )

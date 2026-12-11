@@ -1,9 +1,10 @@
 name: Source links
 
 # Checks every distinct external source URL cited under read or see across entries, decisions, systems and exhibitions,
-# and under the galleries and the picks' findIn. A 403 that carries Cloudflare's cf-mitigated: challenge passes unread,
-# and the log names each such link. Then it opens the page of every Japanese name of an entry (namesJa) and checks that
-# the page holds the name.
+# and under the galleries and the picks' findIn. A bot wall's challenge in place of the page (Cloudflare's, AWS WAF's)
+# counts as not read: it passes only on a host that BOT_WALL_HOSTS of lib/source-links.ts names with the day a run met
+# its wall, the log names each such link, and on any other host it fails. Then it opens the page of every Japanese name
+# of an entry (namesJa) and checks that the page holds the name.
 on:
   schedule:
     - cron: '23 4 * * 1'

@@ -2,8 +2,10 @@
  * Checks every distinct external source URL cited under `read`, `see`, `galleries` or `findIn` across entries,
  * decisions, systems, exhibitions, galleries and picks, and exits 1 when any link fails after retries.
  *
- * A 403 carrying Cloudflare's `cf-mitigated: challenge` header is classified as a bot challenge rather than a dead
- * link, and the report names each such link, which nobody read; plain 403 responses still fail.
+ * A bot wall's answer in place of the page (Cloudflare's 403 with `cf-mitigated: challenge`, AWS WAF's
+ * `x-amzn-waf-action: challenge`) counts as "not read": it passes only on a host that `lib/source-links.ts` names with
+ * the day a run met its wall, and the report names each such link; on any other host it fails, as plain 403 responses
+ * do.
  *
  * Run it with `pnpm sources:links` (or on schedule in `.github/workflows/source-links.yml`). It asks the web, so it is
  * no part of `pnpm verify`, which runs offline. It changes no file.
@@ -32,11 +34,11 @@ const REQUEST_TIMEOUT_MS = 30_000
 const RETRY_BASE_DELAY_MS = 1_000
 
 /**
- * Fetches one source URL with redirects followed and returns its HTTP status and Cloudflare challenge header without
+ * Fetches one source URL with redirects followed and returns its HTTP status and the bot walls' headers without
  * buffering the response body.
  *
  * @param url - The source URL to request.
- * @returns The final HTTP status code and optional `cf-mitigated` header.
+ * @returns The final HTTP status code and the `cf-mitigated` and `x-amzn-waf-action` headers.
  */
 async function fetchStatus(url: string): Promise<SourceFetchResponse> {
   const response = await fetch(url, {
@@ -44,9 +46,10 @@ async function fetchStatus(url: string): Promise<SourceFetchResponse> {
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   })
   const cfMitigated = response.headers.get('cf-mitigated')
+  const wafAction = response.headers.get('x-amzn-waf-action')
   // Release the response body stream immediately so sockets are reused cleanly
   await response.body?.cancel()
-  return { status: response.status, cfMitigated }
+  return { status: response.status, cfMitigated, wafAction }
 }
 
 /**
@@ -71,4 +74,4 @@ const outcomes: SourceLinkOutcome[] = await checkSourceLinks(
   },
 )
 console.log(formatSourceLinkReport(outcomes))
-process.exit(outcomes.every((outcome) => outcome.ok) ? 0 : 1)
+process.exit(outcomes.some((outcome) => outcome.verdict === 'failed') ? 1 : 0)
