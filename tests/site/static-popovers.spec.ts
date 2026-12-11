@@ -438,6 +438,44 @@ async function isOpen(popover: Locator): Promise<boolean> {
 }
 
 /**
+ * Presses Escape on an open popover and, when it closed, waits until the page has answered the close. The browser fires
+ * the popover's `toggle` event in a task of its own after the key, and the specimen's document answers the close there:
+ * it gives the focus back to the button and brings a keyboard's focus into the window ({@link returnFocusFromPopovers}
+ * of `specimens/popover-focus.ts`, a listener on the document, which the event meets before it reaches the popover). A
+ * step taken before that answer is undone by it: on a loaded runner Chromium fired the event only after the test had
+ * scrolled the next button to the window's top, and the answer scrolled the closed popover's button, which still held
+ * the focus, back into the window near the page's top, so that the next popover was read under a bar far below the
+ * window (#802).
+ *
+ * @param page - The page, which the key is pressed on.
+ * @param popover - The popover, open.
+ * @returns Whether Escape closed it.
+ */
+async function closeWithEscape(page: Page, popover: Locator): Promise<boolean> {
+  // The listener stands before the key, so that an event fired at once is not missed
+  const closed = await popover.evaluateHandle((element) => ({
+    answered: new Promise<void>((resolve) => {
+      const answer = (event: Event): void => {
+        // Only the event of the close ends the wait
+        if ('newState' in event && event.newState === 'closed') {
+          element.removeEventListener('toggle', answer)
+          resolve()
+        }
+      }
+      element.addEventListener('toggle', answer)
+    }),
+  }))
+  await page.keyboard.press('Escape')
+  const didClose = !(await isOpen(popover))
+  // A popover that Escape left open fires no close to wait for
+  if (didClose) {
+    await closed.evaluate(async ({ answered }) => answered)
+  }
+  await closed.dispose()
+  return didClose
+}
+
+/**
  * Says whether the focus of its document is on an element.
  *
  * @param element - The element.
@@ -476,9 +514,8 @@ async function faultsOfEscape(
   popover: Locator,
   from: string,
 ): Promise<string[]> {
-  await page.keyboard.press('Escape')
   // Escape closes the popover and leaves the focus on the button, or gives it back to it
-  if (await isOpen(popover)) {
+  if (!(await closeWithEscape(page, popover))) {
     return [`Escape ${from} leaves it open`]
   }
   return (await isFocused(button))
@@ -510,7 +547,7 @@ async function faultsOfEscapeFromInside(
   await expect.poll(async () => isOpen(popover)).toBe(true)
   // A popover with no control inside has nothing to focus: it is closed again from its button
   if ((await inside.count()) === 0) {
-    await page.keyboard.press('Escape')
+    await closeWithEscape(page, popover)
     return []
   }
   await focusInPlace(inside)

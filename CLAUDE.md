@@ -649,7 +649,8 @@ no-preference`.
     `x-amzn-waf-action: challenge`) as not read, which passes only on a host that `BOT_WALL_HOSTS` names with the day a
     run met its wall and which the log names one line each, and fails on any other host, as plain `403` responses do
     (#468); the same workflow then runs
-    `pnpm names:check` (`scripts/check-japanese-names.ts`), which opens the page of every `namesJa`.
+    `pnpm names:check` (`scripts/check-japanese-names.ts`), which opens the page of every `namesJa`, one at a time with a
+    pause (`scripts/fetch-slowly.ts`; `--cache <folder>` keeps the pages outside the repository for a run made again).
     `pnpm search:names:check` (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in
     `build.yml`'s `search-proof` job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does
     not put its entry at rank 1, followed by `pnpm search:pages:check` (`scripts/search-dev-set.ts --pages-only`), which
@@ -820,7 +821,10 @@ no-preference`.
   pages write for the entry, each with the address of a page that holds it: DW3401 to DW3403), `describedAs` (two to
   twenty phrases) and `describedAsJa` (two to twenty). The build fails when `search.keywords` differ (DW1204);
   `pnpm keywords:fix` writes them with single quotes matching Prettier, so `pnpm format:check` stays clean. A Japanese name is
-  never made up: the page at its `url` holds it, and the page's own title or text says it is the name of the thing.
+  never made up: the page at its `url` holds it, and the page's own title or text says it is the name of the thing. The
+  name stands in the page's title, its first heading, its lead or the section its address's fragment names, on a page
+  that is no redirect and no list of meanings (`pnpm names:check`, `lib/japanese-name-check.ts`, #513), and an entry with
+  none names the pages searched and the reason in `lib/japanese-names-searched.json` (`lib/japanese-names.test.ts`, #502).
 - The words of the site follow three rules (`DESIGN.md`, "The site's words"), which the catalog holds every page and
   variant file to: a title in sentence case (DW3101, `PROPER_NAMES` in `lib/writing-rules.ts` for a proper name), the
   straight marks `'` and `"` and never `’ “ ”` (DW3102, in the chrome's code too: `site-marks.test.ts`), and British
@@ -1017,7 +1021,10 @@ no-preference`.
   a sum of over 50 looks read 28, one look of the area index's 28 controls, on a loaded runner, #749); a transition is
   noted by asking for the animations when the change that starts it is made, never by waiting a time for
   `transitionrun`; and a key to a menu waits for the focus that the menu moves at its next frame (Base UI's
-  `enqueueFocus`).
+  `enqueueFocus`). A key that closes a popover waits for the popover's `toggle` event, in which a specimen's document
+  answers the close (`returnFocusFromPopovers` scrolls the button that keeps the focus into the window): Chromium fired
+  that event after the test had scrolled the next button into place, and the answer undid the scroll (#802,
+  `closeWithEscape` of `static-popovers.spec.ts`).
 - A sampler of a move starts once the move before it has ended, its starting style gone and its transitions settled
   (`waitForMenuToHaveEntered` of `accordion-meter-menu-bar.spec.ts`): Base UI takes a popup's starting style off a frame
   after it comes and React writes that a task later, so a loaded runner began a menu's opening fade as late as the
