@@ -406,17 +406,23 @@ test(
     await page.goto(PAGE_DECISION_ADDRESS)
 
     // Act
+    // The end of End's own scroll, heard from before the key: Home is pressed once that scroll has stopped, since a key
+    // pressed while it still runs may be lost to it
+    const endsAtTheEnd = page.evaluate(
+      async () =>
+        new Promise<void>((resolve) => {
+          addEventListener(
+            'scrollend',
+            () => {
+              resolve()
+            },
+            { once: true },
+          )
+        }),
+    )
     await page.keyboard.press('End')
+    await endsAtTheEnd
     await expect.poll(async () => markedParts(page)).toEqual(['Used for'])
-    // Home is pressed once End's scroll has come to rest at the end: a key pressed while it still runs may be lost to it
-    await expect
-      .poll(async () =>
-        page.evaluate(
-          () =>
-            innerHeight + scrollY >= document.documentElement.scrollHeight - 2,
-        ),
-      )
-      .toBe(true)
     await page.keyboard.press('Home')
     await expect
       .poll(async () => markedParts(page))
