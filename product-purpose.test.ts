@@ -108,6 +108,25 @@ test('an agent or a contributor reads the purpose sentence first in every docume
   expect(documentsWithoutThePurpose).toEqual([])
 })
 
+// protects=a visitor who opens the Principles page to learn what the site is for reads the purpose first, and is not told
+// the site is for someone else (#826); fails_when=the section opens with another sentence or says "for developers";
+// no_claim=the principles under the other headings of the page
+test('the Principles page opens "What the site is for" with the purpose sentence and says it to every visitor, never "for developers"', () => {
+  // Arrange
+  const about = readFileSync('content/about.mdx', 'utf8')
+
+  // Act
+  const whatTheSiteIsFor = onOneLine(
+    sectionOf(about, '## What the site is for'),
+  ).trim()
+
+  // Assert
+  expect(whatTheSiteIsFor.startsWith(PURPOSE)).toBe(true)
+  expect(whatTheSiteIsFor).toContain('Whether you build software or not')
+  expect(whatTheSiteIsFor).toContain('give that name to a coding agent')
+  expect(whatTheSiteIsFor).not.toContain('for developers')
+})
+
 test('CLAUDE.md opens, before its rules, with "The purpose: decide by it": the question every judgement asks, the owner\'s example of ARIA and accessibility, the three lines the agents take from it and where the whole text is, in under 30 lines', () => {
   // Arrange
   const claude = readFileSync('CLAUDE.md', 'utf8')

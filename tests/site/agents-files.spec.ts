@@ -194,7 +194,7 @@ test('every page the build publishes has a title and a description of its own: a
   expect(words).toEqual([
     [
       'Design World',
-      'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern and says what it is used for.',
+      'Seen something on a screen that you cannot name? Describe it in your own words and find the name to give a coding agent.',
     ],
     [
       'Atlas - Design World',

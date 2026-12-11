@@ -85,7 +85,7 @@ test('the Atlas index’s description fits a card whole and is not the site’s 
   // Assert
   expect([...description].length).toBeLessThanOrEqual(MOST_CHARACTERS)
   expect(description).not.toBe(
-    'Interface patterns for developers who build UI with a coding agent: each entry names a pattern and says what it is used for.',
+    'Seen something on a screen that you cannot name? Describe it in your own words and find the name to give a coding agent.',
   )
 })
 
