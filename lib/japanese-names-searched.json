@@ -1,3 +1,1043 @@
 {
-  "entries": []
+  "entries": [
+    {
+      "entry": "accessibility-annotation",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Accessibility%20annotation",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B7%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3%E6%B3%A8%E9%87%88"
+      ]
+    },
+    {
+      "entry": "accessibility-overlay",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Accessibility%20overlay",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B7%E3%83%93%E3%83%AA%E3%83%86%E3%82%A3%E3%82%AA%E3%83%BC%E3%83%90%E3%83%BC%E3%83%AC%E3%82%A4"
+      ]
+    },
+    {
+      "entry": "accessibility-trait",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.android.com/develop/ui/compose/accessibility/semantics?hl=ja",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Accessibility%20trait"
+      ]
+    },
+    {
+      "entry": "account-menu",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Account%20menu",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A2%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC"
+      ]
+    },
+    {
+      "entry": "acid-graphics",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Acid%20graphics",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A2%E3%82%B7%E3%83%83%E3%83%89%E3%82%B0%E3%83%A9%E3%83%95%E3%82%A3%E3%83%83%E3%82%AF%E3%82%B9"
+      ]
+    },
+    {
+      "entry": "action-list",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Action%20list",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A2%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%AA%E3%82%B9%E3%83%88"
+      ]
+    },
+    {
+      "entry": "active-descendant",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-activedescendant",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A2%E3%82%AF%E3%83%86%E3%82%A3%E3%83%96%E3%81%AA%E5%AD%90%E5%AD%AB",
+        "https://developer.mozilla.org/api/v1/search?locale=ja&size=8&q=aria-activedescendant"
+      ]
+    },
+    {
+      "entry": "activity-feed",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/フィード",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A2%E3%82%AF%E3%83%86%E3%82%A3%E3%83%93%E3%83%86%E3%82%A3%E3%83%95%E3%82%A3%E3%83%BC%E3%83%89",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%8B%E3%83%A5%E3%83%BC%E3%82%B9%E3%83%95%E3%82%A3%E3%83%BC%E3%83%89",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Activity%20feed"
+      ]
+    },
+    {
+      "entry": "additive-animation",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/animation-composition",
+        "https://developer.mozilla.org/ja/docs/Web/API/KeyframeEffect/composite",
+        "https://developer.mozilla.org/api/v1/search?locale=ja&size=8&q=animation-composition",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Additive%20animation"
+      ]
+    },
+    {
+      "entry": "address-autocomplete",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E4%BD%8F%E6%89%80%E6%A4%9C%E7%B4%A2",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Address%20autocomplete"
+      ]
+    },
+    {
+      "entry": "afrofuturism",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A2%E3%83%95%E3%83%AD%E3%83%95%E3%83%A5%E3%83%BC%E3%83%81%E3%83%A3%E3%83%AA%E3%82%BA%E3%83%A0",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A2%E3%83%95%E3%83%AD%E3%83%BB%E3%83%95%E3%83%A5%E3%83%BC%E3%83%81%E3%83%A3%E3%83%AA%E3%82%BA%E3%83%A0",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Afrofuturism"
+      ]
+    },
+    {
+      "entry": "agenda-view",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Agenda%20view",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%B9%E3%82%B1%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E8%A1%A8%E7%A4%BA"
+      ]
+    },
+    {
+      "entry": "analogous-colors",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E9%A1%9E%E4%BC%BC%E8%89%B2",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Analogous%20colors"
+      ]
+    },
+    {
+      "entry": "animation-duration",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/animation-duration",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Animation%20duration"
+      ]
+    },
+    {
+      "entry": "anti-design",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Anti-design",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A2%E3%83%B3%E3%83%81%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3"
+      ]
+    },
+    {
+      "entry": "anticipation",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A2%E3%83%8B%E3%83%A1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AE12%E5%8E%9F%E5%89%87",
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Anticipation"
+      ]
+    },
+    {
+      "entry": "apca",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=APCA",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E7%9F%A5%E8%A6%9A%E3%82%B3%E3%83%B3%E3%83%88%E3%83%A9%E3%82%B9%E3%83%88"
+      ]
+    },
+    {
+      "entry": "applied-filters",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/アクティブフィルタ",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Applied%20filters"
+      ]
+    },
+    {
+      "entry": "arc-motion",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/offset-path",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Arc%20motion",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A2%E3%83%8B%E3%83%A1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AE12%E5%8E%9F%E5%89%87"
+      ]
+    },
+    {
+      "entry": "asymmetric-easing",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Asymmetric%20easing",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A4%E3%83%BC%E3%82%B8%E3%83%B3%E3%82%B0"
+      ]
+    },
+    {
+      "entry": "atomic-live-region",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-atomic",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Atomic%20live%20region"
+      ]
+    },
+    {
+      "entry": "aurora-ui",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Aurora%20UI",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%AA%E3%83%BC%E3%83%AD%E3%83%A9UI"
+      ]
+    },
+    {
+      "entry": "avatar-group",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Avatar%20group",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A2%E3%83%90%E3%82%BF%E3%83%BC"
+      ]
+    },
+    {
+      "entry": "backdrop-blur",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/backdrop-filter",
+        "https://ja.wikipedia.org/wiki/磨りガラス",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Backdrop%20blur"
+      ]
+    },
+    {
+      "entry": "bevel-and-emboss",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/border-style",
+        "https://ja.wikipedia.org/wiki/斜角",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Bevel%20and%20emboss",
+        "https://helpx.adobe.com/jp/photoshop/using/layer-effects-styles.html"
+      ]
+    },
+    {
+      "entry": "breakout",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Grid_layout/Named_grid_lines",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Breakout"
+      ]
+    },
+    {
+      "entry": "broken-grid",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Grid_layout/Line-based_placement",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Broken%20grid"
+      ]
+    },
+    {
+      "entry": "bubble-menu",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Bubble%20menu",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%90%E3%83%96%E3%83%AB%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC"
+      ]
+    },
+    {
+      "entry": "bulk-action-bar",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Bulk%20action%20bar",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E4%B8%80%E6%8B%AC%E6%93%8D%E4%BD%9C"
+      ]
+    },
+    {
+      "entry": "bypassing-pattern",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Bypassing%20pattern",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E8%AA%AD%E3%81%BF%E9%A3%9B%E3%81%B0%E3%81%97"
+      ]
+    },
+    {
+      "entry": "card-grid",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://getbootstrap.jp/docs/5.3/components/card/",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Card%20grid"
+      ]
+    },
+    {
+      "entry": "cascader",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Cascader",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%AB%E3%82%B9%E3%82%B1%E3%83%BC%E3%83%89%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC"
+      ]
+    },
+    {
+      "entry": "categorical-palette",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Categorical%20palette",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA%E3%82%AB%E3%83%AB%E3%82%AB%E3%83%A9%E3%83%BC"
+      ]
+    },
+    {
+      "entry": "character-counter",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Character%20counter",
+        "https://design.digital.go.jp/dads/components/textarea/"
+      ]
+    },
+    {
+      "entry": "chart-description",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Chart%20description",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%B0%E3%83%A9%E3%83%95%E3%81%AE%E4%BB%A3%E6%9B%BF%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88"
+      ]
+    },
+    {
+      "entry": "chartjunk",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Chartjunk",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%81%E3%83%A3%E3%83%BC%E3%83%88%E3%82%B8%E3%83%A3%E3%83%B3%E3%82%AF"
+      ]
+    },
+    {
+      "entry": "chat-launcher",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Chat%20launcher",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%81%E3%83%A3%E3%83%83%E3%83%88%E3%82%A6%E3%82%A3%E3%82%B8%E3%82%A7%E3%83%83%E3%83%88"
+      ]
+    },
+    {
+      "entry": "check-answers",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Check%20answers",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E7%A2%BA%E8%AA%8D%E7%94%BB%E9%9D%A2"
+      ]
+    },
+    {
+      "entry": "chevron",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/括弧",
+        "https://ja.wikipedia.org/wiki/シェブロン_(曖昧さ回避)",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Chevron"
+      ]
+    },
+    {
+      "entry": "choice-cards",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Choice%20cards",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E9%81%B8%E6%8A%9E%E3%82%AB%E3%83%BC%E3%83%89"
+      ]
+    },
+    {
+      "entry": "choice-overload",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Choice%20overload",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E9%81%B8%E6%8A%9E%E3%81%AE%E3%83%91%E3%83%A9%E3%83%89%E3%83%83%E3%82%AF%E3%82%B9"
+      ]
+    },
+    {
+      "entry": "chunking",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/チャンキング",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Chunking"
+      ]
+    },
+    {
+      "entry": "claymorphism",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Claymorphism",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%AF%E3%83%AC%E3%82%A4%E3%83%A2%E3%83%BC%E3%83%95%E3%82%A3%E3%82%BA%E3%83%A0"
+      ]
+    },
+    {
+      "entry": "cmyk",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/CMYK",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=CMYK"
+      ]
+    },
+    {
+      "entry": "color-alias",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/折り返し雑音",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Color%20alias"
+      ]
+    },
+    {
+      "entry": "color-coding",
+      "reason": "no page names it",
+      "searched": [
+        "https://waic.jp/docs/WCAG22/Understanding/use-of-color.html",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Color%20coding"
+      ]
+    },
+    {
+      "entry": "color-harmonization",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.android.com/reference/com/google/android/material/color/HarmonizedColors?hl=ja",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Color%20harmonization"
+      ]
+    },
+    {
+      "entry": "color-theme",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/color-scheme",
+        "https://ja.wikipedia.org/wiki/皮膚",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Color%20theme"
+      ]
+    },
+    {
+      "entry": "color-token",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Color%20token"
+      ]
+    },
+    {
+      "entry": "copy-button",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Copy%20button",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%B3%E3%83%94%E3%83%BC%E3%83%9C%E3%82%BF%E3%83%B3"
+      ]
+    },
+    {
+      "entry": "cursor-spotlight",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Cursor%20spotlight",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%B9%E3%83%9D%E3%83%83%E3%83%88%E3%83%A9%E3%82%A4%E3%83%88%E5%8A%B9%E6%9E%9C"
+      ]
+    },
+    {
+      "entry": "dark-mode-system-setting",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Dark%20mode%20by%20system%20setting"
+      ]
+    },
+    {
+      "entry": "dashboard-grid",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/デジタルダッシュボード",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Dashboard%20grid",
+        "https://jp.infragistics.com/products/ignite-ui-angular/angular/components/tile-manager"
+      ]
+    },
+    {
+      "entry": "diff-viewer",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Diff%20viewer",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E5%B7%AE%E5%88%86"
+      ]
+    },
+    {
+      "entry": "dock-badge",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Dock%20badge",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Dock",
+        "https://ja.wikipedia.org/wiki/Dock"
+      ]
+    },
+    {
+      "entry": "drill-down-menu",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Drill-down%20menu",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%89%E3%83%AA%E3%83%AB%E3%83%80%E3%82%A6%E3%83%B3"
+      ]
+    },
+    {
+      "entry": "ease-out",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/easing-function",
+        "https://ja.wikipedia.org/wiki/加速度",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Ease-out"
+      ]
+    },
+    {
+      "entry": "eight-point-grid",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=8%20point%20grid",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=8%E3%83%9D%E3%82%A4%E3%83%B3%E3%83%88%E3%82%B0%E3%83%AA%E3%83%83%E3%83%89",
+        "https://design.digital.go.jp/dads/foundations/spacing/"
+      ]
+    },
+    {
+      "entry": "em",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/length",
+        "https://ja.wikipedia.org/wiki/EM",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Em"
+      ]
+    },
+    {
+      "entry": "empty-state",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Empty%20state",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A8%E3%83%B3%E3%83%97%E3%83%86%E3%82%A3%E3%82%B9%E3%83%86%E3%83%BC%E3%83%88"
+      ]
+    },
+    {
+      "entry": "express-checkout",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/API/Payment_Request_API",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Express%20checkout",
+        "https://docs.stripe.com/elements/express-checkout-element?locale=ja-JP"
+      ]
+    },
+    {
+      "entry": "feed-layout",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Feed%20layout",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%95%E3%82%A3%E3%83%BC%E3%83%89",
+        "https://ja.wikipedia.org/wiki/フィード"
+      ]
+    },
+    {
+      "entry": "floating-navbar",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Floating%20navbar",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%8A%E3%83%93%E3%82%B2%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%90%E3%83%BC"
+      ]
+    },
+    {
+      "entry": "gutenberg-diagram",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Gutenberg%20diagram",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%B0%E3%83%BC%E3%83%86%E3%83%B3%E3%83%99%E3%83%AB%E3%82%AF%E3%83%BB%E3%83%80%E3%82%A4%E3%82%A2%E3%82%B0%E3%83%A9%E3%83%A0"
+      ]
+    },
+    {
+      "entry": "hero",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://getbootstrap.jp/docs/5.3/examples/heroes/",
+        "https://ja.wikipedia.org/wiki/ヒーロー",
+        "https://ja.wikipedia.org/wiki/ジャンボトロン",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Hero"
+      ]
+    },
+    {
+      "entry": "hide-on-scroll-header",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Hide-on-scroll%20header",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E5%9B%BA%E5%AE%9A%E3%83%98%E3%83%83%E3%83%80%E3%83%BC"
+      ]
+    },
+    {
+      "entry": "hover-card",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Hover%20card",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%9B%E3%83%90%E3%83%BC%E3%82%AB%E3%83%BC%E3%83%89"
+      ]
+    },
+    {
+      "entry": "hover-effect",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Selectors/:hover",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Hover%20effect"
+      ]
+    },
+    {
+      "entry": "hud-panel",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/パネル",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=HUD%20panel",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%98%E3%83%83%E3%83%89%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%82%A3%E3%82%B9%E3%83%97%E3%83%AC%E3%82%A4"
+      ]
+    },
+    {
+      "entry": "image-cropper",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/touch-action",
+        "https://developer.mozilla.org/ja/docs/Web/API/Pointer_events/Pinch_zoom_gestures",
+        "https://ja.wikipedia.org/wiki/トリミング_(写真)",
+        "https://ja.wikipedia.org/wiki/クロッパー",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Image%20cropper"
+      ]
+    },
+    {
+      "entry": "infinite-canvas",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/API/Pointer_events/Pinch_zoom_gestures",
+        "https://developer.mozilla.org/ja/docs/Web/CSS/touch-action",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Infinite%20canvas",
+        "https://minto.tech/?p=49968"
+      ]
+    },
+    {
+      "entry": "inline-alert",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Inline%20alert",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%A4%E3%83%B3%E3%83%A9%E3%82%A4%E3%83%B3%E3%82%A2%E3%83%A9%E3%83%BC%E3%83%88"
+      ]
+    },
+    {
+      "entry": "inline-autocomplete",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-autocomplete",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Inline%20autocomplete"
+      ]
+    },
+    {
+      "entry": "inline-edit",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/編集",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Inline%20edit"
+      ]
+    },
+    {
+      "entry": "inspector",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/インスペクター",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Inspector"
+      ]
+    },
+    {
+      "entry": "keyboard-shortcuts-dialog",
+      "reason": "no page names it",
+      "searched": [
+        "https://waic.jp/docs/WCAG22/Understanding/character-key-shortcuts.html",
+        "https://developer.mozilla.org/ja/docs/Web/HTML/Reference/Elements/kbd",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Keyboard%20shortcuts%20dialog"
+      ]
+    },
+    {
+      "entry": "level-indicator",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/HTML/Reference/Elements/meter",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Level%20indicator"
+      ]
+    },
+    {
+      "entry": "lightbox",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Lightbox",
+        "https://allabout.co.jp/gm/gc/23975/2/"
+      ]
+    },
+    {
+      "entry": "line-clamp",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/line-clamp",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Line%20clamp"
+      ]
+    },
+    {
+      "entry": "liquid-glass",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/Liquid_Glass",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Liquid%20Glass"
+      ]
+    },
+    {
+      "entry": "log-role",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/Accessibility/ARIA/Reference/Roles/log_role",
+        "https://developer.mozilla.org/ja/docs/Web/Accessibility/ARIA/ARIA_Live_Regions",
+        "https://waic.jp/docs/WCAG22/Techniques/aria/ARIA23",
+        "https://ja.wikipedia.org/wiki/ログ",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Log%20role"
+      ]
+    },
+    {
+      "entry": "menu-bar-extra",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Menu%20bar%20extra",
+        "https://support.apple.com/ja-jp/guide/mac-help/mchlp1446/mac"
+      ]
+    },
+    {
+      "entry": "multi-column-layout",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.android.com/develop/ui/compose/layouts/adaptive/list-detail?hl=ja",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Multi%20column%20layout"
+      ]
+    },
+    {
+      "entry": "neobrutalism",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/ブルータリズム",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Neobrutalism"
+      ]
+    },
+    {
+      "entry": "node-graph",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Node%20graph",
+        "https://docs.blender.org/manual/ja/2.79/editors/node_editor/index.html"
+      ]
+    },
+    {
+      "entry": "odometer",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Odometer",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%AA%E3%83%89%E3%83%A1%E3%83%BC%E3%82%BF%E3%83%BC"
+      ]
+    },
+    {
+      "entry": "offline-indicator",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/API/Window/online_event",
+        "https://waic.jp/docs/WCAG22/Understanding/status-messages.html",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Offline%20indicator"
+      ]
+    },
+    {
+      "entry": "one-thing-per-page",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=One%20thing%20per%20page"
+      ]
+    },
+    {
+      "entry": "one-time-code-input",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://web.dev/articles/sms-otp-form?hl=ja",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=One-time%20code%20input"
+      ]
+    },
+    {
+      "entry": "outline-color",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/outline-color",
+        "https://waic.jp/docs/WCAG22/Understanding/non-text-contrast.html",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Outline%20color"
+      ]
+    },
+    {
+      "entry": "page-layout",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Page%20layout",
+        "https://ja.wikipedia.org/wiki/レイアウト",
+        "https://ja.wikipedia.org/wiki/ウェブデザイン",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%9A%E3%83%BC%E3%82%B8%E3%83%AC%E3%82%A4%E3%82%A2%E3%82%A6%E3%83%88"
+      ]
+    },
+    {
+      "entry": "pill",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://getbootstrap.jp/docs/5.3/components/badge/",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Pill",
+        "https://getbootstrap.jp/docs/5.3/components/navs-tabs/"
+      ]
+    },
+    {
+      "entry": "property-filter",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/HTML/Reference/Elements/input/date",
+        "https://developer.mozilla.org/ja/docs/Web/Accessibility/ARIA/Guides/Live_regions",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Property%20filter"
+      ]
+    },
+    {
+      "entry": "required-field-indicator",
+      "reason": "no page names it",
+      "searched": [
+        "https://waic.jp/docs/WCAG22/Understanding/labels-or-instructions.html",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Required%20field%20indicator",
+        "https://design.digital.go.jp/dads/components/input-text/"
+      ]
+    },
+    {
+      "entry": "resize-handle",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/resize",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Resize%20handle"
+      ]
+    },
+    {
+      "entry": "rgb-color",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/color_value/rgb",
+        "https://ja.wikipedia.org/wiki/RGB",
+        "https://ja.wikipedia.org/wiki/ウェブカラー",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=RGB"
+      ]
+    },
+    {
+      "entry": "rotating-words",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Rotating%20words"
+      ]
+    },
+    {
+      "entry": "rule-editor",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Rule%20editor",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%AB%E3%83%BC%E3%83%AB%E3%82%A8%E3%83%87%E3%82%A3%E3%82%BF"
+      ]
+    },
+    {
+      "entry": "save-panel",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/API/Window/showSaveFilePicker",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Save%20panel",
+        "https://learn.microsoft.com/ja-jp/office/vba/api/office.filedialog"
+      ]
+    },
+    {
+      "entry": "scroll-edge-fade",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Scroll-edge%20fade"
+      ]
+    },
+    {
+      "entry": "scrollbar-color",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/scrollbar-color",
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/scrollbar-width",
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/color-scheme",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Scrollbar%20color"
+      ]
+    },
+    {
+      "entry": "sixty-thirty-ten-rule",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=60-30-10%20rule",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=60%3A30%3A10",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E9%85%8D%E8%89%B2"
+      ]
+    },
+    {
+      "entry": "split-screen-layout",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Split%20screen%20layout",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E5%88%86%E5%89%B2%E7%94%BB%E9%9D%A2"
+      ]
+    },
+    {
+      "entry": "stacking-cards",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/position",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Stacking%20cards"
+      ]
+    },
+    {
+      "entry": "status-dot",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Status%20dot",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%97%E3%83%AC%E3%82%BC%E3%83%B3%E3%82%B9"
+      ]
+    },
+    {
+      "entry": "tag",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/タグ",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Tag",
+        "https://ja.wikipedia.org/wiki/タギング_(コンピュータ)",
+        "https://design.digital.go.jp/dads/components/chip-tag/"
+      ]
+    },
+    {
+      "entry": "ten-foot-ui",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.android.com/design/ui/tv/guides/foundations/navigation-on-tv?hl=ja",
+        "https://developer.android.com/design/ui/tv/guides/styles/layouts?hl=ja",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=10-foot%20UI",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=10%E3%83%95%E3%82%A3%E3%83%BC%E3%83%88UI",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=10%E3%83%95%E3%82%A3%E3%83%BC%E3%83%88"
+      ]
+    },
+    {
+      "entry": "text-box-trim",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/text-box-trim",
+        "https://developer.chrome.com/blog/css-text-box-trim?hl=ja",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Text%20box%20trim"
+      ]
+    },
+    {
+      "entry": "text-scramble",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Text%20scramble",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%82%B9%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%96%E3%83%AB"
+      ]
+    },
+    {
+      "entry": "text-shimmer",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Text%20shimmer",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%82%B7%E3%83%9E%E3%83%BC"
+      ]
+    },
+    {
+      "entry": "the-three-dots",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=The%20three%20dots",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E4%B8%89%E7%82%B9%E3%83%AA%E3%83%BC%E3%83%80%E3%83%BC"
+      ]
+    },
+    {
+      "entry": "three-d-tilt",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/perspective",
+        "https://developer.mozilla.org/ja/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=3D%20tilt"
+      ]
+    },
+    {
+      "entry": "timeline",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/年表",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Timeline"
+      ]
+    },
+    {
+      "entry": "toggle-group",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Toggle%20group",
+        "https://jp.infragistics.com/products/ignite-ui-angular/angular/components/button-group"
+      ]
+    },
+    {
+      "entry": "trace-viewer",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Trace%20viewer",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B9%E3%83%93%E3%83%A5%E3%83%BC%E3%82%A2"
+      ]
+    },
+    {
+      "entry": "type-hierarchy",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/ヒエラルキー",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Typographic%20hierarchy"
+      ]
+    },
+    {
+      "entry": "typewriter",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/タイプライター",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Typewriter",
+        "https://zenn.dev/mitate_gengaku/articles/framer-motion-typewriter",
+        "https://qiita.com/taku-hu/items/4d5ab526d1a645b199de"
+      ]
+    },
+    {
+      "entry": "unsaved-changes-guard",
+      "reason": "no page names it",
+      "searched": [
+        "https://developer.mozilla.org/ja/docs/Web/API/BeforeUnloadEvent",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Unsaved%20changes%20guard"
+      ]
+    },
+    {
+      "entry": "vernacular-web",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/Web_2.0",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Vernacular%20web",
+        "https://www.uxpin.com/studio/jp/?p=48607"
+      ]
+    },
+    {
+      "entry": "waffle-menu",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Waffle%20menu",
+        "https://smarthr.design/products/components/header/app-launcher/",
+        "https://design.digital.go.jp/dads/components/"
+      ]
+    },
+    {
+      "entry": "wheel-picker",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Wheel%20picker",
+        "https://zenn.dev/joo_hashi/articles/70dbee972cd4c1",
+        "https://learn.microsoft.com/ja-jp/previous-versions/xamarin/ios/user-interface/controls/picker"
+      ]
+    },
+    {
+      "entry": "windows-aero",
+      "reason": "written in Latin letters",
+      "searched": [
+        "https://ja.wikipedia.org/wiki/エアロ",
+        "https://ja.wikipedia.org/wiki/Windows_Aero",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Windows%20Aero"
+      ]
+    },
+    {
+      "entry": "z-pattern",
+      "reason": "no page names it",
+      "searched": [
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Z%20pattern",
+        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Z%E3%81%AE%E6%B3%95%E5%89%87"
+      ]
+    }
+  ]
 }
