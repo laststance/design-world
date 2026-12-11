@@ -2905,7 +2905,7 @@ between things: a card with its border, a pair of rings with their words, a gaug
   no `areaCrop`, and the fallback's still, are shown whole.
 - **The size.** A crop is 304 to 608px wide: a tile of 377px (1280px) enlarges the narrowest by a quarter at most (the
   print stays crisp) and a tile of 342px (390px) draws the widest at 0.55 or more (the 13px print of a specimen stays at
-  about 7px). At 1280px the 13 crops are drawn at 0.81 to 1.18 of their size.
+  about 7px). At 1280px the 14 crops (13 areas and Systems) are drawn at 0.72 to 1.24 of their size.
 - **The picture is CSS only.** The image is made `--crop-zoom` times as wide and as high as its box (the still's width
   over the crop's) and moved left and up by `--crop-left` and `--crop-top`, which are where the crop starts in widths of the
   crop (a margin given as a share is a share of the box's width, upwards too). The three come from the tile's `style`

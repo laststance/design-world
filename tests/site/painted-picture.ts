@@ -85,6 +85,45 @@ export async function meanLuminanceOfPng(
 }
 
 /**
+ * Takes a picture of a region of the window as the browser paints it and reads its pixels back.
+ *
+ * {@link paintedPictureOf} cuts its picture at the element's box and scales it to one pixel to each CSS px. A box that
+ * ends part way down a CSS px is then misread: WebKit cuts the box's last line away, and on a screen of two pixels to
+ * each CSS px (the Desktop Safari project) the scaling blends a 1px line that straddles two CSS px with its neighbours,
+ * though the page paints it whole on the screen's own pixels. A spec that judges the lowest line an element paints takes
+ * a region that reaches past the box, in whole CSS px, and reads it at the screen's own pixels instead.
+ *
+ * `tests/site/decisions-index.spec.ts` calls it for the foot of a lit row's ring.
+ *
+ * @param page - The page, with the region in its window.
+ * @param clip - The region in CSS px from the window's top left corner, in whole pixels.
+ * @returns The picture at the screen's own pixels (twice the CSS size on a screen of two pixels to a CSS px), with its
+ * width, its height and its pixels.
+ * @throws When the page cannot decode the picture or has no canvas to read it with.
+ *
+ * @example
+ * ```ts
+ * const picture = await paintedRegionOf(page, { x: 24, y: 300, width: 340, height: 200 })
+ * ```
+ */
+export async function paintedRegionOf(
+  page: Page,
+  clip: {
+    readonly x: number
+    readonly y: number
+    readonly width: number
+    readonly height: number
+  },
+): Promise<PaintedPicture> {
+  const buffer = await page.screenshot({
+    clip,
+    scale: 'device',
+    animations: 'disabled',
+  })
+  return decodePngInPage(page, buffer)
+}
+
+/**
  * Takes a picture of an element as the browser paints it and reads its pixels back.
  *
  * The element is photographed as the engine draws it (its own background, its border and what lies behind it), at one
