@@ -13,33 +13,39 @@ const LAYOUT_SLACK_PX = 0.05
 /**
  * The window widths where the bar's layout changes (`SiteHeader.astro`, `theme.css`): the narrowest phone, the width
  * below which "GitHub" leaves the bar (360), the page's side under 375, the tools' gap under 400, the search field from 640,
- * and the sections in place of Menu from 64rem, with the field back from 74rem and "Connect your agent" from 84rem. Each
- * stands with the width before it, which is the other side of the change.
+ * and the sections and "Connect your agent" in place of Menu from 64rem (GitHub giving way to the pill below 84rem), with
+ * the field back from 78rem and GitHub back from 84rem, up to a wide desktop window (1920). Each stands with the width
+ * before it, which is the other side of the change.
  */
 const WIDTHS_WHERE_THE_BAR_CHANGES = [
-  320, 359, 360, 374, 375, 399, 400, 639, 640, 1023, 1024, 1183, 1184, 1343,
-  1344, 1440,
+  320, 359, 360, 374, 375, 399, 400, 639, 640, 1023, 1024, 1247, 1248, 1343,
+  1344, 1440, 1920,
 ]
 
 /** A sweep of the widths between them, every 8px from the narrowest window to the widest. */
-const SWEPT_WIDTHS = Array.from({ length: 141 }, (_, step) => 320 + step * 8)
+const SWEPT_WIDTHS = Array.from({ length: 201 }, (_, step) => 320 + step * 8)
 
 /** A control of the bar as the browser lays it out, from the left edge of the window. */
 interface PlacedControl {
   readonly name: string
   readonly left: number
   readonly right: number
+  /** How many lines the control's words stand on: one, unless they wrap. A control whose words are drawn by CSS alone
+   * (the search field's) has none. */
+  readonly lineCount: number
   /** Whether a press in the middle of the gap after this control lands on it or on its neighbour. */
   readonly isHitInTheGapAfter: boolean
 }
 
 /**
  * Reads the controls of the top bar that stand in it at the window's current width, from left to right, each with its
- * box and whether the press in the gap that follows it lands on a control of the bar.
+ * box, the lines its words stand on, and whether the press in the gap that follows it lands on a control of the bar.
  *
  * The bar holds the links and buttons that are drawn (the search dialog's own, shut, are not), so a control that a later
  * change adds to the bar is measured too. A press is asked of the browser (`elementFromPoint`) at three heights of the
- * bar, since a section's hit area is a stretched `::before` that reaches the bar's whole height.
+ * bar, since a section's hit area is a stretched `::before` that reaches the bar's whole height. The lines are counted
+ * from the boxes of the control's own text (a `Range` of each text node), since that `::before` overflows the link's box
+ * and its scroll size says nothing of its words.
  *
  * @param page - The page that shows the bar.
  * @returns The controls in order of their left edge.
@@ -59,6 +65,25 @@ async function controlsOfTheBar(page: Page): Promise<PlacedControl[]> {
         : control.textContent
       ).trim() ||
         control.localName)
+    // The lines the control's words are drawn on: the tops of the boxes of its text, one top for each line
+    const lineCountOf = (control: Element): number => {
+      const lineTops = new Set<number>()
+      const texts = document.createTreeWalker(control, NodeFilter.SHOW_TEXT)
+      // Each run of the control's own text, a word that is not rendered (Menu's "Close" while it is shut) having no box
+      for (
+        let text = texts.nextNode();
+        text !== null;
+        text = texts.nextNode()
+      ) {
+        const range = document.createRange()
+        range.selectNodeContents(text)
+        // A run that wraps has a box on each line it reaches
+        for (const box of range.getClientRects()) {
+          lineTops.add(Math.round(box.top))
+        }
+      }
+      return lineTops.size
+    }
     const controls = [...bar.querySelectorAll('a[href], button')]
       .filter(
         (control) =>
@@ -88,6 +113,7 @@ async function controlsOfTheBar(page: Page): Promise<PlacedControl[]> {
         name: nameOf(control),
         left: box.left,
         right: box.right,
+        lineCount: lineCountOf(control),
         isHitInTheGapAfter,
       }
     })
@@ -95,8 +121,9 @@ async function controlsOfTheBar(page: Page): Promise<PlacedControl[]> {
 }
 
 /**
- * Names what is wrong with the bar at one width, one sentence each: a pair of neighbours nearer than the focus mark's
- * reach, a press that lands on a control in the gap between two, and a mark that the window's edge cuts.
+ * Names what is wrong with the bar at one width, one sentence each: a control whose words wrap, a pair of neighbours
+ * nearer than the focus mark's reach, a press that lands on a control in the gap between two, and a mark that the
+ * window's edge cuts.
  *
  * @param controls - The bar's controls from {@link controlsOfTheBar}.
  * @param windowWidth - The window's width in px.
@@ -106,7 +133,13 @@ function faultsOfTheBar(
   controls: readonly PlacedControl[],
   windowWidth: number,
 ): string[] {
-  const faults: string[] = []
+  // A control's words stand on one line: a bar too narrow for them would break them onto a second
+  const faults: string[] = controls
+    .filter((control) => control.lineCount > 1)
+    .map(
+      (control) =>
+        `${windowWidth}px: the words of "${control.name}" wrap onto ${String(control.lineCount)} lines`,
+    )
   // Each neighbouring pair, from the left
   for (const [index, control] of controls.entries()) {
     const next = controls[index + 1]
@@ -151,28 +184,31 @@ function faultsOfTheBar(
 }
 
 /**
- * The sweep of widths in four parts, each a test of its own, cut where the bar's layout changes: a phone's bar (Menu, the
- * search button), the search field from 640, the sections in place of Menu from 64rem, and "Connect your agent" from
- * 84rem. One test of all 145 widths took 17.8 s of its 30 s at two workers on a runner of CI and ran out of time at four
- * (#637); a part lays out a share of them. `fewest` and `most` are the controls the bar holds at the part's widths, so that a bar that was not there
- * passes on nothing: Menu, search and GitHub on a phone, the name, the seven sections, the search and GitHub from
- * 64rem, and "Connect your agent" beside them from 84rem.
+ * The sweep of widths in five parts, each a test of its own, cut where the bar's layout changes: a phone's bar (Menu, the
+ * search button), the search field from 640, the sections and "Connect your agent" in place of Menu and GitHub from 64rem,
+ * and GitHub beside the pill from 84rem, in two parts up to 1920. One test of all 145 widths up to 1440 took 17.8 s of its
+ * 30 s at two workers on a runner of CI and ran out of time at four (#637); a part lays out a share of them, 49 at most.
+ * `fewest` and `most` are the controls the bar holds at the part's widths, so that a bar that was not there passes on
+ * nothing: Menu, search and GitHub on a phone, the name, the seven sections, the search and "Connect your agent" from
+ * 64rem, and GitHub beside them from 84rem.
  */
 const SWEEP_PARTS = [
   { from: 320, to: 639, fewest: 3, most: 4 },
   { from: 640, to: 1023, fewest: 4, most: 4 },
   { from: 1024, to: 1343, fewest: 10, most: 10 },
-  { from: 1344, to: 1440, fewest: 11, most: 11 },
+  { from: 1344, to: 1631, fewest: 11, most: 11 },
+  { from: 1632, to: 1920, fewest: 11, most: 11 },
 ] as const
 
-// A card: protects = a reader's focus mark and press on every control of the top bar (the review's H2-1: the site's name
-// and Menu overlapped by 4px at 390, so the name's capsule was cut and two hit areas shared a press; the sections overlapped
-// by up to 10px from 1024 to 1100); fails_when = two controls of the bar are nearer than the mark's reach, a press in the
-// gap lands on one, or the window cuts the first or last mark, at any width of 320 to 1440; no_claim = the look of the ring
-// (shell.spec.ts) and the keyboard's order (header.spec.ts).
+// A card: protects = a reader's focus mark, press and words on every control of the top bar (the review's H2-1: the site's
+// name and Menu overlapped by 4px at 390, so the name's capsule was cut and two hit areas shared a press; the sections
+// overlapped by up to 10px from 1024 to 1100; #789: "Connect your agent" stands in the bar from 64rem); fails_when = a
+// control's words wrap, two controls of the bar are nearer than the mark's reach, a press in the gap lands on one, or the
+// window cuts the first or last mark, at any width of 320 to 1920; no_claim = the look of the ring (shell.spec.ts), the
+// keyboard's order (header.spec.ts) and the words the search field draws with CSS (the next test holds its width).
 for (const { from, to, fewest, most } of SWEEP_PARTS) {
   test(
-    `no two controls of the top bar are nearer than the focus mark reaches, no press between two lands on a control, and the window cuts no mark, at every width where the bar changes and every 8px from ${String(from)} to ${String(to)}`,
+    `no control of the top bar wraps its words, no two are nearer than the focus mark reaches, no press between two lands on a control, and the window cuts no mark, at every width where the bar changes and every 8px from ${String(from)} to ${String(to)}`,
     { tag: '@desktop' },
     async ({ page }) => {
       // Arrange
@@ -206,11 +242,12 @@ for (const { from, to, fewest, most } of SWEEP_PARTS) {
 }
 
 // A card: protects = the bar holds its parts at their natural width (from 64rem the seven sections stand 8px apart and
-// are never squeezed into each other), with the search as a field where it fits and as its 44px button where it does not;
-// fails_when = the sections' gaps shrink below 8px, or the search is a field at a width the bar has no room for it, or a
+// are never squeezed into each other, and the name stands 16px from the first of them), with the search as a field where
+// it fits beside "Connect your agent" and as its 44px button where it does not; fails_when = the sections' gaps shrink
+// below 8px, the name comes nearer the sections, or the search is a field at a width the bar has no room for it, or a
 // button where it has; no_claim = the clearance of every pair at every width (the test above).
 test(
-  'the top bar keeps the sections 8px apart from 64rem, and shows the search as a field below 64rem from 640px and from 74rem, and as its 44px button elsewhere',
+  'the top bar keeps the sections 8px apart and 16px from the name from 64rem, and shows the search as a field below 64rem from 640px and from 78rem, and as its 44px button elsewhere',
   { tag: '@desktop' },
   async ({ page }) => {
     // Arrange
@@ -222,15 +259,19 @@ test(
       [1023, 256],
       [1024, 44],
       [1100, 44],
-      [1183, 44],
-      [1184, 256],
+      [1184, 44],
+      [1247, 44],
+      [1248, 256],
       [1440, 256],
+      [1920, 256],
     ]
     const searchWidths: number[][] = []
     const sectionGaps: number[][] = []
+    const nameGaps: number[] = []
 
     // Act
-    // Each width: the search's width, and the gaps between the section links where they stand in the bar
+    // Each width: the search's width, the gaps between the section links where they stand in the bar, and the gap
+    // between the name's box and the first section's
     for (const [width = 0] of widthsAndSearchWidths) {
       await page.setViewportSize({ width, height: 800 })
       searchWidths.push([
@@ -256,16 +297,25 @@ test(
           return Math.round((left - previousRight) * 10) / 10
         }),
       )
+      const nameRight = await page
+        .locator('[data-blume-header] .site-name')
+        .evaluate((name) => name.getBoundingClientRect().right)
+      const [firstSectionLeft] = boxes[0] ?? []
+      // Below 64rem no section stands beside the name: the gap is read where one does
+      if (firstSectionLeft !== undefined) {
+        nameGaps.push(Math.round((firstSectionLeft - nameRight) * 10) / 10)
+      }
     }
 
     // Assert
     expect(searchWidths).toEqual(widthsAndSearchWidths)
     // Below 64rem the sections are behind Menu: no gaps to read. From it, seven sections leave six gaps of 8px
     expect(sectionGaps.map((gaps) => gaps.length)).toEqual([
-      0, 0, 0, 0, 6, 6, 6, 6, 6,
+      0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6,
     ])
     expect(sectionGaps.slice(4).flat()).toEqual(
-      Array.from({ length: 5 * 6 }, () => 8),
+      Array.from({ length: 7 * 6 }, () => 8),
     )
+    expect(nameGaps).toEqual([16, 16, 16, 16, 16, 16, 16])
   },
 )

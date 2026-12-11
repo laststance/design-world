@@ -2962,6 +2962,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'access-key.spec.ts': Array.from({ length: 8 }, () => '@desktop'),
     'activity-feed.spec.ts': Array.from({ length: 6 }, () => '@desktop'),
     'aesthetic-usability.spec.ts': Array.from({ length: 3 }, () => '@desktop'),
+    'agents.spec.ts': ['@desktop', '@desktop'],
     'anticipation.spec.ts': ['@desktop'],
     'app-icons.spec.ts': Array.from({ length: 5 }, () => '@desktop'),
     'applied-filters.spec.ts': ['@desktop', '@desktop'],

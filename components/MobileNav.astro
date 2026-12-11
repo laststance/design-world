@@ -3,8 +3,8 @@
  * What Blume's navigation drawer holds below 64rem, where the "Menu" button of {@link SiteHeader} opens it: the
  * live sections' links, which stand still at the top, and under them the page tree ({@link SiteNavTree}), which scrolls
  * to the page's row, with its group and area names stuck above the rows. Under the sections stands "Connect your agent",
- * the link to the page For agents that the top bar shows as a pill only from 84rem. Below 360 px, where the top bar has
- * no room for its "GitHub" pill, the link to the repository is the last row of the sections.
+ * the link to the page For agents that the top bar shows as a pill from 64rem, where the menu ends. Below 360 px, where
+ * the top bar has no room for its "GitHub" pill, the link to the repository is the last row of the sections.
  *
  * Registered in components.ts as Blume's mobile navigation part (`layout.MobileNav`); Blume's RootLayout renders
  * it inside the drawer at build time, with the props of its sidebar, and keeps its own sidebar from 64rem up,

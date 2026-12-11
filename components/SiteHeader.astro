@@ -1,11 +1,12 @@
 ---
 /**
  * The site's top bar on every page: the site's name, the live sections as text links, Blume's search field, a dark
- * grey "Connect your agent" pill to the page For agents where it fits (from 84rem; the menu holds it below 64rem) and
- * a dark grey "GitHub" pill. Below 64rem (1024 px, or more for a reader whose browser has larger letters) the section
- * links move behind the "Menu" button, which opens Blume's own navigation drawer (its contents come from
- * {@link MobileNav}). Below 400 px the bar's parts sit closer, and below 360 px the "GitHub" pill gives way: the link
- * is then the last row of the menu.
+ * grey "Connect your agent" pill to the page For agents (from 64rem; the menu holds it below) and a dark grey "GitHub"
+ * pill, which gives way to "Connect your agent" from 64rem to 84rem, where the bar has no room for both (the footer
+ * links GitHub). Below 64rem (1024 px, or more for a reader whose browser has larger letters) the section links move
+ * behind the "Menu" button, which opens Blume's own navigation drawer (its contents come from {@link MobileNav}). Below
+ * 400 px the bar's parts sit closer, and below 360 px the "GitHub" pill gives way: the link is then the last row of the
+ * menu.
  *
  * Registered in components.ts as Blume's header part (`layout.Header`), so Blume's RootLayout renders it at build
  * time in place of its own header, with the props its own header gets. It keeps what Blume's other parts rely on:
@@ -252,12 +253,12 @@ const agentLink = connectYourAgentLink(catalog)
     }
   }
 
-  /* The field stands from 640px, except from 64rem to 74rem: there the seven sections need 560px of the bar and the field
-     256px, which together overflow the bar (with the 40px gap between the sections and the tools they need 1,177px of
-     window), so the sections' pills would overlap. The search is its 44px button there, as on a phone (DESIGN.md, "The
-     frame"). The field says what it takes, a name or a description: its word is the button's own name
-     (`search-dialog.ts`), "Search or describe a UI", 150px of words beside the magnifier and the key. */
-  @media (640px <= width < 64rem), (width >= 74rem) {
+  /* The field stands from 640px, except from 64rem to 78rem: there the seven sections, the 256px field and "Connect your
+     agent" need more than the bar has (they need 1,231px of window, and 78rem, 1,248px, leaves 17px to spare), so the
+     sections' pills would overlap. The search is its 44px button there, as on a phone (DESIGN.md, "The frame"). The field
+     says what it takes, a name or a description: its word is the button's own name (`search-dialog.ts`), "Search or
+     describe a UI", 150px of words beside the magnifier and the key. */
+  @media (640px <= width < 64rem), (width >= 78rem) {
     .tools :global([data-blume-search-open]) {
       justify-content: flex-start;
       gap: var(--space-10);
@@ -300,26 +301,43 @@ const agentLink = connectYourAgentLink(catalog)
     }
   }
 
-  /* "Connect your agent" stands in the bar only where the bar holds it at its natural width beside the seven sections,
-     the 256px field and "GitHub": the window needs 84rem (1,344px), and from 64rem to 84rem it would squeeze or cover
-     the sections (DESIGN.md, "The frame"). Below 64rem the menu holds it as a row; between, the footer's "For agents"
-     is the way to the page. */
+  /* "Connect your agent" stands in the bar wherever the menu does not hold it, from 64rem. Beside the seven sections, the
+     search and "GitHub" it needs a window of 84rem (1,344px), so from 64rem to 84rem "GitHub" gives way to it: the
+     footer links GitHub at every width, and this pill's page is how a reader hands a name found here to a coding agent
+     (DESIGN.md, "The frame"). */
   .agent-link {
     display: none;
   }
-  @media (min-width: 84rem) {
+
+  /* From 64rem, where Blume's drawer becomes the sidebar, the section links and "Connect your agent" are in the bar and
+     Menu goes. The width is Blume's own, in rem: at a larger default font size the drawer stays a drawer for longer, and
+     Menu stays with it. The bar's gap is 24px, so that the last section's box may come within 12px of the search's (it
+     is 17px from it at 1024px, where the room is least, and 40px would leave "Connect your agent" 11px short there); the
+     name keeps 40px of words before the first section by 4px of margin more (its box gives back 12px, "The bar's room"),
+     so that it stands apart from the sections, 16px between their boxes. */
+  @media (min-width: 64rem) {
+    .site-header {
+      --bar-gap: var(--space-24);
+    }
+
+    .site-header .site-name {
+      margin-inline-end: calc(
+        var(--space-40) - var(--space-12) - var(--bar-gap)
+      );
+    }
+
     .agent-link {
       display: inline-flex;
     }
-  }
-  /* From 64rem, where Blume's drawer becomes the sidebar, the section links are in the bar and Menu goes. The width is
-     Blume's own, in rem: at a larger default font size the drawer stays a drawer for longer, and Menu stays with it. */
-  @media (min-width: 64rem) {
-    .site-header {
-      gap: var(--space-40);
-    }
 
     .menu-button {
+      display: none;
+    }
+  }
+
+  /* "GitHub" gives way to "Connect your agent" until the bar holds both, from 84rem (above). */
+  @media (64rem <= width < 84rem) {
+    .github {
       display: none;
     }
   }

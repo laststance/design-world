@@ -80,12 +80,15 @@ time out instead of taking its token.
 - **Top bar** (`components/SiteHeader.astro`, as high as `--header-height` says: 4rem, 64px): the site's name at the
   left, then the live sections, then at the right the search field (Blume's search button shown as a field, from 640px
   with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device; it says what it takes, "Search or describe a
-  UI", which is also its name, 256px wide; from 64rem to 74rem it is the 44px button alone, since the seven sections need
-  560px of the bar there and the field 256px more than the bar has), a dark grey "Connect your agent" pill to the page
-  For agents (design review D14; #490) and a dark grey "GitHub" pill. "Connect your agent" stands in the bar from 84rem
-  (1,344px) alone, the width from which the bar holds it at its natural width beside the seven sections, the 256px field
-  and "GitHub" (it would squeeze the sections or the field below it); below 64rem it is a row of the menu, under the
-  sections, and from 64rem to 84rem the footer's "For agents" leads to the page. The current section has heavier type and a 2px white bar at the bar's lower edge, under its
+  UI", which is also its name, 256px wide; from 64rem to 78rem it is the 44px button alone, since the seven sections,
+  the field and "Connect your agent" need more of the bar than it has there), a dark grey "Connect your agent" pill to
+  the page For agents (design review D14; #490) and a dark grey "GitHub" pill. **"Connect your agent" stands in the bar
+  at every width where the menu does not hold it, from 64rem** (#789): its page is how a reader hands a name found here
+  to a coding agent, and a 1280px laptop, the most common desktop window, had no way to it in the frame. Beside the seven
+  sections, the field and "GitHub" it fits from 84rem (1,344px) alone, so from 64rem to 84rem "GitHub" gives way to it,
+  as it gives way to Menu below 360px: where the bar is short of room, the part that the site's purpose needs least
+  leaves first, and the footer links GitHub at every width. Below 64rem "Connect your agent" is a row of the menu, under
+  the sections. The current section has heavier type and a 2px white bar at the bar's lower edge, under its
   words. **Every control of the bar is a pill** ("The pill"): the name and the sections are pills with no ground of
   their own (`pill pill-bare`: transparent, 12px of side that a negative margin gives back, so that the bar's words
   stand where plain links would), so that one shape is the focus mark of the whole bar, a capsule 40px high at 12px
@@ -96,20 +99,23 @@ time out instead of taking its token.
   page is drawn. Every page has this bar and no other: the documentation pages through Blume's layout, a page of the
   site's own (the "Page not found" page) through `components/SiteLayout.astro`, which hands the same parts to the same
   layout.
-- **The bar's room.** No two controls of the bar are nearer than 4px, and no two hit areas overlap, at any window
-  width from 320 to 1440. 4px is the reach of the focus mark (2px of black against the box, then a 2px white outline at
+- **The bar's room.** No two controls of the bar are nearer than 4px, no two hit areas overlap, and no control's words
+  wrap onto a second line, at any window width from 320 to 1920. 4px is the reach of the focus mark (2px of black against the box, then a 2px white outline at
   a 2px offset): a neighbour nearer than that, whose ground is drawn over it, cuts the mark. A flex `gap` is measured
   between margin boxes, and a bare pill's negative margin takes its 12px of side back, so its box stands 12px nearer a
   neighbour than the gap says (24px nearer a second bare pill): a gap beside one is the sides given back and the 4px.
   Below 64rem Menu stands 16px from the end of the name's words (the bar's gap, 12px and 8px below 400px, and Menu's
-  own margin for the rest), which leaves 4px between the name's box and Menu's; from 64rem the bar's gap is 40px, which
-  leaves 16px between the name's box and the first section's, and the sections' own 32px leave 8px between two. The
-  bar holds its parts at their natural width: a list of sections that is squeezed makes its pills overlap (they did, by
-  10px at 1024, when the seven sections and the 210px field needed 1,119px of window; the 256px field needs 1,177px), so
-  a part that does not fit gives way (the search field to its button from 64rem to 74rem) and is never squeezed.
-  `tests/site/header-clearance.spec.ts` measures the gap of every neighbouring pair and the window's edge at every
-  width where the bar's layout changes (320, 360, 375, 400, 640, 64rem, 74rem, 84rem) and at a step of 8px between
-  them.
+  own margin for the rest), which leaves 4px between the name's box and Menu's; from 64rem the bar's gap is 24px and
+  the name's margin 4px more, which keep 40px between the name's words and the first section's (16px between their
+  boxes), the sections' own 32px leave 8px between two, and the last section's box stands at least 12px from the
+  search's (17px at 1024, where "Connect your agent" leaves the least room; a gap of 40px left the pill 11px short there).
+  The bar holds its parts at their natural width: a list of sections that is squeezed makes its pills overlap (they did,
+  by 10px at 1024, when the seven sections and the 210px field needed 1,119px of window), so a part that does not fit
+  gives way (the search field to its button from 64rem to 78rem, "GitHub" to "Connect your agent" from 64rem to 84rem)
+  and is never squeezed. `tests/site/header-clearance.spec.ts` measures the gap of every neighbouring pair, the lines of
+  every control's words and the window's edge at every width where the bar's layout changes (320, 360, 375, 400, 640,
+  64rem, 78rem, 84rem) and at a step of 8px between them, up to 1920; `tests/site/agents.spec.ts` reads "Connect your
+  agent" at 1024, 1280 and 1343.
 - **Below 64rem** (1024px, or more for a reader whose browser has larger letters: the width from which Blume shows
   its navigation drawer as the sidebar) the section links move behind a "Menu" pill, which opens the full-screen
   menu: it covers the whole window under the top bar, edge to edge, and has two parts. At its top stand the sections,
