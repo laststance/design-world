@@ -21,11 +21,13 @@ import {
   EMAIL_BOX_CLASS,
   FILL_ROW_CLASS,
   FIXED_LINE_CLASS,
+  HINT_LINE_CLASS,
   PAGE_LINE_CLASS,
 } from './bubble-class-names.ts'
-import { TickIcon } from './bubble-icons.tsx'
+import { InfoIcon, TickIcon } from './bubble-icons.tsx'
 import {
   bubbleReducer,
+  HINT_WORDS,
   initialBubbleState,
   reservedProblemWords,
   spokenWords,
@@ -41,8 +43,12 @@ const GOOD_ADDRESS = 'alder@example.com'
 /** What the page's line says once the address is right. */
 const FIXED_WORDS = 'Fixed: the address looks right.'
 
-/** Every sentence the page's line can say, so that the line keeps the room of the longest and a press moves nothing under it. */
+/**
+ * Every sentence the page's line can say, so that the line keeps the room of the longest and a press moves nothing under
+ * it. The longest is the hint, which fills the room at rest.
+ */
 const LINE_SENTENCES: readonly string[] = [
+  HINT_WORDS,
   ...reservedProblemWords(WRONG_ADDRESS),
   FIXED_WORDS,
 ]
@@ -72,7 +78,13 @@ export default function BrowserBubble(): ReactElement {
     initialBubbleState,
   )
   const hasProblem = state.phase === 'rejected' && state.problem !== ''
-  const describedBy = hasProblem ? 'email-problem' : undefined
+  const isHinting = !hasProblem && state.phase !== 'fixed'
+  // The box is described by the line under it that says something about the address: the error, or the hint
+  const describedBy = hasProblem
+    ? 'email-problem'
+    : isHinting
+      ? 'email-hint'
+      : undefined
 
   const send = (event: SyntheticEvent<HTMLFormElement>): void => {
     event.preventDefault()
@@ -133,6 +145,13 @@ export default function BrowserBubble(): ReactElement {
             />
             {/* The page's own line: it stands where a reader can come back to it after the bubble is gone, in a room that is kept for the longest sentence it can say */}
             <ReservedLines lines={[LINE_SENTENCES]}>
+              {/* While nothing is wrong the hint stands in the room; an error or the fixed line takes its place */}
+              {isHinting ? (
+                <p className={HINT_LINE_CLASS} id="email-hint">
+                  <InfoIcon className={ERROR_ICON_CLASS} />
+                  <span>{HINT_WORDS}</span>
+                </p>
+              ) : null}
               {hasProblem ? (
                 <p className={PAGE_LINE_CLASS} id="email-problem">
                   <ErrorIcon className={ERROR_ICON_CLASS} />

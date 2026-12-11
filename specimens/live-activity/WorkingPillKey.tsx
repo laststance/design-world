@@ -5,6 +5,7 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import { PillFace } from './PillFace.tsx'
 import {
+  PILL_KEY_ONE_COLUMN_CLASS,
   PINNED_PILL_BUTTON_CLASS,
   SAMPLE_PILL_BUTTON_CLASS,
 } from './working-pill-class-names.ts'
@@ -119,9 +120,12 @@ export function WorkingPillKey(): ReactElement {
     ),
   }))
   return (
-    <StateKeyList
-      intro="Every look of the pill above, held still and named."
-      states={states}
-    />
+    // One column, so that each sample is as wide as the live pill and stands on its one row (#772)
+    <div className={PILL_KEY_ONE_COLUMN_CLASS}>
+      <StateKeyList
+        intro="Every look of the pill above, held still and named."
+        states={states}
+      />
+    </div>
   )
 }

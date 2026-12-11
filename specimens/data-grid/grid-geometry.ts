@@ -127,8 +127,9 @@ interface ColumnPlace {
 /**
  * Tells how far to scroll sideways so that a column is whole on screen beside the pinned ones, and clear of the fade at
  * the right edge ({@link EDGE_FADE_WIDTH_PX}) while more lies past it. At the end of the grid there is no fade, so the
- * last column stops at the edge. A column wider than the room between the pinned ones and the fade (a phone's grid)
- * starts where the pinned ones end, so that its start and its focus mark are never under them.
+ * last column stops at the edge. A column wider than the room between the pinned ones and the fade (a phone's grid, where
+ * no column fits that room in the stage's 342px window) stops at the fade, so that its focus ring is never under it, and
+ * its start lies under the pinned columns (#684: started where they end, its ring's far side lay under the fade).
  *
  * @param place - Where the column and the scroller stand.
  * @returns The scroll position that shows the column; the one it has when the column is on screen already.
@@ -143,28 +144,24 @@ export function scrollLeftToReveal(place: ColumnPlace): number {
   if (place.isPinned) {
     return place.scrollLeft
   }
-  // A column under the pinned ones scrolls right until its left edge meets them
-  if (place.left < place.scrollLeft + place.pinnedWidth) {
-    return Math.max(place.left - place.pinnedWidth, 0)
-  }
-  // A column past the right edge, or under its fade, scrolls left until its right edge stands clear of the fade, and no
-  // further than the end of the grid
-  if (
+  const isUnderPinned = place.left < place.scrollLeft + place.pinnedWidth
+  const isUnderFade =
     place.left + place.width >
     place.scrollLeft + place.viewportWidth - EDGE_FADE_WIDTH_PX
-  ) {
-    const room = place.viewportWidth - place.pinnedWidth - EDGE_FADE_WIDTH_PX
-    // A column wider than that room starts where the pinned ones end instead, its far part under the fade
-    const target =
-      place.width > room
-        ? place.left - place.pinnedWidth
-        : place.left + place.width + EDGE_FADE_WIDTH_PX - place.viewportWidth
-    return Math.max(
-      Math.min(target, place.contentWidth - place.viewportWidth),
-      0,
-    )
+  // A column on screen between the pinned ones and the fade needs no scroll
+  if (!isUnderPinned && !isUnderFade) {
+    return place.scrollLeft
   }
-  return place.scrollLeft
+  // The scroll at which the column's left edge meets the pinned ones, and the one at which its right edge stands clear
+  // of the fade
+  const startClear = place.left - place.pinnedWidth
+  const endClear =
+    place.left + place.width + EDGE_FADE_WIDTH_PX - place.viewportWidth
+  // A column under the pinned ones scrolls right until it meets them, unless its end would then lie under the fade; a
+  // column under the fade or past the edge scrolls left until its end stands clear of the fade
+  const target = isUnderPinned ? Math.max(startClear, endClear) : endClear
+  // No further than the end of the grid, where no fade is drawn and the last column stops at the edge
+  return Math.max(Math.min(target, place.contentWidth - place.viewportWidth), 0)
 }
 
 /** What {@link hasMoreToTheRight} needs to know of the scroller: its scroll and its two widths. */

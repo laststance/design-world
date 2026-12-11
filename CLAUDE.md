@@ -335,7 +335,9 @@ A reference site about interface design for developers who build UI with a codin
   asks `isLive`, as every list does. Since #485, #536 and #639 (2026-12-11) the dialog also reads from the `miss` slot
   (`SearchMissPanel.astro`, since `SiteHeader.astro` gives no other) a failure part with "Try again", the "Did you mean"
   of a misspelt query and a JSON script (`data-blume-search-site`: its words while the search loads, three examples
-  before typing, the link that ends every list); its message line is a status that stays in the page; Enter opens a row
+  before typing, the link that ends every list); its message line is a status that stays in the page, and so is the
+  unseen status that says the miss or failure panel's line (`data-blume-search-miss-status`, written from the shown
+  part's `data-blume-search-miss-line`; the panel itself is no live region, #741); Enter opens a row
   only from the field or a row; and the client and the index's download start on the hover or the focus of the search
   button, while the index is built, and the meaning file fetched, when the dialog opens.
 - The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
@@ -372,6 +374,32 @@ A reference site about interface design for developers who build UI with a codin
   narration player (`src/components/layout/NarrationPlayer.astro`) and the assistant's links
   (`src/components/islands/assistant.tsx`). An upgrade of Blume needs it made anew; `scripts/blume-patch.test.ts` fails
   without it.
+- The same Blume patch holds an eighth change, an option of its own: `agents.omitFrontmatter` names the front matter
+  keys that the agent-facing Markdown leaves out (the `.md` mirror, so "Copy page", the JSON API's `markdown` and the
+  MCP server's `get_page`; the `.mdx` mirror stays the source as written). `blume.config.ts` names `search`,
+  `describedAs` and `describedAsJa` (#539): 7 to 11 KB of an entry's copy that only the search reads, and the search
+  index reads them from the pages themselves. It stands in `src/ai/markdown.ts`, `src/core/schema.ts`,
+  `src/core/config-input.ts`, their copies in `dist/cli/chunk-vnr4fm5s.js` and `dist/types/`. An upgrade of Blume needs
+  it made anew; `scripts/blume-patch.test.ts` and `tests/site/agents.spec.ts` fail without it.
+- The MCP server (#474) is a Vercel Function beside the static build, at `/api/mcp` (`api/mcp.ts`), with four read-only
+  tools: `search` (the search dialog's own ranking, `searchOf` of `lib/blume-search.ts`), `list_pages`, `get_page` and
+  `get_variant` (`features/agents/mcp-server.ts`). It reads the deployment's own files (`/api/docs/pages.json`, the
+  `.md` copies, the search index and the meaning files, the variants' JSON and the registry items) from the origin it
+  is asked at, and keeps no copy of the catalog. Vercel compiles a function's own TypeScript but not the TypeScript
+  Blume ships in its package, so every build bundles the server with rolldown into `api/_mcp-server.mjs`
+  (`features/agents/mcp-bundle.ts`, git-ignored), which `api/mcp.ts` re-exports with `maxDuration` 30 s; Vercel runs the
+  build command before it gathers a function's files. A rewrite from `/mcp` is not made: `lib/host-headers.ts` refuses
+  every rewrite, and reads the functions of `api/` instead (`vercelFunctionAddressesIn`: each answers under `/api/`,
+  never at a specimen page's address). `pnpm preview` serves no function, so the end-to-end suite reads the page For
+  agents and the registry's files, and the unit tests call the server through the SDK's own client.
+- The registry (#474): one shadcn "universal" item (`registry:item`, every file with its `target` under
+  `components/design-world/`) for each shown variant at `/r/<variant-id>.json`, and `/r/registry.json` lists them
+  (`features/registry/`, two prerendered routes). A React variant carries its specimen and every module it imports, its
+  relative imports written without `.ts` or `.tsx`; a static one its `.html` file. An item names only the packages of
+  `ALLOWED_PACKAGES` (`react`, `react-dom`, `@base-ui/react`, at `^` the site's versions): a specimen that imports
+  another package, or a file that is no TypeScript module, fails the build with its name. Adding a package to the list
+  is a change the owner reviews (design decision P4). `registry-item.test.ts` lands every item as the shadcn command line
+  lands a universal item; the journey test's record (`tests/agents/journey-test.md`) holds a run of the real command.
 - The licences are the owner's choice (2026-12-02): code under MIT (`LICENSE`), content under CC BY 4.0
   (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
   `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
@@ -486,7 +514,9 @@ A reference site about interface design for developers who build UI with a codin
     the model's licence (`data/LICENSE-MODEL.txt`), the tokenizer's proof against the model's own and the budget of the
     file (`tokenizer.test.ts`, `meaning-budget.test.ts`). The maker's modules are in `lib/search-meaning-*.ts`
     (`lib/search-meaning.ts` is the one file that imports the layer of Blume's patch) and `scripts/make-search-meaning.ts`.
-  - `agents/`: the list of addresses of "For agents" (`agent-addresses.ts`, written from the catalog). `changelog/`:
+  - `agents/`: the list of addresses of "For agents" (`agent-addresses.ts`, written from the catalog), and the MCP
+    server, its function and its bundle step (`mcp-server.ts`, `mcp-function.ts`, `mcp-bundle.ts`). `registry/`: the
+    registry's items and index (`registry-item.ts`, `registry-addresses.ts`, the two endpoints). `changelog/`:
     the changelog page's rows and filter (`changelog-view.ts`, `changelog-filter.ts`, `changelog-markdown.ts`).
   - A link inside a sentence is no 44px target on a touch screen (`tests/site/touch.spec.ts` fails on one), so a page's
     links stand as rows or controls.
@@ -880,7 +910,13 @@ no-preference`.
   failed six tests on their own time limits and wall-clock windows and 3 failed one, #637), and
   installs Chromium's headless shell alone (`playwright install --only-shell`): a test never names a `channel` or runs
   headed, which would need the full browser (`ci-workflows.test.ts`). The other four projects take 2 workers, half the
-  cores, and keep their numbers of jobs (#624). README, "How the run is split", holds
+  cores, and keep their numbers of jobs (#624). Each job that installs a browser with its system libraries (E2E, Walk,
+  Production QA) first moves every apt list but Ubuntu's own (`ubuntu.sources`) out of apt's reach: `--with-deps`
+  updates every list of the image, and a 403 from packages.microsoft.com, which no library comes from, failed two
+  installs on 2026-12-11; a failed install is tried again whole, update included, up to three times, since in another
+  job the update fetched no list of Ubuntu's archive and ended without an error (#750). A `parallel` group starts its one step that uses an action last: the runner writes the
+  event's file (`GITHUB_EVENT_PATH`) anew as each step starts, and an install that started beside the download emptied
+  it while the download's action read it (#751). `ci-workflows.test.ts` holds both. README, "How the run is split", holds
   the measurement (issue #621). A `report` job merges the blobs into one HTML report and
   fails the run when the build or a job failed or was called off: it is the check `Report` that the branch rule of
   `main` requires for the whole workflow. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
@@ -970,10 +1006,19 @@ no-preference`.
   draws an icon back where it started when another transition is finished), or on a clock held from before the page
   opens (`page.clock.install` and `pauseAt` before `goto`: a specimen then shows only once the clock is turned past
   React's Suspense reveal, 304 ms, `found-overlays.spec.ts`); a sampler of frames also reads at each change of the
-  markup, which no stall skips, and proves its reach by the states it saw, never by a count of frames; a transition is
+  markup, which no stall skips, and proves its reach by the states it saw, never by a count of frames (the walk's press
+  watch by the words of the controls its first counted look found and a look after the last picture, `press.spec.ts`:
+  a sum of over 50 looks read 28, one look of the area index's 28 controls, on a loaded runner, #749); a transition is
   noted by asking for the animations when the change that starts it is made, never by waiting a time for
   `transitionrun`; and a key to a menu waits for the focus that the menu moves at its next frame (Base UI's
   `enqueueFocus`).
+- A sampler of a move starts once the move before it has ended, its starting style gone and its transitions settled
+  (`waitForMenuToHaveEntered` of `accordion-meter-menu-bar.spec.ts`): Base UI takes a popup's starting style off a frame
+  after it comes and React writes that a task later, so a loaded runner began a menu's opening fade as late as the
+  sampler's first frame, which read the menu at opacity 0 and failed the test of the switch after it (#745). A budget of
+  a page's work is a count of what the page holds (`page-change-work.spec.ts`: the page tree's animations against the
+  covers it draws), never a time of the runner's processor, nor a time in units of another time: `main` read 70.2 to
+  164.8 parses of its markup across GitHub's runners, and the faulty build 142.6 to 252.9 (#752).
 - A test that reads where the parts of a page stand, top to bottom, reads them once the page's arrival has ended
   (`waitForArrivalToEnd` of `tests/site/arrival-settled.ts`): each block rises 28 px over the first second after a load,
   and WebKit on Linux moved the pager by up to 1.2 px within one `page.evaluate`, so that a read right after the load

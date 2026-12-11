@@ -38,7 +38,7 @@
         - paragraph: The row is plain text again, with a green edge and a Saved mark for a moment. A status line says the value is saved, and the focus is back on the value.
       - listitem:
         - heading "Empty value" [level=3]
-        - paragraph: "A value that may be empty and is says what to do instead: Add a note, in a quiet italic. It is a button like any other value."
+        - paragraph: "An empty value says what to do instead: Add a note, in a quiet italic. It is a button like any other value."
       - listitem:
         - heading "Cancelled" [level=3]
         - paragraph: Escape or Cancel throws the draft away, closes the input and says so. The old value is back, untouched, and the focus returns to it.

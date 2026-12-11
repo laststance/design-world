@@ -690,7 +690,7 @@
     "text": "an app should always tell you what it's doing, like showing that a file is still saving"
   },
   {
-    "entry": "placeholder-text",
+    "entry": "placeholder",
     "language": "ja",
     "text": "入力欄の中に薄く出ている、何を書けばよいかの例"
   },

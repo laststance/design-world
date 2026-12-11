@@ -23,6 +23,7 @@
   - paragraph: Rounded corners are one radius on the picture box.
   - heading "Zoomable" [level=2]
   - group:
+    - text: +
     - img "Hills at dusk under a low sun"
     - text: Zoom in
   - group:

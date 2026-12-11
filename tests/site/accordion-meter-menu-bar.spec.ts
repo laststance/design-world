@@ -467,12 +467,21 @@ async function stopMenuSampler(page: Page): Promise<MenuSample[]> {
 }
 
 /**
- * Waits until the menu on the page has finished the transitions that opened it, so that every fade seen after this is
- * the close's own. Two frames after the press (as {@link settle} waits) the opening's 150 ms are still running.
+ * Waits until the menu on the page has finished the transitions that opened it, so that every fade or frame read after
+ * this is what the test does next, not the opening. Two frames after the press (as {@link settle} waits) the opening's
+ * 150 ms are still running, and on a loaded machine they may not have begun: Base UI takes its starting style off a
+ * frame after the menu comes, and React writes that a task later, so the fade can begin as late as the frame after the
+ * two (#745: a sampler started there read the File menu at opacity 0 for two frames). The fade has begun once the
+ * starting style is gone, and has ended once its transitions settle.
+ *
+ * Called by the tests of the menu bar's close and switches, after {@link openMenu}.
  *
  * @param page - The page, with a menu open.
  */
 async function waitForMenuToHaveEntered(page: Page): Promise<void> {
+  await expect(page.getByRole('menu')).not.toHaveAttribute(
+    'data-starting-style',
+  )
   await page.getByRole('menu').evaluate(async (menu) => {
     // A transition that is replaced settles as cancelled, which is as ended as one that finished
     await Promise.allSettled(
@@ -715,14 +724,17 @@ test('no open menu covers the Last choice line at 342, 390, 768 and 1280 px', as
 })
 
 // protects=a switch from one menu to its neighbour by the Right arrow is one swap: at no frame are two menus drawn, and
-// none is left without a menu in the middle of it; fails_when=the old menu fades out over the new one as it did for 165 ms;
-// no_claim=the pointer's switch (the next test), and what a screen reader says
+// none is left without a menu in the middle of it; fails_when=the old menu fades out over the new one as it did for 165 ms,
+// or the new menu comes a frame after the old one went (a test below builds that page); no_claim=the
+// pointer's switch (the next test), what a screen reader says, and the opening's fade, which the sampler starts after
+// (a loaded runner began it as late as the sampler's first frame, which read the File menu at opacity 0: #745)
 test('switching to the neighbour menu with the Right arrow never draws two menus at one frame', async ({
   page,
 }) => {
   // Arrange
   await openSpecimen(page, MENU_BAR_PAGE)
   await openMenu(page, 'File')
+  await waitForMenuToHaveEntered(page)
   await startMenuSampler(page)
 
   // Act
@@ -737,7 +749,8 @@ test('switching to the neighbour menu with the Right arrow never draws two menus
 })
 
 // protects=a switch by the pointer is the same single swap: with the File menu open, moving to the Edit word draws one
-// menu at every frame; fails_when=two menus cross-fade, or a frame has none; no_claim=a touch screen, which has no hover
+// menu at every frame; fails_when=two menus cross-fade, or a frame has none (the next test builds that page);
+// no_claim=a touch screen, which has no hover, and the opening's fade, which the sampler starts after (#745)
 test(
   'switching to the neighbour menu by hovering its word never draws two menus at one frame',
   { tag: '@desktop' },
@@ -745,6 +758,7 @@ test(
     // Arrange
     await openSpecimen(page, MENU_BAR_PAGE)
     await openMenu(page, 'File')
+    await waitForMenuToHaveEntered(page)
     await startMenuSampler(page)
     const edit = await page
       .getByRole('menuitem', { name: 'Edit', exact: true })
@@ -759,6 +773,55 @@ test(
     // Assert
     expect(Math.max(...samples.map((sample) => sample.drawn))).toBe(1)
     expect(Math.min(...samples.map((sample) => sample.drawn))).toBe(1)
+  },
+)
+
+// protects=the two switch tests above find a switch that leaves a frame with no menu: on a page built wrong, where the
+// new menu keeps its starting style's opacity of 0 for the frame before Base UI takes that style off (as a switch in
+// two steps draws the old menu gone and the new one not yet there), the sampler reads a frame with no menu drawn, for
+// the pointer and for the Right arrow; fails_when=the sampler no longer reads the frames of the switch, or starts after
+// them; no_claim=the real specimen, which the tests above read
+test(
+  'a switch that draws one frame with no menu, on a page built wrong, is a frame the sampler finds, by the pointer and by the Right arrow',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    const fewestDrawn: number[] = []
+
+    // Act
+    // The pointer's switch, and then the Right arrow's, each from a fresh page
+    for (const move of ['pointer', 'Right arrow']) {
+      await openSpecimen(page, MENU_BAR_PAGE)
+      // The page built wrong: a menu that comes by a switch is not drawn until Base UI takes its starting style off
+      await page.addStyleTag({
+        content:
+          '[role="menu"][data-instant="group"][data-starting-style] { opacity: 0 !important; }',
+      })
+      await openMenu(page, 'File')
+      await waitForMenuToHaveEntered(page)
+      await startMenuSampler(page)
+      // The pointer moves onto the next word, or the Right arrow hands the bar over to it
+      if (move === 'pointer') {
+        const edit = await page
+          .getByRole('menuitem', { name: 'Edit', exact: true })
+          .boundingBox()
+        await page.mouse.move((edit?.x ?? 0) + 10, (edit?.y ?? 0) + 10)
+        await expect(
+          page.getByRole('menuitem', { name: /^Cut/u }),
+        ).toBeVisible()
+      } else {
+        await page.keyboard.press('ArrowRight')
+        await expect(
+          page.getByRole('menuitem', { name: /^Cut/u }),
+        ).toBeFocused()
+      }
+      await page.waitForTimeout(300)
+      const samples = await stopMenuSampler(page)
+      fewestDrawn.push(Math.min(...samples.map((sample) => sample.drawn)))
+    }
+
+    // Assert
+    expect(fewestDrawn).toEqual([0, 0])
   },
 )
 

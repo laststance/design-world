@@ -13,11 +13,12 @@ const LAYOUT_SLACK_PX = 0.05
 /**
  * The window widths where the bar's layout changes (`SiteHeader.astro`, `theme.css`): the narrowest phone, the width
  * below which "GitHub" leaves the bar (360), the page's side under 375, the tools' gap under 400, the search field from 640,
- * and the sections in place of Menu from 64rem, with the field back from 74rem. Each stands with the width before it, which
- * is the other side of the change.
+ * and the sections in place of Menu from 64rem, with the field back from 74rem and "Connect your agent" from 84rem. Each
+ * stands with the width before it, which is the other side of the change.
  */
 const WIDTHS_WHERE_THE_BAR_CHANGES = [
-  320, 359, 360, 374, 375, 399, 400, 639, 640, 1023, 1024, 1183, 1184, 1440,
+  320, 359, 360, 374, 375, 399, 400, 639, 640, 1023, 1024, 1183, 1184, 1343,
+  1344, 1440,
 ]
 
 /** A sweep of the widths between them, every 8px from the narrowest window to the widest. */
@@ -150,17 +151,18 @@ function faultsOfTheBar(
 }
 
 /**
- * The sweep of widths in three parts, each a test of its own, cut where the bar's layout changes: a phone's bar (Menu, the
- * search button), the search field from 640, and the sections in place of Menu from 64rem. One test of all 145 widths
- * took 17.8 s of its 30 s at two workers on a runner of CI and ran out of time at four (#637); a part lays out a third
- * of them. `fewest` and `most` are the controls the bar holds at the part's widths, so that a bar that was not there
- * passes on nothing: Menu, search and GitHub on a phone, and the name, the seven sections, the search and GitHub from
- * 64rem.
+ * The sweep of widths in four parts, each a test of its own, cut where the bar's layout changes: a phone's bar (Menu, the
+ * search button), the search field from 640, the sections in place of Menu from 64rem, and "Connect your agent" from
+ * 84rem. One test of all 145 widths took 17.8 s of its 30 s at two workers on a runner of CI and ran out of time at four
+ * (#637); a part lays out a share of them. `fewest` and `most` are the controls the bar holds at the part's widths, so that a bar that was not there
+ * passes on nothing: Menu, search and GitHub on a phone, the name, the seven sections, the search and GitHub from
+ * 64rem, and "Connect your agent" beside them from 84rem.
  */
 const SWEEP_PARTS = [
   { from: 320, to: 639, fewest: 3, most: 4 },
   { from: 640, to: 1023, fewest: 4, most: 4 },
-  { from: 1024, to: 1440, fewest: 10, most: 10 },
+  { from: 1024, to: 1343, fewest: 10, most: 10 },
+  { from: 1344, to: 1440, fewest: 11, most: 11 },
 ] as const
 
 // A card: protects = a reader's focus mark and press on every control of the top bar (the review's H2-1: the site's name

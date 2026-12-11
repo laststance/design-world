@@ -49,6 +49,22 @@ export const PILL_BUTTON_TONE: Readonly<Record<PillPhase, string>> = {
   stopped: 'bg-slate-100 text-slate-900 hover:bg-white',
 }
 
+/**
+ * The key of states in one column, so that each sample is as wide as the live pill and lays itself out as the pill does:
+ * in the shared list's columns of 18rem a sample stood as a box, its label over a full-width Stop, where the live pill
+ * stands on one row (#772; DESIGN.md "A button's label stands on one line wherever the page lays its buttons out, and a
+ * sample of a state is drawn as the page draws the part"). It wraps the shared list, whose own columns it sets aside.
+ *
+ * The working pill's key puts it round {@link StateKeyList}.
+ *
+ * @example
+ * ```tsx
+ * <div className={PILL_KEY_ONE_COLUMN_CLASS}><StateKeyList intro="…" states={states} /></div>
+ * ```
+ */
+export const PILL_KEY_ONE_COLUMN_CLASS =
+  '[&_ul]:grid-cols-1 [&_li]:col-span-full'
+
 /** A button on a sample of the state key: the shape of the real one, for looking at. */
 export const SAMPLE_PILL_BUTTON_CLASS =
   'inline-flex h-10 w-full min-w-28 shrink-0 select-none items-center justify-center rounded-full px-5 text-sm font-semibold @lg:w-auto'

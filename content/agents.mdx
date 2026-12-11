@@ -1,9 +1,34 @@
 ---
 title: For agents
-description: 'The files and routes Design World answers for a coding agent, and how to start with them.'
+description: 'The MCP server, the files and the one-line install Design World gives a coding agent, and how to start with them.'
 ---
 
-Point a coding agent at the addresses on this page. Each one is a file the site's build writes, and each answers a plain GET with no key and no account. There is no MCP server: an agent reads files.
+Point a coding agent at this page. The site answers it three ways, each with no key and no account: an MCP server with four tools over the catalogue, files that answer a plain GET, and a one-line install for each variant.
+
+## Connect your agent
+
+The MCP server stands at `/api/mcp` on the site's address and speaks MCP's Streamable HTTP. Add it to Claude Code with:
+
+```sh
+claude mcp add --transport http design-world https://design-world-two.vercel.app/api/mcp
+```
+
+It has four tools, all read-only:
+
+- `search` finds entries by a name or by what a thing looks like or does, in English or Japanese, ranked as the site's own search ranks them.
+- `list_pages` lists the pages, or the pages under a route such as `/atlas/components`.
+- `get_page` reads a page as Markdown: for an entry its definition, what it is used for, its variants with their ids, its sources and its checks.
+- `get_variant` gives one variant whole: why the site kept it, its checks, the line that installs it and the code of every file it installs.
+
+## Install a variant
+
+Each variant is a registry item in the shadcn format at `/r/<variant-id>.json`, and one line installs it into a project, an empty one too:
+
+```sh
+npx shadcn@latest add https://design-world-two.vercel.app/r/drawer--overlay.json
+```
+
+Its files land under `components/design-world/`. A React variant brings its specimen and every module it imports, and the packages it needs (React and Base UI); its styles are Tailwind CSS v4 classes. A static variant is one file of markup and its own style. `/r/registry.json` lists every item.
 
 ## Quickstart
 
@@ -21,4 +46,4 @@ Each row leads to the file itself. The examples use the Drawer entry and its fir
 
 ## Copy page
 
-An entry page and a decision page have a "Copy page" button. It copies the page's Markdown, the same text as its `.md` address, so a page can be pasted into a task without a request.
+An entry page and a decision page have a "Copy page" button. It copies the page's Markdown, the same text as its `.md` address, so a page can be pasted into a task without a request. The copy leaves out what only the site's search reads: the search keywords and the lists of phrases a reader might type.

@@ -193,7 +193,7 @@ index a2716b352b90ddf24032c0184d9cc99a2872b3e5..5c4d7f08b3736adb309da206b4801556
  var buildCrumbIndex = (sidebar) => {
    const index = new Map;
 diff --git a/dist/cli/chunk-vnr4fm5s.js b/dist/cli/chunk-vnr4fm5s.js
-index 677151a352814e88dad99f26dd782bb429a5b4b6..2d2e2192086f474c46264c6f4a7c87d39f237fc1 100644
+index 677151a352814e88dad99f26dd782bb429a5b4b6..3813536278fe67a9000f2ae3026634070c77e83a 100644
 --- a/dist/cli/chunk-vnr4fm5s.js
 +++ b/dist/cli/chunk-vnr4fm5s.js
 @@ -14956,7 +14956,7 @@ var uiStringsObject = z68.object({
@@ -205,6 +205,49 @@ index 677151a352814e88dad99f26dd782bb429a5b4b6..2d2e2192086f474c46264c6f4a7c87d3
      error: z68.string().default("Something went wrong. Please try again."),
      label: z68.string().default("Search docs"),
      latest: z68.string().default("latest"),
+@@ -16158,6 +16158,7 @@ var agentsConfigSchema = z69.strictObject({
+     message: "Expected a serializer function."
+   })).default({}),
+   mcp: mcpConfigSchema.prefault({}),
++  omitFrontmatter: z69.array(z69.string().min(1)).default([]),
+   skillMd: z69.boolean().default(true),
+   skills: z69.string().min(1).optional(),
+   webBotAuth: z69.strictObject({
+@@ -23839,6 +23840,25 @@ ${details}` : header;
+ };
+ 
+ // src/ai/markdown.ts
++var FRONT_MATTER_BLOCK = /^(---\r?\n)([\s\S]*?\r?\n)(---(?:\r?\n|$))/u;
++var TOP_LEVEL_KEY = /^(?<key>[^\s#'"-][^:]*):/u;
++var omitFrontmatterKeys = (markdown, keys) => {
++  const block = keys.length === 0 ? null : FRONT_MATTER_BLOCK.exec(markdown);
++  if (!block) {
++    return markdown;
++  }
++  const [whole, open, body, close] = block;
++  const omitted = new Set(keys);
++  let dropping = false;
++  const kept = body.split(/(?<=\n)/u).filter((line) => {
++    const key = TOP_LEVEL_KEY.exec(line)?.groups?.key?.trim();
++    if (key !== void 0) {
++      dropping = omitted.has(key);
++    }
++    return !dropping;
++  });
++  return `${open}${kept.join("")}${close}${markdown.slice(whole.length)}`;
++};
+ var agentMarkdown = (entry) => entry.md ?? entry.mdx;
+ var markdownTokenCount = (text) => Math.ceil(text.length / 4);
+ var buildRawMarkdown = async (project) => {
+@@ -23870,7 +23890,7 @@ var buildRawMarkdown = async (project) => {
+       sourcePath: route.sourcePath
+     });
+     const source = applyAgentVisibility(text);
+-    const md = downlevelComponents(source, components, frontmatter_default(source).data);
++    const md = omitFrontmatterKeys(downlevelComponents(source, components, frontmatter_default(source).data), project.config.agents.omitFrontmatter);
+     const entry = md === source ? { mdx: source } : { md, mdx: source };
+     return [route.path, entry];
+   }));
 diff --git a/dist/cli/chunk-yxv8yw3t.js b/dist/cli/chunk-yxv8yw3t.js
 index 9e2e0c20ace2e4967772ece08395b2731e414417..a39ed5241d5c735e72b0982d39a20c926473a52a 100644
 --- a/dist/cli/chunk-yxv8yw3t.js
@@ -281,6 +324,35 @@ index 335ff4e22c00fc4f59db2d033f7b7debe6ef0f18..18791fc4cffbbdad6f43ad65e379b0fa
   */
 -export declare const buildResult: (docs: IndexedDocument[], query: string, section?: string) => SearchResult;
 +export declare const buildResult: (docs: IndexedDocument[], query: string, section?: string, suggest?: () => string | undefined) => SearchResult;
+diff --git a/dist/types/core/config-input.d.ts b/dist/types/core/config-input.d.ts
+index 61b8ca4569ceed2bd2c1783c8b60d47e44eac07a..5930641b6cc6644286ca95299b1e63565226d141 100644
+--- a/dist/types/core/config-input.d.ts
++++ b/dist/types/core/config-input.d.ts
+@@ -927,6 +927,12 @@ export interface AgentsConfig {
+     markdownComponents?: Record<string, ComponentMarkdown>;
+     /** Expose the docs as an MCP server for agents. */
+     mcp?: McpConfig;
++    /**
++     * Front matter keys the agent-facing Markdown leaves out (the `.md` mirror,
++     * the JSON API's `markdown`, MCP `get_page`): top-level keys, each with its
++     * whole block. The `.mdx` mirror stays the source as written.
++     */
++    omitFrontmatter?: string[];
+     /**
+      * Generate the site's own agent skill: a `SKILL.md` named after the site,
+      * built from its navigation and page descriptions, served at `/skill.md`
+diff --git a/dist/types/core/schema.d.ts b/dist/types/core/schema.d.ts
+index 09bbc0d09010eeff45e9874dff7ba7cf32c980c7..d58497655f6aa1cc06da1d82803da96b1d9ade1c 100644
+--- a/dist/types/core/schema.d.ts
++++ b/dist/types/core/schema.d.ts
+@@ -1207,6 +1207,7 @@ export declare const blumeConfigSchema: z.ZodObject<{
+             details?: string | undefined;
+         }>>;
+         markdownComponents: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodCustom<ComponentMarkdown, ComponentMarkdown>>>;
++        omitFrontmatter: z.ZodDefault<z.ZodArray<z.ZodString>>;
+         mcp: z.ZodPrefault<z.ZodObject<{
+             clients: z.ZodPipe<z.ZodDefault<z.ZodUnion<readonly [z.ZodBoolean, z.ZodArray<z.ZodUnion<readonly [z.ZodEnum<{
+                 "claude-code": "claude-code";
 diff --git a/dist/types/search/meaning.d.ts b/dist/types/search/meaning.d.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..373f539ec50df1a6520a217a7e505a476320b32f
@@ -560,6 +632,63 @@ index 2ec5e638d061db890393322af2cc09a3364224c6..3a907e2b5e7e1df50a01aa0533d621e5
 + * the index only, and ranks nothing.
 + */
 +export declare const suggestSpelling: (db: AnyOrama, query: string) => string | undefined;
+diff --git a/src/ai/markdown.ts b/src/ai/markdown.ts
+index c1ed398cfd07da24543f6ab82bc36136714a95b7..ff4f5246f3c3b6608c0f6ed529c48072324fd1e0 100644
+--- a/src/ai/markdown.ts
++++ b/src/ai/markdown.ts
+@@ -30,6 +30,40 @@ export interface RawMarkdownEntry {
+   mdx: string;
+ }
+ 
++/** A document's front-matter block: its opening fence, its YAML and its closing fence. */
++const FRONT_MATTER_BLOCK = /^(---\r?\n)([\s\S]*?\r?\n)(---(?:\r?\n|$))/u;
++
++/** A line that starts a top-level key of the YAML: no indent, no list mark, no comment. */
++const TOP_LEVEL_KEY = /^(?<key>[^\s#'"-][^:]*):/u;
++
++/**
++ * Leaves the named top-level keys out of a document's front matter, as
++ * written: each key's line and the indented or listed lines under it go, and
++ * every other line stays byte for byte (no YAML is written anew). The `.md`
++ * mirror of `buildRawMarkdown` calls it with `agents.omitFrontmatter`.
++ */
++export const omitFrontmatterKeys = (
++  markdown: string,
++  keys: readonly string[]
++): string => {
++  const block = keys.length === 0 ? null : FRONT_MATTER_BLOCK.exec(markdown);
++  if (!block) {
++    return markdown;
++  }
++  const [whole, open, body, close] = block;
++  const omitted = new Set(keys);
++  let dropping = false;
++  const kept = body.split(/(?<=\n)/u).filter((line) => {
++    const key = TOP_LEVEL_KEY.exec(line)?.groups?.key?.trim();
++    // A new top-level key ends the block before it, and starts its own
++    if (key !== undefined) {
++      dropping = omitted.has(key);
++    }
++    return !dropping;
++  });
++  return `${open}${kept.join("")}${close}${markdown.slice(whole.length)}`;
++};
++
+ /** The Markdown an agent should read for a route. */
+ export const agentMarkdown = (entry: RawMarkdownEntry): string =>
+   entry.md ?? entry.mdx;
+@@ -99,7 +133,10 @@ export const buildRawMarkdown = async (
+       const source = applyAgentVisibility(text);
+       // The `.md` variant keeps the front-matter block in the output, but its
+       // data must also be in scope for `prop={frontmatter.*}` expressions.
+-      const md = downlevelComponents(source, components, matter(source).data);
++      const md = omitFrontmatterKeys(
++        downlevelComponents(source, components, matter(source).data),
++        project.config.agents.omitFrontmatter
++      );
+       const entry: RawMarkdownEntry =
+         md === source ? { mdx: source } : { md, mdx: source };
+       return [route.path, entry] as const;
 diff --git a/src/astro/templates.ts b/src/astro/templates.ts
 index 7c1527a64892eb29f8a5f53ddfc424dfc08051e0..b049a1d259988786f27b74a29264a3c07ba4c2e6 100644
 --- a/src/astro/templates.ts
@@ -758,7 +887,7 @@ index f82d4b4434b0c405de38a0fa8c196df787fd3340..6d9fe9c8a6c604391a8d54cb8a69e671
  </style>
  
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
-index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014bebc2258e 100644
+index a95c8951b0a961b6f23750ce7c8ef578298c499d..4f0015450439539b9da940b2c2da594b8945343e 100644
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
 @@ -138,12 +138,36 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
@@ -825,27 +954,38 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
        </div>
        <div
          class="hidden min-h-0 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-5 md:block"
-@@ -180,6 +190,19 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -180,6 +190,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        >
        </div>
      </div>
 +    {/* What a site says when a search finds nothing, in place of the grid:
 +        the `miss` slot, which writes the query into each element marked
 +        `data-blume-search-miss-query`. Empty, the one line below the results
-+        is used. */}
++        is used. The panel is no live region: it enters the page with its
++        words in one step, which a screen reader often does not announce. */}
 +    <div
 +      class="min-h-0 flex-1 overflow-y-auto"
 +      data-blume-search-miss
 +      hidden
-+      role="status"
 +    >
 +      <slot name="miss" />
 +    </div>
++    {/* The panel's words for a screen reader: a status that is always in the
++        page, empty and unseen, which the script writes the shown part's line
++        into (`data-blume-search-miss-line`, else its first element) as the
++        panel appears, so that the line is announced. */}
++    <p
++      aria-live="polite"
++      class="sr-only"
++      data-blume-search-miss-status
++      role="status"
++    >
++    </p>
 +
      <div
        class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"
      >
-@@ -211,7 +234,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -211,7 +245,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            <span />
          )
        }
@@ -854,7 +994,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
          <span class="flex items-center gap-1">
            <kbd class={`${kbd} text-[0.65rem]`}>↑</kbd>
            <kbd class={`${kbd} text-[0.65rem]`}>↓</kbd>
-@@ -243,19 +266,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -243,19 +277,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
    <script>
      import { navigate } from "astro:transitions/client";
      import { chromeIcons as icons } from "../../theme/chrome-icons.ts";
@@ -879,7 +1019,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
        url?: string;
      }
  
-@@ -267,7 +292,29 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -267,7 +303,29 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        label: string;
      }
  
@@ -909,7 +1049,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
      const ROW_CLASS =
        "flex w-full cursor-pointer items-start gap-2.5 rounded-blume border border-transparent px-2.5 py-2 text-start text-inherit transition-colors hover:no-underline";
      // A transparent border sits on every row so selecting one only recolors it
-@@ -325,6 +372,22 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -325,6 +383,22 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        return searchClient;
      };
  
@@ -932,15 +1072,16 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
      class BlumeSearch extends HTMLElement {
        dialog!: HTMLDialogElement;
        input!: HTMLInputElement;
-@@ -333,6 +396,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -333,6 +407,8 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        results!: HTMLElement;
        message!: HTMLElement;
        preview!: HTMLElement;
 +      miss!: HTMLElement;
++      missStatus!: HTMLElement;
        searchFn: SearchFn | null = null;
        /** Records settled queries and picked results (search/analytics.ts). */
        tracker!: SearchTracker;
-@@ -342,12 +406,37 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -342,12 +418,37 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        loading = false;
        assistantEnabled = false;
        popular: PopularPage[] = [];
@@ -978,7 +1119,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
        /** Monotonic id source for option rows (aria-activedescendant). */
        optionSeq = 0;
        previewOn = true;
-@@ -370,6 +459,28 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -370,6 +471,28 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        version = "";
        allVersions = false;
  
@@ -1007,15 +1148,18 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
        // Document-level, so it outlives this element unless removed: each
        // client-router swap rebuilds the header (and this element with it), and
        // an orphaned copy would keep toggling a dialog that is no longer in the
-@@ -428,6 +539,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -428,6 +551,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.results = this.querySelector("[data-blume-search-results]")!;
          this.message = this.querySelector("[data-blume-search-message]")!;
          this.preview = this.querySelector("[data-blume-search-preview]")!;
 +        this.miss = this.querySelector("[data-blume-search-miss]")!;
++        this.missStatus = this.querySelector(
++          "[data-blume-search-miss-status]"
++        )!;
          this.assistantEnabled = this.hasAttribute("data-ask");
          // `search.analytics.queries: false` keeps query text off providers.
          this.tracker = createSearchTracker(track, {
-@@ -442,6 +554,31 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -442,6 +569,31 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          } catch {
            this.popular = [];
          }
@@ -1047,7 +1191,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
  
          this.previewOn = readStorage("blume-search-preview") !== "0";
          this.applyPreviewState();
-@@ -503,16 +640,60 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -503,16 +655,60 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            "click",
            () => this.open()
          );
@@ -1109,7 +1253,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
          });
          this.dialog.addEventListener("click", (event) => {
            if (event.target === this.dialog) {
-@@ -523,6 +704,9 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -523,6 +719,9 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
  
        disconnectedCallback() {
          document.removeEventListener("keydown", this.#onDocumentKeydown);
@@ -1119,7 +1263,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
          this.unlockPageScroll();
        }
  
-@@ -542,32 +726,61 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -542,32 +741,61 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          if (this.dialog.open) {
            return;
          }
@@ -1197,7 +1341,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
        lockPageScroll() {
          document.documentElement.setAttribute("data-blume-search-dialog-open", "");
        }
-@@ -576,20 +789,94 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -576,20 +804,94 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          document.documentElement.removeAttribute("data-blume-search-dialog-open");
        }
  
@@ -1297,7 +1441,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
            }
          } else if (
            (event.key === "j" || event.key === "J") &&
-@@ -600,19 +887,115 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -600,19 +902,126 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          }
        }
  
@@ -1306,9 +1450,8 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
          this.message.textContent = text;
 -        this.message.hidden = !text;
 +        this.message.classList.toggle("py-6", Boolean(text));
-       }
- 
--      async render() {
++      }
++
 +      // A search that found nothing: the site's `miss` slot in place of the
 +      // grid, with the query written into each element that echoes it; Blume's
 +      // one line when the site gave the slot nothing.
@@ -1360,11 +1503,22 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
 +        }
 +        this.grid.hidden = true;
 +        this.miss.hidden = false;
++        // The status that stays in the page says the shown part's line: the
++        // part marked by `selector`, or the whole panel when it marks none
++        const shown =
++          this.miss.querySelector<HTMLElement>(selector) ?? this.miss;
++        const line =
++          shown.querySelector("[data-blume-search-miss-line]") ??
++          shown.firstElementChild;
++        this.missStatus.textContent = (line?.textContent ?? "")
++          .replace(/\s+/gu, " ")
++          .trim();
 +      }
 +
 +      hideMiss() {
 +        this.miss.hidden = true;
 +        this.grid.hidden = false;
++        this.missStatus.textContent = "";
 +      }
 +
 +      render(): Promise<void> {
@@ -1376,8 +1530,9 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
 +          }
 +        });
 +        return run;
-+      }
-+
+       }
+ 
+-      async render() {
 +      /**
 +       * Answer the field's query and draw the answer. `refine` answers the
 +       * query on screen again once the meaning layer has arrived: the list is
@@ -1419,7 +1574,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
  
          if (!query) {
            this.renderFilters([]);
-@@ -627,11 +1010,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -627,11 +1036,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            if (this.loading) {
              // Typing while the first-open load (client import + index fetch)
              // is still in flight: the dev-only hint would be wrong in
@@ -1435,7 +1590,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
            }
            return;
          }
-@@ -649,11 +1032,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -649,11 +1058,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            });
          } catch {
            // A hosted provider can reject (network error, outage); the results
@@ -1450,7 +1605,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
            }
            return;
          }
-@@ -664,6 +1048,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -664,6 +1074,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            return;
          }
  
@@ -1461,7 +1616,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
          // A section picked for an earlier query can be missing from the new
          // pool — and when the pool has fewer than two sections the pills that
          // would clear it are hidden too, so the stale filter would silently
-@@ -693,8 +1081,19 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -693,8 +1107,19 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
              group.appendChild(item.el);
              this.selectables.push(item);
            }
@@ -1482,7 +1637,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
          }
  
          this.tracker.settled(query, result.hits.length);
-@@ -708,6 +1107,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -708,6 +1133,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            group.appendChild(ask.el);
            this.selectables.push(ask);
          }
@@ -1499,7 +1654,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
          if (this.popular.length > 0) {
            const group = this.addGroup(this.popularMsg);
            for (const page of this.popular) {
-@@ -793,6 +1202,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -793,6 +1228,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          return item;
        }
  
@@ -1521,7 +1676,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
        createHitRow(hit: SearchHit, query: string): Selectable {
          const el = document.createElement("a");
          // Index URLs are base-less logical routes; mount them under the
-@@ -847,10 +1271,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -847,10 +1297,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          item.el.setAttribute("aria-selected", "false");
          this.optionSeq += 1;
          item.el.id = `blume-search-option-${this.optionSeq}`;
@@ -1554,7 +1709,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
            item.el.addEventListener("click", (event) => {
              event.preventDefault();
              this.activate(item);
-@@ -914,7 +1358,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -914,7 +1384,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        }
  
        activate(item: Selectable) {
@@ -1568,7 +1723,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
            const query = this.input.value.trim();
            this.dialog.close();
            window.dispatchEvent(
-@@ -932,6 +1381,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -932,6 +1407,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            // Close first so the dialog isn't left open over the transition;
            // navigate() rides the client router (and falls back to a normal
            // full load on pages without it).
@@ -1576,7 +1731,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
            this.dialog.close();
            navigate(item.url);
          }
-@@ -946,6 +1396,17 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -946,6 +1422,17 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            return;
          }
          const item = this.selectables[this.selectedIndex];
@@ -1594,7 +1749,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014b
          if (!item || item.kind !== "link" || !item.hit) {
            this.clearPreview();
            return;
-@@ -953,7 +1414,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -953,7 +1440,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          const hit = item.hit;
          const query = this.input.value.trim();
          const body = hit.content
@@ -2230,6 +2385,23 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..54ecff2c5801081fcaf9de3ed8462faa
 +  const suggestion = docs.length === 0 ? suggest?.() : undefined;
 +  return suggestion === undefined ? { hits, sections } : { hits, sections, suggestion };
  };
+diff --git a/src/core/config-input.ts b/src/core/config-input.ts
+index faeee6076938a005013a313fda82493040020e97..1d51362de98ca958682e79f1c45166b4501532bd 100644
+--- a/src/core/config-input.ts
++++ b/src/core/config-input.ts
+@@ -1042,6 +1042,12 @@ export interface AgentsConfig {
+   markdownComponents?: Record<string, ComponentMarkdown>;
+   /** Expose the docs as an MCP server for agents. */
+   mcp?: McpConfig;
++  /**
++   * Front matter keys the agent-facing Markdown leaves out (the `.md` mirror,
++   * the JSON API's `markdown`, MCP `get_page`): top-level keys, each with its
++   * whole block. The `.mdx` mirror stays the source as written.
++   */
++  omitFrontmatter?: string[];
+   /**
+    * Generate the site's own agent skill: a `SKILL.md` named after the site,
+    * built from its navigation and page descriptions, served at `/skill.md`
 diff --git a/src/core/i18n-ui.ts b/src/core/i18n-ui.ts
 index 09925672d4c16e186c3d70d30be4243aec87d725..752bcb4f76d2f1ab9bbdcc5e0d47d8e90f6cb1e7 100644
 --- a/src/core/i18n-ui.ts
@@ -2243,6 +2415,25 @@ index 09925672d4c16e186c3d70d30be4243aec87d725..752bcb4f76d2f1ab9bbdcc5e0d47d8e9
        error: z.string().default("Something went wrong. Please try again."),
        label: z.string().default("Search docs"),
        // The version tag on a result from the current docs in an all-versions
+diff --git a/src/core/schema.ts b/src/core/schema.ts
+index c69f5e9845569e03bf290383ce880a5f1c848835..2d5c8971afbcd53953eee52585a3cf37f9352343 100644
+--- a/src/core/schema.ts
++++ b/src/core/schema.ts
+@@ -1889,6 +1889,14 @@ const agentsConfigSchema = z.strictObject({
+     .default({}),
+   /** Expose the docs as an MCP server for connecting agents. */
+   mcp: mcpConfigSchema.prefault({}),
++  /**
++   * Front matter keys the agent-facing Markdown leaves out: the `.md` mirror,
++   * the JSON API's `markdown` and MCP `get_page` (the `.mdx` mirror stays the
++   * source as written). A key that feeds the site's own machinery, such as its
++   * search keywords, is noise to an agent that pays for every token. Each
++   * name is a top-level key; the key's whole block goes.
++   */
++  omitFrontmatter: z.array(z.string().min(1)).default([]),
+   /**
+    * Generate the site's own agent skill: a `SKILL.md` named after the site,
+    * built from its navigation, page descriptions, and agent surfaces, served
 diff --git a/src/og/card.ts b/src/og/card.ts
 index 31f43b841117825ead73e3ca975ee8d43adb3e63..6a23c609ce083c20f9b01c7e8f98708a46ddba79 100644
 --- a/src/og/card.ts
