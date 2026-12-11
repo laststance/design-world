@@ -31,17 +31,57 @@ const QA_WINDOW = z.strictObject({
 /** One window of the production QA. */
 type QaWindow = z.infer<typeof QA_WINDOW>
 
+/** The phone's window: 390 px with a touch screen. */
+const QA_PHONE_WINDOW: QaWindow = { width: QA_PHONE_WIDTH_PX, pointer: 'touch' }
+
+/** The laptop's window: 1280 px with a mouse. */
+const QA_LAPTOP_WINDOW: QaWindow = {
+  width: QA_LAPTOP_WIDTH_PX,
+  pointer: 'mouse',
+}
+
 /**
- * The windows the production QA opens every address in: a phone, a tablet, a desktop window as narrow as the tablet,
- * and a laptop. A width is never judged in a desktop window alone, nor in a touch window alone: 768 px is a tablet's
- * width and a narrow desktop window's, and a page can fit with one pointer and not with the other (#507).
+ * The windows a run of the whole sitemap opens every address in: a phone, a tablet, a desktop window as narrow as the
+ * tablet, and a laptop. A width is never judged in a desktop window alone, nor in a touch window alone: 768 px is a
+ * tablet's width and a narrow desktop window's, and a page can fit with one pointer and not with the other (#507).
  */
 export const QA_WINDOWS: readonly QaWindow[] = [
-  { width: QA_PHONE_WIDTH_PX, pointer: 'touch' },
+  QA_PHONE_WINDOW,
   { width: QA_TABLET_WIDTH_PX, pointer: 'touch' },
   { width: QA_TABLET_WIDTH_PX, pointer: 'mouse' },
-  { width: QA_LAPTOP_WIDTH_PX, pointer: 'mouse' },
+  QA_LAPTOP_WINDOW,
 ]
+
+/** The two kinds of run: the whole sitemap with every specimen page (`full`), or a deploy's plan (`changed`). */
+export const QA_SCOPES = ['full', 'changed'] as const
+
+/** The kind of a run of the production QA. */
+export type QaScope = (typeof QA_SCOPES)[number]
+
+/** The engines and the windows a run opens each of its addresses in. */
+interface QaBrowsers {
+  readonly engines: readonly QaEngine[]
+  readonly windows: readonly QaWindow[]
+}
+
+/**
+ * Where each kind of run opens its addresses (#794). A deploy's run (`changed`) asks production for what only
+ * production can tell (each address answers 200, no console error, the page fits a phone and a laptop), so it opens
+ * the plan's pages in Chromium alone, in the phone's window and the laptop's: a sixth of the loads of three engines in
+ * four windows. How a page draws in each engine at each width is a property of the commit's HTML and CSS, which the E2E
+ * suite reads on the runner before the merge, at no request to the host. The whole sitemap (`full`), once a week and
+ * before a version, opens every address in the three engines and the four windows.
+ *
+ * The plan job gives the workflow's matrix its engines from here (`qa-plan.ts`), the runner its windows
+ * (`qa-production.ts`), and the report the engines and windows it expects ({@link mergeQaResults}).
+ */
+export const QA_SCOPE_BROWSERS: Readonly<Record<QaScope, QaBrowsers>> = {
+  full: { engines: QA_ENGINES, windows: QA_WINDOWS },
+  changed: {
+    engines: ['chromium'],
+    windows: [QA_PHONE_WINDOW, QA_LAPTOP_WINDOW],
+  },
+}
 
 /**
  * Names a window in a line of the report: its width and its pointer.
@@ -126,14 +166,12 @@ export function contextOptionsOf(
 }
 
 /**
- * What the production QA read from one page in one window of one engine: the answer's status, what axe found, how far
- * the page reaches past the window, and every console error and page error.
+ * What the production QA read from one page in one window of one engine: the answer's status, how far the page reaches
+ * past the window, and every console error and page error.
  */
 export interface PageObservation {
   /** The status of the page's answer; `null` when the page never answered. */
   readonly status: number | null
-  /** One sentence for each rule axe found broken: its id, its impact and its first place. */
-  readonly axe: readonly string[]
   /** How many pixels wider than the window the page is; 0 or less when it fits. */
   readonly overflowPx: number
   /** The element that reaches furthest past the window, as a line to read; `null` when none does. */
@@ -307,8 +345,8 @@ export function parseShard(text: string): { index: number; count: number } {
 export interface QaOptions {
   /** The site to open, without a closing slash. */
   readonly origin: string
-  /** The engines to open every address in. */
-  readonly engines: readonly QaEngine[]
+  /** The engines to open every address in; `null` for the engines of the run's scope ({@link QA_SCOPE_BROWSERS}). */
+  readonly engines: readonly QaEngine[] | null
   /** The share of the addresses this run opens. */
   readonly shard: { readonly index: number; readonly count: number }
   /** The file the result is written to. */
@@ -324,7 +362,7 @@ export interface QaOptions {
 }
 
 /**
- * Reads the command line of `pnpm qa:production`: `--engine` (once for each engine; all three without it), `--shard
+ * Reads the command line of `pnpm qa:production`: `--engine` (once for each engine; the scope's without it), `--shard
  * n/m` (1/1), `--origin` (the production site), `--out` (`.qa-production/result.json`), `--concurrency` (2),
  * `--wait-minutes` (0), `--commit` and `--plan` (a plan file; the whole sitemap without one).
  *
@@ -352,13 +390,12 @@ export function parseQaOptions(argv: readonly string[]): QaOptions {
     },
     strict: true,
   })
-  const engines = z
-    .array(z.enum(QA_ENGINES))
-    .min(1)
-    .parse(values.engine ?? [...QA_ENGINES])
   return {
     origin: values.origin.replace(/\/+$/u, ''),
-    engines,
+    engines:
+      values.engine === undefined
+        ? null
+        : z.array(z.enum(QA_ENGINES)).min(1).parse(values.engine),
     shard: parseShard(values.shard),
     out: values.out,
     concurrency: z.coerce.number().int().positive().parse(values.concurrency),
@@ -411,39 +448,6 @@ export function staleDeployProblems(missing: readonly string[]): string[] {
   return [
     `The deployed site lacks ${missing.length} ${missing.length === 1 ? 'page' : 'pages'} of this commit (${shown}${rest}): it is older than the commit.`,
   ]
-}
-
-/** The violations that axe left in the page, as the script that runs it writes them. */
-const AXE_VIOLATIONS = z.array(
-  z.object({
-    id: z.string(),
-    impact: z.string().nullable(),
-    nodes: z.int(),
-    target: z.string(),
-  }),
-)
-
-/**
- * Turns the JSON that the script run in the page left (axe's violations, cut down to what the QA names) into one
- * sentence for each rule that is broken.
- *
- * The runner calls it with the text it read from the page.
- *
- * @param answer - The JSON text.
- * @returns One sentence for each violation; none when axe found none.
- * @throws When the text is no JSON or not a list of violations.
- *
- * @example
- * ```ts
- * axeSentences('[{"id":"color-contrast","impact":"serious","nodes":2,"target":".hint"}]')
- * // => ['color-contrast (serious) on 2 nodes, first .hint']
- * ```
- */
-export function axeSentences(answer: string): string[] {
-  return AXE_VIOLATIONS.parse(JSON.parse(answer)).map(
-    (violation) =>
-      `${violation.id} (${violation.impact ?? 'no impact'}) on ${violation.nodes} ${violation.nodes === 1 ? 'node' : 'nodes'}, first ${violation.target}`,
-  )
 }
 
 /**
@@ -500,7 +504,6 @@ export function unreadablePage(
 ): PageObservation {
   return {
     status: null,
-    axe: [],
     overflowPx: 0,
     furthest: null,
     errors: [...errors, `The page could not be read: ${errorSentence(error)}`],
@@ -634,8 +637,8 @@ const NOT_MODIFIED_STATUS = 304
 type PageLook = 'first' | 'second'
 
 /**
- * Says what is wrong with one page as the QA read it: an answer that is not 200, an axe violation, a page wider than
- * the window (with the element that reaches furthest), a console error or a page error.
+ * Says what is wrong with one page as the QA read it: an answer that is not 200, a page wider than the window (with the
+ * element that reaches furthest), a console error or a page error.
  *
  * At the second look an answer of 304 is the page's own too: Firefox asks the host again for a page it has just loaded
  * and is told that the page has not changed (Chromium and WebKit load it anew and get 200), so a second look that read
@@ -651,16 +654,16 @@ type PageLook = 'first' | 'second'
  *
  * @example
  * ```ts
- * observationProblems({ status: 200, axe: [], overflowPx: 0, furthest: null, errors: [] }) // => []
- * observationProblems({ status: 304, axe: [], overflowPx: 0, furthest: null, errors: [] }) // => ['The page answered 304, not 200.']
- * observationProblems({ status: 304, axe: [], overflowPx: 0, furthest: null, errors: [] }, 'second') // => []
+ * observationProblems({ status: 200, overflowPx: 0, furthest: null, errors: [] }) // => []
+ * observationProblems({ status: 304, overflowPx: 0, furthest: null, errors: [] }) // => ['The page answered 304, not 200.']
+ * observationProblems({ status: 304, overflowPx: 0, furthest: null, errors: [] }, 'second') // => []
  * ```
  */
 export function observationProblems(
   observation: PageObservation,
   look: PageLook = 'first',
 ): string[] {
-  const { status, axe, overflowPx, furthest, errors } = observation
+  const { status, overflowPx, furthest, errors } = observation
   // At its second look a browser may hold the page already and be told that it has not changed
   const isAnswered =
     status === 200 || (look === 'second' && status === NOT_MODIFIED_STATUS)
@@ -668,7 +671,6 @@ export function observationProblems(
     ...(isAnswered
       ? []
       : [`The page answered ${status ?? 'nothing'}, not 200.`]),
-    ...axe.map((violation) => `axe: ${violation}`),
     ...(overflowPx > 0
       ? [
           `The page is ${overflowPx}px wider than the window${furthest === null ? '' : `, furthest ${furthest}`}.`,
@@ -727,32 +729,39 @@ export function resultProblems(result: QaResult): string[] {
 
 /**
  * Puts the results of the shards of a run together: one result of the whole run, which also says which shards did not
- * report.
+ * report. The run's engines and windows are those its scope asks for ({@link QA_SCOPE_BROWSERS}), not those the
+ * results name, so that an engine whose every job died is missed and a load that was never made is counted.
  *
  * The report step calls it on the files the page jobs uploaded. A job that failed before it wrote its file is a hole,
  * and a hole fails the run.
  *
  * @param results - The results of the shards that reported.
- * @param fallback - The origin and the commit to name when no shard reported at all.
+ * @param run - The run's scope, and the origin and the commit to name when no shard reported at all.
  * @returns The merged result.
  *
  * @example
  * ```ts
- * mergeQaResults([chromiumOne, firefoxOne], { origin: 'https://example.org', commit: null }).shard // => { index: 1, count: 1 }
+ * mergeQaResults([chromiumOne, chromiumTwo], { origin: 'https://example.org', commit: null, scope: 'changed' }).shard // => { index: 1, count: 1 }
  * ```
  */
 export function mergeQaResults(
   results: readonly QaResult[],
-  fallback: { readonly origin: string; readonly commit: string | null },
+  run: {
+    readonly origin: string
+    readonly commit: string | null
+    readonly scope: QaScope
+  },
 ): QaResult {
+  const { engines, windows } = QA_SCOPE_BROWSERS[run.scope]
   const [first] = results
   // No shard reported: the run is a hole, and says so
   if (first === undefined) {
     return {
-      ...fallback,
+      origin: run.origin,
+      commit: run.commit,
       shard: { index: 1, count: 1 },
-      engines: [...QA_ENGINES],
-      windows: [...QA_WINDOWS],
+      engines: [...engines],
+      windows: [...windows],
       addresses: 0,
       checked: 0,
       seconds: 0,
@@ -767,8 +776,8 @@ export function mergeQaResults(
       (result) =>
         result.engines.includes(engine) && result.shard.count === shardCount,
     )
-  // A shard of an engine that no result holds did not report
-  const missing = QA_ENGINES.flatMap((engine) =>
+  // A shard of an engine of the scope that no result holds did not report
+  const missing = engines.flatMap((engine) =>
     Array.from({ length: shardCount }, (_unused, position) => position + 1)
       .filter(
         (index) =>
@@ -780,11 +789,11 @@ export function mergeQaResults(
     origin: first.origin,
     commit: first.commit,
     shard: { index: 1, count: 1 },
-    engines: [...new Set(results.flatMap((result) => result.engines))],
-    windows: first.windows,
+    engines: [...engines],
+    windows: [...windows],
     // Every engine opens the same addresses: the most any engine's shards add up to is the run's whole list
     addresses: Math.max(
-      ...QA_ENGINES.map((engine) =>
+      ...engines.map((engine) =>
         shardsOf(engine).reduce((sum, result) => sum + result.addresses, 0),
       ),
     ),

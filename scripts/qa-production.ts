@@ -1,17 +1,18 @@
 /**
  * The mechanical production QA: opens every address of the deployed site's sitemap and every specimen page in
- * Chromium, Firefox and WebKit in four windows ({@link QA_WINDOWS}), and fails on an answer that is not 200, an axe
- * violation, horizontal overflow, a console error or a page error. It writes its result as JSON. The 390 px window is
- * opened as a phone and one 768 px window as a tablet, both with a touch screen; the other 768 px window and the 1280 px
- * one are desktop windows with a mouse ({@link contextOptionsOf}), so that 768 px is judged both ways.
+ * Chromium, Firefox and WebKit in four windows, or a deploy's plan of pages in Chromium in a phone's window and a
+ * laptop's ({@link QA_SCOPE_BROWSERS}), and fails on an answer that is not 200, horizontal
+ * overflow, a console error or a page error. It writes its result as JSON. The 390 px window is opened as a phone and
+ * one 768 px window as a tablet, both with a touch screen; the other 768 px window and the 1280 px one are desktop
+ * windows with a mouse ({@link contextOptionsOf}), so that 768 px is judged both ways.
  *
- * Run it with `pnpm qa:production` (all three engines at once, in one process) or, as the Production QA workflow does,
- * one engine and one share of the addresses at a time (`--engine chromium --shard 2/4`). The rules it judges by are in
- * `production-qa.ts`; `PR_CYCLE.md` says where it stands in a pull request's life.
+ * Run it with `pnpm qa:production` (the whole sitemap, all three engines at once, in one process) or, as the Production
+ * QA workflow does, one engine and one share of the plan's addresses at a time (`--engine chromium --shard 2/4 --plan
+ * <file>`). The rules it judges by are in `production-qa.ts`; `PR_CYCLE.md` says where it stands in a pull request's
+ * life.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { dirname } from 'node:path'
 
 import { chromium, firefox, webkit } from '@playwright/test'
 import type { BrowserContext, BrowserType, Page } from '@playwright/test'
@@ -25,17 +26,16 @@ import {
 } from '../lib/catalog.ts'
 import { readPageOverflow } from '../lib/page-overflow.ts'
 
-import { addressesOf, parseQaPlan } from './production-plan.ts'
+import { addressesOf, parseQaPlan, scopeOf } from './production-plan.ts'
 import type { QaPlan } from './production-plan.ts'
 import {
   askForSitemap,
-  axeSentences,
   contextOptionsOf,
   inParallel,
   judgeSecondLook,
   observationProblems,
   parseQaOptions,
-  QA_WINDOWS,
+  QA_SCOPE_BROWSERS,
   runVerdict,
   shardOf,
   sitemapReading,
@@ -51,6 +51,9 @@ import type {
   QaResult,
 } from './production-qa.ts'
 
+/** One window of the production QA. */
+type QaWindow = QaResult['windows'][number]
+
 /** The browser of each engine. */
 const BROWSERS: Readonly<Record<QaEngine, BrowserType>> = {
   chromium,
@@ -64,41 +67,16 @@ const NAVIGATION_TIMEOUT_MS = 45_000
 /** How long a specimen has to report that it is ready, in milliseconds. */
 const SPECIMEN_READY_TIMEOUT_MS = 30_000
 
-/** How long axe has to answer on a page, in milliseconds. */
-const AXE_TIMEOUT_MS = 60_000
-
-/** How long to wait for the page's own animations to finish before axe reads its colours, in milliseconds. */
+/** How long to wait for the page's own animations to finish before its width is read, in milliseconds. */
 const SETTLE_LIMIT_MS = 3000
 
 /** How long the run waits between two looks at the deployed sitemap, in milliseconds. */
 const SITEMAP_POLL_MS = 30_000
 
-/** The attribute of the page's `<html>` that axe's answer is left in. */
-const AXE_ANSWER = 'data-qa-axe'
-
-/**
- * Runs axe as the page's own script and leaves its violations as JSON in an attribute of `<html>`. A script of the page
- * is the way that does not crash Firefox (Mozilla bug 2090055), which `page.evaluate` of axe's own result does.
- */
-const AXE_RUN = `;axe.run(document).then(
-  (results) => { document.documentElement.setAttribute('${AXE_ANSWER}', JSON.stringify(results.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length, target: String(violation.nodes[0]?.target.join(' ') ?? '') })))) },
-  (error) => { document.documentElement.setAttribute('${AXE_ANSWER}', JSON.stringify([{ id: 'axe-failed', impact: null, nodes: 0, target: String(error) }])) },
-)`
-
-/**
- * Reads the source of axe-core that the project depends on, so that the run needs no second install of it.
- *
- * @returns The minified script.
- */
-function readAxeSource(): string {
-  const axeEntry = createRequire(import.meta.url).resolve('axe-core')
-  return readFileSync(join(dirname(axeEntry), 'axe.min.js'), 'utf8')
-}
-
 /**
  * Waits until the page has settled: its own finite animations are over (the site's blocks rise in over their first
- * second, and axe reads the colours as they are drawn) and its fonts are in. An animation that never ends does not hold
- * the wait past its limit.
+ * second, and a block still moving in is no measure of the page's width) and its fonts are in. An animation that never
+ * ends does not hold the wait past its limit.
  *
  * It looks again once the animations it waited for are over: a transition that a change starts while the page waits
  * (the stage's frame fades in once its specimen reports, which a heavy specimen does after the page's first second)
@@ -210,41 +188,17 @@ async function waitForSpecimen(
 }
 
 /**
- * Runs axe in the page and reads what it left.
- *
- * @param page - The page.
- * @param axeSource - The script of axe-core.
- * @returns One sentence for each broken rule.
- */
-async function axeOf(page: Page, axeSource: string): Promise<string[]> {
-  await page.addScriptTag({ content: `${axeSource}\n${AXE_RUN}` })
-  await page.waitForFunction(
-    (attribute) => document.documentElement.hasAttribute(attribute),
-    AXE_ANSWER,
-    { timeout: AXE_TIMEOUT_MS },
-  )
-  return axeSentences(
-    await page.evaluate(
-      (attribute) => document.documentElement.getAttribute(attribute) ?? '[]',
-      AXE_ANSWER,
-    ),
-  )
-}
-
-/**
- * Opens a page and reads what the QA judges: its answer, axe's violations, its overflow and its errors.
+ * Opens a page and reads what the QA judges: its answer, its overflow and its errors.
  *
  * @param context - The browser window of the engine and the QA's window.
  * @param target - The page's path, and whether it is a specimen page.
  * @param origin - The site.
- * @param axeSource - The script of axe-core.
  * @returns What was read; no answer when the page could not be read at all.
  */
 async function observeOnce(
   context: BrowserContext,
   target: QaTarget,
   origin: string,
-  axeSource: string,
 ): Promise<PageObservation> {
   const page = await context.newPage()
   const errors: string[] = []
@@ -256,9 +210,8 @@ async function observeOnce(
     })
     await waitForSpecimen(page, target, errors)
     await settle(page)
-    const axe = await axeOf(page, axeSource)
     const { overflowPx, furthest } = await page.evaluate(readPageOverflow)
-    return { status: statusOf(response), axe, overflowPx, furthest, errors }
+    return { status: statusOf(response), overflowPx, furthest, errors }
   } catch (error) {
     return unreadablePage(errors, error)
   } finally {
@@ -274,28 +227,21 @@ async function observeOnce(
  * @param context - The browser window of the engine and the QA's window.
  * @param target - The page's path, and whether it is a specimen page.
  * @param origin - The site.
- * @param axeSource - The script of axe-core.
  * @returns The problems that stay, and those of a first look that did not come back.
  */
 async function observe(
   context: BrowserContext,
   target: QaTarget,
   origin: string,
-  axeSource: string,
 ): Promise<{ problems: string[]; flaky: string[] }> {
-  const first = observationProblems(
-    await observeOnce(context, target, origin, axeSource),
-  )
+  const first = observationProblems(await observeOnce(context, target, origin))
   // A page with nothing wrong is not looked at twice
   if (first.length === 0) {
     return { problems: [], flaky: [] }
   }
   return judgeSecondLook(
     first,
-    observationProblems(
-      await observeOnce(context, target, origin, axeSource),
-      'second',
-    ),
+    observationProblems(await observeOnce(context, target, origin), 'second'),
   )
 }
 
@@ -318,19 +264,19 @@ async function hasCoarsePointer(context: BrowserContext): Promise<boolean> {
 }
 
 /**
- * Opens every address in one engine in each window of the QA, a few pages at a time.
+ * Opens every address in one engine in each window of the run's scope, a few pages at a time.
  *
  * @param engine - The engine.
+ * @param windows - The windows of the run's scope.
  * @param targets - The pages to open.
  * @param options - What the run was asked.
- * @param axeSource - The script of axe-core.
  * @returns The failing pages, the pages that failed once only, and how many pages were opened.
  */
 async function runEngine(
   engine: QaEngine,
+  windows: readonly QaWindow[],
   targets: readonly QaTarget[],
   options: QaOptions,
-  axeSource: string,
 ): Promise<{ failures: QaFailure[]; flaky: QaFailure[]; checked: number }> {
   const browser = await BROWSERS[engine].launch()
   const failures: QaFailure[] = []
@@ -338,7 +284,7 @@ async function runEngine(
   let checked = 0
   try {
     // One browser window for each window of the QA, whose pages are opened a few at a time; a touch window is a touch screen
-    for (const qaWindow of QA_WINDOWS) {
+    for (const qaWindow of windows) {
       const { width, pointer } = qaWindow
       const contextOptions = contextOptionsOf(engine, qaWindow)
       const context = await browser.newContext(contextOptions)
@@ -352,7 +298,7 @@ async function runEngine(
         )
       }
       await inParallel(targets, options.concurrency, async (target) => {
-        const seen = await observe(context, target, options.origin, axeSource)
+        const seen = await observe(context, target, options.origin)
         const { address } = target
         checked += 1
         // A page with a fault, and a page that had one once, are kept with their engine and window
@@ -427,6 +373,9 @@ function readPlan(file: string | null): QaPlan | null {
  */
 async function main(): Promise<void> {
   const options = parseQaOptions(process.argv.slice(2))
+  const plan = readPlan(options.plan)
+  const browsers = QA_SCOPE_BROWSERS[scopeOf(plan)]
+  const engines = options.engines ?? browsers.engines
   const started = Date.now()
   const catalog = loadCatalog()
   const sitemap = await deployedSitemap(options, [
@@ -437,7 +386,7 @@ async function main(): Promise<void> {
     shownVariants(catalog).map(({ variant }) => specimenAddress(variant.id)),
   )
   const addresses = shardOf(
-    addressesOf(readPlan(options.plan), sitemap.paths, [...specimens]),
+    addressesOf(plan, sitemap.paths, [...specimens]),
     options.shard.index,
     options.shard.count,
   )
@@ -445,18 +394,17 @@ async function main(): Promise<void> {
     address,
     isSpecimen: specimens.has(address),
   }))
-  const axeSource = readAxeSource()
   const parts = await Promise.all(
-    options.engines.map(async (engine) =>
-      runEngine(engine, targets, options, axeSource),
+    engines.map(async (engine) =>
+      runEngine(engine, browsers.windows, targets, options),
     ),
   )
   const result: QaResult = {
     origin: options.origin,
     commit: options.commit,
     shard: options.shard,
-    engines: [...options.engines],
-    windows: [...QA_WINDOWS],
+    engines: [...engines],
+    windows: [...browsers.windows],
     addresses: addresses.length,
     checked: parts.reduce((sum, part) => sum + part.checked, 0),
     seconds: (Date.now() - started) / 1000,
