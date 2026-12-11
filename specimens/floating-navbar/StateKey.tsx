@@ -81,7 +81,7 @@ function SamplePanel(): ReactElement {
       {/* The first two destinations, the first held as hovered */}
       {PRODUCT_DESTINATIONS.slice(0, 2).map((destination, index) => (
         <span
-          className={`grid gap-0.5 rounded-xl px-3 py-2 ${index === 0 ? PINNED_DESTINATION_CLASS : ''}`}
+          className={`grid gap-0.5 rounded-[7px] px-3 py-2 ${index === 0 ? PINNED_DESTINATION_CLASS : ''}`}
           key={destination.id}
         >
           <span className="text-sm font-medium text-neutral-50">
