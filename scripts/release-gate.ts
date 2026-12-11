@@ -80,10 +80,8 @@ interface RequiredWorkflow {
   readonly file: string
   /** What the problems call it: the file's `name:`, and which of its runs when the row reads only some. */
   readonly name: string
-  /** The one trigger whose runs count (`gh run list --event`); every trigger's when not given. */
-  readonly event?: string
-  /** The one run name (the workflow's `run-name:`) whose runs count; every run's when not given. */
-  readonly title?: string
+  /** The triggers whose runs count (`gh run list --event`, asked once for each); every trigger's when not given. */
+  readonly events?: readonly string[]
   /** How many days old its newest run may be; any age when not given. */
   readonly maxAgeDays?: number
   /**
@@ -101,10 +99,11 @@ interface RequiredWorkflow {
  * merge group, whose runs tested that very commit, so their rows read the runs of `main`'s head (`testedByTheQueue`).
  * A workflow whose runs differ by what started them has a row for each kind that must be green: E2E runs Chromium
  * alone on a merge group and all five projects on its daily schedule, Production QA a plan of the pages on a deploy and
- * the whole sitemap on its daily schedule, so a green partial run never hides a red whole one; Live checks a preview as
- * well as production, and only its production runs speak for `main`. The weekly link check must also be recent, so
- * that a source that died since its last run does not ship. `release-gate.test.ts` fails when a file of the folder has
- * no row here, or a row no file, and when the rows tested by the queue are not the files that run on `merge_group`.
+ * the whole sitemap on its weekly schedule or when started by hand, so a green partial run never hides a red whole
+ * one. A weekly run must also be recent: the link check, so that a source that died since its last run does not ship,
+ * and Production QA's whole run, which a run by hand before a version renews (#794). `release-gate.test.ts` fails when
+ * a file of the folder has no row here, or a row no file, and when the rows tested by the queue are not the files that
+ * run on `merge_group`.
  */
 export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
   { file: 'build.yml', name: 'Build', testedByTheQueue: true },
@@ -112,17 +111,18 @@ export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
   {
     file: 'e2e.yml',
     name: 'E2E, the daily run of all five projects',
-    event: 'schedule',
+    events: ['schedule'],
   },
   { file: 'fallow.yml', name: 'Fallow', testedByTheQueue: true },
   { file: 'format.yml', name: 'Format', testedByTheQueue: true },
   { file: 'lint.yml', name: 'Lint', testedByTheQueue: true },
-  { file: 'live.yml', name: 'Live, for production', title: 'Live production' },
+  { file: 'live.yml', name: 'Live' },
   { file: 'production-qa.yml', name: 'Production QA' },
   {
     file: 'production-qa.yml',
-    name: 'Production QA, the daily run of the whole sitemap',
-    event: 'schedule',
+    name: 'Production QA, the weekly run of the whole sitemap',
+    events: ['schedule', 'workflow_dispatch'],
+    maxAgeDays: 7,
   },
   { file: 'rebuild.yml', name: 'Rebuild' },
   { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },
@@ -132,8 +132,9 @@ export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
 ]
 
 /**
- * How many of a workflow's newest runs the gate reads, on `main` or of its head. Live and Production QA skip about half
- * of their runs (the status of any deploy starts them), so 100 holds a run that says something for every workflow.
+ * How many of a workflow's newest runs the gate reads, on `main` or of its head, for each trigger a row names. Live and
+ * Production QA skip about half of their runs (every status of a commit starts them), so 100 holds a run that says
+ * something for every workflow.
  */
 const RUNS_READ = 100
 
@@ -172,7 +173,6 @@ function mainHead(gh: GitHubCli): string {
 /** The runs of one workflow, as `gh run list` gives them. */
 const WORKFLOW_RUNS = z.array(
   z.object({
-    displayTitle: z.string(),
     status: z.string(),
     conclusion: z.string(),
     createdAt: z.string(),
@@ -190,8 +190,8 @@ const SAYS_NOTHING = ['cancelled', 'skipped', 'neutral', 'stale']
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
- * Asks GitHub for the newest runs of one required workflow at its place, of its one trigger when the row names one,
- * and keeps those of its one run name when the row names one.
+ * Asks GitHub for the newest runs of one required workflow at its place, of each trigger the row names (once for each,
+ * so that a busy trigger never pushes a rare one out of the list), or of every trigger.
  *
  * {@link requiredWorkflowProblems} calls it for each of the {@link REQUIRED_WORKFLOWS}: asked one by one, a weekly
  * workflow is never pushed out of the list by the runs of the busy ones. `--branch main` lists the runs of `main`
@@ -203,7 +203,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
  * @param gh - The GitHub command line.
  * @param workflow - The required workflow.
  * @param place - Where its runs that count stand: the branch `main`, or `main`'s head for a row the queue tests.
- * @returns Its newest runs at that place that the row counts, of the {@link RUNS_READ} asked for, newest first.
+ * @returns Its newest runs at that place that the row counts, {@link RUNS_READ} at most for each trigger, newest first.
  * @throws When GitHub does not answer, knows no such workflow, or answers in another shape.
  *
  * @example
@@ -216,27 +216,30 @@ export function workflowRunsOf(
   workflow: RequiredWorkflow,
   place: RunsPlace,
 ): WorkflowRun[] {
-  const { file, event, title } = workflow
-  return WORKFLOW_RUNS.parse(
-    JSON.parse(
-      gh([
-        'run',
-        'list',
-        '--workflow',
-        file,
-        // The runs of main's head stand on any branch; the other runs on main itself
-        ...('head' in place
-          ? ['--commit', place.head]
-          : ['--branch', place.branch]),
-        ...(event === undefined ? [] : ['--event', event]),
-        '--limit',
-        String(RUNS_READ),
-        '--json',
-        'displayTitle,status,conclusion,createdAt,url',
-      ]),
-    ),
-  )
-    .filter((run) => title === undefined || run.displayTitle === title)
+  const { file, events } = workflow
+  // A row with no trigger reads the runs of every trigger in one question
+  return (events ?? [undefined])
+    .flatMap((event) =>
+      WORKFLOW_RUNS.parse(
+        JSON.parse(
+          gh([
+            'run',
+            'list',
+            '--workflow',
+            file,
+            // The runs of main's head stand on any branch; the other runs on main itself
+            ...('head' in place
+              ? ['--commit', place.head]
+              : ['--branch', place.branch]),
+            ...(event === undefined ? [] : ['--event', event]),
+            '--limit',
+            String(RUNS_READ),
+            '--json',
+            'status,conclusion,createdAt,url',
+          ]),
+        ),
+      ),
+    )
     .toSorted((first, second) =>
       second.createdAt.localeCompare(first.createdAt),
     )

@@ -667,10 +667,8 @@ no-preference`.
     character pairs): `pnpm search:dev:prune` removes them from the development sets, never from the proof, and the
     test fails on a pair. A script that runs the proof or its checks prints ids, ranks and pages, never a question's
     words; whoever tunes the search never reads the proof's questions or writes one.
-    `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
-    deployed site what it answers. It asks a preview at the address that the Vercel app's comment on a pull request of
-    the branch names (`previewLocationOf`), never one made from a branch's name whose host label would pass 63
-    characters: Vercel shortens such a label with a hash by a rule its documentation does not give (#707).
+    `check-live-site.ts` (`pnpm live`; its rules in `live-site.ts`) asks the production site what it answers, after
+    each production deployment: Vercel deploys `main` alone, so there is no preview to ask (#793).
     `check-source-links.ts` (`pnpm sources:links`; pure logic in `lib/source-links.ts`,
     run weekly and on demand by `.github/workflows/source-links.yml`) checks every distinct external `read`, `see`,
     `galleries` and `findIn` URL across entries, decisions, systems, exhibitions, galleries and picks with retries,
@@ -687,7 +685,8 @@ no-preference`.
     address of the deployed sitemap and every specimen page in three engines in four windows (390 px touch, 768 px
     touch, 768 px mouse, 1280 px mouse: `QA_WINDOWS`); on a deploy the workflow
     gives it the plan of `qa-plan.ts` (the pages the merge changed and a fixed sample; rules in `production-plan.ts`),
-    and the whole sitemap on a schedule. `qa-report.ts`
+    which it opens in Chromium alone at 390 px touch and 1280 px mouse, and the whole sitemap once a week
+    (`QA_SCOPE_BROWSERS`: each page is a request Vercel bills, #794). The production QA runs no axe. `qa-report.ts`
     (`pnpm qa:report`, run by the Production QA workflow) comments on the merged pull request and labels it
     `qa: visual pending` (its rules in `pull-request-qa.ts`: which merges change what a page shows, and
     `pageRenderingLibFiles`, which finds the files of `lib/` a page is rendered from by their imports). `qa-record.ts`
@@ -695,8 +694,8 @@ no-preference`.
     `qa-release.ts` (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a merged pull request carries the
     label, while a workflow of `.github/workflows/` is not green on `main` (`REQUIRED_WORKFLOWS`: the eight of the merge
     queue by their runs of `main`'s head, since no push runs them, #728; the daily
-    whole runs of E2E and Production QA count on their own, Live's runs for production alone, Source links 7 days old
-    at most), while an issue is open, and while a `fixedBy` of the version's file is no merged pull
+    whole run of E2E and the weekly whole run of Production QA, on its schedule or by hand, count on their own,
+    Production QA's whole run and Source links 7 days old at most), while an issue is open, and while a `fixedBy` of the version's file is no merged pull
     request; it says that it cannot see `pnpm verify`. Each GitHub call goes through `github-cli.ts` as a function the
     tests replace.
 - `lib/`: pure TypeScript shared across features.
@@ -786,15 +785,15 @@ no-preference`.
   head lines, serves the specimen host its registry, and hands Tailwind the paths to leave out), `components.ts`,
   `theme.css`, `astro-components.d.ts`, `vercel.json` (the specimen pages' `frame-ancestors 'self'` beside the header
   rules Blume writes: a Git-connected Vercel project reads this file, and `tests/site/host-files.spec.ts` fails when it
-  lacks a rule the build writes; and `git.deploymentEnabled`, which keeps Vercel from deploying the merge queue's
-  branches, since a deployed preview of a group's commit would leave `main` with no production build: #699),
+  lacks a rule the build writes; and `git.deploymentEnabled`, which lets Vercel deploy `main` alone: nobody opened a
+  preview (#793), and a deployed preview of a merge group's commit would leave `main` with no production build, #699),
   `DESIGN.md` with `design-document.test.ts`, `style-sheets.ts` with
   `style-tokens.test.ts`, and the root guard tests (`package-scripts.test.ts`, `build-dependencies.test.ts`,
   `blume-config.test.ts`, `content-errors.test.ts`, `ci-workflows.test.ts`, `fallow-config.test.ts`, and the others
   beside them), `PR_CYCLE.md` with `pr-cycle-document.test.ts` (a new root document goes in `ROOT_DOCUMENTS`),
   `.github/pull_request_template.md` (the cycle's checklist) and `.github/workflows/production-qa.yml` (the Production
-  QA workflow: after each production deploy it runs `pnpm qa:production` in three engines, split in shares, and the last
-  job reports to the pull request).
+  QA workflow: after each production deploy it runs `pnpm qa:production` on the plan in Chromium, split in shares, once
+  a week on the whole sitemap in three engines, and the last job reports to the pull request).
 - Every source file must be in a zone of `.fallowrc.json` (`coverage.requireAllFiles` fails on any file outside one): a
   new folder needs a zone and a rule before fallow passes.
 
@@ -824,8 +823,8 @@ no-preference`.
 ## Content and builds
 
 - The site is deployed on Vercel, at https://design-world-two.vercel.app: the project `design-world` of the team
-  `laststance` (`--scope laststance`), connected to this repository. A merge to `main` is the production deploy; a push
-  to any other branch gets a preview that only the team sees. Its settings are in Vercel's dashboard (README,
+  `laststance` (`--scope laststance`), connected to this repository. A merge to `main` is the production deploy, and a push
+  to any other branch gets no deployment (`vercel.json`, #793). Its settings are in Vercel's dashboard (README,
   "Hosting"), and no check of the repository reads them. `vercel link` writes `.vercel/` and `.env.local` (a token),
   which git ignores: never commit them, and never run `vercel deploy` from the checkout, which walks `reference/`.
   Vercel takes the Node.js release from `engines` in `package.json`, which names the major of `.node-version`
@@ -998,8 +997,8 @@ no-preference`.
   desktop window of that width has a fine pointer and hides what a coarse one shows (a link made a 44px target is a flex
   box, which does not break a long word), so a width is never judged in a desktop window alone. The same spec puts a word
   of 90 characters into each kind of text and eight long tabs into the stage's row, and builds pages that are wrong in
-  one way each to prove the measure. The production QA opens its 390px width the same way, and its 768px width both
-  ways, a tablet's touch window and a narrow desktop window with a mouse (`contextOptionsOf`).
+  one way each to prove the measure. The production QA opens its 390px width the same way, and in its whole run its
+  768px width both ways, a tablet's touch window and a narrow desktop window with a mouse (`contextOptionsOf`).
 - The rules of every page at 1280 px (no retired label, the dark scheme, the floor of type, the same page tree, the
   focus mark, axe and the others) are one table, `RULES_OF_EVERY_PAGE` of `tests/site/site-rules.spec.ts`, and one sweep
   for each part of the build's pages opens a page once for each load its rules read (under a dark system, as it

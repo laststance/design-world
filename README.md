@@ -38,8 +38,8 @@ pnpm search:dev:prune # take from the development sets the questions that nearly
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm sources:ledger   # on the owner's machine: walk the tried ideas, hash every file, and check each file and session has a row in the ledger
 pnpm sources:links    # check every distinct external source URL (read, see, galleries, picks' findIn); a Cloudflare challenge passes unread, named in the log (weekly in CI)
-pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
-pnpm qa:production    # open every page of the deployed site in three engines in four windows, 768 px both ways (the whole sitemap; a workflow runs a plan of it after each production deploy)
+pnpm live             # ask the production site what it answers (the Live workflow runs it after each production deployment)
+pnpm qa:production    # open every page of the deployed site in three engines in four windows, 768 px both ways (the whole sitemap, weekly in CI; after each production deploy a workflow opens a plan of it in Chromium at 390 and 1280 px)
 pnpm qa:record 73 review.json  # record the visual review of merged pull request 73
 pnpm qa:release 3     # the gate before version 3's tag: visual reviews recorded, fixes merged, every workflow green on main, no open issue
 ```
@@ -626,10 +626,13 @@ Every pull request follows `PR_CYCLE.md`: `/spec` files the issue, `/pstack:pote
 (`.github/pull_request_template.md`) and screenshots at 390, 768 and 1280 px; then merge once every check of its CI is
 green ("The branch rule of main") and the diff is read; then the production QA after the deploy. It has two halves. The mechanical half is `pnpm qa:production`: it opens every address of the deployed sitemap
 and every specimen page in Chromium, Firefox and WebKit in four windows (390 px as a phone, 768 px as a tablet and as a
-narrow desktop window with a mouse, 1280 px), and fails on an answer that is not 200, an
-axe violation, horizontal overflow, a console error or a page error. Production is this project's staging, so the
+narrow desktop window with a mouse, 1280 px), and fails on an answer that is not 200, horizontal overflow, a console
+error or a page error. The production QA runs no axe (#794). Production is this project's staging, so the
 Production QA workflow (`.github/workflows/production-qa.yml`) runs after the merge and no pull request waits for it: on
-each production deploy it opens the pages the merge changed and a fixed sample, and once a day the whole sitemap. It
+each production deploy it opens the pages the merge changed and a fixed sample in Chromium alone, as a phone (390 px)
+and a laptop (1280 px), and once a week (and when started by hand, before a version) the whole sitemap in the three
+engines and the four windows. Each page it opens is a request Vercel bills, and how a page draws in each engine at each
+width is the commit's HTML and CSS, which E2E reads on the runner before the merge. It
 comments the result on the pull request that was merged and labels it `qa: visual pending` when the merge changed what
 a page shows. The visual half is the four
 reviews of the deployed pages, recorded as one comment on the pull request (`pnpm qa:record`), which takes the label
@@ -637,8 +640,9 @@ off. A finding that is a class of fault changes `DESIGN.md` in the pull request 
 `pnpm qa:release <version>` fails while a merged pull request still carries the label, the version's file
 `reviews/v<N>.json` has an open finding or a `fixedBy` that is no merged pull request, a workflow of
 `.github/workflows/` is not green on `main` (the eight of the merge queue by their runs of `main`'s head, the others by
-their newest run on `main`; the daily whole runs of E2E and Production QA count on their
-own, Live's runs for production alone, and the weekly link check's must be 7 days old at most), or an issue is open. It
+their newest run on `main`; the daily whole run of E2E and the weekly whole run of Production QA count on their
+own, and the weekly runs of Production QA's whole sitemap and of the link check must be 7 days old at most), or an
+issue is open. It
 cannot see `pnpm verify`, and says so.
 
 ## The branch rule of main
@@ -706,8 +710,9 @@ longer asks for it.
   another of its jobs goes. A question GitHub does not answer cuts nothing, and the job stops asking after 125 minutes (the queue waits 120 for a group's checks). It is
   the one job of any workflow that may write to Actions, and it runs none of the group's code (`ci-workflows.test.ts`
   runs its script against a fake `gh`).
-- Vercel deploys no branch of the queue (`vercel.json`, "Hosting"): it deploys no commit twice, so a preview of the
-  group's commit would leave `main`, which the queue moves to that commit, with no production build (#699).
+- Vercel deploys no branch but `main` (`vercel.json`, "Hosting"), the queue's among them: it deploys no commit twice, so
+  a preview of the group's commit would leave `main`, which the queue moves to that commit, with no production build
+  (#699).
 
 ## Hosting
 
@@ -723,20 +728,23 @@ what a static build writes. `host-headers.test.ts` and `tests/site/host-files.sp
 repository reaches a setting made in a host's own dashboard.
 
 The site is deployed on Vercel, at https://design-world-two.vercel.app: the project `design-world` of the team
-`laststance`, connected to this repository. A merge to `main` is the production deploy. A push to any other branch
-gets a preview, which Vercel shows only to members of the team, except a branch of the merge queue
-(`gh-readonly-queue/**`, turned off by `git.deploymentEnabled` in `vercel.json`): Vercel deploys no commit twice, and
-the queue moves `main` to the commit of the group it tested, so a preview of the group would leave `main` with no
-production build (#699). Vercel's settings are in its dashboard: no framework
-preset, `pnpm build`, the output folder `dist`, and the variable `ENABLE_EXPERIMENTAL_COREPACK=1`, so that a build runs
-the pnpm that `package.json` names. Vercel takes the Node.js release from `engines` in `package.json`, which names the
-major of `.node-version` (`node-version.test.ts`).
+`laststance`, connected to this repository. A merge to `main` is the production deploy, and `main` is the one branch
+Vercel deploys: `git.deploymentEnabled` in `vercel.json` turns every branch off (`"**": false`, a minimatch pattern that
+crosses the `/` of `fix/…` and `gh-readonly-queue/main/…`) and `main` on (`"main": true`; a branch that matches a rule
+of `true` is deployed, Vercel's documentation, "Git Configuration"). A pull request is judged by CI on the runner and by
+the production QA after its merge, and nobody opened a preview, which cost about two builds of three (#793). The merge
+queue's branches were off before (#699): Vercel deploys no commit twice, and the queue moves `main` to the commit of the
+group it tested, so a preview of the group would leave `main` with no production build. `ci-workflows.test.ts` reads
+the rule with Node's `path.matchesGlob` and holds `main` on and every other branch off. Vercel's settings are in its
+dashboard: no framework preset, `pnpm build`, the output folder `dist`, and the variable
+`ENABLE_EXPERIMENTAL_COREPACK=1`, so that a build runs the pnpm that `package.json` names. Vercel takes the Node.js
+release from `engines` in `package.json`, which names the major of `.node-version` (`node-version.test.ts`).
 
 Vercel reports each deployment as a status of its commit, and the Live workflow (`.github/workflows/live.yml`) then
-asks the deployed site what it answers (`pnpm live production`, `pnpm live preview <branch>`; `scripts/live-site.ts`).
-The production site must give its home page and its licence page under their titles, hold nothing at an address nobody
-wrote, and send a specimen page's address with `frame-ancestors 'self'`. A branch's preview must send a reader who is
-not signed in to Vercel's sign-in.
+asks the production site what it answers (`pnpm live`; `scripts/live-site.ts`), for a commit of `main` alone. The
+production site must give its home page and its licence page under their titles, hold nothing at an address nobody
+wrote, send a specimen page's address with `frame-ancestors 'self'`, and serve the search meaning files within their
+budgets.
 
 The Rebuild workflow (`.github/workflows/rebuild.yml`) asks Vercel once a day for a new production build of `main`
 (`pnpm rebuild:daily`, `scripts/daily-rebuild.ts`), through a deploy hook of the project: make one for the branch

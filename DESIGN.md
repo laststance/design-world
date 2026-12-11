@@ -240,7 +240,13 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   guide, which goes on down the panel through it. The band a cover draws is no part of the name above it: a press there
   opens and closes nothing and gives nothing the focus, the pointer there is no hand and gives the name no shade
   (`tree-covers.ts`; a press on the empty band opened the hidden row, a page the reader could not see, and showed a hand
-  there: `pr564-mi-103`, `pr564-wd-103`). A row that has the keyboard stands above the names and the covers. A 16px fade
+  there: `pr564-mi-103`, `pr564-wd-103`). It holds in the frame of a scroll too, before the browser has moved a cover
+  there (WebKit draws a cover's new height from the next frame on, and a tap in the menu at 390px reached the hidden
+  row "Drawer", #773): a press on a row that its group's stuck names cut through its words opens nothing and takes no
+  focus, read from where the row stands. The band is pressed on the row the window draws, in the sidebar and in the
+  menu, with a mouse and with a finger on iPhone and iPad (#773: the sidebar's band was once worked out from the menu's
+  copy of the tree, which is not drawn at 1280px, and fell on no row), and a page with its covers taken away lets the
+  press reach "Drawer". A row that has the keyboard stands above the names and the covers. A 16px fade
   under the area's name left the foot of the words readable ("Comment" under "Components", the review's `v1-dr-12`,
   #526), and a fade as high as a row would dim the first whole row under the names as well. `tests/site/page-tree.spec.ts`
   films the sidebar under a wheel (with motion and without) and the menu at 390px under a finger, frame by frame as
@@ -1313,7 +1319,13 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   holds nothing a fade could wash out, and a part the page hides or that has no box does not count. The stage reads
   again whenever an element is added or taken away in the frame, an attribute other than `style` changes, a popover or a
   `<details>` toggles, the address's fragment changes (a panel shown by `:target`) and a transition or an animation ends
-  (once at the next frame for all the ends that come before it) (`isFootHeldByPinnedLayer` of `features/entry/stage/pinned-layer.ts`, called by `useMoreBelow`). Proof:
+  (once at the next frame for all the ends that come before it) (`isFootHeldByPinnedLayer` of `features/entry/stage/pinned-layer.ts`, called by `useMoreBelow`).
+  A layer that a portal mounts is placed by its own script a moment later, by its `style` alone, which the stage does
+  not hear at other times (a part that moves on every frame sets it): so from an element added or taken away until the
+  next frame a change of `style` is heard too, the frame is read once more at that frame, and a read that a scroll, a
+  size or a layer brings is rendered at once (`flushSync`), so that the fade follows the layer in the frame the layer is
+  drawn in (#775: in WebKit on the Linux runner the fade stood over the open Edit menu's "Text size" for two frames).
+  Proof:
   `features/entry/stage/pinned-layer.test.ts`, `features/entry/stage/use-more-below.test.tsx` and
   `tests/site/stage-more-below.spec.ts`, which reads every variant whose specimen pins a layer to its foot (the 23 a
   survey of the 634 variants found on arrival, and the check answers panel and the HUD's card, menu and panel, which a
@@ -1328,6 +1340,17 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   label's strip on a touch screen). It reads the page, not a list: a variant made later is read the day it runs.
   `tests/site/stage.spec.ts` enters every variant whose recorded tree names no control and fails on one let in with
   nothing to focus (or, offered to scroll, nothing to scroll).
+- **No observer of the page's sizes runs while the stage's frame loads its specimen page** (#542, #776). Firefox lays
+  out every document of the tab, the loading frame's too, before each turn of any `ResizeObserver` of the page, so a
+  page that kept one running laid the specimen page out before its style sheet had loaded ("Layout was forced before the
+  page was fully loaded"), unstyled. The stage lets its own observers go while its view's phase is `loading`
+  (`useElementWidth` and `useScrollingTabs` of `features/entry/stage/stage-hooks.ts`), and so does the page tree's
+  covers (`installTreeCovers` of `components/tree-covers.ts`, which follows the stage view's `data-phase`): #729 gave the
+  covers an observer that ran on every entry page, and Firefox warned for each specimen again. A new observer of a page
+  that holds the stage does the same, and takes the boxes again once the frame has loaded, when the observer reports
+  their sizes at once. Proof: `tests/site/stage.spec.ts` (in Firefox, the drawer's specimen on arrival and after a
+  switch: a warning that names a document or a script of the site; one that the harness's own code forces, the trace's
+  copy of the markup or Playwright's agent, names its own file) and `components/tree-covers.test.ts`.
 - **A stage whose own script could not start says so, after one reload** (#467, the rest of #65). When a deploy takes
   the stage's script away while a page is open (the host answers its old address with a page of words, or not at all),
   Astro tells the page (`astro:hydration-error`), and the line in the head (`markPageMoves`) loads the page again once,
@@ -2968,8 +2991,8 @@ short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`)
   wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). `tests/site/touch.spec.ts`
   takes the same overflow measure on every built page at the two tablet widths (768 and 1024px) with a touch screen, and
   proves it fails on a page wider than 768px. The production QA opens its 390px width as a phone (Chromium and WebKit
-  with `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and its 768px width both
-  ways: as a tablet (`hasTouch` in all three engines) and as a narrow desktop window with a mouse, since a width is
+  with `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and, in its weekly run of the
+  whole sitemap, its 768px width both ways: as a tablet (`hasTouch` in all three engines) and as a narrow desktop window with a mouse, since a width is
   judged neither in a desktop window alone nor in a touch window alone (`QA_WINDOWS` and `contextOptionsOf` in
   `scripts/production-qa.ts`, #507).
 
