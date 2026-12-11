@@ -425,6 +425,62 @@ test('the scan of a popover placed above a bar on the page, that scrolls inside 
   expect(pageScroll).toBe(0)
 })
 
+/**
+ * Boxes that look fixed to the window and scroll with the page all the same, each holding a 30 px button that stands
+ * below the first screen: a popover of the top layer placed `absolute`, and a fixed box inside an ancestor that holds it
+ * by `will-change: scale` or by `transform-style: preserve-3d`.
+ */
+const BOXES_THAT_SCROLL_WITH_THE_PAGE = [
+  {
+    name: 'an absolute popover',
+    markup: `<div id="box" popover="manual" style="position: absolute; inset: auto; top: 1500px; left: 8px; width: 300px; margin: 0; padding: 0; border: 0"><button type="button" style="width: 30px; height: 30px">x</button></div>`,
+  },
+  {
+    name: 'a fixed box held by will-change: scale',
+    markup: `<div style="margin-top: 1500px; will-change: scale"><div id="box" style="position: fixed; top: 0; left: 8px; width: 300px"><button type="button" style="width: 30px; height: 30px">x</button></div></div>`,
+  },
+  {
+    name: 'a fixed box held by preserve-3d',
+    markup: `<div style="margin-top: 1500px; transform-style: preserve-3d"><div id="box" style="position: fixed; top: 0; left: 8px; width: 300px"><button type="button" style="width: 30px; height: 30px">x</button></div></div>`,
+  },
+] as const
+
+// protects=the scan loses no target of a box that only looks fixed to the window: a box that scrolls with the page is
+// brought onto the screen by the page's scroll, and its 30 px button is named (#725, the review of #734); fails_when=the
+// scan takes such a box for fixed, leaves its button off the screen and measures nothing; no_claim=boxes truly fixed to
+// the window, which the anchored popover's proof reads
+test('the scan names a 30 px button below the first screen in an absolute popover and in fixed boxes held by will-change: scale and by preserve-3d', async ({
+  page,
+}) => {
+  // Arrange
+  const found: string[] = []
+
+  // Act
+  // Each box is built alone on a page taller than the screen, opened when it is a popover, and scanned
+  for (const box of BOXES_THAT_SCROLL_WITH_THE_PAGE) {
+    await page.setContent(
+      `<meta name="viewport" content="width=device-width, initial-scale=1"><body style="height: 3000px; margin: 0">${box.markup}</body>`,
+    )
+    await page.locator('#box').evaluate((element) => {
+      // A popover box opens into the top layer, as a popup does
+      if (element instanceof HTMLElement && element.hasAttribute('popover')) {
+        element.showPopover()
+      }
+    })
+    const areas = await measureHitAreas(page.locator('#box'))
+    found.push(
+      `${box.name}: ${areas.map((area) => `${area.target} ${area.isEnough ? 'enough' : 'short'}`).join(', ') || 'nothing measured'}`,
+    )
+  }
+
+  // Assert
+  expect(found).toEqual([
+    'an absolute popover: button "x" short',
+    'a fixed box held by will-change: scale: button "x" short',
+    'a fixed box held by preserve-3d: button "x" short',
+  ])
+})
+
 test('the opened-surface scan catches a 30 px control inside a popup that only exists after a press and passes a 44 px one', async ({
   page,
 }) => {
