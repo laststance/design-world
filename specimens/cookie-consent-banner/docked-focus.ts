@@ -36,7 +36,8 @@ function pageScrollerOf(element: Element): Element {
  * `bottom: 0`), as though they stood where the page ends: the bar stayed where it was and the shop jumped under the
  * reader (issue #724; lifted 16px off the foot, it scrolled nothing). For a moment after the focus each scroll of the
  * page is put back before it is drawn (a scroll event comes before the frame is painted); the reader's own wheel, touch,
- * press or key ends the hold at once.
+ * press or key ends the hold at once. A focus that a pointer's press gives is left alone: no engine reveals it, and a
+ * scroll that follows it is the reader's or a script's (a walk over the controls that scrolls to the next one).
  *
  * {@link ConsentPage} installs it on the slot of the first layer, and calls the returned function when it unmounts.
  *
@@ -51,11 +52,29 @@ function pageScrollerOf(element: Element): Element {
 export function holdPageOnDockedFocus(slot: HTMLElement): () => void {
   const view = slot.ownerDocument.defaultView
   const listeners = new AbortController()
+  let isPointerPress = false
+  slot.addEventListener(
+    'pointerdown',
+    () => {
+      isPointerPress = true
+    },
+    { signal: listeners.signal },
+  )
+  // A press ends wherever the pointer lets go
+  for (const type of ['pointerup', 'pointercancel']) {
+    view?.addEventListener(
+      type,
+      () => {
+        isPointerPress = false
+      },
+      { capture: true, signal: listeners.signal },
+    )
+  }
   slot.addEventListener(
     'focusin',
     () => {
-      // A document with no window has no page to hold
-      if (view === null) {
+      // A document with no window has no page to hold, and a focus that a pointer's press gives reveals nothing
+      if (view === null || isPointerPress) {
         return
       }
       const scroller = pageScrollerOf(slot)

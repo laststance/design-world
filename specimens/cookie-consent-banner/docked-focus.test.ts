@@ -74,3 +74,17 @@ test("the reader's own key or a scroll after the moment is the reader's, and sta
   expect(afterAKey).toBe(40)
   expect(main.scrollTop).toBe(120)
 })
+
+test('a focus that a pointer press gives holds nothing, so that a scroll to the next control stays', () => {
+  // Arrange
+  vi.useFakeTimers()
+  const { main, button } = openShop()
+  button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+  button.focus()
+
+  // Act
+  scrollBy(main, 180)
+
+  // Assert
+  expect(main.scrollTop).toBe(180)
+})
