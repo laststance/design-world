@@ -86,29 +86,37 @@ interface RequiredWorkflow {
   readonly title?: string
   /** How many days old its newest run may be; any age when not given. */
   readonly maxAgeDays?: number
+  /**
+   * Set when the workflow runs on `merge_group` and not on a push: the runs that count are then those of the commit at
+   * `main`'s head (the run of the merge group that became that commit, or a schedule's or a run by hand of the same
+   * commit), not the newest runs on the branch `main`, where no push starts it.
+   */
+  readonly testedByTheQueue?: true
 }
 
 /**
  * The workflows that must be green on `main` before a version's tag: every file of `.github/workflows/`, since
- * `PRODUCT_GOAL.md` (Proof) asks for every workflow of `main`, and a pull request runs only some of what they judge. A
- * workflow whose runs differ by what started them has a row for each kind that must be green: E2E runs Chromium alone
- * on a push and all five projects on its daily schedule, Production QA a plan of the pages on a deploy and the whole
- * sitemap on its daily schedule, so a green partial run never hides a red whole one; Live checks a preview as well as
- * production, and only its production runs speak for `main`. The weekly link check must also be recent, so that a
- * source that died since its last run does not ship. `release-gate.test.ts` fails when a file of the folder has no row
- * here, or a row no file.
+ * `PRODUCT_GOAL.md` (Proof) asks for every workflow of `main`, and a pull request runs only some of what they judge.
+ * The eight that the merge queue runs (`merge_group`) run on no push: a commit reaches `main` only as the head of a
+ * merge group, whose runs tested that very commit, so their rows read the runs of `main`'s head (`testedByTheQueue`).
+ * A workflow whose runs differ by what started them has a row for each kind that must be green: E2E runs Chromium
+ * alone on a merge group and all five projects on its daily schedule, Production QA a plan of the pages on a deploy and
+ * the whole sitemap on its daily schedule, so a green partial run never hides a red whole one; Live checks a preview as
+ * well as production, and only its production runs speak for `main`. The weekly link check must also be recent, so
+ * that a source that died since its last run does not ship. `release-gate.test.ts` fails when a file of the folder has
+ * no row here, or a row no file, and when the rows tested by the queue are not the files that run on `merge_group`.
  */
 export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
-  { file: 'build.yml', name: 'Build' },
-  { file: 'e2e.yml', name: 'E2E' },
+  { file: 'build.yml', name: 'Build', testedByTheQueue: true },
+  { file: 'e2e.yml', name: 'E2E', testedByTheQueue: true },
   {
     file: 'e2e.yml',
     name: 'E2E, the daily run of all five projects',
     event: 'schedule',
   },
-  { file: 'fallow.yml', name: 'Fallow' },
-  { file: 'format.yml', name: 'Format' },
-  { file: 'lint.yml', name: 'Lint' },
+  { file: 'fallow.yml', name: 'Fallow', testedByTheQueue: true },
+  { file: 'format.yml', name: 'Format', testedByTheQueue: true },
+  { file: 'lint.yml', name: 'Lint', testedByTheQueue: true },
   { file: 'live.yml', name: 'Live, for production', title: 'Live production' },
   { file: 'production-qa.yml', name: 'Production QA' },
   {
@@ -118,18 +126,50 @@ export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
   },
   { file: 'rebuild.yml', name: 'Rebuild' },
   { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },
-  { file: 'test.yml', name: 'Test' },
-  { file: 'typecheck.yml', name: 'TypeCheck' },
-  { file: 'walk.yml', name: 'Walk' },
+  { file: 'test.yml', name: 'Test', testedByTheQueue: true },
+  { file: 'typecheck.yml', name: 'TypeCheck', testedByTheQueue: true },
+  { file: 'walk.yml', name: 'Walk', testedByTheQueue: true },
 ]
 
 /**
- * How many of a workflow's newest runs on `main` the gate reads. Live and Production QA skip about half of their runs
- * (the status of any deploy starts them), so 100 holds a run that says something for every workflow.
+ * How many of a workflow's newest runs the gate reads, on `main` or of its head. Live and Production QA skip about half
+ * of their runs (the status of any deploy starts them), so 100 holds a run that says something for every workflow.
  */
 const RUNS_READ = 100
 
-/** The runs of one workflow on `main`, as `gh run list` gives them. */
+/** A commit's whole SHA, as GitHub gives it: 40 hexadecimal digits. */
+const COMMIT_SHA = z.string().regex(/^[0-9a-f]{40}$/u)
+
+/** How many digits of a SHA a sentence of the gate shows, as GitHub's pages show a commit. */
+const SHORT_SHA_LENGTH = 7
+
+/**
+ * Where the runs that count for a row stand: on the branch `main`, or of the commit at `main`'s head, for a row that
+ * the merge queue tests ({@link RequiredWorkflow}).
+ */
+type RunsPlace = { readonly branch: 'main' } | { readonly head: string }
+
+/**
+ * Asks GitHub for the commit at `main`'s head, whose runs count for the workflows that the merge queue tests.
+ *
+ * {@link requiredWorkflowProblems} calls it once, at the first such row.
+ *
+ * @param gh - The GitHub command line.
+ * @returns The commit's whole SHA.
+ * @throws When GitHub does not answer, or answers with no SHA.
+ *
+ * @example
+ * ```ts
+ * mainHead(gh) // => '84ebc6d57eb24962b7461ecd55357621625b68ea'
+ * ```
+ */
+function mainHead(gh: GitHubCli): string {
+  return COMMIT_SHA.parse(
+    gh(['api', 'repos/{owner}/{repo}/commits/main', '--jq', '.sha']).trim(),
+  )
+}
+
+/** The runs of one workflow, as `gh run list` gives them. */
 const WORKFLOW_RUNS = z.array(
   z.object({
     displayTitle: z.string(),
@@ -150,28 +190,31 @@ const SAYS_NOTHING = ['cancelled', 'skipped', 'neutral', 'stale']
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
- * Asks GitHub for the newest runs of one required workflow on `main`, of its one trigger when the row names one, and
- * keeps those of its one run name when the row names one.
+ * Asks GitHub for the newest runs of one required workflow at its place, of its one trigger when the row names one,
+ * and keeps those of its one run name when the row names one.
  *
  * {@link requiredWorkflowProblems} calls it for each of the {@link REQUIRED_WORKFLOWS}: asked one by one, a weekly
- * workflow is never pushed out of the list by the runs of the busy ones. `--branch main` lists the runs of `main` itself
- * (a push, the schedule, a run by hand). The run of a merge group of the merge queue stands on its group's branch
- * (`gh-readonly-queue/main/pr-<n>-<base>`) and is never listed: it tested the commit before `main` held it, and the
- * push that merges the group runs every workflow on `main` again (#625).
+ * workflow is never pushed out of the list by the runs of the busy ones. `--branch main` lists the runs of `main`
+ * itself (a status, the schedule, a run by hand). A workflow that the merge queue tests runs on no push: a commit
+ * reaches `main` only as the head of a merge group, and the group's run tested that very commit before `main` held it
+ * (#625, #728). That run stands on the group's branch (`gh-readonly-queue/main/pr-<n>-<base>`), so for such a row
+ * `--commit` with no branch lists every run of `main`'s head: its group's, and a schedule's or a run by hand of it.
  *
  * @param gh - The GitHub command line.
  * @param workflow - The required workflow.
- * @returns Its newest runs on `main` that the row counts, of the {@link RUNS_READ} asked for, newest first.
+ * @param place - Where its runs that count stand: the branch `main`, or `main`'s head for a row the queue tests.
+ * @returns Its newest runs at that place that the row counts, of the {@link RUNS_READ} asked for, newest first.
  * @throws When GitHub does not answer, knows no such workflow, or answers in another shape.
  *
  * @example
  * ```ts
- * workflowRunsOf(gh, { file: 'walk.yml', name: 'Walk' })[0]?.conclusion // => 'success'
+ * workflowRunsOf(gh, { file: 'rebuild.yml', name: 'Rebuild' }, { branch: 'main' })[0]?.conclusion // => 'success'
  * ```
  */
 export function workflowRunsOf(
   gh: GitHubCli,
   workflow: RequiredWorkflow,
+  place: RunsPlace,
 ): WorkflowRun[] {
   const { file, event, title } = workflow
   return WORKFLOW_RUNS.parse(
@@ -181,8 +224,10 @@ export function workflowRunsOf(
         'list',
         '--workflow',
         file,
-        '--branch',
-        'main',
+        // The runs of main's head stand on any branch; the other runs on main itself
+        ...('head' in place
+          ? ['--commit', place.head]
+          : ['--branch', place.branch]),
         ...(event === undefined ? [] : ['--event', event]),
         '--limit',
         String(RUNS_READ),
@@ -198,55 +243,68 @@ export function workflowRunsOf(
 }
 
 /**
- * Says what keeps one required workflow from counting as green on `main`. The newest run that says something stands
+ * Says what keeps one required workflow from counting as green at its place. The newest run that says something stands
  * for the workflow (a run that was cancelled or skipped says nothing of the code).
  *
  * @param workflow - The required workflow.
- * @param runs - Its newest runs on `main`, newest first ({@link workflowRunsOf}).
+ * @param place - Where its runs stand ({@link workflowRunsOf}): a sentence names `main`, or its head by a short SHA.
+ * @param runs - Its newest runs at that place, newest first ({@link workflowRunsOf}).
  * @param now - The moment the gate runs, against which the age of the run is measured.
  * @returns One sentence when the workflow has no run, no run that says something, a run still going, a red run, or a
  * run older than its greatest age; nothing when it is green.
  *
  * @example
  * ```ts
- * workflowProblem({ file: 'walk.yml', name: 'Walk' }, [], new Date()) // => 'The workflow Walk (walk.yml) has no run on main.'
+ * workflowProblem({ file: 'walk.yml', name: 'Walk' }, { branch: 'main' }, [], new Date()) // => 'The workflow Walk (walk.yml) has no run on main.'
  * ```
  */
 function workflowProblem(
   workflow: RequiredWorkflow,
+  place: RunsPlace,
   runs: readonly WorkflowRun[],
   now: Date,
 ): string | undefined {
   const { file, name, maxAgeDays } = workflow
-  // A workflow that never ran on main has shown nothing
+  // A sentence names main's head by its short SHA, and the branch main by its name
+  const where =
+    'head' in place
+      ? `for main's head ${place.head.slice(0, SHORT_SHA_LENGTH)}`
+      : 'on main'
+  // A workflow that never ran there has shown nothing
   if (runs.length === 0) {
-    return `The workflow ${name} (${file}) has no run on main.`
+    // The queue runs every workflow it tests on every commit it puts on main, so a head with no run skipped the queue
+    const why =
+      'head' in place
+        ? ': the merge queue tests every commit before main holds it, so a head with no run came in another way'
+        : ''
+    return `The workflow ${name} (${file}) has no run ${where}${why}.`
   }
   const newest = runs.find((run) => !SAYS_NOTHING.includes(run.conclusion))
   // Runs that were all called off or skipped have shown nothing either
   if (newest === undefined) {
-    return `The workflow ${name} (${file}) has no run on main that says anything: its newest ${runs.length} were cancelled or skipped.`
+    return `The workflow ${name} (${file}) has no run ${where} that says anything: its newest ${runs.length} were cancelled or skipped.`
   }
   // A run still going is not green yet
   if (newest.status !== 'completed') {
-    return `The workflow ${name} is still running on main: ${newest.url}`
+    return `The workflow ${name} is still running ${where}: ${newest.url}`
   }
   // A run that ended in anything but success is red
   if (newest.conclusion !== 'success') {
-    return `The workflow ${name} is red on main (${newest.conclusion}): ${newest.url}`
+    return `The workflow ${name} is red ${where} (${newest.conclusion}): ${newest.url}`
   }
   // A workflow that must be recent fails when its green run is older than it may be
   if (
     maxAgeDays !== undefined &&
     now.getTime() - Date.parse(newest.createdAt) > maxAgeDays * DAY_MS
   ) {
-    return `The workflow ${name} last ran on main on ${newest.createdAt.slice(0, 10)}, over ${maxAgeDays} days ago: run it again (gh workflow run ${file}): ${newest.url}`
+    return `The workflow ${name} last ran ${where} on ${newest.createdAt.slice(0, 10)}, over ${maxAgeDays} days ago: run it again (gh workflow run ${file}): ${newest.url}`
   }
   return undefined
 }
 
 /**
- * Asks GitHub for the runs of each required workflow on `main` and lists the ones that are not green.
+ * Asks GitHub for the runs of each required workflow, on `main` or of its head for a workflow the merge queue tests,
+ * and lists the ones that are not green.
  *
  * `qa:release` calls it, since `main` must be all green when a version is tagged (`PRODUCT_GOAL.md`, Proof).
  *
@@ -254,7 +312,7 @@ function workflowProblem(
  * @param now - The moment the gate runs.
  * @param required - The workflows to ask about; {@link REQUIRED_WORKFLOWS} unless given.
  * @returns One sentence for each workflow that is not green, in the order of the list; none when `main` is all green.
- * @throws When GitHub does not answer ({@link workflowRunsOf}).
+ * @throws When GitHub does not answer ({@link mainHead}, {@link workflowRunsOf}).
  *
  * @example
  * ```ts
@@ -266,8 +324,19 @@ export function requiredWorkflowProblems(
   now: Date,
   required: readonly RequiredWorkflow[] = REQUIRED_WORKFLOWS,
 ): string[] {
+  let head: string | undefined
   return required.flatMap((workflow) => {
-    const problem = workflowProblem(workflow, workflowRunsOf(gh, workflow), now)
+    // A row the queue tests reads main's head, asked of GitHub once at the first such row; any other row the branch
+    const place: RunsPlace =
+      workflow.testedByTheQueue === true
+        ? { head: (head ??= mainHead(gh)) }
+        : { branch: 'main' }
+    const problem = workflowProblem(
+      workflow,
+      place,
+      workflowRunsOf(gh, workflow, place),
+      now,
+    )
     return problem === undefined ? [] : [problem]
   })
 }

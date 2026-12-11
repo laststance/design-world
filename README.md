@@ -563,7 +563,9 @@ entries one range took 3087 s of tests and another 2 s. Each test is in exactly 
 `playwright test --list` list a job's tests), and a job takes its total from the matrix: each project has its own (a
 WebKit job is about eight minutes of tests and a Chromium or Firefox job less: each project has the
 jobs its time asks for), and when the entries grow, raise the total of a project and add its jobs in
-`.github/workflows/e2e.yml`, never the limit of a job.
+`.github/workflows/e2e.yml`, never the limit of a job's tests: 18 minutes, the limit of their own step, which is what a job's old 20 left them. The browser's
+install before them has 10 minutes of its own (Walk's three browsers 30), so that a slow download of its system packages fails that step and no
+longer eats the tests' time (#717; it took 42 s at the median and up to 18 minutes in the daily run 48604049706).
 
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
 comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public
@@ -576,11 +578,13 @@ elements exactly (with the fingerprints in `tests/site/still-looks.json`), and t
 letters. After changing a specimen, run `pnpm specimens:record` and review the tree's diff with the still. The tests
 take their cases from the variants' files and the entries' files.
 
-CI runs the quick checks on every push to `main`, every pull request to `main` and every merge group of the merge queue
-(`.github/workflows/`: Format, Lint, TypeCheck, Test, Build and Fallow), plus a report-only fallow job (audit, flags, security, similar code, suppressions)
+CI runs the quick checks on every pull request to `main` and every merge group of the merge queue, and on no push ("The
+merge queue") (`.github/workflows/`: Format, Lint, TypeCheck, Test, Build and Fallow), plus a report-only fallow job (audit, flags, security, similar code, suppressions)
 that writes to the job summary; the similar-code vectors are cached between runs, so that the job embeds only the
-functions that changed. E2E (its Chromium project) and Walk run on every pull request to `main`, on every merge group,
-on every push to `main` and on demand (`gh workflow run e2e.yml --ref <branch>`, `gh workflow run walk.yml --ref <branch>`): in each of
+functions that changed. Fallow also runs every day at 02:00 UTC, so that `main` holds its caches fresh: a pull request
+and a merge group restore `main`'s caches, and only a push, a schedule or a run by hand may write them (GitHub's
+"Dependency caching"). E2E (its Chromium project) and Walk run on every pull request to `main`, on every merge group
+and on demand (`gh workflow run e2e.yml --ref <branch>`, `gh workflow run walk.yml --ref <branch>`): in each of
 their jobs the browser download runs beside the builds (`parallel` steps). A pull request merges only when every one of
 those jobs is green ("The branch rule of main"). The Source links workflow (`.github/workflows/source-links.yml`) runs
 `pnpm sources:links` on a weekly schedule and on demand to verify every distinct external source URL in the catalog. The
@@ -591,11 +595,11 @@ The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome
 test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project as a matrix of
 jobs (the Chromium project 36 jobs, Firefox 36, WebKit 40, the iPhone 32 and the iPad 28, each of 2 workers; the tests dealt out to it, a blob
 report for each; "How the run is split"), and a report job merges the blob reports into
-one HTML report. A pull request to `main` and a push to `main` run the Chromium project alone; the five projects run every
+one HTML report. A pull request to `main` and a merge group run the Chromium project alone; the five projects run every
 day at 03:00 UTC and on demand (`gh workflow run e2e.yml --ref <branch>`, or before a version is tagged): the other four
 projects' 136 jobs of ten minutes on every pull request would hold the account's runners, which run 60 jobs at a time
 (GitHub Team, since 2026-12-10).
-Each kind of run (a push to `main`, one pull request, the schedule, a run by hand) has a concurrency group of its own: a
+Each kind of run (one pull request, one merge group, the schedule, a run by hand) has a concurrency group of its own: a
 newer run of one kind calls off its older run, and never a run of another kind.
 A run by hand names the projects it wants (`gh workflow run e2e.yml --ref <branch> -f projects=firefox`, all five by
 default): each project has a job of its own, and the jobs of a project that is not named are skipped, so a run for one
@@ -621,7 +625,8 @@ reviews of the deployed pages, recorded as one comment on the pull request (`pnp
 off. A finding that is a class of fault changes `DESIGN.md` in the pull request that fixes it. Before a version's tag,
 `pnpm qa:release <version>` fails while a merged pull request still carries the label, the version's file
 `reviews/v<N>.json` has an open finding or a `fixedBy` that is no merged pull request, a workflow of
-`.github/workflows/` has no green newest run on `main` (the daily whole runs of E2E and Production QA count on their
+`.github/workflows/` is not green on `main` (the eight of the merge queue by their runs of `main`'s head, the others by
+their newest run on `main`; the daily whole runs of E2E and Production QA count on their
 own, Live's runs for production alone, and the weekly link check's must be 7 days old at most), or an issue is open. It
 cannot see `pnpm verify`, and says so.
 
@@ -672,9 +677,24 @@ longer asks for it.
   once; asks every group to be green, not only the last; and waits 120 minutes for a check to report.
 - Every workflow of a required check runs on `merge_group`, on the group's branch (`gh-readonly-queue/main/pr-<n>-<base>`),
   whose concurrency group no other run shares (`ci-workflows.test.ts`). The report-only fallow job skips a group.
-- After the queue merges a group, the push to `main` runs every workflow once more on the commit it made. Those runs
-  are of `main` itself, and they are the ones `pnpm qa:release` reads (`gh run list --branch main`); a group's run is
-  never read. Production QA starts from the status Vercel gives the production deployment of a commit of `main`.
+- The queue moves `main` to the commit of the group it tested, and the push of that commit runs no workflow (#728): the
+  eight workflows of the required checks run on no push, so that a commit is tested once, as its group, and a flaky
+  test is not drawn twice. `pnpm qa:release` reads their runs of the commit at `main`'s head
+  (`gh run list --commit <sha>`), the group's among them, and fails when the head has none, has a red one or one still
+  going. No commit reaches
+  `main` another way: the branch rule asks every commit for the twelve checks and lets nobody past it, an administrator
+  neither, and the queue's ruleset has no bypass; a commit that got in anyway would have no run of Build, Format, Lint,
+  Test, TypeCheck or Walk, which run on nothing else, and the gate would fail. Production QA starts from the status Vercel gives the production deployment of a commit of `main`.
+- A group that the queue removes loses its branch, and GitHub calls off none of its runs (#727): `merge_group` has one
+  activity type, `checks_requested`, so no workflow is told that its group left. The E2E workflow's job
+  `Watch the merge group`, in a group's run alone, asks once a minute whether the group's branch still stands
+  (`git/matching-refs`). At the second answer in a row that it is gone, it asks whether `main` holds the group's commit
+  (`compare/<sha>...main` answers `identical` or `ahead`): a group that merges loses its branch too, and then nothing is
+  called off, so that `main`'s head keeps every run that says something. Otherwise the queue removed the group, and the
+  job calls off every run of its commit that is still going (`actions/runs/<id>/cancel`), its own last and only while
+  another of its jobs goes. A question GitHub does not answer cuts nothing, and the job stops asking after 125 minutes (the queue waits 120 for a group's checks). It is
+  the one job of any workflow that may write to Actions, and it runs none of the group's code (`ci-workflows.test.ts`
+  runs its script against a fake `gh`).
 - Vercel deploys no branch of the queue (`vercel.json`, "Hosting"): it deploys no commit twice, so a preview of the
   group's commit would leave `main`, which the queue moves to that commit, with no production build (#699).
 

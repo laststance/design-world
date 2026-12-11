@@ -391,8 +391,8 @@ A reference site about interface design for developers who build UI with a codin
   read. A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 4 (`README.md` holds the same
   table, and `ci-workflows.test.ts` holds both to the workflows' job names) and no bypass for an administrator; it is on
   since 2026-12-11 00:35 JST. A pull request merges through the merge queue of `main` (`gh pr merge <n> --auto`; #625),
-  which runs every workflow of a required check on the merge group, the commit that becomes `main`, so no branch is
-  brought up to date by hand (`README.md`, "The merge queue"). A required job renamed, added or removed changes
+  which runs every workflow of a required check on the merge group, the commit that becomes `main`, and none again on
+  the push that merges it (#728), so no branch is brought up to date by hand (`README.md`, "The merge queue"). A required job renamed, added or removed changes
   both tables and the rule (step 4 says in which order). No check is removed or weakened, and `main` must be all green when a version is tagged
   (`pnpm qa:release`), the daily run of E2E's five projects among them.
 - Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
@@ -632,7 +632,8 @@ no-preference`.
     `pageRenderingLibFiles`, which finds the files of `lib/` a page is rendered from by their imports). `qa-record.ts`
     (`pnpm qa:record`) records a visual review as the one comment of a merged pull request and takes the label off.
     `qa-release.ts` (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a merged pull request carries the
-    label, while a workflow of `.github/workflows/` has no green newest run on `main` (`REQUIRED_WORKFLOWS`: the daily
+    label, while a workflow of `.github/workflows/` is not green on `main` (`REQUIRED_WORKFLOWS`: the eight of the merge
+    queue by their runs of `main`'s head, since no push runs them, #728; the daily
     whole runs of E2E and Production QA count on their own, Live's runs for production alone, Source links 7 days old
     at most), while an issue is open, and while a `fixedBy` of the version's file is no merged pull
     request; it says that it cannot see `pnpm verify`. Each GitHub call goes through `github-cli.ts` as a function the
@@ -851,12 +852,13 @@ no-preference`.
   (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
   `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
   (`playwright.config.ts`, specs in `tests/site/`). One project: `pnpm test:e2e:built --project=firefox` (after the
-  builds). CI (`.github/workflows/e2e.yml`: Chromium alone on every pull request to `main` and every push to it, all five
+  builds). CI (`.github/workflows/e2e.yml`: Chromium alone on every pull request to `main` and every merge group, never on a push (#728), all five
   projects on a daily schedule and on demand, each kind of run in a concurrency group of its own) makes the builds once
   in a `build` job (named `E2E build`), then runs each project as a matrix of jobs (`fail-fast: false`, one blob report
   for each): the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
   (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for a
-  longer limit (20 minutes). The Chromium project runs in 36 jobs, which start beside a pull request's 26 other jobs
+  longer limit (the 18 minutes of a job's tests, a limit of their own step after the browser's install, which has 10 of
+  its own, Walk's three browsers 30: #717). The Chromium project runs in 36 jobs, which start beside a pull request's 26 other jobs
   within the 60 the account runs at once (GitHub Team since 2026-12-10; 20 under GitHub Free), each of 2
   workers on the runner's 4 cores (`E2E_WORKERS: '2'`, which `workers` of `playwright.config.ts` reads; 4 workers
   failed six tests on their own time limits and wall-clock windows and 3 failed one, #637), and

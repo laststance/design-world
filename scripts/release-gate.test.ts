@@ -239,7 +239,7 @@ test('lets the weekly workflow pass while its green run is 7 days old at most', 
   expect(problems).toEqual([])
 })
 
-test("asks GitHub for the runs of each workflow on main by its file, and lists them newest first: the runs of main itself, never a merge group's, which stands on its group's branch (#625)", () => {
+test('asks GitHub for the runs of a workflow on the branch main by its file, and lists them newest first', () => {
   // Arrange
   const calls: string[][] = []
   const gh = ghWithRuns(
@@ -253,7 +253,11 @@ test("asks GitHub for the runs of each workflow on main by its file, and lists t
   )
 
   // Act
-  const runs = workflowRunsOf(gh, { file: 'lint.yml', name: 'Lint' })
+  const runs = workflowRunsOf(
+    gh,
+    { file: 'lint.yml', name: 'Lint' },
+    { branch: 'main' },
+  )
 
   // Assert
   expect(runs.map((run) => run.conclusion)).toEqual(['failure', 'success'])
@@ -320,6 +324,237 @@ test('reads a red daily run of all five projects that a newer green run of one p
     ['--workflow', 'e2e.yml', '--branch', 'main', '--limit'],
     ['--workflow', 'e2e.yml', '--branch', 'main', '--event'],
     ['--workflow', 'live.yml', '--branch', 'main', '--limit'],
+  ])
+})
+
+/**
+ * Makes a fake GitHub command line whose `main` stands at the commit given. It answers `gh api` with that commit's SHA,
+ * and `gh run list --workflow <file>` with the runs given for `<file> <sha>` when the call names a commit with
+ * `--commit`, or for `<file> main` when it names the branch with `--branch`, whatever trigger it names, and notes each
+ * call.
+ *
+ * @param head - The whole SHA of the commit at `main`'s head.
+ * @param runsByFileAndPlace - The runs of each workflow file at a commit or on the branch `main`, in any order.
+ * @param calls - Where each call's arguments are noted.
+ * @returns The fake.
+ */
+function ghWithHead(
+  head: string,
+  runsByFileAndPlace: Readonly<
+    Record<string, readonly ReturnType<typeof runOf>[]>
+  >,
+  calls: string[][] = [],
+) {
+  return (args: readonly string[]): string => {
+    calls.push([...args])
+    // The gate asks for main's head through the API, which prints the SHA on a line
+    if (args[0] === 'api') {
+      return `${head}\n`
+    }
+    const file = args[args.indexOf('--workflow') + 1] ?? ''
+    const place = args.includes('--commit')
+      ? args[args.indexOf('--commit') + 1]
+      : args[args.indexOf('--branch') + 1]
+    return JSON.stringify(runsByFileAndPlace[`${file} ${place ?? ''}`] ?? [])
+  }
+}
+
+test("fails a workflow that the merge queue tests when main's head has no run of it, naming the workflow and the head, whatever green runs of older commits the branch main holds", () => {
+  // Arrange
+  const gh = ghWithHead('84ebc6d57eb24962b7461ecd55357621625b68ea', {
+    'walk.yml main': [runOf('success', '2026-12-05T10:00:00Z')],
+  })
+  const required = [
+    { file: 'walk.yml', name: 'Walk', testedByTheQueue: true },
+  ] as const
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-06T00:00:00Z'),
+    required,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    "The workflow Walk (walk.yml) has no run for main's head 84ebc6d: the merge queue tests every commit before main holds it, so a head with no run came in another way.",
+  ])
+})
+
+test("fails a workflow that the merge queue tests when its merge group's run of main's head failed, though a later run of the head was cancelled", () => {
+  // Arrange
+  const gh = ghWithHead('84ebc6d57eb24962b7461ecd55357621625b68ea', {
+    'walk.yml 84ebc6d57eb24962b7461ecd55357621625b68ea': [
+      runOf('cancelled', '2026-12-05T12:00:00Z', 'Walk'),
+      runOf('failure', '2026-12-05T11:00:00Z', 'Walk'),
+    ],
+  })
+  const required = [
+    { file: 'walk.yml', name: 'Walk', testedByTheQueue: true },
+  ] as const
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-06T00:00:00Z'),
+    required,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    "The workflow Walk is red for main's head 84ebc6d (failure): https://github.com/o/r/actions/runs/2026-12-05T11:00:00Z",
+  ])
+})
+
+test("fails a workflow that the merge queue tests while its run of main's head is still going", () => {
+  // Arrange
+  const gh = ghWithHead('84ebc6d57eb24962b7461ecd55357621625b68ea', {
+    'e2e.yml 84ebc6d57eb24962b7461ecd55357621625b68ea': [
+      runOf('', '2026-12-05T11:00:00Z', 'E2E'),
+    ],
+  })
+  const required = [
+    { file: 'e2e.yml', name: 'E2E', testedByTheQueue: true },
+  ] as const
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-06T00:00:00Z'),
+    required,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    "The workflow E2E is still running for main's head 84ebc6d: https://github.com/o/r/actions/runs/2026-12-05T11:00:00Z",
+  ])
+})
+
+test("passes the workflows that the merge queue tests when main's head has a green run of each, whatever the branch main holds, asking GitHub for the head once and for that commit's runs on any branch", () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = ghWithHead(
+    '84ebc6d57eb24962b7461ecd55357621625b68ea',
+    {
+      'lint.yml 84ebc6d57eb24962b7461ecd55357621625b68ea': [
+        runOf('success', '2026-12-05T11:00:00Z', 'Lint'),
+      ],
+      'walk.yml 84ebc6d57eb24962b7461ecd55357621625b68ea': [
+        runOf('success', '2026-12-05T11:00:00Z', 'Walk'),
+      ],
+      'walk.yml main': [runOf('failure', '2026-12-05T12:00:00Z', 'Walk')],
+    },
+    calls,
+  )
+  const required = [
+    { file: 'lint.yml', name: 'Lint', testedByTheQueue: true },
+    { file: 'walk.yml', name: 'Walk', testedByTheQueue: true },
+  ] as const
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-06T00:00:00Z'),
+    required,
+  )
+
+  // Assert
+  expect(problems).toEqual([])
+  expect(calls).toEqual([
+    ['api', 'repos/{owner}/{repo}/commits/main', '--jq', '.sha'],
+    [
+      'run',
+      'list',
+      '--workflow',
+      'lint.yml',
+      '--commit',
+      '84ebc6d57eb24962b7461ecd55357621625b68ea',
+      '--limit',
+      '100',
+      '--json',
+      'displayTitle,status,conclusion,createdAt,url',
+    ],
+    [
+      'run',
+      'list',
+      '--workflow',
+      'walk.yml',
+      '--commit',
+      '84ebc6d57eb24962b7461ecd55357621625b68ea',
+      '--limit',
+      '100',
+      '--json',
+      'displayTitle,status,conclusion,createdAt,url',
+    ],
+  ])
+})
+
+test("reads the runs of main's head for the eight workflows the merge queue tests, and the runs of the branch main for the daily run of E2E, Live, Production QA, Rebuild and Source links", () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = ghWithHead('84ebc6d57eb24962b7461ecd55357621625b68ea', {}, calls)
+
+  // Act
+  requiredWorkflowProblems(gh, new Date('2026-12-06T00:00:00Z'))
+
+  // Assert
+  expect(calls[0]).toEqual([
+    'api',
+    'repos/{owner}/{repo}/commits/main',
+    '--jq',
+    '.sha',
+  ])
+  expect(
+    calls
+      .slice(1)
+      .map((call) => call.slice(3, call.indexOf('--limit')).join(' ')),
+  ).toEqual([
+    'build.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
+    'e2e.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
+    'e2e.yml --branch main --event schedule',
+    'fallow.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
+    'format.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
+    'lint.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
+    'live.yml --branch main',
+    'production-qa.yml --branch main',
+    'production-qa.yml --branch main --event schedule',
+    'rebuild.yml --branch main',
+    'source-links.yml --branch main',
+    'test.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
+    'typecheck.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
+    'walk.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
+  ])
+})
+
+test('marks as tested by the merge queue exactly the workflows of .github/workflows that run on merge_group, so that the gate never reads one of them on the branch main, where no push runs it', () => {
+  // Arrange
+  const files = readdirSync('.github/workflows').filter((file) =>
+    /\.ya?ml$/u.test(file),
+  )
+
+  // Act
+  const onMergeGroup = files
+    .filter((file) => {
+      const workflow: { readonly on: Readonly<Record<string, unknown>> } =
+        parse(readFileSync(`.github/workflows/${file}`, 'utf8'))
+      return 'merge_group' in workflow.on
+    })
+    .toSorted()
+  const testedByTheQueue = REQUIRED_WORKFLOWS.filter(
+    (row) => row.testedByTheQueue === true,
+  ).map((row) => row.file)
+
+  // Assert
+  expect(testedByTheQueue).toEqual(onMergeGroup)
+  expect(onMergeGroup).toEqual([
+    'build.yml',
+    'e2e.yml',
+    'fallow.yml',
+    'format.yml',
+    'lint.yml',
+    'test.yml',
+    'typecheck.yml',
+    'walk.yml',
   ])
 })
 

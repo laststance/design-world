@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import {
   existsSync,
   mkdirSync,
@@ -17,6 +18,7 @@ import { parse } from 'yaml'
 import { runFallow } from './fallow-run.ts'
 import { assertStaticBuild } from './lib/host-headers.ts'
 import playwrightConfig, { CHROMIUM_ONLY_SPECS } from './playwright.config.ts'
+import walkConfig from './playwright.walk.config.ts'
 import vitestConfig from './vitest.config.ts'
 
 /** One step of a job, as the workflow file holds it. */
@@ -28,6 +30,8 @@ interface Step {
   readonly with?: Readonly<Record<string, unknown>>
   readonly 'continue-on-error'?: boolean
   readonly if?: string
+  /** The step's own limit, after which GitHub stops it and fails it. */
+  readonly 'timeout-minutes'?: number
   /** A group of steps that run at the same time; the job goes on when all have ended. */
   readonly parallel?: readonly Step[]
 }
@@ -40,6 +44,7 @@ interface Job {
   readonly needs?: string | readonly string[]
   readonly 'timeout-minutes'?: number
   readonly 'runs-on'?: string
+  readonly permissions?: Readonly<Record<string, string>>
   readonly strategy?: {
     readonly 'fail-fast'?: boolean
     readonly matrix?: Readonly<Record<string, unknown>> & {
@@ -140,15 +145,17 @@ function e2eMatrixJobsOf(workflow: Workflow): E2eMatrixJob[] {
 }
 
 /**
- * Says whether a workflow runs on every push to `main` and on every pull request to it.
+ * Says whether a workflow runs on every pull request to `main` and on every merge group of its queue, and on no push: a
+ * commit reaches `main` only as the head of a merge group, whose run tested that very commit (#728).
  *
  * @param workflow - A workflow file's content.
- * @returns Whether both triggers are there, for the `main` branch.
+ * @returns Whether both triggers are there, for the `main` branch, and no push.
  */
-function runsOnPushAndPullRequest(workflow: Workflow): boolean {
+function runsOnPullRequestsAndMergeGroupsAlone(workflow: Workflow): boolean {
   return (
-    workflow.on.push?.branches?.includes('main') === true &&
-    workflow.on.pull_request?.branches?.includes('main') === true
+    workflow.on.pull_request?.branches?.includes('main') === true &&
+    workflow.on.merge_group?.branches?.includes('main') === true &&
+    workflow.on.push === undefined
   )
 }
 
@@ -324,6 +331,13 @@ function placeInTheBranchRule(
   if (requiredIds.has(jobId)) {
     return 'required'
   }
+  // A job that runs on a merge group alone and cannot fail the run judges nothing a required check reads
+  if (
+    job.if === "${{ github.event_name == 'merge_group' }}" &&
+    job['continue-on-error'] === true
+  ) {
+    return 'merge groups only'
+  }
   // A required job needs it, and fails when it did not pass
   if (neededByARequiredJob.has(jobId)) {
     return 'needed by a required job'
@@ -354,7 +368,7 @@ function packageScripts(): Readonly<Record<string, string>> {
   return manifest.scripts
 }
 
-test('runs the four fallow checks on every push to main and every pull request, each through its package.json script, which carries --fail-on-issues and no threshold', () => {
+test('runs the four fallow checks on every pull request and every merge group, each through its package.json script, which carries --fail-on-issues and no threshold', () => {
   // Arrange
   const scripts = packageScripts()
   const workflow = readWorkflow('fallow.yml')
@@ -379,8 +393,8 @@ test('runs the four fallow checks on every push to main and every pull request, 
   )
 
   // Assert
-  expect(runsOnPushAndPullRequest(workflow)).toBe(true)
-  expect(runsOnPushAndPullRequest(testWorkflow)).toBe(true)
+  expect(runsOnPullRequestsAndMergeGroupsAlone(workflow)).toBe(true)
+  expect(runsOnPullRequestsAndMergeGroupsAlone(testWorkflow)).toBe(true)
   expect(commandsOfEachJob).toEqual([
     ['pnpm dead-code'],
     ['pnpm dupes'],
@@ -698,7 +712,7 @@ test('keeps the blob of every shard and merges them: one upload for each shard, 
   expect(runCommandsOf(mergeJob)).toContainEqual(
     expect.stringContaining('pnpm test:unit --merge-reports'),
   )
-  expect(runsOnPushAndPullRequest(workflow)).toBe(true)
+  expect(runsOnPullRequestsAndMergeGroupsAlone(workflow)).toBe(true)
 })
 
 test('fails the check of the unit tests when a shard did not pass, when a shard’s report is missing, or when a test file did not run exactly once, so that the merged coverage is never made of fewer tests than the suite has', () => {
@@ -822,7 +836,12 @@ test('runs the end-to-end matrix over the five projects of the config, each in t
   )
 
   // Assert
-  expect(Object.keys(workflow.jobs)).toEqual(['build', ...E2E_JOBS, 'report'])
+  expect(Object.keys(workflow.jobs)).toEqual([
+    'build',
+    ...E2E_JOBS,
+    'report',
+    'watch',
+  ])
   expect(jobsOfTheWorkflow.map((job) => job?.needs)).toEqual(
     E2E_JOBS.map(() => 'build'),
   )
@@ -882,7 +901,7 @@ test('installs no full Chromium for a job of the Chromium project, whose every l
   ).toEqual([true, true, false])
 })
 
-test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 36 jobs of 2 workers (they start beside a pull request's other jobs within the 60 that GitHub Team runs at once, where 15 of them waited for a second wave of GitHub Free's 20), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes", () => {
+test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 36 jobs of 2 workers (they start beside a pull request's other jobs within the 60 that GitHub Team runs at once, where 15 of them waited for a second wave of GitHub Free's 20), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the tests of a job have 18 minutes of their own, what a job's old 20 left them", () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
@@ -916,11 +935,66 @@ test("deals the end-to-end tests of each project out to its jobs one by one: the
   expect(jobsOf('webkit')).toHaveLength(40)
   expect(jobsOf('iphone')).toHaveLength(32)
   expect(jobsOf('ipad')).toHaveLength(28)
-  expect(jobsOfTheWorkflow.map((job) => job?.['timeout-minutes'])).toEqual(
-    E2E_JOBS.map(() => 20),
-  )
+  // A slower suite asks for more jobs, never for more than these 18 minutes of a job's tests
+  expect(
+    jobsOfTheWorkflow.map(
+      (job) =>
+        flattenSteps(job?.steps ?? []).find(
+          (step) => step.name === 'Run end-to-end tests',
+        )?.['timeout-minutes'],
+    ),
+  ).toEqual(E2E_JOBS.map(() => 18))
   expect(reporterFiles).toContain('./tests/site/shard-reporter.ts')
   expect(existsSync('tests/site/shard-reporter.ts')).toBe(true)
+})
+
+test("stops a browser's install that runs past its own limit in every job that installs one (10 minutes, 30 for Walk's three browsers, each past the slowest install that passed), and keeps it out of the time the tests have: the tests' step has a limit of its own, and the job's is the two and a little for the rest, so that a slow download of the browser's system packages fails its own step and no longer calls off a job with its tests half run (#717)", () => {
+  // Arrange
+  const jobsThatInstallABrowser = [
+    ...E2E_JOBS.map((job) => ({
+      file: 'e2e.yml',
+      job,
+      tests: 'Run end-to-end tests',
+    })),
+    { file: 'walk.yml', job: 'walk', tests: 'Walk' },
+    {
+      file: 'production-qa.yml',
+      job: 'pages',
+      tests: 'Open the pages of the deployed site',
+    },
+  ]
+
+  // Act
+  const limits = jobsThatInstallABrowser.map(({ file, job, tests }) => {
+    const theJob = readWorkflow(file).jobs[job]
+    const steps = flattenSteps(theJob?.steps ?? [])
+    return {
+      job: `${file}: ${job}`,
+      install: steps.find((step) =>
+        step.run?.startsWith('pnpm exec playwright install --with-deps'),
+      )?.['timeout-minutes'],
+      tests: steps.find((step) => step.name === tests)?.['timeout-minutes'],
+      whole: theJob?.['timeout-minutes'],
+    }
+  })
+
+  // Assert: the five E2E jobs give their tests 18 minutes after the install's limit (what a job's old 20 left them),
+  // Walk its walk 20, and each job 2 more for setting up, the checkout, Prepare and the reports; Production QA's pages share the job's 45 minutes with the
+  // install, which leaves them 33 at least
+  expect(limits).toEqual([
+    { job: 'e2e.yml: e2e', install: 10, tests: 18, whole: 30 },
+    { job: 'e2e.yml: e2e_firefox', install: 10, tests: 18, whole: 30 },
+    { job: 'e2e.yml: e2e_webkit', install: 10, tests: 18, whole: 30 },
+    { job: 'e2e.yml: e2e_iphone', install: 10, tests: 18, whole: 30 },
+    { job: 'e2e.yml: e2e_ipad', install: 10, tests: 18, whole: 30 },
+    { job: 'walk.yml: walk', install: 30, tests: 20, whole: 52 },
+    {
+      job: 'production-qa.yml: pages',
+      install: 10,
+      tests: undefined,
+      whole: 45,
+    },
+  ])
 })
 
 test("counts a pull request's jobs against the 60 that the account runs at once on GitHub Team (since 2026-12-10): 26 outside E2E and E2E's 36 Chromium jobs are 62, so that two of them wait for one of the quick checks that run beside E2E's build to end, and a job added to either side shows here", () => {
@@ -1218,7 +1292,7 @@ test('has every pull request run the quick gates: lint, types, unit tests with c
   expect(gatesWithoutAPullRequestRun).toEqual([])
 })
 
-test('runs the Playwright tests (the lens and the keyboard among them) and the walker on every pull request to main, on every push to main and on demand, so that what they find holds the pull request and never shows first on main', () => {
+test('runs the Playwright tests (the lens and the keyboard among them) and the walker on every pull request to main, on every merge group and on demand, and on no push, so that what they find holds the pull request and never shows first on main', () => {
   // Arrange
   const slowSuites = [
     { file: 'e2e.yml', command: 'pnpm test:e2e:built' },
@@ -1236,7 +1310,9 @@ test('runs the Playwright tests (the lens and the keyboard among them) and the w
       file,
       runsItsCommand: commands.some((run) => run.includes(command)),
       onEveryPullRequestToMain: runsOnPullRequestsToMain(workflow),
-      onEveryPushToMain: workflow.on.push?.branches?.includes('main') === true,
+      onEveryMergeGroup:
+        workflow.on.merge_group?.branches?.includes('main') === true,
+      onAPush: workflow.on.push !== undefined,
       onDemand: 'workflow_dispatch' in workflow.on,
     }
   })
@@ -1247,14 +1323,16 @@ test('runs the Playwright tests (the lens and the keyboard among them) and the w
       file: 'e2e.yml',
       runsItsCommand: true,
       onEveryPullRequestToMain: true,
-      onEveryPushToMain: true,
+      onEveryMergeGroup: true,
+      onAPush: false,
       onDemand: true,
     },
     {
       file: 'walk.yml',
       runsItsCommand: true,
       onEveryPullRequestToMain: true,
-      onEveryPushToMain: true,
+      onEveryMergeGroup: true,
+      onAPush: false,
       onDemand: true,
     },
   ])
@@ -1263,7 +1341,7 @@ test('runs the Playwright tests (the lens and the keyboard among them) and the w
   expect(existsSync('tests/site/stage-keyboard.spec.ts')).toBe(true)
 })
 
-test('runs the Chromium project alone on a pull request to main and on a push to main, and all five projects on a daily schedule and on demand: the jobs of the other four name the schedule and a run by hand as the only events they run on', () => {
+test('runs the Chromium project alone on a pull request to main and on a merge group, and all five projects on a daily schedule and on demand: the jobs of the other four name the schedule and a run by hand as the only events they run on', () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
 
@@ -1292,7 +1370,8 @@ test('runs the Chromium project alone on a pull request to main and on a push to
 
   // Assert
   expect(workflow.on.pull_request?.branches).toEqual(['main'])
-  expect(workflow.on.push?.branches).toEqual(['main'])
+  expect(workflow.on.merge_group?.branches).toEqual(['main'])
+  expect(workflow.on.push).toBeUndefined()
   expect(workflow.on.schedule?.map(({ cron }) => cron)).toEqual(['0 3 * * *'])
   expect('workflow_dispatch' in workflow.on).toBe(true)
   // Each job runs the one project it is named for
@@ -1327,17 +1406,13 @@ test('runs the Chromium project alone on a pull request to main and on a push to
   ])
 })
 
-test("gives each kind of run of every workflow with a required check, and of Production QA, a concurrency group of its own: a newer push to main, to one pull request or to one merge group calls off the older run of that kind, and no run of one kind calls off a run of another (issue #619: a merge called off the daily run of all five projects; #625: a merge group must not call off a pull request's run or another group's)", () => {
+test("gives each kind of run of every workflow with a required check, and of Production QA, a concurrency group of its own: a newer run of one pull request, of one merge group, of the schedule or by hand calls off the older run of that kind, and no run of one kind calls off a run of another (issue #619: a merge called off the daily run of all five projects; #625: a merge group must not call off a pull request's run or another group's)", () => {
   // Arrange
   const mergeGroupOf7 =
     'refs/heads/gh-readonly-queue/main/pr-7-' + 'a'.repeat(40)
   const mergeGroupOf8 =
     'refs/heads/gh-readonly-queue/main/pr-8-' + 'b'.repeat(40)
   const quickKinds = {
-    'a push to main': [
-      runOf('push', 'refs/heads/main', 1),
-      runOf('push', 'refs/heads/main', 2),
-    ],
     'pull request 7': [
       runOf('pull_request', 'refs/pull/7/merge', 3),
       runOf('pull_request', 'refs/pull/7/merge', 4),
@@ -1357,16 +1432,19 @@ test("gives each kind of run of every workflow with a required check, and of Pro
   }
   const kindsOfEachWorkflow = {
     'build.yml': quickKinds,
-    'fallow.yml': quickKinds,
+    // Fallow runs on a schedule as well, which keeps main's caches warm (#728)
+    'fallow.yml': {
+      ...quickKinds,
+      'the schedule': [
+        runOf('schedule', 'refs/heads/main', 7),
+        runOf('schedule', 'refs/heads/main', 8),
+      ],
+    },
     'format.yml': quickKinds,
     'lint.yml': quickKinds,
     'test.yml': quickKinds,
     'typecheck.yml': quickKinds,
     'e2e.yml': {
-      'a push to main': [
-        runOf('push', 'refs/heads/main', 1),
-        runOf('push', 'refs/heads/main', 2),
-      ],
       'pull request 7': [
         runOf('pull_request', 'refs/pull/7/merge', 3),
         runOf('pull_request', 'refs/pull/7/merge', 4),
@@ -1393,10 +1471,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       ],
     },
     'walk.yml': {
-      'a push to main': [
-        runOf('push', 'refs/heads/main', 1),
-        runOf('push', 'refs/heads/main', 2),
-      ],
       'pull request 7': [
         runOf('pull_request', 'refs/pull/7/merge', 3),
         runOf('pull_request', 'refs/pull/7/merge', 4),
@@ -1476,7 +1550,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'build.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1488,11 +1561,11 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'fallow.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
         'the merge group of 8': true,
+        'the schedule': true,
       },
       groupsSharedByTwoKinds: [],
     },
@@ -1500,7 +1573,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'format.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1512,7 +1584,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'lint.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1524,7 +1595,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'test.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1536,7 +1606,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'typecheck.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1548,7 +1617,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'e2e.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1562,7 +1630,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'walk.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1582,6 +1649,51 @@ test("gives each kind of run of every workflow with a required check, and of Pro
         'a run by hand': false,
       },
       groupsSharedByTwoKinds: [],
+    },
+  ])
+})
+
+test("runs no workflow on a push to main: a commit reaches main only as the head of a merge group, whose runs tested that very commit, so a push would test it twice and draw every flaky test a second time; Fallow runs on a daily schedule instead, which keeps main's parse cache and similar-code vectors fresh, since only a push, a schedule or a run by hand may write a cache in main's scope (#728)", () => {
+  // Arrange
+  const workflows = readdirSync('.github/workflows').map((file) => ({
+    file,
+    workflow: readWorkflow(file),
+  }))
+  const fallow = readWorkflow('fallow.yml')
+
+  // Act
+  const onAPush = workflows
+    .filter(({ workflow }) => workflow.on.push !== undefined)
+    .map(({ file }) => file)
+  const onMergeGroups = workflows
+    .filter(({ workflow }) => workflow.on.merge_group !== undefined)
+    .map(({ file }) => file)
+  const cacheSteps = Object.entries(fallow.jobs).flatMap(([jobId, job]) =>
+    job.steps
+      .filter((step) => step.uses?.startsWith('actions/cache@'))
+      .map((step) => ({ jobId, condition: job.if, path: step.with?.path })),
+  )
+
+  // Assert
+  expect(onAPush).toEqual([])
+  expect(onMergeGroups).toEqual([
+    'build.yml',
+    'e2e.yml',
+    'fallow.yml',
+    'format.yml',
+    'lint.yml',
+    'test.yml',
+    'typecheck.yml',
+    'walk.yml',
+  ])
+  expect(fallow.on.schedule?.map(({ cron }) => cron)).toEqual(['0 2 * * *'])
+  // The two jobs that keep a cache run on the schedule: dead-code on every event, analyses on every one but a merge group
+  expect(cacheSteps).toEqual([
+    { jobId: 'dead-code', condition: undefined, path: '.fallow' },
+    {
+      jobId: 'analyses',
+      condition: "github.event_name != 'merge_group'",
+      path: '${{ runner.temp }}/fallow-similar-code/vectors',
     },
   ])
 })
@@ -1725,6 +1837,7 @@ test('leaves no job of a pull request outside the branch rule of main: each is a
     'e2e.yml: e2e_iphone: needed by a required job',
     'e2e.yml: e2e_ipad: needed by a required job',
     'e2e.yml: report: required',
+    'e2e.yml: watch: merge groups only',
     'fallow.yml: dupes: required',
     'fallow.yml: dead-code: required',
     'fallow.yml: architecture: required',
@@ -1788,6 +1901,357 @@ test('runs every workflow that holds a required check of main on the merge group
     })),
   )
   expect(jobsThatTellTheTwoApart).toEqual([])
+})
+
+/**
+ * A fake `gh` for the watch job of the E2E workflow, in bash alone so that its questions take little time: it logs each
+ * call, and gives the next of the answers the test put in its environment for that kind of question (the group's branch,
+ * where `main` stands against the group's commit, the group's runs, this run's jobs, a run's cancelling: `|` between
+ * answers), the last answer once they run out. `fail` is no answer, what `gh api` does when GitHub answers 502 or not at
+ * all; `none` is an empty answer.
+ */
+const FAKE_GH = `#!/bin/bash
+echo "$*" >> "$FAKE_DIR/calls.log"
+case "$*" in
+  *git/matching-refs/*) kind=branch; list=$BRANCH_ANSWERS ;;
+  */compare/*) kind=compare; list=$COMPARE_ANSWERS ;;
+  */cancel*) kind=cancel; list=ok ;;
+  */jobs\\?*) kind=jobs; list=$JOB_ANSWERS ;;
+  *runs\\?head_sha=*) kind=runs; list=$RUN_ANSWERS ;;
+  *) exit 99 ;;
+esac
+asked=0
+if [ -f "$FAKE_DIR/$kind.asked" ]; then read -r asked < "$FAKE_DIR/$kind.asked"; fi
+echo $((asked + 1)) > "$FAKE_DIR/$kind.asked"
+IFS='|' read -ra answers <<< "$list"
+last=$(( \${#answers[@]} - 1 ))
+answer=\${answers[$(( asked < last ? asked : last ))]}
+case "$answer" in
+  fail) echo 'gh: Bad Gateway (HTTP 502)' >&2; exit 1 ;;
+  ok|none) ;;
+  *) echo "$answer" ;;
+esac
+`
+
+/** What GitHub says to each question of the watch job, one answer for each time it is asked. */
+interface WatchAnswers {
+  /** How many refs are the group's branch: `1` while it stands, `0` once it is gone, `fail` for no answer. */
+  readonly branch: readonly string[]
+  /** Where `main` stands against the group's commit (`identical`, `ahead`, `behind`, `diverged`), or `fail`. */
+  readonly compare: readonly string[]
+  /** The ids of the group's other runs still going, `none`, or `fail` for no answer. */
+  readonly runs: readonly string[]
+  /** How many other jobs of this run are still going, or `fail` for no answer. */
+  readonly jobs: readonly string[]
+}
+
+/** What the watch job did: how many times it asked each question, the calls that cancel a run, and its minutes of waiting. */
+interface WatchRun {
+  readonly branchQuestions: number
+  readonly compareQuestions: number
+  readonly runQuestions: number
+  readonly jobQuestions: number
+  readonly cancels: readonly string[]
+  readonly minutesWaited: number
+}
+
+/**
+ * Runs the script of the E2E workflow's watch job as a runner runs a step (`bash -eo pipefail`), in the E2E run of the
+ * merge group of #706 that the queue removed on 2026-12-10, with a fake `gh` and a `sleep` that waits for nothing first
+ * on the PATH, so that the test reads what the job asks GitHub and which runs it calls off.
+ *
+ * @param answers - What GitHub answers, question by question.
+ * @param watchMinutes - How many minutes the job asks; the workflow's own unless given.
+ * @returns What the job did.
+ */
+function runTheWatch(
+  answers: WatchAnswers,
+  watchMinutes = jobOf('e2e.yml', 'watch').env?.WATCH_MINUTES ?? '',
+): WatchRun {
+  const watch = jobOf('e2e.yml', 'watch')
+  const folder = mkdtempSync(join(tmpdir(), 'merge-group-watch-'))
+  try {
+    writeFileSync(join(folder, 'calls.log'), '')
+    writeFileSync(join(folder, 'sleeps.log'), '')
+    writeFileSync(join(folder, 'gh'), FAKE_GH, { mode: 0o755 })
+    writeFileSync(
+      join(folder, 'sleep'),
+      '#!/bin/sh\necho "$*" >> "$FAKE_DIR/sleeps.log"\n',
+      { mode: 0o755 },
+    )
+    execFileSync(
+      'bash',
+      [
+        '--noprofile',
+        '--norc',
+        '-eo',
+        'pipefail',
+        '-c',
+        watch.steps[0]?.run ?? 'exit 1',
+      ],
+      {
+        env: {
+          PATH: `${folder}:${process.env.PATH ?? ''}`,
+          FAKE_DIR: folder,
+          BRANCH_ANSWERS: answers.branch.join('|'),
+          COMPARE_ANSWERS: answers.compare.join('|'),
+          RUN_ANSWERS: answers.runs.join('|'),
+          JOB_ANSWERS: answers.jobs.join('|'),
+          GITHUB_REPOSITORY: 'laststance/design-world',
+          GITHUB_REF:
+            'refs/heads/gh-readonly-queue/main/pr-706-84ebc6d57eb24962b7461ecd55357621625b68ea',
+          GITHUB_SHA: '71401e69501e3bad554bd783c0144c41c812b3b3',
+          GITHUB_RUN_ID: '48644950572',
+          WATCH_JOB: watch.env?.WATCH_JOB ?? '',
+          WATCH_MINUTES: watchMinutes,
+        },
+        stdio: 'pipe',
+        timeout: 10_000,
+      },
+    )
+    const calls = readFileSync(join(folder, 'calls.log'), 'utf8')
+      .split('\n')
+      .filter((call) => call !== '')
+    return {
+      branchQuestions: calls.filter((call) =>
+        call.includes('git/matching-refs/'),
+      ).length,
+      compareQuestions: calls.filter((call) =>
+        call.includes(
+          'repos/laststance/design-world/compare/71401e69501e3bad554bd783c0144c41c812b3b3...main',
+        ),
+      ).length,
+      runQuestions: calls.filter((call) =>
+        call.includes(
+          'actions/runs?head_sha=71401e69501e3bad554bd783c0144c41c812b3b3&event=merge_group',
+        ),
+      ).length,
+      jobQuestions: calls.filter((call) => call.includes('/jobs?')).length,
+      cancels: calls.filter((call) => call.includes('/cancel')),
+      minutesWaited: readFileSync(join(folder, 'sleeps.log'), 'utf8')
+        .split('\n')
+        .filter((line) => line === '60').length,
+    }
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+}
+
+test("watches the runs of a merge group alone, from a job that runs none of the group's code, cannot fail the run and holds the narrowest token that calls a run off: no other job of any workflow may write to Actions (#727)", () => {
+  // Arrange
+  const workflows = readdirSync('.github/workflows').map((file) => ({
+    file,
+    workflow: readWorkflow(file),
+  }))
+
+  // Act
+  const watch = jobOf('e2e.yml', 'watch')
+  const jobsThatWriteToActions = workflows.flatMap(({ file, workflow }) =>
+    Object.entries(workflow.jobs)
+      .filter(([, job]) => job.permissions?.actions === 'write')
+      .map(([jobId]) => `${file}: ${jobId}`),
+  )
+
+  // Assert: a pull request, the schedule and a run by hand skip it; it leaves itself out of the jobs it asks about by
+  // the name the API gives it, its own; it asks for 125 minutes, past the 120 the queue waits for a check of a group and
+  // inside the job's 130, whose end would leave it cancelled; its one step uses no action and checks out nothing
+  expect({
+    name: watch.name,
+    if: watch.if,
+    needs: watch.needs,
+    'continue-on-error': watch['continue-on-error'],
+    'timeout-minutes': watch['timeout-minutes'],
+    permissions: watch.permissions,
+    env: watch.env,
+    steps: watch.steps.map((step) => ({ name: step.name, uses: step.uses })),
+  }).toEqual({
+    name: 'Watch the merge group',
+    if: "${{ github.event_name == 'merge_group' }}",
+    needs: undefined,
+    'continue-on-error': true,
+    'timeout-minutes': 130,
+    permissions: { actions: 'write', contents: 'read' },
+    env: {
+      GH_TOKEN: '${{ github.token }}',
+      WATCH_JOB: 'Watch the merge group',
+      WATCH_MINUTES: '125',
+    },
+    steps: [
+      {
+        name: "Call off the group's runs once its branch is gone",
+        uses: undefined,
+      },
+    ],
+  })
+  expect(jobsThatWriteToActions).toEqual(['e2e.yml: watch'])
+  // The Report job, which the branch rule requires, never waits for the watch
+  expect(jobOf('e2e.yml', 'report').needs).not.toContain('watch')
+})
+
+test("keeps a merge group's runs going while the group's branch stands, and asks again each minute (#727)", () => {
+  // Arrange: the group stands three minutes, then merges: main is its commit
+  const answers = {
+    branch: ['1', '1', '1', '0', '0'],
+    compare: ['identical'],
+    runs: ['none'],
+    jobs: ['0'],
+  }
+
+  // Act
+  const watched = runTheWatch(answers)
+
+  // Assert
+  expect(watched).toEqual({
+    branchQuestions: 5,
+    compareQuestions: 1,
+    runQuestions: 0,
+    jobQuestions: 0,
+    cancels: [],
+    minutesWaited: 4,
+  })
+})
+
+test("calls off every run of a merge group still going, its own E2E run last, within two minutes of the group's branch going while main does not hold the group's commit (#727)", () => {
+  // Arrange: the queue removes the group in its second minute, while its Walk and Test runs and 25 E2E jobs still go
+  const answers = {
+    branch: ['1', '0', '0'],
+    compare: ['behind'],
+    runs: ['48644950912 48644950601'],
+    jobs: ['25'],
+  }
+
+  // Act
+  const watched = runTheWatch(answers)
+
+  // Assert
+  expect(watched).toEqual({
+    branchQuestions: 3,
+    compareQuestions: 1,
+    runQuestions: 1,
+    jobQuestions: 1,
+    cancels: [
+      'api --method POST repos/laststance/design-world/actions/runs/48644950912/cancel --silent',
+      'api --method POST repos/laststance/design-world/actions/runs/48644950601/cancel --silent',
+      'api --method POST repos/laststance/design-world/actions/runs/48644950572/cancel --silent',
+    ],
+    minutesWaited: 2,
+  })
+})
+
+test("calls off nothing of a group that merged, though a job no required check needs is still going: main holds the group's commit, and main's head keeps every run of it that says something (#727)", () => {
+  // Arrange: the branch is gone, main is the group's commit, and a run of the group and a job of this one still go
+  const answers = {
+    branch: ['0', '0'],
+    compare: ['identical'],
+    runs: ['48644950999'],
+    jobs: ['1'],
+  }
+
+  // Act
+  const watched = runTheWatch(answers)
+
+  // Assert
+  expect(watched).toEqual({
+    branchQuestions: 2,
+    compareQuestions: 1,
+    runQuestions: 0,
+    jobQuestions: 0,
+    cancels: [],
+    minutesWaited: 1,
+  })
+})
+
+test("calls off nothing of a group that merged before main moved on: main is ahead of the group's commit (#727)", () => {
+  // Arrange
+  const answers = {
+    branch: ['0', '0'],
+    compare: ['ahead'],
+    runs: ['48644950999'],
+    jobs: ['1'],
+  }
+
+  // Act
+  const watched = runTheWatch(answers)
+
+  // Assert
+  expect(watched).toEqual({
+    branchQuestions: 2,
+    compareQuestions: 1,
+    runQuestions: 0,
+    jobQuestions: 0,
+    cancels: [],
+    minutesWaited: 1,
+  })
+})
+
+test('cuts nothing on one answer that the branch is gone, which a read that lags behind a branch just made can give: the branch counts as gone at its second answer of none in a row (#727)', () => {
+  // Arrange: no branch at the first question, the branch at the second, then the group merged
+  const answers = {
+    branch: ['0', '1', '0', '0'],
+    compare: ['identical'],
+    runs: ['48644950912'],
+    jobs: ['25'],
+  }
+
+  // Act
+  const watched = runTheWatch(answers)
+
+  // Assert: where main stands is asked only after the fourth question
+  expect(watched).toEqual({
+    branchQuestions: 4,
+    compareQuestions: 1,
+    runQuestions: 0,
+    jobQuestions: 0,
+    cancels: [],
+    minutesWaited: 3,
+  })
+})
+
+test("stops asking after its minutes, the workflow's 125 past the 120 the queue waits for a check of a group, so that the job never reaches its limit, which would end it cancelled (#727)", () => {
+  // Arrange: the branch stands for good, and the job asks for 3 minutes
+  const answers = {
+    branch: ['1'],
+    compare: ['behind'],
+    runs: ['48644950912'],
+    jobs: ['25'],
+  }
+
+  // Act
+  const watched = runTheWatch(answers, '3')
+
+  // Assert
+  expect(watched).toEqual({
+    branchQuestions: 3,
+    compareQuestions: 0,
+    runQuestions: 0,
+    jobQuestions: 0,
+    cancels: [],
+    minutesWaited: 3,
+  })
+})
+
+test('cuts nothing while GitHub does not answer, about the branch, about main or about the runs, and asks again a minute later (#727)', () => {
+  // Arrange: no answer about the branch twice, then none about main once, then none about the runs once, and then the
+  // group's runs had all ended
+  const answers = {
+    branch: ['fail', 'fail', '0', '0'],
+    compare: ['fail', 'behind'],
+    runs: ['fail', 'none'],
+    jobs: ['0'],
+  }
+
+  // Act
+  const watched = runTheWatch(answers)
+
+  // Assert
+  expect(watched).toEqual({
+    branchQuestions: 6,
+    compareQuestions: 3,
+    runQuestions: 2,
+    jobQuestions: 1,
+    cancels: [],
+    minutesWaited: 5,
+  })
 })
 
 test("turns off Vercel's deployment of the merge queue's branches, and of no other: Vercel deploys no commit twice, so a group's commit deployed as a preview would leave main, which the queue moves to that commit, with no production build and Production QA with nothing to start from (#699)", () => {
@@ -1856,6 +2320,35 @@ test('lets a run by hand name the projects to run, all five by default, and skip
   expect(
     report?.steps.find((step) => step.run?.includes('exit 1'))?.if,
   ).not.toContain('skipped')
+})
+
+test('keeps what names the cause of a failed Walk test: the walker keeps the trace of a test that failed beside its error context, and each half of the Walk job uploads them as an artifact of its own for 7 days when its walk failed (#721)', () => {
+  // Arrange
+  const steps = flattenSteps(readWorkflow('walk.yml').jobs.walk?.steps ?? [])
+
+  // Act
+  const walkIndex = steps.findIndex((step) => step.name === 'Walk')
+  const upload = steps.find((step) =>
+    step.uses?.startsWith('actions/upload-artifact@'),
+  )
+
+  // Assert: the trace lands in the walker's output folder, which also holds each failed test's error-context.md
+  expect(walkConfig.use?.trace).toBe('retain-on-failure')
+  expect(walkConfig.outputDir).toBe('./test-results/walk')
+  expect(upload).toEqual({
+    name: 'Keep the results of a failed walk',
+    if: '${{ failure() }}',
+    uses: 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9',
+    with: {
+      name: 'walk-results-${{ matrix.shard }}',
+      path: 'test-results/walk/',
+      'if-no-files-found': 'ignore',
+      'retention-days': 7,
+    },
+  })
+  // The upload comes after the walk, so that it holds what the walk wrote
+  expect(steps.indexOf(upload ?? {})).toBeGreaterThan(walkIndex)
+  expect(walkIndex).toBeGreaterThan(-1)
 })
 
 test('installs the browsers beside the builds in the E2E and Walk jobs: one parallel group of the install and the build (in the E2E job the download of the builds that its build job made), then the step that runs the tests, so that the download does not wait for the build or the build for the download', () => {
@@ -1946,7 +2439,7 @@ test('keeps the similar-code vectors of fallow between runs of the report-only j
   expect(cacheIndex).toBeLessThan(similarCodeIndex)
 })
 
-test('runs format, lint and type checks as jobs of their own, each the only job of a workflow that runs on every push to main and every pull request', () => {
+test('runs format, lint and type checks as jobs of their own, each the only job of a workflow that runs on every pull request and every merge group', () => {
   // Arrange
   const scripts = packageScripts()
   const checks = [
@@ -1967,7 +2460,11 @@ test('runs format, lint and type checks as jobs of their own, each the only job 
     [['pnpm lint']],
     [['pnpm typecheck']],
   ])
-  expect(workflows.map(runsOnPushAndPullRequest)).toEqual([true, true, true])
+  expect(workflows.map(runsOnPullRequestsAndMergeGroupsAlone)).toEqual([
+    true,
+    true,
+    true,
+  ])
   expect(scripts['format:check']).toMatch(/^prettier --check /u)
   expect(scripts.lint).toMatch(/^eslint /u)
   expect(scripts.typecheck).toBe('tsc --noEmit')
@@ -1984,7 +2481,7 @@ test("builds the site in CI and runs blume check and blume validate: the build j
 
   // Assert
   expect(buildCommands).toEqual(['pnpm build', 'pnpm check', 'pnpm validate'])
-  expect(runsOnPushAndPullRequest(workflow)).toBe(true)
+  expect(runsOnPullRequestsAndMergeGroupsAlone(workflow)).toBe(true)
   expect(scripts.build).toBe('blume build')
   expect(scripts.check).toBe('jiti scripts/check-content.ts')
   expect(checkSource).toMatch(
@@ -2017,7 +2514,7 @@ test('has every pull request run the search proof and the Japanese names rank-1 
   // Assert
   expect(proofJob?.name).toBe('Search proof')
   expect(proofJob?.needs).toBe('build')
-  expect(runsOnPushAndPullRequest(workflow)).toBe(true)
+  expect(runsOnPullRequestsAndMergeGroupsAlone(workflow)).toBe(true)
   expect(proofCommands).toEqual([
     'pnpm search:proof:check',
     'pnpm search:names:check',
@@ -2048,7 +2545,7 @@ test('has every pull request run the search proof and the Japanese names rank-1 
   expect(workflow.jobs.build?.needs).toBeUndefined()
 })
 
-test('installs Node.js 24 from .node-version and the pnpm release package.json names, with the frozen pnpm lockfile, in every job of CI, and has pnpm as the package manager', () => {
+test('installs Node.js 24 from .node-version and the pnpm release package.json names, with the frozen pnpm lockfile, in every job of CI that checks out the project, and has pnpm as the package manager: the one job that checks out nothing is the watch of a merge group, which asks GitHub with gh alone (#727)', () => {
   // Arrange
   const manifest: { packageManager: string } = JSON.parse(
     readFileSync('package.json', 'utf8'),
@@ -2067,11 +2564,18 @@ test('installs Node.js 24 from .node-version and the pnpm release package.json n
   const setupPnpm = prepare.runs.steps.find((step) =>
     step.uses?.startsWith('pnpm/action-setup@'),
   )
+  // A job that checks out nothing runs none of the project's code, so it needs neither Node.js nor pnpm
+  const checksOutTheProject = ([, job]: [string, Job]): boolean =>
+    job.steps.some((step) => step.uses?.startsWith('actions/checkout@'))
   const jobsWithoutPrepare = jobsOfEveryWorkflow
+    .filter(checksOutTheProject)
     .filter(
       ([, job]) =>
         !job.steps.some((step) => step.uses === './.github/actions/prepare'),
     )
+    .map(([name]) => name)
+  const jobsWithoutACheckout = jobsOfEveryWorkflow
+    .filter((entry) => !checksOutTheProject(entry))
     .map(([name]) => name)
   const otherLockfiles = [
     'package-lock.json',
@@ -2090,6 +2594,7 @@ test('installs Node.js 24 from .node-version and the pnpm release package.json n
   ])
   expect(jobsOfEveryWorkflow.length).toBeGreaterThan(0)
   expect(jobsWithoutPrepare).toEqual([])
+  expect(jobsWithoutACheckout).toEqual(['watch'])
   expect(manifest.packageManager).toMatch(/^pnpm@\d+\.\d+\.\d+$/u)
   expect(existsSync('pnpm-lock.yaml')).toBe(true)
   expect(otherLockfiles).toEqual([])

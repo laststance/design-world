@@ -1,8 +1,8 @@
 name: Format
 
 on:
-  push:
-    branches: [main]
+  # No push to main: a commit reaches main only as the head of a merge group, whose run below tested that very commit,
+  # so a run of the push would test it twice (#728)
   pull_request:
     branches: [main]
   # A merge group of the merge queue, the commit that becomes main: each workflow with a required check runs on it
@@ -13,7 +13,7 @@ on:
 permissions:
   contents: read
 
-# A newer run on the same ref calls off the older one: main, one pull request, or one merge group, whose ref
+# A newer run on the same ref calls off the older one: one pull request, or one merge group, whose ref
 # (gh-readonly-queue/main/pr-<n>-<base>) is its own
 concurrency:
   group: format-${{ github.ref }}

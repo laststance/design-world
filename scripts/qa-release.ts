@@ -1,7 +1,8 @@
 /**
  * The release gate of `PR_CYCLE.md` (step 8): asks GitHub for the merged pull requests that still carry the label
- * `qa: visual pending`, for the newest run on `main` of every workflow of `.github/workflows/` (some runs judge what no
- * pull request runs, so a version is where they are looked at; the daily runs of E2E and Production QA count on their
+ * `qa: visual pending`, for the newest run of every workflow of `.github/workflows/` (some runs judge what no pull
+ * request runs, so a version is where they are looked at; a workflow that the merge queue tests counts by its run of the
+ * commit at `main`'s head, any other by its newest run on `main`; the daily runs of E2E and Production QA count on their
  * own, only Live's runs for production count, and the weekly link check must be 7 days old at most), for the open
  * issues (a version ships with none), and for the merged pull requests that each `fixedBy` of a version file must
  * be, and fails when one of them stops the tag, naming each. Given a version (`pnpm qa:release 3`), it also holds the

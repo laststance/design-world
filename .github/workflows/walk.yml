@@ -1,11 +1,11 @@
 name: Walk
 
-# The walker runs on every pull request to main, on every merge group of the merge queue, on every push to main and on
-# demand, and a pull request merges only when every job of its CI is green, the two halves below among them
-# (PR_CYCLE.md, step 4). Until 2026-12-10 no pull request ran it, so what it found showed on main after the merge.
+# The walker runs on every pull request to main, on every merge group of the merge queue and on demand, and a pull
+# request merges only when every job of its CI is green, the two halves below among them (PR_CYCLE.md, step 4). Until
+# 2026-12-10 no pull request ran it, so what it found showed on main after the merge.
 on:
-  push:
-    branches: [main]
+  # No push to main: a commit reaches main only as the head of a merge group, whose run below tested that very commit,
+  # so a run of the push would test it twice (#728)
   pull_request:
     branches: [main]
   # A merge group of the merge queue, the commit that becomes main: each workflow with a required check runs on it
@@ -17,8 +17,8 @@ on:
 permissions:
   contents: read
 
-# A newer run of the same kind (a push to main, one pull request, one merge group, a run by hand) calls off the older
-# one, and no kind calls off another (issue #619).
+# A newer run of the same kind (one pull request, one merge group, a run by hand) calls off the older one, and no kind
+# calls off another (issue #619).
 concurrency:
   group: walk-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
@@ -27,11 +27,11 @@ jobs:
   walk:
     name: Walk (${{ matrix.shard }}/2)
     runs-on: ubuntu-24.04
-    # A fast runner installs the browsers in about a minute and walks in about
-    # three. One runner spent 28 minutes installing, and the 30 minute limit
-    # then cancelled the walk about a minute after it had started. Sixty covers
-    # that install and the walk.
-    timeout-minutes: 60
+    # The install's 30 minutes (the build runs beside it), the walk's 20 and 2 for the rest. The three browsers take
+    # longer than one: over the 40 runs before 2026-12-11 the install took 60 s at the median, and over 193 jobs two
+    # took 666 s and 1,626 s, both green under the job's old limit of 60 minutes, which had been raised from 30 after a
+    # runner spent 28 minutes installing; the walk took 251 s at the median and 371 s at the most (#717).
+    timeout-minutes: 52
     strategy:
       # Each half reports on its own, also when the other fails
       fail-fast: false
@@ -48,8 +48,10 @@ jobs:
 
       # The browser download (network and apt) and the build (CPU) do not wait for each other.
       - parallel:
-          # The three engines the walker compares; --with-deps adds the system libraries they need on the runner.
+          # The three engines the walker compares; --with-deps adds the system libraries they need on the runner. At
+          # most 30 minutes (#717): past them GitHub stops the step and fails the job, and the walk never starts.
           - name: Install the browsers for Playwright
+            timeout-minutes: 30
             run: pnpm exec playwright install --with-deps chromium firefox webkit
 
           - name: Build the site
@@ -60,4 +62,16 @@ jobs:
       # bursts of the same actions without waiting and judges the page by its address once it has come to rest; then
       # what else must hold in the three engines (tests/walk/). Playwright gives each half its share.
       - name: Walk
+        timeout-minutes: 20
         run: WALK_URL= pnpm exec playwright test --config playwright.walk.config.ts --shard ${{ matrix.shard }}/2
+
+      # A failed walk keeps what names its cause, one artifact for each half: each failed test's trace and error context,
+      # which the walker writes to test-results/walk/ (#721). A job that failed before the walk has none to keep.
+      - name: Keep the results of a failed walk
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: walk-results-${{ matrix.shard }}
+          path: test-results/walk/
+          if-no-files-found: ignore
+          retention-days: 7
