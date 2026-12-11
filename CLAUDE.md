@@ -947,6 +947,10 @@ no-preference`.
   with a message it does not wait for and a key pressed at once can reach the browser first; a test that only asks whether each target is enough measures with
   `stopWhenEnough`; and a sweep that runs near the test's limit of 30 s is cut into parts, each a test of its own
   (`header-clearance.spec.ts`).
+- A test that reads where the parts of a page stand, top to bottom, reads them once the page's arrival has ended
+  (`waitForArrivalToEnd` of `tests/site/arrival-settled.ts`): each block rises 28 px over the first second after a load,
+  and WebKit on Linux moved the pager by up to 1.2 px within one `page.evaluate`, so that a read right after the load
+  left the pager's own rule out (#715, `page-foot.spec.ts`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.
