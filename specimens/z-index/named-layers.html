@@ -412,8 +412,15 @@
     background: #1d3350;
     color: #fff;
   }
+  /* The seven sentences share one cell, so the one shown takes the room of the longest at the page's width: a shorter
+     one pulled the page up 20px under the pressed layer at its end (DESIGN.md, "A line that a press writes, and a row
+     that a press moves, keep their room from the start"; #657) */
+  .sp .rd {
+    display: grid;
+  }
   .sp .rd span {
-    display: none;
+    grid-area: 1 / 1;
+    visibility: hidden;
   }
   .sp:has(#ly0:checked) .d0,
   .sp:has(#ly1:checked) .d1,
@@ -422,7 +429,7 @@
   .sp:has(#ly4:checked) .d4,
   .sp:has(#ly5:checked) .d5,
   .sp:has(#ly6:checked) .d6 {
-    display: inline;
+    visibility: visible;
   }
 
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
