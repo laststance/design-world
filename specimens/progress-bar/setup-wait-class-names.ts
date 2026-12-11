@@ -5,14 +5,9 @@
 
 import type { WaitPhase } from './setup-wait-model.ts'
 
-/**
- * The waiting page: one centred column in a dark panel, with room for the words and the bar, and for Try again under
- * them once the wait fails, so that Fail moves nothing below the panel: the panel that grew by the button pushed the
- * controls 41 to 57px down (#657). The room is the failed column's at its tallest: 322px, and 368px where a narrow
- * window gives the tip a third line.
- */
+/** The waiting page: one centred column in a dark panel, with room for the words and the bar. */
 export const WAIT_PAGE_CLASS =
-  'mx-auto flex min-h-[20.125rem] max-[23rem]:min-h-[23rem] w-full flex-col items-center justify-center gap-4 rounded-2xl border border-white/10 bg-neutral-900/40 px-4 py-8 text-center'
+  'mx-auto flex min-h-72 w-full flex-col items-center justify-center gap-4 rounded-2xl border border-white/10 bg-neutral-900/40 px-4 py-8 text-center'
 
 /** The sentence above the bar. */
 export const WAIT_LEAD_CLASS = 'text-base text-neutral-100'
