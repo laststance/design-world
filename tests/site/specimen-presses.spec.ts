@@ -2,7 +2,11 @@ import { expect, test } from '@playwright/test'
 import type { Frame, Page } from '@playwright/test'
 
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
-import { readPressStates, stageSurface } from './specimen-press-states.ts'
+import {
+  readPressStates,
+  STATE_GROUPS,
+  stageSurface,
+} from './specimen-press-states.ts'
 import { pageSurface, readPresses } from './specimen-presses.ts'
 import type { PressState } from './specimen-presses.ts'
 
@@ -37,7 +41,8 @@ const SPECIMEN_PAGES = withOpenStates(
 /**
  * How many specimen pages one test reads: each page is read in five states and in its entry's stage, so a part of ten
  * pages took up to 250s of its 400s on the development machine, and the parts are halved to keep each test well inside
- * its time on a loaded runner.
+ * its time on a loaded runner. Each part is read in three tests, one for each group of states (`STATE_GROUPS`): the tea
+ * shelf alone took 175s in all of them.
  */
 const PAGES_PER_TEST = 5
 
@@ -55,27 +60,32 @@ test.describe('with a mouse in a laptop window', () => {
   test.use({ viewport: LAPTOP_WINDOW })
   // One test for each part of the specimens, so that the parts run side by side
   for (const part of pagesInParts(SPECIMEN_PAGES, PAGES_PER_TEST)) {
-    // protects=a press by a mouse leaves the pressed link or control, the window and the point of the press where they were, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the pointer, or a control that its press takes away leaves the focus on the page body, on arrival, in turn, near the foot, at the end or in the stage; no_claim=a press by a key, and a press with the page at its very top
-    test(
-      `no press by a mouse throws a link, a control or the window from under the pointer, or drops the focus to the page body, in any state of a specimen, at 1280 px (${part.name})`,
-      { tag: '@desktop' },
-      async ({ page }) => {
-        // Arrange
-        test.setTimeout(part.addresses.length * MS_PER_PAGE)
-        const found: string[] = []
+    // Each group of states, in a test of its own
+    for (const group of STATE_GROUPS) {
+      // protects=a press by a mouse leaves the pressed link or control, the window and the point of the press where they were, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the pointer, or a control that its press takes away leaves the focus on the page body, on arrival, in turn, near the foot, at the end or in the stage; no_claim=a press by a key, and a press with the page at its very top
+      test(
+        `no press by a mouse throws a link, a control or the window from under the pointer, or drops the focus to the page body, in any state of a specimen, at 1280 px (${part.name}, ${group})`,
+        { tag: '@desktop' },
+        async ({ page }) => {
+          // Arrange
+          test.setTimeout(part.addresses.length * MS_PER_PAGE)
+          const found: string[] = []
 
-        // Act
-        for (const address of part.addresses) {
-          found.push(...(await readPressStates(page, address, 'mouse')))
-        }
+          // Act
+          for (const address of part.addresses) {
+            found.push(
+              ...(await readPressStates(page, address, 'mouse', group)),
+            )
+          }
 
-        // Assert
-        expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
-        // The full list is kept with the run, since an assertion's own message is cut short
-        await test.info().attach('problems', { body: found.join('\n') })
-        expect(found).toEqual([])
-      },
-    )
+          // Assert
+          expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
+          // The full list is kept with the run, since an assertion's own message is cut short
+          await test.info().attach('problems', { body: found.join('\n') })
+          expect(found).toEqual([])
+        },
+      )
+    }
   }
 })
 
@@ -84,27 +94,32 @@ test.describe('with a finger in a phone window', () => {
   test.use({ viewport: PHONE_WINDOW, hasTouch: true, isMobile: true })
   // One test for each part of the specimens, so that the parts run side by side
   for (const part of pagesInParts(SPECIMEN_PAGES, PAGES_PER_TEST)) {
-    // protects=a tap by a finger leaves the pressed link or control, the window and the point of the press where they were, in the phone's layout, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the finger, or a control that its tap takes away leaves the focus on the page body, on arrival, in turn, near the foot, at the end or in the stage; no_claim=a press by a key, and a press with the page at its very top
-    test(
-      `no tap by a finger throws a link, a control or the window from under the finger, or drops the focus to the page body, in any state of a specimen, at 390 px (${part.name})`,
-      { tag: '@desktop' },
-      async ({ page }) => {
-        // Arrange
-        test.setTimeout(part.addresses.length * MS_PER_PAGE)
-        const found: string[] = []
+    // Each group of states, in a test of its own
+    for (const group of STATE_GROUPS) {
+      // protects=a tap by a finger leaves the pressed link or control, the window and the point of the press where they were, in the phone's layout, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the finger, or a control that its tap takes away leaves the focus on the page body, on arrival, in turn, near the foot, at the end or in the stage; no_claim=a press by a key, and a press with the page at its very top
+      test(
+        `no tap by a finger throws a link, a control or the window from under the finger, or drops the focus to the page body, in any state of a specimen, at 390 px (${part.name}, ${group})`,
+        { tag: '@desktop' },
+        async ({ page }) => {
+          // Arrange
+          test.setTimeout(part.addresses.length * MS_PER_PAGE)
+          const found: string[] = []
 
-        // Act
-        for (const address of part.addresses) {
-          found.push(...(await readPressStates(page, address, 'finger')))
-        }
+          // Act
+          for (const address of part.addresses) {
+            found.push(
+              ...(await readPressStates(page, address, 'finger', group)),
+            )
+          }
 
-        // Assert
-        expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
-        // The full list is kept with the run, since an assertion's own message is cut short
-        await test.info().attach('problems', { body: found.join('\n') })
-        expect(found).toEqual([])
-      },
-    )
+          // Assert
+          expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
+          // The full list is kept with the run, since an assertion's own message is cut short
+          await test.info().attach('problems', { body: found.join('\n') })
+          expect(found).toEqual([])
+        },
+      )
+    }
   }
 })
 
