@@ -21,9 +21,13 @@ export const APP_CLASS =
 export const HUB_CLASS =
   'relative z-20 flex w-full shrink-0 flex-col gap-5 bg-neutral-900 py-4 pr-4 pl-9 md:w-[20rem] md:border-l md:border-white/10 md:pl-4 lg:w-[22rem]'
 
-/** The drawer: it hangs off the hub's left edge, behind the hub while it is back, and slides out over the stage. */
+/**
+ * The drawer: it hangs off the hub's left edge, behind the hub while it is back, and slides out over the stage. From
+ * 768px its words and controls stop 56px short of its right edge, where the handle and its 48px target stand on the
+ * hub's edge, so that the handle takes nothing from a control of the drawer (Install lost 12px of its target).
+ */
 export const DRAWER_CLASS =
-  'invisible absolute inset-y-0 right-0 z-40 w-full translate-x-full overflow-y-auto border-white/10 bg-neutral-900 py-4 pr-4 pl-9 shadow-2xl shadow-black/60 outline-none data-open:visible data-open:translate-x-0 md:right-[20rem] md:z-10 md:w-[20rem] md:border-l md:pl-4 lg:right-[22rem] lg:w-[22rem] motion-safe:transition-[translate,visibility] motion-safe:duration-300 motion-safe:ease-out motion-safe:data-open:transition-[translate]'
+  'invisible absolute inset-y-0 right-0 z-40 w-full translate-x-full overflow-y-auto border-white/10 bg-neutral-900 py-4 pr-4 pl-9 shadow-2xl shadow-black/60 outline-none data-open:visible data-open:translate-x-0 md:right-[20rem] md:z-10 md:w-[20rem] md:border-l md:pr-14 md:pl-4 lg:right-[22rem] lg:w-[22rem] motion-safe:transition-[translate,visibility] motion-safe:duration-300 motion-safe:ease-out motion-safe:data-open:transition-[translate]'
 
 /**
  * The edge handle: a small tab on the hub's inner edge, whose chevron turns with the state. It stays on that edge while
