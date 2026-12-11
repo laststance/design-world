@@ -208,7 +208,19 @@ test('microcopy: every sample button answers click and Enter with a status line 
   const cancel = page.getByRole('button', { name: 'Cancel' })
   const deleteFiles = page.getByRole('button', { name: 'Delete files' })
   const keepFiles = page.getByRole('button', { name: 'Keep files' })
-  const okBefore = await ok.boundingBox()
+  const buttons = [submit, saveDraft, ok, cancel, deleteFiles, keepFiles]
+  // Where each button stands in the page, apart from the window's scroll: the focus that a key gives OK may scroll the
+  // window to show it whole with the specimens' 64px of scroll padding, and that moves no button in its page
+  const placesOfButtons = async (): Promise<string[]> =>
+    Promise.all(
+      buttons.map(async (button) =>
+        button.evaluate((element) => {
+          const box = element.getBoundingClientRect()
+          return `${String(Math.round(box.left))},${String(Math.round(box.top + window.scrollY))} ${String(Math.round(box.width))}x${String(Math.round(box.height))}`
+        }),
+      ),
+    )
+  const placesBefore = await placesOfButtons()
 
   // Act
   await submit.click()
@@ -234,7 +246,7 @@ test('microcopy: every sample button answers click and Enter with a status line 
     .locator('xpath=ancestor::div[contains(@class,"dlg")]')
     .getByRole('status')
     .innerText()
-  const okAfter = await ok.boundingBox()
+  const placesAfter = await placesOfButtons()
 
   // Assert
   await expect(
@@ -256,7 +268,7 @@ test('microcopy: every sample button answers click and Enter with a status line 
   )
   expect(deleteStatus).toBe('3 files deleted.')
   expect(keepStatus).toBe('Kept all 3 files. Nothing was deleted.')
-  expect(okAfter).toEqual(okBefore)
+  expect(placesAfter).toEqual(placesBefore)
   expect((await axeResultsOf(page)).violations).toEqual([])
 })
 
