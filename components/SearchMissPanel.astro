@@ -11,7 +11,9 @@
  * Rendered by {@link SiteHeader} into the `miss` slot of Blume's search dialog (the site's patch of Blume gives it
  * one), once for every page. It stays hidden until a search finds nothing or fails; then Blume's script shows the part
  * marked `data-blume-search-miss-state` (writing the query into `data-blume-search-miss-query` and a suggestion into the words of
- * `data-blume-search-miss-suggestion`) or the part marked `data-blume-search-failure`. Its words and areas come from
+ * `data-blume-search-miss-suggestion`) or the part marked `data-blume-search-failure`, and writes the part's line marked
+ * `data-blume-search-miss-line` into the dialog's status that stays in the page, so that a screen reader announces it
+ * (a region shown in the same step as its words is often not heard). Its words and areas come from
  * {@link searchMiss} and {@link searchFailure}, and only live areas are linked.
  *
  * @example
@@ -33,7 +35,7 @@ const siteJson = searchDialogSiteJson(catalog)
 ---
 
 <div class="search-miss" data-blume-search-miss-state>
-  <p class="miss-heading">
+  <p class="miss-heading" data-blume-search-miss-line>
     {miss.heading} "<span data-blume-search-miss-query></span>"
   </p>
   <p class="miss-advice">{miss.advice}</p>
@@ -63,7 +65,9 @@ const siteJson = searchDialogSiteJson(catalog)
 </div>
 
 <div class="search-miss" data-blume-search-failure hidden>
-  <p class="miss-heading">{failure.heading}</p>
+  <p class="miss-heading" data-blume-search-miss-line>
+    {failure.heading}
+  </p>
   <div class="failure-actions">
     <button class="pill" data-blume-search-retry type="button">
       {failure.retry}

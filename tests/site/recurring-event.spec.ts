@@ -301,12 +301,38 @@ test.describe('on a laptop and a tablet', () => {
     await expect(page.locator('.empty')).toBeVisible()
     await page.getByRole('checkbox', { name: 'Reading' }).check({ force: true })
     await page.getByRole('checkbox', { name: 'English' }).check({ force: true })
-    await page.locator('summary.primary').click()
+    await page.getByRole('button', { name: 'Save routine' }).click()
     found.push(...(await violationsIn(page, 'saved')))
 
     // Assert
     await expect(page.locator('.done')).toBeVisible()
     expect(found).toEqual([])
+  })
+
+  test('Save routine in the picker saves once and says so, and a second press keeps the save and its message', async ({
+    page,
+  }) => {
+    // protects=the picker's main action is a button that saves, not a fold (#682: a second press of "Save routine" took the message back, and the button drew a disclosure chevron); fails_when=a second press hides the message, the button is no button, or it draws a chevron; no_claim=the words of the message, which the test above reads
+    // Arrange
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openSpecimen(page, 'picker-mode')
+    const save = page.getByRole('button', { name: 'Save routine' })
+    const message = page.locator('.saved .done')
+    await expect(message).toBeHidden()
+
+    // Act
+    await save.click()
+    const shownAfterOnePress = await message.isVisible()
+    await save.click()
+
+    // Assert
+    expect(shownAfterOnePress).toBe(true)
+    await expect(message).toBeVisible()
+    expect(
+      await save.evaluate(
+        (button) => getComputedStyle(button, '::after').content,
+      ),
+    ).toBe('none')
   })
 
   test('the routine list opens a routine to its switch, keeps its row when the switch is turned off, and opens the list of tasks to add', async ({

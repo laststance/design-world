@@ -65,15 +65,15 @@ for (const part of pagesInParts(SITE_PAGES)) {
         return { headerCount: headers.length, parts }
       })
       // The sections the bar links are those that have something published: some of the site's sections, in their order
-      const sectionParts = bar.parts.slice(1, -2)
+      const sectionParts = bar.parts.slice(1, -3)
       const sectionPlaces = sectionParts.map((part) =>
         SECTIONS.findIndex(({ label, path }) => part === `${label} ${path}`),
       )
       const isBarWhole =
         bar.headerCount === 1 &&
         bar.parts[0] === 'Design World /' &&
-        bar.parts.slice(-2).join(' | ') ===
-          'Search or describe a UI | GitHub https://github.com/laststance/design-world' &&
+        bar.parts.slice(-3).join(' | ') ===
+          'Search or describe a UI | Connect your agent /agents | GitHub https://github.com/laststance/design-world' &&
         sectionParts.includes('Atlas /atlas') &&
         sectionPlaces.every(
           (place, index) =>

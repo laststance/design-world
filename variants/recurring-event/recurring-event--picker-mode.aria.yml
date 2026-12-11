@@ -11,7 +11,7 @@
   - checkbox "Exercise"
   - text: Exercise
   - status
-  - group: Save routine
+  - button "Save routine"
   - region "States":
     - heading "States" [level=2]
     - paragraph: The screen is live. Each look of a task's box, of the count and of the Save routine button is held still here and named.
@@ -24,7 +24,7 @@
         - paragraph: The list says nothing will be added, so an empty choice is never a silent one.
       - listitem:
         - heading "Saved" [level=3]
-        - paragraph: Pressing Save routine says how many tasks will be added and from when.
+        - paragraph: Pressing Save routine saves once and says how many tasks will be added and from when; the button stays lit, and a second press changes nothing.
       - listitem:
         - heading "Not today's list" [level=3]
         - paragraph: The title is "Every day" with a Routine tag and the save button says "Save routine", so it is not taken for the screen that picks today's tasks.

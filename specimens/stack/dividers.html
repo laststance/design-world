@@ -85,7 +85,7 @@
       ><span class="val dv-thick">border-top: 4px solid</span
       ><span class="val dv-label">1px line, label over its middle</span>
     </p>
-    <div class="frame">
+    <div class="frame" data-specimen-picture>
       <div class="stack">
         <div class="sec">
           <h3>Contact details</h3>
@@ -493,6 +493,17 @@
   }
   .sp .row.width {
     --one-row: 255px;
+  }
+  /* Below the lower of the two stack points both the spacing steps and the dividers stand in a column, and the two columns
+     stand side by side where both fit, each at least as wide as its widest choice and growing alike, so that a phone's first
+     screen and the stage's hold the stack (#659, the rule of #615); where they do not fit, the dividers wrap under the
+     steps */
+  @container (width < 461px) {
+    .sp .controls > fieldset:has(> .row.step),
+    .sp .controls > fieldset:has(> .row.divider) {
+      flex: 1 1 0;
+      min-width: min-content;
+    }
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

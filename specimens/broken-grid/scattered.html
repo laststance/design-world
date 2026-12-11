@@ -512,8 +512,11 @@
     .sp .msg h3 {
       font-size: 1.5rem;
     }
-    /* On a phone the message takes the stage's whole width, so the shapes keep to a band above it and a band below it,
-       set in px and clear of the words by 8px and more: the two at its sides touched its first line (#582) */
+  }
+  /* Where the message leaves the shapes no room at its sides, the shapes keep to a band above it and a band below it, set
+     in px and clear of the words by 8px and more: on a phone the two at its sides touched its first line (#582), and in a
+     window of 482 to 562px, above the phone's width, the shapes scattered by percent came back against the words (#670) */
+  @media (max-width: 36rem) {
     .sp .stage {
       padding-block: 72px;
     }

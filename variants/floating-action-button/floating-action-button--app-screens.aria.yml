@@ -12,12 +12,12 @@
     - text: Top right
   - group "Size":
     - text: Size
-    - radio "Small 40px"
-    - text: Small 40px
-    - radio "Medium 56px" [checked]
-    - text: Medium 56px
-    - radio "Large 72px"
-    - text: Large 72px
+    - radio "40px"
+    - text: 40px
+    - radio "56px" [checked]
+    - text: 56px
+    - radio "72px"
+    - text: 72px
   - group "Label":
     - text: Label
     - radio "Icon only" [checked]

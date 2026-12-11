@@ -593,8 +593,11 @@
     gap: 12px;
     align-content: start;
     min-width: 0;
-    padding: 16px 0 0;
-    border-top: 1px solid #2e2e2e;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    /* 43px: the stage's 26px corner, 17px in, is concentric with it */
+    border-radius: 43px;
+    background: #141414;
     overflow-wrap: anywhere;
   }
   .sp .wide {
@@ -1011,9 +1014,16 @@
     opacity: 1;
     transform: none;
   }
+  /* The surface stands inside the window by its own placement, so a control in it is revealed to the window's edge, not
+     to the document's 64px scroll padding: a Tab into an open surface whose first control stood 43px from the window's
+     top scrolled the page 21px for a control in view (#686, DESIGN.md "A scroll never moves for a stop in view") */
+  .sp .surface[popover] * {
+    scroll-margin-block: -64px;
+  }
+  /* Closed, the surface stands 6px low: it leaves by half the slide it came in by (#686) */
   .sp .surface[popover]:not(:popover-open) {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(6px);
   }
   @starting-style {
     .sp .surface[popover]:popover-open {
@@ -1206,12 +1216,21 @@
         transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
         visibility 220ms ease;
     }
+    /* It opens over the theme's --dur-answer and closes over its --dur-leave, as the site's menu does: the close is
+       shorter and softer than the open, so that it does not linger over the page it fades across (#686) */
     .sp .surface[popover] {
       transition:
-        opacity 220ms ease,
-        transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        display 220ms allow-discrete,
-        overlay 220ms allow-discrete;
+        opacity 180ms ease,
+        transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        display 180ms allow-discrete,
+        overlay 180ms allow-discrete;
+    }
+    .sp .surface[popover]:not(:popover-open) {
+      transition:
+        opacity 160ms ease-in,
+        transform 160ms ease-in,
+        display 160ms allow-discrete,
+        overlay 160ms allow-discrete;
     }
   }
 

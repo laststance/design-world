@@ -62,7 +62,10 @@ time out instead of taking its token.
   lies over (a bar, a pill) has only what is left of it; the corners that a round border cuts from a button's box are
   its press. A word that is shorter than 44px (a breadcrumb, a section of the top bar) reaches 44px with `min-width` or
   an `::before` that draws nothing. A link inside a sentence is never a target: links stand as rows or controls.
-- The focus mark is a double ring: 2px of black against the element, then 2px of white.
+- The focus mark is a double ring: 2px of black against the element, then 2px of white. No frame cuts it: a Tab stop that
+  fills a box which cuts what reaches past its edge draws the ring inside its own edge (`outline-offset: -4px`, the black
+  ring inset), as a code block's scrolling text does (`pre.astro-code > code`, `theme.css`); `tests/site/site-rules.spec.ts`
+  holds it on every page.
 - A review finding becomes a rule in one of three ways (`PR_CYCLE.md`, step 7). This document is what the next
   implementer builds from, so a lesson that is not written here is learnt again:
   - `fixed`: a one-off fault. A pull request fixes the code, and this document stays as it is.
@@ -78,8 +81,11 @@ time out instead of taking its token.
   left, then the live sections, then at the right the search field (Blume's search button shown as a field, from 640px
   with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device; it says what it takes, "Search or describe a
   UI", which is also its name, 256px wide; from 64rem to 74rem it is the 44px button alone, since the seven sections need
-  560px of the bar there and the field 256px more than the bar has) and a dark
-  grey "GitHub" pill. The current section has heavier type and a 2px white bar at the bar's lower edge, under its
+  560px of the bar there and the field 256px more than the bar has), a dark grey "Connect your agent" pill to the page
+  For agents (design review D14; #490) and a dark grey "GitHub" pill. "Connect your agent" stands in the bar from 84rem
+  (1,344px) alone, the width from which the bar holds it at its natural width beside the seven sections, the 256px field
+  and "GitHub" (it would squeeze the sections or the field below it); below 64rem it is a row of the menu, under the
+  sections, and from 64rem to 84rem the footer's "For agents" leads to the page. The current section has heavier type and a 2px white bar at the bar's lower edge, under its
   words. **Every control of the bar is a pill** ("The pill"): the name and the sections are pills with no ground of
   their own (`pill pill-bare`: transparent, 12px of side that a negative margin gives back, so that the bar's words
   stand where plain links would), so that one shape is the focus mark of the whole bar, a capsule 40px high at 12px
@@ -102,7 +108,8 @@ time out instead of taking its token.
   10px at 1024, when the seven sections and the 210px field needed 1,119px of window; the 256px field needs 1,177px), so
   a part that does not fit gives way (the search field to its button from 64rem to 74rem) and is never squeezed.
   `tests/site/header-clearance.spec.ts` measures the gap of every neighbouring pair and the window's edge at every
-  width where the bar's layout changes (320, 360, 375, 400, 640, 64rem, 74rem) and at a step of 8px between them.
+  width where the bar's layout changes (320, 360, 375, 400, 640, 64rem, 74rem, 84rem) and at a step of 8px between
+  them.
 - **Below 64rem** (1024px, or more for a reader whose browser has larger letters: the width from which Blume shows
   its navigation drawer as the sidebar) the section links move behind a "Menu" pill, which opens the full-screen
   menu: it covers the whole window under the top bar, edge to edge, and has two parts. At its top stand the sections,
@@ -369,7 +376,7 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
 - **A search that cannot answer** (its client or index does not load, or the search rejects) puts a panel in the place of
   the results: "Search is not available right now.", a "Try again" pill that loads the search once more and answers the
   field, and a pill "Browse the areas of the Atlas" (design review D22). Blume's "Something went wrong. Please try
-  again." is not heard. It is a status, as the miss state is.
+  again." is not heard. Its first line is heard as the miss state's is.
 - **Ground.** The dialog is a panel: the second surface (`--s2`), the panel's corners (`--r-panel`) and no blur. The
   row the keys or the pointer are on is the fourth surface (`--s4`), a key cap the third (`--s3`). What lies behind is
   dimmed by black (`--bg`) at 0.72 where a mouse is the pointer and the window is 64rem wide or more: a laptop's page
@@ -598,7 +605,13 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   in words and never as links ("The Systems area is not open yet."; design review D16), and none stands once every area
   is open. When a word of five letters or more matches no page and lies one or two edits from a word of an entry's
   name, a pill offers the nearest names ("Did you mean "accordion"?"), which a press asks in the field (#532); it is a
-  control of its own, never a link inside the advice. It is a status, so a screen reader hears it. None of the three keys
+  control of its own, never a link inside the advice. A screen reader hears the panel's first line ("0 results for
+  "…""): the panel enters the page with its words in one step, which a live region often does not announce (NVDA,
+  JAWS, VoiceOver at times; #741), so the panel is no live region and its line (`data-blume-search-miss-line`) is
+  written into a status of the dialog that is in the page before it, unseen (`data-blume-search-miss-status`), and
+  emptied when the panel goes. **A status is in the page before its words**: a line that a screen reader must hear is
+  never shown in the same step as its words (the loading words are the same rule; test:
+  `tests/site/search-dialog.spec.ts`). None of the three keys
   of the strip of hints does anything there (the arrows and Enter belong to the list of results, "Preview" to the pane),
   so the strip and its row are not drawn.
 - **Touch.** On a device with a touch screen (`any-pointer: coarse`) every control of the dialog is a 44px target: the
@@ -1486,7 +1499,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   distance and never under 2px (a box that fills its holder takes the holder's own corner, no more); where the distance is
   as wide as the radius, the held corner is under the holder's radius, never equal to it. The holder grows to the held
   corner, and a sample's radius is never made smaller to fit it; a frame of the specimen's own (a window, a panel, a stage)
-  may take the smaller one instead. Left out of the read: a capsule or a circle (every corner as round as its smaller side
+  may take the smaller one instead. A static specimen's state cell (`.cell`) is such a holder and keeps its card (a
+  border, a ground and a corner): #425 took the card off 14 pages and cut four samples' corners so that the read had
+  nothing to compare, and #497 gave both back, each cell's corner grown to what it holds (16px over samples of up to
+  15px, 17px in; concentric beyond, as the HUD's 43px round a stage of 26px). Left out of the read: a capsule or a circle (every corner as round as its smaller side
   allows: its own shape), a box that lies outside its holder (a badge on a corner), a holder with square corners (the next
   rounded box above holds), a pseudo-element, a ring or an outline that `box-shadow` or `outline` draws, and what lies
   inside an `svg`. One exemption, `data-own-shape="<why>"` on the element (an empty reason exempts nothing): the outer frame of a drawn device (a phone, a
@@ -1708,8 +1724,18 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   what it speaks of, and the room stretches after them. The catalogue's count stood at the end of a `justify-between`
   title row in a box held for its longest press sentence, so "112 connectors" floated 528px from "Connectors" at 1280px
   (`pr563-dr-107`, `pr563-wd-105`, `pr563-mi-106`); it follows the heading 16px after it now, and stands right under
-  it on a phone. Test: `tests/site/held-room.spec.ts`, at 342, 390, 768 and 1280px, and the count in
-  `tests/site/found-layout.spec.ts`.
+  it on a phone. A line held for the sentences a press brings says something at rest in the room it keeps: the hint
+  whose place an error takes, or what the press will do, and that sentence is the longest the line holds, so that its
+  room is never taller than its words at rest (#689, `pr608-wd-103`: the browser bubble's card held 64px of blank card
+  between the email box and Log in at 390px, and the social login's one card 60px under Continue with Quillon; the
+  first says "Use the address you sign in with, such as name@example.com." there now, with an icon as its error has, and
+  the second "Quillon confirms who you are, then brings you back to this card."). A row whose send can bring several
+  errors at once keeps the room of all of them, one line each, and that room is the one band this rule allows: the
+  table form's Address and Phone number rows show three errors together when an empty form is sent, so one line for a
+  row's longest error would push the rows under it and Send membership from under the pointer (#756, `pr321-mi-102`,
+  declined for that reason: 70 to 156px under a row at rest). Test: `tests/site/held-room.spec.ts`, at 342, 390, 768
+  and 1280px, the count in `tests/site/found-layout.spec.ts`, and the table form's Send membership in
+  `tests/site/press-keeps-place.spec.ts`.
 - **A line that a press writes, and a row that a press moves, keep their room from the start** (the review of #266 and
   #218, `pr266-mi-1`, `pr266-mi-2`). A status line that is empty at rest and takes a sentence at the first press, an error
   line that appears under a box, and a row that leaves one list for another (a workspace to the trash and back) all push
@@ -2201,7 +2227,9 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   Under `reduce` each shows at once. A transition names its properties (`transform`, `opacity`, a colour, a grid track),
   never `all`, never `width`, `height` or `margin`, and takes 150 to 300ms so that a press can interrupt it.
 - **A popup leaves as it enters.** A popup that fades in from 95% over 150ms fades out the same way and is out of reach of
-  a press from its first leaving frame. A popup that is not Base UI's stays in the page, marked closed (`data-closed`),
+  a press from its first leaving frame. It may leave sooner and by less, never later or by more: the HUD's settings
+  surfaces open over 180ms and close over 160ms with half the slide (the theme's `--dur-answer` and `--dur-leave`, as the
+  site's menu), since a close as long as the open lingered over the page it fades across (`pr607-mi-105`, #686). A popup that is not Base UI's stays in the page, marked closed (`data-closed`),
   and goes `invisible` through a transition on `visibility`, never through `display`. A list that fades out keeps the
   rows it showed.
 - **A card that takes room in the layout leaves as it comes, and is then taken away.** A first layer that is a card or a
@@ -2279,11 +2307,16 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   open has ended (`overflow 200ms step-end allow-discrete` in the transition of `[open]::details-content`): the review of
   #544 saw the first line of a body with 16px of padding drawn under the closed box at the start of an open and the end
   of a close, through the 6px that the body's own clip lets out (#588). A browser without `::details-content` keeps the
-  instant fold. Under `reduce` it is one step. Proof: `specimen-rules.test.ts` (every static specimen with a live
-  non-empty `<details>` declares a `::details-content` transition, and every fold on a grid track folds on
-  `minmax(0, 0fr)` and clips until an open has ended), `tests/site/details-fold.spec.ts` (the strip under the box at five
-  moments of an open and a close is the strip under the closed box) and `tests/site/review-set-f-found-designs.spec.ts`
-  (the release notes: the height of an opened release on every frame).
+  instant fold. Under `reduce` it is one step. A body that draws a foot of its own (a border, a ground, lines that stand
+  on its foot) keeps its whole height while it folds (`align-self: start`), so that the box cuts it at the box's foot: a
+  track under `1fr` takes that share of a `::details-content` that is itself that share of its body, so a body stretched
+  to its track stood at the square of the share, and the job log's log, its border and its last lines stood up to 172px
+  above its step's foot for most of the 200ms (the review of #602, `pr602-wd-101`, issue #679). Proof:
+  `specimen-rules.test.ts` (every static specimen with a live non-empty `<details>` declares a `::details-content`
+  transition, and every fold on a grid track folds on `minmax(0, 0fr)` and clips until an open has ended),
+  `tests/site/details-fold.spec.ts` (the strip under the box at five moments of an open and a close is the strip under
+  the closed box, and the job log's log stands as far over its step's foot at each of those moments as at rest) and
+  `tests/site/review-set-f-found-designs.spec.ts` (the release notes: the height of an opened release on every frame).
 - **A state glyph that is swapped cross-fades.** Every drawing a state can take stays in the page in one cell, and the
   state's own is at full opacity; the box that carries it is one element in every state, so that its colour fades too.
 - **A control that is pressed again and again keeps its place.** A name that changes with each press (a month, a phase)
@@ -2529,6 +2562,16 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   sample takes the live part's own class list (`CELL_CLASS`, not a copy that wraps). Proof:
   `tests/site/specimen-shared-parts.spec.ts` counts the lines of every such text that a key's sample shares with the live
   part.
+- **A sample draws its state in the live part's own look** (#676, #688, #689). What tells the state apart in the live
+  part (the edge, the corner, the words of its message, a selection, where its words stand in its box) is drawn in the
+  sample from the live part's own class list and its own sentence, never from a copy: the inspector's sample of a
+  colour that is not six digits drew a grey edge, a 2px corner and a shorter sentence where the live field drew a red
+  edge, a 6px corner and "Use a # and six digits, such as #2f6f5a." (`pr631-wd-102`: it now takes `INPUT_CLASS` with
+  the field's `aria-invalid` and the model's `HEX_RULE`); the inline edit's Editing sample, whose words say the value is
+  selected, drew no selection (`pr608-dr-105`: the live input's `::selection` and the sample's selected words take one
+  pair of colours, `SELECTED_TEXT_CLASS`); the social login's pinned Email box set its word at the top of its 48px box
+  where the live input centres it (`pr608-vl-106`). Proof: `tests/site/states-match-their-words.spec.ts` sets the live
+  part in the state and reads the sample beside it.
 - A key of four states stands two and two (or four in a row), never three and one: where the shared list's three columns
   from 1024px would leave one card alone, the specimen sets two columns in its own `StateKey.tsx`
   (`lg:[&_ul]:grid-cols-2`). Proof: `tests/site/status-specimens.spec.ts` and `tests/site/applied-filters.spec.ts`.
@@ -3003,7 +3046,8 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
   whose press reaches 40px through a stretched `::after`: 14px above and below its words (40px or more for a line of 12px
   or more), as wide as its words or 40px, over no other target. A heading's own link takes `::before`, since Blume draws its "#"
   with the `::after`. The path above a title, the footer's links, a heading's link and the links of an entry's rows
-  (`entry-report`, `entry-source-title`, the name of a variant) are such links. A tab of the stage is 32px in a track of
+  (`entry-report`, `entry-source-title`, the name of a variant) are such links. Blume's "Copy code" on a code block (an
+  icon chip of 30px) reaches 40px, and 44px with a finger, through a stretched `::after` round the chip. A tab of the stage is 32px in a track of
   4px that holds it, and its `::after` reaches the track's edge: 40px. A step at the end of the track is as high as a
   tab and 32px wide at the least, and its `::after` reaches 40px each way as well.
 - A control inside a box of the site's own, a filter chip or the field of the search dialog, is a pill or a field of 40px
@@ -3440,8 +3484,11 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
 - **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px in every engine
   (`scroll-padding` of every element), which reveals a focused control whole. A larger band scrolls the page for a stop
   that is in view already: with 240px, a Tab at 1280 by 800 to the next link, at 560 to 604px, scrolled the page 182px
-  for a step of 44px, and the Firefox-only band of 240px went with #433. Test: the walk of
-  `tests/site/specimen-keyboard.spec.ts` names a Tab that scrolled the page for a stop that lay in view.
+  for a step of 44px, and the Firefox-only band of 240px went with #433. A popover that the browser places inside the
+  window by an anchor reveals its controls to the window's edge (`scroll-margin-block: -64px` on what it holds): the
+  HUD's settings menu and panel, with their bar in the middle of the window, put their first control 43 and 57px under
+  the window's top, inside the padding, and a Tab into them scrolled the page 21 and 7px (`pr607-wd-102`, #686). Test: the
+  walk of `tests/site/specimen-keyboard.spec.ts` names a Tab that scrolled the page for a stop that lay in view.
 - **The choice switch has a rounded track, never an oval.** The group of choices that a reader switches a setting with
   (`RADIO_GROUP_CLASS`, `specimens/shared/radio-row-class-names.ts`) has 27px corners, half of the 54px of one row (a
   choice of 44px, 4px of padding and 1px of border each side): a single row is a capsule, and a second row, where a phone's
@@ -3531,7 +3578,11 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   stands inside `@supports (anchor-name: …)`: a browser without anchor positioning shows the popover in the middle of
   the window (`position: fixed; inset: 0; margin: auto` and a `max-height` of the window), never at its corner. A
   dialog (`role="dialog"` or `"alertdialog"`: the save panel's Replace? alert) is a view of its own over the window and
-  stands in its middle. A popover opens and closes where it stands, as one box: it fades in over 150ms and out the
+  stands in its middle. While it is open it keeps Tab inside itself, as a modal dialog does: the specimen host sends Tab
+  from its last stop to its first and Shift+Tab from its first to its last (`keepTabInOpenDialogs` of
+  `specimens/popover-focus.ts`), since a popover has no trap of its own and the browser sent Tab from the masonry
+  layout's Close to the next picture under the dim, whose ring showed faint behind the open view (#671, `pr607-dr-103`).
+  Measured in `specimens/popover-focus.test.ts` and `tests/site/masonry-larger-view.spec.ts`. A popover opens and closes where it stands, as one box: it fades in over 150ms and out the
   same way, with `display` and `overlay` held to the end of a close (`allow-discrete`), under `no-preference` only, and
   neither clips nor moves, so that no line of it is drawn past its border and nothing of it stands further from its
   button than it rests (the `<details>` folds clipped the floating navbar's sheet across its own border and showed the
@@ -3549,7 +3600,11 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   still in the specimen; it reads each popover's box at five moments of its open and its close, on its own transitions'
   timeline, and wants it on its own side of the button, no further from it than it rests and inside its own far edges;
   it also wants the popover specimen's live bubble inside its Closed cell and never over the Open cell, and the hero's
-  sheet solid.
+  sheet solid. A sheet that drops from a window's title bar is such a surface (#674, `pr613-dr-104`: the sheet
+  specimen's live sheet was a check box's state, so Escape left it open and its buttons came before its own button in
+  the Tab order): a popover (`role="dialog"`) placed over a hidden copy of its box that its window keeps, its foot at
+  its button's gap above the button, and in the middle of the window where its window's head is out of view. The held
+  copy of the open sheet beside it is `inert` (`pr613-dr-102`).
 - **A box that only clips uses `overflow: clip`, never `overflow: hidden`** (issue #373). `overflow: hidden` makes a
   programmatic scroll container that silently scrolls out of shape when Tab focuses a control near an edge beside a
   decorative child that reaches past the box (a phone frame's glow, a banner's background sheets, a hero's wash, a
@@ -3867,11 +3922,13 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   A table whose width follows the window does not count on a column the edge happens to cut: at one width the edge falls
   between two columns, and at another it cuts a column through the blank end of its short values, so that nothing looks
   cut. It fades its edge while more lies past it, and the fade is gone at the end; a column the keyboard brings in from
-  that edge stops clear of the fade, and one too wide for the room beside the pinned columns starts where they end (the
-  review of #564, `pr564-dr-103`: in the stage's 1024px window the edge cut the
-  data grid's Shelf column after its heading and its values, "A-01", and Note lay behind it, in three engines). Test:
+  that edge stops clear of the fade, and so does one too wide for the room beside the pinned columns, its start under
+  them, so that the focus ring is never under the fade (the review of #564, `pr564-dr-103`: in the stage's 1024px window
+  the edge cut the data grid's Shelf column after its heading and its values, "A-01", and Note lay behind it, in three
+  engines; #684, `pr604-dr-101`: on a phone every column is wider than the 100px between the pinned Item and the fade,
+  none fits it in the stage's 342px window, and each started beside Item with its ring's far side under the fade). Test:
   `tests/site/data-grid.spec.ts` reads the fade at 1024px and at 390px, at rest, scrolled to the end and with a cell
-  brought in by the keyboard.
+  brought in by the keyboard, and the ring of each cell the keyboard brings in at 342 and 390px.
 - **A specimen's own sentences and labels write the straight marks** (the visual scan of production, finding
   `v1-scan-S04-14`, and v1 review `v1-dr-8`). `DW3102` judges the pages and the variants' files and `site-marks.test.ts` the chrome's code, and a
   specimen is none of them: 45 files wrote "No results for “invoce”", "window’s title bar", "Archive project “Brand
@@ -3929,12 +3986,35 @@ more>"`, and the test leaves that file out: a rule has no list of exceptions kep
   `flex: 1 1 0; min-width: min-content`, so that each is at least as wide as its widest choice and they grow alike, and the
   second wraps under the first where they do not fit. A line for each fieldset put the floating action button's sizes'
   column under its corners' and the Mail screen's first row at 906px. On `floating-action-button--app-screens` the
-  nine choices were nine full-width rows and the three app screens began at 843px (609px now, the four corners beside the
-  three sizes, the Mail screen's header and first row in view); on
-  `css-grid-layout--columns-and-gap` the fifteen rows put the first tile at 863px (641px now). At 390 by 844 the first screen
-  holds the first row of the specimen's own picture. Test: `tests/site/specimen-first-screen.spec.ts` reads the two pages as a
-  phone and proves the measure on a page whose fifteen choices push its picture to 810px. `columns--two-columns` (frame at
-  759px) and `holy-grail-layout--three-columns` (681px) show their frame's top in the first screen and are left as they are.
+  nine choices were nine full-width rows and the three app screens began at 843px (609px after #615, the four corners beside
+  the three sizes; 687px now, below); on
+  `css-grid-layout--columns-and-gap` the fifteen rows put the first tile at 863px (641px now). The stage's 342 by 576 window
+  is a phone's first screen too (#659, `pr612-dr-101`, `pr612-dr-106`): the stack's nine bars put the stack at 915px of a
+  phone and 737px of the stage, and the outline view's tree and the Mail screen stood at 586px and 593px of the stage. The
+  stack's spacing steps and dividers and the outline view's branches and depths now stand side by side (the stack at 681px
+  and 502px, the tree at 690px and 400px), and the floating action button's sizes say their pixels alone, three numbers
+  in one row of the stage's 260px, so that the Mail screen begins at 489px of the stage (687px of a phone, where the sizes
+  stand in one row under the corners). The read found the product listing too, whose cards it counts as its picture:
+  Clear filters took a row of its own under the column of chips, and the first product began at 616px of the stage and
+  814px of a phone; it stands beside the column now, and the note above says one sentence (525px and 723px). On a 390 by
+  844 phone and in the stage's window the first screen shows 44px of the specimen's picture, or the whole of a shorter
+  one. The picture is what the specimen marks `data-specimen-picture`: a specimen whose choices stand above its picture
+  marks it (the stack's frame, the outline view's trees, the app screens, and the spacing scale's list of bars, which
+  draws no box of its own). On a page with no mark it is any drawn part: an image, a drawing, or a box 40 by 60px or more
+  with a ground, an edge or a shadow that holds no choice and is no control, or a control 88px tall or more that is
+  pressed whole (a product's card, a picture's tile). The rule holds a page that marks its picture, and a page on which a
+  set of choices that holds no drawn part starts in the first screen and comes, in its card, before the card's first
+  drawn part. A set of choices is a live `fieldset` or `radiogroup` of two or more radios or check boxes, or the nearest
+  box that holds two or more live radios of one name; its card is the nearest drawn box that holds it. A panel that holds
+  the controls alone is their card, and the read cannot tell it from a cell whose choices are the specimen: a specimen
+  whose choices stand in a panel of their own above its picture marks the picture. Test: `tests/site/specimen-first-screen.spec.ts` reads
+  every specimen page of the build in both windows (each window's size given before the page opens), keeps the first
+  scan's two checks (the grid's first tile and the Mail screen's first row whole on a phone), and proves the read on pages
+  wrong in one way each (sixteen choices over a picture in a `fieldset`, as radios of one name, over cards pressed whole,
+  and in a panel of their own over a marked picture; a marked picture below the first screen; a marked picture that is
+  hidden) and on pages that pass (choices over a picture in view, a set of choices that is the specimen, a picture before
+  the choices, a set that holds a drawing, choices held still, a page with no choices). `columns--two-columns` (frame at 759px) and
+  `holy-grail-layout--three-columns` (681px) show their frame's top in the first screen and are left as they are.
 - **A specimen of a gesture can be done by a mouse, a finger and the keyboard, beside the named states.** `drag-and-drop--states`
   held every moment of a drag as a picture, and the lead said "Pick an item up, move it, and drop it", so that the page's own
   action was not there (the visual scan of production, finding `v1-scan-S02-4`). It is one live list now (`BacklogList.tsx`): a

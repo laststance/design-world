@@ -27,6 +27,9 @@ dist/
 .astro/
 .vercel/
 
+# The MCP server's function, bundled by every build beside api/mcp.ts (features/agents/mcp-bundle.ts).
+api/_mcp-server.mjs
+
 # Written by the Vercel command line when it links the project (`vercel link`, `vercel env pull`): it holds a token.
 .env*.local
 

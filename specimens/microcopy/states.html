@@ -262,6 +262,15 @@
   .sp .cell.wide {
     grid-column: 1/-1;
   }
+  /* The Vague and Clear cards share their rows: each spans seven rows of the grid (its name, its note and its five
+     slots) and lays its children on them, so that a slot of one card starts where the same slot of the other does, and
+     the two read side by side as one layout with other words (#687: Hint, Error and Confirm stood 19 to 20px apart).
+     The cards keep their own 12px between rows, and 16px between them where they stack. */
+  .sp .grid > .cell {
+    grid-row: span 7;
+    grid-template-rows: subgrid;
+    row-gap: 12px;
+  }
   .sp .state {
     font-size: 0.875rem;
     line-height: 1.3;

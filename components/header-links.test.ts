@@ -4,6 +4,7 @@ import { buildCatalog } from '../lib/catalog.ts'
 import type { ContentFile } from '../lib/catalog.ts'
 
 import {
+  connectYourAgentLink,
   headerSectionLinks,
   liveSectionLinks,
   menuSectionColumnsStyle,
@@ -226,4 +227,18 @@ test('gives the mobile menu balanced columns up to four and gives the top bar no
   // Assert
   expect(menu).toBe('--menu-columns: 4')
   expect(bar).toBeUndefined()
+})
+
+test('links "Connect your agent" to the page For agents in every build, since that page is written by hand and stands in each, as the top bar and the menu show it', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [],
+    variantFiles: [],
+  })
+
+  // Act
+  const link = connectYourAgentLink(catalog)
+
+  // Assert
+  expect(link).toEqual({ label: 'Connect your agent', href: '/agents' })
 })

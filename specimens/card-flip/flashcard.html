@@ -165,8 +165,11 @@
     gap: 12px;
     align-content: start;
     min-width: 0;
-    padding: 16px 0 0;
-    border-top: 1px solid #2e2e2e;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    /* 16px: a held card's corner (up to 15px) stands under it, 17px in */
+    border-radius: 16px;
+    background: #141414;
   }
   .sp .wide {
     grid-column: 1 / -1;
@@ -224,10 +227,19 @@
     font-weight: 600;
     color: #d4d4d4;
   }
+  /* One row of the two speeds is 268px in the widest engine: in a narrower card (the phone's stage, now that the cell is a
+     card again, #497) they stand in one column, each as wide as it, never one and one at their own widths (DESIGN.md,
+     "A set of equal choices or equal cards stands in one row or in one column") */
   .sp .opts {
+    --one-row: 270px;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  .sp .opts > .opt {
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
   }
   .sp .opt {
     position: relative;

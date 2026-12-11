@@ -304,6 +304,12 @@ export function isValidHex(text: string): boolean {
 }
 
 /**
+ * What the colour field says under a text that {@link isValidHex} turns down: the one sentence of the rule, which the
+ * live field of {@link InspectorPanel} and the key's sample of it both show.
+ */
+export const HEX_RULE = 'Use a # and six digits, such as #2f6f5a.'
+
+/**
  * Counts the layers whose fill is bound to a token.
  *
  * @param state - The state.

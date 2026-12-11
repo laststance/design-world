@@ -390,9 +390,9 @@
     display: grid;
     gap: 12px;
   }
-  .sp .zoom summary::before {
-    content: none;
-  }
+  /* A zoom row draws the + and − of every fold of the page in the same 1em before its thumbnail (DESIGN.md: a disclosure's
+     marker differs open and closed), so the thumbnail stands where it stood as the row opens; the row once drew no mark
+     closed and the open fold's − open, and its thumbnail jumped right (#683) */
   .sp .zi {
     margin-left: auto;
   }

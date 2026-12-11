@@ -371,7 +371,8 @@
     position: relative;
     min-height: 304px;
     border: 1px solid #6a6a6a;
-    border-radius: 12px;
+    /* 13px: the HUD's 12px corner stands under it, 13px in */
+    border-radius: 13px;
     overflow: hidden;
     background:
       radial-gradient(circle at 22% 24%, #ffe9a8 0 7%, transparent 8%),
@@ -395,7 +396,7 @@
     width: min(78%, 15rem);
     padding: 0 12px 12px;
     border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 10px;
+    border-radius: 12px;
     background: rgba(18, 18, 18, 0.9);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(10px);
@@ -482,7 +483,6 @@
   }
   .sp .hud .btn {
     justify-self: stretch;
-    border-radius: 8px;
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.5);
   }
@@ -503,7 +503,7 @@
     width: min(70%, 13rem);
     height: 76px;
     border: 2px dashed #fff;
-    border-radius: 10px;
+    border-radius: 12px;
   }
   .sp .lift {
     margin-left: auto;
@@ -519,7 +519,7 @@
     margin-right: 12px;
     padding: 0 8px;
     border: 1px solid #7cb7ff;
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 0.8125rem;
   }
   .sp .fakebar {
