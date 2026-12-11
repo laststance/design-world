@@ -10,7 +10,7 @@ import {
 } from '../../lib/catalog.ts'
 import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 import { deriveSearchKeywords } from '../../lib/search-keywords.ts'
-import { SECTIONS } from '../../lib/site.ts'
+import { SECTIONS, SITE_DESCRIPTION } from '../../lib/site.ts'
 
 import {
   HOME_ATLAS_HEADING,
@@ -90,7 +90,7 @@ function variantFile(
   }
 }
 
-test('the home page says the description of content/index.mdx under its headline, so that the page and its Markdown copy agree', () => {
+test('the home page says the description of content/index.mdx under its headline, the sentence of the site, so that the page, its Markdown copy, its card and llms.txt agree', () => {
   // Arrange
   const text = readFileSync(join(PROJECT_ROOT, 'content', 'index.mdx'), 'utf8')
 
@@ -99,9 +99,10 @@ test('the home page says the description of content/index.mdx under its headline
 
   // Assert
   expect(frontmatter.description).toBe(
-    'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern and says what it is used for.',
+    'Seen something on a screen that you cannot name? Describe it in your own words and find the name to give a coding agent.',
   )
   expect(HOME_LEAD).toBe(frontmatter.description)
+  expect(SITE_DESCRIPTION).toBe(frontmatter.description)
   expect([frontmatter.title, HOME_TITLE]).toEqual([
     'Design World',
     'Design World',

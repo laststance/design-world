@@ -120,7 +120,7 @@ test("Blume's social card sets every sentence at one measure: no line ends past 
   const sentences = {
     decisions:
       'Choices between variants of a pattern: each decision asks one question and says when to choose which. The newest come first.',
-    site: 'Interface patterns for developers who build UI with a coding agent: each entry names a pattern and says what it is used for.',
+    site: 'Seen something on a screen that you cannot name? Describe it in your own words and find the name to give a coding agent.',
     accordion:
       'An accordion is a set of sections on one page, each opened and closed by its own heading button, so that a long page stays short until the reader opens what they need.',
   }

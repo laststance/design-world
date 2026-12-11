@@ -26,7 +26,7 @@ test("the production home page opens with one headline that says what the site i
   )
 
   // Assert
-  await expect(headline).toHaveText('The right name for every interface part')
+  await expect(headline).toHaveText('What is that thing called?')
   expect(fontSizePx).toBe('64px')
   await expect(page).toHaveTitle(/^Design World/u)
 })
@@ -58,8 +58,8 @@ test('the production home page and its Markdown copy give directions about an en
   await expect(article.getByText(directions, { exact: true })).toHaveCount(
     IS_ANYTHING_PUBLISHED ? 1 : 0,
   )
-  // The description under the title says what an entry gives; the words under it add what it does not
-  await expect(page.getByText('says what it is used for')).toHaveCount(1)
+  // The description under the title says what a visitor does here; the words under it add what it does not
+  await expect(page.getByText('in your own words')).toHaveCount(1)
   // Used for and the checks stand beside the stage only in a wide window: no words send the reader to a side (the title
   // of a decision, a question the site asks, is not such words)
   await expect(
@@ -73,16 +73,18 @@ test('the production home page and its Markdown copy give directions about an en
   ]).toEqual([IS_ANYTHING_PUBLISHED, IS_ANYTHING_PUBLISHED, false, false])
 })
 
-test('the production home page, its Markdown copy and llms.txt describe each entry by what every entry gives, its name and what it is used for, and promise no running variant to an entry that shows none', async ({
+// protects=a visitor, an agent and a link's preview read one sentence of what the site is for: describe a thing seen and
+// not named, find the name to give a coding agent (#797); fails_when=the lead, the Markdown copy's description, the
+// summary of llms.txt or the home page's line in it say other words, or one promises a running variant to every entry;
+// no_claim=how the sentence wraps, which front-doors.spec.ts measures
+test('the production home page, its Markdown copy and llms.txt say the one sentence of what the site is for, to describe a thing one cannot name and find the name to give a coding agent, and promise no running variant to an entry that shows none', async ({
   page,
   request,
 }) => {
   // Arrange
-  // The home page's own description, and the site's, which llms.txt and every page without a description carry
-  const pageDescription =
-    'Each entry names a pattern and says what it is used for.'
+  // The home page's lead, which is the site's sentence: the summary of llms.txt and of every page without a description
   const siteDescription =
-    'Interface patterns for developers who build UI with a coding agent: each entry names a pattern and says what it is used for.'
+    'Seen something on a screen that you cannot name? Describe it in your own words and find the name to give a coding agent.'
 
   // Act
   await page.goto('/')
@@ -90,15 +92,19 @@ test('the production home page, its Markdown copy and llms.txt describe each ent
   const llms = await (await request.get('/llms.txt')).text()
 
   // Assert
-  await expect(page.getByText(pageDescription)).toBeVisible()
+  await expect(
+    page.locator('[data-home-page] .page-lead').getByText(siteDescription, {
+      exact: true,
+    }),
+  ).toBeVisible()
   await expect(page.getByText('runs its variants')).toHaveCount(0)
   expect([
-    markdown.includes(
-      `description: Interface patterns for developers who build UI with a coding agent. ${pageDescription}\n`,
-    ),
+    markdown.includes(`description: ${siteDescription}\n`),
     llms.includes(`> ${siteDescription}\n`),
+    llms.includes(`- [Design World](/): ${siteDescription}\n`),
     `${markdown}${llms}`.includes('runs its variants'),
-  ]).toEqual([true, true, false])
+    `${markdown}${llms}`.includes('for developers'),
+  ]).toEqual([true, true, true, false, false])
 })
 
 test('the production home page heads its list with a name that invites the reader nowhere, also while nothing is published, and so does its Markdown copy', async ({

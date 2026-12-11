@@ -859,6 +859,13 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
 - **The main action** is the white pill ("The pill"): "Browse the Atlas" on the home page, "Browse all entries" (the A to Z
   index) on the Atlas, which no longer has the link at the foot of its list. A second pill beside it is dark grey ("See
   every variant"). Home says what the site is for in its headline, never the site's name alone: the tab says the name.
+- **Home's words say the purpose** (`PRODUCT_GOAL.md`, "The purpose", #797). The headline is the question of a person
+  who has seen a thing and cannot name it ("What is that thing called?"), and the lead says what they do here, to every
+  visitor and never "for developers": describe the thing in their own words and find the name to give a coding agent.
+  The lead is the site's sentence (`SITE_DESCRIPTION` of `lib/site.ts`), so the page, its description, its card and
+  `llms.txt` say the same words (`features/home/home-view.test.ts`, `tests/site/home.spec.ts`). It was chosen from
+  three candidates drawn at 390, 768 and 1280px: the headline stands on one line at 768 and 1280px and on two balanced
+  lines at 390px, and the lead ends no line on a lone "a".
 - **The picture is made of the site's own material**: the recorded stills of variants (`variants/<entry>/<variant>.png`),
   never another site's picture and never text laid over a picture. A still is a picture and loads nothing of another page's
   specimen. It stands in a tile, as the Variants index draws it: the still on the second surface (`--s2`) in
@@ -1040,8 +1047,8 @@ and ends with "…" (`truncate` of Blume's `src/og/card.ts`, as the repository's
 word), so a front door's sentence is written to fit whole.
 
 - **The sentence fits.** The site's sentence (`SITE_DESCRIPTION` of `lib/site.ts`, the card's subtitle where a page has
-  none, and the line under the site's name in `llms.txt`), the home page's lead and the Atlas index's description are each
-  at most 139 characters, so that Blume has nothing to cut. `social-cards.test.ts` holds the three.
+  none, and the line under the site's name in `llms.txt`), which is also the home page's lead, and the Atlas index's
+  description are each at most 139 characters, so that Blume has nothing to cut. `social-cards.test.ts` holds them.
 - **Every page has a card with its own sentence, and its head names it.** Blume draws the card of a content page from
   the page's own sentence, and the card of a page it finds under `pages/` from the site's one subtitle (such a page has
   no frontmatter to read). Every page of `pages/` that a search engine may list stands in for a content page at the
