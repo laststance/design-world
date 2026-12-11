@@ -40,9 +40,13 @@ export const VERTICAL_LIST_CLASS =
 export const CENTRED_LIST_CLASS =
   '[&>*:first-child]:ml-auto [&>*:last-child]:mr-auto'
 
-/** One tab: 44px tall, quiet at rest, lit by the pointer, with an underline when chosen and a ring for the keyboard. */
+/**
+ * One tab: 44px tall, quiet at rest, lit by the pointer, with an underline when chosen and a ring for the keyboard. A
+ * press chooses the tab at once, so the press is drawn on the chosen fill, a shade darker and without its underline: a
+ * near-black press looked like a quiet tab at rest, and an underline kept under the press lit it past the hover (#769).
+ */
 export const TAB_CLASS =
-  'relative inline-flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-start rounded-md px-4 text-sm font-medium whitespace-nowrap text-neutral-300 select-none hover:bg-white/10 hover:text-neutral-50 active:brightness-[0.82] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white data-active:bg-white/10 data-active:text-neutral-50 data-active:shadow-[inset_0_-3px_0_0_#f5a524] data-active:hover:bg-white/15 data-active:active:bg-neutral-950 data-active:active:shadow-none data-active:active:brightness-[0.82] data-disabled:cursor-not-allowed data-disabled:text-neutral-500 data-disabled:hover:bg-transparent data-disabled:hover:text-neutral-500 data-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-start rounded-md px-4 text-sm font-medium whitespace-nowrap text-neutral-300 select-none hover:bg-white/10 hover:text-neutral-50 active:brightness-[0.82] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white data-active:bg-white/10 data-active:text-neutral-50 data-active:shadow-[inset_0_-3px_0_0_#f5a524] data-active:hover:bg-white/15 data-active:active:bg-white/10 data-active:active:shadow-none data-active:active:brightness-[0.82] data-disabled:cursor-not-allowed data-disabled:text-neutral-500 data-disabled:hover:bg-transparent data-disabled:hover:text-neutral-500 data-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
 
 /** The panel of the chosen tab, with a ring when the keyboard reaches it. */
 export const PANEL_CLASS =

@@ -133,8 +133,8 @@ test('reads the pixels of a recorded still: the page ground, a card, a blue bar 
   expect(pixelAt(1023, 575)).toEqual([10, 10, 10])
   expect(pixelAt(162, 88)).toEqual([20, 20, 20])
   // The blue of a band of the dial, and the green of the word "Comfortable"
-  expect(pixelAt(200, 174)).toEqual([124, 183, 255])
-  expect(pixelAt(219, 162)).toEqual([95, 208, 138])
+  expect(pixelAt(200, 194)).toEqual([124, 183, 255])
+  expect(pixelAt(219, 182)).toEqual([95, 208, 138])
 })
 
 test('refuses bytes that are no PNG file', () => {

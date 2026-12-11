@@ -1,5 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 
+import { oklabDistance } from '../../lib/colour-vision.ts'
+
 /** The three channels of a pixel, each from 0 to 255: red, green and blue. */
 export type RgbTriple = readonly [number, number, number]
 
@@ -138,6 +140,76 @@ export async function meanLuminanceOfPng(
       picture.channels[offset + 1] ?? 0,
       picture.channels[offset + 2] ?? 0,
     ])
+  }
+  return total / pixels
+}
+
+/**
+ * Stops a comparison of two pictures of different sizes, which cannot be laid over each other: {@link meanAbsoluteDifference}
+ * and {@link meanColourDistanceOfPngs} call it before they compare pixel by pixel.
+ *
+ * @param one - One picture.
+ * @param other - The other picture.
+ * @throws When their widths or heights differ.
+ */
+function assertSameSize(one: PaintedPicture, other: PaintedPicture): void {
+  // Two sizes cannot be laid over each other
+  if (one.width !== other.width || one.height !== other.height) {
+    throw new Error(
+      `the pictures differ in size: ${String(one.width)}x${String(one.height)} and ${String(other.width)}x${String(other.height)}`,
+    )
+  }
+}
+
+/**
+ * Measures how far apart two pictures of one box look: the mean, over their pixels, of each pixel's difference of colour
+ * in OKLab ({@link oklabDistance}: 0 for the same colour, 100 for black against white). Colour and not lightness alone,
+ * since a bar that turns from blue to grey moves its colour more than its lightness, and a reader sees it.
+ *
+ * The feedback walk (`tests/site/specimen-feedback.ts`) calls it to measure how far a press, live or held, stands from
+ * rest beside how far the hover does (#769).
+ *
+ * @param page - The browser page used to decode the PNGs.
+ * @param first - One picture's PNG.
+ * @param second - The other picture's PNG, of the same box.
+ * @returns The mean difference of colour, from 0 (the same picture) to 100 (black against white everywhere).
+ * @throws When the two pictures differ in size, since a difference of two sizes means nothing.
+ *
+ * @example
+ * ```ts
+ * await meanColourDistanceOfPngs(page, pressed, rest) // => 9.6
+ * ```
+ */
+export async function meanColourDistanceOfPngs(
+  page: Page,
+  first: Buffer,
+  second: Buffer,
+): Promise<number> {
+  const [one, other] = await Promise.all([
+    decodePngInPage(page, first),
+    decodePngInPage(page, second),
+  ])
+  assertSameSize(one, other)
+  const pixels = one.width * one.height
+  // An empty picture holds no difference
+  if (pixels === 0) {
+    return 0
+  }
+  let total = 0
+  // Each pixel, row by row
+  for (let at = 0; at < one.channels.length; at += 4) {
+    total += oklabDistance(
+      [
+        one.channels[at] ?? 0,
+        one.channels[at + 1] ?? 0,
+        one.channels[at + 2] ?? 0,
+      ],
+      [
+        other.channels[at] ?? 0,
+        other.channels[at + 1] ?? 0,
+        other.channels[at + 2] ?? 0,
+      ],
+    )
   }
   return total / pixels
 }
@@ -341,12 +413,7 @@ export function meanAbsoluteDifference(
   one: PaintedPicture,
   other: PaintedPicture,
 ): number {
-  // Two sizes cannot be laid over each other
-  if (one.width !== other.width || one.height !== other.height) {
-    throw new Error(
-      `the pictures differ in size: ${String(one.width)}x${String(one.height)} and ${String(other.width)}x${String(other.height)}`,
-    )
-  }
+  assertSameSize(one, other)
   let total = 0
   let counted = 0
   // Each pixel, three channels of its four (the alpha is always full in a picture of a page)

@@ -3404,7 +3404,24 @@ no list of exceptions kept in a test.
   pointer of the element that draws the control (the label) and not of the hidden input: it read the input and passed every
   lit tile, pill and square that showed no hover (the review of round 3, `pr272-mi-101`, `pr268-vl-104`, `pr319-vl-101`: the
   walk listed 135 pages that it had passed). Proof: `tests/site/specimen-feedback.spec.ts` builds a lit radio and a lit
-  label with no hover and finds both.
+  label with no hover and finds both. **A press stands from rest at least a quarter as far as the hover does, and a held
+  press is drawn as a live one** (#769). The distance of two pictures of a control is the mean, over their pixels, of
+  their difference of colour in OKLab (0 to 100). A live press is drawn on the hover's look, since the pointer that
+  presses also hovers, and stands a third to a half as far from rest as the hover, or further. #452 put
+  `brightness(0.82)` in place of each press fill, and a held press (`is-pressed`, `is-active`, `is-press`) took it on
+  rest's look: 0.82 of a near-black ground is near black, so on a dark control with no fill of its own the shade dims
+  only the words and a thin border, a tenth as far as the hover, and the sample named for the press looked like rest
+  beside a plainly lighter hover sample (the plus of `stepper--states`, the Menu of `hamburger-menu--states`, the held
+  event of `agenda-view--week`). A held press names the hover's rule too, as a live press is drawn:
+  `.b.is-hover, .b.is-pressed { background: #333 }` beside `.b:active, .b.is-pressed { filter: brightness(0.82) }`. A
+  press that chooses what it presses is drawn on the chosen look, never on a near-black ground (the tabs of
+  `tabs--scrollable`, whose press turned a tab near black with no underline), and a filled control whose hover is a step
+  lighter presses from its own fill (`hover:bg-red-600 active:bg-red-700 active:brightness-[.82]`), since 0.82 of the
+  hover's step is rest again. Test: the walk measures each live press against its hover, and takes the press class off
+  each held press (`HELD_PRESS_CLASSES` of `lib/held-states.ts`) and lends it the held hover in its place
+  (`HELD_HOVER_CLASS`) to measure it the same way; a held press whose specimen holds no hover for it has nothing to be
+  measured against. Proof: `tests/site/specimen-feedback.spec.ts` builds a live and a held press drawn on rest's look and
+  on the hover's, and finds the two on rest's.
 - **A concept's specimen is operated, and a drawn control works or is a picture** (the audit of version 1, issue
   #530). Every entry has a specimen that a reader operates with a mouse, the keyboard and a finger (`PRODUCT_GOAL.md`:
   "見本は mouse、keyboard、touch で操作できる"). Forty entries had only drawings (Ascender, Cap height, Em and the colour

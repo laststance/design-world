@@ -11,9 +11,11 @@
       <div class="draw lgd" aria-hidden="true">
         <div class="st c4"><i></i><i></i><i></i><i></i></div>
         <div class="ct c4">
-          <span class="bx s4">4</span>
-          <span class="bx s2">2</span><span class="bx s2">2</span>
-          <span class="bx s2">2</span><span class="bx s2">2</span>
+          <span class="bx s4"><span>4</span></span>
+          <span class="bx s2"><span>2</span></span
+          ><span class="bx s2"><span>2</span></span>
+          <span class="bx s2"><span>2</span></span
+          ><span class="bx s2"><span>2</span></span>
         </div>
       </div>
       <p class="note">
@@ -28,9 +30,11 @@
           <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         </div>
         <div class="ct c8">
-          <span class="bx s8">8</span>
-          <span class="bx s3">3</span><span class="bx s5">5</span>
-          <span class="bx s4">4</span><span class="bx s4">4</span>
+          <span class="bx s8"><span>8</span></span>
+          <span class="bx s3"><span>3</span></span
+          ><span class="bx s5"><span>5</span></span>
+          <span class="bx s4"><span>4</span></span
+          ><span class="bx s4"><span>4</span></span>
         </div>
       </div>
       <p class="note">
@@ -46,10 +50,13 @@
           ><i></i><i></i>
         </div>
         <div class="ct c12">
-          <span class="bx s12">12</span>
-          <span class="bx s3">3</span><span class="bx s6">6</span
-          ><span class="bx s3">3</span> <span class="bx s4">4</span
-          ><span class="bx s4">4</span><span class="bx s4">4</span>
+          <span class="bx s12"><span>12</span></span>
+          <span class="bx s3"><span>3</span></span
+          ><span class="bx s6"><span>6</span></span
+          ><span class="bx s3"><span>3</span></span>
+          <span class="bx s4"><span>4</span></span
+          ><span class="bx s4"><span>4</span></span
+          ><span class="bx s4"><span>4</span></span>
         </div>
       </div>
       <p class="note">
@@ -79,8 +86,9 @@
           ><i></i><i></i>
         </div>
         <div class="ct c12">
-          <span class="bx h">Header</span><span class="bx a">Filters</span
-          ><span class="bx b">Results</span>
+          <span class="bx h"><span>Header</span></span
+          ><span class="bx a"><span>Filters</span></span
+          ><span class="bx b"><span>Results</span></span>
         </div>
       </div>
       <p class="note">
@@ -144,6 +152,10 @@
   }
   .sp .wide {
     grid-column: 1/-1;
+  }
+  /* A card that spans the row draws at the row's width: the 12-column grid is drawn larger than the 4-column one */
+  .sp .wide .draw {
+    max-width: none;
   }
   .sp .state {
     font-size: 0.875rem;
@@ -294,6 +306,14 @@
     border-color: #f5f5f5;
     background: transparent;
     font-size: 0.8125rem;
+  }
+  /* A block's words stand on a plate of the drawing's ground: the middle of a block of an even span is a gutter, whose
+     dark stripe would cut a number set on the stripes */
+  .sp .lgd .bx span {
+    padding: 0 4px;
+    /* Concentric with the block's 4px corner about 3px out */
+    border-radius: 2px;
+    background: #0f0f0f;
   }
   .sp .s2 {
     grid-column: span 2;
