@@ -14,9 +14,9 @@
 }
 
 /* Twelve columns, so rows of 1, 2, 3 and 4 tiles each fill the width without leaving a lone tile on the last row
-   (`atlas-view.ts`, `lib/balanced-rows.ts`): one tile across on a phone, rows of 2 and 3 from 40rem (13 areas stand
-   2, 2, 3, 3 and 3) and rows of 3 and 4 from 64rem (3, 3, 3 and 4), keeping the first rows wider and every still
-   readable. */
+   (`atlas-view.ts`, `lib/balanced-rows.ts`): one tile across on a phone, rows of 2 and 3 from 40rem (13 areas and
+   Systems stand 2, 3, 3, 3 and 3) and rows of 3 and 4 from 64rem (3, 3, 4 and 4), keeping the first rows wider and
+   every still readable. */
 [data-atlas-page] .atlas-tiles {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -150,5 +150,162 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-atlas-page] .atlas-tile {
     transition: filter var(--dur-hint) ease-out;
+  }
+}
+
+/* The reading paths (`ReadingPaths.astro`): under the tiles, each path its job, its count and its entries in order. The
+   paths stand one under another on a phone, two across from 48rem and four from 80rem. Each entry is a row whose whole
+   box is its link, 45px high (a finger's target and more than a mouse's), with its number before it and a rule under it;
+   the list reaches 12px past the words on each side for a lit row's shade, and its rules stop at the words' edges, as the
+   rules of every list of link rows do (DESIGN.md, "Link rows"). */
+.atlas-page[data-atlas-page]
+  :where(
+    .reading-paths,
+    .reading-path,
+    .reading-path-steps,
+    .reading-path-steps li
+  ) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atlas-page[data-atlas-page] .reading-path :where(h3, p) {
+  margin: 0;
+}
+
+[data-atlas-page] .reading-paths-lead {
+  max-width: var(--measure);
+  margin-top: var(--space-16);
+  color: var(--fg-2);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+}
+
+[data-atlas-page] .reading-paths {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-40) var(--space-24);
+  margin-top: var(--space-32);
+}
+
+@media (min-width: 48rem) {
+  [data-atlas-page] .reading-paths {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  [data-atlas-page] .reading-paths {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Each path takes three rows of the list's grid (a subgrid): its job, its count and its steps, so that in a row of paths
+   the counts and the first steps stand level, whatever number of lines a job takes. */
+[data-atlas-page] .reading-path {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+
+[data-atlas-page] .reading-path-job {
+  color: var(--fg);
+  font-size: var(--type-heading-4);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+[data-atlas-page] .reading-path-count {
+  margin-top: var(--space-4);
+  color: var(--fg-3);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+[data-atlas-page] .reading-path-steps {
+  position: relative;
+  margin: var(--space-16) calc(-1 * var(--space-12)) 0;
+}
+
+/* The rule above the list and the rule under each row, inset by the 12px the list reaches past the words. */
+[data-atlas-page] .reading-path-steps::before,
+[data-atlas-page] .reading-path-steps > li::before {
+  position: absolute;
+  inset: 0 var(--space-12) auto;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+  content: '';
+}
+
+[data-atlas-page] .reading-path-steps > li::before {
+  inset: auto var(--space-12) 0;
+}
+
+[data-atlas-page] .reading-path-steps > li {
+  position: relative;
+  display: flex;
+  gap: var(--space-12);
+  align-items: baseline;
+  padding: var(--space-10) var(--space-12);
+}
+
+[data-atlas-page] .reading-path-number {
+  min-width: var(--space-16);
+  color: var(--fg-3);
+  font-size: var(--type-ui);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+[data-atlas-page] .reading-path-steps a {
+  color: var(--fg);
+  font-size: var(--type-lead);
+  font-weight: 500;
+  /* Its line and the row's 10px above and below make the row 45px high */
+  line-height: 1.5;
+  text-decoration: underline;
+  text-decoration-color: var(--fg-3);
+  text-underline-offset: 3px;
+}
+
+/* The whole row is the link's target; it reaches below the row by its 1px rule, so that no gap of the list takes a press. */
+[data-atlas-page] .reading-path-steps a::after {
+  position: absolute;
+  inset: 0 0 -1px;
+  content: '';
+}
+
+/* A row the keyboard is on, or the pointer where a pointer hovers, is lit as a row of a list of link rows is. */
+[data-atlas-page] .reading-path-steps > li:focus-within {
+  background: var(--s2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+@media (hover: hover) {
+  [data-atlas-page] .reading-path-steps > li:hover {
+    background: var(--s2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+
+  [data-atlas-page] .reading-path-steps a:hover {
+    text-decoration-color: var(--fg);
+  }
+}
+
+[data-atlas-page] .reading-path-steps > li:has(> a:active) {
+  filter: brightness(var(--press-brightness));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-atlas-page] .reading-path-steps > li {
+    transition:
+      background-color var(--dur-hint) ease-out,
+      box-shadow var(--dur-hint) ease-out,
+      filter var(--dur-hint) ease-out;
   }
 }

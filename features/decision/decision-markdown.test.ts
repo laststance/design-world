@@ -333,6 +333,50 @@ test('the copy Blume writes of the decision on disk holds the article that stand
   ])
 })
 
+test('the Markdown copy of the page decision names, under each variant, the address of the article set in its layout, the second one at an address of its own', () => {
+  // Arrange
+  vi.stubEnv('SITE_URL', '')
+  onTestFinished(() => {
+    vi.unstubAllEnvs()
+  })
+  const context = {
+    frontmatter: {
+      title: 'A long article: contents beside it, or its sections folded?',
+    },
+    children: 'A long article can hand its reader the whole of it at once.',
+  }
+
+  // Act
+  const lines = decisionPageMarkdown(context).split('\n')
+
+  // Assert
+  expect(
+    lines.filter(
+      (line) =>
+        line.startsWith('### ') || line.startsWith('Layout of this article: '),
+    ),
+  ).toEqual([
+    '### Scrollspy states',
+    'Layout of this article: /decisions/contents-beside-or-sections-folded',
+    '### Help list with one or several panels open',
+    'Layout of this article: /decisions/contents-beside-or-sections-folded/accordion--help-list',
+  ])
+})
+
+test('the Markdown copy of a decision with one layout names no layout', () => {
+  // Arrange
+  const context = {
+    frontmatter: { title: 'A skeleton or a spinner?' },
+    children: 'Both say the same thing first.',
+  }
+
+  // Act
+  const markdown = decisionPageMarkdown(context)
+
+  // Assert
+  expect(markdown).not.toContain('Layout of this article')
+})
+
 test('refuses to write a decision for a page whose title is no decision’s', () => {
   // Arrange
   const context = { frontmatter: { title: 'Drawer' }, children: '' }

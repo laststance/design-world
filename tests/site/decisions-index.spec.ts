@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
+import type { Locator } from '@playwright/test'
 
 import { decisionStates } from './content-state.ts'
+import { coloursIn, paintedRegionOf } from './painted-picture.ts'
 
 /** Every decision as its file describes it: the index lists each one. */
 const DECISIONS = decisionStates()
@@ -68,6 +70,8 @@ test('a press on a row’s sentence opens the decision: the whole row is the lin
   const sentence = page
     .locator('[data-decision-id="drawer-over-or-beside"]')
     .getByText('An overlay drawer takes the page away')
+  // The drawer's row is the oldest, below the newer rows: a press lands only where the window shows it
+  await sentence.scrollIntoViewIfNeeded()
   const box = await sentence.boundingBox()
 
   // Act
@@ -183,4 +187,81 @@ for (const width of [390, 768, 1280] as const) {
     // The rules are the pseudo-elements alone: no border of the list or of a row draws a second, longer one
     expect([...new Set(borders)]).toEqual(['0px 0px'])
   })
+}
+
+/** The two ways a row of the Decisions index is lit, each with how a reader lights it and the tags of its test. */
+const LIT_ROWS = [
+  {
+    name: 'under a hovering pointer',
+    // A hover is a pointer's: a touch screen's window has none to light the row with
+    tag: ['@desktop'],
+    light: async (row: Locator): Promise<void> => row.hover(),
+  },
+  {
+    name: 'with the keyboard on its link',
+    tag: [],
+    light: async (row: Locator): Promise<void> => row.getByRole('link').focus(),
+  },
+] as const
+
+// protects=a lit row of /decisions draws its 1px ring whole, its foot included (#694, the review's pr599-dr-101: the row's
+// own rule, a pseudo-element inset 12px at the row's bottom, painted over the ring's foot between the text column's ends);
+// fails_when=any pixel of the bottom line of a lit row is not the ring's colour; no_claim=the shade inside the ring
+for (const width of [390, 768, 1280] as const) {
+  // Each way a row is lit, at each width
+  for (const lit of LIT_ROWS) {
+    test(
+      `at ${String(width)}px a row of the Decisions index ${lit.name} draws its ring whole: the row's bottom line is the ring's colour from end to end`,
+      { tag: [...lit.tag] },
+      async ({ page }) => {
+        // Arrange
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto('/decisions')
+        const row = page.locator('[data-decisions-page] .decisions-row').first()
+        await row.scrollIntoViewIfNeeded()
+
+        // Act
+        await lit.light(row)
+        // The picture is a region of the window in whole CSS px, two past the row's box, read at the screen's own pixels:
+        // a picture of the row alone is cut at its box and scaled to CSS px, which in WebKit leaves out or blends the
+        // ring's foot of a row that ends part way down a CSS px, though the page paints it whole
+        const rowBox = await row.boundingBox()
+        // A row that is not laid out has no picture to read
+        if (rowBox === null) {
+          throw new Error('The Decisions index lays out no row.')
+        }
+        // The row's columns, kept inside its box so that no pixel of the page beside it is read
+        const left = Math.ceil(rowBox.x)
+        const right = Math.floor(rowBox.x + rowBox.width)
+        const top = Math.floor(rowBox.y)
+        const bottom = Math.ceil(rowBox.y + rowBox.height) + 2
+        const picture = await paintedRegionOf(page, {
+          x: left,
+          y: top,
+          width: right - left,
+          height: bottom - top,
+        })
+        const lines = Array.from({ length: picture.height }, (_, line) =>
+          coloursIn(picture, {
+            left: 0,
+            top: line,
+            right: picture.width,
+            bottom: line + 1,
+          }),
+        )
+        // The foot is the lowest line the row paints: the lines under it are the page's black under the row
+        const foot =
+          lines.findLast((line) =>
+            line.some((colour) => colour.join(',') !== '0,0,0'),
+          ) ?? []
+
+        // Assert
+        // One colour along the whole foot: the ring's, which its sides show too
+        expect([...new Set(foot.map((colour) => colour.join(',')))]).toEqual([
+          '58,58,58',
+        ])
+      },
+    )
+  }
 }

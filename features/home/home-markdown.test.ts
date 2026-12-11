@@ -53,7 +53,7 @@ const PART_FILES: readonly ContentFile[] = [
   entryFile('progress-bar', 'Progress bar'),
 ]
 
-test("writes the home page as it is shown: the counts, the pills, the stage's parts with their definitions, and the Atlas with one paragraph of directions and a sentence for each area", () => {
+test("writes the home page as it is shown: the counts, the pills, the stage's parts with their definitions, the Atlas with one paragraph of directions and a sentence for each area, and the panel for agents", () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, ...PART_FILES],
@@ -79,8 +79,45 @@ test("writes the home page as it is shown: the counts, the pills, the stage's pa
         '- [Progress bar](/atlas/components/progress-bar): A progress bar is a part of an interface.',
       ].join('\n'),
       '## Atlas\n\nChoose an area to find a pattern. On an entry page, read what the thing is used for and its checks.\n\n- [Components](/atlas/components), 6 entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.',
+      '## For agents\n\nA coding agent can read any page as Markdown, the whole site as plain text and each variant as JSON, with no key and no account.\n\n- [For agents](/agents)',
     ].join('\n\n'),
   )
+})
+
+test('writes the worked example under the pills, as the page shows it: its label, the description in quotes and the name linked to the entry on the variant whose still the page shows', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, entryFile('drawer', 'Drawer')],
+    variantFiles: [
+      {
+        path: 'variants/drawer/drawer--overlay.json',
+        hasStill: true,
+        data: {
+          id: 'drawer--overlay',
+          entry: 'drawer',
+          title: 'Overlay',
+          origin: 'original',
+          credit: 'Made for this site, November 2026',
+          added: '2026-12-02',
+          keptBecause: 'The page stays in view but dimmed.',
+          platform: 'web',
+          movesByItself: false,
+          stillState: 'open',
+          specimen: 'drawer/Overlay.tsx',
+        },
+      },
+    ],
+  })
+
+  // Act
+  const blocks = homePageList(catalog).split('\n\n')
+
+  // Assert
+  expect(blocks.slice(0, 3)).toEqual([
+    '1 entry in 1 area · 1 variant',
+    '- [Browse the Atlas](/atlas)\n- [See every variant](/variants)',
+    'For example, "Drawer in plain words": [Drawer](/atlas/components/drawer?variant=drawer--overlay)',
+  ])
 })
 
 test('lists only the parts whose entries are published, and no stage at all while none is', () => {
@@ -115,7 +152,7 @@ test('lists only the parts whose entries are published, and no stage at all whil
   expect(listWithNoPart).toBe('')
 })
 
-test('writes the empty state alone under the Atlas heading while the site has no entry, with no counts, pills, parts or directions', () => {
+test('writes the empty state alone under the Atlas heading while the site has no entry, with no counts, pills, example, parts or directions, and keeps the panel for agents', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES],
@@ -126,7 +163,12 @@ test('writes the empty state alone under the Atlas heading while the site has no
   const markdown = homePageList(catalog)
 
   // Assert
-  expect(markdown).toBe('## Atlas\n\nNothing is published yet.')
+  expect(markdown).toBe(
+    [
+      '## Atlas\n\nNothing is published yet.',
+      '## For agents\n\nA coding agent can read any page as Markdown, the whole site as plain text and each variant as JSON, with no key and no account.\n\n- [For agents](/agents)',
+    ].join('\n\n'),
+  )
 })
 
 test('once the site has a base address every link of the home page is absolute', () => {
@@ -145,6 +187,9 @@ test('once the site has a base address every link of the home page is absolute',
   )
   expect(markdown).toContain(
     '[Slider](https://design-world.example/atlas/components/slider)',
+  )
+  expect(markdown).toContain(
+    '[For agents](https://design-world.example/agents)',
   )
   expect(markdown).not.toMatch(/\]\(\//u)
 })

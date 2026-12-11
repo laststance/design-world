@@ -66,6 +66,38 @@ const DRAWER_ROW: InventoryRow = {
   ],
 }
 
+/** The official pages the Material Design file lists, before any of MUI's. */
+const MATERIAL_READ = [
+  {
+    title: 'Material Design 3',
+    url: 'https://m3.material.io/',
+    publisher: 'Google',
+    kind: 'Website',
+    lookFor: 'the sections',
+  },
+  {
+    title: 'Design tokens',
+    url: 'https://m3.material.io/foundations/design-tokens/overview',
+    publisher: 'Material Design 3',
+    kind: 'Guidelines',
+    lookFor: 'the classes of tokens',
+  },
+  {
+    title: 'Color system',
+    url: 'https://m3.material.io/styles/color/system/overview',
+    publisher: 'Material Design 3',
+    kind: 'Guidelines',
+    lookFor: 'the colour roles',
+  },
+  {
+    title: 'Accessibility principles',
+    url: 'https://m3.material.io/foundations/overview/principles',
+    publisher: 'Material Design 3',
+    kind: 'Guidelines',
+    lookFor: 'the principles',
+  },
+]
+
 /** A system as its file reads: Material Design, with Material 3 as its source of names. */
 const MATERIAL_FILE: ContentFile = {
   path: 'content/systems/material-design.mdx',
@@ -90,40 +122,11 @@ const MATERIAL_FILE: ContentFile = {
       { name: 'md.comp.*', says: 'The parts of a component.' },
     ],
     inventorySource: 'material-3',
-    read: [
-      {
-        title: 'Material Design 3',
-        url: 'https://m3.material.io/',
-        publisher: 'Google',
-        kind: 'Website',
-        lookFor: 'the sections',
-      },
-      {
-        title: 'Design tokens',
-        url: 'https://m3.material.io/foundations/design-tokens/overview',
-        publisher: 'Material Design 3',
-        kind: 'Guidelines',
-        lookFor: 'the classes of tokens',
-      },
-      {
-        title: 'Color system',
-        url: 'https://m3.material.io/styles/color/system/overview',
-        publisher: 'Material Design 3',
-        kind: 'Guidelines',
-        lookFor: 'the colour roles',
-      },
-      {
-        title: 'Accessibility principles',
-        url: 'https://m3.material.io/foundations/overview/principles',
-        publisher: 'Material Design 3',
-        kind: 'Guidelines',
-        lookFor: 'the principles',
-      },
-    ],
+    read: MATERIAL_READ,
   },
 }
 
-test('a system page opens with its maker, how much it holds and the first three official pages, and its navigation follows the page’s sections, the Atlas among them', () => {
+test('a system page opens with its maker, how much it holds and the first three official pages, and its navigation follows the page’s sections, its library and the Atlas among them', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MATERIAL_FILE],
@@ -161,6 +164,7 @@ test('a system page opens with its maker, how much it holds and the first three 
     { label: 'Overview', href: '#overview' },
     { label: 'Principles', href: '#principles' },
     { label: 'Tokens', href: '#tokens' },
+    { label: 'MUI', href: '#mui' },
     { label: 'Atlas', href: '#atlas' },
     { label: 'Read', href: '#read' },
   ])
@@ -187,6 +191,7 @@ test('a system page leaves the Atlas out of its facts and its navigation while t
     'Overview',
     'Principles',
     'Tokens',
+    'MUI',
     'Read',
   ])
   expect(view.atlasNames).toEqual([])
@@ -395,4 +400,146 @@ test('chooses opening link layout and measures longest token word for each syste
   expect(longView.openingLinksLayout).toBe('stack-lg')
   expect(longView.longestTokenWord).toBe(24)
   expect(twoView.openingLinksLayout).toBe('pair')
+})
+
+/** MUI's own pages as the Material Design file lists them, after the system's other official pages. */
+const MUI_PAGES = [
+  {
+    title: 'Theming',
+    url: 'https://mui.com/material-ui/customization/theming/',
+    publisher: 'MUI',
+    kind: 'Documentation',
+    lookFor: 'the theme configuration variables',
+  },
+  {
+    title: 'The sx prop',
+    url: 'https://mui.com/system/getting-started/the-sx-prop/',
+    publisher: 'MUI',
+    kind: 'Documentation',
+    lookFor: 'the short names that read the theme',
+  },
+]
+
+/** The entry of one of the screens rebuilt from MUI's page examples. */
+const DASHBOARD_GRID_FILE: ContentFile = {
+  path: 'content/atlas/components/dashboard-grid.mdx',
+  frontmatter: {
+    ...DRAWER_FILE.frontmatter,
+    title: 'Dashboard grid',
+    description: 'A dashboard grid is a page of cards in rows.',
+  },
+}
+
+test('the Material Design page introduces MUI after Tokens: its words, the rebuilt screens as tiles that open their entries on the variant, and MUI’s own pages, which leave the Read section', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      DASHBOARD_GRID_FILE,
+      {
+        ...MATERIAL_FILE,
+        frontmatter: {
+          ...MATERIAL_FILE.frontmatter,
+          read: [...MATERIAL_READ, ...MUI_PAGES],
+        },
+      },
+    ],
+    variantFiles: [
+      {
+        path: 'variants/dashboard-grid/dashboard-grid--admin-page.json',
+        hasStill: true,
+        data: {
+          id: 'dashboard-grid--admin-page',
+          entry: 'dashboard-grid',
+          title: 'An admin overview page',
+          origin: 'original',
+          credit: 'Made for this site, December 2026',
+          added: '2026-12-06',
+          keptBecause: 'It rebuilds a page example.',
+          platform: 'web',
+          movesByItself: false,
+          stillState: 'open',
+          specimen: 'dashboard-grid/admin-page.html',
+        },
+      },
+    ],
+  })
+
+  // Act
+  const view = systemPageView(catalog, [], '/systems/material-design', null)
+
+  // Assert
+  expect(view.library).toMatchObject({
+    name: 'MUI',
+    id: 'mui',
+    count: '1 screen',
+    whatItIsHeading: 'What MUI is',
+    pagesHeading: "MUI's own pages",
+  })
+  expect(
+    view.library?.screens.map((tile) => [tile.address, tile.still]),
+  ).toEqual([
+    [
+      '/atlas/components/dashboard-grid?variant=dashboard-grid--admin-page',
+      '/stills/dashboard-grid--admin-page.png',
+    ],
+  ])
+  expect(view.library?.pageRows).toEqual([
+    {
+      title: 'Theming',
+      address: 'https://mui.com/material-ui/customization/theming/',
+      note: 'Documentation',
+      details: [
+        { label: 'Look for', text: 'the theme configuration variables' },
+      ],
+      titleStyle: '',
+    },
+    {
+      title: 'The sx prop',
+      address: 'https://mui.com/system/getting-started/the-sx-prop/',
+      note: 'Documentation',
+      details: [
+        { label: 'Look for', text: 'the short names that read the theme' },
+      ],
+      titleStyle: '',
+    },
+  ])
+  expect(view.sourceSection.count).toBe('4 sources')
+  expect(view.sourceSection.rows.map(({ publisher }) => publisher)).toEqual([
+    'Google',
+    'Material Design 3',
+    'Material Design 3',
+    'Material Design 3',
+  ])
+  expect(view.facts.at(-1)).toBe('6 sources')
+})
+
+test('a system with no library of its own has no library section, no pill for one and every official page under Read', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      {
+        path: 'content/systems/primer.mdx',
+        frontmatter: {
+          ...MATERIAL_FILE.frontmatter,
+          title: 'Primer',
+          read: [...MATERIAL_READ, ...MUI_PAGES],
+        },
+      },
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const view = systemPageView(catalog, [], '/systems/primer', null)
+
+  // Assert
+  expect(view.library).toBeNull()
+  expect(view.sectionLinks.map(({ label }) => label)).toEqual([
+    'Overview',
+    'Principles',
+    'Tokens',
+    'Read',
+  ])
+  expect(view.sourceSection.count).toBe('6 sources')
 })

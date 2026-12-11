@@ -249,6 +249,115 @@
   line-height: 1.5;
 }
 
+/* A library's section (#486; DESIGN.md, "The system page's library"): what it is and its theming in the two columns of
+   the overview, the parts of its theme as name cards, then two parts under headings of the overview's kind: the screens
+   rebuilt from its examples, as still tiles, and its own pages, as link rows. */
+[data-system-page] .system-library-head {
+  margin-top: var(--space-40);
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+[data-system-page] .system-library-lead {
+  max-width: var(--measure);
+  margin-top: var(--space-6);
+  color: var(--fg);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+/* The screens: one across on a phone, two from 40rem and four from 64rem, each a still shown whole on its own ground (a
+   phone's window stands in the middle of it), the entry's name over the variant's, the meta line and the day, all one
+   link, as a tile of the Variants index is drawn ("A still in a tile"). */
+/* The reset first; the rules below have the same weight and win by coming later. */
+.system-page[data-system-page] :where(.system-screens) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-system-page] .system-screens {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-32) var(--space-24);
+  margin-top: var(--space-20);
+}
+
+@media (min-width: 40rem) {
+  [data-system-page] .system-screens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  [data-system-page] .system-screens {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.system-page[data-system-page] .system-screen-link {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+[data-system-page] .system-screen-art {
+  display: block;
+  margin-bottom: var(--space-4);
+  background: var(--s2);
+  aspect-ratio: 16 / 9;
+}
+
+[data-system-page] .system-screen-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+[data-system-page] .system-screen-title {
+  font-size: var(--type-compact);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+[data-system-page] .system-screen-meta,
+[data-system-page] .system-screen-day {
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+/* A tile under the press darkens as a button does (theme.css). */
+[data-system-page] .system-screen-link:active {
+  filter: brightness(var(--press-brightness));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-system-page] .system-screen-link {
+    transition: filter var(--dur-hint) ease-out;
+  }
+}
+
+/* Under a hovering pointer the title is underlined and the picture's outline rises, as a tile of the Variants index's does. */
+@media (hover: hover) {
+  [data-system-page] .system-screen-link:hover .system-screen-title {
+    text-decoration: underline;
+    text-decoration-color: var(--fg-3);
+    text-underline-offset: 3px;
+  }
+
+  [data-system-page] .system-screen-link:hover .still-picture {
+    outline-color: var(--image-outline-hover);
+  }
+}
+
 /* On a touch screen a pill of the opening is a 44px target, as every pill is (theme.css); the rule above gives it a
    height of its own, which this one puts right again. */
 @media (any-pointer: coarse) {

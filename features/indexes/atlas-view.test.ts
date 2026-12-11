@@ -5,6 +5,7 @@ import { expect, test } from 'vitest'
 
 import {
   buildCatalog,
+  loadCatalog,
   readFrontmatter,
   shownEntries,
 } from '../../lib/catalog.ts'
@@ -17,6 +18,7 @@ import {
   atlasOpening,
   atlasTiles,
   coverOf,
+  SYSTEMS_COVER_VARIANT_ID,
 } from './atlas-view.ts'
 
 // The test files sit in features/indexes/, two levels under the project root
@@ -313,7 +315,7 @@ test('gives an area whose entries have no still no picture, and still a tile wit
   expect(tile).toMatchObject({
     id: 'components',
     label: 'Components',
-    entryCount: '1 entry',
+    count: '1 entry',
     cover: null,
   })
 })
@@ -390,5 +392,139 @@ test('gives each Atlas tile balanced twelve-column spans for three-wide and four
   expect(styles).toEqual([
     '--span-3: 6; --span-4: 6',
     '--span-3: 6; --span-4: 6',
+  ])
+})
+
+/** A system as its file reads, which makes the systems' index live. */
+const SYSTEM_FILE: ContentFile = {
+  path: 'content/systems/primer.mdx',
+  frontmatter: {
+    title: 'Primer',
+    description: 'The design system of a code host.',
+    type: 'system',
+    maker: 'A code host',
+    whatItIs: 'Guidelines, components and tools for building an interface.',
+    servesWhom: 'Designers and engineers who build for the web.',
+    principles: [
+      { name: 'Clarity', says: 'Say one thing at a time.' },
+      { name: 'Craft', says: 'Finish the details.' },
+      { name: 'Care', says: 'Build for everyone.' },
+    ],
+    tokens: [
+      { name: 'base', says: 'The raw values.' },
+      { name: 'functional', says: 'The roles.' },
+      { name: 'component', says: 'The parts.' },
+    ],
+    read: [
+      {
+        title: 'Primer',
+        url: 'https://primer.example/',
+        publisher: 'Primer',
+        kind: 'Website',
+        lookFor: 'the sections',
+      },
+      {
+        title: 'Tokens',
+        url: 'https://primer.example/tokens',
+        publisher: 'Primer',
+        kind: 'Guidelines',
+        lookFor: 'the token names',
+      },
+    ],
+  },
+}
+
+test('stands Systems last on the Atlas while a system is published: its name, the number of systems, its sentence, a link to the systems’ index and the crop of the design tokens’ still', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer', 'components'),
+      entryFile('design-tokens', 'Design tokens', 'layout'),
+      SYSTEM_FILE,
+    ],
+    variantFiles: [
+      variantFile('drawer--states', 'drawer'),
+      variantFile('design-tokens--sets', 'design-tokens', {
+        areaCrop: { x: 190, y: 316, width: 384 },
+      }),
+    ],
+  })
+
+  // Act
+  const systems = atlasTiles(catalog).at(-1)
+
+  // Assert
+  expect(systems).toMatchObject({
+    id: 'systems',
+    label: 'Systems',
+    address: '/systems',
+    description: 'The design systems, one page for each.',
+    count: '1 system',
+    titleStyle: '',
+    coverStyle: '--crop-zoom:2.66667;--crop-left:0.49479;--crop-top:0.82292',
+  })
+  expect(systems?.cover?.address).toBe(
+    '/atlas/layout/design-tokens?variant=design-tokens--sets',
+  )
+})
+
+test('draws no Systems tile while no system is published, so that the Atlas links no empty page', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, entryFile('drawer', 'Drawer', 'components')],
+    variantFiles: [variantFile('drawer--states', 'drawer')],
+  })
+
+  // Act
+  const ids = atlasTiles(catalog).map((tile) => tile.id)
+
+  // Assert
+  expect(ids).toEqual(['components'])
+})
+
+test('lays out the Systems tile with the areas: three tiles stand in one row at both widths, the wider rows first', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('grid', 'Grid', 'layout'),
+      entryFile('drawer', 'Drawer', 'components'),
+      SYSTEM_FILE,
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const styles = atlasTiles(catalog).map((tile) => [tile.id, tile.tileStyle])
+
+  // Assert
+  expect(styles).toEqual([
+    ['components', '--span-3: 4; --span-4: 4'],
+    ['layout', '--span-3: 4; --span-4: 4'],
+    ['systems', '--span-3: 4; --span-4: 4'],
+  ])
+})
+
+test('the Systems tile of the real catalog stands last, counts every system and shows a crop of the published design tokens’ still', () => {
+  // Arrange
+  const catalog = loadCatalog()
+
+  // Act
+  const systems = atlasTiles(catalog).at(-1)
+  const cover = catalog.variants.find(
+    (variant) => variant.id === SYSTEMS_COVER_VARIANT_ID,
+  )
+
+  // Assert
+  expect(SYSTEMS_COVER_VARIANT_ID).toBe('design-tokens--sets')
+  expect([cover?.hasStill, cover?.areaCrop]).toEqual([
+    true,
+    { x: 190, y: 316, width: 384 },
+  ])
+  expect([systems?.label, systems?.count, systems?.cover?.still]).toEqual([
+    'Systems',
+    '8 systems',
+    '/stills/design-tokens--sets.png',
   ])
 })

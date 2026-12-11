@@ -1,0 +1,47 @@
+---
+/**
+ * Cards whose headings are names as code writes them (a token family, a part of a library's theme): each name in `<code>`
+ * with a break opportunity after each of its parts ({@link tokenNameParts}), so that a long identifier wraps between its
+ * parts and never inside a word, and the site's words under it. The columns come from the number of cards and the longest
+ * name ({@link cardColumnsStyle}).
+ *
+ * Rendered by {@link SystemPage} for a system's token families and for the parts of its library's theme.
+ *
+ * @example
+ * ```astro
+ * <NameCards cards={[{ name: 'md.sys.*', says: 'System tokens.' }]} longestWord={8} />
+ * ```
+ */
+import { cardColumnsStyle } from './card-columns.ts'
+import { tokenNameParts } from './system-view.ts'
+
+interface Props {
+  /** The cards: the name as code writes it, and what it does in the site's words. */
+  cards: readonly { readonly name: string; readonly says: string }[]
+  /** The character length of the longest unbroken name, which keeps the cards wide enough at 768px. */
+  longestWord: number
+}
+
+const { cards, longestWord } = Astro.props
+---
+
+<ul
+  class="system-cards system-tokens"
+  style={cardColumnsStyle(cards.length, longestWord)}
+>
+  {cards.map((card) => (
+    <li>
+      <h3>
+        <code>
+          {tokenNameParts(card.name).map((part) => (
+            <>
+              {part}
+              <wbr />
+            </>
+          ))}
+        </code>
+      </h3>
+      <p>{card.says}</p>
+    </li>
+  ))}
+</ul>

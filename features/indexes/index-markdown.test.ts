@@ -161,6 +161,84 @@ test('writes the Atlas index as the page shows it: the lead, the counts, the lin
   )
 })
 
+test('writes Systems after the areas and the reading paths under them on the Atlas index, as the page shows them', () => {
+  // Arrange
+  const pathEntry = (id: string, title: string): ContentFile => ({
+    path: `content/atlas/components/${id}.mdx`,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      title,
+      description: `A ${title.toLowerCase()} is a part of a form.`,
+      notTheSameAs: [],
+    },
+  })
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      pathEntry('form', 'Form'),
+      pathEntry('text-input', 'Text input'),
+      pathEntry('error-message', 'Error message'),
+      {
+        path: 'content/systems/primer.mdx',
+        frontmatter: {
+          title: 'Primer',
+          description: 'The design system of a code host.',
+          type: 'system',
+          maker: 'A code host',
+          whatItIs: 'Guidelines, components and tools.',
+          servesWhom: 'Designers and engineers.',
+          principles: [
+            { name: 'Clarity', says: 'Say one thing at a time.' },
+            { name: 'Craft', says: 'Finish the details.' },
+            { name: 'Care', says: 'Build for everyone.' },
+          ],
+          tokens: [
+            { name: 'base', says: 'The raw values.' },
+            { name: 'functional', says: 'The roles.' },
+            { name: 'component', says: 'The parts.' },
+          ],
+          read: [
+            {
+              title: 'Primer',
+              url: 'https://primer.example/',
+              publisher: 'Primer',
+              kind: 'Website',
+              lookFor: 'the sections',
+            },
+            {
+              title: 'Tokens',
+              url: 'https://primer.example/tokens',
+              publisher: 'Primer',
+              kind: 'Guidelines',
+              lookFor: 'the token names',
+            },
+          ],
+        },
+      },
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const blocks = atlasAreasList(catalog).split('\n\n')
+
+  // Assert
+  expect(blocks.slice(3)).toEqual([
+    [
+      '- [Components](/atlas/components), 3 entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.',
+      '- [Systems](/systems), 1 system: The design systems, one page for each.',
+    ].join('\n'),
+    '## Reading paths',
+    'Each path is one job and the entries to read for it, in order.',
+    '### Build a form',
+    [
+      '1. [Form](/atlas/components/form)',
+      '2. [Text input](/atlas/components/text-input)',
+      '3. [Error message](/atlas/components/error-message)',
+    ].join('\n'),
+  ])
+})
+
 test('writes the empty state on the Atlas index while the site has no entry', () => {
   // Arrange
   const catalog = buildCatalog({

@@ -3,9 +3,9 @@
  * The Atlas index's body, in the site's frame at the whole width: the opening (the eyebrow, the headline at the display
  * step, the lead, the counts and the main action, the white pill to every entry by name), one tile for each area with
  * something published (the part of the still of the variant marked `areaCover` that its `areaCrop` boxes, inside a
- * box with the image outline, its name as the tile's link, its number of entries and its sentence), and the newest
- * decisions. "Nothing is published yet." alone replaces the tiles while there is none, so
- * that the page links nowhere empty.
+ * box with the image outline, its name as the tile's link, its number of entries and its sentence) and a last tile for
+ * Systems while a system is published, the reading paths ({@link ReadingPaths}) and the newest decisions. "Nothing is
+ * published yet." alone replaces the tiles while there is none, so that the page links nowhere empty.
  *
  * Registered as an MDX component in components.ts and used as the only body of `content/atlas/index.mdx`, from which
  * Blume writes the page's Markdown copy ({@link atlasAreasMarkdown}), search record and `llms.txt` line; the route
@@ -28,6 +28,7 @@ import {
 import './atlas.css'
 import DecisionLinks from './DecisionLinks.astro'
 import { NOTHING_PUBLISHED } from './index-lists.ts'
+import ReadingPaths from './ReadingPaths.astro'
 import '../page-opening/page-opening.css'
 import './index-page.css'
 
@@ -76,7 +77,7 @@ const tiles = atlasTiles(catalog)
               {tile.label}
             </span>
           </a>
-          <p class="atlas-tile-count">{tile.entryCount}</p>
+          <p class="atlas-tile-count">{tile.count}</p>
           <p class="atlas-tile-description">{tile.description}</p>
         </li>
       ))}
@@ -84,5 +85,6 @@ const tiles = atlasTiles(catalog)
   ) : (
     <p class="index-empty not-prose">{NOTHING_PUBLISHED}</p>
   )}
+  <ReadingPaths />
   <DecisionLinks />
 </div>

@@ -648,6 +648,19 @@ the measure; its tables, whose words stand in columns, at the column's width, th
 read), then the entry page's sections: Read and Used for (each entry the variants belong to, once, with its name,
 which leads to the entry, and what it is used for).
 
+A page decision is a decision whose own page is its specimen (`PAGE_DECISIONS` of `features/decision/article-layouts.ts`,
+the one table that names one): it sets its article in one layout for each variant it compares. Its own address shows
+the first layout, the contents beside the article as above; each other layout stands at `/decisions/<slug>/<variant
+id>` (`pages/decisions/[slug]/[variant].astro`), the same page with its reading part set another way, which asks a
+search engine not to list it, so that no sitemap, search record or line of `llms.txt` names it; the decision's Markdown
+copy names each layout's address under its variant. The folded layout has no contents: the text is one column 760px
+wide in the middle, and each second-level section is a native disclosure, closed, whose summary holds the section's
+heading at its step with a chevron at its end that points right while the section is closed and down while it is open,
+a hairline under each. Above the article of either layout stands the switch: "Layout of this article" (14px, the second
+grey) and a dark pill for each layout, named by the entry its variant belongs to. The pill of the page on screen is
+`aria-current="page"`, lighter (`--line-2`) and underlined, never told by its colour alone; each pill leads to its
+layout's address with the fragment `#article-layout`, so that the next page opens on the switch.
+
 ## The Galleries page and a pick page
 
 - The Galleries page (`/galleries`) is a documentation page in the frame beside the page tree, as the Atlas index is: the
@@ -721,6 +734,9 @@ width (`features/page-opening/page-opening.css`), set at the left (`page-opening
   as an index row of the Atlas is, and the whole row is the link's target. Its rules, over the list and under each row,
   end at the text column as the rules of every list of link rows do ("Link rows"), and the page has no pager ("The
   pager"), so its last row keeps the rule under it.
+  A row's rule never paints over its own ring: the rule lies over the row's box, so it is not drawn while the row is
+  lit, and the ring's foot is one colour from end to end (the review's `pr599-dr-101`;
+  `tests/site/decisions-index.spec.ts` reads the foot's pixels at 390, 768 and 1280px).
 - **Variants**: the controls stand under the opening, then the tiles. Origin and platform are rows of pills that
   toggle (the chosen one is lighter and underlined, never colour alone), each with the number of variants it shows;
   area is a list to pick from, since a dozen areas do not fit a row. Each offers only the values a variant has. While
@@ -787,9 +803,23 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
   by Enter and Space, and by a tap. On the home page it stands 32px under the facts, in the middle, at most 36rem wide (the
   whole column on a phone), on the third surface, with the pills 24px under it (`features/home/home.css` says where it
   stands; the field's look is its own style sheet). It is no white control.
-- **The order of the home page** is the headline, the lead, the facts, the field, the pills, the stage ("Home's parts",
-  48px under the pills), the section "Atlas" (its heading, the one paragraph that leads into its rows, then the rows) and
-  the section "Decisions".
+- **The order of the home page** is the headline, the lead, the facts, the field, the pills, the worked example (40px
+  under the pills, the last block of the opening), the stage ("Home's parts", 48px under the example), the section "Atlas"
+  (its heading, the one paragraph that leads into its rows, then the rows), the section "Decisions" and the panel for
+  agents.
+- **The worked example** (#483, the owner's choice B of 2026-11-30) shows what the field does before a reader types: the
+  label "For example" (14px, the third grey), a description in straight quotes (17px, the second grey), the name it returns
+  (22px, weight 500) and the still of one of the entry's variants, shown whole, in the box with the image outline, as wide
+  as the field (36rem at most). The description is the entry's own first `describedAs` phrase and the name its title, read
+  from the catalog by the two ids of `features/home/home-view.ts` (`drawer`, `drawer--overlay`); the page writes out the
+  label alone. The whole example is one link, to the entry opened on that variant: the name is the link's words, its box
+  spans the four rows (a subgrid), so that the keyboard's ring surrounds all of it, and its stretched `::after` takes the
+  press. The still's alternative text is empty, since the name says what it is. It is not drawn while the entry, the
+  variant or its still is not published.
+- **The panel for agents** closes the home page: a panel on the first surface with a 1px `--line` border and the panel
+  radius, 64px under the decisions, holding the heading "For agents" (the page's own title, `ABOUT_PAGES` of `lib/site.ts`),
+  one sentence of what the page offers an agent (balanced, as a centred line is) and a dark pill of the same words to
+  `/agents`, all set in the middle. The page keeps its one white control in the opening.
 - **The facts come from the catalog**: how many entries in how many areas, how many variants, how many decisions. No number
   is written out. With nothing published the facts go, and so does every pill that would lead to an empty place (each asks
   `isLive`); the page says "Nothing is published yet." in the place of its lists.
@@ -804,13 +834,14 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
   link that opens the entry on that variant. The Variants index shows the still whole, the Atlas the centre of it ("A
   still in a tile"). The tile's picture is no control, and its alternative text is empty, since the
   link's words name it. The first pictures, the ones in the first screen, load at once; the others as the page scrolls.
-  - **The home page** is the exception: its picture is a piece that runs, the stage "Try the parts" ("Home's parts"),
-    and it has no still and no `img`. A page says each thing once, and a recorded window scaled to a third showed nothing
-    of what the parts do.
-  - **The Atlas** shows one tile for each live area, in the Atlas's order, in a twelve-column balanced-row grid
-    (`features/indexes/atlas-view.ts`, `atlas.css`) so no trailing area stands alone as an orphan tile: one across on a
-    phone, rows of 2 and 3 from 40rem (13 areas stand 2, 2, 3, 3 and 3), and rows of 3 and 4 from 64rem (3, 3, 3 and 4),
-    keeping the first rows wider and every still within its scale bounds. Its picture is the still of the variant that
+  - **The home page** is the exception: its main picture is a piece that runs, the stage "Try the parts" ("Home's parts"),
+    and it holds one still, the worked example's, which shows one answer of the field and loads at once. A recorded window
+    scaled to a third showed nothing of what the parts do, so no still stands for the stage.
+  - **The Atlas** shows one tile for each live area, in the Atlas's order, then a tile for Systems while a system is
+    published, in a twelve-column balanced-row grid (`features/indexes/atlas-view.ts`, `atlas.css`) so no trailing tile
+    stands alone as an orphan: one across on a phone, rows of 2 and 3 from 40rem (13 areas and Systems stand 2, 3, 3, 3
+    and 3), and rows of 3 and 4 from 64rem (3, 3, 4 and 4), keeping the first rows wider and every still within its scale
+    bounds. Its picture is the still of the variant that
     carries `areaCover` (one mark for each live area, chosen by looking at the stills), shown as the part of it that
     `areaCrop` boxes, in the box with the image outline ("A still in a tile"); where an area has no mark, the first wide
     still of the entry that has the most variants (a rule over the catalog, never a list of names, so that a new entry
@@ -818,6 +849,20 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
     number of entries (14px, the third grey) and the area's sentence (17px, the second grey, at the measure). The link's
     box is the whole tile, so that the keyboard's ring and the pointer's answer surround all of it ("Feedback: hover,
     press and focus").
+  - **Systems** is the twelfth area of the design: it holds system pages and not entries, so its tile links `/systems`
+    (the top bar's own link to the section) and counts systems ("8 systems", the count the systems' index gives itself),
+    while the facts still count the areas that hold entries. Its picture is the part of the still of `design-tokens--sets`
+    (`SYSTEMS_COVER_VARIANT_ID`) that the variant's `areaCrop` boxes; the variant carries no `areaCover`, since its entry
+    stands in Styles, whose cover stays. Its title shares no name with another page's (#482).
+- **The reading paths** stand under the Atlas's tiles, before its decisions, under the heading "Reading paths" and one
+  sentence: four jobs, each a heading (22px, weight 500) with the number of its entries and its entries in order, as an
+  ordered list of rows (#487). A row is the step's number (14px, the third grey, no part of the link) and the entry's name
+  as its link (17px, weight 500, underlined); the link's `::after` makes the whole row its target, 45px high, and a row is
+  lit under the keyboard and a hovering pointer as a row of "Link rows" is, with its rules inset to the words. The paths
+  stand one under another on a phone, two across from 48rem and four from 80rem. They are a typed table of entry ids
+  (`READING_PATHS` of `features/indexes/reading-paths.ts`), each found through the catalog: an entry not published is left
+  out and the rest numbered without a gap, and a path left with fewer than three is not drawn. The Atlas's Markdown copy
+  lists them as numbered lists.
 - **An area is a name, a sentence and a count** wherever a list shows one: the home page's "Atlas" list (rows, in two
   columns from 48rem: "Link rows"), the Atlas's tiles and the lead of the area's own index page. The sentence is
   `AREA_DESCRIPTIONS` of `lib/schemas.ts`, written once in the site's own words, and each area's index page says the same
@@ -828,7 +873,8 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
   under them while there are more. No section stands while no decision is published. An entry page links the decisions that
   compare it ("The entry page").
 - **Proof.** `tests/site/front-doors.spec.ts` opens both pages at 390, 768 and 1280px and holds the headline and its step,
-  the one white pill, the stage on the home page and the stills on the Atlas, the sentence of each area, the link to the decision, axe and the page's width;
+  the one white pill, the worked example, the stage and the panel for agents on the home page, the stills, the Systems
+  tile and the reading paths on the Atlas, the sentence of each area, the link to the decision, axe and the page's width;
   `tests/site/shell.spec.ts` counts the white controls of every page of the build; `features/home/home-view.test.ts` and
   `features/indexes/atlas-view.test.ts` hold what the catalog gives each page.
 
@@ -879,13 +925,39 @@ on the page of its own entry ("Each page loads the code of its own specimen only
   every state still shows.
 - **Script.** One module, `features/home/home-parts.ts`, bundled for the home page alone, with its listeners on the
   document and all its state in the page's own marks (`data-active`, `data-tried`, the stepper's value and the bar's value),
-  so that a stage that a swap of the client router brings is answered with no second call. Home's script grows by 4 KB at most
-  and its images fall to none. Where no script runs (`@media (scripting: none)`) the radios, the slider, the switch and the
+  so that a stage that a swap of the client router brings is answered with no second call. Home's script grows by 4 KB at most,
+  and its one image is the worked example's still ("The opening of a front door"). Where no script runs (`@media (scripting: none)`) the radios, the slider, the switch and the
   checkbox still work and the stepper and the count, which need it, are not drawn.
 - **Proof.** `features/home/home-parts-view.test.ts` holds what the catalog gives the stage, `features/home/home-parts.test.ts`
   the marking, the count and the stepper, `tests/site/home-parts.spec.ts` each part by mouse, by keyboard and by touch,
   the caption that moves nothing, the count, reduced motion, axe and the page's width, and `tests/site/front-doors.spec.ts`
   the home page's order and that no sentence stands outside a heading.
+
+## The system page's library
+
+A system whose design a library builds in code introduces that library in a section of its own, after Tokens: on
+`/systems/material-design`, MUI (#486; the owner's answer A4). The section's words, the parts of the library's theme and the
+ids of its rebuilt screens are a typed table keyed by the system's id (`SYSTEM_LIBRARIES` of
+`features/system/system-libraries.ts`), so that no other code names a system; a system with no row has no section and no
+pill.
+
+- **What it holds**: the section's pill in the page's navigation, its heading (the library's name) with the number of its
+  screens, then what the library is and its theming in the two columns of the overview ("What MUI is", "Theming and
+  tokens"), the parts of its theme as name cards (the tokens' cards: `palette`, `typography`, `spacing`, `breakpoints`,
+  `cssVariables`, `sx`), the screens rebuilt from its examples and the library's own pages.
+- **The screens** are still tiles, each as a tile of the Variants index is drawn (`VariantTileLink.astro`: the still whole
+  on the second surface with the image outline, the entry's name over the variant's, the meta line and the day), one
+  link to the entry opened on that variant; one across on a phone, two from 40rem, four from 64rem. A screen whose variant
+  is not published, or has no still, is left out. They are rebuilt on the site's own stack, so the page loads no MUI.
+- **The library's own pages** are the system's `read` rows of the library's publisher (`MUI`), drawn as link rows (their
+  kind, then "Look for"); the Read section keeps the rest and counts its own rows, so the weekly link check reads them
+  with the system's other pages.
+- **Pictures**: a system page holds no picture but the site's own stills of its rebuilt screens, and never a logo, an icon
+  outside a button or another site's picture. `tests/site/systems.spec.ts` holds the seven other systems to none and
+  Material Design to the four stills it names.
+- **Proof.** `features/system/system-view.test.ts` and `system-markdown.test.ts` hold the section, its screens and the
+  split of the sources; `features/system/system-libraries.test.ts` fails when a screen names no published variant with a
+  still; `tests/site/systems.spec.ts` opens the page.
 
 ## The "Page not found" page
 
@@ -2933,7 +3005,7 @@ between things: a card with its border, a pair of rings with their words, a gaug
   no `areaCrop`, and the fallback's still, are shown whole.
 - **The size.** A crop is 304 to 608px wide: a tile of 377px (1280px) enlarges the narrowest by a quarter at most (the
   print stays crisp) and a tile of 342px (390px) draws the widest at 0.55 or more (the 13px print of a specimen stays at
-  about 7px). At 1280px the 13 crops are drawn at 0.81 to 1.18 of their size.
+  about 7px). At 1280px the 14 crops (13 areas and Systems) are drawn at 0.72 to 1.24 of their size.
 - **The picture is CSS only.** The image is made `--crop-zoom` times as wide and as high as its box (the still's width
   over the crop's) and moved left and up by `--crop-left` and `--crop-top`, which are where the crop starts in widths of the
   crop (a margin given as a share is a share of the box's width, upwards too). The three come from the tile's `style`

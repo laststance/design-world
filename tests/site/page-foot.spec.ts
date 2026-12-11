@@ -15,7 +15,8 @@ const WIDTHS = [390, 768, 1280] as const
 
 /**
  * The pages that a list of rows ends above the pager: the five area indexes the scan named twice over, three more, the
- * Changelog, and the home page and the Atlas index, whose list of decisions ends them above the pager they now carry.
+ * Changelog, the Atlas index, whose list of decisions ends it above the pager it now carries, and the home page, whose
+ * list of decisions the panel for agents follows (#483): there the read starts under the panel, a box of its own.
  * The Decisions index has no pager (DESIGN.md, "The pager"): its last row keeps its rule, which
  * `tests/site/decisions-index.spec.ts` reads.
  */
@@ -64,7 +65,8 @@ async function pageAt(browser: Browser, width: number): Promise<Page> {
 
 /**
  * Reads the rules (a drawn border of 1px or more) that lie between the last row of the page's list and the top of its
- * pager, the pager's own included, each named by its element and its distance below the last row's top.
+ * pager, the pager's own included, each named by its element and its distance below the last row's top; on the home page,
+ * whose panel for agents follows its list (#483), the distance below the panel's foot.
  *
  * Called by the test of the foot of the pages ended by a list, once the page is at rest, and by the proof that the read
  * counts a rule too many and a rule too few.
@@ -82,7 +84,7 @@ async function rulesAboveThePager(page: Page): Promise<string[] | null> {
     const pager = document.querySelector('nav[aria-label="Pagination"]')
     const rows = [
       ...document.querySelectorAll(
-        '.link-rows > li, .versions > li:not([hidden]), .decisions-row, .a-to-z-group:last-child .a-to-z-link',
+        '.link-rows > li, .versions > li:not([hidden]), .decisions-row, .a-to-z-group:last-child .a-to-z-link, [data-home-agents]',
       ),
     ]
     const lastRow = rows.at(-1)
@@ -90,8 +92,12 @@ async function rulesAboveThePager(page: Page): Promise<string[] | null> {
     if (!pager || !lastRow) {
       return null
     }
-    // The rule under the row before the last one lies on the last row's top edge, so the read starts a pixel inside it
-    const from = lastRow.getBoundingClientRect().top + scrollY + 1
+    // The rule under the row before the last one lies on the last row's top edge, so the read starts a pixel inside
+    // it; a closing panel is a box whose border is its own, so the read starts a pixel under the panel
+    const lastEdge = lastRow.matches('[data-home-agents]')
+      ? lastRow.getBoundingClientRect().bottom
+      : lastRow.getBoundingClientRect().top
+    const from = lastEdge + scrollY + 1
     const to = pager.getBoundingClientRect().top + scrollY
     // A rule is a visible border of at least 1px that is drawn
     const isRule = (width: string, style: string, color: string): boolean =>

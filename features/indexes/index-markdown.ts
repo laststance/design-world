@@ -11,7 +11,7 @@ import { markdownLink } from '../../lib/markdown.ts'
 import { siteUrlFrom } from '../../lib/site.ts'
 
 import { aToZView } from './a-to-z.ts'
-import { ATLAS_LEAD, atlasOpening } from './atlas-view.ts'
+import { ATLAS_LEAD, atlasOpening, atlasTiles } from './atlas-view.ts'
 import { DECISIONS_INDEX_LEAD } from './decisions-index.ts'
 import {
   areaEntryLinks,
@@ -23,28 +23,39 @@ import {
   NOTHING_PUBLISHED,
 } from './index-lists.ts'
 import type { AreaLink } from './index-lists.ts'
+import {
+  READING_PATHS_HEADING,
+  READING_PATHS_LEAD,
+  readingPaths,
+} from './reading-paths.ts'
+
+/** A place as a list of areas writes it: its name, its address, what it holds counted and its sentence. */
+type PlaceItem = Pick<AreaLink, 'label' | 'address' | 'description'> & {
+  /** "2 entries", or "8 systems" for Systems. */
+  readonly count: string
+}
 
 /**
- * Writes the list of areas as Markdown items, each linked, with its number of entries and its sentence: what the page's
- * rows show.
+ * Writes a list of places as Markdown items, each linked, with what it holds counted and its sentence: what the page's
+ * rows and tiles show.
  *
  * {@link liveContentsList} and {@link atlasAreasList} call it, so that the two copies write an area the same way.
  *
- * @param links - The live areas.
+ * @param places - The live areas, and on the Atlas Systems after them.
  * @param siteUrl - The site's base address, or nothing while no domain is chosen.
- * @returns One Markdown list item for each area.
+ * @returns One Markdown list item for each place.
  *
  * @example
  * ```ts
- * areaItems(liveAreaLinks(catalog))
+ * areaItems(atlasTiles(catalog))
  * // => '- [Components](/atlas/components), 2 entries: The parts an interface is built from, ...'
  * ```
  */
-function areaItems(links: readonly AreaLink[], siteUrl?: string): string {
-  return links
+function areaItems(places: readonly PlaceItem[], siteUrl?: string): string {
+  return places
     .map(
-      (link) =>
-        `- ${markdownLink(link.label, absoluteAddress(link.address, siteUrl))}, ${link.entryCount}: ${link.description}`,
+      (place) =>
+        `- ${markdownLink(place.label, absoluteAddress(place.address, siteUrl))}, ${place.count}: ${place.description}`,
     )
     .join('\n')
 }
@@ -73,7 +84,8 @@ export function liveContentsList(catalog: Catalog, siteUrl?: string): string {
   if (lead === null) {
     return NOTHING_PUBLISHED
   }
-  return `${lead}\n\n${areaItems(links, siteUrl)}`
+  const places = links.map((link) => ({ ...link, count: link.entryCount }))
+  return `${lead}\n\n${areaItems(places, siteUrl)}`
 }
 
 /**
@@ -108,8 +120,45 @@ export function decisionLinksList(catalog: Catalog, siteUrl?: string): string {
 }
 
 /**
+ * Writes the Atlas index's reading paths as Markdown under their heading, as the page shows them: the words that lead into
+ * them, then each path's job as a heading over its entries in order, as a numbered list of links.
+ *
+ * {@link atlasAreasList} calls it; tests call it with plain catalogs.
+ *
+ * @param catalog - The catalog.
+ * @param siteUrl - The site's base address, or nothing while no domain is chosen.
+ * @returns The Markdown section; an empty string while no path stands, as the page shows no section.
+ *
+ * @example
+ * ```ts
+ * readingPathsList(catalog)
+ * // => '## Reading paths\n\nEach path is one job ...\n\n### Build a form\n\n1. [Form](/atlas/components/form)\n2. ...'
+ * ```
+ */
+function readingPathsList(catalog: Catalog, siteUrl?: string): string {
+  const paths = readingPaths(catalog)
+  // No path, no section: the page shows none either
+  if (paths.length === 0) {
+    return ''
+  }
+  const blocks = paths.map((path) => {
+    const steps = path.steps
+      .map(
+        (step) =>
+          `${String(step.number)}. ${markdownLink(step.title, absoluteAddress(step.address, siteUrl))}`,
+      )
+      .join('\n')
+    return `### ${path.job}\n\n${steps}`
+  })
+  return [`## ${READING_PATHS_HEADING}`, READING_PATHS_LEAD, ...blocks].join(
+    '\n\n',
+  )
+}
+
+/**
  * Writes the Atlas index as Markdown, as the page shows it: the lead, the counts, the link to every entry by name, each
- * live area linked with its number of entries and its sentence, and the decisions; or the empty state.
+ * live area linked with its number of entries and its sentence, then Systems with its number of systems, the reading
+ * paths and the decisions; or the empty state.
  *
  * {@link atlasAreasMarkdown} calls it for the Atlas index's Markdown copy; tests call it with plain catalogs.
  *
@@ -123,9 +172,9 @@ export function decisionLinksList(catalog: Catalog, siteUrl?: string): string {
  * ```
  */
 export function atlasAreasList(catalog: Catalog, siteUrl?: string): string {
-  const links = liveAreaLinks(catalog)
-  // Without a live area the copy says what the page says: nothing is published yet
-  if (links.length === 0) {
+  const tiles = atlasTiles(catalog)
+  // Without a tile the copy says what the page says: nothing is published yet
+  if (tiles.length === 0) {
     return NOTHING_PUBLISHED
   }
   const { counts, mainAction } = atlasOpening(catalog)
@@ -141,7 +190,8 @@ export function atlasAreasList(catalog: Catalog, siteUrl?: string): string {
             absoluteAddress(mainAction.address, siteUrl),
           ),
         ]),
-    areaItems(links, siteUrl),
+    areaItems(tiles, siteUrl),
+    readingPathsList(catalog, siteUrl),
     decisionLinksList(catalog, siteUrl),
   ]
     .filter((block) => block !== '')

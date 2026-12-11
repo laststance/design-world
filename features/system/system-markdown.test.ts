@@ -132,7 +132,7 @@ const MATERIAL_FILE: ContentFile = {
   },
 }
 
-test('the Markdown copy of a system carries its sentence, its maker, what it is and whom it serves, what it could not source, its principles and tokens, the Atlas entries it has a name for and its sources', () => {
+test('the Markdown copy of a system carries its sentence, its maker, what it is and whom it serves, what it could not source, its principles and tokens, its library, the Atlas entries it has a name for and its sources', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MATERIAL_FILE],
@@ -170,6 +170,19 @@ test('the Markdown copy of a system carries its sentence, its maker, what it is 
       '- `md.sys.*`: The decisions.',
       '- `md.comp.*`: The parts of a component.',
       '',
+      '## MUI',
+      '',
+      "What MUI is: Material UI is MUI's open-source library of React components built to Google's Material Design. It follows Material Design 2, not the third version this page describes, so its parts and the M3 guidelines differ in places. Its components come ready to use, and a team reshapes them through one theme rather than component by component.",
+      '',
+      'Theming and tokens: A theme is one object that every component reads. createTheme takes the parts a team writes and fills in the rest from the default theme, and ThemeProvider hands the result to every component inside it.',
+      '',
+      '- `palette`: Colours by role: primary, secondary, error, warning, info and success. Each role holds main, light, dark and contrastText, and only main must be given; the other three are worked out from it.',
+      '- `typography`: The type of thirteen named kinds of text, from the headings h1 to h6 to body1, button, caption and overline, each of which a theme can set on its own.',
+      '- `spacing`: One step of space, 8px unless a theme says otherwise, so that theme.spacing(2) gives 16px and every gap is a multiple of the same step.',
+      '- `breakpoints`: Five named widths: xs at 0, sm at 600px, md at 900px, lg at 1200px and xl at 1536px. A style asks for one with a query such as theme.breakpoints.up("md").',
+      '- `cssVariables`: Set to true, the theme is written out as CSS custom properties that start with --mui, such as --mui-palette-primary-main, and the components read those properties in place of fixed values.',
+      '- `sx`: A prop that takes CSS and short names that read the theme: m: 2 is a margin of two spacing steps, and bgcolor: "primary.main" is the main colour of the primary role.',
+      '',
       '## Atlas',
       '',
       '- [Drawer](/atlas/components/drawer): Material Design calls it "Side sheets".',
@@ -180,6 +193,88 @@ test('the Markdown copy of a system carries its sentence, its maker, what it is 
       '- [Color system](https://m3.material.io/styles/color/system/overview) (Material Design 3, Guidelines). Look for: the colour roles.',
     ].join('\n'),
   )
+})
+
+test('the Markdown copy of Material Design writes the rebuilt screens and MUI’s own pages in the MUI section, linked, and keeps MUI’s pages out of Read', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      {
+        path: 'content/atlas/components/dashboard-grid.mdx',
+        frontmatter: {
+          ...DRAWER_FILE.frontmatter,
+          title: 'Dashboard grid',
+          description: 'A dashboard grid is a page of cards in rows.',
+        },
+      },
+      {
+        ...MATERIAL_FILE,
+        frontmatter: {
+          ...MATERIAL_FILE.frontmatter,
+          read: [
+            {
+              title: 'Design tokens',
+              url: 'https://m3.material.io/foundations/design-tokens/overview',
+              publisher: 'Material Design 3',
+              kind: 'Guidelines',
+              lookFor: 'the classes of tokens',
+            },
+            {
+              title: 'Theming',
+              url: 'https://mui.com/material-ui/customization/theming/',
+              publisher: 'MUI',
+              kind: 'Documentation',
+              lookFor: 'the theme configuration variables',
+            },
+          ],
+        },
+      },
+    ],
+    variantFiles: [
+      {
+        path: 'variants/dashboard-grid/dashboard-grid--admin-page.json',
+        hasStill: true,
+        data: {
+          id: 'dashboard-grid--admin-page',
+          entry: 'dashboard-grid',
+          title: 'An admin overview page',
+          origin: 'original',
+          credit: 'Made for this site, December 2026',
+          added: '2026-12-06',
+          keptBecause: 'It rebuilds a page example.',
+          platform: 'web',
+          movesByItself: false,
+          stillState: 'open',
+          specimen: 'dashboard-grid/admin-page.html',
+        },
+      },
+    ],
+  })
+  const [system] = catalog.systems
+
+  // Act
+  const blocks = system
+    ? systemMarkdown(catalog, [], system, 'https://design-world.example').split(
+        '\n\n',
+      )
+    : []
+
+  // Assert
+  expect(
+    blocks.slice(
+      blocks.indexOf(
+        "Screens rebuilt on this site's stack: The page examples of laststance/mui-storybook run on MUI. This site made each one again on its own stack, without MUI, so that a page loads only its own specimen's code. A tile opens its entry on that screen.",
+      ),
+    ),
+  ).toEqual([
+    "Screens rebuilt on this site's stack: The page examples of laststance/mui-storybook run on MUI. This site made each one again on its own stack, without MUI, so that a page loads only its own specimen's code. A tile opens its entry on that screen.",
+    '- [Dashboard grid · An admin overview page](https://design-world.example/atlas/components/dashboard-grid?variant=dashboard-grid--admin-page)',
+    "MUI's own pages:",
+    '- [Theming](https://mui.com/material-ui/customization/theming/) (MUI, Documentation). Look for: the theme configuration variables.',
+    '## Read',
+    '- [Design tokens](https://m3.material.io/foundations/design-tokens/overview) (Material Design 3, Guidelines). Look for: the classes of tokens.',
+  ])
 })
 
 test('the Markdown copy of a system leaves out the Atlas and the note on what it could not source when it has none, and gives an entry’s address whole once the site has a base address', () => {

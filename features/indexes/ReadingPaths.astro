@@ -1,0 +1,56 @@
+---
+/**
+ * The Atlas index's reading paths, under the tiles: a section headed "Reading paths", one sentence that says what a path
+ * is, then each path as its job (a heading), the number of its entries and the entries in order, each a row whose whole
+ * box is its link. Nothing stands while no path keeps enough published entries ({@link readingPaths}).
+ *
+ * Rendered by {@link AtlasAreas} while the Atlas index builds; the page's Markdown copy lists the same paths
+ * ({@link atlasAreasList}).
+ *
+ * @example
+ * ```astro
+ * <ReadingPaths />
+ * ```
+ */
+import { loadCatalog } from '../../lib/catalog.ts'
+import {
+  READING_PATHS_HEADING,
+  READING_PATHS_LEAD,
+  readingPaths,
+} from './reading-paths.ts'
+
+const paths = readingPaths(loadCatalog())
+---
+
+{paths.length > 0 && (
+  <section
+    aria-labelledby="reading-paths-heading"
+    class="index-section"
+    data-reading-paths
+  >
+    <h2 class="index-section-title" id="reading-paths-heading">
+      {READING_PATHS_HEADING}
+    </h2>
+    <p class="reading-paths-lead">{READING_PATHS_LEAD}</p>
+    <ul class="reading-paths not-prose">
+      {paths.map((path) => (
+        <li class="reading-path">
+          <h3 class="reading-path-job" id={path.headingId}>
+            {path.job}
+          </h3>
+          <p class="reading-path-count">{path.count}</p>
+          <ol aria-labelledby={path.headingId} class="reading-path-steps">
+            {path.steps.map((step) => (
+              <li>
+                <span aria-hidden="true" class="reading-path-number">
+                  {step.number}
+                </span>
+                <a href={step.address}>{step.title}</a>
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

@@ -1,6 +1,23 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
 import { expect, test } from '@playwright/test'
 
+import { waitForArrivalToEnd } from './arrival-settled.ts'
+import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
+
+/** The hosted build (`pnpm build:hosted`), the one build with a base address, which alone writes a sitemap. */
+const HOSTED_OUTPUT = fileURLToPath(
+  new URL('../../.hosted-build/dist/', import.meta.url),
+)
+
+/** The page decision's own address: its article with the contents beside it. */
+const PAGE_DECISION_ADDRESS = '/decisions/contents-beside-or-sections-folded'
+
+/** The page decision's second layout: the same article with its sections folded, at an address of its own. */
+const FOLDED_LAYOUT_ADDRESS =
+  '/decisions/contents-beside-or-sections-folded/accordion--help-list'
 
 test('the decision page reads from the top: its title, the question, each variant with when to choose it, the stage with its switch, then its checks', async ({
   page,
@@ -486,3 +503,243 @@ test('the Markdown copy of the decision carries its question, each variant with 
   )
   expect(body).not.toMatch(/<\/?DecisionPage/u)
 })
+
+// The two decisions added beside the first: each page opens with its title, its question and its variants on the stage
+for (const decision of [
+  {
+    address: '/decisions/skeleton-or-spinner',
+    title: 'A skeleton or a spinner?',
+    question: 'Does the page know the shape of what it is waiting for?',
+    tabs: ['Loading placeholders', 'Loading rings'],
+  },
+  {
+    address: PAGE_DECISION_ADDRESS,
+    title: 'A long article: contents beside it, or its sections folded?',
+    question: 'Does a reader of the article need most of it, or one part?',
+    tabs: ['Scrollspy states', 'Help list with one or several panels open'],
+  },
+]) {
+  test(`the decision page ${decision.address} opens with its title, its question and the two variants it compares on its stage`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+
+    // Act
+    await page.goto(decision.address)
+
+    // Assert
+    await expect(
+      page.getByRole('heading', { level: 1, name: decision.title }),
+    ).toBeVisible()
+    await expect(page.locator('#question')).toHaveText(decision.question)
+    await expect(page.getByRole('tab')).toHaveText(decision.tabs)
+  })
+}
+
+test('the page decision at its own address keeps its contents beside the article, and above the article a switch of two dark pills leads to each layout, the one on screen marked as the current page', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+
+  // Act
+  await page.goto(PAGE_DECISION_ADDRESS)
+  const switchLinks = page.locator('#article-layout a')
+  const pills = await switchLinks.evaluateAll((links) =>
+    links.map((link) => ({
+      words: link.textContent.trim(),
+      address: link.getAttribute('href'),
+      current: link.getAttribute('aria-current'),
+      ground: getComputedStyle(link).backgroundColor,
+    })),
+  )
+
+  // Assert
+  await expect(page.locator('#article-layout')).toBeVisible()
+  await expect(page.locator('#article-layout')).toContainText(
+    'Layout of this article',
+  )
+  expect(pills).toEqual([
+    {
+      words: 'Scrollspy',
+      address: '/decisions/contents-beside-or-sections-folded#article-layout',
+      current: 'page',
+      ground: 'rgb(58, 58, 58)',
+    },
+    {
+      words: 'Accordion',
+      address:
+        '/decisions/contents-beside-or-sections-folded/accordion--help-list#article-layout',
+      current: null,
+      ground: 'rgb(46, 46, 46)',
+    },
+  ])
+  await expect(page.locator('.decision-contents')).toBeVisible()
+  await expect(page.locator('details.decision-fold')).toHaveCount(0)
+})
+
+test('the switch’s other pill opens the same article with its sections folded at its own address, on the switch, with no contents beside it, and a press on a heading opens its section', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto(PAGE_DECISION_ADDRESS)
+
+  // Act
+  await page.locator('#article-layout').getByText('Accordion').click()
+  await expect(page).toHaveURL(`${FOLDED_LAYOUT_ADDRESS}#article-layout`)
+  const folds = page.locator('details.decision-fold')
+  const closedAtFirst = await folds.evaluateAll((sections) =>
+    sections.map((section) => [
+      section.querySelector('summary > h2')?.textContent.trim(),
+      section.hasAttribute('open'),
+    ]),
+  )
+  await folds.first().locator('summary').click()
+
+  // Assert
+  await expect(page.locator('#article-layout')).toBeInViewport()
+  await expect(
+    page.locator('#article-layout a[aria-current="page"]'),
+  ).toHaveText('Accordion')
+  expect(closedAtFirst).toEqual([
+    ['Contents beside the article', false],
+    ['Sections folded', false],
+    ['Side by side', false],
+    ['What does not differ', false],
+  ])
+  await expect(folds.first()).toHaveAttribute('open', '')
+  await expect(
+    folds.first().getByText('stands in a column beside the text', {
+      exact: false,
+    }),
+  ).toBeVisible()
+  await expect(page.locator('.decision-contents')).toHaveCount(0)
+  await expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: 'A long article: contents beside it, or its sections folded?',
+    }),
+  ).toBeVisible()
+})
+
+test('with the keyboard alone the switch’s two pills take the focus in turn with a visible focus mark, and Enter on the other pill opens its layout', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto(FOLDED_LAYOUT_ADDRESS)
+  const firstPill = page.locator('#article-layout a').first()
+  await firstPill.focus()
+
+  // Act
+  const marks: string[] = []
+  // Each of the two pills, the second reached by Tab
+  for (const pill of [firstPill, page.locator('#article-layout a').nth(1)]) {
+    await expect(pill).toBeFocused()
+    marks.push(
+      await pill.evaluate(
+        (link) =>
+          `${String(link.matches(':focus-visible'))} ${getComputedStyle(link).outlineStyle} ${getComputedStyle(link).outlineWidth}`,
+      ),
+    )
+    await pressTab(page)
+  }
+  await pressTab(page, 'back')
+  await pressTab(page, 'back')
+  await page.keyboard.press('Enter')
+
+  // Assert
+  expect(marks).toEqual(['true solid 2px', 'true solid 2px'])
+  await expect(page).toHaveURL(`${PAGE_DECISION_ADDRESS}#article-layout`)
+})
+
+test('the folded layout asks a search engine not to list it, and no sitemap, search record or line of llms.txt names its address, while the sitemap and the search name the decision’s own', async ({
+  page,
+  request,
+}) => {
+  // Arrange
+  const ownAddress =
+    'https://design-world.example/decisions/contents-beside-or-sections-folded'
+
+  // Act
+  await page.goto(FOLDED_LAYOUT_ADDRESS)
+  const robots = await page
+    .locator('meta[name="robots"]')
+    .getAttribute('content')
+  const llmsLines = (await (await request.get('/llms.txt')).text()).split('\n')
+  // The route of each record of the search's index, as Blume writes it
+  const searchRoutes = [
+    ...(await (await request.get('/blume-search.json')).text()).matchAll(
+      /"route":"([^"]*)"/gu,
+    ),
+  ].map(([, route]) => route)
+  const sitemapAddresses = [
+    ...readFileSync(`${HOSTED_OUTPUT}sitemap.xml`, 'utf8').matchAll(
+      /<loc>([^<]+)<\/loc>/gu,
+    ),
+  ].map(([, address]) => address)
+
+  // Assert
+  expect(robots).toContain('noindex')
+  expect(
+    llmsLines.filter((line) => line.includes(FOLDED_LAYOUT_ADDRESS)),
+  ).toEqual([])
+  expect(
+    searchRoutes.filter((route) => route?.startsWith(PAGE_DECISION_ADDRESS)),
+  ).toEqual([PAGE_DECISION_ADDRESS])
+  expect(
+    sitemapAddresses.filter((address) => address?.startsWith(ownAddress)),
+  ).toEqual([ownAddress])
+})
+
+test('the Markdown copy of the page decision names under each variant the address of the article set in its layout', async ({
+  request,
+}) => {
+  // Arrange
+  const address = '/decisions/contents-beside-or-sections-folded.md'
+
+  // Act
+  const markdown = await (await request.get(address)).text()
+
+  // Assert
+  expect(
+    markdown
+      .split('\n')
+      .filter((line) => line.startsWith('Layout of this article: ')),
+  ).toEqual([
+    'Layout of this article: /decisions/contents-beside-or-sections-folded',
+    'Layout of this article: /decisions/contents-beside-or-sections-folded/accordion--help-list',
+  ])
+})
+
+// Each new decision page, the page decision's folded layout with a section open among them
+for (const address of [
+  '/decisions/skeleton-or-spinner',
+  PAGE_DECISION_ADDRESS,
+  FOLDED_LAYOUT_ADDRESS,
+]) {
+  test(`the decision page ${address} has no accessibility violations that axe finds, with every folded section open where it has some`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto(address)
+    // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+    await waitForArrivalToEnd(page)
+    // Every folded section stands open, so that axe reads its text too; a page without folds has none to open
+    await page.locator('details.decision-fold').evaluateAll((folds) => {
+      // Each fold of the page
+      for (const fold of folds) {
+        fold.setAttribute('open', '')
+      }
+    })
+
+    // Act
+    const results = await axeResultsOf(page)
+
+    // Assert
+    expect(results.violations).toEqual([])
+  })
+}

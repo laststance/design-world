@@ -114,6 +114,20 @@
   }
 }
 
+/* A lit row draws its ring whole. The rule under a row is a pseudo-element of the row, so it paints over the row's own
+   ring, and its 1px stood on the ring's foot between the text column's ends: the foot was the rule's grey there and the
+   ring's only for 12px at each corner (the review's pr599-dr-101). While the row is lit its rule is not drawn, and the
+   ring's foot, on the same line, stands in its place (DESIGN.md, "The index pages"). */
+[data-decisions-page] .decisions-row:focus-within::before {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  [data-decisions-page] .decisions-row:hover::before {
+    background: transparent;
+  }
+}
+
 /* A row under the press darkens as a button does (theme.css): the whole row is the link's target. */
 [data-decisions-page] .decisions-row:has(.decisions-title a:active) {
   filter: brightness(var(--press-brightness));
@@ -125,5 +139,10 @@
       background-color var(--dur-hint) ease-out,
       box-shadow var(--dur-hint) ease-out,
       filter var(--dur-hint) ease-out;
+  }
+
+  /* The rule fades out as the ring fades in, over the same time */
+  [data-decisions-page] .decisions-row::before {
+    transition: background-color var(--dur-hint) ease-out;
   }
 }

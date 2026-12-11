@@ -358,6 +358,7 @@ test('the decision pager uses its headline, and whole-width pages align the page
   const wholeWidthPages = [
     '/',
     '/decisions/drawer-over-or-beside',
+    '/decisions/contents-beside-or-sections-folded',
     '/atlas',
     '/systems',
     '/systems/primer',
@@ -403,7 +404,8 @@ test('the decision pager uses its headline, and whole-width pages align the page
   }
 
   // Assert
-  expect(atlasPrevious).toBe('/decisions/drawer-over-or-beside')
-  expect(atlasPreviousLabel).toBe('A drawer over the page or beside it?')
+  // The page before the Atlas in the tree is the last decision by title
+  expect(atlasPrevious).toBe('/decisions/skeleton-or-spinner')
+  expect(atlasPreviousLabel).toBe('A skeleton or a spinner?')
   expect(misaligned).toEqual([])
 })

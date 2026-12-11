@@ -162,6 +162,8 @@ test('llms.txt lists the published pages section by section in the order of the 
     '## Decisions',
     '/decisions',
     '/decisions/drawer-over-or-beside',
+    '/decisions/contents-beside-or-sections-folded',
+    '/decisions/skeleton-or-spinner',
     '## Exhibitions',
     '/exhibitions',
     '/exhibitions/easing-twelve-curves',
@@ -241,6 +243,8 @@ test('with a base address the build writes a sitemap of the published pages and 
         (address) => `https://design-world.example${address}`,
       ),
       'https://design-world.example/decisions/drawer-over-or-beside',
+      'https://design-world.example/decisions/contents-beside-or-sections-folded',
+      'https://design-world.example/decisions/skeleton-or-spinner',
       'https://design-world.example/galleries',
       ...GALLERIES_PICK_PAGES.map(
         (address) => `https://design-world.example${address}`,

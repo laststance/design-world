@@ -1,6 +1,8 @@
 import { shownDecisions } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
 
+import { laterLayoutsOf } from './article-layouts.ts'
+
 /** A page of Blume's snapshot of the site, as far as the decision route reads it. */
 interface ContentRoute {
   /** The page's root-relative address. */
@@ -67,4 +69,41 @@ export function decisionPagePaths(
       },
     }
   })
+}
+
+/** One path of the layout route, in the shape Astro's `getStaticPaths` returns. */
+interface DecisionLayoutPagePath {
+  readonly params: { readonly slug: string; readonly variant: string }
+  readonly props: { readonly page: DecisionPageProps }
+}
+
+/**
+ * Lists the pages of the layout route: one for each layout of a page decision that has an address of its own, the
+ * decision's page set another way. Each renders the decision's own content entry, as the decision's page does.
+ *
+ * `pages/decisions/[slug]/[variant].astro` returns it from `getStaticPaths`.
+ *
+ * @param catalog - The catalog.
+ * @param routes - The content pages of Blume's snapshot of the site, which hold each decision's content entry.
+ * @returns One path for each later layout of each page decision; none while no decision is a page decision.
+ * @throws When Blume's snapshot holds no page at a shown decision's address ({@link decisionPagePaths}).
+ *
+ * @example
+ * ```ts
+ * decisionLayoutPagePaths(loadCatalog(), blumeData.routes).map((path) => path.props.page.address)
+ * // => ['/decisions/contents-beside-or-sections-folded/accordion--help-list']
+ * ```
+ */
+export function decisionLayoutPagePaths(
+  catalog: Catalog,
+  routes: readonly ContentRoute[],
+): DecisionLayoutPagePath[] {
+  return decisionPagePaths(catalog, routes).flatMap(({ params, props }) =>
+    laterLayoutsOf({ id: params.slug, address: props.page.address }).map(
+      ({ variantId, address }) => ({
+        params: { slug: params.slug, variant: variantId },
+        props: { page: { ...props.page, address } },
+      }),
+    ),
+  )
 }

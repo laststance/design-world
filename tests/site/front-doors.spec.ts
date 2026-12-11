@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 
 /**
  * The home page and the Atlas index, the front doors of the site: each opens with a headline, a picture made of the
@@ -16,10 +17,11 @@ const WINDOW_HEIGHT_PX = 900
 // Each width is a set of tests of its own
 for (const width of WIDTHS_PX) {
   // protects=a reader of the home page at any width meets one headline, a lead, the facts, the search field, one white
-  // main action beside a dark pill, then the stage and the Atlas, in that order and 32, 24 and 48px apart, and no
-  // picture; fails_when=the opening loses its headline, its field or its main action, a second control is white, the
-  // order or a gap changes, or an image comes back; no_claim=the words and the look are judged by a reader
-  test(`the home page opens with a headline, a lead, its facts, the search field, one white main action and the stage, in that order, with no picture (${width}px)`, async ({
+  // main action beside a dark pill, the worked example, then the stage and the Atlas, in that order and 32, 24, 40 and
+  // 48px apart, and one picture, the example's still; fails_when=the opening loses its headline, its field, its main
+  // action or its example, a second control is white, the order or a gap changes, or another image comes; no_claim=the
+  // words and the look are judged by a reader
+  test(`the home page opens with a headline, a lead, its facts, the search field, one white main action, the worked example and the stage, in that order, with the example's still its one picture (${width}px)`, async ({
     page,
   }) => {
     // Arrange
@@ -52,6 +54,7 @@ for (const width of WIDTHS_PX) {
         facts: edgesOf('[data-home-page] .page-facts'),
         field: edgesOf('[data-home-page] [data-open-search]'),
         pills: edgesOf('[data-home-page] .page-actions'),
+        example: edgesOf('[data-home-page] [data-home-example]'),
         stage: edgesOf('[data-home-page] [data-home-parts]'),
         atlas: edgesOf('[data-home-page] #library-heading'),
       }
@@ -75,15 +78,19 @@ for (const width of WIDTHS_PX) {
       opening.getByRole('link', { name: 'See every variant' }),
     ).toHaveAttribute('href', '/variants')
     expect(whitePills).toEqual(['Browse the Atlas'])
-    await expect(page.locator('[data-home-page] img')).toHaveCount(0)
+    await expect(page.locator('[data-home-page] img')).toHaveCount(1)
+    await expect(
+      page.locator('[data-home-example] .still-picture img'),
+    ).toHaveAttribute('src', '/stills/drawer--overlay.png')
     await expect(page.locator('[data-home-parts] .home-part')).toHaveCount(6)
     // The order, top to bottom, and the gaps the design names: the field 32px under the facts, the pills 24px under the
-    // field, the stage 48px under the pills
+    // field, the example 40px under the pills and the stage 48px under the example
     expect(boxes.title[1]).toBeLessThanOrEqual(boxes.lead[0])
     expect(boxes.lead[1]).toBeLessThanOrEqual(boxes.facts[0])
     expect(boxes.field[0] - boxes.facts[1]).toBe(32)
     expect(boxes.pills[0] - boxes.field[1]).toBe(24)
-    expect(boxes.stage[0] - boxes.pills[1]).toBe(48)
+    expect(boxes.example[0] - boxes.pills[1]).toBe(40)
+    expect(boxes.stage[0] - boxes.example[1]).toBe(48)
     expect(boxes.atlas[0]).toBeGreaterThan(boxes.stage[1])
   })
 
@@ -176,7 +183,7 @@ for (const width of WIDTHS_PX) {
 
     // Assert
     expect(looseParagraphs).toEqual([])
-    expect(headings).toEqual(['Atlas', 'Decisions'])
+    expect(headings).toEqual(['Atlas', 'Decisions', 'For agents'])
   })
 
   // protects=the home page's list of areas is headed "Atlas" and led into by one paragraph that holds the step a row
@@ -273,6 +280,201 @@ for (const width of WIDTHS_PX) {
     await expect(page.locator('.atlas-tile img')).toHaveCount(
       await page.locator('.atlas-tile').count(),
     )
+  })
+
+  // protects=the worked example under the home page's field shows a description, the name it returns and a still, and the
+  // whole example is one link to the entry on that variant: a press on the still opens it; fails_when=a part of the
+  // example goes, the link leads elsewhere, or the still takes no press; no_claim=which entry is the example is chosen
+  // by a person, and its words are the entry's own (home-view.test.ts)
+  test(`the worked example shows a description, the name it returns and a still, and a press anywhere on it opens the entry on that variant (${width}px)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+    await page.goto('/')
+    const example = page.locator('[data-home-example]')
+
+    // Act
+    const texts = await example.locator('p, .home-example-name').allInnerTexts()
+    // The still lies under the link's stretched box: the press is aimed at the still's middle, where a finger lands
+    const still = example.locator('.still-picture')
+    await still.scrollIntoViewIfNeeded()
+    const box = await still.boundingBox()
+    await page.mouse.click(
+      (box?.x ?? 0) + (box?.width ?? 0) / 2,
+      (box?.y ?? 0) + (box?.height ?? 0) / 2,
+    )
+
+    // Assert
+    expect(texts).toEqual([
+      'For example',
+      '"panel that slides out from the right edge"',
+      'Drawer',
+    ])
+    await expect(page).toHaveURL(
+      /\/atlas\/components\/drawer\?variant=drawer--overlay$/u,
+    )
+  })
+
+  // protects=the keyboard goes from the opening's last pill to the worked example and then to the stage's first part, so
+  // the order from the opening to the stage holds end to end; fails_when=the example takes no stop, or a stop stands
+  // between it and the stage; no_claim=the stops inside the stage are held by home-parts.spec.ts
+  test(`a Tab from "See every variant" lands on the worked example's link, and the next on the stage's first part (${width}px)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+    await page.goto('/')
+    await page.getByRole('link', { name: 'See every variant' }).focus()
+
+    // Act
+    await pressTab(page)
+    const atTheExample = await page.evaluate(() =>
+      document.activeElement?.closest('[data-home-example]') === null
+        ? null
+        : document.activeElement?.getAttribute('href'),
+    )
+    await pressTab(page)
+    const atTheStage = await page.evaluate(() =>
+      document.activeElement?.closest('[data-home-parts]') === null
+        ? null
+        : document.activeElement?.textContent.trim(),
+    )
+
+    // Assert
+    expect([atTheExample, atTheStage]).toEqual([
+      '/atlas/components/drawer?variant=drawer--overlay',
+      'Segmented control',
+    ])
+  })
+
+  // protects=the home page ends with a panel that points coding agents to their page by its own title, with a dark pill;
+  // fails_when=the panel goes, its pill is white or leads elsewhere; no_claim=the sentence is judged by a reader
+  test(`the home page ends with a panel for agents, whose dark pill opens /agents (${width}px)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+    await page.goto('/')
+    const panel = page.locator('[data-home-agents]')
+
+    // Act
+    const isLastBlock = await panel.evaluate(
+      (element) => element.nextElementSibling === null,
+    )
+    const pillGround = await panel
+      .getByRole('link', { name: 'For agents' })
+      .evaluate((pill) => getComputedStyle(pill).backgroundColor)
+
+    // Assert
+    await expect(panel.getByRole('heading', { level: 2 })).toHaveText(
+      'For agents',
+    )
+    await expect(
+      panel.getByRole('link', { name: 'For agents' }),
+    ).toHaveAttribute('href', '/agents')
+    expect(isLastBlock).toBe(true)
+    expect(pillGround).not.toBe('rgb(255, 255, 255)')
+  })
+
+  // protects=the Atlas ends its tiles with Systems, which links the systems' index, counts the systems and shows a still
+  // that loads; fails_when=the tile goes, leads elsewhere, counts something else or has no picture; no_claim=what the
+  // crop shows is held by still-pictures.spec.ts
+  test(`the Atlas's last tile is Systems: a still, "8 systems", the area's sentence and a link to /systems (${width}px)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+    await page.goto('/atlas')
+    const tile = page.locator('.atlas-tile').last()
+
+    // Act
+    await tile.scrollIntoViewIfNeeded()
+    const hasLoaded = await tile
+      .locator('img')
+      .evaluate(
+        async (image) =>
+          image instanceof HTMLImageElement &&
+          (await image.decode().then(() => image.naturalWidth > 0)),
+      )
+
+    // Assert
+    await expect(tile).toHaveAttribute('data-area-id', 'systems')
+    await expect(tile.getByRole('link')).toHaveAttribute('href', '/systems')
+    await expect(tile.getByRole('link')).toHaveText('Systems')
+    await expect(tile.locator('.atlas-tile-count')).toHaveText('8 systems')
+    await expect(
+      tile.getByText('The design systems, one page for each.'),
+    ).toBeVisible()
+    expect(hasLoaded).toBe(true)
+  })
+
+  // protects=the Atlas offers four reading paths under its tiles and before its decisions, each a job and its entries in
+  // order as an ordered list, and every row is one link whose target is the whole row; fails_when=a path or a step goes,
+  // the order changes, the section moves, or a press beside a name misses the link; no_claim=a finger's 44px is held by
+  // touch.spec.ts
+  test(`the Atlas offers four reading paths in order under its tiles, each row's whole box its link (${width}px)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+    await page.goto('/atlas')
+    const section = page.locator('[data-reading-paths]')
+
+    // Act
+    const jobs = await section.locator('h3').allInnerTexts()
+    const formSteps = await section
+      .getByRole('list', { name: 'Build a form' })
+      .getByRole('link')
+      .allInnerTexts()
+    const order = await page.evaluate(() => {
+      const tiles = document.querySelector('.atlas-tiles')
+      const paths = document.querySelector('[data-reading-paths]')
+      const decisions = document.querySelector('[data-index-decisions]')
+      return [
+        tiles !== null &&
+          paths !== null &&
+          Boolean(
+            tiles.compareDocumentPosition(paths) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+          ),
+        paths !== null &&
+          decisions !== null &&
+          Boolean(
+            paths.compareDocumentPosition(decisions) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+          ),
+      ]
+    })
+    const firstRow = section.locator('.reading-path-steps > li').first()
+    await firstRow.scrollIntoViewIfNeeded()
+    const box = await firstRow.boundingBox()
+    const linkAtTheRowsEnd = await page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.closest('a')?.textContent,
+      { x: (box?.x ?? 0) + (box?.width ?? 0) - 4, y: (box?.y ?? 0) + 4 },
+    )
+
+    // Assert
+    await expect(section.getByRole('heading', { level: 2 })).toHaveText(
+      'Reading paths',
+    )
+    expect(jobs).toEqual([
+      'Build a form',
+      'Show that something is loading',
+      'Lay out a page',
+      'Make it work with a keyboard',
+    ])
+    expect(formSteps).toEqual([
+      'Form',
+      'Form field',
+      'Text input',
+      'Required field indicator',
+      'Inline validation',
+      'Error message',
+    ])
+    expect(order).toEqual([true, true])
+    expect(linkAtTheRowsEnd).toBe('Form')
+    expect(box?.height).toBeGreaterThanOrEqual(44)
   })
 
   // protects=no part of either front door reaches past the window's right edge; fails_when=a tile, a still or a row is

@@ -207,8 +207,10 @@ test(
     expect(positions).toEqual(
       positions.toSorted((first, second) => first - second),
     )
-    // The Atlas index lists the same areas in the same order
-    expect(areasOfTheTree).toEqual(rowsOfTheAtlasIndex)
+    // The Atlas index lists the same areas in the same order, then Systems, whose tile leads to its own section (#482),
+    // which the tree shows at its first level and not among the areas
+    expect(rowsOfTheAtlasIndex.at(-1)).toBe('Systems')
+    expect(areasOfTheTree).toEqual(rowsOfTheAtlasIndex.slice(0, -1))
     expect(areasOfTheTree.slice(0, 4)).toEqual([
       'Components',
       'Patterns',
@@ -284,11 +286,20 @@ test(
       'About',
     ])
     expect(topLevelLinks).toEqual([{ label: 'Variants', href: '/variants' }])
+    // Each decision once, by title, and no row for the later layout of a page decision, which is unlisted
     expect(decisionsLinks).toEqual([
       { label: 'Overview', href: '/decisions' },
       {
         label: 'A drawer over the page or beside it?',
         href: '/decisions/drawer-over-or-beside',
+      },
+      {
+        label: 'A long article: contents beside it, or its sections folded?',
+        href: '/decisions/contents-beside-or-sections-folded',
+      },
+      {
+        label: 'A skeleton or a spinner?',
+        href: '/decisions/skeleton-or-spinner',
       },
     ])
     expect(atlasFirstLinks).toEqual([

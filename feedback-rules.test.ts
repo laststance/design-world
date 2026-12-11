@@ -80,7 +80,17 @@ test('a press shows for every reader: the shade of a pressed control stands outs
       isUnderNoPreference: false,
     },
     {
+      file: 'features/home/home.css',
+      value: 'brightness(var(--press-brightness))',
+      isUnderNoPreference: false,
+    },
+    {
       file: 'features/indexes/a-to-z.css',
+      value: 'brightness(var(--press-brightness))',
+      isUnderNoPreference: false,
+    },
+    {
+      file: 'features/indexes/atlas.css',
       value: 'brightness(var(--press-brightness))',
       isUnderNoPreference: false,
     },
@@ -96,6 +106,11 @@ test('a press shows for every reader: the shade of a pressed control stands outs
     },
     {
       file: 'features/indexes/LinkRows.astro',
+      value: 'brightness(var(--press-brightness))',
+      isUnderNoPreference: false,
+    },
+    {
+      file: 'features/system/system-page.css',
       value: 'brightness(var(--press-brightness))',
       isUnderNoPreference: false,
     },
@@ -428,7 +443,8 @@ test('the outline of a still’s picture rises to --image-outline-hover only whe
 
   // Assert
   // A scan that found no rise would pass on nothing: the Atlas's tile and the Variants index's raise it
-  expect(risesAnywhere.length).toBe(2)
+  // and so do the home page's worked example and a system page's rebuilt screen
+  expect(risesAnywhere.length).toBe(4)
   expect(risesOutsideHover).toEqual([])
   expect(
     fades.map(({ file, selector, conditions, declarations }) => ({
