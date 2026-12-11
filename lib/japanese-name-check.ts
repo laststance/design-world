@@ -26,7 +26,8 @@ export type NamePlace = 'title' | 'first heading' | 'lead' | 'section'
 
 /**
  * Why a page does not stand for a name:
- * - `redirect`: the page is another page's, served under the name (its canonical address is not the one that served it);
+ * - `redirect`: the page is another page's, served under the name (its canonical address, on the same site, is not the
+ *   one that served it);
  * - `list of meanings`: the page only lists the meanings of a word;
  * - `missing fragment`: the address's fragment names no element of the page;
  * - `elsewhere`: the page holds the name only outside its title, first heading, lead and named section (a menu, a

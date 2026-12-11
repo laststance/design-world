@@ -2,7 +2,7 @@
  * The check of the Japanese names: opens the address of every `namesJa` of the catalog and fails on a name that its page
  * does not give the thing, so that no name is one that nobody wrote. A page gives a name when the name stands in its
  * title, its first heading, its lead or the section the address's fragment names, and the page is no redirect and no
- * list of meanings (`verdictOf`, #513).
+ * list of meanings ({@link verdictOf}, #513).
  *
  * Run it with `pnpm names:check` after a pull request adds or changes names, and the weekly Source links workflow
  * (`.github/workflows/source-links.yml`) runs it after the link check: it asks the web, so it is no part of
