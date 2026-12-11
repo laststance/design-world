@@ -225,9 +225,9 @@
         <div class="kw">
           <h3>Press</h3>
           <p>
-            A row's ground turns a shade while it is held. The knob of a switch
-            stretches, and a green switch turns a shade darker, an empty one
-            lighter.
+            A row's ground turns a shade darker than the card while it is held.
+            The knob of a switch stretches, and a green switch turns a shade
+            darker, an empty one lighter.
           </p>
         </div>
       </li>
@@ -717,7 +717,9 @@
       background: #1d212a;
     }
   }
+  /* A press sinks the row under the card's ground: 0.82 of the faint hover was the card's ground again (#769) */
   .sp details.item > summary:active {
+    background: #101318;
     filter: brightness(0.82);
   }
   .sp details.item > summary:focus-visible {
@@ -737,7 +739,8 @@
     background: #1d212a;
   }
   .sp details.item > summary.is-active {
-    background: #232833;
+    background: #101318;
+    filter: brightness(0.82);
   }
   .sp details.item > summary.is-focus {
     outline: 3px solid #7cb7ff;
