@@ -9,5 +9,10 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "color-token/accent.html"
+  "specimen": "color-token/accent.html",
+  "areaCrop": {
+    "x": 524,
+    "y": 156,
+    "width": 352
+  }
 }

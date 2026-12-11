@@ -7,8 +7,8 @@ const PAGE_LOAD_EVENT = 'astro:page-load'
 /** How far a scroll position may be from an end and still count as at it: a fractional position never reaches it. */
 const END_TOLERANCE_PX = 1
 
-/** Width of the edge fade on each side of a scrolling section track (`--space-56` in `theme.css`). */
-const FADE_WIDTH_PX = 56
+/** Width of the edge fade on each side of a scrolling section track (`--space-64` in `theme.css`). */
+const FADE_WIDTH_PX = 64
 
 /** Geometry of a section track's visible inner box and its horizontal scroll bounds. */
 interface TrackViewport {
@@ -83,7 +83,7 @@ export function sidesWithMore(
  * @param track - The row's visible viewport span and scroll bounds.
  * @param pill - The focused pill's horizontal span in viewport pixels: with its focus ring, where the ring is to clear
  *   the fade too.
- * @param fadeWidth - How far in from each edge the pill must stand: 56px on a section track, and on the row of chips
+ * @param fadeWidth - How far in from each edge the pill must stand: 64px on a section track, and on the row of chips
  *   its `scroll-padding-inline`, 36px (the 32px fade and the 4px its double ring reaches past a chip).
  * @returns The clamped `scrollLeft` to apply to the row.
  *
@@ -92,8 +92,8 @@ export function sidesWithMore(
  * scrollLeftToRevealPill(
  *   { left: 24, right: 364, scrollLeft: 0, clientWidth: 340, scrollWidth: 500 },
  *   { left: 290, right: 360 },
- *   56,
- * ) // => 52
+ *   64,
+ * ) // => 60
  * ```
  */
 export function scrollLeftToRevealPill(

@@ -139,6 +139,30 @@
   }
 }
 
+/* The contents are a scrollspy (#813): the link of the part on screen (`aria-current="location"`, which
+   `decision-contents.ts` moves as the page scrolls) is marked as the page tree marks "you are here", white, heavier and
+   with a white bar beside it, never by its colour alone. The bar stands in the room left of the column, so that no
+   link's words move for it. */
+.decision-page[data-decision-page]
+  .decision-contents
+  a[aria-current='location'] {
+  position: relative;
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.decision-page[data-decision-page]
+  .decision-contents
+  a[aria-current='location']::before {
+  position: absolute;
+  inset-block: var(--space-10);
+  inset-inline-start: calc(-1 * var(--space-12));
+  width: var(--space-2);
+  border-radius: 1px;
+  background: var(--fg);
+  content: '';
+}
+
 /* The article is text to read at the measure; its first block starts where the contents do. A table stands at the
    column's width, wider than the measure, since its words stand in columns. Its cells are text to read too: Blume's
    13px small print is no size for a comparison. */

@@ -4,6 +4,7 @@ import {
   systemAtAddress,
 } from '../../lib/catalog.ts'
 import type { Catalog, System } from '../../lib/catalog.ts'
+import { codeSpansOf } from '../../lib/code-spans.ts'
 import { countWords } from '../../lib/count-words.ts'
 import type { InventoryRow } from '../../lib/inventory.ts'
 import type { Source } from '../../lib/schemas.ts'
@@ -75,7 +76,10 @@ interface LibrarySection {
   readonly whatItIs: string
   readonly theming: string
   readonly ideas: readonly NamedIdeaCard[]
-  /** Character length of the longest unbroken name of an idea, which keeps its cards wide enough at 768px. */
+  /**
+   * Character length of the longest unbroken name of an idea, or name in code of its sentence, which keeps its cards wide
+   * enough at 768px.
+   */
   readonly longestIdeaWord: number
   readonly screensLead: string
   /** The rebuilt screens as tiles, each a link to its entry on that variant; a screen not published is left out. */
@@ -143,17 +147,22 @@ export function tokenNameParts(name: string): string[] {
 }
 
 /**
- * Finds the character length of the longest whitespace-delimited word across a list of token cards.
+ * Finds the character length of the longest whitespace-delimited word across a list of token cards, and of the longest
+ * name in code of their sentences, which the card sets as one unit (`theme.breakpoints.up("md")`: at 768px three
+ * columns broke it inside itself, #812).
  *
  * @param tokens - The system's token cards.
- * @returns Length of the longest unbroken token word; `0` when the list is empty.
+ * @returns Length of the longest unbroken token word or name in code; `0` when the list is empty.
  */
 function longestTokenWordOf(tokens: readonly NamedIdeaCard[]): number {
   return tokens.reduce((longest, token) => {
     const widest = token.name
       .split(/\s+/u)
       .reduce((max, word) => Math.max(max, word.length), 0)
-    return Math.max(longest, widest)
+    const widestCode = codeSpansOf(token.says)
+      .filter((span) => span.isCode)
+      .reduce((max, span) => Math.max(max, span.text.length), 0)
+    return Math.max(longest, widest, widestCode)
   }, 0)
 }
 
