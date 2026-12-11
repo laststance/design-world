@@ -2,6 +2,8 @@ import { useEffect, useReducer, useRef } from 'react'
 import type { Dispatch, RefObject } from 'react'
 import { flushSync } from 'react-dom'
 
+import { handFocus } from '../shared/hand-focus.ts'
+
 import { initialTableState, isFiltering, tableReducer } from './table-model.ts'
 import type { TableAction, TableState } from './table-model.ts'
 
@@ -75,7 +77,9 @@ export function useDataTable(): DataTable {
     flushSync(() => {
       dispatch(action)
     })
-    target.current?.focus()
+    // The target takes the focus where it stands: the table's region scrolled into view moved the page 183 to 340px
+    // under the pointer (#657)
+    handFocus(target.current, { preventScroll: true })
   }
 
   return {
