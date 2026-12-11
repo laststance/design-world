@@ -177,8 +177,10 @@ pre.astro-code > code:focus-visible {
 /* A line of code longer than its block shows that it goes on (DESIGN.md, "A scroll area shows that more lies beyond its
    edge"): the box fades its text out over 64px at each edge that holds more, as the section track's row of pills does,
    where the commands of the page For agents stopped mid-word at the block's edge with nothing to say they scroll (#812).
-   It is a mask on the box that scrolls, so that it lies over the text at its edge however the line is scrolled; the
-   focus ring, which a mask does not cut, stays whole. How much of each fade is drawn is a number the browser ties to the
+   It is a mask on the box that scrolls, so that it lies over the text at its edge however the line is scrolled. A mask
+   cuts what the box paints, its focus ring too, so the focused box keeps the 2px band of the ring's white out of the
+   fade (the rule below): the ring stands whole, where it faded out at the edge with the text. How much of each fade is
+   drawn is a number the browser ties to the
    box's own scroll (a scroll timeline: DESIGN.md "Focus and motion"): the start's comes in over the first 16px the line
    moves and the end's goes over the last 16px, so that the line's last letters stand clear once it is scrolled to its
    end. A block whose lines all fit scrolls nowhere and draws neither. The copy button copies the whole line whatever
@@ -222,6 +224,54 @@ pre.astro-code > code {
 
 /* The two fades of a line of code, on the box's scroll timeline: the start's comes in as the line leaves its start, the
    end's goes as the line reaches its end. They change only how much of the mask's fade is drawn. */
+/* The focused box keeps its ring whole: four strips of the mask, each 2px wide and 2px in from an edge, where the ring's
+   white stands (`outline-offset: -4px`), are drawn whole over the fade. The text under them is under the ring. */
+pre.astro-code > code:focus-visible {
+  mask-image:
+    linear-gradient(var(--bg), var(--bg)),
+    linear-gradient(var(--bg), var(--bg)),
+    linear-gradient(var(--bg), var(--bg)),
+    linear-gradient(var(--bg), var(--bg)),
+    linear-gradient(
+      to right,
+      color-mix(
+        in srgb,
+        var(--bg) calc(100% - var(--code-start-fade) * 100%),
+        transparent
+      ),
+      var(--bg) var(--space-64),
+      var(--bg) calc(100% - var(--space-64)),
+      color-mix(
+        in srgb,
+        var(--bg) calc(100% - var(--code-end-fade) * 100%),
+        transparent
+      )
+    );
+  mask-position:
+    0 var(--space-2),
+    0 calc(100% - var(--space-2)),
+    var(--space-2) 0,
+    calc(100% - var(--space-2)) 0,
+    0 0;
+  mask-size:
+    100% var(--space-2),
+    100% var(--space-2),
+    var(--space-2) 100%,
+    var(--space-2) 100%,
+    100% 100%;
+  mask-repeat: no-repeat;
+}
+
+/* A browser that cannot tie an animation to a scroll (Safari before 26) runs the fades' animations at once and holds
+   their ends: the start's fade would stand over the first letters of every block, a block that fits too. There the box
+   draws no fade, as the section track draws none. */
+@supports not (animation-timeline: scroll()) {
+  pre.astro-code > code,
+  pre.astro-code > code:focus-visible {
+    mask-image: none;
+  }
+}
+
 @keyframes code-start-fade {
   from {
     --code-start-fade: 0;

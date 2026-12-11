@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { decodePng } from '../../lib/png-pixels.ts'
+
 /** The command of the page For agents that adds the MCP server, as its block writes it and its copy button copies it. */
 const MCP_COMMAND =
   'claude mcp add --transport http design-world https://design-world-two.vercel.app/api/mcp'
@@ -19,6 +21,8 @@ interface LineEdges {
   readonly startFade: boolean
   /** Whether the end's fade is drawn. */
   readonly endFade: boolean
+  /** Whether the box draws its fade through a mask at all: the numbers alone would pass with a mask the browser dropped. */
+  readonly masked: boolean
 }
 
 /**
@@ -40,6 +44,7 @@ async function lineEdgesOf(page: Page): Promise<LineEdges[]> {
         goesOn: code.scrollWidth > code.clientWidth + 1,
         startFade: Number(style.getPropertyValue('--code-start-fade')) > 0,
         endFade: Number(style.getPropertyValue('--code-end-fade')) > 0,
+        masked: style.maskImage.startsWith('linear-gradient('),
       }
     })
   })
@@ -78,25 +83,85 @@ for (const { width, mcp, install } of LINES_THAT_GO_ON) {
     // Assert
     // A line that goes on fades at its end at rest and at its start at its end; a line that fits draws neither
     expect(atRest).toEqual([
-      { text: MCP_COMMAND, goesOn: mcp, startFade: false, endFade: mcp },
+      {
+        text: MCP_COMMAND,
+        goesOn: mcp,
+        startFade: false,
+        endFade: mcp,
+        masked: true,
+      },
       {
         text: INSTALL_COMMAND,
         goesOn: install,
         startFade: false,
         endFade: install,
+        masked: true,
       },
     ])
     expect(atTheEnd).toEqual([
-      { text: MCP_COMMAND, goesOn: mcp, startFade: mcp, endFade: false },
+      {
+        text: MCP_COMMAND,
+        goesOn: mcp,
+        startFade: mcp,
+        endFade: false,
+        masked: true,
+      },
       {
         text: INSTALL_COMMAND,
         goesOn: install,
         startFade: install,
         endFade: false,
+        masked: true,
       },
     ])
   })
 }
+
+// protects=the keyboard's ring of a block stands whole at the edge its fade covers (a mask cuts what the box paints,
+// its ring too: the review of this pull request found the ring's side gone under the fade); fails_when=the focused box's
+// mask leaves out the band of the ring; no_claim=the ring's colours, which tests/site/site-rules.spec.ts reads
+test('the focus ring of a command on the page For agents stands whole at the end its fade covers (390px)', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/agents')
+  const code = page.locator('pre.astro-code > code').first()
+  await code.focus()
+  const box = await code.boundingBox()
+  // The block is on the screen once it has the focus
+  if (box === null) {
+    throw new Error('The first command has no box on the screen.')
+  }
+
+  // Act
+  // The column where the ring's white stands, 2 to 4px in from the box's end, over the line's height
+  const column = decodePng(
+    await page.screenshot({
+      clip: {
+        x: box.x + box.width - 4,
+        y: box.y + 6,
+        width: 2,
+        height: box.height - 12,
+      },
+    }),
+  )
+  const pixels = column.width * column.height
+  const light = Array.from({ length: pixels }, (_unused, pixel) => {
+    const at = pixel * column.channels
+    return Math.min(
+      column.data[at] ?? 0,
+      column.data[at + 1] ?? 0,
+      column.data[at + 2] ?? 0,
+    )
+  }).filter((least) => least > 200).length
+
+  // Assert
+  expect(
+    await code.evaluate((element) => element.matches(':focus-visible')),
+  ).toBe(true)
+  expect(light / pixels).toBeGreaterThan(0.9)
+})
 
 // protects=the fade is no part of what a person copies (#812); fails_when=the copy button copies less than the whole
 // line; no_claim=the clipboard of a browser that lets no page read it back

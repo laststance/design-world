@@ -683,8 +683,10 @@ its heading has come up to the line a press on its link scrolls it to (the page'
 own `scroll-margin-top`: Read and Used for land 96px lower than the article's headings, so a line of 72px alone left
 the mark on the part before them); before any has, the first part is, and at the end of the page the last. A press on a
 link marks it at once and holds the mark while the page scrolls there, so that the mark does not run through the parts
-in between, until the heading arrives at its line or the scroll ends; the wheel, a finger and the keyboard move the
-mark as they scroll, and nothing of it moves but the mark itself. The page decision names its first layout "Scrollspy",
+in between, until the heading arrives at its line, the scroll the press started ends, or the reader's own wheel,
+finger, key or Back takes over; the end of a scroll from before the press is not that end, nor is the end of the page
+when the part could not come up to its line (a short last part in a tall window). The wheel, a finger and the keyboard
+move the mark as they scroll, and nothing of it moves but the mark itself. The page decision names its first layout "Scrollspy",
 and its contents were a column that marked nothing (#813, the review's `pr747-dr-101`): a page that is its own specimen
 shows the thing its switch names. `tests/site/decision-page.spec.ts` scrolls the page with a wheel, a finger and the
 keyboard and presses a link, at 1280 and 390px. The text is the article as Blume sets any article (its paragraphs and lists at
@@ -4013,9 +4015,11 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   items and has no solid part, so that wherever the box stands an item's letters are in it, faded and still seen (the
   section track, 64px: "Section track", #811; the search dialog's lists, 64px: "Search"). A code block whose line is
   longer than its box fades its text over 64px at each edge that holds more, by a mask on the box tied to its own scroll
-  (`pre.astro-code > code`, `theme.css`), which leaves the focus ring and the copy button's whole line as they are: the
-  commands of the page For agents stopped mid-word at the box's edge at every width (#812, the reviews' `pr747-mi-102`,
-  `pr747-vl-102`). Test: `tests/site/section-track.spec.ts` and `tests/site/code-lines.spec.ts`.
+  (`pre.astro-code > code`, `theme.css`); the copy button still copies the whole line. A mask cuts what the box paints,
+  its focus ring too, so the focused box keeps the 2px band of the ring's white out of the fade (four strips of the mask
+  over it), and a browser with no scroll timelines draws no fade, where it would hold the start's fade over every block.
+  The commands of the page For agents stopped mid-word at the box's edge at every width (#812, the reviews'
+  `pr747-mi-102`, `pr747-vl-102`). Test: `tests/site/section-track.spec.ts` and `tests/site/code-lines.spec.ts`.
   A table whose width follows the window does not count on a column the edge happens to cut: at one width the edge falls
   between two columns, and at another it cuts a column through the blank end of its short values, so that nothing looks
   cut. It fades its edge while more lies past it, and the fade is gone at the end; a column the keyboard brings in from

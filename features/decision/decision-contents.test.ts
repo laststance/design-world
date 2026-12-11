@@ -230,3 +230,35 @@ test('a press on a link to a part above holds the mark there while the page scro
   // Assert
   expect([passingTheSecond, markedOf(links)]).toEqual([['first'], ['first']])
 })
+
+test('the reader’s own wheel, finger or key while the page scrolls to a pressed part gives the mark back to the part on screen', async () => {
+  // Arrange
+  const { links, moveTo } = contentsOfThreeParts([72, 600, 1200])
+  const stop = installDecisionContents(window)
+  onTestFinished(stop)
+
+  // Act
+  links[2]?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  moveTo([-500, 60, 700])
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }))
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect(markedOf(links)).toEqual(['second'])
+})
+
+test('at the end of the page a pressed part that could not come up to its line keeps the mark when the scroll ends', () => {
+  // Arrange
+  const { links, moveTo } = contentsOfThreeParts([72, 600, 1200])
+  const stop = installDecisionContents(window)
+  onTestFinished(stop)
+
+  // Act
+  links[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  moveTo([-900, 300, 900])
+  window.scrollTo(0, 5000 - window.innerHeight)
+  window.dispatchEvent(new Event('scrollend'))
+
+  // Assert
+  expect(markedOf(links)).toEqual(['second'])
+})

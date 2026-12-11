@@ -109,9 +109,11 @@ function placeOf(browserWindow: Window, heading: HTMLElement): PlacedHeading {
  * which `decision-page.css` draws as the page tree draws "you are here", and it follows the page as a wheel, a finger or
  * the keyboard scrolls it. A press on a link marks that link at once and holds the mark there while the page scrolls to
  * its part, so that the mark does not run through the parts in between (the Scrollspy entry's checks); the hold ends once
- * the part's heading has arrived at its line, or when the scroll the press started ends, whichever comes first (the end
- * of a scroll from before the press, which WebKit and Firefox can send just after it, is not that end: the page stands
- * where the press found it).
+ * the part's heading has arrived at its line, when the scroll the press started ends, or at the reader's own wheel,
+ * finger, key or Back, whichever comes first. The end of a scroll from before the press, which WebKit and Firefox can
+ * send just after it, is not that end (the page stands where the press found it), nor is the end of the page when the
+ * part could not come up to its line (a short last part in a tall window): the press names the part the reader asked
+ * for.
  *
  * {@link DecisionPage} runs it once per page load from its bundled script. One listener on the window and the document
  * hears every page the router brings in, and each page is marked as it arrives (`astro:page-load`); a page with no
@@ -136,9 +138,6 @@ export function installDecisionContents(browserWindow: Window): () => void {
   const mark = (): void => {
     const rows = contentsRowsOf(document)
     const places = rows.map(({ heading }) => placeOf(browserWindow, heading))
-    const isAtPageEnd =
-      browserWindow.innerHeight + browserWindow.scrollY >=
-      document.documentElement.scrollHeight - PAGE_END_TOLERANCE_PX
     const pressedIndex = rows.findIndex(({ link }) => link === pressedLink)
     const pressedPlace = places[pressedIndex]
     // A pressed part whose heading has arrived at its line, from below or from above, or one the page no longer holds,
@@ -150,7 +149,7 @@ export function installDecisionContents(browserWindow: Window): () => void {
       pressedLink = null
     }
     const current =
-      pressedLink ?? rows[partOnScreen(places, isAtPageEnd)]?.link ?? null
+      pressedLink ?? rows[partOnScreen(places, isAtPageEnd())]?.link ?? null
     // Exactly one link carries the mark: the one of the part on screen
     for (const { link } of rows) {
       // The part on screen is marked, every other link unmarked
@@ -160,6 +159,31 @@ export function installDecisionContents(browserWindow: Window): () => void {
         link.removeAttribute('aria-current')
       }
     }
+  }
+
+  const isAtPageEnd = (): boolean =>
+    browserWindow.innerHeight + browserWindow.scrollY >=
+    document.documentElement.scrollHeight - PAGE_END_TOLERANCE_PX
+
+  const isPressedPartOutOfReach = (): boolean => {
+    const heading = contentsRowsOf(document).find(
+      ({ link }) => link === pressedLink,
+    )?.heading
+    // No press holds the mark, or the page that holds its part is gone
+    if (heading === undefined) {
+      return false
+    }
+    const place = placeOf(browserWindow, heading)
+    return isAtPageEnd() && place.top > place.landing + LANDED_TOLERANCE_PX
+  }
+
+  const giveTheMarkBack = (): void => {
+    // Only a press holds the mark, and only the reader's own scroll or Back takes it from the press
+    if (pressedLink === null) {
+      return
+    }
+    pressedLink = null
+    markInTheNextFrame()
   }
 
   const markInTheNextFrame = (): void => {
@@ -182,12 +206,23 @@ export function installDecisionContents(browserWindow: Window): () => void {
     passive: true,
     signal,
   })
+  // The reader's own wheel, finger or key, or Back, ends a press's hold at once, wherever the press's scroll stands
+  for (const type of ['wheel', 'touchstart', 'keydown', 'popstate']) {
+    browserWindow.addEventListener(type, giveTheMarkBack, {
+      passive: true,
+      signal,
+    })
+  }
   browserWindow.addEventListener(
     'scrollend',
     () => {
       // The end of a scroll from before the press, which a browser can send just after it, ends where the press found
       // the page: it leaves the hold in place
       if (pressedLink !== null && browserWindow.scrollY === scrollAtPress) {
+        return
+      }
+      // A part the page ended before it could bring up to its line is still the one the reader asked for
+      if (isPressedPartOutOfReach()) {
         return
       }
       // A scroll that ends, even one a wheel cut short, gives the mark back to the part on screen
