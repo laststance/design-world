@@ -20,10 +20,13 @@ const CONTROLS: readonly {
     shaded: 'self',
   },
   {
-    kind: 'a link drawn as a pill ("GitHub")',
+    // At 1280 px the bar's last pill is "Connect your agent": "GitHub" gives way to it below 84rem (DESIGN.md, "The frame")
+    kind: 'a link drawn as a pill ("Connect your agent")',
     address: '/atlas/components/drawer',
     find: (page) =>
-      page.locator('[data-blume-header]').getByRole('link', { name: 'GitHub' }),
+      page
+        .locator('[data-blume-header]')
+        .getByRole('link', { name: 'Connect your agent' }),
     shaded: 'self',
   },
   {
