@@ -75,15 +75,17 @@
         </p>
         <div class="g"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
-      <p class="note t-w">
-        At 1280&nbsp;px the sketch has 3 columns and a row of links.
-      </p>
-      <p class="note t-m">
-        At 768&nbsp;px the sketch has 2 columns and a row of links.
-      </p>
-      <p class="note t-n">
-        At 390&nbsp;px the sketch has 1 column and a menu button.
-      </p>
+      <div class="says">
+        <p class="note t-w">
+          At 1280&nbsp;px the sketch has 3 columns and a row of links.
+        </p>
+        <p class="note t-m">
+          At 768&nbsp;px the sketch has 2 columns and a row of links.
+        </p>
+        <p class="note t-n">
+          At 390&nbsp;px the sketch has 1 column and a menu button.
+        </p>
+      </div>
     </section>
   </div>
 </main>
@@ -298,10 +300,27 @@
   .sp .c1 {
     grid-template-columns: 1fr;
   }
-  .sp .live .ln,
+  /* The sketch is a window of one height whatever its width, as a real window keeps its height when it narrows: its
+     rows share the room of the six tiles of one column, so the choices above it and the page under them hold still. A
+     sketch that grew by 104px at 390px and shrank again pulled the page 26 to 78px under the pressed width at its end
+     (DESIGN.md, "A press holds in every state of its specimen"; #657). */
+  .sp .live .g {
+    grid-auto-rows: 1fr;
+    height: calc(6 * 20px + 5 * 6px);
+  }
+  .sp .live .ln {
+    display: none;
+  }
+  /* The three sentences share one cell, so the one shown takes the room of the longest at the page's width */
+  .sp .says {
+    display: grid;
+  }
+  .sp .says > .note {
+    grid-area: 1 / 1;
+  }
   .sp .t-m,
   .sp .t-n {
-    display: none;
+    visibility: hidden;
   }
   .sp:has(#bp-m:checked) .live {
     width: 60%;
@@ -323,11 +342,11 @@
   }
   .sp:has(#bp-m:checked) .t-w,
   .sp:has(#bp-n:checked) .t-w {
-    display: none;
+    visibility: hidden;
   }
   .sp:has(#bp-m:checked) .t-m,
   .sp:has(#bp-n:checked) .t-n {
-    display: block;
+    visibility: visible;
   }
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
