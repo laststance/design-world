@@ -834,12 +834,6 @@
     "entry": "placeholder"
   },
   {
-    "id": "en-m145",
-    "language": "en",
-    "question": "light gray hint text inside a text field that vanishes as soon as you start typing",
-    "entry": "placeholder-text"
-  },
-  {
     "id": "en-m146",
     "language": "en",
     "question": "a modal for one tiny option feels like overkill, I want a little floating bubble anchored beside the trigger",
@@ -2104,12 +2098,6 @@
     "language": "ja",
     "question": "読み込み中、本文の代わりに灰色の細長い帯が並んでいて、チカチカ光っていた",
     "entry": "placeholder"
-  },
-  {
-    "id": "ja-m145",
-    "language": "ja",
-    "question": "テキスト欄に薄い灰色で例文を出しておき、書き始めると消える仕組みを作りたい",
-    "entry": "placeholder-text"
   },
   {
     "id": "ja-m146",

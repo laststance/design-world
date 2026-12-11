@@ -50,6 +50,7 @@ test('Blume checks an entry’s frontmatter with the schemas the catalog parses 
   expect(keysBlumeChecks.map(([key]) => key)).toEqual([
     'area',
     'otherNames',
+    'kinds',
     'namesJa',
     'describedAs',
     'describedAsJa',

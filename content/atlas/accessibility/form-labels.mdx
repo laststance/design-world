@@ -1,13 +1,10 @@
 ---
-title: 'Form labels'
-description: 'Form labels are visible text associated with input controls so that users and assistive technology know the purpose of each field.'
+title: 'Labels or instructions'
+description: 'Labels or instructions is the WCAG rule, success criterion 3.3.2 at level A, that every field asking for input shows a label or instructions that say what to enter.'
 type: term
 mode: wide
 area: accessibility
-otherNames:
-  - 'Input labels'
-  - 'label element'
-  - 'Visible labels'
+otherNames: []
 namesJa:
   - name: ラベル又は指示
     url: 'https://waic.jp/translations/WCAG22/#x3-3-2-labels-or-instructions'
@@ -54,15 +51,17 @@ describedAsJa:
   - プレースホルダーだけでは不合格
   - 繰り返す欄のための重ならないラベル
 notTheSameAs:
+  - entry: form-label
+    difference: 'the caption tied to one field; this is the rule that every field asking for input has one, or instructions'
   - entry: form-field
-    difference: 'the whole field with its label, box, help and message; the label is only its name'
-usedFor: 'Registration, checkout and settings forms rely on them to say what each box wants. The text stays on screen while the person types, and it gives a screen reader a name to announce. Because pressing the label also puts the cursor in the box, it widens the area to hit on a small touchscreen, which matters most for a checkbox.'
+    difference: 'the whole field with its label, box, help and message; this is the rule for what it must tell the person'
+usedFor: 'Accessibility audits hold sign-up, checkout and settings forms to it. It asks that each field taking input shows a label or instructions before typing starts, such as the name of the field or the format a date needs. A placeholder alone fails it, because it vanishes at the first key and some screen readers skip it.'
 checks:
+  - 'Every field that takes input has a visible label or instructions next to it.'
   - 'Each input has a label element whose for value matches the id of the input.'
   - 'Clicking the label text puts focus in the box.'
   - 'A box that has a value still shows its label.'
   - 'No input is named by a placeholder alone.'
-  - 'The label of a checkbox is part of its 44 px click target.'
 read:
   - title: 'Understanding Success Criterion 3.3.2: Labels or Instructions'
     url: 'https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html'
@@ -89,9 +88,6 @@ platform: web
 tier: 1
 search:
   keywords:
-    - input labels
-    - label element
-    - visible labels
     - ラベル又は指示
     - text
     - above
@@ -158,11 +154,14 @@ search:
     - names
     - attached
     - inputs
+    - label
     - attribute
     - pairing
+    - visible
     - does
     - vanish
     - wcag
+    - labels
     - instructions
     - voice
     - control

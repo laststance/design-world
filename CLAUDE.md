@@ -533,7 +533,9 @@ no-preference`.
   for each entry, written from its title and area alone, which judged the reranker once before it was read),
   `search-round13-questions.json` (round 13's set D, made the same way, which judged the Japanese reranker once),
   `search-round14-questions.json` (round 14's read half across all 464 live entries, 214 entries split by
-  `sha256("round14:<id>")`) and `search-held-questions.json` (round 14's untouched held half, 250 entries:
+  `sha256("round14:<id>")`) and `search-held-questions.json` (round 14's untouched held half, 250 entries, 249 since #557
+  merged Input placeholder into Placeholder: a script that prints no question's words pointed the merged entry's
+  questions to Placeholder, and dropped those of a set where Placeholder had its own or that repeated its words:
   `pnpm search:dev --held` prints counts alone, is asked once at the end of a piece of work and its file is never read
   while tuning). Separately, `lib/search-pages-questions.json` holds 37 natural questions covering every kind of
   non-entry page (`pnpm search:pages:check` verifies the meaning layer lowers 0 of them). No question repeats four words or eight Japanese characters
@@ -734,7 +736,8 @@ no-preference`.
 - A page's Markdown copy (`<page>.md`) comes from Blume. Each of the site's tags has a serializer in `blume.config.ts`
   (`agents.markdownComponents`) so that no copy carries a component tag. A serializer gets the page's frontmatter only,
   so the entry's copy finds the entry by its title, which the catalog keeps unique (DW1206).
-- Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `namesJa` (the names that Japanese
+- Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `kinds` (the kinds or values of the
+  thing its sources name, shown under "Kinds" and never under "Also called": `DESIGN.md`, "The site's words"), `namesJa` (the names that Japanese
   pages write for the entry, each with the address of a page that holds it: DW3401 to DW3403), `describedAs` (two to
   twenty phrases) and `describedAsJa` (two to twenty). The build fails when `search.keywords` differ (DW1204);
   `pnpm keywords:fix` writes them with single quotes matching Prettier, so `pnpm format:check` stays clean. A Japanese name is
@@ -863,7 +866,10 @@ no-preference`.
   in its own once a test has resolved a locator. The helper makes these properties read as `null` in the page's world,
   so axe takes the references from the attributes (the site never reads or sets such a property: a test scans the build
   for them). `tests/site/axe-results.spec.ts` holds what the helper must find, frames included. Drop the hiding when
-  Playwright is on a Firefox with the fix.
+  Playwright is on a Firefox with the fix. The helper puts axe into a frame only once the frame has loaded its own
+  address, a frame that comes while it waits too (`stillFramesOf`): an entry's stage makes its frame after the page is
+  whole, and axe put into the frame's first, empty document went with it (#712). axe skips an `inert` frame, so the
+  stage's frame is read on the specimen's own page, not on the entry page.
 - Touch targets: `tests/site/touch.spec.ts` asks the browser where a finger lands (`tests/site/hit-area.ts`, with
   `document.elementFromPoint` over a lattice) for every link and control of every built page, the specimens' pages too,
   on a phone (390 px) and on a tablet (768 and 1024 px), and wants 44 by 44 px. A stretched `::after` counts, an element

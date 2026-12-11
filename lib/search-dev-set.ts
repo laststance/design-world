@@ -108,6 +108,7 @@ export function textsOfEntry(
     | 'title'
     | 'definition'
     | 'otherNames'
+    | 'kinds'
     | 'describedAs'
     | 'describedAsJa'
     | 'usedFor'
@@ -122,6 +123,7 @@ export function textsOfEntry(
     entry.title,
     entry.definition,
     ...entry.otherNames,
+    ...(entry.kinds ?? []),
     ...entry.describedAs,
     ...entry.describedAsJa,
     entry.usedFor,

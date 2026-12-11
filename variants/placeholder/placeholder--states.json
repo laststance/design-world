@@ -9,5 +9,6 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "placeholder/states.html"
+  "specimen": "placeholder/states.html",
+  "position": 1
 }

@@ -163,7 +163,7 @@ const VARIANT_FILES: VariantFile[] = [
   },
 ]
 
-test('shows the other names as plain text, joined by commas', () => {
+test('shows the other names as plain text under "Also called"', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
@@ -174,7 +174,9 @@ test('shows the other names as plain text, joined by commas', () => {
   const view = entryPageView(catalog, '/atlas/components/drawer', null)
 
   // Assert
-  expect(view.otherNames).toEqual(['side panel', 'slide-over'])
+  expect(view.nameFacts).toEqual([
+    { label: 'Also called', names: ['side panel', 'slide-over'] },
+  ])
 })
 
 test('has no "Also called" text for an entry without other names', () => {
@@ -188,7 +190,78 @@ test('has no "Also called" text for an entry without other names', () => {
   const view = entryPageView(catalog, '/atlas/components/modal', null)
 
   // Assert
-  expect(view.otherNames).toEqual([])
+  expect(view.nameFacts).toEqual([])
+})
+
+test('shows the kinds the sources name under "Kinds" and not under "Also called", so the page never says a drawer is also called a push drawer', () => {
+  // Arrange
+  const drawerWithKinds: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      kinds: ['Push drawer', 'Overlay drawer'],
+      search: {
+        keywords: [
+          'side panel',
+          'slide-over',
+          'push drawer',
+          'overlay drawer',
+          'slides',
+          'right',
+          '画面に出る部品',
+          '名前を知らない部品',
+        ],
+      },
+    },
+  }
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, drawerWithKinds, MODAL_FILE],
+    variantFiles: VARIANT_FILES,
+  })
+
+  // Act
+  const view = entryPageView(catalog, '/atlas/components/drawer', null)
+
+  // Assert
+  expect(view.nameFacts).toEqual([
+    { label: 'Also called', names: ['side panel', 'slide-over'] },
+    { label: 'Kinds', names: ['Push drawer', 'Overlay drawer'] },
+  ])
+})
+
+test('leaves out of "Also called" an other name that is only the title in its plural or with other spaces, hyphens or letters, so the page never says Drawer is also called Drawers', () => {
+  // Arrange
+  const drawerWithSpellings: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      otherNames: ['Drawers', 'side panel', 'draw-er', 'DRAWER'],
+      search: {
+        keywords: [
+          'drawers',
+          'side panel',
+          'draw-er',
+          'drawer',
+          'slides',
+          'right',
+          '画面に出る部品',
+          '名前を知らない部品',
+        ],
+      },
+    },
+  }
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, drawerWithSpellings, MODAL_FILE],
+    variantFiles: VARIANT_FILES,
+  })
+
+  // Act
+  const view = entryPageView(catalog, '/atlas/components/drawer', null)
+
+  // Assert
+  expect(view.nameFacts).toEqual([
+    { label: 'Also called', names: ['side panel'] },
+  ])
 })
 
 test('names each near entry with its difference and a link to its page', () => {

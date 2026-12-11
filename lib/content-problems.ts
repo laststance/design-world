@@ -28,6 +28,8 @@ export const CONTENT_PROBLEMS = {
   DW1207: 'An entry names itself as a near entry',
   DW1208: 'A near entry does not exist',
   DW1209: 'An other name of an entry is the name of another entry',
+  DW1210: 'Two entries hold one other name or kind',
+  DW1211: 'A kind of an entry is the name of another entry',
   DW1301: 'A variant file is not at variants/<entry-id>/<variant-id>.json',
   DW1302: 'A variant id differs from its file name',
   DW1303: 'A variant names another entry than its folder',
