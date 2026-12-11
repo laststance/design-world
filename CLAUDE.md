@@ -880,7 +880,12 @@ no-preference`.
   failed six tests on their own time limits and wall-clock windows and 3 failed one, #637), and
   installs Chromium's headless shell alone (`playwright install --only-shell`): a test never names a `channel` or runs
   headed, which would need the full browser (`ci-workflows.test.ts`). The other four projects take 2 workers, half the
-  cores, and keep their numbers of jobs (#624). README, "How the run is split", holds
+  cores, and keep their numbers of jobs (#624). Each job that installs a browser with its system libraries (E2E, Walk,
+  Production QA) first moves every apt list but Ubuntu's own (`ubuntu.sources`) out of apt's reach: `--with-deps`
+  updates every list of the image, and a 403 from packages.microsoft.com, which no library comes from, failed two
+  installs on 2026-12-11 (#750). A `parallel` group starts its one step that uses an action last: the runner writes the
+  event's file (`GITHUB_EVENT_PATH`) anew as each step starts, and an install that started beside the download emptied
+  it while the download's action read it (#751). `ci-workflows.test.ts` holds both. README, "How the run is split", holds
   the measurement (issue #621). A `report` job merges the blobs into one HTML report and
   fails the run when the build or a job failed or was called off: it is the check `Report` that the branch rule of
   `main` requires for the whole workflow. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
@@ -970,10 +975,19 @@ no-preference`.
   draws an icon back where it started when another transition is finished), or on a clock held from before the page
   opens (`page.clock.install` and `pauseAt` before `goto`: a specimen then shows only once the clock is turned past
   React's Suspense reveal, 304 ms, `found-overlays.spec.ts`); a sampler of frames also reads at each change of the
-  markup, which no stall skips, and proves its reach by the states it saw, never by a count of frames; a transition is
+  markup, which no stall skips, and proves its reach by the states it saw, never by a count of frames (the walk's press
+  watch by the words of the controls its first counted look found and a look after the last picture, `press.spec.ts`:
+  a sum of over 50 looks read 28, one look of the area index's 28 controls, on a loaded runner, #749); a transition is
   noted by asking for the animations when the change that starts it is made, never by waiting a time for
   `transitionrun`; and a key to a menu waits for the focus that the menu moves at its next frame (Base UI's
   `enqueueFocus`).
+- A sampler of a move starts once the move before it has ended, its starting style gone and its transitions settled
+  (`waitForMenuToHaveEntered` of `accordion-meter-menu-bar.spec.ts`): Base UI takes a popup's starting style off a frame
+  after it comes and React writes that a task later, so a loaded runner began a menu's opening fade as late as the
+  sampler's first frame, which read the menu at opacity 0 and failed the test of the switch after it (#745). A budget of
+  a page's work is a count of what the page holds (`page-change-work.spec.ts`: the page tree's animations against the
+  covers it draws), never a time of the runner's processor, nor a time in units of another time: one commit read 73.9
+  to 151.8 parses of its markup across GitHub's runners (#752).
 - A test that reads where the parts of a page stand, top to bottom, reads them once the page's arrival has ended
   (`waitForArrivalToEnd` of `tests/site/arrival-settled.ts`): each block rises 28 px over the first second after a load,
   and WebKit on Linux moved the pager by up to 1.2 px within one `page.evaluate`, so that a read right after the load
