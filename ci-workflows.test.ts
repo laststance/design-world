@@ -769,7 +769,7 @@ test('runs lint, type check, unit tests with V8 coverage and the Playwright test
   expect(commandsByWorkflow.build).toEqual(['pnpm build:e2e'])
   expect(commandsByWorkflow.e2e).toEqual([
     'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
-    'pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}',
+    "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm test:e2e:built --project=${{ matrix.project }}',
   ])
@@ -972,7 +972,7 @@ test("stops a browser's install that runs past its own limit in every job that i
     return {
       job: `${file}: ${job}`,
       install: steps.find((step) =>
-        step.run?.startsWith('pnpm exec playwright install --with-deps'),
+        (step.run ?? '').includes('playwright install --with-deps'),
       )?.['timeout-minutes'],
       tests: steps.find((step) => step.name === tests)?.['timeout-minutes'],
       whole: theJob?.['timeout-minutes'],
@@ -1122,7 +1122,7 @@ test('runs the project of a job with the share of the tests the job is dealt, an
   // Assert
   expect(runCommandsOf(e2e)).toEqual([
     'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
-    'pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}',
+    "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm test:e2e:built --project=${{ matrix.project }}',
   ])
@@ -2369,7 +2369,7 @@ test('installs the browsers beside the builds in the E2E and Walk jobs: one para
     return {
       file,
       installsBrowsers: group.some((step) =>
-        step.run?.startsWith('pnpm exec playwright install --with-deps'),
+        (step.run ?? '').includes('playwright install --with-deps'),
       ),
       // The E2E job gets its builds from the job that made them once, and downloads them
       builds: group.some(
@@ -2413,7 +2413,7 @@ test('installs the browsers beside the builds in the E2E and Walk jobs: one para
   )
 })
 
-test("leaves out every apt list but Ubuntu's own right before each install of a browser with its system libraries, so that a host the install takes nothing from cannot fail it (#750: packages.microsoft.com answered 403)", () => {
+test("leaves out every apt list but Ubuntu's own right before each install of a browser with its system libraries, and tries a failed install again whole, update included, up to three times, so that a host the install takes nothing from cannot fail it and a missed list of Ubuntu's archive is fetched again (#750: packages.microsoft.com answered 403, and an update fetched no list of Ubuntu's)", () => {
   // Arrange
   const files = readdirSync('.github/workflows').filter((file) =>
     file.endsWith('.yml'),
@@ -2426,28 +2426,70 @@ test("leaves out every apt list but Ubuntu's own right before each install of a 
       return steps.flatMap((step, index) =>
         // Each step that installs a browser's system libraries, with the step the job runs before it
         (step.run ?? '').includes('playwright install --with-deps')
-          ? [{ job: `${file}: ${name}`, before: steps[index - 1]?.run }]
+          ? [
+              {
+                job: `${file}: ${name}`,
+                before: steps[index - 1]?.run,
+                install: step.run,
+              },
+            ]
           : [],
       )
     }),
   )
 
-  // Assert
-  expect(installs).toEqual(
-    [
-      'e2e.yml: e2e',
-      'e2e.yml: e2e_firefox',
-      'e2e.yml: e2e_webkit',
-      'e2e.yml: e2e_iphone',
-      'e2e.yml: e2e_ipad',
-      'production-qa.yml: pages',
-      'walk.yml: walk',
-    ].map((job) => ({
-      job,
+  // Assert: each install leaves the other hosts' lists out first, and is tried again whole, update included, when it fails
+  expect(installs).toEqual([
+    {
+      job: 'e2e.yml: e2e',
       before:
         'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
-    })),
-  )
+      install:
+        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+    },
+    {
+      job: 'e2e.yml: e2e_firefox',
+      before:
+        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+      install:
+        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+    },
+    {
+      job: 'e2e.yml: e2e_webkit',
+      before:
+        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+      install:
+        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+    },
+    {
+      job: 'e2e.yml: e2e_iphone',
+      before:
+        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+      install:
+        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+    },
+    {
+      job: 'e2e.yml: e2e_ipad',
+      before:
+        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+      install:
+        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+    },
+    {
+      job: 'production-qa.yml: pages',
+      before:
+        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+      install:
+        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps ${{ matrix.engine }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+    },
+    {
+      job: 'walk.yml: walk',
+      before:
+        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+      install:
+        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps chromium firefox webkit; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+    },
+  ])
 })
 
 test('starts the one step of a parallel group that uses an action last, since the runner writes the event file anew as each step starts and an action reads it as it starts (#751: the install that started beside the download emptied it)', () => {
@@ -3212,7 +3254,7 @@ test('once Vercel reports the production deployment of a commit of main as done,
   expect(pages.strategy?.['fail-fast']).toBe(false)
   expect(runCommandsOf(pages)).toEqual([
     'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
-    'pnpm exec playwright install --with-deps ${{ matrix.engine }}',
+    "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps ${{ matrix.engine }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
     "pnpm qa:production --engine ${{ matrix.engine }} --shard ${{ matrix.shard }}/4 ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }} --plan .qa-production/plan.json --concurrency 4 --wait-minutes 10 --out .qa-production/${{ matrix.engine }}-${{ matrix.shard }}.json",
   ])
 })

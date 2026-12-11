@@ -883,7 +883,8 @@ no-preference`.
   cores, and keep their numbers of jobs (#624). Each job that installs a browser with its system libraries (E2E, Walk,
   Production QA) first moves every apt list but Ubuntu's own (`ubuntu.sources`) out of apt's reach: `--with-deps`
   updates every list of the image, and a 403 from packages.microsoft.com, which no library comes from, failed two
-  installs on 2026-12-11 (#750). A `parallel` group starts its one step that uses an action last: the runner writes the
+  installs on 2026-12-11; a failed install is tried again whole, update included, up to three times, since in another
+  job the update fetched no list of Ubuntu's archive and ended without an error (#750). A `parallel` group starts its one step that uses an action last: the runner writes the
   event's file (`GITHUB_EVENT_PATH`) anew as each step starts, and an install that started beside the download emptied
   it while the download's action read it (#751). `ci-workflows.test.ts` holds both. README, "How the run is split", holds
   the measurement (issue #621). A `report` job merges the blobs into one HTML report and
@@ -986,8 +987,8 @@ no-preference`.
   after it comes and React writes that a task later, so a loaded runner began a menu's opening fade as late as the
   sampler's first frame, which read the menu at opacity 0 and failed the test of the switch after it (#745). A budget of
   a page's work is a count of what the page holds (`page-change-work.spec.ts`: the page tree's animations against the
-  covers it draws), never a time of the runner's processor, nor a time in units of another time: one commit read 73.9
-  to 151.8 parses of its markup across GitHub's runners (#752).
+  covers it draws), never a time of the runner's processor, nor a time in units of another time: `main` read 70.2 to
+  164.8 parses of its markup across GitHub's runners, and the faulty build 142.6 to 252.9 (#752).
 - A test that reads where the parts of a page stand, top to bottom, reads them once the page's arrival has ended
   (`waitForArrivalToEnd` of `tests/site/arrival-settled.ts`): each block rises 28 px over the first second after a load,
   and WebKit on Linux moved the pager by up to 1.2 px within one `page.evaluate`, so that a read right after the load

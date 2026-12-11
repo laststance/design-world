@@ -245,8 +245,9 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   hand and shades no name. The cost of a change of page has a budget of its own, which no machine's speed moves
   (`tests/site/page-change-work.spec.ts`): once the next page has arrived, its tree runs no more animations than the
   covers it draws, one for each open group's name and each row of its first level (9 of 9 from Drawer to Modal at
-  1280px; with an animation on each row, as `main` had it, 234). A budget of the main thread's time in parses of the
-  page's markup read 73.9 to 151.8 on one commit across GitHub's runners (#752).
+  1280px; with an animation on each row, as `main` had it at d6d70d06, 225). A budget of the main thread's time in
+  parses of the page's markup read 70.2 to 164.8 on `main` at 2a219c43 across GitHub's runners, and 142.6 to 252.9 at
+  d6d70d06: no budget of time tells the two apart (#752).
 - **A row that the keyboard reaches is whole and clear of the names.** A row that Tab or Shift+Tab reaches under the
   stuck names is scrolled out from under them, in every engine: `installTreeScroll` brings a row that has the keyboard
   below the names wherever the browser scrolled it (Firefox scrolled a row that Shift+Tab reached only as far as its

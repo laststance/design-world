@@ -35,8 +35,8 @@ const AN_ANIMATION_ON_EVERY_ROW = `@keyframes tree-row-under-names { from, to { 
 /**
  * Counts, once a change of page has ended, the animations that run in the page tree as it is drawn, and the covers its
  * design draws ({@link COVERED}, the drawn copy of the tree alone). A count of the page's own animations is the same on
- * every machine, where the main thread's time of the change in units of a parse of the page's markup read 73.9 to 151.8
- * on one commit across GitHub's runners (#752).
+ * every machine, where the main thread's time of the change in units of a parse of the page's markup read 70.2 to 164.8
+ * on `main` at 2a219c43 across GitHub's runners, and 142.6 to 252.9 with the fault, at d6d70d06 (#752).
  *
  * Called by the two tests below, after {@link changeToModal}.
  *
@@ -105,8 +105,9 @@ async function changeToModal(page: Page): Promise<void> {
 // two hundred scroll-driven animations in each copy of the tree made every change of page twice as costly, 590 against
 // 389 ms at a sixth of the speed): the next page's tree runs one animation for each open group's name and each row of
 // its first level at most, the covers of tree-covers.ts; fails_when=a row of the tree runs an animation of its own (the
-// next test builds that page); no_claim=the time of the change, which GitHub's runners read 73.9 to 151.8 parses apart
-// on one commit (#752), and how soon the next page takes a press, which motion.spec.ts reads
+// next test builds that page); no_claim=the time of the change, which GitHub's runners read 70.2 to 164.8 parses on
+// one commit and 142.6 to 252.9 with the fault (#752), and how soon the next page takes a press, which motion.spec.ts
+// reads
 test(
   'a change of page leaves the page tree no more animations than one for each open group and each row of its first level',
   { tag: '@chromium' },
