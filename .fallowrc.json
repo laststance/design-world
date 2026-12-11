@@ -29,7 +29,6 @@
         "scripts/check-live-site.ts",
         "scripts/check-source-ledger.ts",
         "scripts/check-source-links.ts",
-        "scripts/daily-rebuild.ts",
         "scripts/make-namethatui-runs.ts",
         "scripts/make-search-meaning.ts",
         "scripts/make-vocab-design-runs.ts",

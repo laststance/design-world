@@ -9,7 +9,7 @@ name: Production QA
 # answer that is not 200, horizontal overflow or a console error: what only the deployed site can tell. How a page draws
 # in each engine at each width is the commit's HTML and CSS, which E2E reads on the runner before the merge, at no
 # request to Vercel, which bills each one (#794). The whole sitemap, with every specimen page, is opened in Chromium,
-# Firefox and WebKit at 390, 768 (touch and mouse) and 1280 px once a week (after Sunday's rebuild) and when the
+# Firefox and WebKit at 390, 768 (touch and mouse) and 1280 px once a week (on Sunday) and when the
 # workflow is started by hand; `pnpm qa:production` does the same on a machine, before a version. The plan job hands
 # the page jobs the engines of its scope (QA_SCOPE_BROWSERS of scripts/production-qa.ts). The last job tells the pull
 # request that came in with the commit what was found, and labels it for its visual review (the second half) when the

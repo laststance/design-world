@@ -124,7 +124,6 @@ export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
     events: ['schedule', 'workflow_dispatch'],
     maxAgeDays: 7,
   },
-  { file: 'rebuild.yml', name: 'Rebuild' },
   { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },
   { file: 'test.yml', name: 'Test', testedByTheQueue: true },
   { file: 'typecheck.yml', name: 'TypeCheck', testedByTheQueue: true },
@@ -208,7 +207,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
  *
  * @example
  * ```ts
- * workflowRunsOf(gh, { file: 'rebuild.yml', name: 'Rebuild' }, { branch: 'main' })[0]?.conclusion // => 'success'
+ * workflowRunsOf(gh, { file: 'live.yml', name: 'Live' }, { branch: 'main' })[0]?.conclusion // => 'success'
  * ```
  */
 export function workflowRunsOf(
