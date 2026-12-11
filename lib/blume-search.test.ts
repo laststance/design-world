@@ -6,8 +6,10 @@ import { gzipSync } from 'node:zlib'
 import { expect, test } from 'vitest'
 
 import {
+  listedOf,
   markedWords,
   previewOf,
+  previewWindowOf,
   readBuiltSearch,
   searchRoutes,
   shownOf,
@@ -606,6 +608,84 @@ test('does not show a citation or a credit while a sentence about the thing hold
   expect(shown.excerpt).toBe('The <mark>button</mark> is at least 44 by 44 px.')
 })
 
+test("shows a decision's row by its own words and never the address of its later layout, which only its copy for agents holds (#808, pr747-mi-101)", () => {
+  // Arrange
+  const document = {
+    route: '/decisions/contents-beside-or-sections-folded',
+    title: 'A long article: contents beside it, or its sections folded?',
+    description: 'Contents beside a long article, or folded sections.',
+    content:
+      'Help list with one or several panels open\nChoose when: Each reader comes for one or two parts.\nAddress: https://design-world.example/atlas/components/accordion?variant=accordion--help-list\nData: https://design-world.example/variants/accordion--help-list.json\nLayout of this article: https://design-world.example/decisions/contents-beside-or-sections-folded/accordion--help-list\nUsed for\nAccordion: Help centres and product pages put many sections in a short space.',
+  }
+
+  // Act
+  const shown = shownOf(document, 'accordion')
+
+  // Assert
+  expect(shown.excerpt).toBe(
+    '<mark>Accordion</mark>: Help centres and product pages put many sections in a short space.',
+  )
+  expect(shown.content).not.toContain('/decisions/')
+  expect(shown.content).not.toContain('Layout of this article')
+})
+
+test("shows a line of the variants' index without the address of the variant's data that ends it in the copy for agents (#808)", () => {
+  // Arrange
+  const document = {
+    route: '/variants',
+    title: 'Variants',
+    description: 'Every variant of every entry, the newest first.',
+    content:
+      'Every variant of every entry, the newest first.\nJSON index: /variants.json\nAccordion · Help list with one or several panels open: Components, original, web, added 2026-12-06. Data: /variants/accordion--help-list.json',
+  }
+
+  // Act
+  const shown = shownOf(document, 'accordion')
+
+  // Assert
+  expect(shown.excerpt).toBe(
+    '<mark>Accordion</mark> · Help list with one or several panels open: Components, original, web, added 2026-12-06.',
+  )
+  expect(shown.content).toBe(
+    'Every variant of every entry, the newest first.\nAccordion · Help list with one or several panels open: Components, original, web, added 2026-12-06.',
+  )
+})
+
+test('keeps a line that a page shows, though it holds an address: a line that begins with the address, or says more after it', () => {
+  // Arrange
+  const document = {
+    route: '/agents',
+    title: 'For agents',
+    description: 'Point a coding agent at this page.',
+    content:
+      "/llms.txt: Every page of the site with its one-line definition, section by section\nThe MCP server stands at /api/mcp on the site's address.",
+  }
+
+  // Act
+  const shown = shownOf(document, 'mcp')
+
+  // Assert
+  expect(shown.content).toBe(document.content)
+})
+
+test('lists every page that a filter chip counts, the first twelve and the rest, for "All" and for a chosen section (#807, pr743-mi-102)', () => {
+  // Arrange
+  const pool = Array.from({ length: 48 }, (_, position) => ({
+    ...pageOf(`/atlas/components/button-${position}`, `Button ${position}`, []),
+    section: position < 33 ? 'Components' : 'Patterns',
+  }))
+
+  // Act
+  const all = listedOf(pool, 'button')
+  const components = listedOf(pool, 'button', 'Components')
+
+  // Assert
+  expect(all.counted).toEqual({ Components: 33, Patterns: 15 })
+  expect(all.listed).toHaveLength(48)
+  expect(components.listed).toHaveLength(33)
+  expect(components.listed.at(-1)).toBe('/atlas/components/button-32')
+})
+
 /**
  * Makes the made-up meaning files of the tests below: "cat" and "feline" point along the first of two numbers, "dog"
  * along the second, "pet" between them, and each entry has the one text for its three vectors.
@@ -1068,6 +1148,38 @@ test('opens the preview on the first word of the definition when the match stand
   expect(preview.split('\n')).toHaveLength(6)
   // The row's excerpt is one part of the entry and opens as it did
   expect(excerpt.startsWith('…')).toBe(true)
+})
+
+test("shows an entry's Used for whole in the preview, where the window of 600 characters cut it after a few words above an empty half of the pane (#808, pr743-mi-103, pr743-vl-105)", () => {
+  // Arrange
+  const definition =
+    'An accordion is a set of sections on one page, each opened and closed by its own heading button, so that a long page stays short until the reader picks the part they need.'
+  const usedFor =
+    'Help centres, product pages with specifications, filter panels and settings screens use accordions to put many sections in a short space. A reader scans the headings and opens only the part they came for.'
+  const text = `${definition}\nAlso called: Accordion Pattern, Sections With Show/Hide Functionality, Expansion panel, Collapsible list.\nNot the same as\nDisclosure: one control that opens one block, where an accordion is a set of them in one stack, and may close one when another opens\nTabs: labels in a row that swap one panel in one place, where an accordion lets every section keep its own place in the page\nUsed for\n${usedFor}\nVariants\nHelp list with one or several panels open`
+
+  // Act
+  const before = snippetOf(text, 'accordion', 600, true)
+  const preview = previewWindowOf(text, 'accordion')
+
+  // Assert
+  expect(before).not.toContain(usedFor)
+  expect(preview).toBe(text)
+})
+
+test("cuts the preview's window at a whole word with an ellipsis only past what the pane can show, 3,000 characters, so that the pane's fading foot is where a long page is cut (#808)", () => {
+  // Arrange
+  const text = `An accordion holds sections.\n${'each section opens under its heading and closes again and '.repeat(100)}`
+
+  // Act
+  const preview = previewWindowOf(text, 'accordion')
+
+  // Assert
+  expect(preview.length).toBeGreaterThan(2900)
+  expect(preview.length).toBeLessThanOrEqual(3001)
+  expect(preview.endsWith('…')).toBe(true)
+  expect(preview.at(-2)).toMatch(/[a-z]/u)
+  expect(text).toContain(preview.slice(0, -1))
 })
 
 test('keeps the match in view when the line that holds the window is too long to open on: the window opens inside the line, with an ellipsis', () => {
@@ -1809,8 +1921,9 @@ test('keeps a page whose title starts with the typed prefix ahead of non-title m
 
 /**
  * The pages of a made-up index that carry the site's own names for the parts of #532's misspellings, with the other
- * pages whose names lie within two edits of one of them (`Scroller`, `Dropdown menu`, `Blend mode`, `Color model`):
- * each title and each line of other names as the site's entry copy writes it.
+ * pages whose names lie within two edits of one of them (`Scroller`, `Dropdown menu`, `Blend mode`, `Color model`) and
+ * the pages that the name Modal names as another name (`Alert modal`, `Modal sheet`): each title and each line of other
+ * names as the site's entry copy writes it.
  *
  * @returns The pages, as `blume-search.json` writes them.
  */
@@ -1875,6 +1988,18 @@ function pagesNamedLikeTheSite() {
       'Modal',
       [],
       'Modal is a made-up page.\nAlso called: modal dialog, dialog.',
+    ),
+    pageOf(
+      '/atlas/components/alert-dialog',
+      'Alert dialog',
+      [],
+      'Alert dialog is a made-up page.\nAlso called: Alert modal, Confirm dialog.',
+    ),
+    pageOf(
+      '/atlas/components/sheet',
+      'Sheet',
+      [],
+      'Sheet is a made-up page.\nAlso called: Modal sheet, Bottom sheet.',
     ),
     pageOf(
       '/atlas/color/blend-mode',
@@ -1969,7 +2094,7 @@ for (const [misspelt, offered, entry] of [
   })
 }
 
-test('offers the name one edit from a misspelt word before a name two edits from it, so "modle" gets "mode" and not "modal"', async () => {
+test('offers "modal" for the misspelt "modle", the name that keeps its letters\' shape and names the most pages, before "mode", one edit away but a letter short, and "model", which names fewer pages (#808)', async () => {
   // Arrange
   const documents = pagesNamedLikeTheSite()
 
@@ -1978,8 +2103,52 @@ test('offers the name one edit from a misspelt word before a name two edits from
   const [routes] = await searchRoutes(documents, [suggestion ?? ''])
 
   // Assert
-  expect(suggestion).toBe('mode')
-  expect(routes?.[0]).toBe('/atlas/color/blend-mode')
+  expect(suggestion).toBe('modal')
+  expect(routes?.[0]).toBe('/atlas/components/modal')
+})
+
+test('offers "model" for the misspelt "modle" where more pages are named by "model" than by "modal": of the names that keep the word\'s shape, the one that names the most pages comes first, and no name is preferred for itself (#808)', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/atlas/components/modal', 'Modal', []),
+    pageOf('/atlas/layout/css-box-model', 'CSS box model', []),
+    pageOf('/atlas/color/rgb-color-model', 'RGB color model', []),
+    pageOf('/atlas/color/blend-mode', 'Blend mode', []),
+  ]
+
+  // Act
+  const [suggestion] = await suggestionsOf(documents, ['modle'])
+
+  // Assert
+  expect(suggestion).toBe('model')
+})
+
+test('offers the nearest name for a consonant dropped, though a name of the typed word\'s length shares its consonants: "scoll" gets "scroll", not "scale" (#808, the review of the pull request)', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/atlas/layout/scale', 'Scale', []),
+    pageOf('/atlas/components/scroll-view', 'Scroll view', []),
+  ]
+
+  // Act
+  const [suggestion] = await suggestionsOf(documents, ['scoll bar'])
+
+  // Assert
+  expect(suggestion).toBe('scroll bar')
+})
+
+test('offers a name one edit away that keeps the shape of the misspelt word before a name of its length that does not: "scrol" in "scrol bar" gets "scroll", not "scrim" (#808)', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/atlas/components/scrim', 'Scrim', []),
+    pageOf('/atlas/components/scroll-view', 'Scroll view', []),
+  ]
+
+  // Act
+  const [suggestion] = await suggestionsOf(documents, ['scrol bar'])
+
+  // Assert
+  expect(suggestion).toBe('scroll bar')
 })
 
 test('replaces only the misspelt words of a question and keeps the rest as typed', async () => {

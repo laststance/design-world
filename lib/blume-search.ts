@@ -5,6 +5,8 @@ import {
   buildResult,
   highlight,
   matchSnippet,
+  PREVIEW_LENGTH,
+  PREVIEW_RADIUS,
   previewHtml,
   RESULT_POOL,
   type IndexedDocument,
@@ -332,6 +334,58 @@ export function snippetOf(
   opensOnLine = false,
 ): string {
   return matchSnippet(text, query, radius, opensOnLine)
+}
+
+/**
+ * Gives the window of a result's text that Blume's search dialog shows in its preview pane: it opens as {@link snippetOf}
+ * opens a window of 600 characters (on the first word of the match's line), and holds more than the pane shows at its
+ * largest, so that the pane's fading foot, not the window, is where a part is cut (#808).
+ *
+ * It calls Blume's `matchSnippet` with the dialog's own numbers, so that a test sees the text a reader sees.
+ * `lib/blume-search.test.ts` calls it.
+ *
+ * @param text - The text a result shows, as `blume-search.json` holds it.
+ * @param query - The words typed into the search box.
+ * @returns The window, cut between words and fenced with `…` where the text goes on.
+ *
+ * @example
+ * ```ts
+ * previewWindowOf(accordionText, 'accordion').includes('Used for\nHelp centres, product pages with specifications') // => true
+ * ```
+ */
+export function previewWindowOf(text: string, query: string): string {
+  return matchSnippet(text, query, PREVIEW_RADIUS, true, PREVIEW_LENGTH)
+}
+
+/**
+ * Gives what Blume's search dialog counts and lists for a query among pages that matched it: the filter chips' counts
+ * of each section, and the pages of the list, in order, the chosen section's alone when one is chosen.
+ *
+ * It calls Blume's `buildResult`, as the dialog's client does, so that a test sees whether every page a chip counts is a
+ * row a reader can reach (#807). `lib/blume-search.test.ts` calls it.
+ *
+ * @param documents - The pages that matched, best first, as the search's pool holds them.
+ * @param query - The words typed into the search box.
+ * @param section - The section of the chosen chip; none for "All".
+ * @returns The chips' counts by section and the routes of the list's rows.
+ *
+ * @example
+ * ```ts
+ * listedOf(pool, 'button').listed.length // => 48, while "All" counts 48
+ * ```
+ */
+export function listedOf(
+  documents: readonly IndexedDocument[],
+  query: string,
+  section?: string,
+): { counted: Record<string, number>; listed: string[] } {
+  const result = buildResult([...documents], query, section)
+  return {
+    counted: Object.fromEntries(
+      result.sections.map(({ label, count }) => [label, count]),
+    ),
+    listed: result.hits.map((hit) => hit.url),
+  }
 }
 
 /**

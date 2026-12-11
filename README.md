@@ -1,7 +1,12 @@
 # Design World
 
-Design World is a reference site about interface design for developers who build UI with a coding agent. Each entry
-names a UI pattern, says what it is used for, gives checks for it, and runs the variants it has.
+**Design World is where you find the name of a design or a UI part that you have seen and cannot name.** A person
+describes the thing in their own words, or sees it running, and learns its name. Each entry names a UI pattern, says
+what it is used for, gives checks for it, and runs the variants it has.
+
+The purpose decides every judgement on this project, the owner's and every agent's. Before a feature, an issue, a rule,
+a check or a review finding is taken on, ask: **what does this do for a person who is looking for a name?**
+`PRODUCT_GOAL.md` ("The purpose") holds the whole text, and `AGENTS.md` gives it to agents.
 
 The site is at [design-world-two.vercel.app](https://design-world-two.vercel.app).
 
