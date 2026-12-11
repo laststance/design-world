@@ -2464,7 +2464,9 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   (`min-height: 0; overflow: clip; overflow-clip-margin: 6px;` so focus rings inside it stay whole) in a
   `::details-content` that is a grid, and the track runs from `minmax(0, 0fr)` to `minmax(0, 1fr)` over 200ms with
   `content-visibility` allowed to change at the end (`transition-behavior: allow-discrete`), so that the content stays
-  drawn while it folds; the arrow turns over the same 200ms and the rows below move with the body. A bare `0fr` keeps the
+  drawn while it folds; the arrow turns over the same 200ms and the rows below move with the body. An accordion that
+  shows one section at a time opens its sections so and shuts them at once, so that a press holds its summary in WebKit
+  too (the form's sections, #499; "A press on a link that leads inside a specimen leaves the page where it is"). A bare `0fr` keeps the
   body's padding as the track's least height, and a body overflows a track of no height, so the closed
   `::details-content` clips (`overflow: clip`) and the open one lets go of the clip (`overflow: visible`) only once the
   open has ended (`overflow 200ms step-end allow-discrete` in the transition of `[open]::details-content`): the review of
