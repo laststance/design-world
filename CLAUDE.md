@@ -348,6 +348,19 @@ What the agents take from it:
     order of the offer, not the ranking: all eleven get their name, "modle" gets "modal"; below.)
   - The proof, asked once: 173 of 180 (English 86, Japanese 87), every rank as `main` had it. An upgrade of Blume needs
     the suggestion made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+- Round 16 (2026-12-12, issues #828 and #827) put the design systems' names into the search. An entry's Markdown copy,
+  the text the search indexes, lists "In design systems" as the page does (each system's name of the thing, linked to
+  its page) and, for an entry read in every system, "no equivalent" for each system without the thing (`entryMarkdown`).
+  Made for another kind of query than the description sets, it was judged by round 15's rule: B as a guard, and a set
+  built from the catalog, `pnpm search:dev --system-names` (`systemNameQueries` of `lib/system-names.ts`: each name a
+  design system gives a live entry, 239, one left out that leads to two entries). With the 71 readings of this round
+  on `main`'s index (e0b662e0) the entry stood first for 189 of them and in the first three for 205, and a page that is
+  no entry first for 6; with the names in the copy 203, 223 and 2 (of the 118 names the entry did not go by already, 73
+  and 89 to 84 and 102). B stayed at 846 of 918 (English 421, Japanese 425), one row moving from 18th to 17th; A went
+  from 799 to 798 (English 391 to 390: one question from 3rd to 4th); first one and first twelve as they were in both.
+  The proof 173 of 180 with every rank as `main` had it, the names 26 of 26, the pages 0 of 37 lowered, the held set
+  477 of 498 before and after. The search file grew from 2,641,150 to 2,656,741 bytes (850,472 to 854,036 gzipped);
+  the meaning files stayed byte for byte. The cheaper carrier (the names as keywords of the entry) was not needed.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
@@ -623,7 +636,8 @@ no-preference`.
   `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
-  engine and prints the top-3 rate (by language, by area and by group, a group being a file) and the misses. The
+  engine and prints the top-3 rate (by language, by area and by group, a group being a file) and the misses
+  (`--halves`, `--prefixes` and `--system-names` rank the sets of rounds 8, 15 and 16, from counts alone). The
   questions are in eleven files of `lib/`:
   `search-dev-questions.json` (the first set, tuned on), `search-fresh-questions.json` (one English and one Japanese
   question for each of 183 entries, written by subagents that saw only the title and the area),
@@ -771,8 +785,11 @@ no-preference`.
     name names, its title first, or to none. `entriesCalled` lists every entry a spelling names, which the tests read for
     "a live entry no row names" (`destinationsOf` is that relation for a row, kept for the NameThatUI copy check until
     #829). A design system's names lead through the same join, except the pages read as another
-    thing in `features/system/system-page-readings.ts` (each with the entry of what the page shows, or none), and the
-    system page and the entry page's "In design systems" both read `systemNamesOf` of `features/system/system-atlas.ts`.
+    thing, or as a thing the join missed (#827), in `lib/system-page-readings.ts` (each with the entry of what the page
+    shows, or none, and `alsoShows` for the other things it shows), and the system page, the entry page's "In design
+    systems", the entry's Markdown copy and `pnpm search:dev --system-names` all read `systemNamesOf` of
+    `lib/system-names.ts`. An entry says a system has no equivalent only once it was looked for in every system the
+    inventory reads whole (`ENTRIES_READ_IN_EVERY_SYSTEM`, `systemsWithNoEquivalentOf`).
     `inventory.test.ts` counts the
     file (rows, rows of each category, rows with a destination) and fails on a row twice, on a name two rows share, on a
     live entry no row names and on a NameThatUI name that is no row. The file stands among the paths Tailwind leaves out
