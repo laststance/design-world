@@ -1,5 +1,14 @@
 - main:
-  - 'heading "No outline: fill only" [level=2]'
+  - 'heading "Try it: the outline on the cards" [level=2]'
+  - group "Outline":
+    - text: Outline
+    - radio "None" [checked]
+    - text: None
+    - radio "Strong"
+    - text: Strong
+    - radio "Weak, with dividers"
+    - text: Weak, with dividers
+  - 'heading "No outline: fill only" [level=3]'
   - group "Cards with no outline":
     - paragraph: Quarterly summary
     - paragraph: 12 pages
@@ -13,28 +22,6 @@
     - text: on the surface
     - code: "#1b1b1b"
     - text: is only 1.10:1. The cards hint at a shape but no edge can be traced. That can be enough for plain content in a clear layout and is not enough for a control.
-  - heading "Strong outline on every card" [level=2]
-  - group "Cards with the strong outline":
-    - paragraph: Quarterly summary
-    - paragraph: 12 pages
-    - paragraph: Field notes
-    - paragraph: 4 pages
-    - paragraph: Reading list
-    - paragraph: 9 items
-  - paragraph:
-    - code: outline
-    - text: at 4.67:1 against the card fill. Every edge can be seen, and every edge shouts. A card holds several elements of its own, so it does not need the value kept for edges that must be seen.
-  - heading "Weak outline and dividers" [level=2]
-  - group "Cards with the weak outline":
-    - paragraph: Quarterly summary
-    - paragraph: 12 pages
-    - paragraph: Field notes
-    - paragraph: 4 pages
-    - paragraph: Reading list
-    - paragraph: 9 items
-  - paragraph:
-    - code: outline-variant
-    - text: draws the card edge and the divider between two rows. At 1.38:1 it only suggests structure, and the text and the fill already say what each card is.
   - heading "Strong outline on a control" [level=2]
   - group "A field and a check box in both values":
     - paragraph:

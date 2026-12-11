@@ -1,10 +1,13 @@
 - main:
-  - heading "at 1280 px" [level=2]
-  - text: "Headline Byline: author, date Picture Body text Related post Related post Related post"
-  - paragraph: Body keeps one reading column. Related posts sit three across at the end.
-  - heading "at 768 px" [level=2]
-  - text: "Headline Byline: author, date Picture Body text Related post Related post Related post"
-  - paragraph: The body column widens. Related posts stay three across, narrower.
-  - heading "at 390 px" [level=2]
+  - 'heading "Try it: the width of the page" [level=2]'
+  - group "Width of the window":
+    - text: Width of the window
+    - radio "1280 px"
+    - text: 1280 px
+    - radio "768 px"
+    - text: 768 px
+    - radio "390 px" [checked]
+    - text: 390 px
+  - heading "at 390 px" [level=3]
   - text: "Headline Byline: author, date Picture Body text Related post Related post Related post"
   - paragraph: Everything stacks in reading order. Related posts sit one under the other.

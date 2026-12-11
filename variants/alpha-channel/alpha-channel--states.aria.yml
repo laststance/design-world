@@ -1,9 +1,12 @@
 - main:
   - heading "One colour, four alphas, two surfaces" [level=2]
-  - paragraph: Over a light surface
-  - 'img "A pink swatch at alpha 1, 0.75, 0.5 and 0.25 over a light surface: it fades towards the surface"'
-  - paragraph: Over a dark surface
-  - 'img "The same pink swatch at the same four alphas over a dark surface: it fades towards the dark and lands on other colours"'
+  - group "Surface under the swatches":
+    - text: Surface under the swatches
+    - radio "Light" [checked]
+    - text: Light
+    - radio "Dark"
+    - text: Dark
+  - 'img "A pink swatch at alpha 1, 0.75, 0.5 and 0.25 over the chosen surface: it fades towards the surface and lands on other colours"'
   - list:
     - listitem:
       - code: / 1
@@ -16,7 +19,7 @@
   - paragraph:
     - text: The colour is
     - code: rgb(214 51 132 / alpha)
-    - text: in all eight swatches. Only the surface changed, and the same value lands on different colours.
+    - text: "in all four swatches. Switch the surface: only the surface changes, and the same value lands on different colours."
   - heading "Three spellings of one alpha" [level=2]
   - list:
     - listitem:
