@@ -560,7 +560,7 @@ entries one range took 3087 s of tests and another 2 s. Each test is in exactly 
 `playwright test --list` list a job's tests), and a job takes its total from the matrix: each project has its own (a
 WebKit job is about eight minutes of tests and a Chromium or Firefox job less: each project has the
 jobs its time asks for), and when the entries grow, raise the total of a project and add its jobs in
-`.github/workflows/e2e.yml`, never the limit of a job's tests: 20 minutes, the limit of their own step. The browser's
+`.github/workflows/e2e.yml`, never the limit of a job's tests: 18 minutes, the limit of their own step, which is what a job's old 20 left them. The browser's
 install before them has 10 minutes of its own (Walk's three browsers 30), so that a slow download of its system packages fails that step and no
 longer eats the tests' time (#717; it took 42 s at the median and up to 18 minutes in the daily run 48604049706).
 
@@ -685,10 +685,11 @@ longer asks for it.
 - A group that the queue removes loses its branch, and GitHub calls off none of its runs (#727): `merge_group` has one
   activity type, `checks_requested`, so no workflow is told that its group left. The E2E workflow's job
   `Watch the merge group`, in a group's run alone, asks once a minute whether the group's branch still stands
-  (`git/matching-refs`). At the second answer in a row that it is gone, it calls off every run of the group's commit
-  that is still going (`actions/runs/<id>/cancel`), its own last and only while another of its jobs goes. A group that
-  merges loses its branch too, but only once its checks are green, when no run of it is going; a question GitHub does
-  not answer cuts nothing, and the job stops asking after 125 minutes (the queue waits 120 for a group's checks). It is
+  (`git/matching-refs`). At the second answer in a row that it is gone, it asks whether `main` holds the group's commit
+  (`compare/<sha>...main` answers `identical` or `ahead`): a group that merges loses its branch too, and then nothing is
+  called off, so that `main`'s head keeps every run that says something. Otherwise the queue removed the group, and the
+  job calls off every run of its commit that is still going (`actions/runs/<id>/cancel`), its own last and only while
+  another of its jobs goes. A question GitHub does not answer cuts nothing, and the job stops asking after 125 minutes (the queue waits 120 for a group's checks). It is
   the one job of any workflow that may write to Actions, and it runs none of the group's code (`ci-workflows.test.ts`
   runs its script against a fake `gh`).
 - Vercel deploys no branch of the queue (`vercel.json`, "Hosting"): it deploys no commit twice, so a preview of the

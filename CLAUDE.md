@@ -822,7 +822,7 @@ no-preference`.
   in a `build` job (named `E2E build`), then runs each project as a matrix of jobs (`fail-fast: false`, one blob report
   for each): the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
   (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for a
-  longer limit (the 20 minutes of a job's tests, a limit of their own step after the browser's install, which has 10 of
+  longer limit (the 18 minutes of a job's tests, a limit of their own step after the browser's install, which has 10 of
   its own, Walk's three browsers 30: #717). The Chromium project runs in 36 jobs, which start beside a pull request's 26 other jobs
   within the 60 the account runs at once (GitHub Team since 2026-12-10; 20 under GitHub Free), each of 2
   workers on the runner's 4 cores (`E2E_WORKERS: '2'`, which `workers` of `playwright.config.ts` reads; 4 workers

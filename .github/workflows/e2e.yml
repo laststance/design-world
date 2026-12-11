@@ -93,9 +93,9 @@ jobs:
     # A pull request, a merge group and the schedule run it; a run by hand runs it when `projects` names it
     if: ${{ github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'chromium') }}
     runs-on: ubuntu-24.04
-    # The install's 10 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706,
+    # The install's 10 minutes, the tests' 18 and 2 for the rest: at their longest in the daily run 48604049706,
     # setting up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
-    timeout-minutes: 32
+    timeout-minutes: 30
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -176,10 +176,12 @@ jobs:
         run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
 
       # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
-      # report, which the report job merges. The tests have 20 minutes of their own, whatever the install took: a
-      # slower suite asks for more jobs of its project, never for more minutes.
+      # report, which the report job merges. The tests have 18 minutes of their own, whatever the install took: what a
+      # job's old 20 left them after setting up, the checkout, Prepare and an install of the median. A slower suite asks
+      # for more jobs of its project, never for more minutes (the longest of 1,174 passed steps in the 40 runs before
+      # 2026-12-11 took 898 s, run 48647629141).
       - name: Run end-to-end tests
-        timeout-minutes: 20
+        timeout-minutes: 18
         run: pnpm test:e2e:built --project=${{ matrix.project }}
 
       - name: Keep the blob report
@@ -198,9 +200,9 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'firefox')) }}
     runs-on: ubuntu-24.04
-    # The install's 10 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706,
+    # The install's 10 minutes, the tests' 18 and 2 for the rest: at their longest in the daily run 48604049706,
     # setting up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
-    timeout-minutes: 32
+    timeout-minutes: 30
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -278,10 +280,12 @@ jobs:
         run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
 
       # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
-      # report, which the report job merges. The tests have 20 minutes of their own, whatever the install took: a
-      # slower suite asks for more jobs of its project, never for more minutes.
+      # report, which the report job merges. The tests have 18 minutes of their own, whatever the install took: what a
+      # job's old 20 left them after setting up, the checkout, Prepare and an install of the median. A slower suite asks
+      # for more jobs of its project, never for more minutes (the longest of 1,174 passed steps in the 40 runs before
+      # 2026-12-11 took 898 s, run 48647629141).
       - name: Run end-to-end tests
-        timeout-minutes: 20
+        timeout-minutes: 18
         run: pnpm test:e2e:built --project=${{ matrix.project }}
 
       - name: Keep the blob report
@@ -300,9 +304,9 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'webkit')) }}
     runs-on: ubuntu-24.04
-    # The install's 10 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706,
+    # The install's 10 minutes, the tests' 18 and 2 for the rest: at their longest in the daily run 48604049706,
     # setting up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
-    timeout-minutes: 32
+    timeout-minutes: 30
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -384,10 +388,12 @@ jobs:
         run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
 
       # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
-      # report, which the report job merges. The tests have 20 minutes of their own, whatever the install took: a
-      # slower suite asks for more jobs of its project, never for more minutes.
+      # report, which the report job merges. The tests have 18 minutes of their own, whatever the install took: what a
+      # job's old 20 left them after setting up, the checkout, Prepare and an install of the median. A slower suite asks
+      # for more jobs of its project, never for more minutes (the longest of 1,174 passed steps in the 40 runs before
+      # 2026-12-11 took 898 s, run 48647629141).
       - name: Run end-to-end tests
-        timeout-minutes: 20
+        timeout-minutes: 18
         run: pnpm test:e2e:built --project=${{ matrix.project }}
 
       - name: Keep the blob report
@@ -406,9 +412,9 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'iphone')) }}
     runs-on: ubuntu-24.04
-    # The install's 10 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706,
+    # The install's 10 minutes, the tests' 18 and 2 for the rest: at their longest in the daily run 48604049706,
     # setting up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
-    timeout-minutes: 32
+    timeout-minutes: 30
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -482,10 +488,12 @@ jobs:
         run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
 
       # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
-      # report, which the report job merges. The tests have 20 minutes of their own, whatever the install took: a
-      # slower suite asks for more jobs of its project, never for more minutes.
+      # report, which the report job merges. The tests have 18 minutes of their own, whatever the install took: what a
+      # job's old 20 left them after setting up, the checkout, Prepare and an install of the median. A slower suite asks
+      # for more jobs of its project, never for more minutes (the longest of 1,174 passed steps in the 40 runs before
+      # 2026-12-11 took 898 s, run 48647629141).
       - name: Run end-to-end tests
-        timeout-minutes: 20
+        timeout-minutes: 18
         run: pnpm test:e2e:built --project=${{ matrix.project }}
 
       - name: Keep the blob report
@@ -504,9 +512,9 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'ipad')) }}
     runs-on: ubuntu-24.04
-    # The install's 10 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706,
+    # The install's 10 minutes, the tests' 18 and 2 for the rest: at their longest in the daily run 48604049706,
     # setting up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
-    timeout-minutes: 32
+    timeout-minutes: 30
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -576,10 +584,12 @@ jobs:
         run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
 
       # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
-      # report, which the report job merges. The tests have 20 minutes of their own, whatever the install took: a
-      # slower suite asks for more jobs of its project, never for more minutes.
+      # report, which the report job merges. The tests have 18 minutes of their own, whatever the install took: what a
+      # job's old 20 left them after setting up, the checkout, Prepare and an install of the median. A slower suite asks
+      # for more jobs of its project, never for more minutes (the longest of 1,174 passed steps in the 40 runs before
+      # 2026-12-11 took 898 s, run 48647629141).
       - name: Run end-to-end tests
-        timeout-minutes: 20
+        timeout-minutes: 18
         run: pnpm test:e2e:built --project=${{ matrix.project }}
 
       - name: Keep the blob report
@@ -641,8 +651,9 @@ jobs:
   # gone, and concurrency cannot tell it: the queue builds two groups at once, each on a branch of its own. So this job,
   # in a merge group's run alone, asks once a minute whether the group's branch still stands, and once it is gone calls
   # off every run of the group's commit that is still going, this one last and only while another of its jobs goes. A
-  # group that merges loses its branch too, but only once every required check of it is green, when no run of it is
-  # going. The branch counts as gone at the second answer of none in a row, so that a read that lags behind a branch
+  # group that merges loses its branch too, so before it calls anything off the job asks whether main holds the group's
+  # commit: then the group merged, and a job still going (one that no required check needs) is left to end, so that
+  # main's head keeps every run of it that says something. The branch counts as gone at the second answer of none in a row, so that a read that lags behind a branch
   # just made cuts nothing, and a question GitHub does not answer cuts nothing either: it is asked again a minute later.
   # The job runs none of the group's code, and it is the one job of any workflow that may write to Actions.
   watch:
@@ -677,26 +688,34 @@ jobs:
             else
               echo "GitHub did not answer whether $branch stands: asking again in a minute."
             fi
-            # Gone twice in a row: the group's other runs still going, and whether a job of this run other than this one goes
-            if [ "$gone" -ge 2 ] &&
-              others=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=merge_group&per_page=100" --jq "[.workflow_runs[] | select(.status != \"completed\" and .id != $GITHUB_RUN_ID) | .id | tostring] | join(\" \")") &&
-              going=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" --jq "[.jobs[] | select(.status != \"completed\" and .name != \"$WATCH_JOB\")] | length"); then
-              runs="$others"
-              # This run last, since calling it off ends this job, and only while another of its jobs goes
-              if [ "$going" != 0 ]; then runs="$runs $GITHUB_RUN_ID"; fi
-              # Nothing of the group is going: it merged, or left once its runs had ended
-              if [ -z "${runs// /}" ]; then
-                echo "The branch $branch is gone, and every run of the group has ended."
+            # Gone twice in a row: where main stands against the group's commit
+            if [ "$gone" -ge 2 ] && place=$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" --jq .status); then
+              # Main is the group's commit or ahead of it: the group merged, and nothing of it is called off
+              if [ "$place" = identical ] || [ "$place" = ahead ]; then
+                echo "The branch $branch is gone, and main holds the group's commit: the group merged."
                 exit 0
               fi
-              echo "::warning title=Merge group gone::The branch $branch is gone, so the queue removed the group: calling off its runs still going ($runs) (#727)."
-              left=0
-              # Each run still going is called off; a run GitHub did not call off is asked about again a minute later
-              for run in $runs; do
-                gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$run/cancel" --silent || left=$((left + 1))
-              done
-              # Every run called off: nothing is left to watch
-              if [ "$left" = 0 ]; then exit 0; fi
+              # Main does not hold it, so the queue removed the group: its other runs still going, and whether a job of
+              # this run other than this one goes
+              if others=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=merge_group&per_page=100" --jq "[.workflow_runs[] | select(.status != \"completed\" and .id != $GITHUB_RUN_ID) | .id | tostring] | join(\" \")") &&
+                going=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" --jq "[.jobs[] | select(.status != \"completed\" and .name != \"$WATCH_JOB\")] | length"); then
+                runs="$others"
+                # This run last, since calling it off ends this job, and only while another of its jobs goes
+                if [ "$going" != 0 ]; then runs="$runs $GITHUB_RUN_ID"; fi
+                # Nothing of the group is going: it left once its runs had ended
+                if [ -z "${runs// /}" ]; then
+                  echo "The branch $branch is gone, and every run of the group has ended."
+                  exit 0
+                fi
+                echo "::warning title=Merge group gone::The branch $branch is gone and main does not hold the group's commit, so the queue removed the group: calling off its runs still going ($runs) (#727)."
+                left=0
+                # Each run still going is called off; a run GitHub did not call off is asked about again a minute later
+                for run in $runs; do
+                  gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$run/cancel" --silent || left=$((left + 1))
+                done
+                # Every run called off: nothing is left to watch
+                if [ "$left" = 0 ]; then exit 0; fi
+              fi
             fi
             sleep 60
           done
