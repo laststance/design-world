@@ -1,9 +1,17 @@
 import { readFileSync } from 'node:fs'
 
 import { expect, test } from 'vitest'
+import { z } from 'zod'
 
-import { entryById, loadCatalog, shownVariantsOf } from './catalog.ts'
+import {
+  entryAddress,
+  entryById,
+  loadCatalog,
+  shownVariantsOf,
+} from './catalog.ts'
 import type { Catalog } from './catalog.ts'
+import { vercelSourcesMayMatchOneAddress } from './host-headers.ts'
+import { AREA_IDS } from './schemas.ts'
 import {
   DEVELOPMENT_QUESTION_FILES,
   parseDevQuestions,
@@ -45,6 +53,45 @@ let catalogOfTheFile: Catalog | undefined
 function catalogOnce(): Catalog {
   catalogOfTheFile ??= loadCatalog()
   return catalogOfTheFile
+}
+
+/**
+ * Finds the waiting questions whose entry the site retired: merged into another entry or taken out, so that the
+ * address of its page is now the source of a redirect of `vercel.json`. Such a question would wait for ever, and the
+ * proof would rank one question fewer with no test failing (#722, #753), so the test of the question file fails on each
+ * one: the pull request that merges or retires an entry points the entry's questions to the entry that takes it in.
+ *
+ * It stands here and not in `lib/search-proof.ts`, which `tests/site/search-proof.spec.ts` imports: Playwright loads
+ * that module, and a value of `lib/catalog.ts` there would load Blume's TypeScript, which Playwright cannot load from
+ * `node_modules`. A waiting entry has no area on the site, so the address of its page is tried in every area.
+ *
+ * @param pending - The questions that wait for their entry ({@link splitByLiveness}). A live entry that kept its id in
+ * another area leaves a redirect from its old page, and its questions are active, so they are never handed in here.
+ * @param redirectSources - The sources of the redirects of `vercel.json`, matched as Vercel matches an address
+ * ({@link vercelSourcesMayMatchOneAddress}).
+ * @returns The questions of retired entries, in the order given.
+ *
+ * @example
+ * ```ts
+ * questionsOfRetiredEntries(pending, ['/atlas/components/side-sheet']).map((question) => question.entry)
+ * // => ['side-sheet']
+ * ```
+ */
+function questionsOfRetiredEntries(
+  pending: readonly SearchQuestion[],
+  redirectSources: readonly string[],
+): SearchQuestion[] {
+  // A question is of a retired entry when its entry's page, in any area, is a redirect's source
+  return pending.filter((question) =>
+    AREA_IDS.some((area) =>
+      redirectSources.some((source) =>
+        vercelSourcesMayMatchOneAddress(
+          source,
+          entryAddress(area, question.entry),
+        ),
+      ),
+    ),
+  )
 }
 
 /** The entry the unit tests hold questions against: the words of the drawer's own page. */
@@ -95,6 +142,58 @@ test('a question turns active when its entry arrives on the site', () => {
   // Assert
   expect(before.active).toEqual([])
   expect(after.active.map((question) => question.entry)).toEqual(['avatar'])
+})
+
+test('a question that waits for an entry merged into another, whose page now redirects, is named by its entry and language, and a question of an entry still to come is not', () => {
+  // Arrange
+  const questions: SearchQuestion[] = [
+    {
+      entry: 'badge',
+      language: 'en',
+      text: 'the little red number on an app icon',
+    },
+    {
+      entry: 'avatar',
+      language: 'en',
+      text: 'the round little photo next to a username',
+    },
+    {
+      entry: 'side-sheet',
+      language: 'ja',
+      text: '画面の横から出てくる細長い板',
+    },
+  ]
+  const { pending } = splitByLiveness(questions, new Set(['badge']))
+
+  // Act
+  const waitingForEver = questionsOfRetiredEntries(pending, [
+    '/atlas/components/side-sheet',
+    '/atlas/components/side-sheet.md',
+  ]).map((question) => `${question.entry}:${question.language}`)
+
+  // Assert
+  expect(waitingForEver).toEqual(['side-sheet:ja'])
+})
+
+test('a question of an entry that moved to another area and kept its id is still asked, though its old page redirects', () => {
+  // Arrange
+  const questions: SearchQuestion[] = [
+    {
+      entry: 'toast',
+      language: 'en',
+      text: 'the little message that pops up in a corner and goes away',
+    },
+  ]
+  const { active, pending } = splitByLiveness(questions, new Set(['toast']))
+
+  // Act
+  const waitingForEver = questionsOfRetiredEntries(pending, [
+    '/atlas/ux/toast',
+  ]).map((question) => `${question.entry}:${question.language}`)
+
+  // Assert
+  expect(active.map((question) => question.entry)).toEqual(['toast'])
+  expect(waitingForEver).toEqual([])
 })
 
 test('the proof needs one question for every three entries, and one more for each started three', () => {
@@ -499,6 +598,32 @@ test('the search proof asks at least one question for every three live entries',
 
   // Assert
   expect(asked).toBeGreaterThanOrEqual(required)
+})
+
+test('no question of the search proof waits for an entry the site retired, so that the pull request that merges or retires an entry points its questions to the entry that takes it in', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const { pending } = splitByLiveness(
+    readQuestions(),
+    new Set(catalog.entries.map((entry) => entry.id)),
+  )
+  const redirectSources = z
+    .object({ redirects: z.array(z.object({ source: z.string() })) })
+    .parse(
+      JSON.parse(
+        readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'),
+      ),
+    )
+    .redirects.map(({ source }) => source)
+
+  // Act
+  const waitingForEver = questionsOfRetiredEntries(
+    pending,
+    redirectSources,
+  ).map((question) => `${question.entry}:${question.language}`)
+
+  // Assert
+  expect(waitingForEver).toEqual([])
 })
 
 test('half of the live questions are English and half Japanese, give or take one', () => {
