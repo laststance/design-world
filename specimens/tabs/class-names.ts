@@ -5,9 +5,12 @@
 
 import type { CSSProperties } from 'react'
 
-/** The page: one column of sections. */
+/**
+ * The page: one column of sections. Nothing of it anchors the screen's scroll: a tab that swapped its panel took the
+ * anchor with it, and the screen scrolled 90px under the pressed tab at the page's end (#657).
+ */
 export const PAGE_CLASS =
-  'mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 p-4 md:p-8'
+  'mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 p-4 md:p-8 [overflow-anchor:none]'
 
 /** One demonstration: a heading, a sentence and the tabs. Its 16px corner is over the 12px of the tab list inside it. */
 export const SECTION_CLASS =
