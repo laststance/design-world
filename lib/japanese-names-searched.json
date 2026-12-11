@@ -833,16 +833,6 @@
       ]
     },
     {
-      "entry": "scrim",
-      "reason": "no page names it",
-      "searched": [
-        "https://developer.mozilla.org/ja/docs/Web/CSS/::backdrop",
-        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Scrim",
-        "https://qiita.com/ikemura23/items/658c7fb4804b287d1e6b",
-        "https://developer.android.com/develop/ui/compose/components/bottom-sheets?hl=ja"
-      ]
-    },
-    {
       "entry": "scroll-edge-fade",
       "reason": "no page names it",
       "searched": [
@@ -969,14 +959,6 @@
       "searched": [
         "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Toggle%20group",
         "https://jp.infragistics.com/products/ignite-ui-angular/angular/components/button-group"
-      ]
-    },
-    {
-      "entry": "toggletip",
-      "reason": "no page names it",
-      "searched": [
-        "https://ja.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=8&srsearch=Toggletip",
-        "https://qiita.com/yamatai12/items/c6d1243904a7031132f5"
       ]
     },
     {
