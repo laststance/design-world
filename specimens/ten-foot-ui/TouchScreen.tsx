@@ -215,8 +215,9 @@ export default function TouchScreen({
                     return
                   }
                   dispatch({ type: 'close' })
-                  // The control that opened the screen takes the focus back, so that it does not fall to the page
-                  focusItem(state.openedId)
+                  // The control that opened the screen takes the focus back, so that it does not fall to the page, and
+                  // where it stands: a poster scrolled into view moved the page 354px under the pointer (#657)
+                  focusItem(state.openedId, { preventScroll: true })
                 }}
               >
                 Close
