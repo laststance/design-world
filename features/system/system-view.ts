@@ -1,12 +1,20 @@
-import { absoluteAddress, systemAtAddress } from '../../lib/catalog.ts'
+import {
+  absoluteAddress,
+  entryById,
+  systemAtAddress,
+} from '../../lib/catalog.ts'
 import type { Catalog, System } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
 import type { InventoryRow } from '../../lib/inventory.ts'
+import type { Source } from '../../lib/schemas.ts'
 import type { SourceSection } from '../entry/entry-view.ts'
 import { reportProblemAddress } from '../entry/report-problem.ts'
+import { variantTile } from '../variants-index/variants-index-view.ts'
+import type { VariantTile } from '../variants-index/variants-index-view.ts'
 
 import { atlasNamesOf } from './system-atlas.ts'
 import type { AtlasName } from './system-atlas.ts'
+import { SYSTEM_LIBRARIES } from './system-libraries.ts'
 
 /** How many of a system's official pages the opening links as pills; the Read section lists them all. */
 const OPENING_LINK_COUNT = 3
@@ -35,6 +43,51 @@ const THREE_LINK_TABLET_MAX_CHARS = 60
 /** How the opening link pills arrange across widths so no system ever wraps three pills into two and one. */
 type OpeningLinksLayout = 'pair' | 'stack-md' | 'stack-lg'
 
+/** The heading over a library's theming in its section: how a theme reaches the components and what it holds. */
+export const LIBRARY_THEMING_HEADING = 'Theming and tokens'
+
+/** The heading over the screens the site rebuilt from a library's examples. */
+export const LIBRARY_SCREENS_HEADING = "Screens rebuilt on this site's stack"
+
+/** One of a library's own pages as a row of {@link LinkRows}: its title linked, its kind and what to look for in it. */
+interface LibraryPageRow {
+  readonly title: string
+  readonly address: string
+  /** The kind of page: "Documentation". */
+  readonly note: string
+  readonly details: readonly [
+    { readonly label: 'Look for'; readonly text: string },
+  ]
+  /** No page of the site takes its title from the row. */
+  readonly titleStyle: ''
+}
+
+/** A library's section of a system page, as it is drawn: the library's words, its screens and its own pages. */
+interface LibrarySection {
+  /** The library's name, the section's heading: "MUI". */
+  readonly name: string
+  /** The heading's id, which the section's pill leads to. */
+  readonly id: string
+  /** "4 screens", the count beside the heading. */
+  readonly count: string
+  /** The heading over what the library is, which names it ("What MUI is"), so that it is no second "What it is". */
+  readonly whatItIsHeading: string
+  readonly whatItIs: string
+  readonly theming: string
+  readonly ideas: readonly NamedIdeaCard[]
+  /** Character length of the longest unbroken name of an idea, which keeps its cards wide enough at 768px. */
+  readonly longestIdeaWord: number
+  readonly screensLead: string
+  /** The rebuilt screens as tiles, each a link to its entry on that variant; a screen not published is left out. */
+  readonly screens: readonly VariantTile[]
+  /** The library's own pages: the system's `read` rows of its publisher. */
+  readonly pages: readonly Source[]
+  /** The heading over the library's pages: "MUI's own pages". */
+  readonly pagesHeading: string
+  /** The same pages as rows. */
+  readonly pageRows: readonly LibraryPageRow[]
+}
+
 /** Everything a system page shows, worked out before it renders. */
 interface SystemPageView {
   readonly system: System
@@ -56,6 +109,8 @@ interface SystemPageView {
   readonly principleCount: string
   /** "4 token families". */
   readonly tokenCount: string
+  /** The library that builds the system in code, introduced in a section of its own; `null` for a system with none. */
+  readonly library: LibrarySection | null
   /** The Atlas entries the system has a name for; none leaves the section out. */
   readonly atlasNames: readonly AtlasName[]
   /** "5 entries". */
@@ -121,8 +176,71 @@ function openingLinksLayoutOf(
 }
 
 /**
+ * Works out a system's library section from {@link SYSTEM_LIBRARIES}: the library's words, its rebuilt screens as tiles
+ * (a screen whose variant is not published, or has no still, left out) and its own pages, the system's `read` rows of the
+ * library's publisher (#486).
+ *
+ * {@link systemPageView} calls it for every system page, and {@link systemMarkdown} for the page's Markdown copy.
+ *
+ * @param catalog - The catalog.
+ * @param system - The system.
+ * @returns The section; `null` for a system that has no library.
+ *
+ * @example
+ * ```ts
+ * librarySectionOf(catalog, materialDesign)?.screens.map((tile) => tile.id)
+ * // => ['dashboard-grid--admin-page', 'landing-page--phone', 'checkout-page--saved-payments', 'feed-layout--social-timeline']
+ * ```
+ */
+export function librarySectionOf(
+  catalog: Catalog,
+  system: System,
+): LibrarySection | null {
+  const library = SYSTEM_LIBRARIES[system.id]
+  // Most systems have no library of their own on the site
+  if (library === undefined) {
+    return null
+  }
+  const screens = library.screenVariantIds.flatMap((variantId) => {
+    const variant = catalog.variants.find(
+      (candidate) => candidate.id === variantId,
+    )
+    const entry =
+      variant === undefined ? undefined : entryById(catalog, variant.entry)
+    // A screen that is not published, or has no still, is no tile
+    return entry === undefined || variant === undefined || !variant.hasStill
+      ? []
+      : [variantTile(entry, variant, 'lazy')]
+  })
+  const pages = system.read.filter(
+    (source) => source.publisher === library.publisher,
+  )
+  return {
+    name: library.name,
+    id: library.id,
+    count: countWords(screens.length, 'screen', 'screens'),
+    whatItIsHeading: `What ${library.name} is`,
+    whatItIs: library.whatItIs,
+    theming: library.theming,
+    ideas: library.ideas,
+    longestIdeaWord: longestTokenWordOf(library.ideas),
+    screensLead: library.screensLead,
+    screens,
+    pages,
+    pagesHeading: `${library.name}'s own pages`,
+    pageRows: pages.map((page) => ({
+      title: page.title,
+      address: page.url,
+      note: page.kind,
+      details: [{ label: 'Look for', text: page.lookFor }],
+      titleStyle: '',
+    })),
+  }
+}
+
+/**
  * Works out what a system page shows: the opening, the facts, the floating navigation, the principles and tokens, the
- * Atlas entries the system has a name for, and the sources.
+ * library that builds the system in code where it has one, the Atlas entries the system has a name for, and the sources.
  *
  * `SystemPage.astro` calls it with the page's own address while the page renders.
  *
@@ -152,6 +270,12 @@ export function systemPageView(
     )
   }
   const atlasNames = atlasNamesOf(catalog, rows, system)
+  const library = librarySectionOf(catalog, system)
+  // The library's own pages stand in its section; the Read section keeps the rest
+  const readRows =
+    library === null
+      ? system.read
+      : system.read.filter((source) => !library.pages.includes(source))
   const principleCount = countWords(
     system.principles.length,
     'principle',
@@ -163,10 +287,14 @@ export function systemPageView(
     'token families',
   )
   const sourceCount = countWords(system.read.length, 'source', 'sources')
+  const readCount = countWords(readRows.length, 'source', 'sources')
   const atlasCount = countWords(atlasNames.length, 'entry', 'entries')
   // The Atlas section stands only where the system has a name for an entry
   const atlasLink: SectionLink[] =
     atlasNames.length > 0 ? [{ label: 'Atlas', href: '#atlas' }] : []
+  // The library's section stands only on the page of a system that has one
+  const libraryLink: SectionLink[] =
+    library === null ? [] : [{ label: library.name, href: `#${library.id}` }]
   const openingLinks = system.read
     .slice(0, OPENING_LINK_COUNT)
     .map(({ title, url }) => ({ label: title, url }))
@@ -185,6 +313,7 @@ export function systemPageView(
       { label: 'Overview', href: '#overview' },
       { label: 'Principles', href: '#principles' },
       { label: 'Tokens', href: '#tokens' },
+      ...libraryLink,
       ...atlasLink,
       { label: 'Read', href: '#read' },
     ],
@@ -193,13 +322,14 @@ export function systemPageView(
     longestTokenWord: longestTokenWordOf(system.tokens),
     principleCount,
     tokenCount,
+    library,
     atlasNames,
     atlasCount,
     sourceSection: {
       heading: 'Read',
       id: 'read',
-      count: sourceCount,
-      rows: system.read,
+      count: readCount,
+      rows: readRows,
     },
     reportProblemAddress: reportProblemAddress({
       title: system.title,

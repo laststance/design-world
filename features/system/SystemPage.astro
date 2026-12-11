@@ -4,8 +4,9 @@
  * is and who makes the system, its name as the page's one headline, what it is in one sentence, how much the page
  * holds, the first official pages as pills and the page's actions), the floating navigation of the page's sections,
  * then Overview (what the system is and whom it serves, and what the page could not source, when it says so),
- * Principles, Tokens, the Atlas entries the system has a name
- * for (left out when there is none) and Read.
+ * Principles, Tokens, the library that builds the system in code (what it is, its theming and tokens, the screens the
+ * site rebuilt from its examples as still tiles and its own pages; left out when the system has none), the Atlas entries
+ * the system has a name for (left out when there is none) and Read.
  *
  * A system's file holds all of this in its frontmatter and has this tag as its body, with nothing between. The system
  * route (`pages/systems/[slug].astro`) renders the file's body with it; it finds its system by the page's own address.
@@ -31,9 +32,16 @@ import EntrySection from '../entry/EntrySection.astro'
 import EntrySources from '../entry/EntrySources.astro'
 import PageActionsRow from '../page-actions/PageActionsRow.astro'
 import '../page-opening/page-opening.css'
+import LinkRows from '../indexes/LinkRows.astro'
+import VariantTileLink from '../variants-index/VariantTileLink.astro'
 import { cardColumnsStyle } from './card-columns.ts'
+import NameCards from './NameCards.astro'
 import './system-page.css'
-import { systemPageView, tokenNameParts } from './system-view.ts'
+import {
+  LIBRARY_SCREENS_HEADING,
+  LIBRARY_THEMING_HEADING,
+  systemPageView,
+} from './system-view.ts'
 
 const view = systemPageView(
   loadCatalog(),
@@ -120,27 +128,59 @@ const { system } = view
     </EntrySection>
 
     <EntrySection count={view.tokenCount} heading="Tokens" id="tokens">
-      <ul
-        class="system-cards system-tokens"
-        style={cardColumnsStyle(view.tokens.length, view.longestTokenWord)}
-      >
-        {view.tokens.map((token) => (
-          <li>
-            <h3>
-              <code>
-                {tokenNameParts(token.name).map((part) => (
-                  <>
-                    {part}
-                    <wbr />
-                  </>
-                ))}
-              </code>
-            </h3>
-            <p>{token.says}</p>
-          </li>
-        ))}
-      </ul>
+      <NameCards cards={view.tokens} longestWord={view.longestTokenWord} />
     </EntrySection>
+
+    {view.library !== null && (
+      <EntrySection
+        count={view.library.count}
+        heading={view.library.name}
+        id={view.library.id}
+      >
+        <div class="system-overview">
+          <div>
+            <h3>{view.library.whatItIsHeading}</h3>
+            <p>{view.library.whatItIs}</p>
+          </div>
+          <div>
+            <h3>{LIBRARY_THEMING_HEADING}</h3>
+            <p>{view.library.theming}</p>
+          </div>
+        </div>
+        <NameCards
+          cards={view.library.ideas}
+          longestWord={view.library.longestIdeaWord}
+        />
+        {view.library.screens.length > 0 && (
+          <>
+            <h3 class="system-library-head">{LIBRARY_SCREENS_HEADING}</h3>
+            <p class="system-library-lead">{view.library.screensLead}</p>
+            <ul class="system-screens" data-system-screens>
+              {view.library.screens.map((tile) => (
+                <li>
+                  <VariantTileLink
+                    classNames={{
+                      link: 'system-screen-link',
+                      art: 'system-screen-art',
+                      title: 'system-screen-title',
+                      meta: 'system-screen-meta',
+                      day: 'system-screen-day',
+                    }}
+                    tile={tile}
+                  />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {view.library.pageRows.length > 0 && (
+          <>
+            <h3 class="system-library-head">{view.library.pagesHeading}</h3>
+            <LinkRows rows={view.library.pageRows} />
+          </>
+        )}
+      </EntrySection>
+    )}
 
     {view.atlasNames.length > 0 && (
       <EntrySection count={view.atlasCount} heading="Atlas" id="atlas">
