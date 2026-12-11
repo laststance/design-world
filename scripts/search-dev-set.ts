@@ -42,6 +42,13 @@
  * question file, so it judges a change made for names typed in part (search round 15). With `--words` the words alone
  * rank.
  *
+ * `pnpm search:dev --system-names` types each name a design system gives an entry ("Snackbar", "Flag", "Blankslate":
+ * {@link systemNameQueries}), and counts how often the entry stands first and in the first three, for every name and
+ * for the names the entry does not go by already, and how often a page that is no entry stands first. The set is made
+ * from the catalog and the inventory, never from a question file, so it judges a change made for the systems' names
+ * (search round 16, #828). It prints counts and the ids of the entries missed, never a name. With `--words` the words
+ * alone rank.
+ *
  * It exits with 1 when the first-three rate of all questions is under 95 %, so that a run can serve as a gate once the
  * ranking reaches it.
  */
@@ -50,6 +57,7 @@ import { readFileSync } from 'node:fs'
 
 import { readBuiltSearch, searchRoutes } from '../lib/blume-search.ts'
 import { entryById, loadCatalog } from '../lib/catalog.ts'
+import { readInventory } from '../lib/inventory.ts'
 import {
   DEVELOPMENT_QUESTION_FILES,
   formatNamesReport,
@@ -66,6 +74,7 @@ import {
   PAGES_QUESTION_FILE,
   parsePageQuestions,
 } from '../lib/search-pages-set.ts'
+import { systemNameQueries } from '../lib/system-names.ts'
 
 /** The share of questions, in percent, that must find their entry in the first three results. */
 const GOAL_PERCENT = 95
@@ -115,6 +124,7 @@ const isNamesOnly = process.argv.includes('--names-only')
 const isPagesOnly = process.argv.includes('--pages-only')
 const isHalves = process.argv.includes('--halves')
 const isPrefixes = process.argv.includes('--prefixes')
+const isSystemNames = process.argv.includes('--system-names')
 // The words alone, as the dialog ranks until the meaning layer has been fetched; otherwise the layer is read from the build
 const wordsOnly = process.argv.includes('--words') && !isPagesOnly
 // The index and the meaning layer's file of the build, read as `pnpm search:proof` reads them
@@ -152,6 +162,19 @@ if (isPagesOnly) {
   )
 }
 const catalog = loadCatalog()
+// The pages of the entries: the sets made from the catalog count a page that is no entry apart
+const entryAddresses = new Set<string>(
+  catalog.entries.map(({ address }) => address),
+)
+/**
+ * Ranks what a reader types with the words and the meaning layer, as a reader's browser does: the sets made from the
+ * catalog ask it.
+ *
+ * @param typed - What is typed, one query each.
+ * @returns The addresses each query lists, best first.
+ */
+const rankTyped = async (typed: readonly string[]): Promise<string[][]> =>
+  searchRoutes(built.documents, typed, built.meaning, built.japanese)
 // The names typed in part: a set made from the entries' titles, counted alone
 if (isPrefixes) {
   const asked = catalog.entries.flatMap((entry) => {
@@ -166,15 +189,7 @@ if (isPrefixes) {
         ]
       : []
   })
-  const results = await searchRoutes(
-    built.documents,
-    asked.map(({ typed }) => typed),
-    built.meaning,
-    built.japanese,
-  )
-  const entryAddresses = new Set<string>(
-    catalog.entries.map(({ address }) => address),
-  )
+  const results = await rankTyped(asked.map(({ typed }) => typed))
   const firsts = results.map(([first]) => first)
   const entryFirst = firsts.filter(
     (first, index) => first === asked[index]?.address,
@@ -184,6 +199,37 @@ if (isPrefixes) {
   ).length
   console.log(
     `${asked.length} first-word prefixes of the entries' titles: the entry first ${entryFirst}, a page that is no entry first ${pageFirst}`,
+  )
+  process.exit(0)
+}
+// The design systems' names of the entries: a set made from the catalog and the inventory, counted alone
+if (isSystemNames) {
+  const { queries, namesOfTwoEntries } = systemNameQueries(
+    catalog,
+    readInventory().rows,
+  )
+  const results = await rankTyped(queries.map(({ typed }) => typed))
+  const asked = queries.map((query, index) => ({
+    ...query,
+    found: results[index] ?? [],
+  }))
+  // The counts of one part of the set: first, first three, a page that is no entry first, and the entries missed
+  for (const [label, part] of [
+    ['every name', asked],
+    [
+      'names the entry does not go by already',
+      asked.filter(({ isNameOfEntry }) => !isNameOfEntry),
+    ],
+  ] as const) {
+    const missed = part.filter(
+      ({ address, found }) => !found.slice(0, 3).includes(address),
+    )
+    console.log(
+      `${label}: ${part.length}, the entry first ${part.filter(({ address, found }) => found[0] === address).length}, in the first three ${part.length - missed.length}, a page that is no entry first ${part.filter(({ found: [first] }) => first !== undefined && !entryAddresses.has(first)).length}; missed: ${missed.map(({ address }) => address.split('/').at(-1)).join(', ') || 'none'}`,
+    )
+  }
+  console.log(
+    `${namesOfTwoEntries} names left out: each leads to two entries, by two systems`,
   )
   process.exit(0)
 }
