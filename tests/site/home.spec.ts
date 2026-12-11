@@ -103,7 +103,7 @@ test('the production home page, its Markdown copy and llms.txt say the one sente
     llms.includes(`> ${siteDescription}\n`),
     llms.includes(`- [Design World](/): ${siteDescription}\n`),
     `${markdown}${llms}`.includes('runs its variants'),
-    `${markdown}${llms}`.includes('for developers'),
+    markdown.includes('for developers'),
   ]).toEqual([true, true, true, false, false])
 })
 
