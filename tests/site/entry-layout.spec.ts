@@ -733,23 +733,29 @@ async function copyIcons(page: Page): Promise<string> {
   })
 }
 
-/** What the page's "Copy page" button showed right after a click, once its icon cross-fade settled. */
+/** What the page's "Copy page" button showed after a click, from Blume's flash of its words to their end. */
 interface CopyConfirmation {
-  /** The label text shown when `data-copy-state` changed (for example `'Copied!'`). */
+  /** The words Blume flashed on the label (for example `'Copied!'`). */
   readonly label: string
-  /** The button's `data-copy-state` attribute value when it changed (for example `'copied'`). */
+  /** The button's `data-copy-state` when the page first named it (for example `'copied'`), or `'at rest'` with none. */
   readonly state: string
-  /** The state and settled icon opacities (`state | copy icon | check`), read after transitions ended. */
+  /** The state and the icon opacities (`state | copy icon | check`) at the end of the cross-fade. */
   readonly icons: string
+  /** Each state the button held while the label flashed, in order: `['copied']` where the check stood through it. */
+  readonly statesWhileFlashing: readonly string[]
 }
 
 /**
- * Arms an in-page observer on a "Copy page" button before clicking it, so that the label, `data-copy-state` attribute
- * and settled icon cross-fade are captured directly in the browser as soon as Blume flashes "Copied!" without losing
- * Blume's 1.5 s confirmation window to sequential Playwright IPC round-trips.
+ * Arms an in-page observer on a "Copy page" button before clicking it, which reads the press from Blume's flash of
+ * "Copied!" to the label's own words again, on the page's own signals and on no clock.
+ *
+ * The cross-fade is read at its end as its own timeline says (the last keyframe of each icon's opacity transition) in
+ * the task in which the page names the state, not after the frames that draw it: a loaded iPad drew those frames past
+ * Blume's 1.5 s hold, and the read found the button at rest again (#716). Each state the button holds while the label
+ * flashes is noted, so a check that leaves before the words do is seen.
  *
  * @param button - The "Copy page" button locator.
- * @returns A handle wrapping the promise that resolves once the copy state appears and its icon transitions settle.
+ * @returns A handle wrapping the promise that resolves once the label shows its own words again after the flash.
  */
 async function armCopyConfirmation(
   button: Locator,
@@ -760,97 +766,97 @@ async function armCopyConfirmation(
     const check = element.querySelector('[data-copy-check]')
     const readLabel = (): string =>
       labelElement === null ? '' : labelElement.textContent.trim()
+    const readState = (): string =>
+      element.getAttribute('data-copy-state') ?? 'at rest'
+    const opacityAtTheEnd = (icon: Element): string => {
+      // Asking for the animations makes the page resolve its style, which starts the cross-fade the state just caused
+      const fade = icon
+        .getAnimations()
+        .find(
+          (animation) =>
+            animation instanceof CSSTransition &&
+            animation.transitionProperty === 'opacity',
+        )
+      const keyframes =
+        fade?.effect instanceof KeyframeEffect ? fade.effect.getKeyframes() : []
+      // A fade ends at its last keyframe (WebKit puts the copy icon back where it started when the button's colour
+      // transition is taken to its end, and fades it again at its next frame); an icon with no fade stands where it is
+      return String(keyframes.at(-1)?.opacity ?? getComputedStyle(icon).opacity)
+    }
     const readIcons = (): string => {
       // A button without both icons has no cross-fade state to read
       if (copyIcon === null || check === null) {
         return 'no button, copy icon or check'
       }
       return [
-        element.getAttribute('data-copy-state') ?? 'at rest',
-        getComputedStyle(copyIcon).opacity,
-        getComputedStyle(check).opacity,
+        readState(),
+        opacityAtTheEnd(copyIcon),
+        opacityAtTheEnd(check),
       ].join(' | ')
     }
-    const nextFrame = async (): Promise<void> =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          resolve()
-        })
-      })
-    const activeTransitions = (): Animation[] =>
-      [element, copyIcon, check]
-        .filter((target): target is Element => target !== null)
-        .flatMap((target) => target.getAnimations())
-        .filter((animation) => animation.playState !== 'finished')
-    const settleStep = async (): Promise<boolean> => {
-      const active = activeTransitions()
-      // Jump straight to when running transitions settle instead of polling every frame
-      if (active.length > 0) {
-        await Promise.allSettled(
-          active.map(async (animation) => animation.finished),
-        )
-        return false
+    const restLabel = readLabel()
+    let flashedLabel = ''
+    let named: { readonly state: string; readonly icons: string } | null = null
+    const statesWhileFlashing: string[] = []
+    const noteTheOutcome = (label: string): void => {
+      // The first words Blume flashes are the press's outcome
+      if (flashedLabel === '' && label !== restLabel) {
+        flashedLabel = label
       }
-      return true
-    }
-    const waitUntilSettled = async (): Promise<string> => {
-      let previous = ''
-      // Wait until transitions on the button (doc-rail hover colour) and both icons have ended and two consecutive
-      // frames agree: in WebKit, a colour transition on the button restarts transitions on the `<use>` copy icon
-      // across frames and can leave one frame between cancel and restart with an empty animation list
-      for (let pass = 0; pass < 60; pass += 1) {
-        const current = readIcons()
-        const isIdle = await settleStep()
-        // Stop once no transition is active and the computed opacities did not change since the previous frame
-        if (isIdle && current === previous) {
-          return current
-        }
-        previous = current
-        await nextFrame()
+      // The page names the state once (`copied` or `failed`): its cross-fade is read at its end, in this same task
+      if (named === null && element.hasAttribute('data-copy-state')) {
+        named = { state: readState(), icons: readIcons() }
       }
-      return readIcons()
     }
-    const waitForStateChange = async (): Promise<{
-      label: string
-      state: string
-    }> =>
-      new Promise((resolve) => {
-        const finish = (): void => {
+    const noteTheState = (label: string): void => {
+      const state = readState()
+      // Each state that stands while the label flashes is noted once: a check that goes before the words do blinks
+      if (
+        named !== null &&
+        label !== restLabel &&
+        statesWhileFlashing.at(-1) !== state
+      ) {
+        statesWhileFlashing.push(state)
+      }
+    }
+    const confirmation = (): CopyConfirmation => ({
+      label: flashedLabel,
+      state: named?.state ?? 'at rest',
+      icons: named?.icons ?? readIcons(),
+      statesWhileFlashing,
+    })
+    const done = new Promise<CopyConfirmation>((resolve) => {
+      const observer = new MutationObserver(() => {
+        const label = readLabel()
+        noteTheOutcome(label)
+        noteTheState(label)
+        // The flash ends when the label shows its own words again: no clock bounds the wait, since a loaded runner once
+        // took longer than the 5 s bound this wait had to copy (#716)
+        if (flashedLabel !== '' && label === restLabel) {
           observer.disconnect()
-          clearTimeout(giveUp)
-          resolve({
-            label: readLabel(),
-            state: element.getAttribute('data-copy-state') ?? 'at rest',
-          })
+          resolve(confirmation())
         }
-        const observer = new MutationObserver(() => {
-          // Resolve on the first transition into a copy outcome (`copied` or `failed`)
-          if (element.hasAttribute('data-copy-state')) {
-            finish()
-          }
-        })
-        // Bound the wait so a broken copy button fails cleanly instead of hanging the test
-        const giveUp = setTimeout(finish, 5_000)
-        observer.observe(element, {
-          attributes: true,
-          attributeFilter: ['data-copy-state'],
-        })
       })
-    const done = waitForStateChange().then(async ({ label, state }) => ({
-      label,
-      state,
-      icons: await waitUntilSettled(),
-    }))
+      // The state's attribute and the label's words, which Blume changes on every press
+      observer.observe(element, {
+        attributes: true,
+        attributeFilter: ['data-copy-state'],
+        characterData: true,
+        childList: true,
+        subtree: true,
+      })
+    })
     return { done }
   })
 }
 
 /**
- * Clicks a "Copy page" button while an in-page observer watches its `data-copy-state` attribute and icon transitions,
- * returning the observed label, state and settled icons before Blume's 1.5 s confirmation flash resets.
+ * Clicks a "Copy page" button while an in-page observer watches its `data-copy-state` attribute, its label and its icon
+ * transitions, and gives what the press showed once Blume's flash of the label has ended.
  *
  * @param button - The "Copy page" button locator.
- * @returns The label, `data-copy-state` value and settled icon opacities captured after the click.
+ * @returns The flashed words, the state the page named, the icons at the end of the cross-fade and the states held
+ *   while the label flashed.
  */
 async function clickAndObserveCopy(button: Locator): Promise<CopyConfirmation> {
   const watcher = await armCopyConfirmation(button)
@@ -880,8 +886,10 @@ test('after a copy that landed, "Copy page" shows a check icon with "Copied!" in
   expect(atRest).toBe('at rest | 1 | 0')
   expect(confirmed.label).toBe('Copied!')
   expect(confirmed.state).toBe('copied')
-  // The two icons cross-fade, so they are read once their animations have ended
+  // The two icons cross-fade, so they are read where their fades end
   expect(confirmed.icons).toBe('copied | 0 | 1')
+  // The check stands for as long as the label says "Copied!"
+  expect(confirmed.statesWhileFlashing).toEqual(['copied'])
   await expect(
     page.locator('[data-blume-copy-page] [data-copy-check]'),
   ).toHaveAttribute('aria-hidden', 'true')
@@ -1224,6 +1232,7 @@ test('documentation pages also swap the Copy page icon to a check on Copied!, st
   expect(confirmed.label).toBe('Copied!')
   expect(confirmed.state).toBe('copied')
   expect(confirmed.icons).toBe('copied | 0 | 1')
+  expect(confirmed.statesWhileFlashing).toEqual(['copied'])
   // Blume resets the confirmation flash back to rest after 1.5 s
   await expect.poll(async () => copyIcons(page)).toBe('at rest | 1 | 0')
 })

@@ -965,6 +965,15 @@ no-preference`.
   with a message it does not wait for and a key pressed at once can reach the browser first; a test that only asks whether each target is enough measures with
   `stopWhenEnough`; and a sweep that runs near the test's limit of 30 s is cut into parts, each a test of its own
   (`header-clearance.spec.ts`).
+- What a loaded runner does to a read of a state that does not last (#716): a state the page leaves on a timer (Blume's
+  "Copied!", a loop's phase) is read in the task that brings it, where its fades end (each fade's last keyframe: WebKit
+  draws an icon back where it started when another transition is finished), or on a clock held from before the page
+  opens (`page.clock.install` and `pauseAt` before `goto`: a specimen then shows only once the clock is turned past
+  React's Suspense reveal, 304 ms, `found-overlays.spec.ts`); a sampler of frames also reads at each change of the
+  markup, which no stall skips, and proves its reach by the states it saw, never by a count of frames; a transition is
+  noted by asking for the animations when the change that starts it is made, never by waiting a time for
+  `transitionrun`; and a key to a menu waits for the focus that the menu moves at its next frame (Base UI's
+  `enqueueFocus`).
 - A test that reads where the parts of a page stand, top to bottom, reads them once the page's arrival has ended
   (`waitForArrivalToEnd` of `tests/site/arrival-settled.ts`): each block rises 28 px over the first second after a load,
   and WebKit on Linux moved the pager by up to 1.2 px within one `page.evaluate`, so that a read right after the load

@@ -7,8 +7,9 @@ import { pressTab } from './tab-key.ts'
 /**
  * Holds what the four visual reviews of batch 10 (#133) measured on the step-by-step welcome (L4 of #199): every Next,
  * Back and Skip blinked the whole card out and back, because the card was a new element for each step and a new element
- * starts at opacity 0. Each test takes the review's measure (the card's `opacity` on every animation frame) and wants the
- * card to stay at 1, with the step's words alone arriving, and the heading still taking focus after each press.
+ * starts at opacity 0. Each test takes the review's measure (the card's `opacity` on every animation frame, and at
+ * each change of the markup, which a loaded machine cannot skip) and wants the card to stay at 1, with the step's words
+ * alone arriving, and the heading still taking focus after each press.
  */
 
 /** The page of the welcome specimen, which the tests open on its own. */
@@ -42,32 +43,62 @@ async function waitForRest(page: Page): Promise<void> {
   await page.waitForFunction(() => document.getAnimations().length === 0)
 }
 
+/** One reading of the card. */
+interface CardSample {
+  /** The card's `opacity`, or `null` where no card is on the page. */
+  readonly opacity: number | null
+  /**
+   * Where the welcome stands: the card's step (`welcome`, `capture`, …), its notice (`paused`, `skipped`, `done`), or
+   * `none` with no card.
+   */
+  readonly place: string
+}
+
 /**
- * Starts reading the card's `opacity` on every animation frame, in the page. The reader of the samples is
- * {@link stopSamplingCard}.
+ * Starts reading the card's `opacity`, in the page, in the task of each change of the page's markup and on every
+ * animation frame. The reader of the samples is {@link stopSamplingCard}.
+ *
+ * A change is read in its own task, before any frame is drawn: a card that is a new element reads its first frame
+ * there (opacity 0 where it fades in), however few frames a loaded phone draws while it fades (#716).
  *
  * @param page - The page with the specimen open.
  * @returns The handle of the sampler in the page.
  */
 async function startSamplingCard(page: Page): Promise<JSHandle> {
   return page.evaluateHandle((cardSelector) => {
-    const samples: (number | null)[] = []
+    const samples: CardSample[] = []
     let isSampling = true
     const sample = (): void => {
       const card = document.querySelector(cardSelector)
-      // A frame with no card at all is a sample of its own: the card went away
-      samples.push(
-        card === null ? null : Number(getComputedStyle(card).opacity),
-      )
+      // A reading with no card at all is a sample of its own: the card went away
+      samples.push({
+        opacity: card === null ? null : Number(getComputedStyle(card).opacity),
+        place:
+          card?.getAttribute('data-tour-step') ??
+          card?.getAttribute('data-tour-notice') ??
+          'none',
+      })
+    }
+    const sampleEachFrame = (): void => {
+      sample()
       // The sampler asks for the next frame until it is stopped
       if (isSampling) {
-        requestAnimationFrame(sample)
+        requestAnimationFrame(sampleEachFrame)
       }
     }
-    sample()
+    // Each change of the markup (a new card, a new step's words) is read in the task that made it
+    const observer = new MutationObserver(sample)
+    observer.observe(document.body, {
+      attributes: true,
+      characterData: true,
+      childList: true,
+      subtree: true,
+    })
+    sampleEachFrame()
     return {
-      stop: (): (number | null)[] => {
+      stop: (): CardSample[] => {
         isSampling = false
+        observer.disconnect()
         return samples
       },
     }
@@ -79,14 +110,14 @@ async function startSamplingCard(page: Page): Promise<JSHandle> {
  *
  * @param page - The page with the specimen open.
  * @param sampler - The handle that {@link startSamplingCard} gave.
- * @returns The card's opacity in each frame, or `null` for a frame with no card.
+ * @returns The card's readings, in order.
  */
 async function stopSamplingCard(
   page: Page,
   sampler: JSHandle,
-): Promise<(number | null)[]> {
+): Promise<CardSample[]> {
   await waitForRest(page)
-  return sampler.evaluate((handle: { stop: () => (number | null)[] }) =>
+  return sampler.evaluate((handle: { stop: () => CardSample[] }) =>
     handle.stop(),
   )
 }
@@ -188,21 +219,27 @@ async function tabToButton(page: Page, name: string): Promise<void> {
 }
 
 /**
- * Reads the lowest opacity of a list of samples, and how many of them have no card.
+ * Reads the lowest opacity of a list of samples, how many of them have no card, and the places the card showed.
  *
  * @param samples - What {@link stopSamplingCard} gave.
- * @returns The lowest opacity read, the count of frames with no card and the count of frames read.
+ * @returns The lowest opacity read, the count of readings with no card, and the steps and notices the card showed in
+ *   order, each once for as long as it stood: proof that the reading covered every swap, whatever the frames drawn.
  */
-function lowestOf(samples: (number | null)[]): {
+function lowestOf(samples: CardSample[]): {
   lowest: number
   withoutCard: number
-  frames: number
+  places: string[]
 } {
-  const opacities = samples.filter((sample) => sample !== null)
+  const opacities = samples
+    .map(({ opacity }) => opacity)
+    .filter((opacity) => opacity !== null)
   return {
     lowest: Math.min(...opacities),
     withoutCard: samples.length - opacities.length,
-    frames: samples.length,
+    // A place is listed again only once the card has shown another in between
+    places: samples
+      .map(({ place }) => place)
+      .filter((place, index, places) => place !== places[index - 1]),
   }
 }
 
@@ -230,7 +267,7 @@ test.describe('on a laptop with a mouse and a keyboard', () => {
     ).toBeFocused()
     expect(reading.lowest).toBe(1)
     expect(reading.withoutCard).toBe(0)
-    expect(reading.frames).toBeGreaterThan(10)
+    expect(reading.places).toEqual(['welcome', 'capture', 'welcome'])
   })
 
   // protects=a reader who skips the tour sees the notice take the card's place without the card blinking; fails_when=Skip
@@ -255,7 +292,7 @@ test.describe('on a laptop with a mouse and a keyboard', () => {
     ).toBeFocused()
     expect(reading.lowest).toBe(1)
     expect(reading.withoutCard).toBe(0)
-    expect(reading.frames).toBeGreaterThan(10)
+    expect(reading.places).toEqual(['capture', 'skipped', 'welcome'])
   })
 
   // protects=a reader who closes the welcome for later and brings it back sees one card throughout; fails_when=Close for
@@ -278,7 +315,7 @@ test.describe('on a laptop with a mouse and a keyboard', () => {
     ).toBeFocused()
     expect(reading.lowest).toBe(1)
     expect(reading.withoutCard).toBe(0)
-    expect(reading.frames).toBeGreaterThan(10)
+    expect(reading.places).toEqual(['welcome', 'paused', 'welcome'])
   })
 
   // protects=a reader who reaches the last step and presses Done sees the card stay while the notice arrives; fails_when=
@@ -304,7 +341,14 @@ test.describe('on a laptop with a mouse and a keyboard', () => {
     ).toBeFocused()
     expect(reading.lowest).toBe(1)
     expect(reading.withoutCard).toBe(0)
-    expect(reading.frames).toBeGreaterThan(10)
+    expect(reading.places).toEqual([
+      'welcome',
+      'capture',
+      'sort',
+      'find',
+      'done',
+      'welcome',
+    ])
   })
 
   // protects=a keyboard reader who tabs to Next and presses Enter lands on the new step's heading, once, with the card
