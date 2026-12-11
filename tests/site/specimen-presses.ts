@@ -1006,10 +1006,13 @@ async function settleBefore(
  * Says whether a name is one of a control that takes something away.
  *
  * @param name - The control's words.
- * @returns Whether it removes, deletes, trashes, discards, clears, erases or archives.
+ * @returns Whether it removes, deletes, trashes, discards, clears, erases or archives; a word after "from" names a place.
  */
 function isDestructiveName(name: string): boolean {
-  return /\b(?:remove|delete|trash|discard|clear|erase|archive)\b/iu.test(name)
+  // A word that names where a thing comes from ("Send the note from Archive", "Restore from trash") takes nothing away
+  return /\b(?<!from )(?:remove|delete|trash|discard|clear|erase|archive)\b/iu.test(
+    name,
+  )
 }
 
 /**
