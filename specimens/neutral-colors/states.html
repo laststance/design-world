@@ -427,15 +427,21 @@
   .sp:has(#ns-400:checked) .paper::before {
     color: #8f96a5;
   }
+  /* The three verdicts share one cell, so the shown one takes the room of the longest at the page's width: 400's took a
+     second line on a phone, and the page at its end pulled up 19px under the next pressed step (DESIGN.md, "A line that
+     a press writes, and a row that a press moves, keep their room from the start"; #657) */
+  .sp .list li {
+    grid-area: 1 / 1;
+  }
   .sp .v500,
   .sp .v400,
   .sp:has(#ns-500:checked) .v900,
   .sp:has(#ns-400:checked) .v900 {
-    display: none;
+    visibility: hidden;
   }
   .sp:has(#ns-500:checked) .v500,
   .sp:has(#ns-400:checked) .v400 {
-    display: block;
+    visibility: visible;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {
