@@ -191,3 +191,26 @@ export function labelOf(state: StatusState): string {
   }
   return state.isHeld ? STATUS_LABELS.paused : STATUS_LABELS.working
 }
+
+/** How many characters the longest label has. */
+const LONGEST_LABEL_LENGTH = Math.max(
+  ...Object.values(STATUS_LABELS).map((label) => label.length),
+)
+
+/**
+ * Counts the characters that the longest label has beyond this one: the room the status row keeps after its counters,
+ * so that the row wraps alike whatever the label says. In the block's monospace face a character is one `ch` wide, so
+ * a press of Pause or Stop moves nothing below the row on a phone (#657).
+ *
+ * @param label - The label the row says now, from {@link labelOf}.
+ * @returns The characters of room left, 0 for the longest label.
+ *
+ * @example
+ * ```ts
+ * labelRoomLeftOf('Indexing notes…') // => 7
+ * labelRoomLeftOf('Indexing notes, paused') // => 0
+ * ```
+ */
+export function labelRoomLeftOf(label: string): number {
+  return LONGEST_LABEL_LENGTH - label.length
+}
