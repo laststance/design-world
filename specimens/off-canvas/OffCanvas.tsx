@@ -28,6 +28,7 @@ import {
   STATE_SENTENCES,
   isPageBehindInert,
   isPanelHidden,
+  sentencesOfLayout,
   stateKeyOf,
 } from './off-canvas-model.ts'
 import type { OffCanvasLayout } from './off-canvas-model.ts'
@@ -103,7 +104,20 @@ export function OffCanvas({
         >
           {STATE_NAMES[stateKey]}
         </p>
-        <p className="text-sm text-neutral-300">{STATE_SENTENCES[stateKey]}</p>
+        <div className="grid">
+          {/* One unseen copy of each sentence the layout can say: the box is as tall as the longest, so a press moves nothing below it */}
+          {sentencesOfLayout(layout).map((sentence) => (
+            <span
+              aria-hidden="true"
+              className="invisible col-start-1 row-start-1 text-sm before:content-[attr(data-sentence)]"
+              data-sentence={sentence}
+              key={sentence}
+            />
+          ))}
+          <p className="col-start-1 row-start-1 text-sm text-neutral-300">
+            {STATE_SENTENCES[stateKey]}
+          </p>
+        </div>
       </div>
 
       {isPhone ? (
@@ -142,7 +156,11 @@ export function OffCanvas({
             aria-labelledby={PANEL_TITLE_ID}
             aria-modal="true"
             className={PANEL_CLASS}
+            // An open panel takes the reader's Escape, so that in the entry's stage it closes the panel and leaves the
+            // specimen only when nothing is open (`specimens/frame-bridge.ts`)
+            data-open={isPageBehindInert(phase) ? '' : undefined}
             data-phase={phase}
+            data-specimen-overlay=""
             id={PANEL_ID}
             // A closed panel is out of the Tab order and the accessibility tree, not only out of sight
             inert={isPanelHidden(phase)}

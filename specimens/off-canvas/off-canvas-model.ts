@@ -211,6 +211,34 @@ export const STATE_SENTENCES: Readonly<Record<StateKey, string>> = {
     'The same menu stands beside the content. There is no menu button, no scrim and no trap, so Tab goes straight through.',
 }
 
+/** The states each layout can be in, as {@link stateKeyOf} names them. */
+const STATE_KEYS_OF_LAYOUT: Readonly<
+  Record<OffCanvasLayout, readonly StateKey[]>
+> = {
+  phone: ['closed', 'opening', 'open', 'closing', 'focusReturned'],
+  desktop: ['inline'],
+}
+
+/**
+ * Lists every sentence the status line of a layout can say, so that the line keeps the room of the longest from the
+ * start: the closed phone's sentence took three lines where the open one takes two, and the phone with its Menu button
+ * went 20px up under the pointer as the panel opened (`DESIGN.md`, "A line that a press writes, and a row that a press
+ * moves, keep their room from the start"; issue #657).
+ *
+ * {@link OffCanvas} lays them out, unseen, under the line it shows.
+ *
+ * @param layout - The layout the specimen draws.
+ * @returns The sentences, in the order of the states.
+ *
+ * @example
+ * ```ts
+ * sentencesOfLayout('desktop') // => ['The same menu stands beside the content. …']
+ * ```
+ */
+export function sentencesOfLayout(layout: OffCanvasLayout): string[] {
+  return STATE_KEYS_OF_LAYOUT[layout].map((key) => STATE_SENTENCES[key])
+}
+
 /**
  * Finds where Tab goes inside a panel that traps it: round to the other end at the last control (or the first, with
  * Shift), and nowhere else.
