@@ -101,6 +101,83 @@ test('PR_CYCLE.md says how the three skills of the start are used in this repo: 
   expect(missing).toEqual([])
 })
 
+test('PR_CYCLE.md has every step ask what a change does for a person who is looking for a name: the opening, the "Purpose:" line of an issue, the choices of the build, the first line of the template, the one way a check leaves, and the findings of the reviews', () => {
+  // Arrange
+  const cycle = readFileSync('PR_CYCLE.md', 'utf8')
+
+  // Act
+  const opening = cycle.slice(0, cycle.indexOf('\n## ')).replace(/\s+/gu, ' ')
+  const spec = sectionOf(cycle, '## 1. Spec: `/spec` files the issue').replace(
+    /\s+/gu,
+    ' ',
+  )
+  const implement = sectionOf(
+    cycle,
+    '## 2. Implement: `/pstack:poteto-mode` builds the issue',
+  ).replace(/\s+/gu, ' ')
+  const open = sectionOf(
+    cycle,
+    '## 3. Open the pull request: `/gstack-ship`',
+  ).replace(/\s+/gu, ' ')
+  const merge = sectionOf(cycle, '## 4. Merge').replace(/\s+/gu, ' ')
+  const qa = sectionOf(cycle, '## 5. Production QA, after the deploy').replace(
+    /\s+/gu,
+    ' ',
+  )
+  const close = sectionOf(cycle, '## 7. Close every finding').replace(
+    /\s+/gu,
+    ' ',
+  )
+
+  // Assert
+  expect(opening).toContain(
+    'Every step judges by the purpose (`PRODUCT_GOAL.md`, "The purpose"): Design World is where you find the name of a design or a UI part that you have seen and cannot name.',
+  )
+  expect(opening).toContain(
+    'the step asks **what does this do for a person who is looking for a name?**',
+  )
+  expect(spec).toContain(
+    'An issue opens with a line "Purpose:" that says what the change does for a person who is looking for a name. Work that has no such line is not filed; an open issue that has none is closed as not planned, with the purpose as the reason.',
+  )
+  expect(implement).toContain(
+    '7. A choice the issue leaves open is made by the purpose\'s question (`PRODUCT_GOAL.md`, "The purpose"): what does this do for a person who is looking for a name?',
+  )
+  expect(open).toContain(
+    "The first line of the template's checklist answers the purpose's question for the pull request, from the issue's \"Purpose:\" line (step 1).",
+  )
+  expect(merge).toContain(
+    'The one exception is a check that does not serve the purpose: it is removed whole, in a pull request whose issue names the purpose as the reason',
+  )
+  expect(qa).toContain(
+    '- The purpose (`PRODUCT_GOAL.md`, "The purpose"): what does the page do for a person who is looking for a name?',
+  )
+  expect(qa).toContain(
+    "A finding becomes an issue only when it passes the purpose's question: it says what the fault costs a person who is looking for a name. A finding that only a screen reader or an audit tool would notice is recorded as `declined`, with that reason. A fault that a check of the repository still catches, axe among them, is fixed while that check stands: a check leaves only as step 4 says.",
+  )
+  expect(close).toContain(
+    "each cause of the four reviews of a pull request, or of a round over a whole version, that passes the purpose's question (step 5) is filed that day as a GitHub issue of its own",
+  )
+  expect(close).toContain(
+    "The findings of a cause that does not pass the purpose's question are recorded as `declined`, with the purpose as the reason.",
+  )
+})
+
+test("the pull request template's checklist opens by asking what the pull request does for a person who is looking for a name, from the issue's Purpose line", () => {
+  // Arrange
+  const template = readFileSync('.github/pull_request_template.md', 'utf8')
+
+  // Act
+  const firstItem = template
+    .slice(template.indexOf('\n- [ ] ') + 1)
+    .split('\n- [ ] ')[0]
+    ?.replace(/\s+/gu, ' ')
+
+  // Assert
+  expect(firstItem).toBe(
+    '- [ ] Purpose: what does this pull request do for a person who is looking for a name? One line, from the issue\'s "Purpose:" line (`PR_CYCLE.md`, step 1; `PRODUCT_GOAL.md`, "The purpose"):',
+  )
+})
+
 test("PR_CYCLE.md says what the production QA asks production for, as the workflow does: a deploy's plan in Chromium alone in a phone's and a laptop's window, the whole sitemap once a week and before a version, and no axe (#794)", () => {
   // Arrange
   const cycle = readFileSync('PR_CYCLE.md', 'utf8')
@@ -112,7 +189,7 @@ test("PR_CYCLE.md says what the production QA asks production for, as the workfl
   // Act
   const missing = [
     "It opens them in Chromium alone, in the phone's window (390 px, touch) and the laptop's (1280 px, mouse)",
-    '**Once a week** (Sunday, after the rebuild), **and when the workflow is started by hand:** the whole sitemap and every specimen page, in the three engines and the four windows',
+    '**Once a week** (Sunday), **and when the workflow is started by hand:** the whole sitemap and every specimen page, in the three engines and the four windows',
     'The production QA runs no axe (#794).',
     '`QA_SCOPE_BROWSERS` in `scripts/production-qa.ts`',
   ].filter((words) => !step5.includes(words))
@@ -121,6 +198,7 @@ test("PR_CYCLE.md says what the production QA asks production for, as the workfl
   expect(missing).toEqual([])
   expect(step5).not.toContain('an axe violation')
   expect(step5).not.toContain('Once a day')
+  expect(step5).not.toContain('rebuild')
 })
 
 test('the pre-gate list in .gstack/pregate.json allows the root files that the PR cycle added, so that the ship step does not stop on them as strays', () => {

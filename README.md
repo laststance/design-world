@@ -1,7 +1,12 @@
 # Design World
 
-Design World is a reference site about interface design for developers who build UI with a coding agent. Each entry
-names a UI pattern, says what it is used for, gives checks for it, and runs the variants it has.
+**Design World is where you find the name of a design or a UI part that you have seen and cannot name.** A person
+describes the thing in their own words, or sees it running, and learns its name. Each entry names a UI pattern, says
+what it is used for, gives checks for it, and runs the variants it has.
+
+The purpose decides every judgement on this project, the owner's and every agent's. Before a feature, an issue, a rule,
+a check or a review finding is taken on, ask: **what does this do for a person who is looking for a name?**
+`PRODUCT_GOAL.md` ("The purpose") holds the whole text, and `AGENTS.md` gives it to agents.
 
 The site is at [design-world-two.vercel.app](https://design-world-two.vercel.app).
 
@@ -26,13 +31,13 @@ pnpm search:proof:check # after pnpm build: rank the proof again and fail when l
 pnpm search:names:check # after pnpm build: rank lib/search-names-questions.json against the built index and fail if any Japanese name is not rank 1
 pnpm search:pages:check # after pnpm build: compare words-only vs meaning ranking on lib/search-pages-questions.json and fail if any non-entry page drops
 pnpm search:proof:flags # --out <folder>: write the ids the proof's checks flag, and a brief for their replacement, outside the repository
-pnpm names:check      # open the page of every Japanese name of an entry (`namesJa`) and check that it holds the name (weekly in CI)
+pnpm names:check      # open the page of every Japanese name of an entry (`namesJa`) and check that its title, first heading, lead or the section its fragment names holds the name (weekly in CI; --cache <folder> keeps the pages)
 pnpm writing:fix      # write the sentence-case titles, the straight marks and the British spelling the catalog asks for (DW3101 to DW3103)
 pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
 pnpm search:dev:prune # take from the development sets the questions that nearly repeat a question of the search proof
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm sources:ledger   # on the owner's machine: walk the tried ideas, hash every file, and check each file and session has a row in the ledger
-pnpm sources:links    # check every distinct external source URL (read, see, galleries, picks' findIn); a Cloudflare challenge passes unread, named in the log (weekly in CI)
+pnpm sources:links    # check every distinct external source URL (read, see, galleries, picks' findIn); a bot wall's challenge passes unread, named in the log, only on a host BOT_WALL_HOSTS names (weekly in CI)
 pnpm live             # ask the production site what it answers (the Live workflow runs it after each production deployment)
 pnpm qa:production    # open every page of the deployed site in three engines in four windows, 768 px both ways (the whole sitemap, weekly in CI; after each production deploy a workflow opens a plan of it in Chromium at 390 and 1280 px)
 pnpm qa:record 73 review.json  # record the visual review of merged pull request 73
@@ -91,8 +96,9 @@ file.
   - `kinds`: the kinds or values of the thing that its sources name ("Multiply" of Blend mode), shown under "Kinds", kept
     as search keywords and as pointers of the A to Z index; none by default.
   - `namesJa`: the names that Japanese pages write for it (`ドロワー`), each with the address of a Japanese page that
-    holds it (`name` and `url`); none where no such page is known. The search puts the entry first for a name typed
-    whole. A name is never made up (`DW3401` to `DW3403`).
+    holds it (`name` and `url`); none where no such page is known, and then `lib/japanese-names-searched.json` names
+    the pages searched and the reason. The search puts the entry first for a name typed whole. A name is never made up
+    (`DW3401` to `DW3403`).
   - `describedAs`: two to twenty phrases people use before they know the name.
   - `describedAsJa`: two to twenty such phrases in Japanese.
   - `notTheSameAs`: near entries, each with `entry` (an entry id) and `difference`; none by default.
@@ -186,10 +192,12 @@ links About, the footer of every page links the three and the licence (its About
 - **Principles** (`content/about.mdx`) says what the site is for, how an entry is made, what is published and what
   never goes in, in plain prose.
 - **For agents** (`content/agents.mdx`) is a quickstart and a list of the addresses an agent can read. It describes
-  only what the site answers: `llms.txt`, `llms-full.txt` and each section's file, a page as Markdown, the JSON API
-  under `/api/docs` with `openapi.json`, and a variant's JSON file, specimen page and still. There is no MCP server.
-  `features/agents/agent-addresses.ts` writes the list from the catalog, and `tests/site/agents.spec.ts` asks the
-  build for every address on it.
+  only what the site answers: the MCP server at `/api/mcp` with four read-only tools (`search`, `list_pages`,
+  `get_page`, `get_variant`; `features/agents/mcp-server.ts`), the files (`llms.txt`, `llms-full.txt` and each
+  section's file, a page as Markdown, the JSON API under `/api/docs` with `openapi.json`, and a variant's JSON file,
+  specimen page and still), and the one-line install of a variant (`npx shadcn@latest add <site>/r/<variant-id>.json`,
+  a registry item that `/r/registry.json` lists; `features/registry/`). `features/agents/agent-addresses.ts` writes
+  the list of files from the catalog, and `tests/site/agents.spec.ts` asks the build for every address on it.
 - **Changelog** (`content/changelog.mdx`) lists each version of the site from `CHANGELOG.md` as a row, newest first,
   with filters by area and by the words of a name (`features/changelog/`). `lib/changelog.ts` parses the file and
   fails every command, with a code from `ERRORS.md` (DW2201 to DW2206), on a line that is not in its format.
@@ -409,7 +417,10 @@ text, and at least 95 in 100 of them with the right entry among the first three 
 
 - `lib/search-questions.json` holds the questions: `entry` (an entry id), `language` (`en` or `ja`) and `text`. A
   question whose entry is not on the site yet is pending and is not asked; it turns active when the entry is live, so a
-  batch of entries can bring its questions in its own pull request, or after them.
+  batch of entries can bring its questions in its own pull request, or after them. A question whose entry was merged
+  into another or taken out (its page's address is the source of a redirect of `vercel.json`) would wait for ever, so
+  `lib/search-proof.test.ts` fails on it, naming its entry and language: the pull request that merges or retires an
+  entry points the entry's questions to the entry that takes it in.
 - `lib/search-proof.test.ts` fails when a question shares four words (English) or eight characters (Japanese) in a row
   with a text of its entry (name, other names, both kinds of phrase, definition, "Used for", checks), when a question is
   only a name, when the live entries have fewer than one question in three, or when the languages differ by more than
@@ -594,7 +605,7 @@ and on demand (`gh workflow run e2e.yml --ref <branch>`, `gh workflow run walk.y
 their jobs the browser download runs beside the builds (`parallel` steps). A pull request merges only when every one of
 those jobs is green ("The branch rule of main"). The Source links workflow (`.github/workflows/source-links.yml`) runs
 `pnpm sources:links` on a weekly schedule and on demand to verify every distinct external source URL in the catalog. The
-Live and Rebuild workflows are in "Hosting".
+Live workflow is in "Hosting".
 
 The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome), `firefox` (Desktop Firefox), `webkit`
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
@@ -719,8 +730,11 @@ reads each file as its host does, so that a rule in a comment, or a rule for the
 does not count. Nothing in a build says which host it will go to, so a build Blume publishes must hold both files
 (Blume's default static build writes both), and it stops, naming the one it lacks. The build also stops on a rewrite, a
 function or a proxy that could serve a specimen page without its policy, and on a server build: the checks read only
-what a static build writes. `host-headers.test.ts` and `tests/site/host-files.spec.ts` hold the rules. No check in the
-repository reaches a setting made in a host's own dashboard.
+what a static build writes. The one function, `api/mcp.ts` (the MCP server), answers under `/api/` alone, never at a
+specimen page's address (`vercelFunctionAddressesIn` of `lib/host-headers.ts`), and every build bundles its server
+into `api/_mcp-server.mjs` (`features/agents/mcp-bundle.ts`), since Vercel compiles a function's own TypeScript but
+not the TypeScript Blume ships. `host-headers.test.ts` and `tests/site/host-files.spec.ts` hold the rules. No check in
+the repository reaches a setting made in a host's own dashboard.
 
 The site is deployed on Vercel, at https://design-world-two.vercel.app: the project `design-world` of the team
 `laststance`, connected to this repository. A merge to `main` is the production deploy, and `main` is the one branch
@@ -740,12 +754,6 @@ asks the production site what it answers (`pnpm live`; `scripts/live-site.ts`), 
 production site must give its home page and its licence page under their titles, hold nothing at an address nobody
 wrote, send a specimen page's address with `frame-ancestors 'self'`, and serve the search meaning files within their
 budgets.
-
-The Rebuild workflow (`.github/workflows/rebuild.yml`) asks Vercel once a day for a new production build of `main`
-(`pnpm rebuild:daily`, `scripts/daily-rebuild.ts`), through a deploy hook of the project: make one for the branch
-`main` (Vercel, Settings, Git, Deploy Hooks) and keep its address as the repository secret `VERCEL_DEPLOY_HOOK`. The
-address is itself the secret, and the script sends it to Vercel's deploy hooks alone. Without the secret a run asks
-nobody and says so in a warning.
 
 ## Licence
 

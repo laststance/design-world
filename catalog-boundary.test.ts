@@ -441,6 +441,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/source-ledger.ts',
     // The hashes of the runs of words of the vocab.design pages the entries cite (lib/vocab-design-runs.json), which are no content of the site: it checks the file with its schema
     'lib/vocab-design-runs.ts',
+    // The pages of the Japanese names' addresses, which it keeps in a folder outside the repository when given --cache (pnpm names:check); no content of the site
+    'scripts/check-japanese-names.ts',
     // The entries' files, whose search keywords it writes anew (pnpm keywords:fix)
     'scripts/fix-keywords.ts',
     // The pages' and the variants' files, whose titles, marks and spelling it writes anew (pnpm writing:fix)

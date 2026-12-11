@@ -74,9 +74,9 @@ interface AgentLink {
 }
 
 /**
- * Gives the link to the page For agents that the top bar shows as a dark grey pill where it fits beside the search
- * field and "GitHub" (from 84rem), and that the menu holds as a row below 64rem (design review D14, #490). The page is
- * linked only while it is live, as every link of the frame is.
+ * Gives the link to the page For agents that the top bar shows as a dark grey pill from 64rem ("GitHub" giving way to
+ * it below 84rem, where the bar has no room for both, #789), and that the menu holds as a row below 64rem (design review
+ * D14, #490). The page is linked only while it is live, as every link of the frame is.
  *
  * {@link SiteHeader} and {@link MobileNav} call it while a page renders, with the build's catalog.
  *

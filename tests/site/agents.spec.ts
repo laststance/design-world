@@ -181,33 +181,111 @@ test('an entry’s copy for an agent leaves out the search keywords and the list
   expect(markdown.length).toBeLessThan(7000)
 })
 
-test('the top bar shows "Connect your agent" as a dark grey pill like GitHub, leading to the page For agents, from 84rem where it fits, and not below it', async ({
+// A laptop's window (1280), the narrowest desktop window with the sections in the bar (1024) and the widest before GitHub
+// comes back (1343): below 84rem the bar has no room for both pills, and GitHub gives way (#789). A mouse's layout: on a
+// touch screen the pill is 44 px high (touch.spec.ts)
+for (const width of [1024, 1280, 1343]) {
+  test(
+    `at ${String(width)} px the top bar shows "Connect your agent" whole and in the window, a dark grey pill 40 px high like GitHub's that leads to the page For agents, and GitHub gives way to it while the footer still links GitHub`,
+    {
+      tag: '@desktop',
+    },
+    async ({ page }) => {
+      // Arrange
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/atlas/components/drawer')
+      const bar = page.locator('[data-blume-header]')
+      const pill = bar.getByRole('link', { name: 'Connect your agent' })
+
+      // Act
+      const { pillBox, pillGround, githubGround } = await bar.evaluate(
+        (header) => {
+          const pillLink = header.querySelector('.agent-link')
+          const githubLink = header.querySelector('.github')
+          const box = pillLink?.getBoundingClientRect()
+          // To a tenth of a px: Firefox lays out in sixtieths, and reads 992 as 992.00003
+          const toTenth = (length = Number.NaN): number =>
+            Math.round(length * 10) / 10
+          return {
+            pillBox: {
+              top: toTenth(box?.top),
+              height: toTenth(box?.height),
+              right: toTenth(box?.right),
+            },
+            pillGround:
+              pillLink === null
+                ? null
+                : getComputedStyle(pillLink).backgroundColor,
+            githubGround:
+              githubLink === null
+                ? null
+                : getComputedStyle(githubLink).backgroundColor,
+          }
+        },
+      )
+
+      // Assert
+      await expect(pill).toBeVisible()
+      await expect(pill).toHaveAttribute('href', '/agents')
+      await expect(pill).toHaveText('Connect your agent')
+      await expect(bar.getByRole('link', { name: 'GitHub' })).toBeHidden()
+      await expect(
+        page
+          .locator('[data-blume-footer]')
+          .getByRole('link', { name: 'GitHub' }),
+      ).toHaveAttribute('href', 'https://github.com/laststance/design-world')
+      expect(pillGround).toBe(githubGround)
+      expect(pillBox.height).toBe(40)
+      expect(pillBox.top).toBe(12)
+      // The bar's last control ends at the page's side, 32 px in from the window's edge, or nearer the middle where a
+      // browser keeps room for its scrollbar
+      expect(pillBox.right).toBeLessThanOrEqual(width - 32)
+    },
+  )
+}
+
+test(
+  'from 84rem the top bar shows "Connect your agent" with GitHub after it, 10 px apart, as the bar has room for both',
+  {
+    tag: '@desktop',
+  },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1344, height: 800 })
+    await page.goto('/atlas/components/drawer')
+    const bar = page.locator('[data-blume-header]')
+    const pill = bar.getByRole('link', { name: 'Connect your agent' })
+    const github = bar.getByRole('link', { name: 'GitHub' })
+
+    // Act
+    const pillRight = await pill.evaluate(
+      (link) => link.getBoundingClientRect().right,
+    )
+    const githubLeft = await github.evaluate(
+      (link) => link.getBoundingClientRect().left,
+    )
+
+    // Assert
+    await expect(pill).toBeVisible()
+    await expect(github).toBeVisible()
+    expect(Math.round(githubLeft - pillRight)).toBe(10)
+  },
+)
+
+test('below 64rem "Connect your agent" leaves the top bar, where Menu stands, for the menu', async ({
   page,
 }) => {
   // Arrange
-  await page.setViewportSize({ width: 1344, height: 800 })
+  await page.setViewportSize({ width: 1023, height: 800 })
   await page.goto('/atlas/components/drawer')
   const bar = page.locator('[data-blume-header]')
-  const pill = bar.getByRole('link', { name: 'Connect your agent' })
 
   // Act
-  const grounds = await bar.evaluate((header) =>
-    ['.agent-link', '.github'].map((selector) => {
-      const control = header.querySelector(selector)
-      return control === null ? null : getComputedStyle(control).backgroundColor
-    }),
-  )
-  const height = await pill.evaluate(
-    (link) => link.getBoundingClientRect().height,
-  )
-  const address = await pill.getAttribute('href')
-  await page.setViewportSize({ width: 1343, height: 800 })
+  const pill = bar.getByRole('link', { name: 'Connect your agent' })
 
   // Assert
   await expect(pill).toBeHidden()
-  expect(address).toBe('/agents')
-  expect(grounds[0]).toBe(grounds[1])
-  expect(height).toBe(40)
+  await expect(bar.getByRole('button', { name: 'Menu' })).toBeVisible()
 })
 
 test('below 64rem the menu holds "Connect your agent" as a row under the sections, a finger’s target that leads to the page For agents', async ({

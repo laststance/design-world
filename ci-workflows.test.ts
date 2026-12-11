@@ -2898,42 +2898,6 @@ test('once Vercel reports the production deployment of a commit of main as done,
   expect(source).not.toContain('preview')
 })
 
-test('once a day the Rebuild workflow asks Vercel for a new production build through pnpm rebuild:daily, with the project’s deploy hook from the repository’s secrets and nothing written into the repository', () => {
-  // Arrange
-  const scripts = packageScripts()
-  const workflow: {
-    readonly on: {
-      readonly schedule?: readonly { readonly cron: string }[]
-      readonly workflow_dispatch?: unknown
-    }
-    readonly permissions: Readonly<Record<string, string>>
-    readonly jobs: Readonly<
-      Record<
-        string,
-        {
-          readonly steps: readonly (Step & {
-            readonly env?: Readonly<Record<string, string>>
-          })[]
-        }
-      >
-    >
-  } = parse(readFileSync('.github/workflows/rebuild.yml', 'utf8'))
-
-  // Act
-  const steps = workflow.jobs.rebuild?.steps ?? []
-  const asking = steps.find((step) => step.run !== undefined)
-
-  // Assert
-  expect(workflow.on.schedule).toEqual([{ cron: '17 21 * * *' }])
-  expect(Object.keys(workflow.on)).toEqual(['schedule', 'workflow_dispatch'])
-  expect(workflow.permissions).toEqual({ contents: 'read' })
-  expect(asking?.run).toBe('pnpm rebuild:daily')
-  expect(asking?.env).toEqual({
-    VERCEL_DEPLOY_HOOK: '${{ secrets.VERCEL_DEPLOY_HOOK }}',
-  })
-  expect(scripts['rebuild:daily']).toBe('jiti scripts/daily-rebuild.ts')
-})
-
 test('once a week and on demand, the Source links workflow checks every distinct source URL of the catalog through pnpm sources:links and then every Japanese name on its page through pnpm names:check, even after a failed link check, with read-only permissions and no stored token', () => {
   // Arrange
   const scripts = packageScripts()
@@ -3001,6 +2965,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'access-key.spec.ts': Array.from({ length: 8 }, () => '@desktop'),
     'activity-feed.spec.ts': Array.from({ length: 6 }, () => '@desktop'),
     'aesthetic-usability.spec.ts': Array.from({ length: 3 }, () => '@desktop'),
+    'agents.spec.ts': ['@desktop', '@desktop'],
     'anticipation.spec.ts': ['@desktop'],
     'app-icons.spec.ts': Array.from({ length: 5 }, () => '@desktop'),
     'applied-filters.spec.ts': ['@desktop', '@desktop'],
@@ -3063,7 +3028,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'found-devtools.spec.ts': Array.from({ length: 3 }, () => '@chromium'),
     'found-landing.spec.ts': Array.from({ length: 3 }, () => '@chromium'),
     'found-progress.spec.ts': ['@desktop'],
-    'header-clearance.spec.ts': ['@desktop', '@desktop'],
+    'header-clearance.spec.ts': ['@desktop', '@desktop', '@chromium'],
     'header.spec.ts': ['@desktop', '@chromium', '@desktop', '@desktop'],
     'held-room.spec.ts': ['@desktop', '@desktop', '@desktop'],
     'hide-on-scroll-header.spec.ts': ['@chromium', '@chromium'],

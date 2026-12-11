@@ -371,7 +371,8 @@ test(
       radius: number
       topOfRing: number
     }[] = []
-    // Each stop of the bar from the site's name to "GitHub", the last control of the bar
+    // Each stop of the bar from the site's name to "Connect your agent", the last control of the bar at 1280 px ("GitHub"
+    // gives way to it below 84rem)
     for (let stops = 0; stops < 14; stops += 1) {
       await pressTab(page)
       const ring = await page.evaluate(() => {
@@ -409,7 +410,7 @@ test(
         'Exhibitions',
         'About',
         '',
-        'GitHub',
+        'Connect your agent',
       ].map((name) => name || 'button'),
     )
     // One height for all of them, and a capsule: a radius of half the height or more
@@ -440,7 +441,8 @@ test(
         .getByRole('navigation', { name: 'Sections' })
         .getByRole('link', { name: 'Variants' }),
       page.locator('[data-blume-search-open]'),
-      page.locator('.github'),
+      // The bar's last pill at 1280 px: "GitHub" gives way to it below 84rem
+      page.locator('.agent-link'),
     ]
 
     // Act

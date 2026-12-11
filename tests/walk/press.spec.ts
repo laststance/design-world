@@ -411,7 +411,7 @@ test('while the stage moves to another variant, a press reaches every control of
         'Exhibitions',
         'About',
         'Search or describe a UI',
-        'GitHub',
+        'Connect your agent',
       ],
       pageTreeGroups: ['Atlas', 'Components'],
       stageTabs: [
@@ -479,7 +479,7 @@ for (const { from, press, shows } of [
         'Exhibitions',
         'About',
         'Search or describe a UI',
-        'GitHub',
+        'Connect your agent',
       ],
       pageTreeGroups: ['Atlas', 'Components'],
       stageTabs: [
@@ -505,7 +505,7 @@ for (const { from, press, shows } of [
         'Exhibitions',
         'About',
         'Search or describe a UI',
-        'GitHub',
+        'Connect your agent',
       ],
       pageTreeGroups: ['Decisions', 'Atlas', 'Components'],
     },
@@ -524,7 +524,7 @@ for (const { from, press, shows } of [
         'Exhibitions',
         'About',
         'Search or describe a UI',
-        'GitHub',
+        'Connect your agent',
       ],
       pageTreeGroups: ['Atlas', 'Components'],
       stageTabs: [

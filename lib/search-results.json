@@ -1975,8 +1975,8 @@
       "rank": 1,
       "top3": [
         "/atlas/layout/columns",
-        "/atlas/layout/baseline-grid",
-        "/atlas/layout/holy-grail-layout"
+        "/atlas/layout/holy-grail-layout",
+        "/atlas/layout/baseline-grid"
       ],
       "hit": true
     },

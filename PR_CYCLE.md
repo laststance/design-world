@@ -4,6 +4,12 @@ Every pull request of Design World follows this one procedure. It is kept in the
 depend on a prompt. CI runs the parts it can; whoever opens the pull request does the rest. Nothing in it waits for the
 owner (`PRODUCT_GOAL.md`).
 
+Every step judges by the purpose (`PRODUCT_GOAL.md`, "The purpose"): Design World is where you find the name of a
+design or a UI part that you have seen and cannot name. Before a feature, an issue, a rule, a check or a review finding
+is taken on, the step asks **what does this do for a person who is looking for a name?** Step 1 files no issue without
+a "Purpose:" line, step 2 makes each choice the issue leaves open by it, step 3's template asks it of the pull request,
+step 4 lets a check leave only for it, and steps 5 and 7 make a review finding an issue only when it passes it.
+
 | Step | What                                              | Who                                         |
 | ---- | ------------------------------------------------- | ------------------------------------------- |
 | 1    | Spec: `/spec` files the issue                     | The author                                  |
@@ -41,6 +47,9 @@ question:
 The skill is `~/.claude/skills/spec/SKILL.md`. It turns the intent into a precise spec and files it as a GitHub issue.
 Read the file and follow it.
 
+An issue opens with a line "Purpose:" that says what the change does for a person who is looking for a name. Work that
+has no such line is not filed; an open issue that has none is closed as not planned, with the purpose as the reason.
+
 1. Start it with the intent: what is wanted and why, in your own words. Run it with `--no-execute`: step 2 builds the
    issue, so `/spec` must not spawn an agent for it.
 2. It interrogates in phases (why, scope, the code, a draft). Answer every question as "Nobody answers a question" says:
@@ -72,9 +81,14 @@ delegates are `pstack:poteto-agent` subagents.
 6. Where the skill and this repo disagree, the repo wins. This repo requires a docstring on every exported function and a
    comment before every branch and loop (`code-rules.test.ts`): skip any pass of the skill that strips comments
    (`/no-comments`, and the comment part of `/deslop`). The repo's own rules below hold whatever the skill's style says.
+7. A choice the issue leaves open is made by the purpose's question (`PRODUCT_GOAL.md`, "The purpose"): what does this
+   do for a person who is looking for a name?
 
 ### Rules that hold in every pull request
 
+- A check that serves the purpose is never weakened, silenced or skipped (fallow at its defaults, no baseline, no
+  suppression, no skipped test). A check that does not serve the purpose is removed whole, in a pull request whose
+  issue names the purpose as the reason.
 - Never weaken a check: no fallow baseline, no suppression or disabling comment, no skipped test, no lowered threshold,
   no raised timeout. Fix the code.
 - Never touch `reference/` or `.gstack/`, and never run a command that walks `reference/`. The one exception is the
@@ -190,6 +204,8 @@ branch and opens the pull request. Read the file and follow it, and read each se
 5. A conflict with `main` is solved with `git merge origin/main`, never a rebase of a pushed branch. In
    `lib/inventory.test.ts`, count again from the merged `lib/inventory.json`. In `tests/site/still-looks.json` and
    `.fallowrc.json`, keep both sides. Then run the checks again.
+6. The first line of the template's checklist answers the purpose's question for the pull request, from the issue's
+   "Purpose:" line (step 1).
 
 ### What is particular to this repo
 
@@ -257,7 +273,9 @@ branch and opens the pull request. Read the file and follow it, and read each se
    merge. A check that is renamed or removed changes in the rule just before the merge, because the rule would
    otherwise wait for a check that the pull request no longer runs.
 3. No check is removed or weakened. `main` must be all green when a version is tagged (`PRODUCT_GOAL.md`, Proof), so
-   step 8 checks every workflow of `main`.
+   step 8 checks every workflow of `main`. The one exception is a check that does not serve the purpose: it is removed
+   whole, in a pull request whose issue names the purpose as the reason (step 2, "Rules that hold in every pull
+   request").
 4. A pull request that fixes a class of fault changes `DESIGN.md` in the same pull request (step 7).
 5. A merge group that fails takes its pull request out of the queue, and the pull request's timeline says why ("removed
    from the merge queue"). The group's runs are those of the event `merge_group` on its branch:
@@ -319,7 +337,7 @@ Each page it opens is a request that Vercel bills, so a deploy asks production o
   each engine at each width is the commit's HTML and CSS, which E2E reads on the runner before the merge, at no
   request to Vercel. The merge of #786 (2026-12-11) planned 137 addresses of the 1,148 of the whole sitemap: 274 page
   loads in two windows of one engine, where three engines in four windows made 1,644.
-- **Once a week** (Sunday, after the rebuild), **and when the workflow is started by hand:** the whole sitemap and every
+- **Once a week** (Sunday), **and when the workflow is started by hand:** the whole sitemap and every
   specimen page, in the three engines and the four windows: 13,776 page loads on 2026-12-11, which a daily run made seven
   times a week. So does `pnpm qa:production` on a machine, and it is run before a version (step 8).
 - The jobs check out the commit the status is of. The plan job hands the page jobs the engines of its scope, and one job
@@ -370,6 +388,7 @@ from a recorded video or a series of frames, never from one still, and check it 
 
 **What it judges against.**
 
+- The purpose (`PRODUCT_GOAL.md`, "The purpose"): what does the page do for a person who is looking for a name?
 - `DESIGN.md`: the tokens, the type table, the rules and the patterns.
 - The mockups named in `PRODUCT_GOAL.md`, read only. The site follows the look of openai.com and the structure of
   nextra.site. Sample copy and counts may differ.
@@ -393,6 +412,11 @@ secret, and send nothing about the project to an outside service.
 - Where it likely lives in the code (`theme.css`, a component, a specimen), when you can tell.
 
 One finding for each cause: a fault of a shared template is one finding, and its sentence lists the pages it shows on.
+
+A finding becomes an issue only when it passes the purpose's question: it says what the fault costs a person who is
+looking for a name. A finding that only a screen reader or an audit tool would notice is recorded as `declined`, with
+that reason. A fault that a check of the repository still catches, axe among them, is fixed while that check stands: a
+check leaves only as step 4 says.
 
 **What a reviewer returns.** First line `PASS` (no finding), `ISSUES` or `BLOCKED`; the commit the site was at, the pages
 and widths opened and how many screenshots were looked at; the table of findings; the count by severity; what could not
@@ -453,11 +477,14 @@ A finding that is a class of fault and is fixed without a rule will come back: t
 `DESIGN.md`, and only what is written there reaches them.
 
 A cause of a review is an issue from the day it is found: each cause of the four reviews of a pull request, or of a
-round over a whole version, is filed that day as a GitHub issue of its own (label `bug`), which names its finding ids and
+round over a whole version, that passes the purpose's question (step 5) is filed that day as a GitHub issue of its own (label `bug`), which names its finding ids and
 stays open until the pull request that closes them merges. A plan of fix slices, a scratch file or a version's record is
 no tracker: the 88 causes of the third round of version 1 (parts C to E) were planned as slices and never filed, so "0
 open issues" said nothing of the 39 that nobody checked again (#528). The tracker shows every open finding, and
 `pnpm qa:release` fails while one is open.
+
+The findings of a cause that does not pass the purpose's question are recorded as `declined`, with the purpose as the
+reason.
 
 ## 8. Version
 
@@ -470,7 +497,8 @@ Before a version's tag:
 4. Every workflow of `main` is green. A pull request runs E2E's Chromium project alone, and E2E's other four projects,
    Production QA's whole sitemap and the weekly link check run on no pull request, so a version is where they are
    looked at. Start Production QA by hand (`gh workflow run production-qa.yml`) when its weekly whole run is older than
-   7 days. A red one is fixed first. No check is removed or weakened to make it green.
+   7 days. A red one is fixed first. No check is removed or weakened to make it green; a check that does not serve the
+   purpose leaves only as step 4 says.
 5. The version's file is written: `reviews/v<N>.json`. It holds the round's date and commit, the four counts, and every
    finding of the version, each with its status (`open`, `fixed`, `fixed-with-rule` or `declined`) and its closing
    fields: `fixedBy` (the pull request that fixed it), `rule` (`heading` of `DESIGN.md`, and `test`, the test file, or

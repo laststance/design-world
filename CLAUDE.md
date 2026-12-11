@@ -1,9 +1,33 @@
 # Design World
 
-A reference site about interface design for developers who build UI with a coding agent, on Blume 2.2.7 (Astro 7).
+The site runs on Blume 2.2.7 (Astro 7). Its purpose, the first section below, decides every judgement.
 `README.md` lists the commands, the one build and the content model. `DESIGN.md` holds the design values and rules.
-`ERRORS.md` explains each content problem code. `PRODUCT_GOAL.md` is the goal the owner set on 2026-12-04.
-`PR_CYCLE.md` is the procedure every pull request follows.
+`ERRORS.md` explains each content problem code. `PRODUCT_GOAL.md` holds the purpose in full (2026-12-11) and the goal
+the owner set on 2026-12-04. `PR_CYCLE.md` is the procedure every pull request follows.
+
+## The purpose: decide by it
+
+**Design World is where you find the name of a design or a UI part that you have seen and cannot name.** A person
+describes the thing in their own words, or sees it running, and learns its name.
+
+The purpose is the principle of every judgement, the owner's and every agent's. Before a feature, an issue, a rule, a
+check or a review finding is taken on, ask: **what does this do for a person who is looking for a name?** It may help
+them find the name from everyday words, in English or in Japanese; know the thing by sight; trust that the name is the
+real one; or hand the name to a coding agent. Work that does one of these is done well. Work that does none of them is
+not needed here, however good a practice it is elsewhere, and it is declined with the purpose as the reason. The
+owner's own example (2026-12-11): this is no public-service site, so ARIA attributes and accessibility conformance for
+their own sake are not needed.
+
+What the agents take from it:
+
+- Needed: a search that finds an entry from a description in everyday words; every name a thing goes by, its Japanese
+  names among them; a specimen that looks and acts like the thing, so that a person knows it at a glance; pages that
+  are quick and clear on a phone and on a laptop; a copy of each page that an agent can read.
+- A name is never invented: the purpose is the real name, so an entry's name is a word that a source holds.
+- What a visitor with a mouse, a finger or a keyboard sees and feels counts. What only a screen reader or an audit
+  tool would notice does not.
+
+`PRODUCT_GOAL.md` ("The purpose") holds the whole text and the owner's words.
 
 ## Never
 
@@ -15,7 +39,9 @@ A reference site about interface design for developers who build UI with a codin
     picture or personal data. Names and definitions are never invented: an entry's name is a word that a source holds.
   - The owner's source folders (the captures, the trials and the inspiration folders the goal names) never go into the
     repository, a pull request or a build. A variant made from one names it by `sourceHash` only.
-  - No check is weakened: fallow stays at its defaults, with no baseline, no suppression and no skipped test.
+  - A check that serves the purpose is never weakened, silenced or skipped (fallow at its defaults, no baseline, no
+    suppression, no skipped test). A check that does not serve the purpose is removed whole, in a pull request whose
+    issue names the purpose as the reason.
   - No purchase and no paid plan.
   - Each page loads the code of its own specimen only.
 - Never commit, move, change or delete `reference/` (third-party screenshots, 7.6 GB) or `.gstack/` (private scratch).
@@ -318,7 +344,8 @@ A reference site about interface design for developers who build UI with a codin
     result gains `suggestion` instead, the same rewrite offered as "Did you mean" (`suggestSpelling` of `orama-index.ts`,
     asked by `buildResult` of `types.ts` only when no page matched). No question of A or B finds nothing, so it moves no
     row (A 806 and B 845 with it). Ten of #532's eleven misspellings get the name they miss; "modle" gets "mode", one
-    edit away, before "modal", two. "progres bar" finds pages (Progress bar sixth), so it gets none.
+    edit away, before "modal", two. "progres bar" finds pages (Progress bar sixth), so it gets none. (#808 changed the
+    order of the offer, not the ranking: all eleven get their name, "modle" gets "modal"; below.)
   - The proof, asked once: 173 of 180 (English 86, Japanese 87), every rank as `main` had it. An upgrade of Blume needs
     the suggestion made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
@@ -339,7 +366,18 @@ A reference site about interface design for developers who build UI with a codin
   unseen status that says the miss or failure panel's line (`data-blume-search-miss-status`, written from the shown
   part's `data-blume-search-miss-line`; the panel itself is no live region, #741); Enter opens a row
   only from the field or a row; and the client and the index's download start on the hover or the focus of the search
-  button, while the index is built, and the meaning file fetched, when the dialog opens.
+  button, while the index is built, and the meaning file fetched, when the dialog opens. Since #807 and #808
+  (2026-12-11), and still none of how it ranks: `buildResult` lists every page of the pool that the chips count, each
+  hit's marked title, text and excerpt made when first read (`hitOf`), and the dialog draws the first twelve rows with
+  the answer and the rest once they are on screen (`appendHitRows`, `afterPaint`), a refine's whole list in one step,
+  and the list is one Tab stop, its current row (`tabindex` 0 in `selectIndex`, -1 in `bindRow`);
+  `withoutAgentLines` leaves out every line of a label and an address alone, and such a label and address at a line's
+  end (an entry's "Address" and "Data", a decision's "Layout of this article", the Variants index's "JSON index" and
+  the "Data" ending each of its lines); the preview's window opens as before and holds `PREVIEW_LENGTH` (3,000
+  characters: `matchSnippet` takes a length beside its radius); and `suggestSpelling`, when a nearest name keeps the
+  typed word's shape (its length and its consonants in order), offers first a name of that shape, of those the one
+  that names the most pages (`keepsShape`, `namedPages` of `orama-index.ts`), and otherwise the fewest edits as before.
+  Proof, names, pages and round 8's halves gave the counts of `main` (173 of 180, 26 of 26, 0 lowered, A 799 and B 846).
 - The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
   question lands on an entry and not on a list of entries (`list-pages-search.test.ts` fails on one without it). A
   new area's index page takes the same two lines.
@@ -421,7 +459,8 @@ A reference site about interface design for developers who build UI with a codin
   since 2026-12-11 00:35 JST. A pull request merges through the merge queue of `main` (`gh pr merge <n> --auto`; #625),
   which runs every workflow of a required check on the merge group, the commit that becomes `main`, and none again on
   the push that merges it (#728), so no branch is brought up to date by hand (`README.md`, "The merge queue"). A required job renamed, added or removed changes
-  both tables and the rule (step 4 says in which order). No check is removed or weakened, and `main` must be all green when a version is tagged
+  both tables and the rule (step 4 says in which order). No check is removed or weakened but a check that does not
+  serve the purpose, which leaves whole as "Never" says, and `main` must be all green when a version is tagged
   (`pnpm qa:release`), the daily run of E2E's five projects among them.
 - Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
   take a destructive or irreversible option on your own.
@@ -645,14 +684,16 @@ no-preference`.
     `check-source-links.ts` (`pnpm sources:links`; pure logic in `lib/source-links.ts`,
     run weekly and on demand by `.github/workflows/source-links.yml`) checks every distinct external `read`, `see`,
     `galleries` and `findIn` URL across entries, decisions, systems, exhibitions, galleries and picks with retries,
-    classifying a `403` with Cloudflare's `cf-mitigated: challenge` header as a bot challenge, which passes unread and
-    which the log names one line each, while failing plain `403` responses; the same workflow then runs
-    `pnpm names:check` (`scripts/check-japanese-names.ts`), which opens the page of every `namesJa`.
+    counting a bot wall's challenge (Cloudflare's `403` with `cf-mitigated: challenge`, AWS WAF's
+    `x-amzn-waf-action: challenge`) as not read, which passes only on a host that `BOT_WALL_HOSTS` names with the day a
+    run met its wall and which the log names one line each, and fails on any other host, as plain `403` responses do
+    (#468); the same workflow then runs
+    `pnpm names:check` (`scripts/check-japanese-names.ts`), which opens the page of every `namesJa`, one at a time with a
+    pause (`scripts/fetch-slowly.ts`; `--cache <folder>` keeps the pages outside the repository for a run made again).
     `pnpm search:names:check` (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in
     `build.yml`'s `search-proof` job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does
     not put its entry at rank 1, followed by `pnpm search:pages:check` (`scripts/search-dev-set.ts --pages-only`), which
     fails if the meaning layer lowers any non-entry page in `lib/search-pages-questions.json` below its words-only rank.
-    `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
     `.fallowrc.json` names each script as an entry point, one by one.
   - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
     address of the deployed sitemap and every specimen page in three engines in four windows (390 px touch, 768 px
@@ -819,7 +860,10 @@ no-preference`.
   pages write for the entry, each with the address of a page that holds it: DW3401 to DW3403), `describedAs` (two to
   twenty phrases) and `describedAsJa` (two to twenty). The build fails when `search.keywords` differ (DW1204);
   `pnpm keywords:fix` writes them with single quotes matching Prettier, so `pnpm format:check` stays clean. A Japanese name is
-  never made up: the page at its `url` holds it, and the page's own title or text says it is the name of the thing.
+  never made up: the page at its `url` holds it, and the page's own title or text says it is the name of the thing. The
+  name stands in the page's title, its first heading, its lead or the section its address's fragment names, on a page
+  that is no redirect and no list of meanings (`pnpm names:check`, `lib/japanese-name-check.ts`, #513), and an entry with
+  none names the pages searched and the reason in `lib/japanese-names-searched.json` (`lib/japanese-names.test.ts`, #502).
 - The words of the site follow three rules (`DESIGN.md`, "The site's words"), which the catalog holds every page and
   variant file to: a title in sentence case (DW3101, `PROPER_NAMES` in `lib/writing-rules.ts` for a proper name), the
   straight marks `'` and `"` and never `’ “ ”` (DW3102, in the chrome's code too: `site-marks.test.ts`), and British
@@ -1016,7 +1060,10 @@ no-preference`.
   a sum of over 50 looks read 28, one look of the area index's 28 controls, on a loaded runner, #749); a transition is
   noted by asking for the animations when the change that starts it is made, never by waiting a time for
   `transitionrun`; and a key to a menu waits for the focus that the menu moves at its next frame (Base UI's
-  `enqueueFocus`).
+  `enqueueFocus`). A key that closes a popover waits for the popover's `toggle` event, in which a specimen's document
+  answers the close (`returnFocusFromPopovers` scrolls the button that keeps the focus into the window): Chromium fired
+  that event after the test had scrolled the next button into place, and the answer undid the scroll (#802,
+  `closeWithEscape` of `static-popovers.spec.ts`).
 - A sampler of a move starts once the move before it has ended, its starting style gone and its transitions settled
   (`waitForMenuToHaveEntered` of `accordion-meter-menu-bar.spec.ts`): Base UI takes a popup's starting style off a frame
   after it comes and React writes that a task later, so a loaded runner began a menu's opening fade as late as the
@@ -1046,6 +1093,9 @@ no-preference`.
 - No logic in `.astro` files: script logic goes into a `.ts` module with unit tests (fallow scores inline scripts as
   risky, and Vitest cannot read `.astro` files). A component's frontmatter calls a view function and lays out what
   it returns.
+- A check that serves the purpose is never weakened, silenced or skipped (fallow at its defaults, no baseline, no
+  suppression, no skipped test). A check that does not serve the purpose is removed whole, in a pull request whose
+  issue names the purpose as the reason.
 - Never weaken a check: no fallow baseline, no suppression or disabling comments, no skipped tests, no lowered
   thresholds. Fix the code, or the configuration where it misdescribes the project.
 - Before writing a helper, check that Blume or the project does not already have it. Code lives with what uses it.

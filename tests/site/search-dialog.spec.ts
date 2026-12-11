@@ -451,11 +451,19 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(page).toHaveURL(/\/atlas\/components\/drawer$/u)
   })
 
-  test('a search that finds nothing names in one sentence the areas that are not open yet, in words and not as links', async ({
+  test('a search that finds nothing names in one sentence the areas that are not open yet, in words and not as links, and never a section the top bar links, as Systems (#807)', async ({
     page,
   }) => {
     // Arrange
     await page.goto('/')
+    const topBar = page.locator('[data-blume-header]')
+    const sectionsOfTheTopBar = (
+      await topBar.getByRole('link').allInnerTexts()
+    ).map((text) => text.trim())
+    // An area with no entry whose name the top bar links as a live section (Systems, at /systems) is open
+    const closed = AREAS_NOT_OPEN.filter(
+      (name) => !sectionsOfTheTopBar.includes(name),
+    )
     await page.keyboard.press('Control+k')
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
@@ -465,15 +473,17 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Assert
     const miss = dialog.locator('[data-blume-search-miss]')
     await expect(miss.getByText('0 results for')).toBeVisible()
+    expect(sectionsOfTheTopBar).toContain('Systems')
+    await expect(miss).not.toContainText('Systems')
     const sentence = miss.getByText(/not open yet\.$/u)
     // With every area open there is nothing to name
-    if (AREAS_NOT_OPEN.length === 0) {
+    if (closed.length === 0) {
       await expect(sentence).toHaveCount(0)
       return
     }
     await expect(sentence).toBeVisible()
     // Each area not open yet is named, and never linked
-    for (const name of AREAS_NOT_OPEN) {
+    for (const name of closed) {
       await expect(sentence).toContainText(name)
       await expect(miss.getByRole('link', { name })).toHaveCount(0)
     }
@@ -510,6 +520,174 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(dialog.getByRole('option').first()).toHaveText(
       /^\s*Accordion\s/u,
     )
+  })
+
+  test('"modle", the misspelling of Modal that #532 listed, is offered "modal", and the press lists Modal first (#808, pr743-vl-101)', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const field = dialog.getByRole('combobox')
+
+    // Act
+    await field.fill('modle')
+    await dialog
+      .locator('[data-blume-search-miss]')
+      .getByRole('button', { name: 'Did you mean "modal"?' })
+      .click()
+
+    // Assert
+    await expect(field).toHaveValue('modal')
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Modal\s/u)
+  })
+
+  test('every result that a filter chip counts is a row of the list, which the arrow keys reach to its last and Enter opens, for "All" and for an area (#807, pr743-mi-102, pr743-vl-103)', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const chips = dialog.locator('[data-blume-search-filters]')
+    const results = dialog.getByRole('group', { name: 'Results' })
+    const rows = results.locator(
+      'a[role="option"]:not([data-blume-search-browse])',
+    )
+    await dialog.getByRole('combobox').fill('button')
+    const all = chips.getByRole('button', { name: /^All \d+$/u })
+    await expect(all).toBeVisible()
+    const allCount = Number((await all.innerText()).replace(/\D/gu, ''))
+
+    // Act
+    const rowsOfAll = await rows.count()
+    const components = chips.getByRole('button', { name: /^Components \d+$/u })
+    const componentsCount = Number(
+      (await components.innerText()).replace(/\D/gu, ''),
+    )
+    await components.click()
+    await expect(components).toHaveAttribute('aria-pressed', 'true')
+    await expect(rows).toHaveCount(componentsCount)
+    await dialog.getByRole('combobox').focus()
+    // Down from the first row to the last that the chip counts, past the twelfth
+    for (let press = 0; press < componentsCount - 1; press += 1) {
+      await page.keyboard.press('ArrowDown')
+    }
+    const last = rows.last()
+    const lastAddress = await last.getAttribute('href')
+
+    // Assert
+    expect(allCount).toBeGreaterThan(12)
+    expect(rowsOfAll).toBe(allCount)
+    expect(componentsCount).toBeGreaterThan(12)
+    await expect(last).toHaveAttribute('aria-selected', 'true')
+    await expect(last).toBeInViewport()
+
+    // Act
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(page).toHaveURL(new RegExp(`${lastAddress ?? ''}$`, 'u'))
+  })
+
+  test('the list is one Tab stop, its current row: from it the Tab key goes on to the chips past every other of the 48 rows, and Shift+Tab comes back to it (#807)', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill('button')
+    const firstChip = dialog
+      .locator('[data-blume-search-filters]')
+      .getByRole('button')
+      .first()
+    await expect(firstChip).toHaveText(/^All \d+$/u)
+    const current = dialog.locator('[role="option"][aria-selected="true"]')
+    // Firefox stops on the list itself, a box that scrolls, before its row
+    await pressTabToControl(page)
+    await expect(current).toBeFocused()
+
+    // Act
+    await pressTabToControl(page)
+
+    // Assert
+    await expect(firstChip).toBeFocused()
+
+    // Act
+    // Firefox stops on the list's own box, which scrolls, on the way back too: at most one stop more
+    for (
+      let stops = 0;
+      stops < 2 &&
+      !(await current.evaluate((row) => row === document.activeElement));
+      stops += 1
+    ) {
+      await pressTab(page, 'back')
+    }
+
+    // Assert
+    await expect(current).toBeFocused()
+  })
+
+  test("no row of the results shows an address of the site as its line: a decision is listed by its own words, and the variants' index by a variant's name (#808, pr747-mi-101)", async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const rows = dialog.locator('[data-blume-search-results] a[role="option"]')
+
+    // Act
+    await dialog.getByRole('combobox').fill('accordion')
+    await expect(rows.first()).toHaveText(/^\s*Accordion\s/u)
+    const lines = await rows.allInnerTexts()
+    const decision = rows.filter({
+      hasText: 'A long article: contents beside it, or its sections folded?',
+    })
+
+    // Assert
+    expect(
+      lines.filter((line) => /\/(?:atlas|decisions|variants)\//u.test(line)),
+    ).toEqual([])
+    await expect(decision).toContainText('Accordion: Help centres')
+  })
+
+  test("the preview shows an entry's Used for whole where the pane has room, and runs on to the pane's fading foot (#808, pr743-mi-103, pr743-vl-105)", async ({
+    page,
+  }) => {
+    // Arrange
+    const copy = await (
+      await page.request.get('/atlas/components/accordion.md')
+    ).text()
+    const usedFor =
+      /^## Used for\n\n(?<text>.+)$/mu.exec(copy)?.groups?.text ?? ''
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const preview = dialog.locator('[data-blume-search-preview]')
+
+    // Act
+    await dialog.getByRole('combobox').fill('accordion')
+    await expect(dialog.getByRole('option').first()).toHaveText(
+      /^\s*Accordion\s/u,
+    )
+    const usedForLine = preview
+      .locator('[data-preview-line="heading"]', { hasText: /^Used for$/u })
+      .locator('xpath=following-sibling::*[1]')
+    const pane = await preview.evaluate((element) => ({
+      foot: element.getBoundingClientRect().bottom,
+      textFoot:
+        element.lastElementChild?.lastElementChild?.getBoundingClientRect()
+          .bottom ?? 0,
+    }))
+
+    // Assert
+    expect(usedFor.length).toBeGreaterThan(100)
+    await expect(usedForLine).toHaveText(usedFor)
+    // The text goes on past the pane's foot, where it fades, and never stops above an empty part of the pane
+    expect(pane.textFoot).toBeGreaterThan(pane.foot)
   })
 
   test('a query that is no misspelling of a name finds nothing and offers no "Did you mean"', async ({
@@ -1060,6 +1238,76 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
   })
 
+  // Each window of a mouse the list scrolls in, before a word is typed and with results
+  for (const { width, height } of [
+    { width: 1280, height: 800 },
+    { width: 768, height: 1024 },
+  ]) {
+    test(`with a mouse at ${String(width)} by ${String(height)} the list shows that it goes on wherever it is scrolled to: a row's letters stand half faded under the fade at its foot (#821)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      await page.keyboard.press('Control+k')
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      const list = dialog.locator('[data-blume-search-results]')
+      await expect(dialog.getByRole('option').first()).toBeVisible()
+
+      // Act
+      const placesWithNoSign: number[] = []
+      // The list of areas, then a list of results, drawn to its last row (the link that ends it)
+      for (const query of ['', 'drawer']) {
+        await dialog.getByRole('combobox').fill(query)
+        await expect(
+          query === ''
+            ? dialog.getByRole('option', { name: 'Components' })
+            : dialog.locator('[data-blume-search-browse]'),
+        ).toBeAttached()
+        const unsigned = await list.evaluate((box) => {
+          const fade = Number.parseFloat(
+            getComputedStyle(box, '::after').height,
+          )
+          // The letters of a line stand in the middle third of its box
+          const lettersOf = () =>
+            [
+              ...box.querySelectorAll('[role="option"] span.flex-1 > span'),
+            ].flatMap((line) =>
+              [...line.getClientRects()].map((rect) => ({
+                top: rect.top + rect.height / 3,
+                bottom: rect.bottom - rect.height / 3,
+              })),
+            )
+          const places: number[] = []
+          const last = Math.min(160, box.scrollHeight - box.clientHeight - 2)
+          // Every fourth pixel of the first 160 the list scrolls, while more lies below
+          for (let place = 0; place <= last; place += 4) {
+            box.scrollTop = place
+            const bottom = box.getBoundingClientRect().bottom
+            const letters = lettersOf()
+            const isMoreBelow = letters.some((line) => line.bottom > bottom)
+            const isSigned = letters.some(
+              (line) =>
+                line.bottom > bottom - 0.8 * fade &&
+                line.top < bottom - 0.2 * fade,
+            )
+            // A place with rows below the foot where no row's letters stand between a fifth and four fifths covered
+            // reads as the end; at the end itself every row is seen above the fade
+            if (isMoreBelow && !isSigned) {
+              places.push(place)
+            }
+          }
+          box.scrollTop = 0
+          return places
+        })
+        placesWithNoSign.push(...unsigned)
+      }
+
+      // Assert
+      expect(placesWithNoSign).toEqual([])
+    })
+  }
+
   test('the list of areas scrolls under a fade at its foot, and at its end the last area stands clear of the fade', async ({
     page,
   }) => {
@@ -1087,7 +1335,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
           ...element.querySelectorAll('[role="option"]'),
         ].filter((row) => {
           const rect = row.getBoundingClientRect()
-          return rect.bottom > bottom - 32 && rect.top < bottom
+          return rect.bottom > bottom - 64 && rect.top < bottom
         }).length,
       }
     })
@@ -1108,11 +1356,11 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     expect(atTheTop.paddingBottom).toBe('0px')
     expect(atTheTop.fadePosition).toBe('sticky')
     expect(atTheTop.fadeBottom).toBe('0px')
-    expect(atTheTop.fadeHeight).toBe('32px')
+    expect(atTheTop.fadeHeight).toBe('64px')
     // A row is under the fade while more stands below it
     expect(atTheTop.rowsUnderTheFade).toBeGreaterThan(0)
-    // At the end the last row ends 32px or more above the box's foot, where the fade stands
-    expect(atTheEnd).toBeGreaterThanOrEqual(32)
+    // At the end the last row ends 64px or more above the box's foot, where the fade stands
+    expect(atTheEnd).toBeGreaterThanOrEqual(64)
   })
 
   test('the miss state scrolls under a fade at its foot as well, and its last area can be reached', async ({
@@ -1140,7 +1388,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await lastArea.scrollIntoViewIfNeeded()
 
     // Assert
-    expect(fade).toEqual({ scrolls: true, position: 'sticky', height: '32px' })
+    expect(fade).toEqual({ scrolls: true, position: 'sticky', height: '64px' })
     await expect(lastArea).toBeInViewport()
   })
 
@@ -2005,8 +2253,8 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     })
 
     // Assert
-    // The fade is 32px high: the row ends above it, give or take a pixel of rounding
-    expect(gap).toBeGreaterThanOrEqual(31)
+    // The fade is 64px high: the row ends above it, give or take a pixel of rounding
+    expect(gap).toBeGreaterThanOrEqual(63)
   })
 
   test('a label that stands alone heads its part with 12px above it, and the first line of the preview has none', async ({
@@ -2116,6 +2364,91 @@ for (const screen of [
       viewport: { width: screen.width, height: screen.height },
       hasTouch: true,
       isMobile: screen.isPhone,
+    })
+
+    test(`on ${screen.name} the list of areas before a word is typed shows that it goes on: the last row seen stands faded under the fade at its foot (#807, pr743-wd-101)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto('/')
+      await page
+        .locator('[data-blume-header]')
+        .getByRole('button', { name: 'Search' })
+        .tap()
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      const list = dialog.locator('[data-blume-search-results]')
+      await expect(dialog.getByRole('option').first()).toBeVisible()
+
+      // Act
+      const foot = await list.evaluate((box) => {
+        const fade = Number.parseFloat(getComputedStyle(box, '::after').height)
+        const bottom = box.getBoundingClientRect().bottom
+        // The letters of a line stand in the middle third of its box
+        const letters = [...box.querySelectorAll('[role="option"]')].flatMap(
+          (row) =>
+            [...row.querySelectorAll('span.flex-1 > span')].flatMap((line) =>
+              [...line.getClientRects()].map((rect) => ({
+                top: rect.top + rect.height / 3,
+                bottom: rect.bottom - rect.height / 3,
+              })),
+            ),
+        )
+        // How much of a line the fade covers at a height, from 0 (clear) to 1 (hidden)
+        const covered = (y: number) =>
+          Math.min(1, Math.max(0, (y - (bottom - fade)) / fade))
+        // The last line whose letters are seen at their top: a line further down is hidden under the fade
+        const lastSeen = letters
+          .filter((line) => covered(line.top) < 0.8)
+          .at(-1)
+        return {
+          scrolls: box.scrollHeight > box.clientHeight,
+          coveredThroughTheMiddle: covered(
+            ((lastSeen?.top ?? bottom) + (lastSeen?.bottom ?? bottom)) / 2,
+          ),
+        }
+      })
+
+      // Assert
+      expect(foot.scrolls).toBe(true)
+      // The last row seen is faded through the middle of its letters by a quarter or more: it does not read as the last
+      expect(foot.coveredThroughTheMiddle).toBeGreaterThanOrEqual(0.25)
+    })
+
+    test(`on ${screen.name} every result that "All" counts is a row that a finger scrolls to and opens (#807)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto('/')
+      await page
+        .locator('[data-blume-header]')
+        .getByRole('button', { name: 'Search' })
+        .tap()
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      const all = dialog
+        .locator('[data-blume-search-filters]')
+        .getByRole('button', { name: /^All \d+$/u })
+      const rows = dialog.locator(
+        '[data-blume-search-results] a[role="option"]:not([data-blume-search-browse])',
+      )
+      await dialog.getByRole('combobox').fill('button')
+      await expect(all).toBeVisible()
+      const allCount = Number((await all.innerText()).replace(/\D/gu, ''))
+
+      // Act
+      await expect(rows).toHaveCount(allCount)
+      const last = rows.last()
+      const lastAddress = await last.getAttribute('href')
+      await last.scrollIntoViewIfNeeded()
+
+      // Assert
+      expect(allCount).toBeGreaterThan(12)
+      await expect(last).toBeInViewport()
+
+      // Act
+      await last.tap()
+
+      // Assert
+      await expect(page).toHaveURL(new RegExp(`${lastAddress ?? ''}$`, 'u'))
     })
 
     test(`on ${screen.name} every control of the open dialog, with results, is a target that a finger presses over 44 by 44 px`, async ({

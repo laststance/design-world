@@ -554,7 +554,7 @@ test("passes the workflows that the merge queue tests when main's head has a gre
   ])
 })
 
-test("reads the runs of main's head for the eight workflows the merge queue tests, and the runs of the branch main for the daily run of E2E, Live, Production QA and its weekly whole run, Rebuild and Source links", () => {
+test("reads the runs of main's head for the eight workflows the merge queue tests, and the runs of the branch main for the daily run of E2E, Live, Production QA and its weekly whole run, and Source links", () => {
   // Arrange
   const calls: string[][] = []
   const gh = ghWithHead('84ebc6d57eb24962b7461ecd55357621625b68ea', {}, calls)
@@ -584,7 +584,6 @@ test("reads the runs of main's head for the eight workflows the merge queue test
     'production-qa.yml --branch main',
     'production-qa.yml --branch main --event schedule',
     'production-qa.yml --branch main --event workflow_dispatch',
-    'rebuild.yml --branch main',
     'source-links.yml --branch main',
     'test.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
     'typecheck.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
