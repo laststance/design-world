@@ -1068,12 +1068,6 @@
     "entry": "microcopy"
   },
   {
-    "id": "en-f181",
-    "language": "en",
-    "question": "sample text in a field vanishes once i write, so i cannot recall what it requested",
-    "entry": "placeholder-text"
-  },
-  {
     "id": "en-f182",
     "language": "en",
     "question": "show all the choices on screen so people pick from them instead of memorizing exact commands",
@@ -2146,12 +2140,6 @@
     "language": "ja",
     "question": "ボタンの文言や注意書きがそっけなくて、ユーザーが不安になって押してくれない",
     "entry": "microcopy"
-  },
-  {
-    "id": "ja-f181",
-    "language": "ja",
-    "question": "入力欄に薄いグレーの文字で例が最初から入っていて、打ち始めると消えた。あの仕組みは何",
-    "entry": "placeholder-text"
   },
   {
     "id": "ja-f182",

@@ -56,6 +56,53 @@ test('writes the keywords an entry’s names and descriptions derive under searc
   )
 })
 
+test('writes the kinds of an entry among its keywords, right after its other names, so a search for a kind still finds the entry that no longer calls it another name', () => {
+  // Arrange
+  const file = [
+    '---',
+    'type: term',
+    'title: Blend mode',
+    'otherNames:',
+    '  - Layer blending',
+    'kinds:',
+    '  - Multiply',
+    '  - Screen',
+    'describedAs:',
+    '  - layers that mix their colours',
+    '  - darkens where two pictures meet',
+    'describedAsJa:',
+    '  - 重ねた色が混ざる',
+    '  - 二枚の絵が重なると暗くなる',
+    '---',
+    '',
+  ].join('\n')
+
+  // Act
+  const written = withDerivedKeywords(file)
+
+  // Assert
+  expect(written).toContain(
+    [
+      'search:',
+      '  keywords:',
+      '    - layer blending',
+      '    - multiply',
+      '    - screen',
+      '    - layers',
+      '    - mix',
+      '    - their',
+      '    - colours',
+      '    - darkens',
+      '    - two',
+      '    - pictures',
+      '    - meet',
+      '    - 重ねた色が混ざる',
+      '    - 二枚の絵が重なると暗くなる',
+      '---',
+    ].join('\n'),
+  )
+})
+
 test('writes the Japanese names of an entry among its keywords, right after its other names, and keeps the names as written', () => {
   // Arrange
   const file = [

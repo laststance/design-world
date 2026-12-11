@@ -1,5 +1,6 @@
 import {
   absoluteAddress,
+  alsoCalled,
   entryAtAddress,
   entryOnVariantAddress,
   nearEntries,
@@ -39,11 +40,46 @@ export interface VariantRow {
   readonly keptBecause: string
 }
 
+/** One line of names under the first screen: its label, and the names, each shown as plain text. */
+interface NameFact {
+  readonly label: 'Also called' | 'Kinds'
+  /** The names in the file's order, never empty. */
+  readonly names: readonly string[]
+}
+
+/**
+ * Gives the lines of names an entry page and its Markdown copy show under the definition: "Also called" with the other
+ * names that are more than a spelling of the title ({@link alsoCalled}), then "Kinds" with the kinds or values its
+ * sources name, each line left out when it has no name. A kind is no other name ("Blend mode, also called Multiply" is
+ * not true, issue #558), so it stands on a line of its own.
+ *
+ * {@link entryPageView} and {@link entryMarkdown} call it.
+ *
+ * @param entry - The entry.
+ * @returns The lines, "Also called" first; none for an entry with neither.
+ *
+ * @example
+ * ```ts
+ * entryNameFacts(blendMode)
+ * // => [{ label: 'Also called', names: ['mix-blend-mode', 'Layer blending'] }, { label: 'Kinds', names: ['Multiply', 'Screen'] }]
+ * ```
+ */
+export function entryNameFacts(entry: Entry): NameFact[] {
+  const facts: NameFact[] = [
+    { label: 'Also called', names: alsoCalled(entry) },
+    { label: 'Kinds', names: entry.kinds ?? [] },
+  ]
+  return facts.filter((fact) => fact.names.length > 0)
+}
+
 /** Everything an entry page shows, worked out before the template renders it. */
 interface EntryPageView {
   readonly entry: Entry
-  /** The other names, each shown as plain text and never broken inside itself; empty when the entry has none. */
-  readonly otherNames: readonly string[]
+  /**
+   * The lines of names ("Also called", "Kinds"), each name shown as plain text and never broken inside itself; empty
+   * when the entry has none.
+   */
+  readonly nameFacts: readonly NameFact[]
   readonly nearEntries: readonly NearEntry[]
   /** The first screen: the stage, and with it what the entry is used for and all of its checks. */
   readonly firstScreen: FirstScreenView
@@ -75,8 +111,8 @@ interface EntryPageView {
  *
  * @example
  * ```ts
- * entryPageView(catalog, '/atlas/components/drawer', null).otherNames
- * // => ['side panel', 'slide-over', 'side sheet']
+ * entryPageView(catalog, '/atlas/components/drawer', null).nameFacts
+ * // => [{ label: 'Also called', names: ['side panel', 'slide-over', 'side sheet'] }]
  * ```
  */
 export function entryPageView(
@@ -113,7 +149,7 @@ export function entryPageView(
   )
   return {
     entry,
-    otherNames: entry.otherNames,
+    nameFacts: entryNameFacts(entry),
     nearEntries: nearEntries(catalog, entry),
     firstScreen,
     firstScreenStyles: firstScreenStyles(firstScreen),

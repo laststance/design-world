@@ -4,12 +4,12 @@
   "ranking": "words and meaning",
   "questionsSha256": "29fd1b6359fbe2454ec2b2419c36c1a0c7b30b35446dbcae5ff107139d221365",
   "totals": {
-    "liveEntries": 465,
-    "indexedPages": 512,
-    "pending": 0,
-    "all": { "active": 180, "hits": 173, "hitRate": 0.9611 },
+    "liveEntries": 464,
+    "indexedPages": 511,
+    "pending": 1,
+    "all": { "active": 179, "hits": 172, "hitRate": 0.9609 },
     "english": { "active": 90, "hits": 86, "hitRate": 0.9556 },
-    "japanese": { "active": 90, "hits": 87, "hitRate": 0.9667 }
+    "japanese": { "active": 89, "hits": 86, "hitRate": 0.9663 }
   },
   "questions": [
     {
@@ -18,8 +18,8 @@
       "address": "/atlas/components/alert",
       "rank": 11,
       "top3": [
-        "/atlas/ux/error-message",
         "/atlas/components/inline-alert",
+        "/atlas/ux/error-message",
         "/atlas/patterns/reading-progress"
       ],
       "hit": false
@@ -188,7 +188,7 @@
       "top3": [
         "/atlas/layout/centering",
         "/atlas/components/notification-center",
-        "/atlas/typography/text-alignment"
+        "/atlas/components/scroll-view"
       ],
       "hit": true
     },
@@ -680,7 +680,7 @@
       "top3": [
         "/atlas/accessibility/screen-reader-only-text",
         "/atlas/accessibility/alt-text",
-        "/atlas/accessibility/busy-state"
+        "/atlas/accessibility/reading-order"
       ],
       "hit": true
     },
@@ -940,7 +940,7 @@
       "entry": "form-labels",
       "language": "en",
       "address": "/atlas/accessibility/form-labels",
-      "rank": 48,
+      "rank": 32,
       "top3": [
         "/atlas/components/form-label",
         "/atlas/accessibility/captions",
@@ -1324,11 +1324,11 @@
       "entry": "placeholder",
       "language": "en",
       "address": "/atlas/components/placeholder",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/ux/placeholder-text",
         "/atlas/components/placeholder",
-        "/atlas/components/floating-label"
+        "/atlas/components/floating-label",
+        "/atlas/color/outline-color"
       ],
       "hit": true
     },
@@ -1388,7 +1388,7 @@
       "top3": [
         "/atlas/effects/scroll-edge-fade",
         "/atlas/color/scrollbar-color",
-        "/atlas/components/scroll-view"
+        "/atlas/motion/stacking-cards"
       ],
       "hit": true
     },
@@ -1555,8 +1555,8 @@
       "rank": 1,
       "top3": [
         "/atlas/styles/material-design",
-        "/atlas/color/blend-mode",
-        "/atlas/styles/neumorphism"
+        "/atlas/styles/neumorphism",
+        "/atlas/color/blend-mode"
       ],
       "hit": true
     },
@@ -1665,18 +1665,6 @@
         "/atlas/ux/visibility-of-system-status",
         "/atlas/components/save-panel",
         "/atlas/components/pop-up-button"
-      ],
-      "hit": true
-    },
-    {
-      "entry": "placeholder-text",
-      "language": "ja",
-      "address": "/atlas/ux/placeholder-text",
-      "rank": 1,
-      "top3": [
-        "/atlas/ux/placeholder-text",
-        "/atlas/components/placeholder",
-        "/atlas/components/form-label"
       ],
       "hit": true
     },

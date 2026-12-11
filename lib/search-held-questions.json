@@ -1050,12 +1050,6 @@
     "entry": "placeholder"
   },
   {
-    "id": "en-v176",
-    "language": "en",
-    "question": "faint sample hint inside an empty text box vanishing once you type",
-    "entry": "placeholder-text"
-  },
-  {
     "id": "en-v177",
     "language": "en",
     "question": "movable arrow or hand graphic following my mouse and changing shape over controls",
@@ -2548,12 +2542,6 @@
     "language": "ja",
     "question": "本番の要素が入る前に仮の領域として画面へ置いておく空き枠部品",
     "entry": "placeholder"
-  },
-  {
-    "id": "ja-v176",
-    "language": "ja",
-    "question": "空の入力欄に薄く書いてあって打ち始めると消える記入例",
-    "entry": "placeholder-text"
   },
   {
     "id": "ja-v177",

@@ -371,13 +371,13 @@ function escapeRegExp(text: string): string {
 
 /**
  * Finds the first occurrence of {@link RETIRED_WORD} in a Used for text that does not stand inside one of the entry's
- * own names (its `title` or `otherNames`, matched case-insensitively as whole words, singular or plural).
+ * own names (its `title`, `otherNames` or `kinds`, matched case-insensitively as whole words, singular or plural).
  *
  * {@link TERM_PAGE} calls it so that an entry whose real UI name contains the word ("Prompt input", "Rating prompt")
  * can name itself while every other occurrence of the word is still refused.
  *
  * @param text - The entry's `usedFor` text.
- * @param ownNames - The entry's `title` and `otherNames`.
+ * @param ownNames - The entry's `title`, `otherNames` and `kinds`.
  * @returns The disallowed word as the text writes it, or `undefined` when every occurrence stands inside an own name.
  */
 function retiredWordOutsideNames(
@@ -404,7 +404,7 @@ function retiredWordOutsideNames(
 /**
  * An entry's Used for: where the thing is usually used and the job it does there, in 2 to 4 sentences of 200 to 400
  * characters, written in the site's own words. {@link TERM_PAGE} also refuses the word the site retired on 2026-12-05
- * ({@link RETIRED_WORD}) everywhere outside the entry's own `title` and `otherNames`.
+ * ({@link RETIRED_WORD}) everywhere outside the entry's own `title`, `otherNames` and `kinds`.
  *
  * {@link TERM_KEYS} declares it as `usedFor`. A text that breaks the rule reports `DW1112`, once for each part it breaks,
  * each saying what is wrong and what to do.
@@ -443,8 +443,19 @@ const USED_FOR = TEXT.superRefine((text, context) => {
 export const TERM_KEYS = {
   /** The area the entry belongs to; its file lives in the folder of that name. */
   area: AREA,
-  /** Other names the pattern goes by. They show as plain text under "Also called". */
+  /**
+   * Other names the pattern goes by, each a name a source gives the whole thing; never a part of it, a use, a way to make
+   * it, a related term or a kind (`kinds`). They show as plain text under "Also called", except a name that is only the
+   * title written another way ("Menus" of Menu, "Tool tip" of Tooltip), which stays a search keyword alone.
+   */
   otherNames: z.array(TEXT),
+  /**
+   * The kinds or values of the thing that its sources name ("Multiply" and "Screen" of Blend mode, "Ordered list" of
+   * List): each names some of the things the entry is about and never all, so none is another name of it. They show as
+   * plain text under "Kinds", are search keywords and point to the entry in the A to Z index; none where no source names
+   * one.
+   */
+  kinds: z.array(TEXT).default([]),
   /**
    * The names that Japanese pages write for the thing, each with the page that holds it ("ドロワー" for a drawer): the
    * search puts the entry first for a name typed whole. None where no Japanese page holds a name, or where Japanese
@@ -516,6 +527,7 @@ export const TERM_PAGE = z
     const retiredWord = retiredWordOutsideNames(page.usedFor, [
       page.title,
       ...page.otherNames,
+      ...page.kinds,
     ])
     // The retired word may not come back outside the entry's own title or other names
     if (retiredWord !== undefined) {

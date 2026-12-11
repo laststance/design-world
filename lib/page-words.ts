@@ -26,6 +26,7 @@ interface WrittenText {
 const NAME_KEYS: ReadonlySet<string> = new Set([
   'title',
   'otherNames',
+  'kinds',
   'publisher',
   'kind',
   'name',
