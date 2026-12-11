@@ -7,13 +7,18 @@ import {
   PICTURE_SELECTOR,
 } from '../../lib/held-states.ts'
 
-import { meanLuminanceOfPng } from './painted-picture.ts'
+import {
+  meanColourDistanceOfPngs,
+  meanLuminanceOfPng,
+} from './painted-picture.ts'
 
 /**
  * A specimen's controls answer a reader the way the site's own do (`DESIGN.md`, "Specimens: feedback, motion and
  * states"): with a mouse every operable control shows a hover, a press unlike its hover and unlike rest, and eases
  * between them for a reader who welcomes motion. The spec (`specimen-feedback.spec.ts`) and a script that checks one specimen call this module: it moves a mouse over every control of every specimen page,
- * takes a picture of the control at rest, hovered and pressed, and reads the transitions it computes.
+ * takes a picture of the control at rest, hovered and pressed, and reads the transitions it computes. It pictures each
+ * held press too, at rest and with the held hover in its place, so that a press, live or held, that looks like rest fails
+ * (#769).
  */
 
 /** The time a specimen has to start running: its script comes from the build, and a loaded machine is slow to run it. */
@@ -29,7 +34,7 @@ const PICTURE_MARGIN_PX = 4
 const SETTLE_MS = 30
 
 /**
- * The least share of the hover's distance from rest that a press, live or held, stands from rest ({@link colourDistanceOf}),
+ * The least share of the hover's distance from rest that a press, live or held, stands from rest ({@link meanColourDistanceOfPngs}),
  * the measure of `DESIGN.md`, "Every control answers a mouse" (#769). A press drawn on the hover's look, as a live press
  * is, since the pointer that presses also hovers, stands a third to a half as far as the hover or further; one drawn on
  * rest's look, `brightness(0.82)` on a dark control with no fill of its own, stands a tenth as far and looks like rest.
@@ -383,150 +388,6 @@ async function pictureOf(
   })
 }
 
-/**
- * How far apart two pictures of one box look: the mean, over their pixels, of each pixel's difference of colour in
- * OKLab (the distance between the two colours, 0 for the same colour and 100 for black against white). A press that only
- * dims a thin border and the words of a dark control moves a few pixels and leaves its ground as it was; a press that
- * darkens a fill, or draws the hover's fill darker on a control with no fill of its own, moves every pixel of the fill.
- * OKLab and not lightness alone: a bar that turns from blue to grey under the press moves its colour more than its
- * lightness, and a reader sees it.
- *
- * The pictures are decoded and compared in the page, which every engine can do, so that no image library is needed and
- * no pixel crosses the wire.
- *
- * @param page - The page, used to decode the pictures.
- * @param first - One picture's PNG.
- * @param second - The other picture's PNG, of the same box.
- * @returns The mean difference of colour, from 0 (the same picture) to 100 (black against white everywhere).
- *
- * @example
- * ```ts
- * await colourDistanceOf(page, pressed, rest) // => 9.6
- * ```
- */
-async function colourDistanceOf(
-  page: Page,
-  first: Buffer,
-  second: Buffer,
-): Promise<number> {
-  return page.evaluate(
-    async (pictures: {
-      readonly first: string
-      readonly second: string
-    }): Promise<number> => {
-      /**
-       * Decodes a PNG into its pixels with the page's own decoder.
-       *
-       * @param encoded - The PNG in base 64.
-       * @returns The picture's pixels.
-       */
-      const pixelsOf = async (encoded: string): Promise<ImageData> => {
-        const bitmap = await createImageBitmap(
-          await (await fetch(`data:image/png;base64,${encoded}`)).blob(),
-        )
-        const context = new OffscreenCanvas(
-          bitmap.width,
-          bitmap.height,
-        ).getContext('2d')
-        // A page that cannot draw a canvas cannot be read
-        if (context === null) {
-          throw new Error('no canvas context')
-        }
-        context.drawImage(bitmap, 0, 0)
-        return context.getImageData(0, 0, bitmap.width, bitmap.height)
-      }
-      /**
-       * Turns one sRGB channel into its linear light.
-       *
-       * @param channel - The channel, 0 to 255.
-       * @returns Its linear light, 0 to 1.
-       */
-      const linearOf = (channel: number): number => {
-        const value = channel / 255
-        return value <= 0.040_45
-          ? value / 12.92
-          : ((value + 0.055) / 1.055) ** 2.4
-      }
-      /**
-       * Gives the OKLab colour of the pixel that starts at an offset, each part times 100.
-       *
-       * @param data - The pixels.
-       * @param offset - The pixel's first channel.
-       * @returns Its lightness and its two axes of colour.
-       */
-      const oklabAt = (
-        data: Uint8ClampedArray,
-        offset: number,
-      ): readonly [number, number, number] => {
-        const red = linearOf(data[offset] ?? 0)
-        const green = linearOf(data[offset + 1] ?? 0)
-        const blue = linearOf(data[offset + 2] ?? 0)
-        const long = Math.cbrt(
-          0.412_221_470_8 * red +
-            0.536_332_536_3 * green +
-            0.051_445_992_9 * blue,
-        )
-        const middle = Math.cbrt(
-          0.211_903_498_2 * red +
-            0.680_699_545_1 * green +
-            0.107_396_956_6 * blue,
-        )
-        const short = Math.cbrt(
-          0.088_302_461_9 * red +
-            0.281_718_837_6 * green +
-            0.629_978_700_5 * blue,
-        )
-        return [
-          100 *
-            (0.210_454_255_3 * long +
-              0.793_617_785 * middle -
-              0.004_072_046_8 * short),
-          100 *
-            (1.977_998_495_1 * long -
-              2.428_592_205 * middle +
-              0.450_593_709_9 * short),
-          100 *
-            (0.025_904_037_1 * long +
-              0.782_771_766_2 * middle -
-              0.808_675_766 * short),
-        ]
-      }
-      const [one, other] = await Promise.all([
-        pixelsOf(pictures.first),
-        pixelsOf(pictures.second),
-      ])
-      const width = Math.min(one.width, other.width)
-      const height = Math.min(one.height, other.height)
-      // An empty picture holds no difference
-      if (width === 0 || height === 0) {
-        return 0
-      }
-      let total = 0
-      // Each pixel of the box the two pictures share, row by row
-      for (let row = 0; row < height; row += 1) {
-        // Each pixel of the row
-        for (let column = 0; column < width; column += 1) {
-          const [lightness, greenRed, blueYellow] = oklabAt(
-            one.data,
-            (row * one.width + column) * 4,
-          )
-          const [otherLightness, otherGreenRed, otherBlueYellow] = oklabAt(
-            other.data,
-            (row * other.width + column) * 4,
-          )
-          total += Math.hypot(
-            lightness - otherLightness,
-            greenRed - otherGreenRed,
-            blueYellow - otherBlueYellow,
-          )
-        }
-      }
-      return total / (width * height)
-    },
-    { first: first.toString('base64'), second: second.toString('base64') },
-  )
-}
-
 /** What a control did to a mouse: whether it showed a hover and a press darker than the hover and unlike rest. */
 interface ControlAnswer {
   /** The control. */
@@ -537,7 +398,7 @@ interface ControlAnswer {
   readonly hasPress: boolean
   /** Whether the pressed control had a higher mean luminance than the hovered one. */
   readonly pressIsLighter: boolean
-  /** How far the pressed picture stands from the one at rest ({@link colourDistanceOf}). */
+  /** How far the pressed picture stands from the one at rest ({@link meanColourDistanceOfPngs}). */
   readonly pressFromRest: number
   /** How far the hovered picture stands from the one at rest. */
   readonly hoverFromRest: number
@@ -603,8 +464,8 @@ async function answerOf(
     !openedPopupOnPress &&
     (await meanLuminanceOfPng(page, pressed)) >
       (await meanLuminanceOfPng(page, hovered))
-  const pressFromRest = await colourDistanceOf(page, pressed, rest)
-  const hoverFromRest = await colourDistanceOf(page, hovered, rest)
+  const pressFromRest = await meanColourDistanceOfPngs(page, pressed, rest)
+  const hoverFromRest = await meanColourDistanceOfPngs(page, hovered, rest)
   return {
     control,
     hasHover: !rest.equals(hovered),
@@ -729,7 +590,7 @@ function holdPress(target: HeldLook): void {
 interface HeldPressAnswer {
   /** The held press. */
   readonly held: ControlFound
-  /** How far the held press stands from the same element at rest ({@link colourDistanceOf}). */
+  /** How far the held press stands from the same element at rest ({@link meanColourDistanceOfPngs}). */
   readonly pressFromRest: number
   /** How far the same element with the held hover class in place of its press stands from rest. */
   readonly hoverFromRest: number
@@ -775,8 +636,8 @@ async function heldPressAnswerOf(
     ...classes,
     look: 'press',
   } satisfies HeldLook)
-  const pressFromRest = await colourDistanceOf(page, pressed, rest)
-  const hoverFromRest = await colourDistanceOf(page, hovered, rest)
+  const pressFromRest = await meanColourDistanceOfPngs(page, pressed, rest)
+  const hoverFromRest = await meanColourDistanceOfPngs(page, hovered, rest)
   return { held, pressFromRest, hoverFromRest }
 }
 
@@ -859,7 +720,8 @@ async function heldPressProblemsOf(page: Page): Promise<string[]> {
 
 /**
  * Moves a mouse over every operable control of the open page and lists what answers wrongly: no hover, no press, a
- * press that looks like the hover, or a hover that snaps where motion is welcome.
+ * press that looks like the hover or like rest, a press lighter than its hover, or a hover that snaps where motion is
+ * welcome; and lists each held press that looks like rest beside the held hover of the same control.
  *
  * Pictures are taken for a reader who asked for less motion, since the hover and the press must show for every
  * reader; the transitions are read for one who welcomes motion. It lets the button go away from the control, so
