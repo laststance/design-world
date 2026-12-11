@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
-import type { ReactElement } from 'react'
+import type { ReactElement, RefObject } from 'react'
 import { flushSync } from 'react-dom'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
@@ -188,6 +188,8 @@ export default function ComboGems(): ReactElement {
   )
   const [now, setNow] = useState(() => Date.now())
   const stageClearRef = useRef<HTMLHeadingElement>(null)
+  // Whether a stage-clear card has stood on the page, whose room the page keeps after Read again
+  const [hasCleared, setHasCleared] = useState(false)
   const nextPageRef = useRef<HTMLButtonElement>(null)
   // The clock runs while the page is open, so that the combo's line runs down and a late combo ends
   useEffect(() => {
@@ -220,7 +222,9 @@ export default function ComboGems(): ReactElement {
 
   return (
     <AppScreen layout="document">
-      <div className="mx-auto flex w-full max-w-[46rem] min-w-0 flex-col gap-4 p-4 text-neutral-100 md:p-6">
+      {/* Nothing of the page anchors the window's scroll: the card that Read again took away above the window's part
+          moved the anchor, and the browser scrolled the page 134px under the pointer to follow it (#657) */}
+      <div className="mx-auto flex w-full max-w-[46rem] min-w-0 flex-col gap-4 p-4 text-neutral-100 [overflow-anchor:none] md:p-6">
         <header>
           <h1 className="text-lg font-semibold">
             How a returned book finds its shelf
@@ -291,44 +295,20 @@ export default function ComboGems(): ReactElement {
           {statusLine}
         </p>
         {state.isFinished ? (
-          <section
-            aria-label="Stage clear"
-            className="grid justify-items-start gap-2 rounded-xl border border-fuchsia-300 bg-fuchsia-950 p-4"
-          >
-            <h2
-              className={STAGE_CLEAR_HEADING_CLASS}
-              ref={stageClearRef}
-              tabIndex={-1}
-            >
-              Stage clear
-            </h2>
-            <p
-              aria-label={`${stars} of 3 stars`}
-              className="flex gap-1"
-              role="img"
-            >
-              {[0, 1, 2].map((star) => (
-                <StarIcon isFilled={star < stars} key={star} />
-              ))}
-            </p>
-            <p className="text-sm">
-              {count} of {BLOCK_COUNT} blocks read · best combo ×
-              {state.maxCombo}
-            </p>
-            <button
-              className="inline-flex min-h-11 items-center rounded-lg border border-white/40 bg-white/10 px-4 font-semibold hover:bg-white/20 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
-              onClick={() => {
-                flushSync(() => {
-                  dispatch({ type: 'reset' })
-                })
-                // Read again goes with the stage-clear card: Next page in its place takes the focus, never the page body
-                handFocus(nextPageRef.current)
-              }}
-              type="button"
-            >
-              Read again
-            </button>
-          </section>
+          <StageClear
+            count={count}
+            headingRef={stageClearRef}
+            maxCombo={state.maxCombo}
+            onReadAgain={() => {
+              flushSync(() => {
+                dispatch({ type: 'reset' })
+              })
+              setHasCleared(true)
+              // Read again goes with the stage-clear card: Next page in its place takes the focus, never the page body
+              handFocus(nextPageRef.current, { preventScroll: true })
+            }}
+            stars={stars}
+          />
         ) : (
           <button
             className="inline-flex min-h-11 items-center justify-self-start rounded-lg border border-white/40 bg-neutral-800 px-5 font-semibold hover:bg-neutral-700 active:bg-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
@@ -336,8 +316,9 @@ export default function ComboGems(): ReactElement {
               flushSync(() => {
                 dispatch({ type: 'finish' })
               })
-              // Next page goes with its press: the stage-clear card's heading in its place takes the focus, never the page body
-              handFocus(stageClearRef.current)
+              // Next page goes with its press: the stage-clear card's heading in its place takes the focus, never the page
+              // body, and where it stands: near the window's foot the browser scrolled it 131 to 265px up (#657)
+              handFocus(stageClearRef.current, { preventScroll: true })
             }}
             ref={nextPageRef}
             type="button"
@@ -346,7 +327,76 @@ export default function ComboGems(): ReactElement {
           </button>
         )}
         <ComboKey />
+        {/* The page keeps its height at its foot once a card has cleared: Read again gives the card's room back to Next
+            page, and an unseen copy of the card stands here so that a reader at the page's end is not pulled up 134px */}
+        {hasCleared && !state.isFinished ? (
+          <div aria-hidden="true" className="invisible" inert>
+            <StageClear count={count} maxCombo={state.maxCombo} stars={stars} />
+          </div>
+        ) : null}
       </div>
     </AppScreen>
+  )
+}
+
+/** What {@link StageClear} draws. */
+interface StageClearProps {
+  /** How many blocks were read. */
+  readonly count: number
+  /** The longest combo of the reading. */
+  readonly maxCombo: number
+  /** How many of the three stars the reading earned. */
+  readonly stars: number
+  /** The heading's ref, which takes the focus from Next page; none for the unseen copy that holds the card's room. */
+  readonly headingRef?: RefObject<HTMLHeadingElement | null>
+  /** Starts the reading over; none for the unseen copy, whose button does nothing. */
+  readonly onReadAgain?: () => void
+}
+
+/**
+ * The stage-clear card that ends a reading: its heading, its stars, the count and the best combo, and Read again.
+ *
+ * {@link ComboGems} draws it in place of Next page, and an unseen copy of it at the page's foot after Read again, which
+ * holds the card's room.
+ *
+ * @param props - The reading's figures, and the heading's ref and Read again's answer of the live card.
+ * @returns The card.
+ *
+ * @example
+ * ```tsx
+ * <StageClear count={5} maxCombo={4} stars={3} />
+ * ```
+ */
+function StageClear({
+  count,
+  maxCombo,
+  stars,
+  headingRef,
+  onReadAgain,
+}: StageClearProps): ReactElement {
+  return (
+    <section
+      aria-label="Stage clear"
+      className="grid justify-items-start gap-2 rounded-xl border border-fuchsia-300 bg-fuchsia-950 p-4"
+    >
+      <h2 className={STAGE_CLEAR_HEADING_CLASS} ref={headingRef} tabIndex={-1}>
+        Stage clear
+      </h2>
+      <p aria-label={`${stars} of 3 stars`} className="flex gap-1" role="img">
+        {[0, 1, 2].map((star) => (
+          <StarIcon isFilled={star < stars} key={star} />
+        ))}
+      </p>
+      <p className="text-sm">
+        {count} of {BLOCK_COUNT} blocks read · best combo ×{maxCombo}
+      </p>
+      <button
+        className="inline-flex min-h-11 items-center rounded-lg border border-white/40 bg-white/10 px-4 font-semibold hover:bg-white/20 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
+        onClick={onReadAgain}
+        type="button"
+      >
+        Read again
+      </button>
+    </section>
   )
 }
