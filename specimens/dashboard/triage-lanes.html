@@ -3,7 +3,7 @@
     <h1>Projects that need a hand</h1>
     <p class="lead">
       14 of 24 need attention, 10 are quiet. Each project stands once, in its
-      worst lane, and every row says why in words.
+      worst lane, and every row says why in words and what to do next.
     </p>
   </div>
   <div class="panel">
@@ -460,28 +460,25 @@
     outline: 3px solid #7cb7ff;
     outline-offset: -3px;
   }
+  /* Every row says its next step, quiet at rest and lit on the chosen row: a line that only the chosen row wrote took
+     its room from the rows below when another row was chosen, 21px on a phone and 9px at 1280 (DESIGN.md, "A line that
+     a press writes, and a row that a press moves, keep their room from the start") */
   .sp .next {
-    display: none;
     grid-column: 1 / -1;
-    color: #a9d0ff;
+    color: #b3b3b3;
     font-size: 0.8125rem;
   }
   .sp .row:has(input:checked) .next {
-    display: block;
+    color: #a9d0ff;
   }
   @media (prefers-reduced-motion: no-preference) {
-    @keyframes sp-in {
-      from {
-        opacity: 0;
-      }
-    }
     .sp .row label {
       transition:
         background-color 150ms ease-out,
         border-color 150ms ease-out;
     }
-    .sp .row:has(input:checked) .next {
-      animation: sp-in 180ms ease-out;
+    .sp .next {
+      transition: color 150ms ease-out;
     }
     .sp details > summary {
       transition: background-color 150ms ease-out;
