@@ -1,6 +1,6 @@
 - main:
   - heading "Rest" [level=2]
-  - paragraph: Press the cross on a token to remove only that one. Restore brings them back. The caret waits after the last token.
+  - paragraph: "Press the cross on a token to remove only that one: its place stays, dashed, so that nothing else moves. Restore brings them back. The caret waits after the last token; this page has no script, so Return keeps the typed text and makes no token of it."
   - text: design@example.com
   - checkbox "Remove design@example.com"
   - text: Remove design@example.com billing@example.com
