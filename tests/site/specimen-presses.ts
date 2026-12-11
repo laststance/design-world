@@ -847,7 +847,8 @@ function bringToFoot(control: Element, gapPx: number): boolean {
  * Notes each element that lies under the point of a press, with its place, so that {@link movedUnderPoint} can say
  * once the page rests whether what a reader's pointer was on moved: the docked bar that a press closes leaves the
  * page under the pointer, and that page must not have moved (the cookie bar's answer line pushed the shop 18px down;
- * issue #657). The document's root is among them, so that a scroll of the window is seen.
+ * issue #657). The document's root is among them, so that a scroll of the window is seen. A layer pinned to the window
+ * (`fixed` or `sticky`: the bar itself, a raised keyboard that settles back into the page) is left out: it is no page.
  *
  * @param pointLeftPx - Where the press is made, in px from the window's left.
  * @param pointTopPx - Where the press is made, in px from the window's top.
@@ -855,6 +856,11 @@ function bringToFoot(control: Element, gapPx: number): boolean {
 function noteUnderPoint(pointLeftPx: number, pointTopPx: number): void {
   // Each element under the point, from the top of the paint down
   for (const element of document.elementsFromPoint(pointLeftPx, pointTopPx)) {
+    const { position } = getComputedStyle(element)
+    // A layer pinned to the window (a docked bar, a raised keyboard) is no part of the page that a pointer rests on
+    if (position === 'fixed' || position === 'sticky') {
+      continue
+    }
     const box = element.getBoundingClientRect()
     element.setAttribute(
       'data-press-under',
