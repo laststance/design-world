@@ -212,10 +212,10 @@ for (const width of [342, 390, 704, 768, 1024, 1280]) {
 
 // One test for each window
 for (const width of WINDOWS) {
-  test(`at ${String(width)}px the image's zoom rows draw no mark before the thumbnail, open or closed, so the thumbnail stays where it is (#683)`, async ({
+  test(`at ${String(width)}px the image's zoom rows draw a + closed and a − open in one place before the thumbnail, so the thumbnail stays where it is (#683)`, async ({
     page,
   }) => {
-    // protects=a zoom row names its act in words and draws no + or − (#683: the open row drew a stray "−" and its thumbnail stood about 24px right of the closed row's); fails_when=a row draws a mark before its thumbnail, or the open row's thumbnail stands elsewhere than the closed row's; no_claim=the marks of the other folds of the page
+    // protects=a zoom row's marker takes the same room open and closed (#683: the open row drew a "−" where the closed row drew none, and its thumbnail stood about 24px right of the closed row's); fails_when=a row draws no marker or another width of marker in one state, or the open row's thumbnail stands elsewhere than the closed row's; no_claim=the marks of the other folds of the page
     // Arrange
     await openSpecimen(page, 'image--states', width)
     const rows = page.locator('details.zoom')
@@ -245,8 +245,8 @@ for (const width of WINDOWS) {
 
     // Assert
     expect(looks.map(({ open: isOpen, mark }) => ({ isOpen, mark }))).toEqual([
-      { isOpen: false, mark: 'none' },
-      { isOpen: true, mark: 'none' },
+      { isOpen: false, mark: '"+"' },
+      { isOpen: true, mark: '"−"' },
     ])
     expect(open?.thumbnailFromRowLeft).toBe(closed?.thumbnailFromRowLeft)
   })
