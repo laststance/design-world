@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { specimenAddress } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 
-import { qaAddresses } from './production-qa.ts'
+import { QA_SCOPE_BROWSERS, QA_SCOPES, qaAddresses } from './production-qa.ts'
+import type { QaScope } from './production-qa.ts'
 
 /**
  * What the plan of a production QA run knows of the commit's variants: where each one's specimen page is, which entry
@@ -34,7 +35,7 @@ export interface PlanCatalog {
 
 /** The plan a run of the production QA follows: the whole sitemap, or the pages a merge made worth a look. */
 const QA_PLAN = z.strictObject({
-  scope: z.enum(['full', 'changed']),
+  scope: z.enum(QA_SCOPES),
   addresses: z.array(z.string()),
 })
 
@@ -62,6 +63,44 @@ export function parseQaPlan(text: string): QaPlan {
     throw new Error(`A QA plan file:\n${z.prettifyError(parsed.error)}`)
   }
   return parsed.data
+}
+
+/**
+ * Says the scope of a run: its plan's, or the whole sitemap for a run that was given no plan (`pnpm qa:production` on a
+ * machine, before a version).
+ *
+ * The runner calls it to choose its windows and engines, and the report to know which it expects
+ * ({@link QA_SCOPE_BROWSERS}); each reads its plan file with {@link parseQaPlan}.
+ *
+ * @param plan - The run's plan, or `null`.
+ * @returns The scope.
+ *
+ * @example
+ * ```ts
+ * scopeOf(null) // => 'full'
+ * scopeOf({ scope: 'changed', addresses: ['/'] }) // => 'changed'
+ * ```
+ */
+export function scopeOf(plan: QaPlan | null): QaScope {
+  return plan?.scope ?? 'full'
+}
+
+/**
+ * Writes the outputs the plan job hands the workflow (`GITHUB_OUTPUT`): the engines of the plan's scope, as JSON, which
+ * the page jobs' matrix reads, so that the one table {@link QA_SCOPE_BROWSERS} decides which engines a run opens.
+ *
+ * `qa-plan.ts` calls it once it has written the plan.
+ *
+ * @param plan - The plan.
+ * @returns The lines, each `name=value`, with a closing line break.
+ *
+ * @example
+ * ```ts
+ * planOutputs({ scope: 'changed', addresses: [] }) // => 'engines=["chromium"]\n'
+ * ```
+ */
+export function planOutputs(plan: QaPlan): string {
+  return `engines=${JSON.stringify(QA_SCOPE_BROWSERS[plan.scope].engines)}\n`
 }
 
 /**
@@ -184,7 +223,7 @@ export function fixedSample(
  * ```
  */
 export function buildPlan(
-  scope: QaPlan['scope'],
+  scope: QaScope,
   changedFiles: readonly string[],
   sitemap: readonly string[],
   catalog: PlanCatalog,

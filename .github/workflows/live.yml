@@ -1,17 +1,14 @@
 name: Live
-# The run says what it checked, so that the release gate reads the runs for production alone (scripts/release-gate.ts)
-run-name: Live ${{ contains(github.event.branches.*.name, 'main') && 'production' || 'preview' }}
 
-# Vercel reports each deployment as a status of its commit. Once one is done, ask the deployed site what it answers:
-# no check of the repository's files can read what the host really serves.
+# Vercel reports each deployment as a status of its commit. Once the production deployment of a commit of main is done,
+# ask the deployed site what it answers: no check of the repository's files can read what the host really serves.
+# Vercel deploys main alone (`git.deploymentEnabled` in vercel.json), so a status of any other commit has nothing to
+# check and skips the job.
 on:
   status:
 
-# A preview's address is the one Vercel's comment on the branch's pull request names (scripts/live-site.ts), which the
-# run reads through GitHub's API.
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: live-${{ github.event.sha }}
@@ -20,7 +17,7 @@ concurrency:
 jobs:
   live:
     name: Live site
-    if: github.event.context == 'Vercel' && github.event.state == 'success'
+    if: github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -31,13 +28,5 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
-      # A commit of main is the production deployment; any other is a branch's preview, for the owner's team alone.
-      - name: Ask the deployed site what it answers
-        env:
-          BRANCHES: ${{ join(github.event.branches.*.name, ' ') }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          case " $BRANCHES " in
-            *" main "*) pnpm live production ;;
-            *) pnpm live preview "${BRANCHES%% *}" ;;
-          esac
+      - name: Ask the production site what it answers
+        run: pnpm live
