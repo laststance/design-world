@@ -2818,7 +2818,16 @@ never a page about another thing that shares the word (原色 for a design syste
 tracing table), a page that only lists the senses of a word, or a page that holds the name in its menu or a footnote. No
 page found, no name. Why: the audit of version 1 found four names that led to two entries (#533), and 21 Japanese names
 on pages about another thing and 20 more that stood on their pages only in passing (#512). Only the first can be
-measured; the second is judged with the sources open.
+measured; the second is judged with the sources open. Where the name stands is measured too: `pnpm names:check` passes
+a name only in its page's title, its first heading, its lead (the paragraphs under that heading) or the section its
+address's fragment names (`#固定位置指定`, from that heading to the next of its level), and flags a page that only lists
+the meanings of a word and a redirect (a canonical address of the same site that is not the one that served the page),
+whatever else the page holds (`verdictOf` in `lib/japanese-name-check.ts`; `lib/japanese-name-check.test.ts` builds a
+page wrong in each way: a menu, a sidebar, a foot, a footnote, the data of a script, a redirect, a list of meanings, a
+fragment that names nothing, a name outside the fragment's section). It found 46 of 312 names standing only elsewhere
+(#513). An entry with no Japanese name names the pages searched and the reason in `lib/japanese-names-searched.json`
+("written in Latin letters", "no page names it"), and `lib/japanese-names.test.ts` fails on an entry with no name and
+no row (#502).
 
 ## Spacing
 
