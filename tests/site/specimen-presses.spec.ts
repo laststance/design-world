@@ -41,8 +41,8 @@ const SPECIMEN_PAGES = withOpenStates(
 /**
  * How many specimen pages one test reads: each page is read in five states and in its entry's stage, so a part of ten
  * pages took up to 250s of its 400s on the development machine, and the parts are halved to keep each test well inside
- * its time on a loaded runner. Each part is read in three tests, one for each group of states (`STATE_GROUPS`): the tea
- * shelf alone took 175s in all of them.
+ * its time on a loaded runner. Each part is read in three tests, one for each group of states ({@link STATE_GROUPS}):
+ * the tea shelf alone took 175s in all of them.
  */
 const PAGES_PER_TEST = 5
 
