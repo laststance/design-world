@@ -1284,13 +1284,16 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
           for (let place = 0; place <= last; place += 4) {
             box.scrollTop = place
             const bottom = box.getBoundingClientRect().bottom
-            const isSigned = lettersOf().some(
+            const letters = lettersOf()
+            const isMoreBelow = letters.some((line) => line.bottom > bottom)
+            const isSigned = letters.some(
               (line) =>
                 line.bottom > bottom - 0.8 * fade &&
                 line.top < bottom - 0.2 * fade,
             )
-            // A place where no row's letters stand between a fifth and four fifths covered reads as the end
-            if (!isSigned) {
+            // A place with rows below the foot where no row's letters stand between a fifth and four fifths covered
+            // reads as the end; at the end itself every row is seen above the fade
+            if (isMoreBelow && !isSigned) {
               places.push(place)
             }
           }
