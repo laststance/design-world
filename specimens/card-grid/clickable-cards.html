@@ -338,16 +338,25 @@
   .sp {
     --sp-max: 60rem;
   }
+  /* The line's sentences stand in one cell, the ones not said unseen, so that the line keeps the height of the longest:
+     the two lines of the first sentence gave way to one as a card opened, and every card went 20px up under the finger
+     in a phone's stage (DESIGN.md, "A press holds in every state of its specimen"; #657) */
+  .sp .out-line {
+    display: grid;
+  }
+  .sp .out-line > span {
+    grid-area: 1 / 1;
+  }
   .sp .out {
-    display: none;
+    visibility: hidden;
   }
   .sp .out:target {
-    display: inline;
+    visibility: visible;
     color: #f5a524;
     font-weight: 600;
   }
   .sp:has(.out:target) .out-default {
-    display: none;
+    visibility: hidden;
   }
   .sp .cards {
     display: grid;

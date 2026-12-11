@@ -1762,7 +1762,8 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   put back); a press that makes a page shorter keeps its height as room at the foot (a static specimen's document,
   `specimens/summary-place.ts`, and a React panel, `holdHeight` of `specimens/shared/hold-height.ts`: the checklist set
   aside took the cards 387px down at the page's end); parts that a choice swaps stand in one grid cell, the unseen ones
-  `visibility: hidden` (the colour roles, the role swatches' sentences, the confirmation's gate line); a page whose
+  `visibility: hidden` (the colour roles, the role swatches' sentences, the confirmation's gate line, the clickable
+  cards' answer line); a page whose
   parts a press opens below the window's top takes `overflow-anchor: none` (the avatar group, the outline view, the
   content chunks, the job log, the onboarding checklist); and a select whose list takes the focus as it opens keeps the page round
   its button (`holdPageAroundPress` of `specimens/label-presses.ts`). Test: `tests/site/specimen-presses.spec.ts`, every
