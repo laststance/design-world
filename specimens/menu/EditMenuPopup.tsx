@@ -81,7 +81,6 @@ export function EditMenuPopup({
         >
           <Menu.Popup
             className={EDIT_MENU_POPUP_CLASS}
-            data-covers-by-design="the entry is the menu itself, and its open list lies over the note it edits"
             data-specimen-overlay=""
           >
             <CommandItem

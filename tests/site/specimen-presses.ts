@@ -286,7 +286,10 @@ function detailsHeights(): string {
  * Waits until the animations of the page that end by themselves have ended, or until `limit` milliseconds are over, so
  * that the next press is made on a page at rest: a dialog that the press before closed has left, and a box that was
  * sliding has stopped. Also waits for any `<details>` whose `::details-content` grid track is still folding, since
- * Chromium's `document.getAnimations()` does not list transitions on UA shadow pseudo-elements.
+ * Chromium's `document.getAnimations()` does not list transitions on UA shadow pseudo-elements. An animation that a
+ * scroll drives (`animation-timeline: view()` or `scroll()`) runs for as long as its box can scroll and never ends on a
+ * clock (`DESIGN.md`, "Focus and motion"), so it is left out, as `arrival-settled.ts` leaves it out: waited for, it held
+ * every press of the four specimens that run one to the limit, twice (issue #709).
  *
  * @param limit - The longest to wait, in ms.
  * @returns Nothing, when the animations have ended or the time is over.
@@ -295,9 +298,11 @@ async function animationsEnd(limit: number): Promise<void> {
   const deadline = performance.now() + limit
   const ending = document
     .getAnimations()
-    // An animation that repeats for ever is never waited for
+    // An animation that repeats for ever, or that a scroll drives (its timeline has a source), is never waited for
     .filter(
-      (animation) => animation.effect?.getComputedTiming().endTime !== Infinity,
+      (animation) =>
+        animation.effect?.getComputedTiming().endTime !== Infinity &&
+        !(animation.timeline && 'source' in animation.timeline),
     )
     .map(async (animation) => {
       try {

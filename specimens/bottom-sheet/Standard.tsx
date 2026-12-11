@@ -3,6 +3,7 @@ import { useId, useReducer } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocus } from '../shared/hand-focus.ts'
 import { StatusLine } from '../shared/OpenerList.tsx'
 import { PopupDemoPage } from '../shared/PopupDemoPage.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
@@ -75,6 +76,15 @@ export default function Standard({
         // Only a close comes from the drawer: the pins raise the sheet themselves
         if (!isOpen) {
           dispatch({ type: 'close', via: closeWayOf(details.reason) })
+          // The sheet no button opens gives the focus to the pin of the trail it showed, never to the page body. The
+          // specimen makes the move, since Base UI's `finalFocus` says whose the focus is only for a keyboard's close, and
+          // a press of Close drew the ring the keyboard had left on it (pr631-mi-102)
+          handFocus(
+            document.getElementById(`${pinIdPrefix}-${state.trailId}`),
+            {
+              preventScroll: true,
+            },
+          )
         }
       }}
       onSnapPointChange={(snapPoint) => {
@@ -135,10 +145,8 @@ export default function Standard({
             className={STANDARD_POPUP_CLASS}
             data-covers-by-design="the entry is the bottom sheet itself, and its open sheet lies over the page it rises from"
             data-specimen-overlay=""
-            // The sheet no button opens gives the focus to the pin of the trail it showed, never to the page body
-            finalFocus={() =>
-              document.getElementById(`${pinIdPrefix}-${state.trailId}`)
-            }
+            // The close above has given the focus to the pin already
+            finalFocus={false}
             initialFocus={false}
           >
             <SheetBody

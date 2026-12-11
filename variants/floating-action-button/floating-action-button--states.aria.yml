@@ -10,19 +10,9 @@
     - listitem: Invoice 1046 Draft
     - listitem: Invoice 1047 Paid
   - button "New invoice"
-  - heading "Speed dial open" [level=2]
-  - paragraph: The plus turns to a cross and small labelled actions rise above it. Press it to close.
-  - group:
-    - list:
-      - listitem:
-        - link "New invoice":
-          - /url: "#sp-top"
-      - listitem:
-        - link "New client":
-          - /url: "#sp-top"
-      - listitem:
-        - link "New task":
-          - /url: "#sp-top"
+  - heading "Speed dial" [level=2]
+  - paragraph: "Press it: small labelled actions rise above it and the plus turns to a cross. Escape, a press outside or the button again closes them. The picture under it holds the dial open, as it stands once pressed."
+  - button "Quick add"
   - heading "Hover" [level=2]
   - paragraph: "First: real hover. Second: held on. The button lifts and its fill lightens."
   - button "New invoice"

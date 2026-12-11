@@ -1,5 +1,7 @@
 import { flushSync } from 'react-dom'
 
+import { handFocus } from './hand-focus.ts'
+
 /** The controls of a group that can take the focus: every button that is not off. */
 const FOCUSABLE_CONTROLS = 'button:not(:disabled)'
 
@@ -10,7 +12,8 @@ const FOCUSABLE_CONTROLS = 'button:not(:disabled)'
  * A button that its own press takes away would otherwise leave the focus on the page body (`DESIGN.md`, "Focus never
  * falls to the page body"), and a keyboard reader would start again from the top of the page. A set of buttons whose
  * members change with each press (the letters an on-screen key pad offers for what is open now, the suggestion chips
- * that drop the one just added) keeps the reader where they were. A button that stays keeps the focus it has.
+ * that drop the one just added) keeps the reader where they were, with the keyboard's ring only when the press was a
+ * key's ({@link handFocus}). A button that stays keeps the focus it has.
  *
  * The access key's on-screen letters and the recipe chips' suggestions call it from their click handlers.
  *
@@ -42,5 +45,5 @@ export function changeAndFocusInPlace(
   const controls = [...group.querySelectorAll<HTMLElement>(FOCUSABLE_CONTROLS)]
   // The button now in its place takes the focus, or the last one when the group is shorter than that
   const successor = controls[place] ?? controls.at(-1)
-  successor?.focus({ preventScroll: true })
+  handFocus(successor, { preventScroll: true })
 }

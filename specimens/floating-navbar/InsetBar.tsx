@@ -4,6 +4,7 @@ import type { KeyboardEvent, MouseEvent, ReactElement } from 'react'
 
 import { isEscapeOfPage } from '../escape-key.ts'
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocus } from '../shared/hand-focus.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 import { ArticlePage } from './ArticlePage.tsx'
@@ -33,8 +34,9 @@ import { StateKey } from './StateKey.tsx'
  * picture. Where the bar itself is narrower than 46rem (736px; the screen's rail and the frame's sides come off the
  * window, so the window's own width would fold it too late) the links fold into one Menu button that opens a sheet of
  * the same material. Where the bar is narrower than 30rem it has no room for its main action either, and the sheet ends
- * with "Get Cindermoth" as its last row, so that a phone reader can reach it. A row of the sheet closes it and gives the
- * focus back to the Menu button.
+ * with "Get Cindermoth" as its last row, so that a phone reader can reach it. A row of the sheet and Escape inside it
+ * close it and give the focus back to the Menu button, a pick in the dropdown gives it back to "Product", and the bar's
+ * own "Get Cindermoth" leads nowhere and keeps it (issue #594), each with the keyboard's ring only after a key.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of
  * `floating-navbar--inset-blurred-bar`.
@@ -78,13 +80,23 @@ export default function InsetBar({
   const closeSheetFromRow = (event: MouseEvent<HTMLAnchorElement>): void => {
     event.preventDefault()
     setIsSheetOpen(false)
-    menuButtonRef.current?.focus()
+    handFocus(menuButtonRef.current)
+  }
+
+  // The bar's main action leads nowhere in a picture of a site: its jump would take the focus off it, so it keeps it
+  const keepFocusOnMainAction = (
+    event: MouseEvent<HTMLAnchorElement>,
+  ): void => {
+    event.preventDefault()
+    handFocus(event.currentTarget)
   }
 
   const closeSheetOnEscape = (event: KeyboardEvent<HTMLElement>): void => {
-    // Only an Escape of the page, with a sheet to close, is the sheet's
+    // Only an Escape of the page, with a sheet to close, is the sheet's: the sheet goes inert, so the focus inside it
+    // goes back to the Menu button that opened it, never to the page body
     if (isEscapeOfPage(event.nativeEvent) && isSheetOpen) {
       setIsSheetOpen(false)
+      handFocus(menuButtonRef.current)
     }
   }
 
@@ -136,7 +148,11 @@ export default function InsetBar({
                   </a>
                 </span>
                 <span className="hidden @min-[30rem]/bar:block">
-                  <a className={BAR_MAIN_CLASS} href="#article">
+                  <a
+                    className={BAR_MAIN_CLASS}
+                    href="#article"
+                    onClick={keepFocusOnMainAction}
+                  >
                     <span className={GIVE_CLASS}>Get Cindermoth</span>
                   </a>
                 </span>

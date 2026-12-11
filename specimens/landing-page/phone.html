@@ -23,14 +23,16 @@
       >
         <header class="bar">
           <span class="brand">Tallymark</span>
-          <details class="menu">
-            <summary>Menu</summary>
-            <ul>
+          <div class="menu">
+            <button class="menu-btn" type="button" popovertarget="lp-menu">
+              Menu
+            </button>
+            <ul id="lp-menu" popover>
               <li><a href="#sp-top">Features</a></li>
               <li><a href="#sp-top">Plans</a></li>
               <li><a href="#sp-top">Questions</a></li>
             </ul>
-          </details>
+          </div>
         </header>
         <section class="hero">
           <h3>Keep a streak without keeping a spreadsheet</h3>
@@ -81,7 +83,8 @@
       <h2 class="state">What changes on a phone</h2>
       <ul class="why">
         <li>
-          <b>The menu folds.</b> Three links wait behind one 44&nbsp;px button.
+          <b>The menu folds.</b> Three links wait behind one 44&nbsp;px button,
+          and Escape or a press outside folds them away again.
         </li>
         <li>
           <b>One column.</b> Features and plans stack; nothing sits side by side
@@ -236,32 +239,65 @@
   .sp .brand {
     font-weight: 700;
   }
-  .sp .menu summary {
+  .sp .menu-btn {
     display: flex;
     align-items: center;
     gap: 8px;
     min-width: 44px;
     min-height: 44px;
     padding: 0 12px;
+    border: 0;
     border-radius: 10px;
+    background: none;
     box-shadow: inset 0 0 0 1px #8a94a5;
+    color: inherit;
+    font-family: inherit;
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    list-style: none;
   }
-  .sp .menu summary::-webkit-details-marker {
-    display: none;
-  }
+  /* The links are a popover (#559): Menu opens them, and Escape, a press outside them or Menu again closes them, with no
+     script of their own. They stand under Menu, from its right edge, inside the window (DESIGN.md, "A static specimen's
+     popover stands at the control that opened it"); where the browser cannot place a box by Menu, they stand in the
+     middle of the window. They grow from Menu's corner and shrink back to it as one box. */
   .sp .menu ul {
-    position: absolute;
-    right: 14px;
-    z-index: 2;
+    position: fixed;
+    inset: 0;
     min-width: 11rem;
+    max-height: calc(100dvh - 16px);
+    margin: auto;
     padding: 6px;
+    overflow: auto;
+    border: 0;
     border-radius: 10px;
     background: #ffffff;
+    color: #1b2430;
+    list-style: none;
     box-shadow: 0 6px 18px rgb(16 24 40 / 0.25);
+    opacity: 1;
+  }
+  .sp .menu ul:not(:popover-open) {
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .menu ul:popover-open {
+      opacity: 0;
+    }
+  }
+  @supports (anchor-name: --lp-menu) {
+    .sp .menu-btn {
+      anchor-name: --lp-menu;
+    }
+    .sp .menu ul {
+      position-anchor: --lp-menu;
+      position-area: bottom span-left;
+      position-try-fallbacks:
+        flip-inline,
+        flip-block,
+        flip-block flip-inline;
+      inset: auto;
+      margin: 4px 0;
+    }
   }
   .sp .menu a {
     display: flex;
@@ -366,8 +402,8 @@
     font-weight: 600;
     cursor: pointer;
   }
-  /* The marker of both disclosures: a chevron of two borders, down while folded and up while open */
-  .sp .menu summary::after,
+  /* The marker of the menu and the questions: a chevron of two borders, down while folded and up while open */
+  .sp .menu-btn::after,
   .sp .faq summary::after {
     content: '';
     flex: none;
@@ -380,7 +416,8 @@
   .sp .faq summary::after {
     margin-left: auto;
   }
-  .sp details[open] > summary::after {
+  .sp details[open] > summary::after,
+  .sp .menu:has(> ul:popover-open) > .menu-btn::after {
     transform: translateY(2px) rotate(-135deg);
   }
   .sp .faq p {
@@ -469,18 +506,25 @@
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
   @media (hover: hover) {
-    .sp details.menu summary:hover:not(:disabled, [aria-disabled='true']),
+    .sp button.menu-btn:hover:not(:disabled, [aria-disabled='true']),
     .sp a.btn.ghost:hover:not(:disabled, [aria-disabled='true']),
     .sp details.faq summary:hover:not(:disabled, [aria-disabled='true']) {
       filter: brightness(1.12);
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .sp .menu summary::after,
+    .sp .menu-btn::after,
     .sp .faq summary::after {
       transition: transform 200ms ease-out;
     }
-    .sp details.menu summary,
+    /* The links fade in where they stand over 150ms, and out the same way */
+    .sp .menu ul {
+      transition:
+        opacity 150ms ease-out,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
+    }
+    .sp button.menu-btn,
     .sp a.btn.primary,
     .sp a.btn.ghost,
     .sp details.faq summary {
@@ -493,7 +537,7 @@
     }
   }
 
-  .sp details.menu summary:active:not(:disabled, [aria-disabled='true']),
+  .sp button.menu-btn:active:not(:disabled, [aria-disabled='true']),
   .sp a.btn.ghost:active:not(:disabled, [aria-disabled='true']),
   .sp details.faq summary:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);

@@ -8,7 +8,7 @@
   "keptBecause": "The Edit menu of a made-up note, open: commands with shortcut hints, items that switch off and on with the note, groups, separators, a checkbox, a submenu of radio items, a find submenu and a command that destroys.",
   "platform": "web",
   "movesByItself": false,
-  "stillState": "open",
+  "stillState": "closed",
   "specimen": "menu/EditMenu.tsx",
   "position": 1,
   "siteKinds": ["product-app", "documentation"]

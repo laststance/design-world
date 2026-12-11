@@ -4,6 +4,7 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { QUIET_BUTTON_CLASS } from '../shared/class-names.ts'
+import { handFocus } from '../shared/hand-focus.ts'
 
 import { FilterPopup } from './ChoiceGroup.tsx'
 import {
@@ -47,13 +48,13 @@ export default function FilterChips(): ReactElement {
   const triggerRef = useRef<HTMLButtonElement>(null)
   /**
    * Takes one filter or every filter away and puts the focus on the Filter button, which is still there when the chip,
-   * or Clear all, is gone.
+   * or Clear all, is gone, with the keyboard's ring only after a key.
    *
    * @param remove - The change that takes the filters away.
    */
   const removeAndFocusFilter = (remove: () => void): void => {
     remove()
-    triggerRef.current?.focus()
+    handFocus(triggerRef.current)
   }
   return (
     <AppScreen>

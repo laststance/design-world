@@ -736,16 +736,24 @@ test.describe('the action list, Project actions', () => {
 })
 
 test.describe('the menu, Edit', () => {
-  test('in the open state the menu is open when the page appears, with the items of a menu', async ({
+  test('the menu arrives closed over its note and keys, and in the open state it is open when the page appears, with the items of a menu', async ({
     page,
   }) => {
     // Arrange
     await openSpecimen(page, PAGES.menu)
+    const menusOnArrival = await page.getByRole('menu').count()
+    const isEditCollapsedOnArrival = await page
+      .getByRole('button', { name: 'Edit' })
+      .getAttribute('aria-expanded')
 
     // Act
+    await openSpecimen(page, `${PAGES.menu}?state=open`)
     const menu = page.getByRole('menu').first()
 
     // Assert
+    // The open menu covered the Keys list on a phone on arrival (#525): it is one press away, and a pinned sample of the key
+    expect(menusOnArrival).toBe(0)
+    expect(isEditCollapsedOnArrival).toBe('false')
     await expect(menu).toBeVisible()
     await expect(page.getByRole('button', { name: 'Edit' })).toHaveAttribute(
       'aria-expanded',

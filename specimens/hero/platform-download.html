@@ -19,16 +19,18 @@
           <path d="m7 10 5 5 5-5" /></svg
         ><span class="hp-avatar"></span
       ></a>
-      <details class="hp-menu">
-        <summary class="hp-summary">Menu</summary>
-        <div class="hp-sheet">
+      <div class="hp-menu">
+        <button class="hp-menu-btn" type="button" popovertarget="hp-sheet">
+          Menu
+        </button>
+        <div class="hp-sheet" id="hp-sheet" popover>
           <a class="hp-link" href="#hp-top">Download</a>
           <a class="hp-link" href="#hp-top">Extensions</a>
           <a class="hp-link" href="#hp-top">Pro</a>
           <a class="hp-link" href="#hp-top">Changelog</a>
           <a class="hp-link" href="#hp-top">Pricing</a>
         </div>
-      </details>
+      </div>
     </div>
     <section class="hp-hero" aria-labelledby="hp-title">
       <div class="hp-streaks" aria-hidden="true">
@@ -321,31 +323,26 @@
     background: radial-gradient(circle at 30% 30%, #8be3d4, #5b3fd0 70%);
   }
 
-  /* Below 720px the links fold into one Menu disclosure */
-  .hp-menu {
-    position: relative;
-  }
-  .hp-summary {
+  /* Below 720px the links fold into one Menu button */
+  .hp-menu-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 5rem;
     min-height: 44px;
     padding: 0 14px;
+    border: 0;
     border-radius: 999px;
     background: #2a2a31;
     color: #f5f5f5;
+    font-family: inherit;
     font-size: 0.875rem;
     font-weight: 500;
-    list-style: none;
     cursor: pointer;
     gap: 8px;
   }
-  .hp-summary::-webkit-details-marker {
-    display: none;
-  }
   /* The marker: a chevron of two borders that points down while the menu is shut and up while it is open */
-  .hp-summary::after {
+  .hp-menu-btn::after {
     content: '';
     flex: none;
     width: 7px;
@@ -354,23 +351,55 @@
     border-bottom: 2px solid currentColor;
     transform: translateY(-2px) rotate(45deg);
   }
-  .hp-menu[open] > .hp-summary::after {
+  .hp-menu:has(> .hp-sheet:popover-open) > .hp-menu-btn::after {
     transform: translateY(2px) rotate(-135deg);
   }
-  .hp-menu::details-content {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    z-index: 3;
-  }
+  /* The sheet of links is a popover (#559): Menu opens it, and Escape, a press outside it or Menu again closes it, with
+     no script of its own. It stands under Menu, from Menu's right edge, inside the window (DESIGN.md, "A static
+     specimen's popover stands at the control that opened it"); where the browser cannot place a box by Menu, it stands
+     in the middle of the window. Its ground is solid, so that the headline under it never shows through its links
+     (pr602-mi-102: a glass sheet's blur did not take, and the words under it read through). It fades in and out where
+     it stands, as one box, so that no line of it is drawn past its border while it moves. */
   .hp-sheet {
-    display: grid;
+    position: fixed;
+    inset: 0;
     min-width: 11rem;
+    max-height: calc(100dvh - 16px);
+    margin: auto;
     padding: 6px;
+    overflow: auto;
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 14px;
-    background: rgba(24, 24, 28, 0.94);
-    backdrop-filter: blur(14px);
+    background: #18181c;
+    color: #f5f5f5;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    opacity: 1;
+  }
+  .hp-sheet:popover-open {
+    display: grid;
+  }
+  .hp-sheet:not(:popover-open) {
+    opacity: 0;
+  }
+  @starting-style {
+    .hp-sheet:popover-open {
+      opacity: 0;
+    }
+  }
+  @supports (anchor-name: --hp-menu) {
+    .hp-menu-btn {
+      anchor-name: --hp-menu;
+    }
+    .hp-sheet {
+      position-anchor: --hp-menu;
+      position-area: bottom span-left;
+      position-try-fallbacks:
+        flip-inline,
+        flip-block,
+        flip-block flip-inline;
+      inset: auto;
+      margin: 8px 0;
+    }
   }
   .hp-sheet .hp-link {
     justify-content: flex-start;
@@ -678,7 +707,7 @@
   .hp-brand:focus-visible,
   .hp-btn:focus-visible,
   .hp-announce:focus-visible,
-  .hp-summary:focus-visible,
+  .hp-menu-btn:focus-visible,
   .hp-btn.is-focus {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
@@ -708,7 +737,7 @@
     .hp-announce:hover .hp-go {
       color: #fff;
     }
-    .hp-summary:hover {
+    .hp-menu-btn:hover {
       background: #3a3a44;
     }
   }
@@ -739,7 +768,7 @@
   .hp-brand:active,
   .hp-account:active,
   .hp-announce:active,
-  .hp-summary:active {
+  .hp-menu-btn:active {
     filter: brightness(0.82);
   }
 
@@ -750,15 +779,22 @@
     .hp-brand,
     .hp-account,
     .hp-announce,
-    .hp-summary {
+    .hp-menu-btn {
       transition:
         background-color 150ms ease-out,
         border-color 150ms ease-out,
         box-shadow 150ms ease-out,
         filter 150ms ease-out;
     }
-    .hp-summary::after {
+    .hp-menu-btn::after {
       transition: transform 200ms ease-out;
+    }
+    /* The sheet fades in where it stands over 150ms, and fades out the same way */
+    .hp-sheet {
+      transition:
+        opacity 150ms ease-out,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
     }
     .hp-in,
     .hp-arrow {
@@ -837,36 +873,6 @@
   @media (min-width: 840px) {
     .hp-key-list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings once it stands open.
-     While it moves, its body is clipped at the foot of the box, so that no line of it is drawn outside the box. */
-  details::details-content {
-    display: grid;
-    grid-template-rows: minmax(0, 0fr);
-    overflow: clip;
-  }
-  details[open]::details-content {
-    grid-template-rows: minmax(0, 1fr);
-    overflow: visible;
-  }
-  details > :not(summary) {
-    min-height: 0;
-    overflow: clip;
-    overflow-clip-margin: 6px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    details::details-content {
-      transition:
-        grid-template-rows 200ms ease-out,
-        content-visibility 200ms allow-discrete;
-    }
-    details[open]::details-content {
-      transition:
-        grid-template-rows 200ms ease-out,
-        content-visibility 200ms allow-discrete,
-        overflow 200ms step-end allow-discrete;
     }
   }
 </style>

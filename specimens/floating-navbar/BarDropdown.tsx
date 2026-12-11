@@ -4,6 +4,7 @@ import type { FocusEvent, KeyboardEvent, ReactElement } from 'react'
 
 import type { SpecimenState } from '../../lib/specimen-states.ts'
 import { isEscapeOfPage } from '../escape-key.ts'
+import { handFocus } from '../shared/hand-focus.ts'
 import { canHover } from '../shared/pointer-kind.ts'
 
 import { PRODUCT_DESTINATIONS } from './bar-content.ts'
@@ -21,6 +22,13 @@ import {
   PANEL_FRAME_CLASS,
 } from './class-names.ts'
 
+/**
+ * An area that takes the focus only for a press on it and takes no press of its own: the fake application's main,
+ * `tabIndex={-1}` (`popover-focus.ts` reads such an area the same way).
+ */
+const PRESS_ONLY_FOCUS =
+  '[tabindex="-1"]:not(a[href], button, input, select, textarea, summary)'
+
 /** What {@link BarDropdown} needs. */
 interface BarDropdownProps {
   /** The state the specimen starts in: `open` starts with the panel showing. */
@@ -32,8 +40,8 @@ interface BarDropdownProps {
  * over one line. It opens when a mouse or a pen hovers it, and on a press, a tap, Enter or Space; a hover that is
  * followed by a press pins it at the moment of the press (a mouse button that goes down on the trigger, wherever it
  * comes up), so that the reader is not shut out of what they were reading. It stays open while the
- * pointer crosses the gap into the panel, and closes on Escape (the focus going back to the button), on a press
- * elsewhere, when the page scrolls, when the focus leaves, and when a destination is chosen.
+ * pointer crosses the gap into the panel, and closes on Escape and when a destination is chosen (the focus going back to
+ * the button, never to the page body), on a press elsewhere, when the page scrolls, and when the focus leaves.
  *
  * The bar renders it as the first item of its list at 768px and above.
  *
@@ -154,8 +162,15 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
 
   const closeWhenFocusLeaves = (event: FocusEvent<HTMLDivElement>): void => {
     const next = event.relatedTarget
-    // A focus that goes to another control outside the dropdown closes it; one that goes nowhere is a press elsewhere
-    if (next instanceof Node && !event.currentTarget.contains(next)) {
+    // A focus that goes to another control outside the dropdown closes it. One that goes nowhere, or to an area that takes
+    // the focus only for a press on it (the screen's main, where Safari puts the focus of a press on a destination, which
+    // it never focuses), is a press, which the press's own listener answers: closed here, the panel was gone before the
+    // click of a pick (issue #594)
+    if (
+      next instanceof Element &&
+      !event.currentTarget.contains(next) &&
+      !next.matches(PRESS_ONLY_FOCUS)
+    ) {
       dispatch('focus-left')
     }
   }
@@ -214,8 +229,12 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
                 <a
                   className={DESTINATION_CLASS}
                   href="#article"
-                  onClick={() => {
+                  onClick={(event) => {
+                    // A pick leads nowhere in a picture of a site and closes the panel, which goes inert: the focus goes
+                    // back to Product, never to the page body (a jump to the article would take it off again; issue #594)
+                    event.preventDefault()
                     dispatch('choose')
+                    handFocus(triggerRef.current)
                   }}
                 >
                   <span className="text-sm font-medium text-neutral-50 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-active:scale-[.96]">

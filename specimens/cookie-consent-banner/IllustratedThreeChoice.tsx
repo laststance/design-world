@@ -62,6 +62,7 @@ function IllustratedNotice({ consent }: NoticeProps): ReactElement {
         reject={{ label: 'Necessary cookies only', tone: 'sky' }}
       />
       <ConsentButton
+        opensChoices
         className="mt-2 w-full"
         onClick={() => {
           dispatch({ type: 'openPreferences' })

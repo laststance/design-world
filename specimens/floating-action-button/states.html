@@ -27,22 +27,38 @@
       </div>
     </section>
     <section class="cell">
-      <h2 class="state">Speed dial open</h2>
+      <h2 class="state">Speed dial</h2>
       <p class="note">
-        The plus turns to a cross and small labelled actions rise above it.
-        Press it to close.
+        Press it: small labelled actions rise above it and the plus turns to a
+        cross. Escape, a press outside or the button again closes them. The
+        picture under it holds the dial open, as it stands once pressed.
       </p>
       <div class="screen">
-        <details class="dial" open>
-          <summary class="fab" aria-label="Quick add">
+        <div class="dial">
+          <button
+            type="button"
+            class="fab"
+            popovertarget="fab-dial"
+            aria-label="Quick add"
+          >
             <i class="pl"></i>
-          </summary>
-          <ul>
+          </button>
+          <ul class="acts" id="fab-dial" popover>
             <li><a class="act" href="#sp-top">New invoice</a></li>
             <li><a class="act" href="#sp-top">New client</a></li>
             <li><a class="act" href="#sp-top">New task</a></li>
           </ul>
-        </details>
+        </div>
+      </div>
+      <div class="screen" inert aria-hidden="true">
+        <div class="dial is-open">
+          <span class="fab"><i class="pl"></i></span>
+          <ul class="acts">
+            <li><span class="act">New invoice</span></li>
+            <li><span class="act">New client</span></li>
+            <li><span class="act">New task</span></li>
+          </ul>
+        </div>
       </div>
     </section>
     <section class="cell">
@@ -167,6 +183,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -252,14 +269,14 @@
     color: #0a0a0a;
     font-weight: 600;
     cursor: pointer;
-    list-style: none;
     box-shadow:
       0 0 0 1px rgba(255, 255, 255, 0.2),
       0 6px 12px rgba(0, 0, 0, 0.6),
       0 2px 4px rgba(0, 0, 0, 0.5);
   }
-  .sp .fab::-webkit-details-marker {
-    display: none;
+  /* The picture of the open dial is no control */
+  .sp span.fab {
+    cursor: default;
   }
   .sp .screen > .fab,
   .sp .dial {
@@ -316,7 +333,7 @@
       0 4px 8px rgba(0, 0, 0, 0.5);
   }
   @media (hover: hover) {
-    .sp .fab:hover:not(:disabled) {
+    .sp button.fab:hover:not(:disabled) {
       background: #b3d6ff;
       transform: translateY(-3px);
       box-shadow:
@@ -325,7 +342,7 @@
         0 4px 8px rgba(0, 0, 0, 0.5);
     }
   }
-  .sp .fab:active:not(:disabled),
+  .sp button.fab:active:not(:disabled),
   .sp .fab.is-pressed {
     filter: brightness(0.82);
     transform: scale(0.94);
@@ -340,8 +357,10 @@
     cursor: not-allowed;
   }
   /* The two bars of the plus turn 45 degrees, so that the open dial's button draws a cross (the bars carry the turn, since a marker is read from what the element and its pseudo-elements draw) */
-  .sp .dial[open] .pl::before,
-  .sp .dial[open] .pl::after {
+  .sp .dial:has(> .acts:popover-open) .pl::before,
+  .sp .dial:has(> .acts:popover-open) .pl::after,
+  .sp .dial.is-open .pl::before,
+  .sp .dial.is-open .pl::after {
     transform: rotate(45deg);
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -350,13 +369,60 @@
       transition: transform 200ms ease-out;
     }
   }
-  .sp .dial ul {
-    position: absolute;
-    right: 0;
-    bottom: 68px;
-    display: grid;
+  .sp .acts {
     gap: 8px;
     justify-items: end;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* The picture's actions stand 8px above its button, where the live dial's rise */
+  .sp .dial.is-open .acts {
+    position: absolute;
+    display: grid;
+    right: 0;
+    bottom: 64px;
+  }
+  /* The live actions are a popover (#559): the button opens them, and Escape, a press outside them or the button again
+     closes them, with no script of their own. They stand above the button, from its right edge, inside the window
+     (DESIGN.md, "A static specimen's popover stands at the control that opened it"); where the browser cannot place a
+     box by the button, they stand in the middle of the window. They grow from the button's corner and shrink back to
+     it. The list draws no box of its own: each action is a pill, whose focus ring stands outside the list. */
+  .sp .acts[popover] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    overflow: visible;
+    border: 0;
+    background: none;
+    color: inherit;
+    opacity: 1;
+  }
+  .sp .acts[popover]:popover-open {
+    display: grid;
+  }
+  .sp .acts[popover]:not(:popover-open) {
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .acts[popover]:popover-open {
+      opacity: 0;
+    }
+  }
+  @supports (anchor-name: --fab-dial) {
+    .sp .dial > button.fab {
+      anchor-name: --fab-dial;
+    }
+    .sp .acts[popover] {
+      position-anchor: --fab-dial;
+      position-area: top span-left;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+      inset: auto;
+      margin: 8px 0;
+    }
   }
   .sp .act {
     display: inline-flex;
@@ -371,7 +437,7 @@
     white-space: nowrap;
   }
   @media (hover: hover) {
-    .sp .act:hover {
+    .sp a.act:hover {
       background: #3d3d3d;
       text-decoration: underline;
     }
@@ -380,7 +446,6 @@
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
   @media (prefers-reduced-motion: no-preference) {
     .sp button.fab,
-    .sp summary.fab,
     .sp a.act,
     .sp button.fab.sm,
     .sp button.fab.lg,
@@ -392,39 +457,16 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+    /* The actions fade in where they stand over 150ms, and out the same way */
+    .sp .acts[popover] {
+      transition:
+        opacity 150ms ease-out,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
+    }
   }
 
   .sp a.act:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
-  }
-
-  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings once it stands open.
-     While it moves, its body is clipped at the foot of the box, so that no line of it is drawn outside the box. */
-  details::details-content {
-    display: grid;
-    grid-template-rows: minmax(0, 0fr);
-    overflow: clip;
-  }
-  details[open]::details-content {
-    grid-template-rows: minmax(0, 1fr);
-    overflow: visible;
-  }
-  details > :not(summary) {
-    min-height: 0;
-    overflow: clip;
-    overflow-clip-margin: 6px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    details::details-content {
-      transition:
-        grid-template-rows 200ms ease-out,
-        content-visibility 200ms allow-discrete;
-    }
-    details[open]::details-content {
-      transition:
-        grid-template-rows 200ms ease-out,
-        content-visibility 200ms allow-discrete,
-        overflow 200ms step-end allow-discrete;
-    }
   }
 </style>

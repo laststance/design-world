@@ -3,13 +3,15 @@ import type { ComponentType, ReactElement } from 'react'
 
 import { passFocusFromGoneControls } from './press-focus.ts'
 import type { SpecimenProps } from './specimen-state.ts'
+import { keepPressedSummariesInPlace } from './summary-place.ts'
 
 /**
  * Makes a specimen of a fragment of markup: a component that puts the fragment on the page as it is written, with the
  * style block it may carry. A static specimen needs no logic, so its file is markup alone (`specimens/<folder>/<name>.html`);
  * the browser runs no script of a fragment put on a page this way, and the guard of the specimens' files refuses one
- * that holds a script element or an event-handler attribute. The one rule the component adds is the host's: a press that
- * takes its own control away hands the focus on ({@link passFocusFromGoneControls}), since the markup cannot.
+ * that holds a script element or an event-handler attribute. The rules the component adds are the host's, since the
+ * markup cannot keep them: a press that takes its own control away hands the focus on ({@link passFocusFromGoneControls}),
+ * and a summary whose press folds an open section above it stays under the pointer ({@link keepPressedSummariesInPlace}).
  *
  * The registry of the specimen host calls it for each variant whose specimen is an `.html` file
  * ({@link specimenRegistrySource}), with the file's text, so that the host runs it as it runs a React specimen: in the
@@ -39,7 +41,13 @@ export function staticSpecimen(fragment: string): ComponentType<SpecimenProps> {
       if (block === null) {
         return undefined
       }
-      return passFocusFromGoneControls(block)
+      const releaseFocus = passFocusFromGoneControls(block)
+      // A summary whose press folds an open section above it stays under the pointer
+      const releaseSummaries = keepPressedSummariesInPlace(block)
+      return (): void => {
+        releaseFocus()
+        releaseSummaries()
+      }
     }, [])
     return (
       <div

@@ -78,8 +78,8 @@
     - text: "Invoices is the current page: bold, with a bar under it, and"
     - code: aria-current="page"
     - text: .
-  - heading "Dropdown open" [level=2]
-  - navigation "Sections with a dropdown open":
+  - heading "Dropdown" [level=2]
+  - navigation "Sections with a dropdown":
     - list:
       - listitem:
         - link "Projects":
@@ -88,20 +88,9 @@
         - link "Invoices":
           - /url: "#sp-top"
       - listitem:
-        - group:
-          - text: More
-          - list:
-            - listitem:
-              - link "Reports":
-                - /url: "#sp-top"
-            - listitem:
-              - link "Exports":
-                - /url: "#sp-top"
-            - listitem:
-              - link "Settings":
-                - /url: "#sp-top"
-  - paragraph: Enter or Space on More opens and closes the panel. Closing with Escape needs script.
+        - button "More"
+  - paragraph: Press More, or Enter or Space on it, and the panel opens under it. Escape, a press outside or More again closes it, and the focus goes back to More. The picture under the bar holds the panel open as it stands.
   - heading "Mobile collapsed" [level=2]
   - navigation "Sections collapsed for a phone":
-    - group: Menu
-  - paragraph: On a narrow screen the links fold into one Menu button. Press it to open the panel.
+    - button "Menu"
+  - paragraph: On a narrow screen the links fold into one Menu button. Press it to open the panel under it; Escape or a press outside closes it.

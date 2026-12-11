@@ -44,9 +44,13 @@ export const SCROLLER_CLASS = `h-[24rem] overflow-y-auto overscroll-contain roun
 /** The list of notes. */
 export const LIST_CLASS = 'flex flex-col'
 
-/** One note: a row of 56 px at least, with a hairline between rows. */
+/**
+ * One note: a row of 56 px at least, with a hairline between rows, and the white ring when the keyboard's focus is on it.
+ * It carries no `outline-none`: in Tailwind 4 that utility sets `--tw-outline-style: none`, which `outline-2` reads for its
+ * style, so the first new note after a keyboard's Load more drew no ring at all (issue #627).
+ */
 export const ROW_CLASS =
-  'flex min-h-14 items-center justify-between gap-3 border-b border-white/10 px-3 py-2 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
+  'flex min-h-14 items-center justify-between gap-3 border-b border-white/10 px-3 py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
 
 /** The title of a note. */
 export const ROW_TITLE_CLASS = 'min-w-0 break-words text-base text-neutral-50'

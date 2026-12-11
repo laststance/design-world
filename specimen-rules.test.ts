@@ -1,6 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
 import { Window } from 'happy-dom'
+import type {
+  Document as ParsedDocument,
+  Element as ParsedElement,
+} from 'happy-dom'
 import { afterAll, expect, test } from 'vitest'
 
 import { projectFiles } from './git-files.ts'
@@ -1109,8 +1113,9 @@ test('every static specimen whose <details> folds on a grid track folds it to no
   )
 
   // Assert
-  // A scan that read no fold would pass on nothing: 39 specimens fold a <details> on 2026-12-10
-  expect(folds.length).toBeGreaterThanOrEqual(39)
+  // A scan that read no fold would pass on nothing: 32 specimens fold a <details> on 2026-12-11, once #559 took seven
+  // popups out of their <details> and their folds with them
+  expect(folds.length).toBeGreaterThanOrEqual(32)
   expect(found).toEqual([])
 })
 
@@ -1326,6 +1331,227 @@ function detailsThatShowAPopup(
   return [...emptyToggles, ...carriers]
 }
 
+/** A value of `position` that takes a box out of the flow, so that it floats over the page. */
+const FLOATING_POSITION = /^(?:absolute|fixed)\b/u
+
+/** The states a selector may hold that no markup at rest shows: a `<details>` opened, a hover, a press, a focus. */
+const STATE_IN_SELECTOR =
+  /:not\(\[open\]\)|\[open\]|:(?:hover|active|focus-visible|focus-within|focus|checked|popover-open)\b/gu
+
+/** The pseudo-element that holds the body of a `<details>`. */
+const DETAILS_CONTENT = '::details-content'
+
+/**
+ * Splits a selector list at its commas, leaving the commas inside brackets (`:is(a, b)`) in their selector.
+ *
+ * @param list - The selector list of a rule.
+ * @returns Each selector, trimmed.
+ *
+ * @example
+ * ```ts
+ * selectorsOf('.a :is(b, c), .d') // => ['.a :is(b, c)', '.d']
+ * ```
+ */
+function selectorsOf(list: string): string[] {
+  const selectors: string[] = []
+  let depth = 0
+  let start = 0
+  // Each character, which a comma outside every bracket ends a selector at
+  for (let index = 0; index < list.length; index += 1) {
+    const character = list.charAt(index)
+    depth += character === '(' ? 1 : 0
+    depth -= character === ')' ? 1 : 0
+    // A comma at the list's own level ends a selector
+    if (character === ',' && depth === 0) {
+      selectors.push(list.slice(start, index).trim())
+      start = index + 1
+    }
+  }
+  selectors.push(list.slice(start).trim())
+  return selectors
+}
+
+/**
+ * Says which elements of a specimen's markup at rest a selector would style once its states are held: what it matches
+ * with its `[open]`, hover, press and focus taken out, and whether it styles their `::details-content`. A selector that
+ * ends in another pseudo-element styles a drawing (a chevron, a dot), never a body, and matches nothing here.
+ *
+ * @param document - The specimen's markup, parsed.
+ * @param selector - One selector of a rule.
+ * @returns The elements it styles, and whether it styles their `::details-content`.
+ *
+ * @example
+ * ```ts
+ * elementsStyledBy(document, '.more details[open]::details-content') // => { elements: [<details>], content: true }
+ * ```
+ */
+function elementsStyledBy(
+  document: ParsedDocument,
+  selector: string,
+): { readonly elements: readonly ParsedElement[]; readonly content: boolean } {
+  const content = selector.endsWith(DETAILS_CONTENT)
+  const atRest = selector
+    .slice(0, content ? -DETAILS_CONTENT.length : undefined)
+    .replaceAll(STATE_IN_SELECTOR, '')
+  // A pseudo-element other than the body's styles a drawing, and a selector of no element styles nothing
+  if (atRest.includes('::') || atRest.trim() === '') {
+    return { elements: [], content }
+  }
+  return { elements: [...document.querySelectorAll(atRest)], content }
+}
+
+/**
+ * Names the live `<details>` of a static specimen whose body floats over the page as a popup (`DESIGN.md`, "A static
+ * specimen never uses `<details>` for a popup", issue #559): a rule puts its `::details-content`, or a child of it other
+ * than its `<summary>`, out of the flow (`position: absolute` or `fixed`). Such a body floats as a menu or a panel, and
+ * Escape leaves it open. A `<details>` that no reader can press is a picture (as {@link detailsThatShowAPopup} reads it).
+ *
+ * @param markup - The specimen's markup, with its style blocks taken out.
+ * @param rules - The rules of one specimen's style blocks.
+ * @param file - The specimen's path, which each finding names.
+ * @returns One line for each `<details>` whose body a rule floats, naming the rule.
+ *
+ * @example
+ * ```ts
+ * const menu = readStaticSpecimen('a.html', '<details class="m"><summary>Menu</summary><ul><li>A</li></ul></details><style>.m ul { position: absolute }</style>')
+ * detailsWhoseBodyFloats(menu.markup, menu.rules, menu.file)
+ * // => ['a.html: <details> "Menu" floats its body (.m ul: position absolute)']
+ * ```
+ */
+function detailsWhoseBodyFloats(
+  markup: string,
+  rules: readonly StyleRule[],
+  file: string,
+): Findings {
+  // Most specimens hold no `<details>` at all and need no DOM parse
+  if (!/<details\b/iu.test(markup)) {
+    return []
+  }
+  const document = new PARSING_WINDOW.DOMParser().parseFromString(
+    markup,
+    'text/html',
+  )
+  const live = [...document.querySelectorAll('details')].filter(
+    (details) =>
+      details.closest('[inert], [aria-hidden="true"]') === null &&
+      details.querySelector(':scope > summary')?.hasAttribute('inert') !== true,
+  )
+  const floating = rules.filter(
+    ({ conditions, declarations }) =>
+      !conditions.some((condition) => condition.startsWith('@keyframes')) &&
+      declarations.some(
+        ({ property, value }) =>
+          property === 'position' && FLOATING_POSITION.test(value),
+      ),
+  )
+  return live.flatMap((details) => {
+    const summary = details.querySelector(':scope > summary')
+    const name = (
+      summary?.getAttribute('aria-label') ??
+      summary?.textContent ??
+      ''
+    )
+      .replaceAll(/\s+/gu, ' ')
+      .trim()
+    const floaters = floating.flatMap(({ selector, declarations }) =>
+      selectorsOf(selector)
+        .filter((one) => {
+          const { elements, content } = elementsStyledBy(document, one)
+          // The body floats when the rule moves the details' own body box, or a child of the details that is no summary
+          return content
+            ? elements.includes(details)
+            : elements.some(
+                (element) =>
+                  element.parentElement === details && element !== summary,
+              )
+        })
+        .map(
+          (one) =>
+            `${one}: position ${declarations.find(({ property }) => property === 'position')?.value ?? ''}`,
+        ),
+    )
+    return [...new Set(floaters)].map(
+      (floater) => `${file}: <details> "${name}" floats its body (${floater})`,
+    )
+  })
+}
+
+test('no static specimen floats the body of a live <details> over the page: no ::details-content and no child of a <details> but its summary is placed absolute or fixed (#559)', () => {
+  // Arrange
+  const specimens = staticSpecimensOnce()
+
+  // Act
+  const found = specimens.flatMap(({ file, markup, rules }) =>
+    detailsWhoseBodyFloats(markup, rules, file),
+  )
+
+  // Assert
+  // A scan that read no specimen would pass on nothing
+  expect(specimens.length).toBeGreaterThan(300)
+  expect(found).toEqual([])
+})
+
+test("the scan of floating <details> bodies names the breadcrumbs' hidden levels and the floating action button's speed dial as they stood before #559, and passes an inline disclosure, a picture, a drawing in the summary and a visually hidden label", () => {
+  // Arrange
+  const breadcrumbs = readStaticSpecimen(
+    'specimens/breadcrumbs/states.html',
+    `<ol class="crumbs sep"><li><a href="#sp-top">Home</a></li><li class="more"><details><summary aria-label="Show 2 hidden levels">…</summary><ul class="inner"><li><a href="#sp-top">Projects</a></li></ul></details></li></ol>
+    <style>
+      .more details::details-content { position: absolute; top: 100%; left: 0; z-index: 1; }
+      details::details-content { display: grid; overflow: clip; }
+    </style>`,
+  )
+  const speedDial = readStaticSpecimen(
+    'specimens/floating-action-button/states.html',
+    `<main class="sp"><div class="screen"><details class="dial" open><summary class="fab" aria-label="Quick add"><i class="pl"></i></summary><ul><li><a class="act" href="#sp-top">New invoice</a></li></ul></details></div></main>
+    <style>
+      .sp .screen > .fab, .sp .dial { position: absolute; right: 16px; bottom: 16px; }
+      .sp .dial ul { position: absolute; right: 0; bottom: 68px; }
+      .sp .dial[open] .pl::before { transform: rotate(45deg); }
+    </style>`,
+  )
+  const inline = readStaticSpecimen(
+    'specimens/faq/states.html',
+    `<main class="sp"><details class="faq"><summary>Shipping <span class="chev"></span></summary><p>Body <span class="vh">more</span></p></details>
+    <details class="faq" inert open><summary>Picture</summary><ul class="pic"><li>A</li></ul></details>
+    <div aria-hidden="true"><details open><summary>Picture</summary><ul class="pic"><li>A</li></ul></details></div></main>
+    <style>
+      .sp .faq { position: relative; }
+      .sp .faq summary .chev { position: absolute; right: 0; }
+      .sp .faq[open]::after { position: absolute; inset: 0; }
+      .sp .vh { position: absolute; width: 1px; height: 1px; }
+      .sp .pic { position: absolute; }
+      @keyframes rise { from { position: absolute; } }
+    </style>`,
+  )
+
+  // Act
+  const foundBreadcrumbs = detailsWhoseBodyFloats(
+    breadcrumbs.markup,
+    breadcrumbs.rules,
+    breadcrumbs.file,
+  )
+  const foundSpeedDial = detailsWhoseBodyFloats(
+    speedDial.markup,
+    speedDial.rules,
+    speedDial.file,
+  )
+  const foundInline = detailsWhoseBodyFloats(
+    inline.markup,
+    inline.rules,
+    inline.file,
+  )
+
+  // Assert
+  expect(foundBreadcrumbs).toEqual([
+    'specimens/breadcrumbs/states.html: <details> "Show 2 hidden levels" floats its body (.more details::details-content: position absolute)',
+  ])
+  expect(foundSpeedDial).toEqual([
+    'specimens/floating-action-button/states.html: <details> "Quick add" floats its body (.sp .dial ul: position absolute)',
+  ])
+  expect(foundInline).toEqual([])
+})
+
 test('no static specimen shows a popup from a <details>: no live <details> without a body, and no selector that carries [open] out of its <details>', () => {
   // Arrange
   const specimens = staticSpecimensOnce()
@@ -1390,4 +1616,142 @@ test("the scan of <details> popups names the HUD panel's empty settings toggle a
     'specimens/pop/states.html: .sp .pop:not([open]) + .gh carries [open] out of its <details>',
   ])
   expect(foundInside).toEqual([])
+})
+
+/**
+ * A Tailwind utility that draws a box's ring for any focus inside it: an outline or a ring under `focus-within:` (or a
+ * variant that ends in it, `has-focus-within:`). A focus that a script hands to a control inside after a press of a
+ * mouse or a finger then rings the box as a key does: the two selects' Period label drew the white ring after a tap on
+ * Clear (`pr631-wd-101`). The box's ring follows the keyboard's focus inside it, `has-focus-visible:` (`DESIGN.md`, "A
+ * focus that a script hands on says whose it is"). A utility that takes the ring away (`outline-none`, `ring-0`) draws
+ * none, and the same state written as a selector of a group (`[.group:focus-within_&]:`) is left to its own rule.
+ */
+const FOCUS_WITHIN_RING_UTILITY =
+  /(?<![\w:[])(?:[\w-]+-)?focus-within:(?:[\w-]+:)*(?:\[(?:outline|box-shadow)|(?:outline|ring)(?!-(?:none|hidden|0)(?![\w-])))[^\s'"`]*/gu
+
+/** The properties of a static specimen's style that draw a ring round a box. */
+const RING_PROPERTY = /^(?:outline|outline-style|outline-width|box-shadow)$/u
+
+/** A value of a ring property that draws nothing. */
+const NO_RING_VALUE = /^(?:none|0|0px|hidden)$/u
+
+/**
+ * Gives the compound of a selector that names the element the rule styles: the part after its last combinator (a
+ * space, `>`, `+` or `~`) outside every bracket.
+ *
+ * @param selector - One selector.
+ * @returns Its last compound.
+ *
+ * @example
+ * ```ts
+ * lastCompoundOf('.sp .field:focus-within .lbl') // => '.lbl'
+ * lastCompoundOf('.sp .ig:has(> input)') // => '.ig:has(> input)'
+ * ```
+ */
+function lastCompoundOf(selector: string): string {
+  let depth = 0
+  let start = 0
+  // Each character, counting the brackets it stands in
+  for (let index = 0; index < selector.length; index += 1) {
+    const character = selector.charAt(index)
+    depth += character === '(' ? 1 : 0
+    depth -= character === ')' ? 1 : 0
+    // A combinator outside every bracket starts a new compound
+    if (depth === 0 && /[\s>+~]/u.test(character)) {
+      start = index + 1
+    }
+  }
+  return selector.slice(start)
+}
+
+/**
+ * Names what draws a box's ring for any focus inside it, in a specimen file: each such Tailwind utility
+ * ({@link FOCUS_WITHIN_RING_UTILITY}), and each rule of a static specimen's style whose element is the one with
+ * `:focus-within` and that draws an outline or a shadow.
+ *
+ * @param text - One specimen file's text.
+ * @param file - The file's path, which each finding names.
+ * @returns One line for each utility and each selector found.
+ *
+ * @example
+ * ```ts
+ * focusWithinRingsIn("'rounded focus-within:outline-2'", 'specimens/a/A.tsx') // => ['specimens/a/A.tsx: focus-within:outline-2']
+ * ```
+ */
+function focusWithinRingsIn(text: string, file: string): Findings {
+  const utilities = [...text.matchAll(FOCUS_WITHIN_RING_UTILITY)].map(
+    ([utility]) => `${file}: ${utility}`,
+  )
+  // Only a static specimen's file holds a style block
+  const rules = file.endsWith('.html')
+    ? readStaticSpecimen(file, text).rules
+    : []
+  const selectors = rules
+    .filter(({ declarations }) =>
+      declarations.some(
+        ({ property, value }) =>
+          RING_PROPERTY.test(property) && !NO_RING_VALUE.test(value),
+      ),
+    )
+    .flatMap(({ selector }) => selectorsOf(selector))
+    .filter((selector) => lastCompoundOf(selector).includes(':focus-within'))
+    .map((selector) => `${file}: ${selector}`)
+  return [...utilities, ...selectors]
+}
+
+test('no specimen draws the ring of a label or a box for any focus inside it, so that a press that hands the focus to a control inside draws no keyboard ring there', () => {
+  // Arrange
+  const sources = projectFiles().filter(
+    (file) => SPECIMEN_CLASS_SOURCE.test(file) && !TEST_FILE.test(file),
+  )
+
+  // Act
+  const found = sources.flatMap((file) =>
+    focusWithinRingsIn(readFileSync(file, 'utf8'), file),
+  )
+
+  // Assert
+  // A scan that read no source would pass on nothing
+  expect(sources.length).toBeGreaterThan(1000)
+  expect(found).toEqual([])
+})
+
+test("the scan of focus-within rings names the two selects' old label, a variant that ends in focus-within and a static box ringed for any focus inside, and passes the ring under has-focus-visible, a ring taken away, a group's selector and a colour that a field's label takes", () => {
+  // Arrange
+  const oldLabel =
+    "'inline-flex h-11 rounded-md ring-1 ring-white/20 ring-inset focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white has-focus-within:ring-2'"
+  const right =
+    "'inline-flex h-11 has-focus-visible:outline-2 has-focus-visible:outline-white focus-within:outline-none [.group:focus-within_&]:opacity-100 focus-within:bg-white/5'"
+  const staticWrong =
+    '<div class="ig"><input aria-label="Deposit"></div><style>.sp .ig:focus-within, .sp .ig.is-focus { outline: 3px solid #7cb7ff; }</style>'
+  const staticRight =
+    '<div class="ig"><input aria-label="Deposit"></div><style>.sp .ig:has(:focus-visible) { outline: 3px solid #7cb7ff; } .sp .field:focus-within .lbl { outline: 2px solid #fff; } .sp .ig:focus-within { border-color: #7cb7ff; outline: none; }</style>'
+
+  // Act
+  const foundInOldLabel = focusWithinRingsIn(
+    oldLabel,
+    'specimens/wrong/filter-class-names.ts',
+  )
+  const foundInRight = focusWithinRingsIn(right, 'specimens/right/Right.tsx')
+  const foundInStaticWrong = focusWithinRingsIn(
+    staticWrong,
+    'specimens/wrong/addons.html',
+  )
+  const foundInStaticRight = focusWithinRingsIn(
+    staticRight,
+    'specimens/right/addons.html',
+  )
+
+  // Assert
+  expect(foundInOldLabel).toEqual([
+    'specimens/wrong/filter-class-names.ts: focus-within:outline-2',
+    'specimens/wrong/filter-class-names.ts: focus-within:outline-offset-2',
+    'specimens/wrong/filter-class-names.ts: focus-within:outline-white',
+    'specimens/wrong/filter-class-names.ts: has-focus-within:ring-2',
+  ])
+  expect(foundInRight).toEqual([])
+  expect(foundInStaticWrong).toEqual([
+    'specimens/wrong/addons.html: .sp .ig:focus-within',
+  ])
+  expect(foundInStaticRight).toEqual([])
 })

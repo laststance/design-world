@@ -5,6 +5,8 @@ import { useId, useRef, useState } from 'react'
 import type { ActionDispatch, ReactElement, Ref } from 'react'
 import { flushSync } from 'react-dom'
 
+import { handFocus } from '../shared/hand-focus.ts'
+
 import {
   BUTTON_CLASS,
   CHEVRON_CLOSED_CLASS,
@@ -170,7 +172,8 @@ function HexField({ value, onValue, ref }: HexFieldProps): ReactElement {
  * The fields of the fill section: a fill bound to a token shows the token's name, its present shade and how many layers
  * use it, with a button to detach it and another to try the token's next shade; a plain fill shows its colour in a field
  * and one button for each token to bind. Detach goes with the token it takes off, and the colour field that takes its
- * place takes the focus.
+ * place takes the focus; a token's button goes with the colour it binds, and Detach takes the focus (issue #626), with
+ * the keyboard's ring only after a key.
  *
  * Drawn by {@link InspectorPanel} in the fill section.
  *
@@ -189,6 +192,7 @@ function FillFields({
 }: InspectorPanelProps & { readonly layer: Layer }): ReactElement {
   const colour = resolveFill(layer.fill, state.shades)
   const colourFieldRef = useRef<HTMLInputElement>(null)
+  const detachRef = useRef<HTMLButtonElement>(null)
   // A fill bound to a token says the token's name and not its colour
   if (layer.fill.kind === 'token') {
     const { token } = layer.fill
@@ -208,8 +212,9 @@ function FillFields({
                 dispatch({ type: 'detachFill', id: layer.id })
               })
               // Detach goes with the token: the colour field that takes its place takes the focus, never the page body
-              colourFieldRef.current?.focus()
+              handFocus(colourFieldRef.current)
             }}
+            ref={detachRef}
           >
             Detach
           </Button>
@@ -254,7 +259,11 @@ function FillFields({
             className={BUTTON_CLASS}
             key={token}
             onClick={() => {
-              dispatch({ type: 'bindToken', id: layer.id, token })
+              flushSync(() => {
+                dispatch({ type: 'bindToken', id: layer.id, token })
+              })
+              // A token's button goes with the colour it binds: Detach in its place takes the focus, never the page body
+              handFocus(detachRef.current)
             }}
           >
             {token}

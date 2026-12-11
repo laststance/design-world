@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 
 import type { SpecimenState } from '../../lib/specimen-states.ts'
 import { isEscapeOfPage } from '../escape-key.ts'
+import { handFocus } from '../shared/hand-focus.ts'
 import {
   initialRowDialogState,
   nextRowDialogState,
@@ -41,8 +42,9 @@ export function useRowPanel(initialState: SpecimenState): RowPanel {
 
   const close = (): void => {
     setState((current) => nextRowDialogState(current, false, undefined))
-    // Focus goes back to the row that opened the panel, which stays in the list
-    document.getElementById(state.triggerId)?.focus()
+    // Focus goes back to the row that opened the panel, which stays in the list, with the keyboard's ring only after a
+    // key: a press of Close in the stage drew it on the row, copied from the ring of the entry (pr608-wd-104)
+    handFocus(document.getElementById(state.triggerId))
   }
 
   const closeOnEscape = useEffectEvent((event: KeyboardEvent): void => {

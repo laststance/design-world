@@ -17,6 +17,7 @@ import type { ConsentConfig } from './consent-config.ts'
 import { isFirstLayerShown } from './consent-model.ts'
 import { ConsentPage } from './ConsentPage.tsx'
 import { CookieMark } from './CookieMark.tsx'
+import { focusDialogStart } from './dialog-focus.ts'
 import { PolicyRow } from './PolicyRow.tsx'
 import { useConsent } from './use-consent.ts'
 import type { NoticeProps } from './use-consent.ts'
@@ -72,12 +73,8 @@ function DeclineAcceptDialog({ consent }: NoticeProps): ReactElement {
           data-specimen-overlay=""
           // An answer ends the notice, and the page hands the focus to "Cookie settings" in the commit of the answer
           finalFocus={false}
-          initialFocus={() =>
-            // Focus goes to the refusal, the answer that stores nothing, and not to the first link
-            popupRef.current?.querySelector<HTMLElement>(
-              '[data-specimen-start]',
-            ) ?? true
-          }
+          // Focus goes to the refusal, the answer that stores nothing, and not to the first link
+          initialFocus={(): boolean => focusDialogStart(popupRef.current)}
           ref={popupRef}
           style={place}
         >

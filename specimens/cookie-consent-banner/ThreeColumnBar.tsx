@@ -98,6 +98,7 @@ function ColumnsBar({ consent }: NoticeProps): ReactElement {
             Accept all
           </ConsentButton>
           <ConsentButton
+            opensChoices
             onClick={() => {
               dispatch({ type: 'openPreferences' })
             }}

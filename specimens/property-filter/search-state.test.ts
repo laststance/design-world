@@ -316,7 +316,7 @@ test('fixing the line clears its error, and leaving the line writes it in its ca
   expect(left.line).toBe('design "focus ring"')
 })
 
-test('leaving a line that cannot be read keeps the person’s text and the error', () => {
+test('leaving a line that cannot be read keeps the person’s text and the error, and its hint says why at once', () => {
   // Arrange
   const broken = run(initialSearchState(), {
     type: 'line',
@@ -328,7 +328,44 @@ test('leaving a line that cannot be read keeps the person’s text and the error
   const left = run(broken, { type: 'line-left' })
 
   // Assert
-  expect(left).toBe(broken)
+  expect(broken.lineErrorSaid).toBeNull()
+  expect(left).toEqual({
+    ...broken,
+    lineErrorSaid: 'A quote is never closed. Close it, or take it out.',
+  })
+  expect(run(left, { type: 'line-left' })).toBe(left)
+})
+
+test('a line that cannot be read is said once it holds still, and a new reason waits for the line to hold still again', () => {
+  // Arrange
+  const broken = run(initialSearchState(), {
+    type: 'line',
+    text: 'design (focus',
+    caret: 13,
+  })
+
+  // Act
+  const still = run(broken, { type: 'line-still' })
+  const typedOn = run(still, {
+    type: 'line',
+    text: 'design (focus) "ring',
+    caret: 20,
+  })
+  const sameReason = run(still, {
+    type: 'line',
+    text: 'design (focus r',
+    caret: 15,
+  })
+
+  // Assert
+  expect(broken.lineErrorSaid).toBeNull()
+  expect(still.lineErrorSaid).toBe(
+    'A bracket is never closed. Close it, or take it out.',
+  )
+  expect(typedOn.lineErrorSaid).toBeNull()
+  expect(sameReason.lineErrorSaid).toBe(
+    'A bracket is never closed. Close it, or take it out.',
+  )
 })
 
 test('typing button OR link key by key never puts the O of a half-typed OR into the form, and ends on any of the two words', () => {

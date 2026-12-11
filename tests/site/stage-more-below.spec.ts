@@ -776,11 +776,15 @@ const PINNED_LAYERS: readonly PinnedLayer[] = [
         .getByRole('link', { name: 'Start free', exact: true }),
   },
   {
+    // The Edit menu arrives closed, so that it covers none of its own key (#525): the reader opens it from Edit
     address: '/atlas/components/menu?variant=menu--edit',
-    isOpenOnArrival: true,
+    isOpenOnArrival: false,
     label: 'the open menu’s "Text size"',
     parts: (frame) =>
       frame.getByRole('menuitem', { name: 'Text size', exact: true }),
+    open: async (frame): Promise<void> => {
+      await frame.getByRole('button', { name: 'Edit', exact: true }).click()
+    },
   },
   {
     address:

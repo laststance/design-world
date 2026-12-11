@@ -69,69 +69,73 @@
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">Dropdown open</h2>
-      <div class="nslot">
-        <nav aria-label="Sections with a dropdown open">
-          <ul class="bar">
-            <li><a href="#sp-top">Projects</a></li>
-            <li><a href="#sp-top">Invoices</a></li>
-            <li>
-              <details open>
-                <summary>
-                  More
-                  <svg class="ic chev" viewBox="0 0 20 20" aria-hidden="true">
-                    <path d="M5 8l5 5 5-5" />
-                  </svg>
-                </summary>
-                <ul class="panel">
-                  <li><a href="#sp-top">Reports</a></li>
-                  <li><a href="#sp-top">Exports</a></li>
-                  <li><a href="#sp-top">Settings</a></li>
-                </ul>
-              </details>
-            </li>
-          </ul>
-        </nav>
-        <div class="nav-sizer" aria-hidden="true">
-          <div class="bar">
-            <div>
-              <div class="s-row">More</div>
-              <div class="panel">
-                <span class="s-row">Reports</span>
-                <span class="s-row">Exports</span>
-                <span class="s-row">Settings</span>
-              </div>
-            </div>
-          </div>
+      <h2 class="state">Dropdown</h2>
+      <nav aria-label="Sections with a dropdown">
+        <ul class="bar">
+          <li><a href="#sp-top">Projects</a></li>
+          <li><a href="#sp-top">Invoices</a></li>
+          <li>
+            <button class="more" type="button" popovertarget="nb-more">
+              More
+              <svg class="ic chev" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M5 8l5 5 5-5" />
+              </svg>
+            </button>
+            <ul class="panel" id="nb-more" popover>
+              <li><a href="#sp-top">Reports</a></li>
+              <li><a href="#sp-top">Exports</a></li>
+              <li><a href="#sp-top">Settings</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+      <div class="pic" inert aria-hidden="true">
+        <div class="bar">
+          <span class="lk">Projects</span><span class="lk">Invoices</span
+          ><span class="lk more is-open"
+            >More<svg class="ic chev" viewBox="0 0 20 20">
+              <path d="M5 8l5 5 5-5" /></svg
+          ></span>
+        </div>
+        <div class="under">
+          <span class="lk">Projects</span><span class="lk">Invoices</span
+          ><span class="lk more"
+            >More<svg class="ic chev" viewBox="0 0 20 20"></svg
+            ><span class="panel"
+              ><span class="lk">Reports</span><span class="lk">Exports</span
+              ><span class="lk">Settings</span></span
+            ></span
+          >
         </div>
       </div>
       <p class="note">
-        Enter or Space on More opens and closes the panel. Closing with Escape
-        needs script.
+        Press More, or Enter or Space on it, and the panel opens under it.
+        Escape, a press outside or More again closes it, and the focus goes back
+        to More. The picture under the bar holds the panel open as it stands.
       </p>
     </section>
     <section class="cell">
       <h2 class="state">Mobile collapsed</h2>
       <nav aria-label="Sections collapsed for a phone">
-        <details class="menu">
-          <summary>
+        <div class="menu">
+          <button class="menu-btn" type="button" popovertarget="nb-menu">
             <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M3 6h14M3 10h14M3 14h14" />
             </svg>
             Menu
-          </summary>
-          <ul class="panel">
+          </button>
+          <ul class="panel" id="nb-menu" popover>
             <li><a href="#sp-top">Projects</a></li>
             <li><a href="#sp-top">Invoices</a></li>
             <li><a href="#sp-top">Tasks</a></li>
             <li><a href="#sp-top">Files</a></li>
             <li><a href="#sp-top">Team</a></li>
           </ul>
-        </details>
+        </div>
       </nav>
       <p class="note">
         On a narrow screen the links fold into one Menu button. Press it to open
-        the panel.
+        the panel under it; Escape or a press outside closes it.
       </p>
     </section>
   </div>
@@ -274,24 +278,6 @@
     }
   }
 
-  .sp .nslot {
-    display: grid;
-    align-items: start;
-  }
-  .sp .nslot > nav,
-  .sp .nslot > .nav-sizer {
-    grid-area: 1 / 1;
-    min-width: 0;
-  }
-  .sp .nav-sizer {
-    visibility: hidden;
-    pointer-events: none;
-  }
-  .sp .nav-sizer .s-row {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-  }
   .sp .bar {
     display: flex;
     flex-wrap: nowrap;
@@ -309,28 +295,26 @@
     flex: none;
   }
   .sp .bar a,
-  .sp summary {
+  .sp .lk,
+  .sp .more,
+  .sp .menu-btn {
     display: flex;
     white-space: nowrap;
     align-items: center;
     gap: 8px;
     min-height: 44px;
     padding: 0 14px;
+    border: 0;
     border-radius: 6px;
+    background: none;
     color: #f5f5f5;
+    font: inherit;
     text-decoration: none;
     cursor: pointer;
   }
-  .sp summary {
-    list-style: none;
-  }
-  /* The chevron comes last and stands at the end of a summary as wide as its panel: its side has 2px less room than the words' side */
-  .sp .bar summary {
-    justify-content: space-between;
+  /* The chevron comes last: its side has 2px less room than the words' side */
+  .sp .more {
     padding: 0 12px 0 14px;
-  }
-  .sp summary::-webkit-details-marker {
-    display: none;
   }
   .sp .bar a.is-hover {
     background: #2a2a2a;
@@ -339,7 +323,8 @@
   }
   @media (hover: hover) {
     .sp .bar a:hover,
-    .sp summary:hover {
+    .sp .more:hover,
+    .sp .menu-btn:hover {
       background: #2a2a2a;
       text-decoration: underline;
       text-underline-offset: 4px;
@@ -352,21 +337,121 @@
   }
   .sp .bar a:focus-visible,
   .sp .bar a.is-focus,
-  .sp summary:focus-visible {
+  .sp .more:focus-visible,
+  .sp .menu-btn:focus-visible {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  .sp details[open] .chev {
+  .sp li:has(> .panel:popover-open) > .more .chev,
+  .sp .more.is-open .chev {
     transform: rotate(180deg);
   }
   .sp .panel {
-    display: grid;
-    margin-top: 4px;
+    margin: 0;
     padding: 6px;
     border: 1px solid #808080;
     /* 6px: it lies 9px inside the bar's 15px corner and 5px inside the menu's 12px one */
     border-radius: 6px;
     background: #1c1c1c;
+    color: #f5f5f5;
+    list-style: none;
+  }
+  /* The panels are popovers (#559): More and Menu open them, and Escape, a press outside them or their button again
+     closes them, with no script of their own, and the focus goes back to the button. More's panel stands under More,
+     from its left edge, and Menu's under the box that holds Menu, as wide as it, inside the window (DESIGN.md, "A
+     static specimen's popover stands at the control that opened it"); where the browser cannot place a box by its
+     button, a panel stands in the middle of the window. Each fades in and out where it stands, as one box, so that no
+     line of it is drawn past its border while it moves. */
+  .sp .panel[popover] {
+    position: fixed;
+    inset: 0;
+    min-width: 10rem;
+    max-height: calc(100dvh - 16px);
+    margin: auto;
+    overflow: auto;
+    opacity: 1;
+  }
+  .sp .panel[popover]:popover-open {
+    display: grid;
+  }
+  .sp .panel[popover]:not(:popover-open) {
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .panel[popover]:popover-open {
+      opacity: 0;
+    }
+  }
+  @supports (anchor-name: --nb-more) {
+    .sp button.more {
+      anchor-name: --nb-more;
+    }
+    .sp .menu {
+      anchor-name: --nb-menu;
+    }
+    .sp .panel[popover] {
+      position-anchor: --nb-more;
+      position-area: bottom span-right;
+      position-try-fallbacks:
+        flip-inline,
+        flip-block,
+        flip-block flip-inline;
+      inset: auto;
+      margin: 4px 0;
+    }
+    .sp .menu > .panel[popover] {
+      position-anchor: --nb-menu;
+      position-area: bottom;
+      position-try-fallbacks: flip-block;
+      justify-self: anchor-center;
+      width: anchor-size(width);
+    }
+  }
+  /* The picture of the open dropdown: its bar, and under it a row that repeats the bar's links (unseen), so that the
+     panel hangs under More, to More's right edge, whatever the width of the links before it: the live panel stands so
+     where a window has no room on More's right */
+  .sp .pic {
+    display: grid;
+    gap: 4px;
+    overflow: clip;
+  }
+  .sp .pic .bar {
+    overflow: clip;
+  }
+  .sp .pic .under {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    /* The panel's three rows of 44px, its padding and its edge */
+    min-height: 146px;
+    padding: 0 9px;
+  }
+  .sp .pic .under > .lk {
+    height: 0;
+    min-height: 0;
+    visibility: hidden;
+  }
+  .sp .pic .under > .more {
+    position: relative;
+  }
+  .sp .pic .panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    min-width: 10rem;
+    visibility: visible;
+  }
+  .sp .pic .lk {
+    flex: none;
+    cursor: default;
+  }
+  /* In a phone's stage the picture's links give up 8px of padding on each side, so that its bar holds More whole: the
+     live bar scrolls sideways there, and a picture cannot */
+  @media (max-width: 23.75rem) {
+    .sp .pic .lk {
+      padding-inline: 6px;
+    }
   }
   .sp .panel a {
     display: flex;
@@ -394,11 +479,12 @@
     border-radius: 12px;
     background: #0f0f0f;
   }
-  .sp .menu summary {
+  .sp .menu-btn {
+    width: 100%;
     font-weight: 600;
   }
   /* The Menu button shows whether it is open by a drawn chevron at its end: it points down while the panel is shut and up while it is open */
-  .sp .menu summary::after {
+  .sp .menu-btn::after {
     content: '';
     flex: none;
     width: 8px;
@@ -408,26 +494,35 @@
     border-bottom: 2px solid currentColor;
     transform: rotate(45deg);
   }
-  .sp .menu[open] > summary::after {
+  .sp .menu:has(> .panel:popover-open) > .menu-btn::after {
     transform: rotate(-135deg);
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .bar a,
-    .sp summary {
+    .sp .more,
+    .sp .menu-btn {
       transition: background-color 0.15s ease;
     }
     .sp .chev {
       transition: transform 200ms ease-out;
     }
-    .sp .menu summary::after {
+    .sp .menu-btn::after {
       transition: transform 200ms ease-out;
+    }
+    /* A panel fades in where it stands over 150ms, and fades out the same way */
+    .sp .panel[popover] {
+      transition:
+        opacity 150ms ease-out,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
     }
   }
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
 
   .sp ul.bar a:active:not(:disabled, [aria-disabled='true']),
-  .sp ul.bar summary:active:not(:disabled, [aria-disabled='true']),
+  .sp button.more:active:not(:disabled, [aria-disabled='true']),
+  .sp button.menu-btn:active:not(:disabled, [aria-disabled='true']),
   .sp ul.panel a:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
   }
@@ -453,35 +548,5 @@
       linear-gradient(to left, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0))
         100% 0 / 14px 100% no-repeat scroll,
       #0f0f0f;
-  }
-
-  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings once it stands open.
-     While it moves, its body is clipped at the foot of the box, so that no line of it is drawn outside the box. */
-  details::details-content {
-    display: grid;
-    grid-template-rows: minmax(0, 0fr);
-    overflow: clip;
-  }
-  details[open]::details-content {
-    grid-template-rows: minmax(0, 1fr);
-    overflow: visible;
-  }
-  details > :not(summary) {
-    min-height: 0;
-    overflow: clip;
-    overflow-clip-margin: 6px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    details::details-content {
-      transition:
-        grid-template-rows 200ms ease-out,
-        content-visibility 200ms allow-discrete;
-    }
-    details[open]::details-content {
-      transition:
-        grid-template-rows 200ms ease-out,
-        content-visibility 200ms allow-discrete,
-        overflow 200ms step-end allow-discrete;
-    }
   }
 </style>

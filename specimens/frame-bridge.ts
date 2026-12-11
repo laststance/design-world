@@ -5,6 +5,8 @@ import {
 } from '../lib/specimen-messages.ts'
 
 import { isEscapeOfPage } from './escape-key.ts'
+import { revealKeyboardFocus } from './focus-reveal.ts'
+import { hearLastInput } from './shared/hand-focus.ts'
 
 /** An overlay of a specimen (drawer, dialog or panel) while it is open: Base UI marks an open popup `data-open`. */
 const OPEN_OVERLAY = '[data-specimen-overlay][data-open]'
@@ -97,6 +99,58 @@ type FramedPage = Pick<FrameBridgeOptions, 'view' | 'parentWindow' | 'token'>
  */
 function isFramedByStage(page: FramedPage): boolean {
   return page.parentWindow !== page.view && page.token !== null
+}
+
+/**
+ * Hears the reader's last input on the page that frames this one, where the press or the key that enters the stage is
+ * made, so that the focus the bridge then hands to the specimen says whose it is (`DESIGN.md`, "A focus that a script
+ * hands on says whose it is"): a press of the stage drew the keyboard's ring on the first control and scrolled the entry
+ * page some 575px to it (`pr608-mi-104`). It listens on the document that holds the page's frame. A page that no stage
+ * frames hears nothing, and neither does a page that another site frames: the browser gives such a page no frame
+ * element, and its document is not this page's to read.
+ *
+ * {@link connectSpecimenFrame} calls it once, as it connects the page.
+ *
+ * @param page - The page's window, its parent's window and the token.
+ * @param signal - Stops the hearing when the page disconnects.
+ * @returns What a focus on entering should say: true after a key, false after a press, `undefined` before either.
+ */
+function hearFramingPage(
+  page: FramedPage,
+  signal: AbortSignal,
+): () => boolean | undefined {
+  const framingDocument = isFramedByStage(page)
+    ? page.view.frameElement?.ownerDocument
+    : undefined
+  // Only a stage on this page's own origin is heard
+  if (framingDocument === undefined) {
+    return (): undefined => undefined
+  }
+  return hearLastInput(framingDocument, signal)
+}
+
+/**
+ * Moves the focus to where the reader's work starts as they enter the stage, saying whose it is: after a press of the
+ * stage it draws no ring and scrolls nothing, after a key it draws the keyboard's ring and lets the browser bring the
+ * control into view, the entry page around the frame included (the frame's own window is only part of what the reader
+ * sees, so a reveal measured in it alone left the ring under the entry page's foot).
+ *
+ * @param view - The specimen page's window.
+ * @param focusVisible - What the input that entered says: true for a key, false for a press, `undefined` before either.
+ */
+function focusStart(view: Window, focusVisible: boolean | undefined): void {
+  const start = startElementOf(view.document)
+  // A specimen that marks no start has nothing to focus
+  if (start === null) {
+    return
+  }
+  start.focus({
+    // Only a press keeps the page still: a key's focus, or one with no input heard, scrolls as far as the browser needs
+    preventScroll: focusVisible === false,
+    // Nothing heard yet: no word on the ring, so the browser decides
+    ...(focusVisible === undefined ? {} : { focusVisible }),
+  })
+  revealKeyboardFocus(start)
 }
 
 /**
@@ -222,7 +276,8 @@ async function whenSettled(view: Window): Promise<void> {
 /**
  * Connects a specimen page to the stage that frames it: once the specimen has hydrated and painted, the page is
  * marked ready and posts `ready` with its token; an Escape that no open overlay takes posts `exit`; an `enter` from
- * the stage puts the page within the reader's reach and moves focus to where their work starts, but only while the
+ * the stage puts the page within the reader's reach and moves focus to where their work starts, with the keyboard's ring
+ * only when a key on the framing page entered ({@link hearFramingPage}), but only while the
  * stage still holds its frame open (the frame element, in the page above, not inert): an `enter` still on its way when
  * the reader has left again lets nobody in; when focus goes back to the page that frames it, the page is out of reach
  * again ({@link holdFramedPage} says why). Messages go only to the page's own origin, and only messages from the parent
@@ -243,6 +298,17 @@ export function connectSpecimenFrame(options: FrameBridgeOptions): () => void {
   const { view, parentWindow, variantId, token } = options
   const listeners = new AbortController()
   const ownOrigin = view.location.origin
+  const focusVisibleOnFramingPage = hearFramingPage(options, listeners.signal)
+  // A frame that the stage takes out of the page fires `pagehide` (Chromium, Firefox and WebKit alike): it lets go of
+  // the page that held it, whose listeners would otherwise keep this page's whole script world alive after the frame is
+  // gone, since nothing unmounts a specimen whose frame the stage replaces
+  view.addEventListener(
+    'pagehide',
+    () => {
+      listeners.abort()
+    },
+    { signal: listeners.signal },
+  )
 
   const post = (type: 'ready' | 'exit'): void => {
     // Only a page the stage framed, and gave a token, talks to its parent
@@ -279,7 +345,7 @@ export function connectSpecimenFrame(options: FrameBridgeOptions): () => void {
       // Only the stage that framed this page lets the reader in, and only while it holds the frame open
       if (isEnterFromStage && isFrameOpen) {
         setReach(view, true)
-        startElementOf(view.document)?.focus()
+        focusStart(view, focusVisibleOnFramingPage())
       }
     },
     { signal: listeners.signal },

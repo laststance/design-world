@@ -1748,9 +1748,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   of 573 variants arrived open, 23 of them with an overlay, 3 of those a menu. The donut chart's palette menu lay over
   no control, and over the whole ring and the first five legend rows of a phone's stage, so that the first screen showed
   a menu and none of the chart it recolours (the visual scan of production, finding `v1-scan-P01-2`); it starts shut now,
-  and `?state=open` gives the open menu. A menu that is the entry's own subject (`menu--edit`, `pop-up-button--sort-key-direction`)
+  and `?state=open` gives the open menu. A menu that is the entry's own subject (`pop-up-button--sort-key-direction`)
   may start open and cover the words it acts on: the menu's popup says so in its markup, `data-covers-by-design="<why>"`,
-  and a rule keeps no list of such variants in a test. Measured as the controls, and then the elements with words of
+  and a rule keeps no list of such variants in a test. `menu--edit` arrives closed (#525): its open menu covered the
+  Keys list on a phone, so the menu is one press away and a pinned "Open" sample of its key (`lists-specimens.spec.ts`). Measured as the controls, and then the elements with words of
   their own, the drawings and the pictures, whose middle lies under a `role="menu"` on arrival, for every variant that
   arrives open: `tests/site/review-186-specimens.spec.ts`.
 - **A page whose key says "press this to watch it" arrives waiting for the press.** A run that arrives already running
@@ -1860,7 +1861,20 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   on-screen letters, the recipe chips' suggestions) hands the focus to the button that then stands in its place, or to
   the last one of a set that got shorter (`changeAndFocusInPlace`, `specimens/shared/focus-in-place.ts`). A button that
   a card or a field replaces hands the focus to it: the card's heading (the combo gems' Next page), the field (the
-  inspector's Detach), and the list a load goes into until its first new row takes it (Load more; issue #605). Measured
+  inspector's Detach), and the list a load goes into until its first new row takes it (Load more; issue #605), and the
+  other way round (issue #626): a token's button hands it to the Detach that takes its place, the stage-clear card's
+  Read again to Next page, Load more's Clear search to the search field it cleared, the recipe chips' Clear filters to
+  the first filter chip. A key that closes the menu the focus stands in (the access key's physical letter that runs an
+  item, Escape) hands the focus to the menu's name in the bar, as the item's own press does. A pick in a dropdown that
+  closes it gives the focus back to its button, and Escape inside a sheet to the button that opened the sheet (the
+  floating navbar's Product and Menu, issue #594; Safari, which focuses the screen's main for a press on a link, had
+  closed the dropdown as the focus left it, before the click of the pick, so a focus that only a press moved to such an
+  area closes nothing); a link of a picture of a site that leads nowhere (the bar's "Get Cindermoth") calls off its jump
+  and keeps the focus. The row that takes the focus draws the ring: a class list that
+  holds `outline-none` beside `focus-visible:outline-2` draws none at all, since Tailwind 4's `outline-none` sets
+  `--tw-outline-style: none`, which `outline-2` reads for its style (Load more's first new note, issue #627; the same
+  pair stands in seven more class lists of six specimens, which a grep for `outline-none` beside
+  `focus-visible:outline-` finds). Measured
   on every specimen page, for every link and control shown on arrival that its press takes away (gone, hidden, `inert`),
   by a mouse at 1280px and a finger at 390px in Chromium, Firefox and WebKit: `tests/site/specimen-presses.spec.ts`
   (issue #574); the presses of a control that only a press or typing brings, and the keyboard's Enter on the controls of
@@ -1870,15 +1884,20 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   once sent. The browser left the focus on the hidden check box or dropped it to the page body, and Safari, which
   focuses no pressed button, had it there all along (issue #614). The static specimen's component gives every such press
   the rule (`passFocusFromGoneControls`, `specimens/press-focus.ts`): once the press has done what it does (a frame, and
-  the end of a fade of the control or of what holds it), a control that is no longer drawn hands the focus, when it has
-  fallen, to the control whose press brought it, when that one is back (the detail's Back gives it to the row that
+  the end of a fade of the control or of what holds it), what was pressed and is no longer drawn hands the focus, when
+  it has fallen, to the check box of a pressed label where that box still stands (the alert's and the inline alert's
+  Close hide their alert and leave the box that "Show it again" draws, which Chromium and Firefox focus on the press and
+  Safari never did, issue #628), else to the control whose press brought it, when that one is back (the detail's Back
+  gives it to the row that
   opened the detail, Start again to Send), else to the next control of the page that can take it (what takes its place:
   Show again, Start again, the detail's Back, the next cross, the field after the last token, the Restore button after
-  the last tag), else to the one before, without scrolling and with the keyboard's ring in the window. Only a press can
+  the last tag), else to the one before, without scrolling, with the keyboard's ring in the window after a key and none
+  after a press (below, "A focus that a script hands on says whose it is"). Only a press can
   take a control away: one that could not take the focus as the press began (the live label of an inert field in a
   picture held in hover) moves nothing, since focusing the next field scrolled a phone's page 78px (the placeholder
   text's States). A press inside a popover is the popover rule's, below. Measured in `specimens/press-focus.test.ts`,
-  and on the pages of issue #614 by `tests/site/specimen-presses.spec.ts`.
+  and on the pages of issue #614 by `tests/site/specimen-presses.spec.ts` (the alerts' Close in WebKit too); the
+  controls of issues #626, #594 and #628 by a mouse, the keyboard and a finger in `tests/site/focus-after-press.spec.ts`.
 - **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
   fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
   in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,
@@ -2130,9 +2149,14 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   link to its field, a dot of a snapping scroller, a
   row of a wheel picker, whose press spins its value into the wheel's fixed band as a snapping scroller does, a
   link of a page list or of a table of contents that a scroll spy follows, the policy that a notice links to, a button
-  that takes the reader past a list to the footer, a follow-up that puts the focus on the heading it names) carries
+  that takes the reader past a list to the footer, a follow-up that puts the focus on the heading or the control it
+  names (the onboarding checklist's Show me), a submit whose check fails and takes the focus to the first wrong field
+  above it (the club form's Join the club, the credential blocks' Sign in)) carries
   `data-scrolls-by-design="<why>"` on that one control, with the reason in the attribute: the host leaves it to the
-  browser and the read does not press it. A mark on a box above a control exempts nothing: each control of a list of
+  browser and the read does not press it. A summary of an exclusive accordion is no such case: its press folds the open
+  section above it, and the host keeps it under the pointer by scrolling the page back by what the fold takes away, frame
+  by frame, until it stands still or the reader moves the page by a wheel, a touch, a key or a press
+  (`keepPressedSummariesInPlace`, `specimens/summary-place.ts`; the form's sections moved 166px, #499). A mark on a box above a control exempts nothing: each control of a list of
   such links carries its own (`tests/site/specimen-presses.spec.ts` proves a link under a marked box is pressed and
   named, and `specimens/fragment-links.test.ts` that the host holds its press). A press that
   its page already answered (`preventDefault`), one with a modifier key or another button, a link with a `target` and a
@@ -2202,9 +2226,30 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   #562, `pr562-vl-103`); the dialog of choices' close button did the same in all three engines (#591). A control that
   already holds the focus cannot lose a ring by a second `focus()`: the first move must say it. A library that returns
   the focus itself (Base UI's `finalFocus`) passes `focusVisible` only for a keyboard close, so the specimen makes the
-  move (`useNoticeFocus` of `specimens/cookie-consent-banner/`). Proof: `tests/site/cookie-focus.spec.ts` (a mouse press
-  on the answer that holds the focus, in the nine variants; a tap and a click on the two dialogs' first controls, the
-  page where it was).
+  move (`useNoticeFocus` of `specimens/cookie-consent-banner/`, the standard bottom sheet's close). Base UI's first focus
+  of a dialog says nothing either, so a click on "Cookie settings" in the keyboard's ring brought the modal back with
+  Decline ringed, and the preference dialog with its close (`pr601-mi-102`): a cookie dialog gives its own first focus
+  and, back over a first layer, gives the focus to the button that opened it (`focusDialogStart` and `focusChoicesOpener`
+  of `specimens/cookie-consent-banner/dialog-focus.ts`), which Safari, focusing no pressed button, had left to the
+  notice's first link (`pr601-mi-103`, #680). Every hand-over of a
+  specimen makes it through one helper, `handFocus` of `specimens/shared/hand-focus.ts`, which hears the document's last
+  input; without it the reviews of #608, #631 and #632 found the ring after a press on the inline edit's value (copied
+  from the input), the legal strip's Drafts heading, the nine hand-overs of #605 after a Tab and a click, and, in
+  Safari, which rings every focus a script makes, the next cross, Show again and the settings list's Back (issue #655).
+  Entering the stage says it too: the press or the key that enters is made on the entry page, so the specimen page
+  hears that page's last input (`connectSpecimenFrame` of `specimens/frame-bridge.ts`, on the document that holds its
+  frame): a press puts the focus on the first control with no ring and scrolls nothing, where it had drawn the ring and
+  scrolled the choice cards' entry page 575px (`pr608-mi-104`), and the ring of that first focus had then been copied
+  onto the next (the drawer's Close onto Release notes, `pr608-wd-104`); a key rings the control and brings it into the
+  window. A label or a box that draws the ring of a control inside it draws it for the keyboard's focus inside
+  (`:has(:focus-visible)`, `has-focus-visible:` in Tailwind), never for `focus-within`, which any focus matches: the two
+  selects' Period label drew the white ring after a tap on Clear (`pr631-wd-101`), whatever the select said.
+  `specimen-rules.test.ts` names a `focus-within:` outline or ring and a static rule that rings its own element for
+  `:focus-within`. Proof: `tests/site/cookie-focus.spec.ts` (a mouse press on the answer that holds the focus, in the
+  nine variants; a tap and a click on the two dialogs' first controls, the page where it was) and
+  `tests/site/focus-after-press.spec.ts` (each hand-over above by a click once the keyboard's ring stood on the
+  control, by a tap and by a key, on the specimen's page and in the entry's stage, and entering the stage, reading
+  `:focus-visible` on the new focus and the outline of the label).
 - **A dialog leaves clear what the specimen lifts over its scrim to be read.** The cookie specimens' sample bar, which
   says what an answer costs, stands over the scrim while a dialog is open; the dialog stands under the bar's foot
   (`useDialogPlace`, measured as the bar moves or changes its size), centred in the room left when it is short and
@@ -3452,9 +3497,52 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   window's foot, in its middle and at its top, on the specimen pages and in the stage, at 342, 390, 768 and 1280px, and
   wants the surface inside the window and off the bar, no control in its place, and the button in the stage's first
   view on arrival; `tests/site/opened-touch-targets.spec.ts` scrolls the card and the menu to their end on a phone,
-  taps a row there, and wants that row's switch turned and the scroll where it was, in the five projects. A `<details>` whose own body
-  floats over the page (`position: absolute`) is the same fault, which the read does not yet catch: seven pages still
-  hold one (#559).
+  taps a row there, and wants that row's switch turned and the scroll where it was, in the five projects. A `<details>`
+  whose own body floats over the page (`position: absolute` or `fixed` on its
+  `::details-content` or on a child of it other than its `<summary>`) is the same fault (#559): the breadcrumbs' hidden
+  levels, the chat launcher's panel, the floating action button's speed dial, the floating navbar's and the hero's menu
+  sheets, the landing page's menu and the path bar's menus were such bodies, and the navigation bar's More and Menu
+  panels were `<details>` whose Escape the specimen said "needs script"; each is a popover now. A state that arrived open
+  (the speed dial, the navigation bar's dropdown) cannot open a popover with no script: its cell draws the open state as
+  a picture (`inert`, `aria-hidden`), and a cell of its own holds the live control, closed on arrival, as the popover's
+  Closed and Open cells do. Proof: `specimen-rules.test.ts` reads every static specimen for a live `<details>` whose
+  body floats (`detailsWhoseBodyFloats`, proved on the breadcrumbs' and the speed dial's markup of before #559).
+- **A static specimen's popover stands at the control that opened it** (issue #658). The browser puts a popover in the
+  middle of the window (`inset: 0; margin: auto`), and a specimen's own `.sp * { margin: 0 }` sends it to the window's
+  top left corner: the popover's Notify team bubble stood in the middle of the window, over the Open cell's picture of
+  itself; the multi-select list stood over its own field and its chips; keyboard accessibility's Filters panel stood at
+  0,0 over the page's title; the sidebar layout's phone menu stood in the middle of the window, far above Menu
+  (`pr607-dr-101`, `pr607-mi-102`, `pr607-mi-104`, `pr607-vl-102`, `pr607-vl-103`, `pr607-wd-101`). A popover is
+  placed by the button that opens it with CSS anchor positioning, as the HUD panel's surfaces are placed: the button
+  takes an `anchor-name` (one name for each button, or an `anchor-scope` around a button that repeats), the popover a
+  `position-anchor`, a `position-area` on the side it opens to (`bottom span-right` under a button from its left edge,
+  `top span-left` above a button in a corner), `position-try-fallbacks` that flip it to the other side or the other
+  edge where the window has no room, `inset: auto` and a margin of 8px at most, so that it touches its button or stands
+  within 8px of it, and never over it (the HUD panel's surfaces, placed by their bar in #496, stand 12px above it, the
+  widest gap the rule allows). A popover that belongs to the bar or box that holds its button (the floating
+  navbar's sheet, the navigation bar's phone menu) is placed by that box, as wide as it (`anchor-size(width)`). The place
+  stands inside `@supports (anchor-name: …)`: a browser without anchor positioning shows the popover in the middle of
+  the window (`position: fixed; inset: 0; margin: auto` and a `max-height` of the window), never at its corner. A
+  dialog (`role="dialog"` or `"alertdialog"`: the save panel's Replace? alert) is a view of its own over the window and
+  stands in its middle. A popover opens and closes where it stands, as one box: it fades in over 150ms and out the
+  same way, with `display` and `overlay` held to the end of a close (`allow-discrete`), under `no-preference` only, and
+  neither clips nor moves, so that no line of it is drawn past its border and nothing of it stands further from its
+  button than it rests (the `<details>` folds clipped the floating navbar's sheet across its own border and showed the
+  chat launcher's heading as a bar 40px above its tile: `pr602-mi-101`, `pr602-vl-102`). A scale or a rise from the
+  corner at the button was tried and left out: CSS cannot tell a `transform-origin` which side a fallback flipped the
+  popover to, so a menu flipped above its button grew from its far edge. A sheet that
+  opens over words is solid: the hero's glass Menu sheet, whose blur did not take, let the headline under it read
+  through Extensions and Pro (`pr602-mi-102`). Proof: `tests/site/static-popovers.spec.ts` finds every live button of
+  a static specimen page that opens an `auto` popover, from the specimens' files and the build and from no list kept by
+  hand, presses it with the button at the window's top, middle and foot in windows of 342, 390, 768 and 1280px and in
+  the entry page's stage at 390 and 1280px, in Chromium, Firefox and WebKit, and wants each popover that draws a box
+  inside the window, touching its button (or the box it is placed by) or within 12px of it and never over it (a dialog, `role="dialog"`,
+  only inside the window: the masonry layout's zoom of a picture), and
+  Escape, from the button and from the first control inside it, to close it with the focus on its button and the reader
+  still in the specimen; it reads each popover's box at five moments of its open and its close, on its own transitions'
+  timeline, and wants it on its own side of the button, no further from it than it rests and inside its own far edges;
+  it also wants the popover specimen's live bubble inside its Closed cell and never over the Open cell, and the hero's
+  sheet solid.
 - **A box that only clips uses `overflow: clip`, never `overflow: hidden`** (issue #373). `overflow: hidden` makes a
   programmatic scroll container that silently scrolls out of shape when Tab focuses a control near an edge beside a
   decorative child that reaches past the box (a phone frame's glow, a banner's background sheets, a hero's wash, a
@@ -3728,12 +3816,13 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   choice cards, the floating bar's panel (over the headline), the app launcher (over its intro and its State line), the tap term's tip
   (over the lead), the header field's results (over the title) and the login dialog (over the page's own button and states).
   A layer that is the entry itself may arrive open and says so in its markup, `data-covers-by-design="<why>"` on the layer: the
-  menu of `menu--edit` and of `pop-up-button--sort-key-direction`, and the dialog of an entry that is a dialog (`modal`,
+  menu of `pop-up-button--sort-key-direction`, and the dialog of an entry that is a dialog (`modal`,
   `confirmation-dialog`, the cookie notices' modal and preference layer, `keyboard-shortcuts-dialog`, the express checkout's
-  payment modal, the stepped welcome, the modal tour, the overlay drawer, the edge handle's drawer, the standard bottom sheet, the bell's
-  panel, and the combobox whose list opens upward). Its page
-  under it may be covered; the specimen's other words may not: the Edit menu's Keys list stands in a column that ends before the
-  menu's. Test: `tests/site/specimen-arrival.spec.ts` opens every specimen page in the four windows (342, 390, 768 and 1280px) and
+  payment modal, the stepped welcome, the modal tour, the overlay drawer, the edge handle's drawer, the standard bottom
+  sheet, the bell's panel, and the combobox whose list opens upward). Its page
+  under it may be covered; the specimen's other words may not. A layer open on arrival that covers the page's own key
+  arrives closed instead, and its key holds a pinned "Open" sample (#525): the Edit menu (`menu--edit`) covered the Keys
+  list at 390px. Test: `tests/site/specimen-arrival.spec.ts` opens every specimen page in the four windows (342, 390, 768 and 1280px) and
   reads what a menu, dialog, list or tip that is open on arrival lies over (`tests/site/arrival-layers.ts`), proved on a
   page that is wrong in one way each.
 - **A static specimen opens at the top of its window, and an introduction stops at 38rem** (the visual scan of production,
