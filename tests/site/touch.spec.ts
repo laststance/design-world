@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { shardOfTestAt } from '../../lib/e2e-shard.ts'
 import { readPageOverflow } from '../../lib/page-overflow.ts'
 
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
@@ -105,9 +106,50 @@ async function overflowLineOf(
     : null
 }
 
+/**
+ * Deals the build's pages out to the parts of the sweep one by one, as the shard reporter deals the tests out to CI's
+ * jobs, so that each part holds pages from every section of the build.
+ *
+ * It exists because a page's measure costs what its targets and their hit tests cost, and the pages of one kind lie
+ * side by side in the build's order: at 1024 px every entry of the Components area shows the page tree's largest group
+ * (some 240 targets), and the area's index has 196 rows whose positioned links make each hit test cost six to nine
+ * times as much as on an entry. The ten pages from the index on took 45.2 s against 15.2 s for the mean part in WebKit
+ * (the iPhone project at 1024 px, on a loaded development machine) and ran out of their 80 s on CI's iPhone (#644).
+ * Dealt out, the part that holds the index took 22.4 s and no other more than 14.1 s, and on CI's iPhone at 2 workers
+ * 32.0 s. Each part keeps its number of pages ({@link pagesInParts}), and with it its time.
+ *
+ * @param addresses - The pages the sweep reads, in the build's order.
+ * @returns The parts, each with the name its test bears and its pages in the build's order.
+ *
+ * @example
+ * ```ts
+ * pagesDealtOut(withOpenStates(builtAddresses('.html')))[8].name // => 'part 9 of 116: pages 9, 125, 241 … 1053 of 1155'
+ * ```
+ */
+function pagesDealtOut(
+  addresses: readonly string[],
+): { readonly name: string; readonly addresses: readonly string[] }[] {
+  const partCount = pagesInParts(addresses).length
+  return Array.from({ length: partCount }, (_unused, index) => {
+    const part = index + 1
+    // Each page whose place falls to this part, with its place from 1
+    const dealt = addresses.flatMap((address, place) =>
+      shardOfTestAt(place, partCount) === part
+        ? [{ address, place: place + 1 }]
+        : [],
+    )
+    const places = dealt.map(({ place }) => place)
+    return {
+      name: `part ${String(part)} of ${String(partCount)}: pages ${places.slice(0, 3).join(', ')} … ${String(places.at(-1))} of ${String(addresses.length)}`,
+      addresses: dealt.map(({ address }) => address),
+    }
+  })
+}
+
 // Every page of the build, the specimens' pages too, at each screen that a finger is the pointer of, in parts of ten
-// pages, each a test of its own so that the part that fails names itself. The pages come from the build's own files, so
-// a page is under the rule from the build that first writes it: the index of each area, each entry, the decisions.
+// pages dealt out across the build (`pagesDealtOut`), each a test of its own so that the part that fails names itself.
+// The pages come from the build's own files, so a page is under the rule from the build that first writes it: the index
+// of each area, each entry, the decisions.
 for (const screen of SCREENS) {
   test.describe(screen.name, () => {
     test.use({
@@ -117,7 +159,7 @@ for (const screen of SCREENS) {
     })
 
     // Each part of the build's pages
-    for (const part of pagesInParts(withOpenStates(builtAddresses('.html')))) {
+    for (const part of pagesDealtOut(withOpenStates(builtAddresses('.html')))) {
       test(`on ${screen.name} every link and control of ${part.name} takes a press of a finger over 44 by 44 px${screen.isPhone ? '' : ' and no page is wider than its window'}`, async ({
         page,
       }) => {

@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, matchesGlob } from 'node:path'
 
 import ts from 'typescript'
 import { expect, test, vi } from 'vitest'
@@ -2256,20 +2256,65 @@ test('cuts nothing while GitHub does not answer, about the branch, about main or
   })
 })
 
-test("turns off Vercel's deployment of the merge queue's branches, and of no other: Vercel deploys no commit twice, so a group's commit deployed as a preview would leave main, which the queue moves to that commit, with no production build and Production QA with nothing to start from (#699)", () => {
+/**
+ * Says whether Vercel deploys a push to a branch under the `git.deploymentEnabled` of `vercel.json`, by the rule its
+ * documentation gives ("Git Configuration"): each key is a minimatch pattern, a branch that matches no key is deployed,
+ * and a branch that matches several keys is deployed when at least one of them is `true`. Node's `path.matchesGlob`
+ * matches with the glob code Node took from minimatch.
+ *
+ * @param rules - The keys and values of `git.deploymentEnabled`.
+ * @param branch - The branch's name.
+ * @returns Whether Vercel deploys a push to the branch.
+ */
+function vercelDeploys(
+  rules: Readonly<Record<string, boolean>>,
+  branch: string,
+): boolean {
+  const matched = Object.entries(rules).filter(([pattern]) =>
+    matchesGlob(branch, pattern),
+  )
+  // No rule names the branch: Vercel's default deploys it; else one rule of `true` is enough
+  return matched.length === 0 || matched.some(([, isEnabled]) => isEnabled)
+}
+
+test("lets Vercel deploy main alone: production keeps its build, and no push to another branch, the merge queue's among them, builds a preview that nobody opens (#793, #699)", () => {
   // Arrange
-  const hostFile: unknown = JSON.parse(readFileSync('vercel.json', 'utf8'))
+  const hostFile: {
+    readonly git?: {
+      readonly deploymentEnabled?: Readonly<Record<string, boolean>>
+    }
+  } = JSON.parse(readFileSync('vercel.json', 'utf8'))
+  const rules = hostFile.git?.deploymentEnabled ?? {}
+  const branches = [
+    'main',
+    'fix/fewer-vercel-builds-and-requests',
+    'gh-readonly-queue/main/pr-794-2bb27f134cebab8ed7051ac4c660995978fa0b89',
+    'diag/e2e-shards',
+    'release',
+    'main-backup',
+  ]
 
   // Act
-  const gitSettings =
-    typeof hostFile === 'object' && hostFile !== null && 'git' in hostFile
-      ? hostFile.git
-      : undefined
+  const deployed = branches.filter((branch) => vercelDeploys(rules, branch))
 
   // Assert
-  expect(gitSettings).toEqual({
-    deploymentEnabled: { 'gh-readonly-queue/**': false },
-  })
+  expect(rules).toEqual({ main: true, '**': false })
+  expect(deployed).toEqual(['main'])
+})
+
+test('reads a branch as deployed by Vercel when no rule names it or one rule of true does, and as not deployed when only rules of false name it, as Vercel documents a branch that matches several rules', () => {
+  // Arrange
+  const rules = { 'experiment-*': false, '*-dev': true }
+
+  // Act
+  const deployed = [
+    'experiment-my-branch-dev',
+    'experiment-one',
+    'feature',
+  ].map((branch) => vercelDeploys(rules, branch))
+
+  // Assert
+  expect(deployed).toEqual([true, false, true])
 })
 
 test("checks out the whole history of main in every shard of the unit tests, which the test of the variants' added days reads and which fails in a shallow clone (DW1309, #553)", () => {
@@ -2826,37 +2871,31 @@ test('builds the static site in CI with pnpm build and refuses a build that Astr
   expect(letsAStaticBuildPass).not.toThrow()
 })
 
-test('once Vercel reports a deployment as done, the Live workflow asks the deployed site what it answers: the production site for a commit of main, the branch’s preview for any other, each through pnpm live, and names its run after which of the two it checked', () => {
+test('once Vercel reports the production deployment of a commit of main as done, the Live workflow asks the production site what it answers through pnpm live, and reads no preview, since Vercel deploys main alone (#793)', () => {
   // Arrange
   const scripts = packageScripts()
   const source = readFileSync('.github/workflows/live.yml', 'utf8')
   const workflow: {
-    readonly 'run-name': string
+    readonly 'run-name'?: string
     readonly on: Readonly<Record<string, unknown>>
+    readonly permissions: Readonly<Record<string, string>>
     readonly jobs: Readonly<Record<string, Job>>
   } = parse(source)
 
   // Act
   const job = workflow.jobs.live
   const commands = runCommandsOf(job)
-    .join('\n')
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.includes('pnpm live'))
 
   // Assert
   expect(Object.keys(workflow.on)).toEqual(['status'])
-  expect(workflow['run-name']).toBe(
-    "Live ${{ contains(github.event.branches.*.name, 'main') && 'production' || 'preview' }}",
-  )
+  expect(workflow['run-name']).toBeUndefined()
+  expect(workflow.permissions).toEqual({ contents: 'read' })
   expect(job?.if).toBe(
-    "github.event.context == 'Vercel' && github.event.state == 'success'",
+    "github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main')",
   )
-  expect(commands).toEqual([
-    '*" main "*) pnpm live production ;;',
-    '*) pnpm live preview "${BRANCHES%% *}" ;;',
-  ])
+  expect(commands).toEqual(['pnpm live'])
   expect(scripts.live).toBe('jiti scripts/check-live-site.ts')
+  expect(source).not.toContain('preview')
 })
 
 test('once a day the Rebuild workflow asks Vercel for a new production build through pnpm rebuild:daily, with the project’s deploy hook from the repository’s secrets and nothing written into the repository', () => {
@@ -3188,9 +3227,10 @@ interface QaJob {
   readonly if?: string
   readonly needs?: string
   readonly permissions?: Readonly<Record<string, string>>
+  readonly outputs?: Readonly<Record<string, string>>
   readonly strategy?: {
     readonly 'fail-fast': boolean
-    readonly matrix: { readonly engine: string[]; readonly shard: number[] }
+    readonly matrix: { readonly engine: string; readonly shard: number[] }
   }
   readonly steps: readonly (Step & {
     readonly with?: Readonly<Record<string, unknown>>
@@ -3217,7 +3257,7 @@ function readProductionQa(): {
   return workflow
 }
 
-test('once Vercel reports the production deployment of a commit of main as done, the Production QA workflow plans the pages the merge changed and a fixed sample, and opens them in the three engines at the commit the status is of; a schedule and a start by hand plan the whole sitemap', () => {
+test("once Vercel reports the production deployment of a commit of main as done, the Production QA workflow plans the pages the merge changed and a fixed sample, and opens them in the engines the plan's scope names at the commit the status is of; the weekly schedule and a start by hand plan the whole sitemap (#794)", () => {
   // Arrange
   const workflow = readProductionQa()
   const { plan, pages } = workflow.jobs
@@ -3233,7 +3273,7 @@ test('once Vercel reports the production deployment of a commit of main as done,
     'schedule',
     'workflow_dispatch',
   ])
-  expect(workflow.on.schedule).toEqual([{ cron: '47 22 * * *' }])
+  expect(workflow.on.schedule).toEqual([{ cron: '47 22 * * 0' }])
   expect(plan.if).toBe(
     "github.event_name != 'status' || (github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main'))",
   )
@@ -3245,10 +3285,16 @@ test('once Vercel reports the production deployment of a commit of main as done,
   expect(runCommandsOf(plan)).toEqual([
     "pnpm qa:plan --scope ${{ github.event_name == 'status' && 'changed' || 'full' }} ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }}",
   ])
+  expect(plan.outputs).toEqual({
+    engines: '${{ steps.plan.outputs.engines }}',
+  })
+  expect(
+    plan.steps.find((step) => step.run?.startsWith('pnpm qa:plan')),
+  ).toMatchObject({ id: 'plan' })
   expect(pages.needs).toBe('plan')
   expect(pages.if).toBe("${{ !cancelled() && needs.plan.result == 'success' }}")
   expect(pages.strategy?.matrix).toEqual({
-    engine: ['chromium', 'firefox', 'webkit'],
+    engine: '${{ fromJSON(needs.plan.outputs.engines) }}',
     shard: [1, 2, 3, 4],
   })
   expect(pages.strategy?.['fail-fast']).toBe(false)
@@ -3259,7 +3305,7 @@ test('once Vercel reports the production deployment of a commit of main as done,
   ])
 })
 
-test('the Production QA workflow keeps the plan and the result of every share, also of one that failed, and reports last, also when a page job failed, with the permissions to comment and label on that job alone', () => {
+test("the Production QA workflow keeps the plan and the result of every share, also of one that failed, and reports last from the plan's scope, also when a page job failed, with the permissions to comment and label on that job alone", () => {
   // Arrange
   const workflow = readProductionQa()
   const { plan, pages, report } = workflow.jobs
@@ -3275,8 +3321,8 @@ test('the Production QA workflow keeps the plan and the result of every share, a
   const uploadsOfPages = pages.steps.filter((step) =>
     step.uses?.startsWith('actions/upload-artifact@'),
   )
-  const downloadOfReport = report.steps.find((step) =>
-    step.uses?.startsWith('actions/download-artifact@'),
+  const [downloadOfPlanForReport, downloadOfReport] = report.steps.filter(
+    (step) => step.uses?.startsWith('actions/download-artifact@'),
   )
   const reportStep = report.steps.find((step) => step.run !== undefined)
 
@@ -3306,13 +3352,17 @@ test('the Production QA workflow keeps the plan and the result of every share, a
   expect(uploadsOfPages[0]?.with?.path).toBe(
     '.qa-production/${{ matrix.engine }}-${{ matrix.shard }}.json',
   )
+  expect(downloadOfPlanForReport?.with).toEqual({
+    name: 'plan-for-qa',
+    path: '.qa-production',
+  })
   expect(downloadOfReport?.with).toEqual({
     pattern: 'qa-*',
     path: 'qa-results',
     'merge-multiple': true,
   })
   expect(reportStep?.run).toBe(
-    "pnpm qa:report qa-results ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }}",
+    "pnpm qa:report qa-results --plan .qa-production/plan.json ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }}",
   )
   expect(scripts['qa:plan']).toBe('jiti scripts/qa-plan.ts')
   expect(scripts['qa:production']).toBe('jiti scripts/qa-production.ts')

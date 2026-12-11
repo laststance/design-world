@@ -19,8 +19,11 @@ export const COMBO_GROUP_CLASS = 'flex w-full max-w-full items-stretch sm:w-fit'
 const COMBO_HALF_CLASS =
   'relative inline-flex min-h-10 any-pointer-coarse:min-h-11 cursor-pointer select-none items-center justify-center bg-emerald-800 text-sm font-semibold text-white hover:bg-emerald-700 active:brightness-[.82] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:cursor-default aria-disabled:bg-neutral-800 aria-disabled:text-neutral-400 aria-disabled:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)] aria-disabled:hover:bg-neutral-800 aria-disabled:active:brightness-100 motion-safe:transition-[background-color,filter] motion-safe:duration-150'
 
-/** The main half: it carries the chosen way and does it in one press; wide enough for the longest title. */
-export const COMBO_MAIN_CLASS = `${COMBO_HALF_CLASS} min-w-44 flex-1 gap-2 rounded-l-lg px-4 text-center sm:flex-none`
+/**
+ * The main half: it carries the chosen way and does it in one press; wide enough for the longest title. Its press darkens
+ * its own green, not the lighter green of the hover, which 0.82 would turn back into rest's (#769).
+ */
+export const COMBO_MAIN_CLASS = `${COMBO_HALF_CLASS} min-w-44 flex-1 gap-2 rounded-l-lg px-4 text-center active:bg-emerald-800 aria-disabled:active:bg-neutral-800 sm:flex-none`
 
 /** The arrow half: it opens the menu, and its seam to the main half is a thin dark line. */
 export const COMBO_ARROW_CLASS = `${COMBO_HALF_CLASS} w-10 any-pointer-coarse:w-11 shrink-0 rounded-r-lg border-l border-emerald-950 aria-disabled:border-neutral-950 data-popup-open:bg-emerald-700`

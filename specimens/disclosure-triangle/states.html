@@ -226,7 +226,8 @@
   .sp details[open] > summary::before {
     transform: rotate(90deg);
   }
-  .sp .is-hover > summary {
+  .sp .is-hover > summary,
+  .sp .is-pressed > summary {
     background: #262626;
   }
   @media (hover: hover) {
@@ -234,7 +235,8 @@
       background: #262626;
     }
   }
-  .sp .is-hover > summary::before {
+  .sp .is-hover > summary::before,
+  .sp .is-pressed > summary::before {
     border-left-color: #fff;
   }
   @media (hover: hover) {

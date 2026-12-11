@@ -17,6 +17,7 @@ import {
 } from '../lib/review-record.ts'
 import type { VisualReview } from '../lib/review-record.ts'
 
+import { parseQaPlan, scopeOf } from './production-plan.ts'
 import {
   errorSentence,
   mergeQaResults,
@@ -300,7 +301,7 @@ export function mechanicalComment(
     MECHANICAL_QA_HEADING,
     '',
     problems.length === 0
-      ? '**Pass.** Every address answered 200, with no axe violation, no horizontal overflow and no console error.'
+      ? '**Pass.** Every address answered 200, with no horizontal overflow and no console error.'
       : `**Fail.** ${problems.length} ${problems.length === 1 ? 'problem' : 'problems'}.`,
     '',
     `${result.origin}, commit ${result.commit ?? 'unknown'}: ${result.addresses} addresses in ${result.engines.join(', ')} in windows of ${result.windows.map(windowName).join(', ')}, ${result.checked} page loads, the longest part took ${Math.round(result.seconds)} s.`,
@@ -787,24 +788,27 @@ export function readResultFolder(folder: string): {
 }
 
 /**
- * Runs the report of a Production QA run: reads the result files, puts them together, says what was wrong and, when
- * the run knows its repository and its commit, tells the pull request that was merged with the commit.
+ * Runs the report of a Production QA run: reads the run's plan and its result files, puts the results together as the
+ * plan's scope asks ({@link scopeOf}; the whole sitemap for a run with no plan), says what was wrong and, when the run
+ * knows its repository and its commit, tells the pull request that was merged with the commit.
  *
  * `qa:report` calls it in the last job of the Production QA workflow.
  *
- * @param input - The folder of the result files, the commit, the site, the repository (none outside the workflow), the
- * GitHub command line and how to find the files of `lib/` a page is rendered from.
+ * @param input - The folder of the result files, the run's plan file (none for a run of the whole sitemap), the commit,
+ * the site, the repository (none outside the workflow), the GitHub command line and how to find the files of `lib/` a
+ * page is rendered from.
  * @returns The merged result (with the problems of the files that were no result), the lines to print and whether the
  * run is sound.
- * @throws When GitHub refuses a request.
+ * @throws When the plan file cannot be read or is no plan, or GitHub refuses a request.
  *
  * @example
  * ```ts
- * reportRun({ folder: 'qa-results', commit: sha, origin, repo: 'laststance/design-world', gh, renderingLibFiles }).isSound // => true
+ * reportRun({ folder: 'qa-results', plan: '.qa-production/plan.json', commit: sha, origin, repo: 'laststance/design-world', gh, renderingLibFiles }).isSound // => true
  * ```
  */
 export function reportRun(input: {
   readonly folder: string
+  readonly plan: string | undefined
   readonly commit: string | null
   readonly origin: string
   readonly repo: string | undefined
@@ -815,6 +819,11 @@ export function reportRun(input: {
   const merged = mergeQaResults(results, {
     origin: input.origin,
     commit: input.commit,
+    scope: scopeOf(
+      input.plan === undefined
+        ? null
+        : parseQaPlan(readFileSync(input.plan, 'utf8')),
+    ),
   })
   const result = { ...merged, problems: [...merged.problems, ...problems] }
   const verdict = runVerdict(result)

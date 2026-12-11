@@ -27,7 +27,7 @@
         - paragraph: A row's ground lightens under the pointer. A switch's edge turns light, and a green one a shade lighter. A touch screen has no hover.
       - listitem:
         - heading "Press" [level=3]
-        - paragraph: A row's ground turns a shade while it is held. The knob of a switch stretches, and a green switch turns a shade darker, an empty one lighter.
+        - paragraph: A row's ground turns a shade darker than the card while it is held. The knob of a switch stretches, and a green switch turns a shade darker, an empty one lighter.
       - listitem:
         - heading "Focus" [level=3]
         - paragraph: A blue ring runs round the row while the keyboard is on it, and one stands off the switch.

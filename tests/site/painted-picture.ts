@@ -1,5 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 
+import { oklabDistance } from '../../lib/colour-vision.ts'
+
 /** The three channels of a pixel, each from 0 to 255: red, green and blue. */
 export type RgbTriple = readonly [number, number, number]
 
@@ -17,6 +19,84 @@ export interface PaintedPicture {
 }
 
 /**
+ * Decodes a PNG in the page, on an off-screen canvas, and reads its pixels there: every pixel's channels, or each line's
+ * colours once. A read that sends back every pixel grows with the picture's area, which on a screen of three pixels to a
+ * CSS px is nine times the CSS area (#792), so a spec that judges a line asks for the lines' colours alone.
+ *
+ * {@link decodePngInPage} asks for every pixel and {@link paintedRegionOf} for the lines' colours.
+ *
+ * @param page - The browser page.
+ * @param buffer - The PNG bytes.
+ * @param read - `pixels` for the width, the height and every pixel's red, green, blue and alpha; `line colours` for each
+ * line's colours, each once, in the order the line first holds them.
+ * @returns What `read` asks for.
+ * @throws When the page cannot decode the picture or has no canvas to read it with.
+ */
+async function readPngInPage(
+  page: Page,
+  buffer: Buffer,
+  read: 'pixels',
+): Promise<PaintedPicture>
+async function readPngInPage(
+  page: Page,
+  buffer: Buffer,
+  read: 'line colours',
+): Promise<RgbTriple[][]>
+async function readPngInPage(
+  page: Page,
+  buffer: Buffer,
+  read: 'pixels' | 'line colours',
+): Promise<PaintedPicture | RgbTriple[][]> {
+  return page.evaluate(
+    async ({
+      encoded,
+      wanted,
+    }: {
+      encoded: string
+      wanted: 'pixels' | 'line colours'
+    }): Promise<PaintedPicture | RgbTriple[][]> => {
+      // The browser decodes the picture itself, and an off-screen canvas hands its pixels back
+      const bitmap = await createImageBitmap(
+        await (await fetch(`data:image/png;base64,${encoded}`)).blob(),
+      )
+      const context = new OffscreenCanvas(
+        bitmap.width,
+        bitmap.height,
+      ).getContext('2d')
+      // A page that cannot draw a canvas cannot be read
+      if (context === null) {
+        throw new Error('no canvas context')
+      }
+      context.drawImage(bitmap, 0, 0)
+      const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height)
+      // Every pixel goes back where every pixel is asked for
+      if (wanted === 'pixels') {
+        return {
+          width: bitmap.width,
+          height: bitmap.height,
+          channels: Array.from(data),
+        }
+      }
+      return Array.from({ length: bitmap.height }, (_unused, line) => {
+        const colours = new Map<string, RgbTriple>()
+        // Each pixel of the line adds its colour once
+        for (let column = 0; column < bitmap.width; column += 1) {
+          const at = (line * bitmap.width + column) * 4
+          const colour: RgbTriple = [
+            data[at] ?? 0,
+            data[at + 1] ?? 0,
+            data[at + 2] ?? 0,
+          ]
+          colours.set(colour.join(','), colour)
+        }
+        return [...colours.values()]
+      })
+    },
+    { encoded: buffer.toString('base64'), wanted: read },
+  )
+}
+
+/**
  * Decodes a PNG buffer into RGBA pixel channels using the browser page's off-screen canvas.
  *
  * @param page - The browser page.
@@ -27,27 +107,7 @@ async function decodePngInPage(
   page: Page,
   buffer: Buffer,
 ): Promise<PaintedPicture> {
-  return page.evaluate(async (encoded: string): Promise<PaintedPicture> => {
-    // The browser decodes the picture itself, and an off-screen canvas hands its pixels back
-    const bitmap = await createImageBitmap(
-      await (await fetch(`data:image/png;base64,${encoded}`)).blob(),
-    )
-    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext(
-      '2d',
-    )
-    // A page that cannot draw a canvas cannot be read
-    if (context === null) {
-      throw new Error('no canvas context')
-    }
-    context.drawImage(bitmap, 0, 0)
-    return {
-      width: bitmap.width,
-      height: bitmap.height,
-      channels: Array.from(
-        context.getImageData(0, 0, bitmap.width, bitmap.height).data,
-      ),
-    }
-  }, buffer.toString('base64'))
+  return readPngInPage(page, buffer, 'pixels')
 }
 
 /**
@@ -85,6 +145,76 @@ export async function meanLuminanceOfPng(
 }
 
 /**
+ * Stops a comparison of two pictures of different sizes, which cannot be laid over each other: {@link meanAbsoluteDifference}
+ * and {@link meanColourDistanceOfPngs} call it before they compare pixel by pixel.
+ *
+ * @param one - One picture.
+ * @param other - The other picture.
+ * @throws When their widths or heights differ.
+ */
+function assertSameSize(one: PaintedPicture, other: PaintedPicture): void {
+  // Two sizes cannot be laid over each other
+  if (one.width !== other.width || one.height !== other.height) {
+    throw new Error(
+      `the pictures differ in size: ${String(one.width)}x${String(one.height)} and ${String(other.width)}x${String(other.height)}`,
+    )
+  }
+}
+
+/**
+ * Measures how far apart two pictures of one box look: the mean, over their pixels, of each pixel's difference of colour
+ * in OKLab ({@link oklabDistance}: 0 for the same colour, 100 for black against white). Colour and not lightness alone,
+ * since a bar that turns from blue to grey moves its colour more than its lightness, and a reader sees it.
+ *
+ * The feedback walk (`tests/site/specimen-feedback.ts`) calls it to measure how far a press, live or held, stands from
+ * rest beside how far the hover does (#769).
+ *
+ * @param page - The browser page used to decode the PNGs.
+ * @param first - One picture's PNG.
+ * @param second - The other picture's PNG, of the same box.
+ * @returns The mean difference of colour, from 0 (the same picture) to 100 (black against white everywhere).
+ * @throws When the two pictures differ in size, since a difference of two sizes means nothing.
+ *
+ * @example
+ * ```ts
+ * await meanColourDistanceOfPngs(page, pressed, rest) // => 9.6
+ * ```
+ */
+export async function meanColourDistanceOfPngs(
+  page: Page,
+  first: Buffer,
+  second: Buffer,
+): Promise<number> {
+  const [one, other] = await Promise.all([
+    decodePngInPage(page, first),
+    decodePngInPage(page, second),
+  ])
+  assertSameSize(one, other)
+  const pixels = one.width * one.height
+  // An empty picture holds no difference
+  if (pixels === 0) {
+    return 0
+  }
+  let total = 0
+  // Each pixel, row by row
+  for (let at = 0; at < one.channels.length; at += 4) {
+    total += oklabDistance(
+      [
+        one.channels[at] ?? 0,
+        one.channels[at + 1] ?? 0,
+        one.channels[at + 2] ?? 0,
+      ],
+      [
+        other.channels[at] ?? 0,
+        other.channels[at + 1] ?? 0,
+        other.channels[at + 2] ?? 0,
+      ],
+    )
+  }
+  return total / pixels
+}
+
+/**
  * Takes a picture of a region of the window as the browser paints it and reads its pixels back.
  *
  * {@link paintedPictureOf} cuts its picture at the element's box and scales it to one pixel to each CSS px. A box that
@@ -93,17 +223,23 @@ export async function meanLuminanceOfPng(
  * though the page paints it whole on the screen's own pixels. A spec that judges the lowest line an element paints takes
  * a region that reaches past the box, in whole CSS px, and reads it at the screen's own pixels instead.
  *
+ * The page reads the pixels and sends back, for each line of the screen's pixels from the top, the colours the line
+ * holds, each once. Every pixel sent back grew with the region's width times the screen's pixels to a CSS px squared: a
+ * row of the Decisions index at 1280 px on an iPhone's screen of three was 1.6 million pixels, and WebKit spent 27.7 s
+ * sending them, past the test's 30 s (#792).
+ *
  * `tests/site/decisions-index.spec.ts` calls it for the foot of a lit row's ring.
  *
  * @param page - The page, with the region in its window.
  * @param clip - The region in CSS px from the window's top left corner, in whole pixels.
- * @returns The picture at the screen's own pixels (twice the CSS size on a screen of two pixels to a CSS px), with its
- * width, its height and its pixels.
+ * @returns For each line of the screen's pixels in the region (three to a CSS px on a screen of three), its colours, each
+ * once, in the order the line first holds them.
  * @throws When the page cannot decode the picture or has no canvas to read it with.
  *
  * @example
  * ```ts
- * const picture = await paintedRegionOf(page, { x: 24, y: 300, width: 340, height: 200 })
+ * const lines = await paintedRegionOf(page, { x: 24, y: 496, width: 340, height: 6 })
+ * lines.at(-1) // => [[0, 0, 0]], the page's black under the row
  * ```
  */
 export async function paintedRegionOf(
@@ -114,13 +250,13 @@ export async function paintedRegionOf(
     readonly width: number
     readonly height: number
   },
-): Promise<PaintedPicture> {
+): Promise<RgbTriple[][]> {
   const buffer = await page.screenshot({
     clip,
     scale: 'device',
     animations: 'disabled',
   })
-  return decodePngInPage(page, buffer)
+  return readPngInPage(page, buffer, 'line colours')
 }
 
 /**
@@ -277,12 +413,7 @@ export function meanAbsoluteDifference(
   one: PaintedPicture,
   other: PaintedPicture,
 ): number {
-  // Two sizes cannot be laid over each other
-  if (one.width !== other.width || one.height !== other.height) {
-    throw new Error(
-      `the pictures differ in size: ${String(one.width)}x${String(one.height)} and ${String(other.width)}x${String(other.height)}`,
-    )
-  }
+  assertSameSize(one, other)
   let total = 0
   let counted = 0
   // Each pixel, three channels of its four (the alpha is always full in a picture of a page)

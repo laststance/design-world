@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest'
 
 import {
-  axeSentences,
   contextOptionsOf,
   errorSentence,
   expectedLoads,
@@ -13,6 +12,7 @@ import {
   parseQaOptions,
   parseQaResult,
   parseShard,
+  QA_SCOPE_BROWSERS,
   QA_WINDOWS,
   qaAddresses,
   resultProblems,
@@ -191,11 +191,10 @@ test('names five missing pages and counts the rest, and says nothing of a deploy
   ])
 })
 
-test('finds no fault in a page that answers 200 and fits the window, with no axe violation and no error', () => {
+test('finds no fault in a page that answers 200 and fits the window, with no error', () => {
   // Arrange
   const observation = {
     status: 200,
-    axe: [],
     overflowPx: 0,
     furthest: null,
     errors: [],
@@ -208,11 +207,10 @@ test('finds no fault in a page that answers 200 and fits the window, with no axe
   expect(problems).toEqual([])
 })
 
-test('finds every fault of a page that answers 404, breaks an axe rule, is wider than the window and logs errors', () => {
+test('finds every fault of a page that answers 404, is wider than the window and logs errors', () => {
   // Arrange
   const observation = {
     status: 404,
-    axe: ['color-contrast (serious) on 2 nodes, first .hint'],
     overflowPx: 13,
     furthest: 'a.entry-source-title "Ornament" right=403',
     errors: ['Failed to load resource', 'TypeError: x is undefined'],
@@ -224,7 +222,6 @@ test('finds every fault of a page that answers 404, breaks an axe rule, is wider
   // Assert
   expect(problems).toEqual([
     'The page answered 404, not 200.',
-    'axe: color-contrast (serious) on 2 nodes, first .hint',
     'The page is 13px wider than the window, furthest a.entry-source-title "Ornament" right=403.',
     'Error in the page: Failed to load resource',
     'Error in the page: TypeError: x is undefined',
@@ -235,7 +232,6 @@ test('says that a page that never answered answered nothing', () => {
   // Arrange
   const observation = {
     status: null,
-    axe: [],
     overflowPx: 0,
     furthest: null,
     errors: [],
@@ -252,7 +248,6 @@ test("reads 304 at the second look as the page's own answer, so that a page Fire
   // Arrange
   const observation = {
     status: 304,
-    axe: [],
     overflowPx: 0,
     furthest: null,
     errors: [],
@@ -269,7 +264,6 @@ test('reads 304 at the first look as a fault: a browser that holds no copy of th
   // Arrange
   const observation = {
     status: 304,
-    axe: [],
     overflowPx: 0,
     furthest: null,
     errors: [],
@@ -286,7 +280,6 @@ test('still names the fault of a page that answers 304 at the second look and is
   // Arrange
   const observation = {
     status: 304,
-    axe: [],
     overflowPx: 55,
     furthest: 'a.entry-source-title "Ornament" right=445',
     errors: [],
@@ -305,13 +298,12 @@ test('lists a page as flaky in Firefox too: a first look with a fault, and a sec
   // Arrange
   const first = observationProblems({
     status: 200,
-    axe: [],
     overflowPx: 0,
     furthest: null,
     errors: ['Failed to load resource: net::ERR_ABORTED'],
   })
   const second = observationProblems(
-    { status: 304, axe: [], overflowPx: 0, furthest: null, errors: [] },
+    { status: 304, overflowPx: 0, furthest: null, errors: [] },
     'second',
   )
 
@@ -411,6 +403,7 @@ test('puts the shards of all three engines together into one run that adds up th
   const merged = mergeQaResults(results, {
     origin: 'https://example.org',
     commit: null,
+    scope: 'full',
   })
 
   // Assert
@@ -448,6 +441,7 @@ test('puts the pages that failed once and passed together from every shard, besi
   const merged = mergeQaResults(results, {
     origin: 'https://example.org',
     commit: null,
+    scope: 'full',
   })
 
   // Assert
@@ -470,6 +464,7 @@ test('names each shard of each engine that never reported, so that a job that di
   const merged = mergeQaResults(results, {
     origin: 'https://example.org',
     commit: null,
+    scope: 'full',
   })
 
   // Assert
@@ -490,6 +485,7 @@ test('takes a whole run of three engines in one result as covering every shard',
   const merged = mergeQaResults([whole], {
     origin: 'https://example.org',
     commit: null,
+    scope: 'full',
   })
 
   // Assert
@@ -500,7 +496,11 @@ test('takes a whole run of three engines in one result as covering every shard',
 
 test('reports a run with no result file at all as a hole', () => {
   // Arrange
-  const fallback = { origin: 'https://example.org', commit: 'd'.repeat(40) }
+  const fallback = {
+    origin: 'https://example.org',
+    commit: 'd'.repeat(40),
+    scope: 'full' as const,
+  }
 
   // Act
   const merged = mergeQaResults([], fallback)
@@ -509,6 +509,134 @@ test('reports a run with no result file at all as a hole', () => {
   expect(merged.problems).toEqual(['No page job reported a result.'])
   expect(merged.commit).toBe('d'.repeat(40))
   expect(merged.checked).toBe(0)
+})
+
+test("opens a deploy's plan in Chromium alone, in a phone's window and a laptop's, a sixth of the loads of the whole sitemap's three engines in four windows (#794)", () => {
+  // Arrange
+  const deploy = QA_SCOPE_BROWSERS.changed
+  const whole = QA_SCOPE_BROWSERS.full
+
+  // Act
+  const loadsOfADeploy = expectedLoads({ addresses: 137, ...deploy })
+  const loadsOfTheSameAddressesWhole = expectedLoads({
+    addresses: 137,
+    ...whole,
+  })
+
+  // Assert
+  expect(deploy.engines).toEqual(['chromium'])
+  expect(deploy.windows.map(windowName)).toEqual([
+    '390 px touch',
+    '1280 px mouse',
+  ])
+  expect(whole.engines).toEqual(['chromium', 'firefox', 'webkit'])
+  expect(whole.windows.map(windowName)).toEqual([
+    '390 px touch',
+    '768 px touch',
+    '768 px mouse',
+    '1280 px mouse',
+  ])
+  expect(loadsOfADeploy).toBe(274)
+  expect(loadsOfTheSameAddressesWhole).toBe(1644)
+})
+
+test("puts a deploy's shards of Chromium together as a whole run, and misses no Firefox or WebKit shard, which a deploy does not open", () => {
+  // Arrange
+  const results = [1, 2].map((index) => ({
+    ...cleanShard('chromium', index),
+    windows: [
+      { width: 390, pointer: 'touch' as const },
+      { width: 1280, pointer: 'mouse' as const },
+    ],
+    checked: 4,
+  }))
+
+  // Act
+  const merged = mergeQaResults(results, {
+    origin: 'https://example.org',
+    commit: null,
+    scope: 'changed',
+  })
+
+  // Assert
+  expect(merged.engines).toEqual(['chromium'])
+  expect(merged.windows.map(windowName)).toEqual([
+    '390 px touch',
+    '1280 px mouse',
+  ])
+  expect(merged.addresses).toBe(4)
+  expect(merged.checked).toBe(8)
+  expect(resultProblems(merged)).toEqual([])
+})
+
+test("fails a deploy's run whose Chromium shard died, and a whole run whose every Firefox job died, naming each shard that did not report", () => {
+  // Arrange
+  const deployShard = {
+    ...cleanShard('chromium', 1),
+    windows: [
+      { width: 390, pointer: 'touch' as const },
+      { width: 1280, pointer: 'mouse' as const },
+    ],
+    checked: 4,
+  }
+  const wholeWithoutFirefox = [
+    cleanShard('chromium', 1),
+    cleanShard('chromium', 2),
+    cleanShard('webkit', 1),
+    cleanShard('webkit', 2),
+  ]
+
+  // Act
+  const deploy = mergeQaResults([deployShard], {
+    origin: 'https://example.org',
+    commit: null,
+    scope: 'changed',
+  })
+  const whole = mergeQaResults(wholeWithoutFirefox, {
+    origin: 'https://example.org',
+    commit: null,
+    scope: 'full',
+  })
+
+  // Assert
+  expect(deploy.problems).toEqual(['chromium shard 2/2 did not report.'])
+  expect(whole.problems).toEqual([
+    'firefox shard 1/2 did not report.',
+    'firefox shard 2/2 did not report.',
+  ])
+  expect(resultProblems(whole)).toContain('32 of 48 page loads were made.')
+})
+
+test('fails a whole run whose shard opened its addresses in fewer windows than the whole sitemap asks for, counting the loads it did not make', () => {
+  // Arrange
+  const results = [
+    cleanShard('chromium', 1),
+    {
+      ...cleanShard('chromium', 2),
+      windows: [{ width: 1280, pointer: 'mouse' as const }],
+      checked: 2,
+    },
+    cleanShard('firefox', 1),
+    cleanShard('firefox', 2),
+    cleanShard('webkit', 1),
+    cleanShard('webkit', 2),
+  ]
+
+  // Act
+  const merged = mergeQaResults(results, {
+    origin: 'https://example.org',
+    commit: null,
+    scope: 'full',
+  })
+
+  // Assert
+  expect(merged.windows.map(windowName)).toEqual([
+    '390 px touch',
+    '768 px touch',
+    '768 px mouse',
+    '1280 px mouse',
+  ])
+  expect(resultProblems(merged)).toEqual(['42 of 48 page loads were made.'])
 })
 
 test('reads a result file back, and refuses a file of another shape', () => {
@@ -546,36 +674,6 @@ test('runs every item with no more than the limit in flight at once', async () =
   // Assert
   expect(mostInFlight).toBe(3)
   expect(seen.toSorted()).toEqual([1, 2, 3, 4, 5, 6, 7])
-})
-
-test('turns what axe left in the page into one sentence for each broken rule, and none when it found nothing', () => {
-  // Arrange
-  const found = JSON.stringify([
-    { id: 'color-contrast', impact: 'serious', nodes: 2, target: '.hint' },
-    { id: 'region', impact: null, nodes: 1, target: 'main' },
-  ])
-
-  // Act
-  const sentences = axeSentences(found)
-  const none = axeSentences('[]')
-
-  // Assert
-  expect(sentences).toEqual([
-    'color-contrast (serious) on 2 nodes, first .hint',
-    'region (no impact) on 1 node, first main',
-  ])
-  expect(none).toEqual([])
-})
-
-test('refuses an axe answer that is not a list of violations', () => {
-  // Arrange
-  const wrong = '{"id": "color-contrast"}'
-
-  // Act
-  const read = (): unknown => axeSentences(wrong)
-
-  // Assert
-  expect(read).toThrow()
 })
 
 test('writes an error as the first line of its message, and anything else thrown as its text', () => {
@@ -619,7 +717,6 @@ test('describes a page that could not be read as no answer, with the errors it h
   // Assert
   expect(observation).toEqual({
     status: null,
-    axe: [],
     overflowPx: 0,
     furthest: null,
     errors: [
@@ -700,14 +797,14 @@ test('says a sound run in one line and names every problem of any other', () => 
 test('keeps a fault that is there again at the second look as a fault, with the words of the second look', () => {
   // Arrange
   const first = ['The page answered 404, not 200.']
-  const second = ['axe: aria-command-name (serious) on 2 nodes, first span']
+  const second = ['The page is 13px wider than the window.']
 
   // Act
   const judged = judgeSecondLook(first, second)
 
   // Assert
   expect(judged).toEqual({
-    problems: ['axe: aria-command-name (serious) on 2 nodes, first span'],
+    problems: ['The page is 13px wider than the window.'],
     flaky: [],
   })
 })
@@ -773,7 +870,7 @@ test('reads a result file that has no flaky list, which a file of an earlier run
   expect(result.flaky).toEqual([])
 })
 
-test('reads the command line of the QA with its defaults, and with every option given', () => {
+test("reads the command line of the QA with its defaults, the engines of the run's scope among them, and with every option given", () => {
   // Arrange
   const given = [
     '--engine',
@@ -803,7 +900,7 @@ test('reads the command line of the QA with its defaults, and with every option 
   // Assert
   expect(defaults).toEqual({
     origin: 'https://design-world-two.vercel.app',
-    engines: ['chromium', 'firefox', 'webkit'],
+    engines: null,
     shard: { index: 1, count: 1 },
     out: '.qa-production/result.json',
     concurrency: 2,

@@ -101,6 +101,28 @@ test('PR_CYCLE.md says how the three skills of the start are used in this repo: 
   expect(missing).toEqual([])
 })
 
+test("PR_CYCLE.md says what the production QA asks production for, as the workflow does: a deploy's plan in Chromium alone in a phone's and a laptop's window, the whole sitemap once a week and before a version, and no axe (#794)", () => {
+  // Arrange
+  const cycle = readFileSync('PR_CYCLE.md', 'utf8')
+  const step5 = sectionOf(
+    cycle,
+    '## 5. Production QA, after the deploy',
+  ).replace(/\s+/gu, ' ')
+
+  // Act
+  const missing = [
+    "It opens them in Chromium alone, in the phone's window (390 px, touch) and the laptop's (1280 px, mouse)",
+    '**Once a week** (Sunday, after the rebuild), **and when the workflow is started by hand:** the whole sitemap and every specimen page, in the three engines and the four windows',
+    'The production QA runs no axe (#794).',
+    '`QA_SCOPE_BROWSERS` in `scripts/production-qa.ts`',
+  ].filter((words) => !step5.includes(words))
+
+  // Assert
+  expect(missing).toEqual([])
+  expect(step5).not.toContain('an axe violation')
+  expect(step5).not.toContain('Once a day')
+})
+
 test('the pre-gate list in .gstack/pregate.json allows the root files that the PR cycle added, so that the ship step does not stop on them as strays', () => {
   // Arrange
   const pregate: { strays: { allow: string[] } } = JSON.parse(
