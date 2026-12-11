@@ -406,6 +406,10 @@ function tagForPress(kind: PressKind): number {
   found.forEach((element, index) => {
     element.setAttribute('data-press-read', String(index))
   })
+  document.documentElement.setAttribute(
+    'data-press-read-next',
+    String(found.length),
+  )
   return found.length
 }
 
@@ -419,8 +423,10 @@ function tagForPress(kind: PressKind): number {
 function markBrought(
   kind: PressKind,
 ): { index: number; description: string }[] {
-  const marked = document.querySelectorAll('[data-press-read]')
-  let next = marked.length
+  // The next number is one no element has ever had: a control that left takes its number with it, never to give it again
+  let next = Number(
+    document.documentElement.getAttribute('data-press-read-next') ?? '0',
+  )
   const brought: { index: number; description: string }[] = []
   // Each shown one that no number names yet
   for (const element of pressTargets(kind)) {
@@ -432,6 +438,7 @@ function markBrought(
     brought.push({ index: next, description: pressDescription(element) })
     next += 1
   }
+  document.documentElement.setAttribute('data-press-read-next', String(next))
   return brought
 }
 
