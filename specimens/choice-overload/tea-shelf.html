@@ -370,17 +370,57 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
+  /* A blend the chip filters out leaves the shelf, so that the caption stands right under the last blend shown: the
+     blends' cells kept at the end of the shelf stood as a blank band of 156 to 416px between them (#656) */
   .sp .filtered:has(#k-green:checked) .black,
   .sp .filtered:has(#k-green:checked) .herbal,
   .sp .filtered:has(#k-black:checked) .green,
   .sp .filtered:has(#k-black:checked) .herbal,
   .sp .filtered:has(#k-herbal:checked) .green,
   .sp .filtered:has(#k-herbal:checked) .black {
-    /* A blend the chip filters out keeps its cell at the end of the shelf, so that the shelf keeps its height and the
-       page does not get shorter under a reader who has scrolled to its end, which pulled the pressed chip 94px down
-       (DESIGN.md, "A press moves nothing under the pointer"). */
-    visibility: hidden;
-    order: 1;
+    display: none;
+  }
+  /* A chip moves the blends inside the shelf and the lines under it, so nothing of the specimen is the window's anchor:
+     the browser's scroll anchoring followed a moved blend, or the caption the shelf lifted, and scrolled the page 208
+     to 416px under the pressed chip at the page's end (#656). The page keeps its height (below), so there is nothing
+     for an anchor to make up for. */
+  .sp {
+    overflow-anchor: none;
+  }
+  /* The page keeps its height for a reader who has scrolled to its end: the rows a kind takes from the shelf stand
+     under the last line of the page, where nothing follows, so that the window is not pulled up and the pressed chip
+     stays under the pointer (it went 94px down when the page got shorter, DESIGN.md, "A press moves nothing under the
+     pointer"). The shelf's columns follow its width (a blend is 7.25rem wide or more, 8px apart, inside the card's 17px
+     of padding and border on each side), so the width of the page tells how many rows of 52px eight blends leave out of
+     twenty-four: 16 rows in one column, 8 in two, 5 in three, 4 in four and 3 in five. */
+  .sp {
+    container-type: inline-size;
+  }
+  .sp > .note {
+    --rows-left-out: 16;
+  }
+  @container (min-width: 274px) {
+    .sp > .note {
+      --rows-left-out: 8;
+    }
+  }
+  @container (min-width: 398px) {
+    .sp > .note {
+      --rows-left-out: 5;
+    }
+  }
+  @container (min-width: 522px) {
+    .sp > .note {
+      --rows-left-out: 4;
+    }
+  }
+  @container (min-width: 646px) {
+    .sp > .note {
+      --rows-left-out: 3;
+    }
+  }
+  .sp:has(#k-all:not(:checked)) > .note {
+    margin-bottom: calc(var(--rows-left-out) * 52px);
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .pick span,

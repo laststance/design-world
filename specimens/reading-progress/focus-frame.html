@@ -3,7 +3,8 @@
     <h1 class="ttl">How a returned book finds its shelf</h1>
     <p class="sub" data-specimen-intro>
       The frame sits on the block you are reading. Press Read to slide it to the
-      next one, or press any block to move the frame without marking.
+      next one, or press any block to move the frame there: every block before
+      the frame counts as read.
     </p>
     <label class="sw"
       ><input class="vh" type="checkbox" id="dim" checked /><span
@@ -216,7 +217,8 @@
           <h3>Hover</h3>
           <p>
             The pointer is over the ring: its edge turns light. Pressing it
-            moves the frame without marking. A touch screen has no hover.
+            moves the frame here, and the blocks before it count as read. A
+            touch screen has no hover.
           </p>
         </div>
       </li>
@@ -240,7 +242,8 @@
           <h3>Focus</h3>
           <p>
             The keyboard is on a block: a blue outline runs round the whole
-            block. The arrow keys move the frame, and nothing is marked.
+            block. The arrow keys move the frame, and the blocks before it count
+            as read.
           </p>
         </div>
       </li>
@@ -738,7 +741,9 @@
   .sp .b:has(input:checked) .advance {
     display: inline-flex;
   }
-  .sp .b:has(input:checked) {
+  /* Every block keeps the 20px under it where the framed block's Read hangs, so that a frame that moves on gives back
+     no room: a block below the frame went 20px up from under the pointer that pressed it (#657) */
+  .sp .b {
     margin-bottom: 20px;
   }
   .sp .b:has(input:checked) + .b .mark::before {

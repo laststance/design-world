@@ -30,8 +30,8 @@
     <section class="cell">
       <h2 class="state">Removable</h2>
       <p class="note">
-        Press the cross or Space on it to remove only that tag. Restore brings
-        them back.
+        Press the cross or Space on it to remove only that tag: its place stays,
+        dashed, so that nothing else moves. Restore brings them back.
       </p>
       <form class="stack">
         <div class="tags gap">
@@ -307,17 +307,28 @@
     border-radius: 50%;
     cursor: pointer;
   }
+  /* The hover disc and the keyboard's ring stand round the cross's mark, clear of the tag's words, while the hit area
+     stays the 44px circle: drawn on the hit area, they covered the last letter ("Urgen|t", #691) */
+  .sp .x::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+  }
   @media (hover: hover) {
-    .sp .x:hover {
+    .sp .x:hover::before {
       background: #3a3a3a;
     }
   }
   .sp .x input:focus-visible {
     outline: none;
   }
-  .sp .x:has(input:focus-visible) {
+  .sp .x:has(input:focus-visible)::before {
     outline: 3px solid #7cb7ff;
-    outline-offset: -3px;
+    outline-offset: 2px;
   }
   .sp .xg {
     position: relative;
@@ -341,8 +352,15 @@
   .sp .xg::after {
     transform: rotate(-45deg);
   }
+  /* A removed tag keeps its place, empty and dashed, so that the row keeps its height: the row of tags went when the
+     last one was removed, and Restore tags, under it, went 30px down from under the pointer as they came back, and a
+     page scrolled to its end was pulled 30px (DESIGN.md, "A press moves nothing under the pointer"; #657) */
   .sp .rm:has(input:checked) {
-    display: none;
+    border-style: dashed;
+    background: transparent;
+  }
+  .sp .rm:has(input:checked) > * {
+    visibility: hidden;
   }
   .sp .tl {
     display: inline-flex;
