@@ -17,6 +17,84 @@ export interface PaintedPicture {
 }
 
 /**
+ * Decodes a PNG in the page, on an off-screen canvas, and reads its pixels there: every pixel's channels, or each line's
+ * colours once. A read that sends back every pixel grows with the picture's area, which on a screen of three pixels to a
+ * CSS px is nine times the CSS area (#792), so a spec that judges a line asks for the lines' colours alone.
+ *
+ * {@link decodePngInPage} asks for every pixel and {@link paintedRegionOf} for the lines' colours.
+ *
+ * @param page - The browser page.
+ * @param buffer - The PNG bytes.
+ * @param read - `pixels` for the width, the height and every pixel's red, green, blue and alpha; `line colours` for each
+ * line's colours, each once, in the order the line first holds them.
+ * @returns What `read` asks for.
+ * @throws When the page cannot decode the picture or has no canvas to read it with.
+ */
+async function readPngInPage(
+  page: Page,
+  buffer: Buffer,
+  read: 'pixels',
+): Promise<PaintedPicture>
+async function readPngInPage(
+  page: Page,
+  buffer: Buffer,
+  read: 'line colours',
+): Promise<RgbTriple[][]>
+async function readPngInPage(
+  page: Page,
+  buffer: Buffer,
+  read: 'pixels' | 'line colours',
+): Promise<PaintedPicture | RgbTriple[][]> {
+  return page.evaluate(
+    async ({
+      encoded,
+      wanted,
+    }: {
+      encoded: string
+      wanted: 'pixels' | 'line colours'
+    }): Promise<PaintedPicture | RgbTriple[][]> => {
+      // The browser decodes the picture itself, and an off-screen canvas hands its pixels back
+      const bitmap = await createImageBitmap(
+        await (await fetch(`data:image/png;base64,${encoded}`)).blob(),
+      )
+      const context = new OffscreenCanvas(
+        bitmap.width,
+        bitmap.height,
+      ).getContext('2d')
+      // A page that cannot draw a canvas cannot be read
+      if (context === null) {
+        throw new Error('no canvas context')
+      }
+      context.drawImage(bitmap, 0, 0)
+      const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height)
+      // Every pixel goes back where every pixel is asked for
+      if (wanted === 'pixels') {
+        return {
+          width: bitmap.width,
+          height: bitmap.height,
+          channels: Array.from(data),
+        }
+      }
+      return Array.from({ length: bitmap.height }, (_unused, line) => {
+        const colours = new Map<string, RgbTriple>()
+        // Each pixel of the line adds its colour once
+        for (let column = 0; column < bitmap.width; column += 1) {
+          const at = (line * bitmap.width + column) * 4
+          const colour: RgbTriple = [
+            data[at] ?? 0,
+            data[at + 1] ?? 0,
+            data[at + 2] ?? 0,
+          ]
+          colours.set(colour.join(','), colour)
+        }
+        return [...colours.values()]
+      })
+    },
+    { encoded: buffer.toString('base64'), wanted: read },
+  )
+}
+
+/**
  * Decodes a PNG buffer into RGBA pixel channels using the browser page's off-screen canvas.
  *
  * @param page - The browser page.
@@ -27,27 +105,7 @@ async function decodePngInPage(
   page: Page,
   buffer: Buffer,
 ): Promise<PaintedPicture> {
-  return page.evaluate(async (encoded: string): Promise<PaintedPicture> => {
-    // The browser decodes the picture itself, and an off-screen canvas hands its pixels back
-    const bitmap = await createImageBitmap(
-      await (await fetch(`data:image/png;base64,${encoded}`)).blob(),
-    )
-    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext(
-      '2d',
-    )
-    // A page that cannot draw a canvas cannot be read
-    if (context === null) {
-      throw new Error('no canvas context')
-    }
-    context.drawImage(bitmap, 0, 0)
-    return {
-      width: bitmap.width,
-      height: bitmap.height,
-      channels: Array.from(
-        context.getImageData(0, 0, bitmap.width, bitmap.height).data,
-      ),
-    }
-  }, buffer.toString('base64'))
+  return readPngInPage(page, buffer, 'pixels')
 }
 
 /**
@@ -126,35 +184,7 @@ export async function paintedRegionOf(
     scale: 'device',
     animations: 'disabled',
   })
-  return page.evaluate(async (encoded: string): Promise<RgbTriple[][]> => {
-    // The browser decodes the picture itself, and an off-screen canvas hands its pixels back
-    const bitmap = await createImageBitmap(
-      await (await fetch(`data:image/png;base64,${encoded}`)).blob(),
-    )
-    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext(
-      '2d',
-    )
-    // A page that cannot draw a canvas cannot be read
-    if (context === null) {
-      throw new Error('no canvas context')
-    }
-    context.drawImage(bitmap, 0, 0)
-    const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height)
-    return Array.from({ length: bitmap.height }, (_unused, line) => {
-      const colours = new Map<string, RgbTriple>()
-      // Each pixel of the line adds its colour once
-      for (let column = 0; column < bitmap.width; column += 1) {
-        const at = (line * bitmap.width + column) * 4
-        const colour: RgbTriple = [
-          data[at] ?? 0,
-          data[at + 1] ?? 0,
-          data[at + 2] ?? 0,
-        ]
-        colours.set(colour.join(','), colour)
-      }
-      return [...colours.values()]
-    })
-  }, buffer.toString('base64'))
+  return readPngInPage(page, buffer, 'line colours')
 }
 
 /**
