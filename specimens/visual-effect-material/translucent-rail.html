@@ -709,16 +709,14 @@
   }
   /* In a phone's stage (342px) the selected row's name holds one line, as in the key's samples (#759): the window keeps
      4px of the picture's edge, concentric with the desktop's corner, the rail and the row's room are a step smaller, and
-     the row's words a step down */
+     the row's words a step down. The list keeps its 12px at the end, so that the row and the tools stand 16px in from the
+     desktop's 16px corner and need no concentric corner of their own */
   @media (max-width: 400px) {
     .vm-desktop {
       padding: 4px;
     }
     .vm-window {
-      grid-template-columns: 4rem minmax(0, 1fr);
-    }
-    .vm-list {
-      padding-right: 8px;
+      grid-template-columns: 3.75rem minmax(0, 1fr);
     }
     .vm-row {
       gap: 8px;

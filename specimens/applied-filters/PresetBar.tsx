@@ -13,7 +13,11 @@ import {
 import { CheckIcon, ChevronDownIcon } from '../shared/popup-icons.tsx'
 import { RadioRow } from '../shared/RadioRow.tsx'
 
-import { BUTTON_CLASS, TOOLBAR_CLASS } from './filter-class-names.ts'
+import {
+  BUTTON_CLASS,
+  PRESET_CHOICES_CLASS,
+  TOOLBAR_CLASS,
+} from './filter-class-names.ts'
 import { PERIOD_LABELS } from './filter-model.ts'
 import type { PeriodId } from './filter-model.ts'
 import { PRESET_BAR_STATES } from './filter-states.tsx'
@@ -79,12 +83,15 @@ export default function PresetBar(): ReactElement {
                 ref={toolbarRef}
                 role="toolbar"
               >
-                <RadioRow
-                  choices={PRESETS}
-                  label="Period"
-                  onChange={setPeriod}
-                  value={state.period}
-                />
+                <div className={PRESET_CHOICES_CLASS}>
+                  <RadioRow
+                    choices={PRESETS}
+                    isCompact
+                    label="Period"
+                    onChange={setPeriod}
+                    value={state.period}
+                  />
+                </div>
                 <Menu.Root>
                   <Menu.Trigger
                     aria-label={
