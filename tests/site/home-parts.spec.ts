@@ -150,6 +150,8 @@ for (const part of CHANGEABLE_PARTS) {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       const stage = await openStage(page, 1280)
       const name = stage.getByRole('link', { name: part.name, exact: true })
+      // The stage stands under the worked example, below the first screen: its name is brought into view before its box is read
+      await name.scrollIntoViewIfNeeded()
       const box = await name.boundingBox()
       // A name that is not drawn has no box to press
       if (box === null) {
@@ -198,7 +200,8 @@ test('by keyboard Tab reaches each part, the arrow keys and Space change it, and
 }) => {
   // Arrange
   const stage = await openStage(page, 1280)
-  await page.getByRole('link', { name: 'See every variant' }).focus()
+  // The stop before the stage is the worked example's link (front-doors.spec.ts holds the opening's order up to it)
+  await page.locator('[data-home-example] a').focus()
 
   // Act
   await pressTab(page)
@@ -396,9 +399,10 @@ test('the Progress bar counts the different parts that were changed, a part once
 })
 
 // protects=each part's name is a real link to its entry, read from the catalog, and the stage names six parts and
-// draws no picture; fails_when=a name is not a link to the entry's address, or the page draws an image;
-// no_claim=the entries' own pages are held by other tests
-test('each part carries the name of its Atlas entry as a link to that entry, and the home page draws no picture', async ({
+// draws no picture; fails_when=a name is not a link to the entry's address, or the stage draws an image;
+// no_claim=the entries' own pages are held by other tests, and the home page's one picture, the worked example's still,
+// by front-doors.spec.ts
+test('each part carries the name of its Atlas entry as a link to that entry, and the stage draws no picture', async ({
   page,
 }) => {
   // Arrange
@@ -423,7 +427,7 @@ test('each part carries the name of its Atlas entry as a link to that entry, and
     ['Checkbox', '/atlas/components/checkbox'],
     ['Progress bar', '/atlas/components/progress-bar'],
   ])
-  await expect(page.locator('[data-home-page] img')).toHaveCount(0)
+  await expect(page.locator('[data-home-parts] img')).toHaveCount(0)
 })
 
 // protects=the stage's states show under reduced motion and nothing on it animates or fades; fails_when=a state shows
