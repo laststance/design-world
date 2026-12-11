@@ -456,6 +456,34 @@ function markedDescriptions(): string[] {
 }
 
 /**
+ * Gives the radios of one name in a radio's form, each as a press reaches it: the radio, or the label that draws it.
+ *
+ * @param control - A marked control, or the label marked in place of its input.
+ * @returns The group's members, or none for a control that is no named radio.
+ */
+function radioGroupOf(control: Element): Element[] {
+  const input = control instanceof HTMLLabelElement ? control.control : control
+  // Only a radio with a name stands in a group
+  if (
+    !(input instanceof HTMLInputElement) ||
+    input.type !== 'radio' ||
+    input.name === ''
+  ) {
+    return []
+  }
+  return Array.from(
+    (input.form ?? document).querySelectorAll(
+      `input[type="radio"][name="${CSS.escape(input.name)}"]`,
+    ),
+    (radio) =>
+      !radio.hasAttribute('data-press-read') &&
+      radio instanceof HTMLInputElement
+        ? (radio.labels?.[0] ?? radio)
+        : radio,
+  )
+}
+
+/**
  * Gives the numbers of the marked controls that stand in one group of choices with a control: the radios of one name,
  * the `radio` roles of one `radiogroup`, or the tabs of one `tablist`, in the order they stand.
  *
@@ -463,26 +491,7 @@ function markedDescriptions(): string[] {
  * @returns The numbers of the group's marked members, or none for a control that stands in no group.
  */
 function choiceGroupOf(control: Element): number[] | null {
-  const input = control instanceof HTMLLabelElement ? control.control : control
-  let members: Element[] = []
-  // A radio's group is the radios of its name in its form
-  if (
-    input instanceof HTMLInputElement &&
-    input.type === 'radio' &&
-    input.name !== ''
-  ) {
-    members = Array.from(
-      (input.form ?? document).querySelectorAll(
-        `input[type="radio"][name="${CSS.escape(input.name)}"]`,
-      ),
-    ).map((radio) =>
-      radio.hasAttribute('data-press-read')
-        ? radio
-        : radio instanceof HTMLInputElement
-          ? (radio.labels?.[0] ?? radio)
-          : radio,
-    )
-  }
+  let members = radioGroupOf(control)
   // A radio role's group is its radio group, and a tab's is its tab list
   for (const [role, groupRole] of [
     ['radio', 'radiogroup'],
@@ -1252,6 +1261,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   tagForPress,
   markBrought,
   markedDescriptions,
+  radioGroupOf,
   choiceGroupOf,
   walkOrder,
   gateFieldsOf,
@@ -1536,6 +1546,29 @@ function restingFaultsOf(reading: PressReading): string[] {
 }
 
 /**
+ * Says where a press left the focus when it fell to the page body: a control that took itself away hands the focus on
+ * (to the control that opened the thing, or to what takes its place), and a link to a place of the page that stays keeps
+ * it, which a browser's jump to the place gives to the body.
+ *
+ * @param reading - The press and the page's answers.
+ * @returns A line for each focus that fell, none for a press that left the focus on a control.
+ */
+function focusFaultsOf(reading: PressReading): string[] {
+  const { prepared, rested, isFocusDropped, isPlaceLink } = reading
+  const name = prepared.description
+  return [
+    ...(rested.isGone && isFocusDropped
+      ? [`pressing ${name} takes it away and leaves the focus on the page body`]
+      : []),
+    ...(!rested.isGone && isPlaceLink && rested.isFocusOnBody
+      ? [
+          `pressing ${name} leads to a place of the page and leaves the focus on the page body`,
+        ]
+      : []),
+  ]
+}
+
+/**
  * Says what a link or a control did when it was pressed, as lines of faults.
  *
  * @param reading - The press and the page's answers.
@@ -1544,22 +1577,9 @@ function restingFaultsOf(reading: PressReading): string[] {
  * that took itself away and left the focus on the page body; none for a press that kept all of them in place.
  */
 function faultsOfPress(reading: PressReading): string[] {
-  const { kind, prepared, answered, rested, isFocusDropped, isPlaceLink } =
-    reading
+  const { kind, prepared, answered, rested } = reading
   const moves = movesOf(prepared, reading.before, answered, rested.isGone)
-  const faults: string[] = []
-  // A control that took itself away hands the focus on: to the control that opened the thing, or to what takes its place
-  if (rested.isGone && isFocusDropped) {
-    faults.push(
-      `pressing ${prepared.description} takes it away and leaves the focus on the page body`,
-    )
-  }
-  // A link to a place of the page that stays keeps the focus, which a browser's jump to the place gives to the body
-  if (!rested.isGone && isPlaceLink && rested.isFocusOnBody) {
-    faults.push(
-      `pressing ${prepared.description} leads to a place of the page and leaves the focus on the page body`,
-    )
-  }
+  const faults = focusFaultsOf(reading)
   const resting = restingFaultsOf(reading)
   // A press that threw what it was made on from under the pointer is named, once: at rest if it is still away
   if (resting.length === 0 && isThrown(kind, moves, answered.holdsPoint)) {
@@ -1589,6 +1609,32 @@ interface PassContext {
   readonly rules: StateRules
   /** Opens the page afresh and marks what is to be pressed. */
   readonly arrive: () => Promise<number>
+}
+
+/**
+ * Reads the page once a press has had {@link SETTLE_MS}, and again once it rests.
+ *
+ * @param surface - Where the specimen is pressed.
+ * @param specimen - The specimen's document.
+ * @param index - The control's number.
+ * @param prepared - The press as it was made.
+ * @returns The two reads, or none when the press loaded another document by either.
+ */
+async function readsAfterPress(
+  surface: PressSurface,
+  specimen: Frame,
+  index: number,
+  prepared: Extract<Prepared, { state: 'ready' }>,
+): Promise<{ answered: Answered; rested: Rested } | null> {
+  const point = [index, prepared.pointLeftPx, prepared.pointTopPx]
+  await surface.page.waitForTimeout(SETTLE_MS)
+  const answered = await inPage<Answered>(specimen, readAfterPress, point)
+  // A press that loaded another document leaves nothing to read
+  if (answered.isNavigated) {
+    return null
+  }
+  const rested = await inPage<Rested>(specimen, readRested, point)
+  return rested.isNavigated ? null : { answered, rested }
 }
 
 /**
@@ -1638,14 +1684,9 @@ async function pressOne(context: PassContext, index: number): Promise<Outcome> {
     prepared.pointTopPx,
   ])
   await pressAt(surface.page, mode, point.leftPx, point.topPx)
-  await surface.page.waitForTimeout(SETTLE_MS)
-  const answered = await inPage<Answered>(specimen, readAfterPress, [
-    index,
-    prepared.pointLeftPx,
-    prepared.pointTopPx,
-  ])
+  const read = await readsAfterPress(surface, specimen, index, prepared)
   // A press that loaded another document leaves nothing to read
-  if (answered.isNavigated) {
+  if (read === null) {
     return {
       state: 'pressed',
       faults: [],
@@ -1653,20 +1694,7 @@ async function pressOne(context: PassContext, index: number): Promise<Outcome> {
       focusSender: null,
     }
   }
-  const rested = await inPage<Rested>(specimen, readRested, [
-    index,
-    prepared.pointLeftPx,
-    prepared.pointTopPx,
-  ])
-  // A press that loaded another document by the time the page rests leaves nothing to read either
-  if (rested.isNavigated) {
-    return {
-      state: 'pressed',
-      faults: [],
-      isNavigated: true,
-      focusSender: null,
-    }
-  }
+  const { answered, rested } = read
   const restedPlace = await surface.windowPlace()
   // The focus is read once the control has gone and its animations are over, when a hand-over has had its time
   const isFocusDropped =

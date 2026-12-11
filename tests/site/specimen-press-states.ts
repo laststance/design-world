@@ -262,13 +262,53 @@ export async function readPressStates(
       ),
     )
   }
+  return [
+    ...faults,
+    ...(await readStage(page, address, mode, {
+      placeLinks: links.placeLinks,
+      focusSenders: controls.focusSenders,
+    })),
+  ]
+}
+
+/**
+ * Reads the presses of one specimen in its entry's stage: the links that lead to a place, and the controls whose press
+ * sent the focus elsewhere on its own page, on arrival and near the frame's foot. Those are the presses a browser
+ * answers with a scroll, which in a frame it carries out to the page around it.
+ *
+ * {@link readPressStates} calls it after the page's own states.
+ *
+ * @param page - The browser's page.
+ * @param address - The specimen's page.
+ * @param mode - A mouse or a finger.
+ * @param found - How many links lead to a place, and the descriptions of the controls that sent the focus elsewhere.
+ * @returns One line for each fault, none for a stage whose presses move nothing or a variant that no stage shows.
+ */
+async function readStage(
+  page: Page,
+  address: string,
+  mode: PressMode,
+  found: { placeLinks: number; focusSenders: readonly string[] },
+): Promise<string[]> {
   const stage = stageAddressOf(address)
-  // Only a press a browser answers with a scroll is pressed in the stage, and only a variant that a stage shows
-  if (
-    stage === null ||
-    (links.placeLinks === 0 && controls.focusSenders.length === 0)
-  ) {
-    return faults
+  const senders: PressPick = {
+    kind: 'described',
+    descriptions: found.focusSenders,
+  }
+  const stageReads: StateRead[] = [
+    ...(found.placeLinks > 0
+      ? [{ kind: 'links', state: 'arrival', pick: { kind: 'places' } } as const]
+      : []),
+    ...(found.focusSenders.length > 0
+      ? ([
+          { kind: 'controls', state: 'arrival', pick: senders },
+          { kind: 'controls', state: 'near-the-foot', pick: senders },
+        ] as const)
+      : []),
+  ]
+  // A variant that no stage shows, or one with no press a browser answers with a scroll, is not read in a stage
+  if (stage === null || stageReads.length === 0) {
+    return []
   }
   let frame: Frame | null = null
   const openTheStage = async (): Promise<void> => {
@@ -281,17 +321,7 @@ export async function readPressStates(
     }
     return frame
   })
-  const stageReads: StateRead[] = [
-    ...(links.placeLinks > 0
-      ? [{ kind: 'links', state: 'arrival', pick: { kind: 'places' } } as const]
-      : []),
-    ...(controls.focusSenders.length > 0
-      ? ([
-          { kind: 'controls', state: 'arrival', pick: senders },
-          { kind: 'controls', state: 'near-the-foot', pick: senders },
-        ] as const)
-      : []),
-  ]
+  const faults: string[] = []
   // Each read of the stage, on a fresh load of the entry page
   for (const { kind, state, pick } of stageReads) {
     const read = await readPresses(

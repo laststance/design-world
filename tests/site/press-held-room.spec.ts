@@ -121,53 +121,64 @@ async function readCross(
     const item = element.parentElement
     const words = item?.querySelector('.t')
     const labelBox = element.getBoundingClientRect()
-    const input = element.querySelector('input')
-    const parts: { box: DOMRect; style: CSSStyleDeclaration }[] = [
-      { box: labelBox, style: getComputedStyle(element) },
-    ]
-    const before = getComputedStyle(element, '::before')
-    // A drawn ::before stands where its own place in the label puts it
-    if (before.content !== 'none' && before.display !== 'none') {
-      parts.push({
-        box: new DOMRect(
-          labelBox.left + Number.parseFloat(before.left),
-          labelBox.top + Number.parseFloat(before.top),
-          Number.parseFloat(before.width),
-          Number.parseFloat(before.height),
-        ),
-        style: before,
-      })
+    // The parts of the cross that can paint: the label, a drawn ::before where its place in the label puts it, and the
+    // check box, which can draw a ring of its own
+    const partsOf = (): { box: DOMRect; style: CSSStyleDeclaration }[] => {
+      const before = getComputedStyle(element, '::before')
+      const input = element.querySelector('input')
+      const isBeforeDrawn =
+        before.content !== 'none' && before.display !== 'none'
+      return [
+        { box: labelBox, style: getComputedStyle(element) },
+        ...(isBeforeDrawn
+          ? [
+              {
+                box: new DOMRect(
+                  labelBox.left + Number.parseFloat(before.left),
+                  labelBox.top + Number.parseFloat(before.top),
+                  Number.parseFloat(before.width),
+                  Number.parseFloat(before.height),
+                ),
+                style: before,
+              },
+            ]
+          : []),
+        ...(input === null
+          ? []
+          : [
+              {
+                box: input.getBoundingClientRect(),
+                style: getComputedStyle(input),
+              },
+            ]),
+      ]
     }
-    // The check box can draw a ring of its own
-    if (input !== null) {
-      parts.push({
-        box: input.getBoundingClientRect(),
-        style: getComputedStyle(input),
-      })
-    }
-    const paintedLefts: number[] = []
-    // Each part that paints what is read
-    for (const { box, style } of parts) {
+    // Where a part's painting starts: a ring reaches out by its offset and its width; a ground covers its box
+    const paintedLeftOf = ({
+      box,
+      style,
+    }: {
+      box: DOMRect
+      style: CSSStyleDeclaration
+    }): number | null => {
       const ringWidth = Number.parseFloat(style.outlineWidth)
-      const hasGround = !/^(?:transparent|rgba\(.*, 0\))$/u.test(
-        style.backgroundColor,
-      )
-      // A ring reaches out by its offset and its width; a ground covers its box
-      if (
-        kind === 'outlines' &&
-        style.outlineStyle !== 'none' &&
-        ringWidth > 0
-      ) {
-        paintedLefts.push(
-          box.left - Number.parseFloat(style.outlineOffset) - ringWidth,
-        )
-      } else if (kind === 'grounds' && hasGround && box.width > 0) {
-        paintedLefts.push(box.left)
+      const hasRing = style.outlineStyle !== 'none' && ringWidth > 0
+      const hasGround =
+        !/^(?:transparent|rgba\(.*, 0\))$/u.test(style.backgroundColor) &&
+        box.width > 0
+      // The read asks for the rings or for the grounds
+      if (kind === 'outlines') {
+        return hasRing
+          ? box.left - Number.parseFloat(style.outlineOffset) - ringWidth
+          : null
       }
+      return hasGround ? box.left : null
     }
     return {
       wordsRight: words?.getBoundingClientRect().right ?? Number.NaN,
-      paintedLefts,
+      paintedLefts: partsOf()
+        .map(paintedLeftOf)
+        .filter((left) => left !== null),
       hit: { width: labelBox.width, height: labelBox.height },
     }
   }, what)
