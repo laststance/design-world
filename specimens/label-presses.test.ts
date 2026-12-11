@@ -32,7 +32,7 @@ function focusesOfPress(
   selector: string,
   init: MouseEventInit = {},
 ): (FocusOptions | undefined)[] {
-  const input = document.querySelector('input')
+  const input = document.querySelector<HTMLElement>('input, button')
   const element = document.querySelector(selector)
   // A page or a selector that finds nothing is a mistake of the test
   if (input === null || element === null) {
@@ -109,4 +109,38 @@ test('a press on a label whose check box has the focus already, or after the hol
   // Assert
   expect(focused).not.toContainEqual({ preventScroll: true })
   expect(released).not.toContainEqual({ preventScroll: true })
+})
+
+test('a press on a label that wraps the button of a switch focuses the button without a scroll', () => {
+  // Arrange
+  openPage(
+    '<label id="row">Test mode <button type="button" role="switch" aria-checked="false"></button></label>',
+  )
+
+  // Act
+  const focuses = focusesOfPress('#row')
+
+  // Assert
+  expect(focuses[0]).toEqual({ preventScroll: true })
+})
+
+test('a scroll of the box around a pressed label in the frames after the press is put back, so that a focus a component hands on moves nothing', () => {
+  // Arrange
+  openPage(
+    '<main style="overflow-y: auto"><label id="row">Test mode <input type="checkbox"></label></main>',
+  )
+  const main = document.querySelector('main')
+  const label = document.querySelector('#row')
+  label?.dispatchEvent(
+    new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
+  )
+
+  // Act
+  if (main !== null) {
+    main.scrollTop = 256
+    main.dispatchEvent(new Event('scroll'))
+  }
+
+  // Assert
+  expect(main?.scrollTop).toBe(0)
 })
