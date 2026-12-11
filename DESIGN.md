@@ -1755,9 +1755,17 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   removable items keeps a removed item's place, empty and dashed, so that Restore stays where it was (the pills, the
   tags, the token field's recipients); a part whose rows a press reorders takes `overflow-anchor: none` (the CSS grid's
   tiles, the tea shelf); a control that folds a sidebar stands where the fold does not carry it (the collapsible
-  sidebar's toggle at the header's start); and a notice docked flush with the window's foot
+  sidebar's toggle at the header's start); a notice docked flush with the window's foot
   keeps the page still a moment after a focus on its controls, which WebKit scrolled about 290px
-  (`specimens/cookie-consent-banner/docked-focus.ts`, #724). Test: `tests/site/specimen-presses.spec.ts`, every
+  (`specimens/cookie-consent-banner/docked-focus.ts`, #724); a focus that a press hands on scrolls only for a key
+  (`handFocusWherePressed` of `specimens/shared/hand-focus.ts`: the toast's Put back slid the page 486px to the row it
+  put back); a press that makes a page shorter keeps its height as room at the foot (a static specimen's document,
+  `specimens/summary-place.ts`, and a React panel, `holdHeight` of `specimens/shared/hold-height.ts`: the checklist set
+  aside took the cards 387px down at the page's end); parts that a choice swaps stand in one grid cell, the unseen ones
+  `visibility: hidden` (the colour roles, the role swatches' sentences, the confirmation's gate line); a page whose
+  parts a press opens below the window's top takes `overflow-anchor: none` (the avatar group, the outline view, the
+  content chunks, the onboarding checklist); and a select whose list takes the focus as it opens keeps the page round
+  its button (`holdPageAroundPress` of `specimens/label-presses.ts`). Test: `tests/site/specimen-presses.spec.ts`, every
   specimen page by a mouse at 1280px and a finger at 390px in each state of `tests/site/specimen-press-states.ts`, with
   the proof of each state on a page built wrong in that one way.
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue

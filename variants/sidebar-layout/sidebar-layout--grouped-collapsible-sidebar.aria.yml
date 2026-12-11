@@ -1,10 +1,3 @@
-- banner:
-  - button "Hide sidebar" [expanded]
-  - navigation "Breadcrumb":
-    - list:
-      - listitem:
-        - button "Pipelines"
-      - listitem: Schedules
 - navigation "Workspace":
   - button "Brindle Labs Team plan"
   - paragraph: Platform
@@ -39,6 +32,12 @@
       - link "Field trips":
         - /url: "#"
 - main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - button "Pipelines"
+      - listitem: Schedules
+  - button "Hide sidebar" [expanded]
   - heading "Schedules" [level=1]
   - status: Showing Schedules under Pipelines.
   - term: Open items

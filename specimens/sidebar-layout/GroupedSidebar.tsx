@@ -75,10 +75,8 @@ export default function GroupedSidebar(): ReactElement {
     <>
       <AppScreen
         hasRail={false}
-        // Every control stands in the sidebar and the top bar: the main area's words scroll in a phone's window, by the keyboard too
-        isMainTabStop
         start={
-          <div className={`${SIDEBAR_SLOT_CLASS} [--top-height:3rem]`}>
+          <div className={SIDEBAR_SLOT_CLASS}>
             <nav
               aria-label="Workspace"
               className={`${state.isSidebarOpen ? 'flex' : 'hidden'} ${SIDEBAR_PLACE_CLASS} ${SIDEBAR_CLASS}`}
@@ -100,30 +98,26 @@ export default function GroupedSidebar(): ReactElement {
             </nav>
           </div>
         }
-        top={
-          // The strip stands across the whole screen, above the sidebar's column, so that hiding or showing the sidebar
-          // moves nothing in it: in the main area the toggle and the breadcrumb went 256px to the side, off the pointer
-          // (#657)
-          <header className={STRIP_CLASS}>
-            <button
-              aria-controls="workspace-sidebar"
-              aria-expanded={state.isSidebarOpen}
-              aria-label={state.isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-              className={TOGGLE_CLASS}
-              data-specimen-start=""
-              onClick={() => {
-                dispatch({ type: 'toggle-sidebar' })
-              }}
-              ref={toggleRef}
-              type="button"
-            >
-              <ScreenIcon className="size-5" name="sidebar" />
-            </button>
-            <span aria-hidden="true" className="mx-1 h-5 w-px bg-white/15" />
-            <Breadcrumb currentId={state.currentId} dispatch={dispatch} />
-          </header>
-        }
       >
+        {/* The toggle stands at the strip's end, at the main area's right edge, which hiding or showing the sidebar does
+            not move: at the strip's start it went 256px to the side with the main area's left edge, off the pointer (#657) */}
+        <header className={STRIP_CLASS}>
+          <Breadcrumb currentId={state.currentId} dispatch={dispatch} />
+          <button
+            aria-controls="workspace-sidebar"
+            aria-expanded={state.isSidebarOpen}
+            aria-label={state.isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+            className={`${TOGGLE_CLASS} ml-auto`}
+            data-specimen-start=""
+            onClick={() => {
+              dispatch({ type: 'toggle-sidebar' })
+            }}
+            ref={toggleRef}
+            type="button"
+          >
+            <ScreenIcon className="size-5" name="sidebar" />
+          </button>
+        </header>
         <div className="flex flex-col gap-4 p-4">
           <div>
             <h1 className="text-xl font-semibold text-white">

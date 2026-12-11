@@ -880,6 +880,14 @@
     z-index: 1;
     justify-self: start;
   }
+  /* In a card under 17rem the window's words are wider than its column, and it reaches past the column's end: the gap
+     beside the strip gives up 6px, so that the window still stands 13px in from the room, its corner's distance
+     (specimen-shapes.spec.ts) */
+  @container (max-width: 17rem) {
+    .sp .moves .assembly {
+      gap: 8px;
+    }
+  }
   /* The assembly is 80% wide and 10% in from the left: a tenth of its container is an eighth of itself */
   .sp .moves:has(#sp-or-left:checked) .assembly {
     translate: -12.5% 0;
