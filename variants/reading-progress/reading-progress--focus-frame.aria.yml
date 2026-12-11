@@ -1,6 +1,6 @@
 - main:
   - heading "How a returned book finds its shelf" [level=1]
-  - paragraph: The frame sits on the block you are reading. Press Read to slide it to the next one, or press any block to move the frame without marking.
+  - paragraph: "The frame sits on the block you are reading. Press Read to slide it to the next one, or press any block to move the frame there: every block before the frame counts as read."
   - checkbox "Dim what is ahead" [checked]
   - text: Dim what is ahead
   - radiogroup "Where you are reading":
@@ -70,13 +70,13 @@
         - paragraph: "An empty ring: the frame has not come to this block, and nothing is marked."
       - listitem:
         - heading "Hover" [level=3]
-        - paragraph: "The pointer is over the ring: its edge turns light. Pressing it moves the frame without marking. A touch screen has no hover."
+        - paragraph: "The pointer is over the ring: its edge turns light. Pressing it moves the frame here, and the blocks before it count as read. A touch screen has no hover."
       - listitem:
         - heading "Press" [level=3]
         - paragraph: "A button or a finger is down on the ring: it turns darker."
       - listitem:
         - heading "Focus" [level=3]
-        - paragraph: "The keyboard is on a block: a blue outline runs round the whole block. The arrow keys move the frame, and nothing is marked."
+        - paragraph: "The keyboard is on a block: a blue outline runs round the whole block. The arrow keys move the frame, and the blocks before it count as read."
       - listitem:
         - heading "Frame on the block you read" [level=3]
         - paragraph: A blue frame with a glow and a dot in the ring sits on the block you are reading, with a Read button under it that slides the frame on.
