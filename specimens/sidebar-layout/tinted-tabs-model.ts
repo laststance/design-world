@@ -99,7 +99,12 @@ export const SPACES: readonly BrowserSpace[] = [
         ],
       },
     ],
-    looseTabs: [{ id: 't-packing', title: 'Packing list', icon: 'check' }],
+    // Two loose tabs, so that Trips opens with as many rows as Work and Home: the sidebar keeps one height for every
+    // space, and a space dot pressed in a short window moved with a list one row shorter (#657)
+    looseTabs: [
+      { id: 't-packing', title: 'Packing list', icon: 'check' },
+      { id: 't-tickets', title: 'Ferry tickets', icon: 'file' },
+    ],
   },
 ]
 
