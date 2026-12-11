@@ -80,11 +80,11 @@ export default function SaveBar({ initialState }: SpecimenProps): ReactElement {
     },
     SAVED_SHOWN_MS,
   )
-  // When the save has ended the buttons that had the focus are gone, so the focus goes back to the name
+  // When the save has ended the buttons that had the focus are gone, so the focus goes back to the name, with no scroll
   useEffect(() => {
     // Only the end of a save moves the focus
     if (state.phase === 'saved') {
-      nameBox.current?.focus()
+      nameBox.current?.focus({ preventScroll: true })
     }
   }, [state.phase])
   return (
@@ -193,8 +193,9 @@ export default function SaveBar({ initialState }: SpecimenProps): ReactElement {
       <SaveBarPill
         onReset={() => {
           dispatch({ type: 'reset' })
-          // The button that had the focus is about to leave, so the focus goes back to the name
-          nameBox.current?.focus()
+          // The button that had the focus is about to leave, so the focus goes back to the name, with no scroll: the
+          // page at its end scrolled up to the name, 610px under the mouse and 1299px under a finger (#657)
+          nameBox.current?.focus({ preventScroll: true })
         }}
         onSave={() => {
           dispatch({ type: 'save' })
