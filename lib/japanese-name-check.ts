@@ -206,18 +206,23 @@ function sectionText(blocks: readonly Element[], heading: Element): string {
 }
 
 /**
- * Reads the text of the element an address's fragment names: the section a heading opens, or the element itself (a
- * `<section>`, a glossary row).
+ * Reads the text of the section an address's fragment names: the section a heading opens (the fragment names the
+ * heading, an element inside it, or an element that wraps it, such as a `<section>`), or the element itself when it
+ * holds no heading (a glossary row). A fragment that names a menu, a sidebar or the foot, or the page's first heading
+ * or a part that holds it (`#content`), names no section: the title, the first heading and the lead are judged on their
+ * own.
  *
  * @param document - The page.
  * @param blocks - The page's blocks ({@link blocksOf}).
  * @param id - The fragment.
- * @returns The text; `undefined` when no element has the id or the name.
+ * @param firstHeading - The page's first heading ({@link firstHeadingOf}).
+ * @returns The section's text, the empty string for no section; `undefined` when no element has the id or the name.
  */
 function fragmentText(
   document: Document,
   blocks: readonly Element[],
   id: string,
+  firstHeading: Element | undefined,
 ): string | undefined {
   const target =
     document.getElementById(id) ??
@@ -228,7 +233,12 @@ function fragmentText(
   if (target === undefined || target === null) {
     return undefined
   }
-  const heading = target.closest(HEADINGS.join(', '))
+  const headings = HEADINGS.join(', ')
+  const heading = target.closest(headings) ?? target.querySelector(headings)
+  // A menu, a sidebar, the foot or the whole text is no section of the page
+  if (target.closest(BESIDE_THE_TEXT) !== null || heading === firstHeading) {
+    return ''
+  }
   return heading === null ? target.textContent : sectionText(blocks, heading)
 }
 
@@ -296,14 +306,16 @@ function verdictOfDocument(
   if (isRedirect(document, page.served)) {
     return { holds: false, fault: 'redirect' }
   }
+  const firstHeading = firstHeadingOf(document, blocks)
   const fragment = fragmentOf(item.url)
   const section =
-    fragment === undefined ? '' : fragmentText(document, blocks, fragment)
+    fragment === undefined
+      ? ''
+      : fragmentText(document, blocks, fragment, firstHeading)
   // A fragment that names nothing on the page cites no section
   if (section === undefined) {
     return { holds: false, fault: 'missing fragment' }
   }
-  const firstHeading = firstHeadingOf(document, blocks)
   const places: readonly [NamePlace, string][] = [
     ['title', document.title],
     ['first heading', firstHeading?.textContent ?? ''],

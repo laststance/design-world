@@ -78,23 +78,29 @@ test('passes a name that stands in the section its fragment names, with the sect
   ])
 })
 
-test('flags a name that stands only in a menu, a sidebar or the foot of the page', async () => {
+test('flags a name that stands only in a menu, a sidebar, a list or the foot between the first heading and the next, or only in a sidebar of a cited section', async () => {
   // Arrange
   const page = {
-    html: '<title>部品一覧</title><nav><ul><li>トースト</li></ul></nav><main><h1>部品一覧</h1><p>ボタンとリンク。</p><aside><h2>関連</h2><p>スケルトン</p></aside></main><footer><p>ドロワー</p></footer>',
+    html: '<title>部品一覧</title><main><h1>部品一覧</h1><nav><ul><li>トースト</li></ul></nav><aside><p>スケルトン</p></aside><p>ボタンとリンク。</p><ul><li>バッジ</li></ul><footer><p>ドロワー</p></footer><h2 id="通知">通知</h2><p>短い知らせ。</p><aside><p>スナックバー</p></aside><h2 id="次">次</h2></main>',
     served: 'https://example.com/components',
   }
   const url = 'https://example.com/components'
 
   // Act
-  const verdicts = await Promise.all(
-    ['トースト', 'スケルトン', 'ドロワー'].map(async (name) =>
+  const verdicts = await Promise.all([
+    ...['トースト', 'スケルトン', 'バッジ', 'ドロワー'].map(async (name) =>
       verdictOf({ entry: 'toast', name, url }, page),
     ),
-  )
+    verdictOf(
+      { entry: 'snackbar', name: 'スナックバー', url: `${url}#通知` },
+      page,
+    ),
+  ])
 
   // Assert
   expect(verdicts).toEqual([
+    { holds: false, fault: 'elsewhere' },
+    { holds: false, fault: 'elsewhere' },
     { holds: false, fault: 'elsewhere' },
     { holds: false, fault: 'elsewhere' },
     { holds: false, fault: 'elsewhere' },
@@ -254,6 +260,40 @@ test('flags a fragment that names no element of the page, and a name that stands
   // Assert
   expect(verdicts).toEqual([
     { holds: false, fault: 'missing fragment' },
+    { holds: false, fault: 'elsewhere' },
+    { holds: true, place: 'section' },
+  ])
+})
+
+test('flags a fragment that names a menu item, the first heading or the part that holds the whole text, and passes one that names a part wrapping one section', async () => {
+  // Arrange
+  const page = {
+    html: '<title>部品</title><nav><a id="メニュー" href="/toast">トースト</a></nav><main id="content"><h1 id="部品">部品</h1><p>画面の部品。</p><h2 id="一覧">一覧</h2><p>トーストとスナックバー。</p><section id="通知"><h2>通知</h2><p>スナックバーは短い知らせ。</p></section></main>',
+    served: 'https://example.com/parts',
+  }
+  const url = 'https://example.com/parts'
+
+  // Act
+  const verdicts = await Promise.all([
+    verdictOf(
+      { entry: 'toast', name: 'トースト', url: `${url}#メニュー` },
+      page,
+    ),
+    verdictOf(
+      { entry: 'toast', name: 'トースト', url: `${url}#content` },
+      page,
+    ),
+    verdictOf({ entry: 'toast', name: 'トースト', url: `${url}#部品` }, page),
+    verdictOf(
+      { entry: 'snackbar', name: 'スナックバー', url: `${url}#通知` },
+      page,
+    ),
+  ])
+
+  // Assert
+  expect(verdicts).toEqual([
+    { holds: false, fault: 'elsewhere' },
+    { holds: false, fault: 'elsewhere' },
     { holds: false, fault: 'elsewhere' },
     { holds: true, place: 'section' },
   ])

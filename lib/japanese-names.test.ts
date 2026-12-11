@@ -169,6 +169,23 @@ const NO_NAME_REASONS = [
   'no page names it',
 ] as const
 
+/**
+ * Tells whether an address is a search API's answer (MediaWiki's `api.php`, a `srsearch` query): a list of hits that
+ * no reader opens, which names no page that was read.
+ *
+ * @param address - An address of the ledger.
+ * @returns Whether it is a search API's answer.
+ *
+ * @example
+ * ```ts
+ * isSearchApiAddress('https://ja.wikipedia.org/w/api.php?action=query&list=search&srsearch=Empty%20state') // => true
+ * ```
+ */
+function isSearchApiAddress(address: string): boolean {
+  const { pathname, searchParams } = new URL(address)
+  return pathname.endsWith('/api.php') || searchParams.has('srsearch')
+}
+
 /** The pages searched for the Japanese name of each entry that has none (`lib/japanese-names-searched.json`). */
 const SEARCHED_PAGES = z.strictObject({
   entries: z.array(
@@ -177,8 +194,16 @@ const SEARCHED_PAGES = z.strictObject({
       entry: z.string(),
       /** Why no name was taken. */
       reason: z.enum(NO_NAME_REASONS),
-      /** The Japanese pages opened in the search, each a full https address. */
-      searched: z.array(z.url({ protocol: /^https$/u })).min(1),
+      /** The Japanese pages opened in the search, each a full https address of a page, never a search API's answer. */
+      searched: z
+        .array(
+          z
+            .url({ protocol: /^https$/u })
+            .refine((address) => !isSearchApiAddress(address), {
+              error: 'is the answer of a search API, no page that was read',
+            }),
+        )
+        .min(1),
     }),
   ),
 })
@@ -214,4 +239,33 @@ test('names the pages searched and the reason for each entry with no Japanese na
     rowsOfNoUnnamedEntry: [],
     rowsTwice: [],
   })
+})
+
+test("refuses a ledger row whose searched pages are a search API's answers, and takes one that names the pages read", () => {
+  // Arrange
+  const rows = [
+    {
+      entry: 'empty-state',
+      reason: 'no page names it',
+      searched: [
+        'https://ja.wikipedia.org/w/api.php?action=query&list=search&srsearch=Empty%20state',
+      ],
+    },
+    {
+      entry: 'empty-state',
+      reason: 'no page names it',
+      searched: [
+        'https://ja.wikipedia.org/w/index.php?search=Empty+state',
+        'https://design.digital.go.jp/dads/components/',
+      ],
+    },
+  ]
+
+  // Act
+  const verdicts = rows.map(
+    (row) => SEARCHED_PAGES.safeParse({ entries: [row] }).success,
+  )
+
+  // Assert
+  expect(verdicts).toEqual([false, true])
 })
