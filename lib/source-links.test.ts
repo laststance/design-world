@@ -468,6 +468,7 @@ test('every host whose bot wall may pass unread is named once, with the day a ru
     'dribbble.com',
     'land-book.com',
     'namethatui.com',
+    'pageflows.com',
     'webdesign.tutsplus.com',
   ])
   expect(rowsWithoutADay).toEqual([])
