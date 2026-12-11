@@ -731,31 +731,22 @@ function measureInPage(
   }
 
   /**
-   * Centres a target in the areas round it ({@link centreInAreas}) and says whether that placed it where a finger can be
-   * measured without the page's scroll: a target in a box fixed to the window once it is on the screen (a box taken for
-   * fixed that moves with the page shows its target only after the page's scroll), any other once it lies wholly in the
-   * clear band, as a target with no area round it is left where it stands.
-   */
-  const isPlacedByAreas = (
-    target: Element,
-    areas: readonly { area: Element }[],
-  ): boolean => {
-    centreInAreas(target, areas)
-    const box = target.getBoundingClientRect()
-    return isInFixedBox(target) ? isOnScreen(box) : isInClearBand(box)
-  }
-
-  /**
    * Brings a target to the middle of the screen, as the finger's scan does, and sends the `scroll` event of each area round
    * it that moved: the browser would send it with the next frame, and this function runs in one task. A target with no
    * scrollable ancestor that already lies wholly inside the clear band stays where it is, avoiding redundant scrolls on
-   * long lists such as `/atlas/a-z` (#77). A target inside areas that scroll is first brought to the middle of those
-   * areas alone, and the page stays where it is when that places it ({@link isPlacedByAreas}): `scrollIntoView` scrolls
-   * the page too, and on a long page each scroll of it costs a layout and a hit test of the whole page, so that the rows
-   * of the page tree, a panel of its own, cost five times as much on the Components index as with the page short (#644).
-   * The page's scroll also moves what a fixed box is placed by, so that the HUD settings card, which hangs from its bar,
-   * shrank under the row the scan aimed at (#725). A target its areas do not place is brought to the middle of the
-   * screen as any other target is, so that no target is lost to the scan.
+   * long lists such as `/atlas/a-z` (#77).
+   *
+   * A target inside areas that scroll is first brought to the middle of those areas alone ({@link centreInAreas}), and
+   * the page stays where it is when that places it: a target in a box fixed to the window once it is on the screen, any
+   * other once it lies wholly in the clear band. `scrollIntoView` scrolls the page too, which costs WebKit a style and
+   * layout pass of the whole page for each target (the rows of the page tree, a panel of its own: the Components index
+   * took 13.3 s with it and 11.0 s without, #644), and moves what a fixed box is placed by, so that the HUD settings card,
+   * which hangs from its bar, shrank under the row the scan aimed at (#725).
+   *
+   * A target its areas do not place is brought to the middle of the screen as before, so that no target is lost to the
+   * scan: one outside a fixed box from where its areas stood, since centring moved them for nothing (a hidden input that
+   * is fixed to the window's corner, and pressed through its label, does not move with them, and its label would be
+   * carried to the screen's edge).
    */
   const bringToMiddle = (target: Element): void => {
     const areasBefore = scrollAreasAround(target)
@@ -766,8 +757,19 @@ function measureInPage(
     ) {
       return
     }
+    const isFixed = isInFixedBox(target)
+    centreInAreas(target, areasBefore)
+    const box = target.getBoundingClientRect()
     // The areas round the target place it, or the page scrolls too
-    if (!isPlacedByAreas(target, areasBefore)) {
+    if (isFixed ? !isOnScreen(box) : !isInClearBand(box)) {
+      // A target outside a fixed box goes to the middle from where its areas stood
+      if (!isFixed) {
+        // Each area goes back to where it was
+        for (const { area, left, top } of areasBefore) {
+          area.scrollLeft = left
+          area.scrollTop = top
+        }
+      }
       target.scrollIntoView({
         block: 'center',
         inline: 'center',
