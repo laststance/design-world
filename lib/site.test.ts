@@ -12,11 +12,11 @@ import {
 } from './site.ts'
 import type { Section } from './site.ts'
 
-test('says in its one sentence what every entry gives, what it is used for and the variants it has, and promises no running variant to an entry whose variants are not shown', () => {
+test('says to every visitor, developer or not, what they do here: describe a thing they have seen and cannot name, and find the name to give a coding agent', () => {
   // Arrange
-  // The default meta description and the social card's subtitle, which every page without its own description carries
+  // The home page's lead, the default meta description, the social card's subtitle and the summary line of llms.txt
   const expectedDescription =
-    'Interface patterns for developers who build UI with a coding agent: each entry names a pattern and says what it is used for.'
+    'Seen something on a screen that you cannot name? Describe it in your own words and find the name to give a coding agent.'
 
   // Act
   const description = SITE_DESCRIPTION

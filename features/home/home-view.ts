@@ -9,22 +9,25 @@ import {
 } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
-import { ABOUT_PAGES } from '../../lib/site.ts'
+import { ABOUT_PAGES, SITE_DESCRIPTION } from '../../lib/site.ts'
 import { entriesInAreasLine } from '../indexes/index-lists.ts'
 import { variantTile } from '../variants-index/variants-index-view.ts'
 
 /** The home page's title: the tab's words, the name of its link in the page tree and its entry in search. */
 export const HOME_TITLE = 'Design World'
 
-/** The home page's one headline, set at the display step: what the site is for, in a reader's words. */
-export const HOME_HEADLINE = 'The right name for every interface part'
+/**
+ * The home page's one headline, set at the display step: what the site is for, as the question of a person who has
+ * seen a thing and cannot name it, which the lead and the search field under it answer.
+ */
+export const HOME_HEADLINE = 'What is that thing called?'
 
 /**
- * The home page's lead under the headline, which is also the page's description for a search engine
- * (`content/index.mdx` says the same words, and `home-view.test.ts` fails when the two differ).
+ * The home page's lead under the headline: the site's sentence, so that the page, its description for a search engine
+ * (`content/index.mdx` says the same words, and `home-view.test.ts` fails when the two differ), its social card and
+ * `llms.txt` say one thing.
  */
-export const HOME_LEAD =
-  'Interface patterns for developers who build UI with a coding agent. Each entry names a pattern and says what it is used for.'
+export const HOME_LEAD = SITE_DESCRIPTION
 
 /**
  * The heading of the home page's list of areas: the one name the top bar, the footer, the 404 and the Atlas index give

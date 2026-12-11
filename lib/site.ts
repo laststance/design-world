@@ -1,9 +1,16 @@
 /** The name the site goes by: in the document title, the header and the social cards. */
 export const SITE_NAME = 'Design World'
 
-/** What the site is, in one sentence: the default meta description and the social card's subtitle. */
+/**
+ * What a visitor does here, in the words they read first: they have seen a thing and cannot name it, they describe it,
+ * and they get the name a coding agent needs ({@link PURPOSE}, said to the visitor).
+ *
+ * The home page's lead ({@link HOME_LEAD} of `features/home/home-view.ts`, and the description of
+ * `content/index.mdx`), the default meta description, the social card's subtitle and the line under the site's name in
+ * `llms.txt`. At most 139 characters, so that a card shows it whole (`social-cards.test.ts`).
+ */
 export const SITE_DESCRIPTION =
-  'Interface patterns for developers who build UI with a coding agent: each entry names a pattern and says what it is used for.'
+  'Seen something on a screen that you cannot name? Describe it in your own words and find the name to give a coding agent.'
 
 /**
  * What the search dialog asks for in its field, and what every control that opens the dialog says before the reader

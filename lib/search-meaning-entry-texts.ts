@@ -111,7 +111,7 @@ function pageDetailText(catalog: Catalog, page: SitePage): string {
  *
  * @example
  * ```ts
- * pageBagTexts(loadCatalog(), shownPages(loadCatalog())[0]!)[0] // => 'Design World. Interface patterns …'
+ * pageBagTexts(loadCatalog(), shownPages(loadCatalog())[0]!)[0] // => 'Design World. Seen something on a screen …'
  * ```
  */
 export function pageBagTexts(

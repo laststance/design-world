@@ -114,7 +114,10 @@ for (const width of WIDTHS_PX) {
     // Assert
     await expect(opening.getByRole('heading', { level: 1 })).toHaveCount(1)
     await expect(
-      opening.getByText('Interface patterns for developers'),
+      opening.getByText(
+        'Seen something on a screen that you cannot name? Describe it in your own words and find the name to give a coding agent.',
+        { exact: true },
+      ),
     ).toBeVisible()
     await expect(opening.getByRole('listitem').first()).toContainText(
       'entries in',
