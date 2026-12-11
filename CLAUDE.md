@@ -353,8 +353,8 @@ What the agents take from it:
   its page) and, for an entry read in every system, "no equivalent" for each system without the thing (`entryMarkdown`).
   Made for another kind of query than the description sets, it was judged by round 15's rule: B as a guard, and a set
   built from the catalog, `pnpm search:dev --system-names` (`systemNameQueries` of `lib/system-names.ts`: each name a
-  design system gives a live entry, 239, one left out that leads to two entries). With the 71 readings of this round
-  on `main`'s index (e0b662e0) the entry stood first for 189 of them and in the first three for 205, and a page that is
+  design system gives a live entry, 239, one left out that leads to two entries). With the 71 readings (54 of them
+  read in this round) on `main`'s index (e0b662e0) the entry stood first for 189 of them and in the first three for 205, and a page that is
   no entry first for 6; with the names in the copy 203, 223 and 2 (of the 118 names the entry did not go by already, 73
   and 89 to 84 and 102). B stayed at 846 of 918 (English 421, Japanese 425), one row moving from 18th to 17th; A went
   from 799 to 798 (English 391 to 390: one question from 3rd to 4th); first one and first twelve as they were in both.
