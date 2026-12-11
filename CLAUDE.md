@@ -691,11 +691,23 @@ no-preference`.
     thirteen categories and the pages of the sources that hold it: names and addresses only, never a definition or a
     sentence of a source. A row's destination is never stored: `destinationsOf` finds the live entries whose title or
     other name matches a name of the row (an all-caps acronym such as `CART` matches only an all-caps name, never an
-    ordinary word like `Cart`). `inventory.test.ts` counts the file (rows, rows of each category, rows with a
-    destination) and fails on a row twice, on a name two rows share, on a live entry no row names and on a NameThatUI
-    name that is no row. The file stands among the paths Tailwind leaves out (`sourcesLeftOutOfStyles`): its names
-    (`container`, `table`) would write rules. A new row is a new line of the file made from the sources, never a name
-    thought up.
+    ordinary word like `Cart`, and code such as `<em>` only code, never the unit Em). `inventory.test.ts` counts the
+    file (rows, rows of each category, rows with a destination) and fails on a row twice, on a name two rows share, on a
+    live entry no row names and on a NameThatUI name that is no row. The file stands among the paths Tailwind leaves out
+    (`sourcesLeftOutOfStyles`): its names (`container`, `table`) would write rules. A new row is a new line of the file
+    made from the sources, never a name thought up.
+  - `scripts/build-inventory.py` writes `inventory.json` (`python3 -I scripts/build-inventory.py`, after `pnpm install`:
+    Refero's three lists and the Dribbble tags the picks cite are read in headless Chromium, with no sign-in). It keeps
+    every page it fetches and the record of its run (what it dropped and why, the joins it refused) in a work folder
+    outside the repository (`--work`, `~/.cache/design-world/inventory` by default), and writes the same rows again from
+    that cache (the day and the check of the unreadable galleries are live). It keeps only names a source gives to an
+    interface thing or a moment a reader meets: no DOM event, no media feature, none of MDN's elements of the page's
+    head, its scripts, web components or obsolete ones, no abstract ARIA role, of MDN's attributes only the ones that
+    name a state or a part a reader meets, a gallery's heading without its marketing words ("Tooltip Design" is
+    Tooltip), and a name MDN writes as code is one row with another
+    source's name that folds alike only when both name one kind of thing (`<address>` and Mobbin's Address screen are
+    two rows; `inventory.test.ts` lists each such pair). The file's `capturesAndTrials` says why the owner's captures
+    and trials are no source of their own: their names are the rows of the entries `source-ledger.json` sends them to.
   - The colour maths of the colour specimens, each with its unit test and each the one place that does it: `colour-vision.ts`
     (sRGB, OKLab and the Machado simulation of deuteranopia and protanopia, with the OKLab distance), `palette-search.ts`
     (the seeded search that chooses a categorical palette), `oklch-gamut.ts` (OKLCH to sRGB, the largest chroma sRGB can
