@@ -77,8 +77,8 @@ export const POLICY_LIST_CLASS = 'grid gap-3'
 export const FOOTER_ACTIONS_CLASS = 'flex flex-wrap items-center gap-3'
 
 /**
- * The notice that stays at the foot of the window while the page scrolls under it, and rests above the footer at the
- * end. It comes in and goes out as a card does: it fades and rises 8px over 200ms on `ease-out` where motion is
+ * The notice that stays at the foot of the window while the page scrolls under it, and rests under the state key at the
+ * page's end. It comes in and goes out as a card does: it fades and rises 8px over 200ms on `ease-out` where motion is
  * welcome (the curve the banner strip's fade takes), from the
  * slot's `data-closed` ({@link NOTICE_SLOT_CLASS}), which the slot sets while the notice is on its way out and for the
  * frame before it comes back. It stands at layer 10, under the scrim and the dialog that its own button opens.
@@ -90,6 +90,13 @@ export const FOOTER_ACTIONS_CLASS = 'flex flex-wrap items-center gap-3'
  */
 export const DOCKED_CLASS =
   'sticky z-10 [&_*]:-scroll-mb-16 motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out group-data-closed/notice:translate-y-2 group-data-closed/notice:opacity-0'
+
+/**
+ * Where a card docked to the window's foot stands: 16px above the foot while the page scrolls under it, and with 16px
+ * of its own below it in the page's flow, so that at the page's end it rests 16px above the foot as well, under the
+ * state key and clear of it. With no room of its own below it, the card was lifted 16px over the key's foot there.
+ */
+export const CARD_DOCK_CLASS = 'bottom-4 mb-4'
 
 /**
  * The slot the page puts the first layer in: a box of no size of its own, so that the docked notice inside it still

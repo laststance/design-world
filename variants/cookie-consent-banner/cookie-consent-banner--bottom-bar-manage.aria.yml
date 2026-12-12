@@ -10,13 +10,6 @@
     - listitem: Rye loaf 4.20
     - listitem: Cardamom bun 2.80
     - listitem: Seed crackers 3.50
-  - region "Cookie notice":
-    - heading "A word about cookies" [level=2]
-    - paragraph: We use necessary cookies to make the shop work. We would like to use others to count visits, remember your settings and show our offers on other sites, but only if you accept.
-    - link "Read the cookie policy":
-      - /url: "#cookie-policy"
-    - button "Accept all cookies"
-    - button "Manage cookies"
   - region "Cookie policy (sample)":
     - heading "Cookie policy (sample)" [level=2]
     - list:
@@ -32,7 +25,7 @@
       - listitem:
         - heading "Marketing cookies" [level=3]
         - paragraph: Offers on other sites, 90 days
-  - button "Cookie settings"
+  - button "Cookie settings" [disabled]
   - paragraph: A made-up shop for this sample.
   - region "States":
     - heading "States" [level=2]
@@ -59,3 +52,10 @@
       - listitem:
         - heading "Brought back" [level=3]
         - paragraph: Cookie settings in the footer brings the notice back, so that taking an answer back is as easy as giving it.
+  - region "Cookie notice":
+    - heading "A word about cookies" [level=2]
+    - paragraph: We use necessary cookies to make the shop work. We would like to use others to count visits, remember your settings and show our offers on other sites, but only if you accept.
+    - link "Read the cookie policy":
+      - /url: "#cookie-policy"
+    - button "Accept all cookies"
+    - button "Manage cookies"

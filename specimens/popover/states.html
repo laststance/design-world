@@ -39,9 +39,9 @@
     <section class="cell">
       <h2 class="state">Open</h2>
       <p class="note">
-        The popover as it stands open, drawn here as a picture. The arrow points
-        at the trigger; press the Closed sample to open and close it with Done,
-        Escape or a click outside.
+        The popover as it stands open, drawn here as a picture: it hangs under
+        its trigger, whose arrow turns up while it is open. Press the Closed
+        sample to open and close it with Done, Escape or a click outside.
       </p>
       <div class="pop" inert aria-hidden="true">
         <span class="btn" aria-expanded="true">
@@ -58,8 +58,8 @@
     <section class="cell">
       <h2 class="state">Placed above</h2>
       <p class="note">
-        With no room below, the popover flips above its trigger and the arrow
-        points down.
+        With no room below, the popover flips above its trigger, as the live one
+        does near the window's foot.
       </p>
       <div class="pop up">
         <div class="bub">
@@ -394,9 +394,8 @@
   /* The live popover (#658): the trigger opens it, and Done, Escape, a press outside it or the trigger again closes it,
      with no script of its own. It stands under the trigger, from its left edge, over the place that says "The popover
      opens here", inside the window (DESIGN.md, "A static specimen's popover stands at the control that opened it");
-     where the browser cannot place a box by the trigger, it stands in the middle of the window. Its arrow is the
-     picture's only: a popover flipped above its trigger would point the wrong way. It fades in and out where it stands,
-     as one box, so that no line of it is drawn past its border while it moves. */
+     where the browser cannot place a box by the trigger, it stands in the middle of the window. It fades in and out
+     where it stands, as one box, so that no line of it is drawn past its border while it moves. */
   .sp .bub[popover] {
     position: fixed;
     inset: 0;
@@ -415,9 +414,6 @@
     .sp .bub[popover]:popover-open {
       opacity: 0;
     }
-  }
-  .sp .bub[popover]::before {
-    display: none;
   }
   @supports (anchor-name: --pop-trigger) {
     .sp .pop > [popovertarget='pop-closed'] {
@@ -453,25 +449,12 @@
     background: #1f1f1f;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   }
-  .sp .bub::before {
-    content: '';
-    position: absolute;
-    top: -8px;
-    left: 24px;
-    width: 14px;
-    height: 14px;
-    border-top: 1px solid #7a7a7a;
-    border-left: 1px solid #7a7a7a;
-    background: #1f1f1f;
-    transform: rotate(45deg);
-  }
+  /* No bubble draws an arrow of its own, the pictures as the live one: CSS cannot tell a popover's parts which side a
+     fallback flipped it to, and an arrow drawn from both the trigger and the popover stood apart from them once the page
+     scrolled in Firefox and WebKit. The live popover had none beside a picture with one (pr742-dr-110); the trigger's
+     own arrow, which turns up while the popover is open, says which control it belongs to. */
   .sp .up .bub {
     margin: 0 0 12px;
-  }
-  .sp .up .bub::before {
-    top: auto;
-    bottom: -8px;
-    transform: rotate(225deg);
   }
   .sp .bt {
     display: flex;

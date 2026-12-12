@@ -109,9 +109,11 @@
         </div>
       </div>
       <p class="note">
-        Press More, or Enter or Space on it, and the panel opens under it.
-        Escape, a press outside or More again closes it, and the focus goes back
-        to More. The picture under the bar holds the panel open as it stands.
+        Press More, or Enter or Space on it, and the panel opens under it, or
+        above it where the window has no room below. Escape, a press outside or
+        More again closes it, and the focus goes back to More. The picture under
+        the bar holds the panel open, and steps aside while the live one is
+        open.
       </p>
     </section>
     <section class="cell">
@@ -135,7 +137,8 @@
       </nav>
       <p class="note">
         On a narrow screen the links fold into one Menu button. Press it to open
-        the panel under it; Escape or a press outside closes it.
+        the panel under it, or above it where the window has no room below;
+        Escape or a press outside closes it.
       </p>
     </section>
   </div>
@@ -417,6 +420,12 @@
   }
   .sp .pic .bar {
     overflow: clip;
+  }
+  /* While the live panel is open the picture of it keeps its room and is not drawn: the live panel opens over the cell's
+     picture, and two copies of Reports, Exports and Settings read as one list of five (pr742-mi-101, pr742-vl-101) */
+  .sp .cell:has(.panel:popover-open) > .pic,
+  .sp .cell:has(.panel:popover-open) > .pic .panel {
+    visibility: hidden;
   }
   .sp .pic .under {
     display: flex;

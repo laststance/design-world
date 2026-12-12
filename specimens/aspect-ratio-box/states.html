@@ -31,7 +31,6 @@
         <div class="choice-pane is-ratio-none">
           <h3 class="state">Without a ratio: the text jumps</h3>
           <div class="twin none-twin">
-            <i class="ruler" aria-hidden="true"></i>
             <figure class="mini">
               <div
                 class="sheet"
@@ -64,7 +63,6 @@
         <div class="choice-pane is-ratio-set">
           <h3 class="state">With aspect-ratio: the hole is reserved</h3>
           <div class="twin ratio-twin">
-            <i class="ruler" aria-hidden="true"></i>
             <figure class="mini">
               <div
                 class="sheet"
@@ -367,20 +365,20 @@
     outline: 1px dashed #8a8a8a;
   }
 
-  /* The dashed line stands where the caption started: 1 px border, 8 px padding, the slot, 8 px gap. */
-  .sp .ruler {
+  /* The dashed line stands where the caption started, across both pages: the first caption draws it from where the
+     caption stands (an absolute box with no top keeps its place in the flow), so that it follows the slot's height at
+     every width, 4px above the caption's box, clear of its letters. A line at a fixed 79px crossed the tops of both
+     captions wherever the pages were narrower than 130px (pr652-dr-103, pr652-vl-104). */
+  .sp :is(.none-twin, .ratio-twin) > .mini:first-of-type .cap::before {
+    content: '';
+    display: block;
     position: absolute;
     left: 0;
     right: 0;
     height: 0;
+    margin-top: -4px;
     border-top: 1px dashed #ff9d9d;
     pointer-events: none;
-  }
-  .sp .none-twin .ruler {
-    top: 16px;
-  }
-  .sp .ratio-twin .ruler {
-    top: 79px;
   }
 
   /* Ratios of one width: three columns hold five boxes three over two with no lone box */

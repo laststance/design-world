@@ -89,8 +89,8 @@
           - /url: "#sp-top"
       - listitem:
         - button "More"
-  - paragraph: Press More, or Enter or Space on it, and the panel opens under it. Escape, a press outside or More again closes it, and the focus goes back to More. The picture under the bar holds the panel open as it stands.
+  - paragraph: Press More, or Enter or Space on it, and the panel opens under it, or above it where the window has no room below. Escape, a press outside or More again closes it, and the focus goes back to More. The picture under the bar holds the panel open, and steps aside while the live one is open.
   - heading "Mobile collapsed" [level=2]
   - navigation "Sections collapsed for a phone":
     - button "Menu"
-  - paragraph: On a narrow screen the links fold into one Menu button. Press it to open the panel under it; Escape or a press outside closes it.
+  - paragraph: On a narrow screen the links fold into one Menu button. Press it to open the panel under it, or above it where the window has no room below; Escape or a press outside closes it.

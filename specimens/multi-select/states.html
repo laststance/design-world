@@ -361,6 +361,12 @@
   .sp .ms-pic .lst {
     width: min(22rem, 100%);
   }
+  /* While the live list is open the picture of it keeps its room and is not drawn: the live list hangs over the Open
+     cell, and on a phone the page read Design, Billing, Urgent, Archive and then the picture's same four rows (#855;
+     DESIGN.md, "A live popover never lies over the held picture of itself") */
+  .sp:has(#ms-list:popover-open) .ms-pic {
+    visibility: hidden;
+  }
   .sp .trg {
     display: flex;
     flex-wrap: wrap;
@@ -487,13 +493,13 @@
     .sp .ms > .trg {
       anchor-name: --ms-field;
     }
+    /* As wide as its field, so that it hangs from the field's two edges and stays inside the card: at 22rem it was 44px
+       wider than a phone's field and ran past the card to the window's edge (pr742-vl-105) */
     .sp .lst[popover] {
       position-anchor: --ms-field;
       position-area: bottom span-right;
-      position-try-fallbacks:
-        flip-block,
-        flip-inline,
-        flip-block flip-inline;
+      position-try-fallbacks: flip-block;
+      width: anchor-size(width);
       inset: auto;
       margin: 4px 0;
     }

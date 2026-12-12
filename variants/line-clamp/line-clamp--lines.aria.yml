@@ -11,7 +11,7 @@
     - radio "3"
     - text: "3"
   - 'heading "No clamp: the whole text" [level=3]'
-  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point, and most of it took less than an hour."
+  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point, and most of it took less than an hour. The one job that did not, a cupboard door that had dropped on its hinges, gets a page of its own at the end, with the screws that fixed it and the ones that did not."
   - paragraph: The block is as tall as its text, so in a list or a grid every item has its own height.
   - heading "Cut by characters or by lines" [level=2]
   - paragraph: Cut at 88 characters, in a wide and a narrow card
@@ -25,17 +25,17 @@
   - paragraph: "No clamp: the footers sit at different heights"
   - paragraph: Hinge
   - paragraph: A short description.
-  - paragraph: Open
+  - paragraph: Took 10 minutes
   - paragraph: Drawer
   - paragraph: A much longer description that runs on for several lines because nobody limited it.
-  - paragraph: Open
+  - paragraph: Took an hour
   - paragraph: Clamped to 2 lines with the height of 2 lines reserved
   - paragraph: Hinge
   - paragraph: A short description.
-  - paragraph: Open
+  - paragraph: Took 10 minutes
   - paragraph: Drawer
   - paragraph: A much longer description that runs on for several lines because nobody limited it.
-  - paragraph: Open
+  - paragraph: Took an hour
   - paragraph: Reserving the height of the maximum keeps a short description from pulling its footer up, so nothing jumps when the text arrives.
   - heading "The cut text must stay reachable" [level=2]
   - paragraph: "Collapsed: 3 lines"

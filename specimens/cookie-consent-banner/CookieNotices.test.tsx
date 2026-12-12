@@ -226,6 +226,20 @@ test('Cookie settings in the footer brings the notice back after an answer', asy
   expect(noticeRegion()).not.toBeNull()
 })
 
+test('Cookie settings takes no press while the bottom bar shows, and takes one again once the bar is answered', async () => {
+  // Arrange
+  await draw(BottomBarManage)
+  const settings = buttonNamed('Cookie settings')
+  const idleWhileShown = settings.matches(':disabled')
+
+  // Act
+  await press(buttonNamed('Accept all cookies'))
+
+  // Assert
+  expect(idleWhileShown).toBe(true)
+  expect(settings.matches(':disabled')).toBe(false)
+})
+
 test('a specimen opened closed shows no notice and still has Cookie settings', async () => {
   // Arrange
   await draw(CornerAcceptReject, 'closed')
