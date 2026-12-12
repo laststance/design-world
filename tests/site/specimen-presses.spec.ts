@@ -375,6 +375,27 @@ test(
   },
 )
 
+// protects=a press that lays a layer over the whole window (the backdrop of a modal menu) sends the controls after it to a fresh load, where each is pressed and judged (#850: the read checked each control under such a backdrop one by one, a quarter of a table's 100s in WebKit, and a part of five pages ran past its 200s); fails_when=a control under such a layer is never pressed, or the fault of its press on the fresh load goes unnamed; no_claim=a layer over part of the window, whose controls are still checked one by one
+test(
+  'the control read presses on a fresh load each control that a backdrop over the whole window lies over after a press, and names the one whose press moves it',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const backdropped = tallPageAround(
+      `<button type="button" onclick="document.getElementById('backdrop').hidden = false" style="height: 40px">Open the menu</button><p id="note" style="margin: 0"></p><button type="button" onclick="document.getElementById('note').innerHTML = 'Saved to the shelf.<br>Nothing else changed.'" style="height: 40px">Save</button><button type="button" style="height: 40px">Keep</button>`,
+      '<div id="backdrop" hidden style="position: fixed; inset: 0; background: rgb(0 0 0 / 0.3)"></div>',
+    )
+
+    // Act
+    const faults = await faultsOfBuiltPage(page, backdropped, 'controls')
+
+    // Assert
+    expect(faults).toEqual([
+      'button "Save" was pressed and rests 44px from where it stood (the window scrolled 0px)',
+    ])
+  },
+)
+
 // protects=the control read names a control that its press takes away with the focus left on the page body, and passes one that hands the focus to the button that opened the thing; and it names a bar docked at the window's foot whose answer goes and writes a line above the page under it, which then moves under the pointer (#657, the cookie answer line 18px); fails_when=a Close that hides its notice and drops the focus passes, a Close that gives the focus back to its opener is named, or a page that moved under a bar that went passes; no_claim=the controls that only appear after a press, a control that never held the focus (Safari gives a pressed button none, #850), and where the focus goes when it does not fall (the specimen's own tests hold that)
 test(
   'the control read names a Close that takes itself away and leaves the focus on the page body, and a docked answer that goes and moves the page under the pointer, and passes a Close that gives the focus back to the button that opened the notice, a Close that goes before its press could give it the focus and an answer whose line kept its room',
