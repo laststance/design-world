@@ -101,7 +101,7 @@ async function openOnPhone(
   }
 }
 
-// Each page holds in each window without a sideways scroll, and axe finds nothing in it on arrival
+// Each page holds in each window without a sideways scroll
 for (const address of ALL_PAGES) {
   // Each window gets a test of its own
   for (const size of WIDTHS) {

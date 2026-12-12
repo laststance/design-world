@@ -90,7 +90,7 @@ async function sidewaysOverflow(page: Page): Promise<number> {
   })
 }
 
-// Each page holds in each window without a sideways scroll, and axe finds nothing in it
+// Each page holds in each window without a sideways scroll
 for (const address of [TRACE_PAGE, ENGINE_PAGE, INSPECTOR_PAGE]) {
   // Each of the four windows gets a test of its own
   for (const size of WIDTHS) {

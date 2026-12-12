@@ -60,7 +60,7 @@ async function isWiderThanWindow(page: Page): Promise<boolean> {
 /**
  * Finds the key of states under a specimen. It is found by the id its heading carries and not by the role and name of its
  * region, because Playwright's Firefox crashes the page when a role locator reads an element's `aria-labelledby`
- * (Mozilla bug 2090055, which `axe-results.ts` also works round).
+ * (Mozilla bug 2090055).
  *
  * @param page - The page.
  * @returns The key's section.

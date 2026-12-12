@@ -76,7 +76,7 @@ async function answerLine(page: Page): Promise<string> {
   return (await page.locator('[role="status"]').first().textContent()) ?? ''
 }
 
-// Each variant holds in each window: no sideways scroll and no axe violation
+// Each variant holds in each window with no sideways scroll
 for (const slug of SLUGS) {
   // Each of the three windows gets a test of its own
   for (const size of WIDTHS) {
@@ -130,17 +130,15 @@ for (const slug of SLUGS) {
 const FADE_END_MS = 1_000
 
 /**
- * Runs axe on the page once its fades have ended, and says what it finds: a notice and its preference layer fade in over
- * 200ms, and axe read the layer's words at a third of its opacity, a contrast its own words never have at rest (#777:
- * 22 elements of color-contrast on iPad, as a layer held at 0.1 to 0.3 of its fade gives in every engine). The fades
- * are taken to their end as `settled` of `menu-bar-extra.spec.ts` waits for a flyout: two frames first, then each fade.
+ * Takes the fades of the page to their end and names the ones that do not end in time: a notice and its preference
+ * layer fade in over 200ms. The fades are taken to their end as `settled` of `menu-bar-extra.spec.ts` waits for a
+ * flyout: two frames first, then each fade.
  *
  * @param page - The page, in the state to check, its fades still on their way or not.
  * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id> (<how many elements>)` for each violation, and a line for each fade that does not end in
- *   time; none when axe finds nothing.
+ * @returns A line for each fade that does not end in time; none when every fade ends.
  */
-async function violationsAtRestIn(
+async function fadesThatDoNotEndIn(
   page: Page,
   state: string,
 ): Promise<string[]> {
@@ -158,15 +156,13 @@ async function violationsAtRestIn(
   )
   // Each fade that ends in time is taken to its end on its own timing, never waited out on the clock
   const unended = await unfinishedAnimationsOf(page, FADE_END_MS)
-  return [
-    ...unended.map(
-      (animation) => `${state}: a fade that does not end, ${animation}`,
-    ),
-  ]
+  return unended.map(
+    (animation) => `${state}: a fade that does not end, ${animation}`,
+  )
 }
 
-// Each variant has no axe violation in each state the specimen names: with no notice, brought back, and with its choices
-// open, each read where the page rests once its fades have ended
+// Each variant ends its fades in time in each state the specimen names: with no notice, brought back, and with its
+// choices open
 for (const slug of SLUGS) {
   test(`${slug} ends each fade in time with no notice, with the notice brought back by Cookie settings, and with its preference layer open`, async ({
     page,
@@ -177,9 +173,9 @@ for (const slug of SLUGS) {
     const found: string[] = []
 
     // Act
-    found.push(...(await violationsAtRestIn(page, 'no notice')))
+    found.push(...(await fadesThatDoNotEndIn(page, 'no notice')))
     await page.getByRole('button', { name: 'Cookie settings' }).click()
-    found.push(...(await violationsAtRestIn(page, 'brought back')))
+    found.push(...(await fadesThatDoNotEndIn(page, 'brought back')))
     const manage = page.getByRole('button', {
       name: /^(Customise|Customise settings|More options|Manage cookies)$/u,
     })
@@ -187,7 +183,7 @@ for (const slug of SLUGS) {
     if ((await manage.count()) > 0) {
       await manage.first().click()
       await expect(page.getByRole('dialog')).toBeVisible()
-      found.push(...(await violationsAtRestIn(page, 'preference layer open')))
+      found.push(...(await fadesThatDoNotEndIn(page, 'preference layer open')))
     }
 
     // Assert

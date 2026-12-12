@@ -121,7 +121,7 @@ async function heightOf(target: Locator): Promise<number> {
   return Math.round(box?.height ?? 0)
 }
 
-// Every specimen holds in each window without a sideways scroll, and axe finds nothing in it
+// Every specimen holds in each window without a sideways scroll
 for (const address of PAGES) {
   // Each window gets a test of its own
   for (const size of WIDTHS) {
@@ -511,6 +511,7 @@ test.describe('the providers above the email form', () => {
     }
 
     // Assert
+    await expect(dialog.locator(':focus')).toHaveCount(1)
   })
 
   test('Escape closes the dialog and the focus returns to the Log in button that opened it', async ({
@@ -672,10 +673,10 @@ test.describe('the floating save bar', () => {
 
   test('the bar stands inside the window at every size', async ({ page }) => {
     // Arrange
-    await openSpecimen(page, ADDRESS)
     const bar = page.getByRole('region', { name: 'Page changes' })
 
     // Act
+    await openSpecimen(page, ADDRESS)
 
     // Assert
     await expect(bar).toBeInViewport({ ratio: 1 })

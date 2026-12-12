@@ -154,7 +154,7 @@ async function settle(page: Page): Promise<void> {
   })
 }
 
-// The window of each width holds every specimen without a sideways scroll, and axe finds nothing in it
+// The window of each width holds every specimen without a sideways scroll
 for (const address of Object.values(PAGES)) {
   // Each of the three windows gets a test of its own
   for (const size of WIDTHS) {

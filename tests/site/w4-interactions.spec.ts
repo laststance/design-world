@@ -118,8 +118,6 @@ test('spinner breathing arc: Replay the load is a real button that restarts the 
   const afterSpace = await waitLayer.evaluate(
     (element) => getComputedStyle(element).animationName,
   )
-  // Wait for the 2.1 s replay fade to reach full opacity before axe reads text contrast
-  await expect(page.locator('.ba-right .ba-content')).toHaveCSS('opacity', '1')
 
   // Assert
   expect(checkboxCount).toBe(0)

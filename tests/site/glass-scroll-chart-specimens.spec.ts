@@ -439,7 +439,7 @@ test(
 test('the Light edge switch paints a lighter rim on the live panel', async ({
   page,
 }) => {
-  // protects=the Light edge switch changes the painted rim, and the page has no axe violation arrived, with the blur off and with the edge off; fails_when=the rim is the same with the switch on and off, or axe finds a violation in a state; no_claim=the contrast of text over a backdrop, which axe cannot compute through a blur
+  // protects=the Light edge switch changes the painted rim; fails_when=the rim is the same with the switch on and off; no_claim=the contrast of text over a backdrop
   // Arrange
   await openSpecimen(page, GLASS, 390)
   const glass = page.locator('.glass.live')

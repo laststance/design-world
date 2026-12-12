@@ -76,7 +76,7 @@ async function runClockFor(
   }
 }
 
-// Each specimen holds in each window: no sideways scroll, no axe violation, and a mouse's 40 by 40 px for every control
+// Each specimen holds in each window: no sideways scroll, and a mouse's 40 by 40 px for every control
 for (const variantId of VARIANTS) {
   // Each window gets a test of its own
   for (const size of WIDTHS) {
@@ -421,7 +421,7 @@ test('the All done sample in the task steps state key shows the Done pill and al
 })
 
 test(
-  'the take-over cues hand the page over: the hint follows the mouse and a click takes control',
+  'the take-over cues hand the page over: the hint follows the mouse, a click takes control, Pause holds, Cancel stops and a run finishes',
   // The hint that follows the mouse is the desktop's: a touch screen gets the chip at the page foot (the test below)
   { tag: '@desktop' },
   async ({ page }) => {
@@ -449,9 +449,9 @@ test(
     await expect(windowElement).toHaveAttribute('data-tone', 'stopped')
     await page.getByRole('button', { name: 'Start again' }).click()
     await runClockFor(page, 7000, 100)
-    await expect(windowElement).toHaveAttribute('data-tone', 'finished')
 
     // Assert
+    await expect(windowElement).toHaveAttribute('data-tone', 'finished')
   },
 )
 

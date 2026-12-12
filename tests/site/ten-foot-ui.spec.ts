@@ -367,7 +367,7 @@ for (const width of PHONE_WIDTHS) {
     test('a touch on the Safe margin button takes the dashed line off and puts it back', async ({
       page,
     }) => {
-      // protects=the safe margin's switch works by touch and leaves a clean page; fails_when=the line stays or axe reports a violation;
+      // protects=the safe margin's switch works by touch; fails_when=the line stays or does not come back;
       // no_claim=the margin's 5% is the share a TV cuts
       // Arrange
       await openSpecimen(page, REMOTE)

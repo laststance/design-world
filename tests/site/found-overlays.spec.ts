@@ -152,7 +152,7 @@ async function openOnPhone(
   }
 }
 
-// Every specimen holds in each window without a sideways scroll, and axe finds nothing in it as it arrives
+// Every specimen holds in each window without a sideways scroll as it arrives
 for (const address of PAGES) {
   // Each window gets a test of its own
   for (const size of WIDTHS) {
@@ -750,11 +750,11 @@ test.describe('the three toasts', () => {
     )
     await page.getByRole('radio', { name: 'Too long' }).click()
     await page.getByRole('button', { name: 'Save name' }).click()
+
+    // Assert
     await expect(
       page.getByRole('status').filter({ hasText: 'very long' }),
     ).toBeVisible()
-
-    // Assert
   })
 
   test('the cross of the outlined toast closes it and returns the focus to Save name', async ({

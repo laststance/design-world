@@ -7,8 +7,8 @@ import { measureHitAreas } from './hit-area.ts'
  * The eight specimens of content and page parts (figure, quote, comment, footer, page layout, description list, blame
  * view, agenda view). Each is static markup: no script runs on its page, so every behaviour below comes from a native
  * element (details, radios, links with a target, scroll regions) and a style rule. This file operates those behaviours
- * and holds each page to the rules of the site: no axe violation, no sideways page scroll and a 44 px target, at the
- * three windows the site is built for.
+ * and holds each page to the rules of the site: no sideways page scroll and a 44 px target, at the three windows the
+ * site is built for.
  */
 
 /** The variants this file opens, with the address of each one's specimen page. */

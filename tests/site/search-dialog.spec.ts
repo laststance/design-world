@@ -3510,7 +3510,7 @@ for (const [width, height] of [
       // protects=a reader whose browser refuses the clipboard still gets the page's text (#485, design review D22 rule 1:
       // on a copy failure the text appears on the spot, selected, with a line asking the reader to copy it by hand);
       // fails_when="Copy page" only flashes "Copy failed", the Markdown is not selected whole in a focused field, the dialog
-      // leaves the window, axe finds a fault in it, a control of it is under a mouse's 40px, or it moves as it opens;
+      // leaves the window, a control of it is under a mouse's 40px, or it moves as it opens;
       // no_claim=a touch screen's long press, which no headless browser makes
       test(`at ${String(width)}px a copy the browser refuses opens the page's Markdown on the spot, selected whole, under a line that asks the reader to copy it by hand`, async ({
         page,

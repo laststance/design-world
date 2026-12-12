@@ -35,7 +35,7 @@ async function openSpecimen(page: Page, address: string): Promise<void> {
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
 }
 
-// Each of the four pages holds in each window without a sideways scroll, and axe finds nothing in it
+// Each of the four pages holds in each window without a sideways scroll
 for (const address of [
   DARK_MODE_PAGE,
   SCHEDULER_PAGE,

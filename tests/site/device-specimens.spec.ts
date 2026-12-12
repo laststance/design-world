@@ -86,7 +86,7 @@ function statusLine(page: Page): ReturnType<Page['getByRole']> {
   return page.getByRole('status')
 }
 
-// The window of each width holds every specimen of the group without a sideways scroll, and axe finds nothing in them
+// The window of each width holds every specimen of the group without a sideways scroll
 for (const address of [RAIL_PAGE, KEYBOARD_PAGE, ...STATIC_PAGES]) {
   // Each of the three windows gets a test of its own
   for (const size of WIDTHS) {

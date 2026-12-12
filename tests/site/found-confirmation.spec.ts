@@ -90,7 +90,7 @@ async function openOnPhone(
   }
 }
 
-// Every specimen holds in each window without a sideways scroll, and axe finds nothing in it
+// Every specimen holds in each window without a sideways scroll
 for (const address of PAGES) {
   // Each window gets a test of its own
   for (const size of WIDTHS) {

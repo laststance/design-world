@@ -92,7 +92,7 @@ async function clipboardText(page: Page): Promise<string> {
   return page.evaluate(async () => navigator.clipboard.readText())
 }
 
-// Each of the eight pages holds in each window without a sideways scroll, and axe finds nothing in it
+// Each of the eight pages holds in each window without a sideways scroll
 for (const address of [
   COPY_PAGE,
   GROUP_PAGE,

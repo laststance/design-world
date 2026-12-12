@@ -394,8 +394,8 @@ test(
   },
 )
 
-// A card: protects = a group is one control, and axe finds no control inside a control (`nested-interactive`, which a link
-// inside the summary made on every page); fails_when = a link stands inside a summary again; no_claim = axe's other rules.
+// A card: protects = a group is one control, with no control inside it (a link inside the summary made one on every page);
+// fails_when = a link stands inside a summary again; no_claim = the other controls of the tree.
 test('a group’s summary holds no link, with an area opened', async ({
   page,
 }) => {

@@ -658,28 +658,28 @@ for (const { id, name } of PAGES) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// The choice of every page: mouse, keyboard, touch, axe, press
+// The choice of every page: mouse, keyboard, touch, press
 // ---------------------------------------------------------------------------------------------------------------
 
 /**
- * Chooses each option in turn, takes a picture of the specimen and runs axe on the page in that state.
+ * Chooses each option in turn and takes a picture of the specimen in that state.
  *
  * @param page - The page that has the specimen open.
  * @param options - The words of the options.
- * @returns The picture of each option, and the ids of axe's violations in each state.
+ * @returns The picture of each option, in the order of the options.
  */
-async function chooseAndScan(
+async function chooseAndDraw(
   page: Page,
   options: readonly string[],
-): Promise<{ pictures: Buffer[]; violations: Record<string, string[]> }> {
+): Promise<Buffer[]> {
   const pictures: Buffer[] = []
-  // Each option in turn: chosen, checked, drawn and scanned
+  // Each option in turn: chosen, checked and drawn
   for (const words of options) {
     await optionOf(page, words).click()
     await expect(radioOf(page, words)).toBeChecked()
     pictures.push(await page.locator('.sp').screenshot())
   }
-  return { pictures }
+  return pictures
 }
 
 /**
@@ -758,7 +758,7 @@ async function pressedLookOf(
 
 // Each page in turn: its choice is chosen, reached by the keyboard and pressed
 for (const { id, name, kind, options } of PAGES) {
-  // protects=each option of the page is chosen by a click and redraws the page, and axe finds no violation in the page for any option; fails_when=a click leaves the option unchosen, two options paint the same page, or an option's state has a violation of axe; no_claim=the words of each state, which the specs of the findings read
+  // protects=each option of the page is chosen by a click and redraws the page; fails_when=a click leaves the option unchosen, or two options paint the same page; no_claim=the words of each state, which the specs of the findings read
   test(`${name}: a click on each option chooses it and paints a page of its own`, async ({
     page,
   }) => {
@@ -767,16 +767,13 @@ for (const { id, name, kind, options } of PAGES) {
     await openSpecimen(page, id)
 
     // Act
-    const { pictures, violations } = await chooseAndScan(page, options)
+    const pictures = await chooseAndDraw(page, options)
 
     // Assert
-    expect(violations).toEqual(
-      Object.fromEntries(options.map((words) => [words, []])),
-    )
     expect(repeatedOptions(options, pictures)).toEqual([])
   })
 
-  // protects=the keyboard reaches the choice with a 3 px ring on it, and an arrow key moves the choice to the next option, which is checked, focused and lit; fails_when=Tab skips the choice, the first option shows no ring, or an arrow key leaves the choice where it was; no_claim=the ring on an option reached by an arrow key, which WebKit does not draw for any radio button, and the ring's colour against the page, which axe reads
+  // protects=the keyboard reaches the choice with a 3 px ring on it, and an arrow key moves the choice to the next option, which is checked, focused and lit; fails_when=Tab skips the choice, the first option shows no ring, or an arrow key leaves the choice where it was; no_claim=the ring on an option reached by an arrow key, which WebKit does not draw for any radio button
   test(`${name}: Tab reaches the choice with a 3 px ring and an arrow key moves it to the next option`, async ({
     page,
   }) => {

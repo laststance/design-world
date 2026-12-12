@@ -94,7 +94,7 @@ function rowOf(page: Page, noun: string): Locator {
   return page.locator(`[data-row="${noun}"]`)
 }
 
-// The window of each width holds every specimen without a sideways scroll, and axe finds nothing in it
+// The window of each width holds every specimen without a sideways scroll
 for (const address of [
   FORM_PAGE,
   COUNTER_PAGE,

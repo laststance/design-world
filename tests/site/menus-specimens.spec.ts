@@ -104,7 +104,7 @@ function statusLine(page: Page): Locator {
   return page.getByRole('status')
 }
 
-// The window of each width holds every specimen without a sideways scroll, and axe finds nothing in it
+// The window of each width holds every specimen without a sideways scroll
 for (const address of [
   TOOLTIP_PAGE,
   DROPDOWN_PAGE,

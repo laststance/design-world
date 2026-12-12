@@ -104,7 +104,7 @@ async function openOnPhone(
   return { page, browser }
 }
 
-// Each variant holds in each window: no sideways scroll, no axe violation as it arrives, and a mouse's 40 by 40 px for every control
+// Each variant holds in each window: no sideways scroll, and a mouse's 40 by 40 px for every control
 for (const id of SPECIMENS) {
   // Each of the four windows gets a test of its own
   for (const size of WIDTHS) {
@@ -640,8 +640,8 @@ for (const press of SPLASH_PRESSES) {
     await openSpecimen(page, SPECIMENS[1])
     const status = page.getByRole('status')
     // The key is found by its class: a role and name locator reads `ariaLabelledByElements` of the section in Playwright's own
-    // world each time it resolves, which crashes Playwright 1.65's Firefox ("Page crashed", Mozilla bug 2090055; the
-    // note of `axeResultsOf` says it), and this page resolves the key four times
+    // world each time it resolves, which crashes Playwright 1.65's Firefox ("Page crashed", Mozilla bug 2090055), and this
+    // page resolves the key four times
     const key = page.locator('section.os-key')
     await expect(status).toHaveText(SPLASH_RESTING_WORDS, {
       useInnerText: true,
@@ -676,8 +676,8 @@ test('splash: the key shows the answered state as a picture that holds no contro
   await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, SPECIMENS[1])
   // The key is found by its class: a role and name locator reads `ariaLabelledByElements` of the section in Playwright's own
-  // world each time it resolves, which crashes Playwright 1.65's Firefox ("Page crashed", Mozilla bug 2090055; the
-  // note of `axeResultsOf` says it), and this page resolves the key four times
+  // world each time it resolves, which crashes Playwright 1.65's Firefox ("Page crashed", Mozilla bug 2090055), and this
+  // page resolves the key four times
   const key = page.locator('section.os-key')
 
   // Act

@@ -63,7 +63,7 @@ function numberBefore(text: string | null, word: string): number {
   return Number(match?.[1] ?? Number.NaN)
 }
 
-// Each of the five specimens must hold at every width, pass axe and have targets a finger can press
+// Each of the five specimens must hold at every width and have targets a finger can press
 for (const [name, address] of Object.entries(PAGES)) {
   test.describe(`${name} specimen`, () => {
     // One test for each width, so that a failure names the width

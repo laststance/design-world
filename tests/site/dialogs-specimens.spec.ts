@@ -227,7 +227,7 @@ async function swipeVertically(
   )
 }
 
-// The window of each width holds every specimen, open and closed, without a sideways scroll, and axe finds nothing in it
+// The window of each width holds every specimen, open and closed, without a sideways scroll
 for (const address of [
   ALERT_PAGE,
   CONFIRM_PAGE,

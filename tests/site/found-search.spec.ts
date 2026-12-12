@@ -132,7 +132,7 @@ async function boxOf(
   return box
 }
 
-// Each page holds in each window without a sideways scroll, and axe finds nothing in it at arrival
+// Each page holds in each window without a sideways scroll
 for (const address of ALL_PAGES) {
   // Each of the four windows gets a test of its own
   for (const size of WIDTHS) {

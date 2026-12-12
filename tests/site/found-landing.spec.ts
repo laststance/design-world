@@ -84,7 +84,7 @@ async function startTouchScreen(
   }
 }
 
-// Each specimen holds in each window without a sideways scroll, and axe finds nothing in it
+// Each specimen holds in each window without a sideways scroll
 for (const address of GROUP_PAGES) {
   // Each window gets a test of its own
   for (const size of WIDTHS) {
