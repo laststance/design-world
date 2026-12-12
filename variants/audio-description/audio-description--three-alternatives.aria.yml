@@ -9,7 +9,7 @@
     - text: Audio description
     - radio "Transcript"
     - text: Transcript
-  - paragraph: Text on the screen, for a viewer who cannot hear
+  - paragraph: Text on the screen, read by viewers who do not hear the sound
   - paragraph: "[Presenter] Here is the first result."
   - paragraph: The number on the chart is left out. Nobody said it.
   - 'heading "Standard: the description fits the gaps" [level=2]'

@@ -1,10 +1,10 @@
 <main class="sp" id="sp-top">
   <h1>Color alias</h1>
   <p class="lead">
-    A second name pointing at an existing scale. An alias holds no colour of its
-    own: the value stays one layer down, and the alias says what the colour is
-    for. One amber scale can answer to several meanings. Switch the theme and
-    watch which names move.
+    A name for a purpose that points to a step of a colour scale defined
+    elsewhere. An alias holds no colour of its own: the value stays one layer
+    down, and the alias says what the colour is for. One amber scale can answer
+    to several meanings. Switch the theme and watch which names move.
   </p>
   <fieldset class="choice">
     <legend>Theme</legend>
@@ -86,9 +86,10 @@
         </tbody>
       </table>
       <p class="note">
-        Yellow serves as both warning and pending without a second scale. The
-        last alias is mutable: it resolves to a different step in the light
-        theme and the dark one, and nothing that asks for it is edited.
+        One yellow scale covers warning and pending alike; no second scale is
+        needed. The last alias is mutable: it resolves to a different step in
+        the light theme and the dark one, and nothing that asks for it is
+        edited.
       </p>
     </section>
     <section class="cell">
@@ -98,12 +99,12 @@
       </div>
       <p class="note">
         The banner reads <code>color-warning-surface</code> for its fill and
-        keeps its text readable in both themes. Swapping the theme edits the
-        alias table and nothing else.
+        keeps its text readable in both themes. A theme switch changes only the
+        table of aliases.
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">Keep the chain at two hops</h2>
+      <h2 class="state">Two hops at most from name to value</h2>
       <pre class="code">
 button.background
   -> color-warning
@@ -115,8 +116,8 @@ button.background
   -> a -> b -> c
   -> d -> amber-500 = ?</pre>
       <p class="cap">
-        Five hops: nobody can see the value without tracing it. Print the
-        resolved value beside the name in tooling.
+        Five hops: nobody can see the value without tracing it. Tools should
+        show the final value next to the name.
       </p>
     </section>
   </div>

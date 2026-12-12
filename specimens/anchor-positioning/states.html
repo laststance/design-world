@@ -121,8 +121,8 @@
             <span class="whole">block-end</span></code
           >
           <p class="note">
-            The anchor declares a name and the tooltip claims it. From then on
-            the browser keeps the two in register, so the tooltip follows when
+            The anchor declares a name and the tooltip claims it. After that the
+            browser ties the tooltip's place to the anchor, so it follows when
             the anchor moves.
           </p>
         </div>
@@ -383,9 +383,9 @@
         >width: <span class="whole">anchor-size(width)</span></code
       >
       <p class="note">
-        anchor() reads one edge of the anchor and anchor-size() one of its
-        sizes. The list hangs from the bottom-left corner of the field and is
-        exactly as wide as the field, whatever the width of the field.
+        anchor() gives the place of a side of the anchor and anchor-size() a
+        width or a height of it. The list hangs from the bottom-left corner of
+        the field and takes the field's width, however wide the field grows.
       </p>
     </section>
     <section class="cell">

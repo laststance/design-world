@@ -15,12 +15,12 @@
     - code: "overflow: hidden"
     - text: that is smaller than the letters takes the tops of the ascenders first, and the capital K goes with them. The x-height letters look fine, so a test string of short letters passes.
   - heading "Letters that carry one" [level=2]
-  - img "The letters b, d, f, h, k, l and t, with the part above the x-height tinted blue": bdfhklt x-height
+  - img "The seven lowercase letters that have an ascender, set in a row, the part above the x-height tinted blue": bdfhklt x-height
   - img "The letters a, c, e, o, r, s, u and z, none of which rises above the x-height": aceorsuz x-height
-  - paragraph: "Top row: b, d, f, h, k, l and t, with the blue part above the x-height line. Bottom row: letters that stay under that line and have no ascender."
+  - paragraph: "Top row: the seven lowercase letters with an ascender, the blue part being what rises past the x-height line. Bottom row: letters that stay under that line and have no ascender."
   - heading "A hair above the capital" [level=2]
   - img "A capital H beside a lowercase l, with one ruler line at the cap height and one slightly higher at the ascender line": Hl ascender cap height
-  - paragraph: Here the l is 0.02 em taller than the H beside it, magnified so that the gap can be seen. A capital and an ascender drawn to one height would look like a collision, so the lowercase gets a little clearance.
+  - paragraph: Here the l is 0.02 em taller than the H beside it, magnified so that the gap can be seen. Many typefaces make the ascender a touch taller than the capital, as two tops at one height seem to run together.
   - heading "Ascender is not the font's ascent" [level=2]
   - img "A capital E with an acute accent beside a lowercase b, with ruler lines at the font's declared ascent, the ascender line and the baseline, and the space between the first two hatched": Éb ascent ascender baseline
   - paragraph: "A font declares an ascent that is taller than any ascender, here 0.95 em. The hatched band is room kept for accents: the acute on the capital uses it, the b never does. That is why a line box looks taller than the letters in it."

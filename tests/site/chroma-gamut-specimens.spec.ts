@@ -1049,7 +1049,7 @@ test('colour gamut: the three triangles stand on the primaries of their standard
   ])
   await expect(page.locator('svg.diagram')).toHaveAttribute(
     'aria-label',
-    /horseshoe-shaped outline of every colour a person can see, with three triangles inside it/u,
+    /horseshoe-shaped outline holding all the colours human eyes see, with three triangles inside it/u,
   )
   await expect(page.getByText('All visible colours')).toBeVisible()
 })
@@ -1147,7 +1147,7 @@ test('colour gamut: a click on Display P3 lights the Display P3 triangle, dims t
   await expect(page.locator('#g-p3')).toBeChecked()
   expect(opacities).toEqual(['0.4', '1', '0.4'])
   await expect(page.locator('.mode:visible')).toContainText(
-    'Display P3 is the same shape pushed out toward the reds and greens.',
+    'Display P3 stretches the sRGB triangle further toward red and green.',
   )
 })
 

@@ -2,8 +2,8 @@
   <h1>Alpha compositing</h1>
   <p class="lead">
     The per-pixel sum that lays a see-through layer over whatever is under it.
-    Alphas do not simply add: two layers at 50&nbsp;percent do not make
-    100&nbsp;percent.
+    Alphas do not simply add: two half-clear layers still let a quarter of the
+    ground through.
   </p>
   <div class="grid">
     <section class="cell wide">
@@ -145,8 +145,8 @@
       <p class="note">
         The layer is <code>rgb(40 120 255 / 0.5)</code> and the grey is
         <code>#808080</code>. One written value gives three results (rounded, so
-        an engine may land one step away), and a contrast figure has to be taken
-        from the composited colour.
+        an engine may land one step away). Measure contrast against the colour
+        the stack ends up as.
       </p>
     </section>
     <section class="cell">

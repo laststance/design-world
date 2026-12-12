@@ -159,7 +159,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'destructive',
     name: 'Destructive row',
     description:
-      'The choice that destroys something has rose words and stands at the top of the list, away from Cancel.',
+      'The choice that destroys something has rose words and stands first, as far from Cancel as a row can be.',
     sample: (
       <MiniSheet
         rows={[

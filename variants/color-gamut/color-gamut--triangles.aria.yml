@@ -8,13 +8,13 @@
     - radio "Rec. 2020"
     - text: Rec. 2020
   - heading "Three gamuts inside every visible colour" [level=2]
-  - 'img "A chromaticity diagram: a horseshoe-shaped outline of every colour a person can see, with three triangles inside it, sRGB the smallest, Display P3 larger and Rec. 2020 the largest"'
+  - 'img "A chromaticity diagram: a horseshoe-shaped outline holding all the colours human eyes see, with three triangles inside it, sRGB the smallest, Display P3 larger and Rec. 2020 the largest"'
   - list:
     - listitem: sRGB
     - listitem: Display P3
     - listitem: Rec. 2020
     - listitem: All visible colours
-  - paragraph: "sRGB is the triangle the web assumed for about twenty years: the smallest of the three, and one that nearly every colour display can show."
+  - paragraph: "For about twenty years the web drew its colours from the sRGB triangle: the smallest of the three, and one that nearly every colour display can show."
   - heading "Asking for more than the screen can show" [level=2]
   - list:
     - listitem:
@@ -44,4 +44,4 @@
   - paragraph: The plain value, then the same rule with the P3 value layered over it. A screen that cannot show P3 keeps the first.
   - paragraph: This screen does not report P3, so both chips are the same colour.
   - text: Failed
-  - paragraph: "Wide gamut is decoration, never information: the meaning is in the word and the icon, and the extra vividness is a bonus. A status that is only distinguishable as a more vivid red on a good laptop is broken everywhere else."
+  - paragraph: "Wide gamut is decoration, never information: the meaning is in the word and the icon, and the extra vividness is a bonus. If the only sign of a status is a brighter red on a fine laptop, every other screen loses it."

@@ -13,4 +13,4 @@
   - heading "The arithmetic behind the stripes" [level=2]
   - text: "from #3a4496 to #04091e blue channel: 150 down to 30 = 120 levels panel 176 px tall = about 1.5 px for each level twelve levels, one for each stripe 176 px / 12 = 14.7 px for each stripe a stripe differs from the next by 4.5 in red, 4.9 in green, 10.0 in blue"
   - paragraph: A screen stores eight bits for each channel, so only whole levels exist between the two ends. Fourteen pixels of one flat level beside fourteen pixels of the next is a stripe.
-  - paragraph: "Shallow transitions over a large area band hardest: dark hero backgrounds, near-flat overlays and blurred backdrops. Compression makes it worse, and a screenshot can add bands that the live page did not have."
+  - paragraph: "Shallow transitions over a large area band hardest: the large dark ground at the head of a page, an overlay that is almost one colour, and a blurred backdrop. Compression makes it worse, and a screenshot may show bands that were not on the page itself."

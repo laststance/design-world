@@ -63,7 +63,7 @@ export interface ComboState {
   readonly isOpen: boolean
   /** The id of the highlighted option, `null` while none is. */
   readonly activeId: string | null
-  /** The id of the option that was chosen last, `null` before the first choice. */
+  /** The id of the last chosen option, `null` before the first choice. */
   readonly chosenId: string | null
   /** The sentence that says what the last key or press did. */
   readonly message: string
@@ -374,7 +374,7 @@ function moveHighlight(
  * highlighted chooses nothing.
  *
  * @param state - The state before.
- * @param id - The id of the option that was pressed or highlighted, `null` for none.
+ * @param id - The id of the pressed or highlighted option, `null` for none.
  * @returns The state after.
  *
  * @example
