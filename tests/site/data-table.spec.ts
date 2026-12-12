@@ -565,6 +565,39 @@ test('the page size changes how many rows a page holds and how many page buttons
   )
 })
 
+// protects=a reader who goes to a page with fewer rows, or picks fewer rows per page, finds the pager where it stood under the pointer: the table keeps its room (#874: in WebKit, which has no scroll anchoring, the page size field went 480px up from under the finger as 25 rows became 5); fails_when=the pager's distance from the table's top changes when the table shows fewer rows; no_claim=the room once the page is loaded again
+test('fewer rows on a page keep the table its room, so that the pager stays where it stood below the table', async ({
+  page,
+}) => {
+  // Arrange
+  await openTable(page)
+  const size = page.getByLabel('Rows per page')
+  const table = page.getByRole('region', { name: 'Files table' })
+  const pagerBelowTable = async (): Promise<number> =>
+    ((await size.boundingBox())?.y ?? 0) - ((await table.boundingBox())?.y ?? 0)
+  await size.selectOption('25')
+  await expect(page.locator('[data-page-range]')).toHaveText(
+    'Showing 1 to 25 of 30 files',
+  )
+  const atTwentyFiveRows = await pagerBelowTable()
+
+  // Act
+  await page.getByRole('button', { name: 'Page 2' }).click()
+  await expect(page.locator('[data-page-range]')).toHaveText(
+    'Showing 26 to 30 of 30 files',
+  )
+  const onTheLastPage = await pagerBelowTable()
+  await size.selectOption('5')
+  await expect(liveRegion(page)).toHaveText(
+    'Showing 5 files per page. Page 6 of 6.',
+  )
+  const atFiveRows = await pagerBelowTable()
+
+  // Assert
+  expect(onTheLastPage).toBe(atTwentyFiveRows)
+  expect(atFiveRows).toBe(atTwentyFiveRows)
+})
+
 test('Tab goes through the controls in the order they stand, from the search box over the chips and the headers to the rows, and past the locked row', async ({
   page,
 }) => {
