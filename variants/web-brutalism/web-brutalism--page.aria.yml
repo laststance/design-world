@@ -2,7 +2,7 @@
   - heading "The page" [level=2]
   - paragraph: "Nothing here is drawn to look raw: the page is only headings, lists, a table and a form. Focus, hover and links all behave as the browser's defaults would."
   - heading "Odd Jobs Notebook" [level=3]
-  - paragraph: Notes on fixing things around the house. Last updated Tuesday. No cookies, no tracking.
+  - paragraph: Notes on fixing things around the house, kept on plain pages since the spring.
   - paragraph:
     - link "About":
       - /url: "#sp-top"

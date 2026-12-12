@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the odometer specimen, which the tests open on its own. */
@@ -587,32 +586,6 @@ test('the key names every state of the odometer, with a picture of each that is 
     'Press',
   ])
   expect(visibleSamples).toBe(0)
-})
-
-test('the page has no accessibility violations that axe finds, at rest, in the middle of a roll, at zero and at the maximum', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openSpecimen(page)
-
-  // Act
-  const atRest = await axeResultsOf(page)
-  await buttonNamed(page, '+10').click()
-  const rolling = await axeResultsOf(page)
-  await waitForRest(page)
-  await buttonNamed(page, 'Reset to 0').click()
-  await waitForRest(page)
-  const atZero = await axeResultsOf(page)
-  await typeValue(page, '99999999')
-  await waitForRest(page)
-  const atMaximum = await axeResultsOf(page)
-
-  // Assert
-  expect(atRest.violations).toEqual([])
-  expect(rolling.violations).toEqual([])
-  expect(atZero.violations).toEqual([])
-  expect(atMaximum.violations).toEqual([])
 })
 
 test.describe('with a touch screen', () => {

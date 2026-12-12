@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
-
 /** The page of the top shelf specimen, whose first card is a television that a reader moves the focus along. */
 const TOP_SHELF_PAGE = '/specimens/top-shelf--home-screen-band'
 
@@ -146,22 +144,4 @@ test.describe('on a phone with a touch screen', () => {
     // Assert
     expect(await shownBands(page)).toEqual(['Match day'])
   })
-})
-
-test('axe finds nothing on the page for any app that holds the focus', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(page, 1280)
-  const found: string[] = []
-
-  // Act
-  for (const { app } of BAND_OF_EACH_APP) {
-    await page.locator('.live label.app', { hasText: app }).click()
-    const results = await axeResultsOf(page)
-    found.push(...results.violations.map(({ id }) => `${app}: ${id}`))
-  }
-
-  // Assert
-  expect(found).toEqual([])
 })

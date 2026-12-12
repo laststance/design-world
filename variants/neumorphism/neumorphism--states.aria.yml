@@ -56,6 +56,6 @@
   - paragraph: Four traits of the style, in words.
   - list:
     - listitem: One surface. Controls and the page share one matte colour.
-    - listitem: Two soft shadows. A light one up-left and a dark one down-right make a control look raised.
+    - listitem: Two soft shadows. A pale glow toward the top left and a deeper shade toward the bottom right make a control look raised.
     - listitem: Pressed means inset. The same shadows turn inward on a pressed button and on every field.
     - listitem: Weak edges. With no border, each state also needs a ring, a word or an icon.

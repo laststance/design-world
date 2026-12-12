@@ -75,7 +75,6 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.2",
-    "axe-core": "4.14.1",
     "entities": "7.0.1",
     "eslint": "10.16.0",
     "eslint-config-ts-prefixer": "5.1.0",

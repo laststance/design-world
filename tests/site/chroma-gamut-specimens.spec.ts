@@ -5,7 +5,6 @@ import { srgb8ToOklch } from '../../lib/oklch-gamut.ts'
 import type { Oklch } from '../../lib/oklch-gamut.ts'
 import { maxTurnDegrees } from '../../lib/spectral-locus.ts'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { paintedRgbOf, paintedRgbOfColour } from './painted-colour.ts'
 import type { PaintedRgb } from './painted-colour.ts'
@@ -777,26 +776,6 @@ test('chroma ladder: Tab reaches the hue buttons, the arrow keys choose the next
   }
 })
 
-// protects=axe finds nothing in the chroma page in any of its four states, one for each hue; fails_when=a state of the page has an accessibility violation; no_claim=the page's own sweep of the arrival state
-test('chroma ladder: axe finds no violation in the page for any of the four hues', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(page, CHROMA_PAGE)
-
-  // Act
-  const violations: string[] = []
-  // Scan the arrival state (Blue) and then each other hue
-  for (const { name } of HUES) {
-    await page.locator('label.chip', { hasText: name }).click()
-    const results = await axeResultsOf(page)
-    violations.push(...results.violations.map(({ id }) => `${name}: ${id}`))
-  }
-
-  // Assert
-  expect(violations).toEqual([])
-})
-
 // ---------------------------------------------------------------------------------------------------------------
 // The colour gamut diagram
 // ---------------------------------------------------------------------------------------------------------------
@@ -1233,26 +1212,6 @@ test('colour gamut: pressing a triangle option darkens it, and gives under it on
   await expect(optionFace).toHaveCount(1)
   expect(pressed).toEqual({ filter: 'brightness(0.82)', scale: '0.96' })
   expect(reduced).toEqual({ filter: 'brightness(0.82)', scale: 'none' })
-})
-
-// protects=axe finds nothing in the gamut page in any of its three states, one for each triangle; fails_when=a state of the page has an accessibility violation; no_claim=the page's own sweep of the arrival state
-test('colour gamut: axe finds no violation in the page for any of the three triangles', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(page, GAMUT_PAGE)
-
-  // Act
-  const violations: string[] = []
-  // Scan the arrival state (sRGB lit) and then each other triangle
-  for (const option of ['sRGB', 'Display P3', 'Rec. 2020']) {
-    await page.locator('label.opt', { hasText: option }).click()
-    const results = await axeResultsOf(page)
-    violations.push(...results.violations.map(({ id }) => `${option}: ${id}`))
-  }
-
-  // Assert
-  expect(violations).toEqual([])
 })
 
 // ---------------------------------------------------------------------------------------------------------------

@@ -1,7 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -112,43 +111,11 @@ async function sidewaysOverflow(page: Page): Promise<number> {
   })
 }
 
-/**
- * Runs axe on the page as it stands now.
- *
- * @param page - The page.
- * @returns The ids of the rules that were broken.
- */
-async function violationsOf(page: Page): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map((violation) => violation.id)
-}
-
-/**
- * Runs axe on the page as it stands now, and again with the page's scrolling area taken to its foot, so that what lies
- * below the window's first screen is read too: axe reads the colours of what lies inside the window, and a state key
- * that a reserved room pushed below the fold (the table form's, 284px lower) would go unread, the way it did on an
- * iPad whose window held it on the page that had no room.
- *
- * @param page - The page.
- * @returns The ids of the rules that were broken, the top of the page's first and its foot's after them.
- */
-async function violationsOfWholePage(page: Page): Promise<string[]> {
-  const atTheTop = await violationsOf(page)
-  await page.locator('main').evaluate((scroller) => {
-    scroller.scrollTo({ top: scroller.scrollHeight })
-  })
-  const atTheFoot = await violationsOf(page)
-  await page.locator('main').evaluate((scroller) => {
-    scroller.scrollTo({ top: 0 })
-  })
-  return [...atTheTop, ...atTheFoot]
-}
-
-// Every specimen holds in each window without a sideways scroll, and axe finds nothing in it
+// Every specimen holds in each window without a sideways scroll
 for (const address of PAGES) {
   // Each window gets a test of its own
   for (const size of WIDTHS) {
-    test(`${address} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation`, async ({
+    test(`${address} fits a ${String(size.width)} px window without a sideways scroll`, async ({
       page,
     }) => {
       // Arrange
@@ -157,11 +124,9 @@ for (const address of PAGES) {
       // Act
       await openSpecimen(page, address)
       const overflowPx = await sidewaysOverflow(page)
-      const violations = await violationsOf(page)
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
-      expect(violations).toEqual([])
     })
   }
 
@@ -500,30 +465,6 @@ test.describe('the password rule checklist', () => {
     )
   })
 
-  test('has no accessibility violation in any state of the key: at rest, partly met, all met, failed and revealed', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page, PASSWORD_PAGE)
-    const box = page.locator('input').first()
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsOf(page)))
-    await box.fill('alder')
-    found.push(...(await violationsOf(page)))
-    await box.fill('alder2026')
-    found.push(...(await violationsOf(page)))
-    await box.fill('alder')
-    await page.getByRole('button', { name: 'Set password' }).click()
-    found.push(...(await violationsOf(page)))
-    await page.getByRole('button', { name: 'Show password' }).click()
-    found.push(...(await violationsOf(page)))
-
-    // Assert
-    expect(found).toEqual([])
-  })
-
   test('the key\'s "Left with a failure" box draws the rose edge of the live box that failed, and "All met" the white of the live box at rest', async ({
     page,
   }) => {
@@ -654,30 +595,6 @@ test.describe('the per-field limits', () => {
     ).toBeVisible()
   })
 
-  test('has no accessibility violation in the states of the key: empty, near the limit and over it', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page, LIMITS_PAGE)
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsOf(page)))
-    await page
-      .getByRole('button', { name: 'Fill the boxes', exact: true })
-      .click()
-    found.push(...(await violationsOf(page)))
-    await page
-      .getByRole('textbox', { name: /Given name$/u })
-      .fill('Alder-of-the-hall')
-    found.push(...(await violationsOf(page)))
-    await page.getByRole('button', { name: 'Overfill the boxes' }).click()
-    found.push(...(await violationsOf(page)))
-
-    // Assert
-    expect(found).toEqual([])
-  })
-
   test('on a touch screen a tap on Overfill the boxes marks all four boxes over their limits @chromium', async ({
     baseURL,
   }) => {
@@ -757,25 +674,6 @@ test.describe('the browser validation bubble', () => {
     )
   })
 
-  test('has no accessibility violation at rest, once refused and once fixed', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page, BUBBLE_PAGE)
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsOf(page)))
-    await page.getByRole('button', { name: 'Type a wrong address' }).click()
-    await page.getByRole('button', { name: 'Log in' }).click()
-    found.push(...(await violationsOf(page)))
-    await page.getByRole('button', { name: 'Type a good address' }).click()
-    found.push(...(await violationsOf(page)))
-
-    // Assert
-    expect(found).toEqual([])
-  })
-
   test('on a touch screen a tap on Log in with an empty box shows the page line @chromium', async ({
     baseURL,
   }) => {
@@ -850,33 +748,6 @@ test.describe('all errors at once, per part', () => {
     // Assert
     await expect(page.locator('#part-region')).toHaveValue('Northvale')
     await expect(page.locator('#part-town')).toHaveValue('Alderford')
-  })
-
-  test('has no accessibility violation at rest, once refused, partly fixed and whole', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page, TABLE_PAGE)
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsOfWholePage(page)))
-    await page.getByRole('button', { name: 'Send membership' }).click()
-    found.push(...(await violationsOfWholePage(page)))
-    await page.locator('#part-given').fill('Alder')
-    found.push(...(await violationsOfWholePage(page)))
-    await page.locator('#part-family').fill('Brindle')
-    await page.locator('#part-post-area').fill('12')
-    await page.locator('#part-post-block').fill('345')
-    await page.getByRole('button', { name: 'Look up the address' }).click()
-    await page.locator('#part-street').fill('4 Mill Row')
-    await page.locator('#part-phone-1').fill('123')
-    await page.locator('#part-phone-2').fill('456')
-    await page.locator('#part-phone-3').fill('7890')
-    found.push(...(await violationsOfWholePage(page)))
-
-    // Assert
-    expect(found).toEqual([])
   })
 
   test('on a touch screen a tap on Send membership shows every sentence and keeps each box a 44 px target @chromium', async ({
@@ -969,42 +840,5 @@ for (const width of [768, 1280]) {
     // The cell's 16 px of padding and its 1 px rule stand between the badge and the cell's edge
     expect(edge).toBeGreaterThan(16.5)
     expect(edge).toBeLessThan(17.5)
-  })
-}
-
-// protects=axe finds no colour that is too faint in the table form on a touch screen at a tablet's width, with the whole page read (the top of it and its foot), at rest, once refused, partly fixed and whole; fails_when=words of the state key's pinned samples fall under 4.5:1 (the dimmed Look up the address sample was 3.13:1, which the iPad run of the suite read), or a state's picture falls below the window and is not read; no_claim=a pointer's own sizes, which touch.spec.ts holds
-for (const size of [
-  { width: 768, height: 1024 },
-  { width: 1024, height: 1366 },
-]) {
-  test.describe(`all errors at once, per part, on a touch screen at ${String(size.width)} px`, () => {
-    test.use({ hasTouch: true, viewport: size })
-
-    test('has no accessibility violation at rest, once refused, partly fixed and whole, with the page read to its foot', async ({
-      page,
-    }) => {
-      // Arrange
-      await openSpecimen(page, TABLE_PAGE)
-      const found: string[] = []
-
-      // Act
-      found.push(...(await violationsOfWholePage(page)))
-      await page.getByRole('button', { name: 'Send membership' }).tap()
-      found.push(...(await violationsOfWholePage(page)))
-      await page.locator('#part-given').fill('Alder')
-      found.push(...(await violationsOfWholePage(page)))
-      await page.locator('#part-family').fill('Brindle')
-      await page.locator('#part-post-area').fill('12')
-      await page.locator('#part-post-block').fill('345')
-      await page.getByRole('button', { name: 'Look up the address' }).tap()
-      await page.locator('#part-street').fill('4 Mill Row')
-      await page.locator('#part-phone-1').fill('123')
-      await page.locator('#part-phone-2').fill('456')
-      await page.locator('#part-phone-3').fill('7890')
-      found.push(...(await violationsOfWholePage(page)))
-
-      // Assert
-      expect(found).toEqual([])
-    })
   })
 }

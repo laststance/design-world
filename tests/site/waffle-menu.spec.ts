@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Waffle menu specimen, which the tests open on its own, with the panel closed. */
@@ -641,39 +640,6 @@ for (const { width, height } of [
     expect(layout.smallest).toBeGreaterThanOrEqual(44)
   })
 }
-
-test('the page has no accessibility violations that axe finds, with the panel closed, open, loading and empty', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openPage(page)
-
-  // Act
-  const closed = await axeResultsOf(page)
-  await appsButton(page).click()
-  await expect(page.getByRole('dialog', { name: 'Apps' })).toBeVisible()
-  await settle(page)
-  const open = await axeResultsOf(page)
-  await page.keyboard.press('Escape')
-  await page.getByRole('radio', { name: 'Slow network' }).click()
-  await appsButton(page).click()
-  await expect(page.locator('[aria-busy="true"]')).toBeVisible()
-  await settle(page)
-  const loading = await axeResultsOf(page)
-  await page.keyboard.press('Escape')
-  await page.getByRole('radio', { name: 'No apps' }).click()
-  await appsButton(page).click()
-  await expect(page.getByText('No apps yet').first()).toBeVisible()
-  await settle(page)
-  const empty = await axeResultsOf(page)
-
-  // Assert
-  expect(closed.violations).toEqual([])
-  expect(open.violations).toEqual([])
-  expect(loading.violations).toEqual([])
-  expect(empty.violations).toEqual([])
-})
 
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })

@@ -23,8 +23,8 @@ interface ActionBarProps {
 
 /**
  * The bulk action bar: it stands at the bottom centre of the window while at least one parcel is ticked, and says how
- * many are, offers the actions that apply to all of them (Archive, Move and Delete) and a Clear button that unticks
- * everything and so takes the bar away. Move is off, and says why in words, while a held parcel is ticked. Delete asks
+ * many are, offers the actions that apply to all of them (Archive, Move and Delete) and a Clear button: pressing it
+ * takes every tick away, and the bar goes with them. Move is off, and says why in words, while a held parcel is ticked. Delete asks
  * a second question in the bar itself, with the focus on the safe answer, Cancel. Escape, in the bar or in the list,
  * puts away the question first and the selection next.
  *

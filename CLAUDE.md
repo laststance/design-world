@@ -417,13 +417,10 @@ What the agents take from it:
   React reports a root that a page swap unmounts while it still hydrates as error #424, and the patch has nothing
   reported for such a root. An upgrade of `@astrojs/react` needs that patch made anew;
   `scripts/react-renderer-patch.test.ts` and `tests/walk/moves.spec.ts` fail without it.
-- A fourth patch names Base UI's focus guards, the buttons that VoiceOver's cursor lands on, so that axe finds no
-  nameless button on Safari, iPhone and iPad (`aria-command-name`). An upgrade of `@base-ui/react` needs that patch made
-  anew, or dropped once Base UI names the guard itself; `scripts/base-ui-focus-guard-patch.test.ts` fails without it.
 - The same Blume patch holds a fifth change, to the page tree (`src/components/layout/NavTree.astro`): in the `group`
-  display Blume put a link to the group's own page inside the group's `<summary>`, a control inside a control that axe
-  reports as `nested-interactive` on every page. The patch keeps the summary link-free and shows the group's own page as
-  the first row inside the group, "Overview". An upgrade of Blume needs it made anew;
+  display Blume put a link to the group's own page inside the group's `<summary>`, a control inside a control and two
+  stops of the keyboard for one row on every page. The patch keeps the summary link-free and shows the group's own page
+  as the first row inside the group, "Overview". An upgrade of Blume needs it made anew;
   `scripts/blume-page-tree-patch.test.ts` and `tests/site/page-tree.spec.ts` fail without it.
 - The same Blume patch holds a sixth change, to the social cards (`DESIGN.md`, "Social cards"). `truncate` of
   `src/og/card.ts` cuts a card's sentence at the last whole word, where Blume cut inside a word (#427). Blume keeps the
@@ -647,7 +644,9 @@ no-preference`.
   own words (definition, Used for, checks, phrases, differences, what to look for in a source, its variants' titles and
   reasons) hold a run of the page of a name it is tied to: its inventory row (`entriesCalled` of the row's names), or a
   page it cites (`PRODUCT_GOAL.md`, "文は写さない"), or a run of eight words or more of any of the 115 pages (#547).
-  Write an entry from the facts, never from NameThatUI's sentence.
+  It also fails when a file of the entry's specimens (`specimens/<entry-id>/`, its tests aside) holds a run of six words
+  of such a page in what it shows, its strings or its comments (`specimenTextsOf`, no parser; #529).
+  Write an entry and its specimens from the facts, never from NameThatUI's sentence.
   `make-vocab-design-runs.ts` (`pnpm vocab:runs`, logic in `lib/vocab-design-runs.ts`, the fetch shared with the
   NameThatUI script in `fetch-slowly.ts`) fetches every vocab.design page a live entry is tied to (a page it cites, or
   the page of an inventory row that names it: `tiedVocabPagesOf`, #606) and writes `lib/vocab-design-runs.json` the same
@@ -1042,17 +1041,10 @@ no-preference`.
 - The walker names an element by its tag and its whole class list (`button.stage-tab.pill`), and
   `tests/site/stage.spec.ts` reads the class list of what has the focus: a class added to a control, or taken from
   one, changes the names those tests expect (`tests/walk/rules.spec.ts`, `tests/walk/stillness.spec.ts`).
-- Every axe run in `tests/site/` goes through `axeResultsOf` (`tests/site/axe-results.ts`), in every browser alike: never
-  `AxeBuilder`. Playwright 1.65's Firefox build (Firefox 159) crashes the page ("Page crashed") when one element's
-  reflected ARIA property (`ariaLabelledByElements`) is read from two JS worlds: Mozilla bug 2090055, fixed in Firefox
-  163 and in Playwright's Firefox from r1575 (Playwright 1.66). axe reads it in the page's world, and Playwright reads it
-  in its own once a test has resolved a locator. The helper makes these properties read as `null` in the page's world,
-  so axe takes the references from the attributes (the site never reads or sets such a property: a test scans the build
-  for them). `tests/site/axe-results.spec.ts` holds what the helper must find, frames included. Drop the hiding when
-  Playwright is on a Firefox with the fix. The helper puts axe into a frame only once the frame has loaded its own
-  address, a frame that comes while it waits too (`stillFramesOf`): an entry's stage makes its frame after the page is
-  whole, and axe put into the frame's first, empty document went with it (#712). axe skips an `inert` frame, so the
-  stage's frame is read on the specimen's own page, not on the entry page.
+- No test runs an accessibility audit (#799): the purpose needs none, so axe left the suite with what stood for it
+  alone (its helper, its Firefox script, the patch that named Base UI's focus guards). The suite checks what a visitor
+  with a mouse, a finger or a keyboard sees and feels (the keyboard walk, the focus mark, the touch targets, the
+  overflow, the stills), and the markup keeps the ARIA attributes it has.
 - Touch targets: `tests/site/touch.spec.ts` asks the browser where a finger lands (`tests/site/hit-area.ts`, with
   `document.elementFromPoint` over a lattice) for every link and control of every built page, the specimens' pages too,
   on a phone (390 px) and on a tablet (768 and 1024 px), and wants 44 by 44 px. A stretched `::after` counts, an element
@@ -1073,9 +1065,9 @@ no-preference`.
   one way each to prove the measure. The production QA opens its 390px width the same way, and in its whole run its
   768px width both ways, a tablet's touch window and a narrow desktop window with a mouse (`contextOptionsOf`).
 - The rules of every page at 1280 px (no retired label, the dark scheme, the floor of type, the same page tree, the
-  focus mark, axe and the others) are one table, `RULES_OF_EVERY_PAGE` of `tests/site/site-rules.spec.ts`, and one sweep
+  focus mark and the others) are one table, `RULES_OF_EVERY_PAGE` of `tests/site/site-rules.spec.ts`, and one sweep
   for each part of the build's pages opens a page once for each load its rules read (under a dark system, as it
-  arrives for the rules that only read it, as it arrives for axe alone, which changes it, under reduced motion): a rule
+  arrives for the rules that only read it, under reduced motion): a rule
   that opened every page again for itself made the file 14.9 % of the Chromium project's test time (#623). A failure
   names each rule and its pages. A new rule of every page is a row of the table
   and a page of `WRONG_PAGES` built wrong for it alone, never a sweep of its own.

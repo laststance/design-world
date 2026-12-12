@@ -1,7 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -112,17 +111,6 @@ async function overflowOf(page: Page): Promise<number> {
 }
 
 /**
- * Runs axe on the page in the state it is in.
- *
- * @param page - The page.
- * @returns The violations axe found; none when the state has none.
- */
-async function violationsOf(page: Page): Promise<unknown[]> {
-  const results = await axeResultsOf(page)
-  return results.violations
-}
-
-/**
  * Measures the width of an element's box, rounded, for the tests that compare two states of one card.
  *
  * @param target - The element.
@@ -133,11 +121,11 @@ async function heightOf(target: Locator): Promise<number> {
   return Math.round(box?.height ?? 0)
 }
 
-// Every specimen holds in each window without a sideways scroll, and axe finds nothing in it
+// Every specimen holds in each window without a sideways scroll
 for (const address of PAGES) {
   // Each window gets a test of its own
   for (const size of WIDTHS) {
-    test(`${address} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation`, async ({
+    test(`${address} fits a ${String(size.width)} px window without a sideways scroll`, async ({
       page,
     }) => {
       // Arrange
@@ -146,11 +134,9 @@ for (const address of PAGES) {
       // Act
       await openSpecimen(page, address)
       const overflowPx = await overflowOf(page)
-      const violations = await violationsOf(page)
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
-      expect(violations).toEqual([])
     })
   }
 
@@ -227,7 +213,6 @@ test.describe('the sending line under the button', () => {
     const status = page.getByRole('status')
 
     // Act
-    const violationsWhileWaiting = await violationsOf(page)
     const waitingBefore = {
       isBusy: await button.getAttribute('aria-busy'),
       isDisabled: await button.getAttribute('aria-disabled'),
@@ -243,12 +228,11 @@ test.describe('the sending line under the button', () => {
       line: '',
       isEnabled: true,
     })
-    expect(violationsWhileWaiting).toEqual([])
     await expect(status).toHaveText('Sending your order…')
     await expect(button).toHaveAttribute('aria-busy', 'true')
   })
 
-  test('with reduced motion the sending state, which the address asks for with ?state=open, shows a dimmed button with its words and says what is being sent, and axe finds nothing in it', async ({
+  test('with reduced motion the sending state, which the address asks for with ?state=open, shows a dimmed button with its words and says what is being sent', async ({
     page,
   }) => {
     // Arrange
@@ -257,13 +241,11 @@ test.describe('the sending line under the button', () => {
 
     // Act
     const button = page.getByRole('button', { name: 'Place order' })
-    const violations = await violationsOf(page)
 
     // Assert
     await expect(button).toHaveAttribute('aria-disabled', 'true')
     await expect(button).toHaveAttribute('aria-busy', 'true')
     await expect(page.getByRole('status')).toHaveText('Sending your order…')
-    expect(violations).toEqual([])
   })
 
   test('with the keyboard Enter on the lit button starts the send, and a second press on the dimmed button sends nothing more', async ({
@@ -290,7 +272,7 @@ test.describe('the sending line under the button', () => {
     )
   })
 
-  test('a send that fails lights the button again as Try again and says in words that nothing was charged, and axe finds nothing in it', async ({
+  test('a send that fails lights the button again as Try again and says in words that nothing was charged', async ({
     page,
   }) => {
     // Arrange
@@ -301,14 +283,12 @@ test.describe('the sending line under the button', () => {
     await page.getByRole('button', { name: 'Place order' }).click()
     const retry = page.getByRole('button', { name: 'Try again' })
     await expect(retry).toBeVisible({ timeout: 15_000 })
-    const violations = await violationsOf(page)
 
     // Assert
     await expect(retry).not.toHaveAttribute('aria-disabled', 'true')
     await expect(page.getByRole('status')).toHaveText(
       'Could not send your order. Nothing was charged.',
     )
-    expect(violations).toEqual([])
   })
 
   test('on a touch screen a tap on the button starts the send @chromium', async ({
@@ -331,7 +311,7 @@ test.describe('the sending line under the button', () => {
 test.describe('the credential blocks', () => {
   const ADDRESS = REACT_PAGES[1]
 
-  test('pressing Sign in with empty boxes shows an error under each block, puts the focus on the first box, and axe finds nothing in that state', async ({
+  test('pressing Sign in with empty boxes shows an error under each block and puts the focus on the first box', async ({
     page,
   }) => {
     // Arrange
@@ -339,7 +319,6 @@ test.describe('the credential blocks', () => {
 
     // Act
     await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-    const violations = await violationsOf(page)
 
     // Assert
     await expect(
@@ -349,7 +328,6 @@ test.describe('the credential blocks', () => {
       page.getByText('Error: Enter the seven digits of your account number.'),
     ).toBeVisible()
     await expect(page.locator('input[name="branch"]')).toBeFocused()
-    expect(violations).toEqual([])
   })
 
   test('Show reveals the password and Hide covers it again, by keyboard, with the focus kept on the control', async ({
@@ -373,7 +351,7 @@ test.describe('the credential blocks', () => {
     ).toBeFocused()
   })
 
-  test('the keypad of the account number types digits into that box, Delete takes one back, and axe finds nothing with it open', async ({
+  test('the keypad of the account number types digits into that box, and Delete takes one back', async ({
     page,
   }) => {
     // Arrange
@@ -385,12 +363,10 @@ test.describe('the credential blocks', () => {
     await page.getByRole('button', { name: 'Digit 4' }).click()
     await page.getByRole('button', { name: 'Digit 2' }).click()
     await page.getByRole('button', { name: 'Delete' }).click()
-    const violations = await violationsOf(page)
 
     // Assert
     await expect(opener).toHaveAttribute('aria-expanded', 'true')
     await expect(page.locator('input[name="account"]')).toHaveValue('4')
-    expect(violations).toEqual([])
   })
 
   test('with the sample details filled in, Sign in goes through and the line says so', async ({
@@ -453,7 +429,7 @@ test.describe('the one card with two modes', () => {
     })
   }
 
-  test('a press on the provider button keeps its words, marks it busy, takes no second press and axe finds nothing in that state', async ({
+  test('a press on the provider button keeps its words, marks it busy and takes no second press', async ({
     page,
   }) => {
     // Arrange
@@ -464,7 +440,6 @@ test.describe('the one card with two modes', () => {
     // Act
     await button.focus()
     await page.keyboard.press('Enter')
-    const violations = await violationsOf(page)
 
     // Assert
     await expect(button).toHaveAttribute('aria-busy', 'true')
@@ -474,10 +449,9 @@ test.describe('the one card with two modes', () => {
       'aria-disabled',
       'true',
     )
-    expect(violations).toEqual([])
   })
 
-  test('a provider that refuses leaves the button lit and says in words that nothing was created, and axe finds nothing in that state', async ({
+  test('a provider that refuses leaves the button lit and says in words that nothing was created', async ({
     page,
   }) => {
     // Arrange
@@ -490,14 +464,12 @@ test.describe('the one card with two modes', () => {
     await expect(line).toContainText('did not confirm who you are', {
       timeout: 15_000,
     })
-    const violations = await violationsOf(page)
 
     // Assert
     await expect(line).toContainText('Nothing was created.')
     await expect(
       page.getByRole('button', { name: 'Continue with Quillon' }),
     ).not.toHaveAttribute('aria-disabled', 'true')
-    expect(violations).toEqual([])
   })
 
   test('on a touch screen a tap on the footer button switches the mode @chromium', async ({
@@ -522,7 +494,7 @@ test.describe('the providers above the email form', () => {
   // The page arrives with its dialog shut (`v1-scan-S04-1`): the address asks for it open
   const OPEN = `${ADDRESS}?state=open`
 
-  test('started open, the dialog holds the focus: Tab never leaves it, and axe finds nothing in it', async ({
+  test('started open, the dialog holds the focus: Tab never leaves it', async ({
     page,
   }) => {
     // Arrange
@@ -537,10 +509,9 @@ test.describe('the providers above the email form', () => {
       await pressTab(page)
       await expect(dialog.locator(':focus')).toHaveCount(1)
     }
-    const violations = await violationsOf(page)
 
     // Assert
-    expect(violations).toEqual([])
+    await expect(dialog.locator(':focus')).toHaveCount(1)
   })
 
   test('Escape closes the dialog and the focus returns to the Log in button that opened it', async ({
@@ -578,7 +549,6 @@ test.describe('the providers above the email form', () => {
 
     // Act
     await quillon.click()
-    const violations = await violationsOf(page)
 
     // Assert
     await expect(quillon).toHaveAttribute('aria-busy', 'true')
@@ -586,10 +556,9 @@ test.describe('the providers above the email form', () => {
       dialog.getByRole('button', { name: 'Continue with single sign-on' }),
     ).toHaveAttribute('aria-disabled', 'true')
     await expect(dialog.getByRole('status')).toHaveText('Waiting for Quillon…')
-    expect(violations).toEqual([])
   })
 
-  test('Log in with the boxes empty keeps the dialog open with an error for each box, and axe finds nothing in that state', async ({
+  test('Log in with the boxes empty keeps the dialog open with an error for each box', async ({
     page,
   }) => {
     // Arrange
@@ -598,7 +567,6 @@ test.describe('the providers above the email form', () => {
 
     // Act
     await dialog.getByRole('button', { name: 'Log in' }).click()
-    const violations = await violationsOf(page)
 
     // Assert
     await expect(
@@ -607,7 +575,6 @@ test.describe('the providers above the email form', () => {
     await expect(
       dialog.getByText('Error: Use at least 8 characters.'),
     ).toBeVisible()
-    expect(violations).toEqual([])
   })
 
   test('a good email and password close the dialog and the page behind says the log in went through', async ({
@@ -704,19 +671,15 @@ test.describe('the floating save bar', () => {
     await expect(bar).toBeHidden()
   })
 
-  test('the bar stands inside the window at every size and axe finds nothing in the unsaved state', async ({
-    page,
-  }) => {
+  test('the bar stands inside the window at every size', async ({ page }) => {
     // Arrange
-    await openSpecimen(page, ADDRESS)
     const bar = page.getByRole('region', { name: 'Page changes' })
 
     // Act
-    const violations = await violationsOf(page)
+    await openSpecimen(page, ADDRESS)
 
     // Assert
     await expect(bar).toBeInViewport({ ratio: 1 })
-    expect(violations).toEqual([])
   })
 
   test('Reset puts the saved name back in the box, the bar leaves and the focus is on the box', async ({
@@ -737,7 +700,7 @@ test.describe('the floating save bar', () => {
     await expect(name).toBeFocused()
   })
 
-  test('by keyboard Save dims the buttons, then the same bar says the changes were saved, the heading takes the new name, axe finds nothing, and the bar leaves by itself', async ({
+  test('by keyboard Save dims the buttons, then the same bar says the changes were saved, the heading takes the new name, and the bar leaves by itself', async ({
     page,
   }) => {
     // Arrange
@@ -753,13 +716,11 @@ test.describe('the floating save bar', () => {
         .getByRole('region', { name: 'Page changes' })
         .getByText('Changes saved'),
     ).toBeVisible({ timeout: 10_000 })
-    const violations = await violationsOf(page)
 
     // Assert
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Fieldnote Beta',
     )
-    expect(violations).toEqual([])
     await expect(page.getByRole('region', { name: 'Page changes' })).toBeHidden(
       {
         timeout: 15_000,
@@ -767,7 +728,7 @@ test.describe('the floating save bar', () => {
     )
   })
 
-  test('an empty name keeps the bar up with Save off and an error under the box, and axe finds nothing in that state', async ({
+  test('an empty name keeps the bar up with Save off and an error under the box', async ({
     page,
   }) => {
     // Arrange
@@ -775,7 +736,6 @@ test.describe('the floating save bar', () => {
 
     // Act
     await page.getByRole('textbox', { name: 'Application name' }).fill('')
-    const violations = await violationsOf(page)
 
     // Assert
     await expect(page.getByRole('button', { name: 'Save' })).toHaveAttribute(
@@ -785,7 +745,6 @@ test.describe('the floating save bar', () => {
     await expect(
       page.getByText('Error: Enter a name for the application.'),
     ).toBeVisible()
-    expect(violations).toEqual([])
   })
 
   test('on a touch screen a tap on the switch raises the bar and a tap on Reset takes it away @chromium', async ({

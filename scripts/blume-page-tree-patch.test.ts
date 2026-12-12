@@ -15,10 +15,9 @@ const NAV_TREE = readFileSync(
 const SUMMARY_OF_A_GROUP =
   /<details open=\{open\}>\s*<summary class="blume-nav-summary">(?<summary>[\s\S]*?)<\/summary>/u
 
-// A card: protects = a group of the page tree is one control to the keyboard and to a screen reader, and axe finds no
-// interactive element inside another (`nested-interactive`, a serious violation on every page of the site); fails_when =
-// Blume's own markup comes back (a link to the group's page inside the summary), as a Blume that the patch no longer
-// applies to would write it; no_claim = how the page looks (tests/site/page-tree.spec.ts and the axe specs).
+// A card: protects = a group of the page tree is one control to the keyboard, with no control inside another on any
+// page of the site; fails_when = Blume's own markup comes back (a link to the group's page inside the summary), as a
+// Blume that the patch no longer applies to would write it; no_claim = how the page looks (tests/site/page-tree.spec.ts).
 test('a group of Blume’s page tree has no link inside its summary: the summary is one control, which opens and closes the group', () => {
   // Arrange
   const summary = SUMMARY_OF_A_GROUP.exec(NAV_TREE)?.groups?.summary

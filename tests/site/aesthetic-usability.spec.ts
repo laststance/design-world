@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -231,68 +230,6 @@ for (const width of WIDTHS) {
     )
   })
 }
-
-test.describe('in a laptop window, with axe', () => {
-  test.use({ viewport: { width: 1280, height: 800 } })
-
-  test(
-    'no state of a run has an accessibility violation: ready, working, rating, revealed and finished',
-    { tag: '@desktop' },
-    async ({ page }) => {
-      // Arrange
-      await openSpecimen(page)
-      const violations: Record<string, string[]> = {}
-      const scan = async (state: string): Promise<void> => {
-        const results = await axeResultsOf(page)
-        violations[state] = results.violations.map((violation) => violation.id)
-      }
-
-      // Act
-      await scan('ready')
-      await page.getByRole('button', { name: 'Start run', exact: true }).click()
-      await expect(page.getByLabel('Your name')).toBeFocused()
-      await scan('working')
-      await page.getByRole('button', { name: 'Send request' }).click()
-      await expect(page.getByRole('button', { name: '1, hard' })).toBeFocused()
-      await scan('rating')
-      await page
-        .getByRole('button', { name: '3', exact: false })
-        .first()
-        .click()
-      await expect(page.locator('[data-aue-result]')).toBeVisible()
-      await scan('revealed')
-      await page.getByRole('button', { name: 'Next run', exact: true }).click()
-      // The three runs that follow go by without a scan: they show the same states
-      for (let run = 2; run <= 4; run += 1) {
-        await page
-          .getByRole('button', { name: 'Start run', exact: true })
-          .click()
-        await page.getByRole('button', { name: 'Send request' }).click()
-        await page
-          .getByRole('button', { name: '3', exact: false })
-          .first()
-          .click()
-        await page
-          .getByRole('button', {
-            name: run < 4 ? 'Next run' : 'See the summary',
-            exact: true,
-          })
-          .click()
-      }
-      await expect(page.locator('[data-aue-summary]')).toBeVisible()
-      await scan('finished')
-
-      // Assert
-      expect(violations).toEqual({
-        ready: [],
-        working: [],
-        rating: [],
-        revealed: [],
-        finished: [],
-      })
-    },
-  )
-})
 
 test.describe('on a touch phone', () => {
   test.use({

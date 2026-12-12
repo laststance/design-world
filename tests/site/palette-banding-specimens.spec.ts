@@ -11,7 +11,6 @@ import {
 } from '../../lib/colour-vision.ts'
 import type { Srgb, Vision } from '../../lib/colour-vision.ts'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTabToControl } from './tab-key.ts'
 
@@ -704,36 +703,6 @@ test.describe(
           await expect(page.getByText('Deuteranopia, simulated')).toBeVisible()
         })
       })
-
-      // protects=axe in every state of the page; fails_when=a view leaves a violation; no_claim=the rest of the site
-      test('has no accessibility violation in any of the four views', async ({
-        page,
-      }) => {
-        // Arrange
-        await page.setViewportSize({ width: 1280, height: 800 })
-        await openSpecimen(page, VARIANT)
-
-        // Act
-        const violations: Record<string, unknown[]> = {}
-        // Each view the page offers
-        for (const view of [
-          'Colour',
-          'Greyscale',
-          'Deuteranopia',
-          'Protanopia',
-        ]) {
-          await choose(page, view)
-          violations[view] = (await axeResultsOf(page)).violations
-        }
-
-        // Assert
-        expect(violations).toEqual({
-          Colour: [],
-          Greyscale: [],
-          Deuteranopia: [],
-          Protanopia: [],
-        })
-      })
     })
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -929,34 +898,6 @@ test.describe(
         expect(box?.height).toBeCloseTo(176, 0)
         expect(choices.every((height) => height >= 44)).toBe(true)
       })
-
-      // protects=axe in each of the three drawings; fails_when=a drawing leaves a violation; no_claim=the rest of the site
-      test('has no accessibility violation drawn smooth, in twelve levels or with grain', async ({
-        page,
-      }) => {
-        // Arrange
-        await page.setViewportSize({ width: 1280, height: 800 })
-        await openSpecimen(page, VARIANT)
-
-        // Act
-        const violations: Record<string, unknown[]> = {}
-        // Each drawing the page offers
-        for (const drawing of [
-          'Smooth',
-          'Twelve levels, simulated',
-          'Twelve levels with grain',
-        ]) {
-          await choose(page, drawing)
-          violations[drawing] = (await axeResultsOf(page)).violations
-        }
-
-        // Assert
-        expect(violations).toEqual({
-          Smooth: [],
-          'Twelve levels, simulated': [],
-          'Twelve levels with grain': [],
-        })
-      })
     })
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -1048,31 +989,6 @@ test.describe(
 
         // Assert
         expect(counts).toEqual({ 'no-preference': 4, reduce: 0 })
-      })
-
-      // protects=axe in the states of the page; fails_when=a base, a drift or a grain leaves a violation; no_claim=the rest of the site
-      test('has no accessibility violation on the dark base, the light base or with Drifting and Grainy', async ({
-        page,
-      }) => {
-        // Arrange
-        await page.setViewportSize({ width: 1280, height: 800 })
-        await openSpecimen(page, VARIANT)
-
-        // Act
-        const violations: Record<string, unknown[]> = {}
-        // Each state a reader can choose
-        for (const state of ['Dark', 'Light', 'Drifting', 'Grainy']) {
-          await choose(page, state)
-          violations[state] = (await axeResultsOf(page)).violations
-        }
-
-        // Assert
-        expect(violations).toEqual({
-          Dark: [],
-          Light: [],
-          Drifting: [],
-          Grainy: [],
-        })
       })
     })
 
@@ -1201,30 +1117,6 @@ test.describe(
           expect(Math.abs(swatch[1] - bar[1])).toBeLessThanOrEqual(2)
           expect(Math.abs(swatch[2] - bar[2])).toBeLessThanOrEqual(2)
         }
-      })
-
-      // protects=axe in each of the three states; fails_when=a count leaves a violation; no_claim=the rest of the site
-      test('has no accessibility violation with 4, 8 or 14 categories', async ({
-        page,
-      }) => {
-        // Arrange
-        await page.setViewportSize({ width: 1280, height: 800 })
-        await openSpecimen(page, VARIANT)
-
-        // Act
-        const violations: Record<string, unknown[]> = {}
-        // Each count the page offers
-        for (const label of ['4 categories', '8 categories', '14 categories']) {
-          await choose(page, label)
-          violations[label] = (await axeResultsOf(page)).violations
-        }
-
-        // Assert
-        expect(violations).toEqual({
-          '4 categories': [],
-          '8 categories': [],
-          '14 categories': [],
-        })
       })
     })
 

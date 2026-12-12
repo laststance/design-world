@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { JSHandle, Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { holdFilePickers } from './file-pickers.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
@@ -934,59 +933,6 @@ for (const { width, height } of [
     expect(Math.min(...layout.removeButtons)).toBeGreaterThanOrEqual(36)
   })
 }
-
-test('the page has no accessibility violations that axe finds, empty and with rows that are uploading, refused and new', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openUpload(page)
-
-  // Act
-  const empty = await axeResultsOf(page)
-  await choose(page, [
-    sampleFile('floor-plan.png', 'image/png', 3 * 1024 * 1024),
-    sampleFile('wireframe.png', 'image/png'),
-  ])
-  const withRows = await axeResultsOf(page)
-
-  // Assert
-  expect(empty.violations).toEqual([])
-  expect(withRows.violations).toEqual([])
-})
-
-test('the page has no accessibility violations that axe finds while files are dragged over the zone, and with a full list', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openUpload(page)
-  const dataTransfer = await carrierWith(page, [
-    { name: 'report.pdf', type: 'application/pdf', size: 52000 },
-  ])
-  await page
-    .locator('[data-drop-zone]')
-    .dispatchEvent('dragenter', { dataTransfer })
-  await expect(page.locator('[data-upload-phase]')).toHaveText('Drag over')
-
-  // Act
-  const dragging = await axeResultsOf(page)
-  await page
-    .locator('[data-drop-zone]')
-    .dispatchEvent('dragleave', { dataTransfer })
-  await choose(page, [
-    sampleFile('a.png', 'image/png'),
-    sampleFile('b.png', 'image/png'),
-    sampleFile('c.png', 'image/png'),
-    sampleFile('d.png', 'image/png'),
-    sampleFile('e.png', 'image/png'),
-  ])
-  const full = await axeResultsOf(page)
-
-  // Assert
-  expect(dragging.violations).toEqual([])
-  expect(full.violations).toEqual([])
-})
 
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })

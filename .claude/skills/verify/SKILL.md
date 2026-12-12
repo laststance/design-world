@@ -69,10 +69,10 @@ A journey is a `*.journey.ts` file of Playwright tests that use `journeyTest` fr
   `html[data-specimen-ready]` on a specimen page, the dialog's rows, the address.
 - `evidence.capture('<what-the-reader-sees>', part?)` keeps the moment: name each one by what it shows, and capture
   before and after every action that changes something. Pass the part (the open dialog) to keep its tree alone.
-- Helpers of the E2E suite you may import: `axeResultsOf` (`tests/site/axe-results.ts`, every axe run goes through
-  it), `measureHitAreas` and `hitAreaOf` (`hit-area.ts`, where a finger lands), `filmOfTransitionsWhile`
-  (`transition-film.ts`, a transition frame by frame), `unfinishedAnimationsOf` (`animation-end.ts`),
-  `waitForArrivalToEnd` (`arrival-settled.ts`, before a press by coordinates), `swipe` (`swipe.ts`).
+- Helpers of the E2E suite you may import: `measureHitAreas` and `hitAreaOf` (`tests/site/hit-area.ts`, where a finger
+  lands), `filmOfTransitionsWhile` (`transition-film.ts`, a transition frame by frame), `unfinishedAnimationsOf`
+  (`animation-end.ts`), `waitForArrivalToEnd` (`arrival-settled.ts`, before a press by coordinates), `swipe`
+  (`swipe.ts`).
 - Motion: `test.use({ reducedMotion: 'reduce' })` for a reader who asked for less; the default welcomes motion. Judge
   motion on the video or on `filmOfTransitionsWhile`, never on one picture.
 - `pnpm exec playwright show-trace <run>/playwright/<test>/trace.zip` opens a run's trace to see why a step failed.

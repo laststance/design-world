@@ -2,7 +2,7 @@
   - checkbox "Play motion (still when reduced motion is on)"
   - text: Play motion (still when reduced motion is on)
   - heading "Rest" [level=2]
-  - paragraph: Received on the start side in a neutral fill, sent on the end side in the accent. Only the last bubble of a run keeps its tail.
+  - paragraph: Their messages keep to the leading edge on a plain fill, yours to the trailing edge in the accent. Only the last bubble of a run keeps its tail.
   - log "Conversation with Rae":
     - text: Rae K.
     - paragraph: "Rae: Can you send the Q3 invoice today?"

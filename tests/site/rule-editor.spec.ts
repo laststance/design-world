@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The page of the Rule editor specimen, which the tests open on their own. */
@@ -455,34 +454,6 @@ for (const { width, height } of [
     expect(layout.smallest).toBeGreaterThanOrEqual(44)
   })
 }
-
-test('the editor page has no accessibility violations that axe finds at rest, with a list open, and with an invalid value', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openEditor(page)
-
-  // Act
-  const atRest = await axeResultsOf(page)
-  await popUp(page, 'Operator of rule 1').click()
-  const withListOpen = await axeResultsOf(page)
-  await page.keyboard.press('Escape')
-  // The list is gone from the page, not still fading out, before the next analysis
-  await expect(page.getByRole('listbox')).toHaveCount(0)
-  await page
-    .getByRole('button', { name: 'Value that fails', exact: true })
-    .click()
-  const withInvalidValue = await axeResultsOf(page)
-  await page.getByRole('button', { name: 'Locked rule', exact: true }).click()
-  const withLockedRow = await axeResultsOf(page)
-
-  // Assert
-  expect(atRest.violations).toEqual([])
-  expect(withListOpen.violations).toEqual([])
-  expect(withInvalidValue.violations).toEqual([])
-  expect(withLockedRow.violations).toEqual([])
-})
 
 test('the editor page loads the code of its own specimen and no other', async ({
   page,

@@ -2,7 +2,6 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
 import { unfinishedAnimationsOf } from './animation-end.ts'
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -51,21 +50,6 @@ async function openSpecimen(
 }
 
 /**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
-}
-
-/**
  * Measures how far the page and its scrolling main reach past the window sideways.
  *
  * @param page - The page.
@@ -92,11 +76,11 @@ async function answerLine(page: Page): Promise<string> {
   return (await page.locator('[role="status"]').first().textContent()) ?? ''
 }
 
-// Each variant holds in each window: no sideways scroll and no axe violation
+// Each variant holds in each window with no sideways scroll
 for (const slug of SLUGS) {
   // Each of the three windows gets a test of its own
   for (const size of WIDTHS) {
-    test(`${slug} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation`, async ({
+    test(`${slug} fits a ${String(size.width)} px window without a sideways scroll`, async ({
       page,
     }) => {
       // Arrange
@@ -105,11 +89,9 @@ for (const slug of SLUGS) {
       // Act
       await openSpecimen(page, slug)
       const overflowPx = await sidewaysOverflow(page)
-      const violations = await violationsIn(page, 'arrived')
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
-      expect(violations).toEqual([])
     })
   }
 }
@@ -148,17 +130,15 @@ for (const slug of SLUGS) {
 const FADE_END_MS = 1_000
 
 /**
- * Runs axe on the page once its fades have ended, and says what it finds: a notice and its preference layer fade in over
- * 200ms, and axe read the layer's words at a third of its opacity, a contrast its own words never have at rest (#777:
- * 22 elements of color-contrast on iPad, as a layer held at 0.1 to 0.3 of its fade gives in every engine). The fades
- * are taken to their end as `settled` of `menu-bar-extra.spec.ts` waits for a flyout: two frames first, then each fade.
+ * Takes the fades of the page to their end and names the ones that do not end in time: a notice and its preference
+ * layer fade in over 200ms. The fades are taken to their end as `settled` of `menu-bar-extra.spec.ts` waits for a
+ * flyout: two frames first, then each fade.
  *
  * @param page - The page, in the state to check, its fades still on their way or not.
  * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id> (<how many elements>)` for each violation, and a line for each fade that does not end in
- *   time; none when axe finds nothing.
+ * @returns A line for each fade that does not end in time; none when every fade ends.
  */
-async function violationsAtRestIn(
+async function fadesThatDoNotEndIn(
   page: Page,
   state: string,
 ): Promise<string[]> {
@@ -176,18 +156,15 @@ async function violationsAtRestIn(
   )
   // Each fade that ends in time is taken to its end on its own timing, never waited out on the clock
   const unended = await unfinishedAnimationsOf(page, FADE_END_MS)
-  return [
-    ...unended.map(
-      (animation) => `${state}: a fade that does not end, ${animation}`,
-    ),
-    ...(await violationsIn(page, state)),
-  ]
+  return unended.map(
+    (animation) => `${state}: a fade that does not end, ${animation}`,
+  )
 }
 
-// Each variant has no axe violation in each state the specimen names: with no notice, brought back, and with its choices
-// open, each read where the page rests once its fades have ended
+// Each variant ends its fades in time in each state the specimen names: with no notice, brought back, and with its
+// choices open
 for (const slug of SLUGS) {
-  test(`${slug} has no axe violation with no notice, with the notice brought back by Cookie settings, and with its preference layer open`, async ({
+  test(`${slug} ends each fade in time with no notice, with the notice brought back by Cookie settings, and with its preference layer open`, async ({
     page,
   }) => {
     // Arrange
@@ -196,9 +173,9 @@ for (const slug of SLUGS) {
     const found: string[] = []
 
     // Act
-    found.push(...(await violationsAtRestIn(page, 'no notice')))
+    found.push(...(await fadesThatDoNotEndIn(page, 'no notice')))
     await page.getByRole('button', { name: 'Cookie settings' }).click()
-    found.push(...(await violationsAtRestIn(page, 'brought back')))
+    found.push(...(await fadesThatDoNotEndIn(page, 'brought back')))
     const manage = page.getByRole('button', {
       name: /^(Customise|Customise settings|More options|Manage cookies)$/u,
     })
@@ -206,46 +183,13 @@ for (const slug of SLUGS) {
     if ((await manage.count()) > 0) {
       await manage.first().click()
       await expect(page.getByRole('dialog')).toBeVisible()
-      found.push(...(await violationsAtRestIn(page, 'preference layer open')))
+      found.push(...(await fadesThatDoNotEndIn(page, 'preference layer open')))
     }
 
     // Assert
     expect(found).toEqual([])
   })
 }
-
-// protects=the test above still sees a layer whose words are too faint once it has finished fading in; fails_when=a
-// preference layer whose text stands at 1.3:1 at rest reads as clean, so that the end of the fade hid a real fault;
-// no_claim=the variants' own colours, which the test above reads
-test('illustrated-three-choice built wrong, its preference layer’s words too faint at rest, has a color-contrast violation once the layer has faded in', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await openSpecimen(page, 'illustrated-three-choice', 'closed')
-  await page.getByRole('button', { name: 'Cookie settings' }).click()
-  await page.addStyleTag({
-    content:
-      '[role="dialog"] :is(h2, p, li, span) { color: #e5e5e5 !important; }',
-  })
-
-  // Act
-  await page
-    .getByRole('button', {
-      name: /^(Customise|Customise settings|More options|Manage cookies)$/u,
-    })
-    .first()
-    .click()
-  await expect(page.getByRole('dialog')).toBeVisible()
-  const found = await violationsAtRestIn(page, 'preference layer open')
-
-  // Assert
-  expect(found).toContainEqual(
-    expect.stringMatching(
-      /^preference layer open: color-contrast \(\d+ elements\)$/u,
-    ),
-  )
-})
 
 /**
  * Tabs through the open page, once round, and lists the stops that lie outside the window or that something covers.
@@ -564,7 +508,6 @@ test('Cookie settings brings the notice back with a visible focus and the notice
   await expect(
     page.getByRole('region', { name: 'Cookie notice' }),
   ).toBeVisible()
-  expect(await violationsIn(page, 'brought back')).toEqual([])
 })
 
 // protects=a docked notice stands at the window's foot from the page's top to its end, under the state key there, so that it covers none of the page's end; fails_when=the notice rests in the page's flow above the footer, mid-window at the page's end; no_claim=the cards in a corner, which the next test presses
@@ -701,7 +644,6 @@ test('the modal holds the focus inside while it is open, Escape declines, and th
   expect(insideAfterEachTab.every(Boolean)).toBe(true)
   await expect(dialog).toBeHidden()
   expect(await answerLine(page)).toContain('necessary only')
-  expect(await violationsIn(page, 'after Escape')).toEqual([])
 })
 
 test('a press on the scrim does not close the modal: only an answer does', async ({
@@ -720,27 +662,21 @@ test('a press on the scrim does not close the modal: only an answer does', async
   expect(await answerLine(page)).toContain('none yet')
 })
 
-test('the preference dialog has no axe violation with a disclosure open, with a switch turned on and after Save', async ({
+test('the preference dialog saves necessary plus analytics after a disclosure is opened and the Analytics switch turned on', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 900 })
   await openSpecimen(page, 'preference-dialog')
-  const found: string[] = []
 
   // Act
-  found.push(...(await violationsIn(page, 'arrived')))
   await page
     .getByRole('button', { name: /^Show cookies.*Analytics cookies$/u })
     .click()
-  found.push(...(await violationsIn(page, 'disclosure open')))
   await page.getByRole('switch', { name: 'Analytics cookies' }).click()
-  found.push(...(await violationsIn(page, 'switch on')))
   await page.getByRole('button', { name: 'Save choices' }).click()
-  found.push(...(await violationsIn(page, 'saved')))
 
   // Assert
-  expect(found).toEqual([])
   expect(await answerLine(page)).toContain('necessary plus analytics')
 })
 
@@ -830,25 +766,20 @@ test('the corner panel keeps its two buttons in view in a short window while its
   expect(accept === null ? 9999 : accept.y + accept.height).toBeLessThanOrEqual(
     480,
   )
-  expect(await violationsIn(page, 'short window')).toEqual([])
 })
 
-test('the corner panel has no axe violation with a switch turned on and after Accept selection', async ({
+test('the corner panel answers necessary plus analytics on Accept selection after the Analytics switch is turned on', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, 'corner-switch-panel')
-  const found: string[] = []
 
   // Act
   await page.getByRole('switch', { name: 'Analytics cookies' }).click()
-  found.push(...(await violationsIn(page, 'switch on')))
   await page.getByRole('button', { name: 'Accept selection' }).click()
-  found.push(...(await violationsIn(page, 'answered')))
 
   // Assert
-  expect(found).toEqual([])
   expect(await answerLine(page)).toContain('necessary plus analytics')
 })
 

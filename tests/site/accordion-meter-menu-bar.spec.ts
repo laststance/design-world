@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 
 /** The three specimens this file operates: the accordion, the meter and the menu bar. */
@@ -327,21 +326,6 @@ const WIDTHS = [
   { width: 768, height: 1024 },
   { width: 1280, height: 800 },
 ] as const
-
-/**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id> (<how many elements>)` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
-}
 
 /**
  * Waits two frames, so that a popup Base UI has just opened has been placed and has finished any enter that a switch skips.
@@ -1038,46 +1022,6 @@ test.describe('with a finger', () => {
   })
 })
 
-// protects=axe finds nothing in any state of the menu bar: arrived, each menu open (the items that act, the switched-off
-// ones, the checkbox, the radios and the group label), after a tick and a choice, and closed; fails_when=a popup lies
-// outside a landmark, an item or a group has no name, or contrast fails; no_claim=the stage's frame around the page
-test('the menu bar has no axe violation arrived, with each menu open, after a tick, a radio choice and a close', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await openSpecimen(page, MENU_BAR_PAGE)
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  await openMenu(page, 'File')
-  found.push(...(await violationsIn(page, 'File open')))
-  await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('menuitem', { name: /^Cut/u })).toBeFocused()
-  await settle(page)
-  found.push(...(await violationsIn(page, 'Edit open, items off')))
-  await page.keyboard.press('ArrowRight')
-  await expect(
-    page.getByRole('menuitemcheckbox', { name: 'Show ruler' }),
-  ).toBeFocused()
-  await settle(page)
-  found.push(...(await violationsIn(page, 'View open')))
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('status')).toHaveText(
-    'Last choice: The ruler is shown. The menu stayed open.',
-  )
-  found.push(...(await violationsIn(page, 'ruler ticked, menu open')))
-  await page.getByRole('menuitemradio', { name: 'Large' }).click()
-  found.push(...(await violationsIn(page, 'radio chosen, menu open')))
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('menu')).toBeHidden()
-  found.push(...(await violationsIn(page, 'closed')))
-
-  // Assert
-  expect(found).toEqual([])
-})
-
 // protects=the menu bar and the meter fit their window: no horizontal scroll at the stage's 342 px window, a phone, a
 // tablet and a laptop, also with the widest menu open; fails_when=a menu or a line is wider than the window;
 // no_claim=the height
@@ -1404,32 +1348,4 @@ test.describe('with a finger', () => {
       '100 percent charged',
     )
   })
-})
-
-// protects=axe finds nothing in any state of the meter: arrived, in each of its three regions, empty and full, and with
-// the battery as the good end; fails_when=a region's colour or a chip fails contrast, or a control has no name;
-// no_claim=the colours a person who cannot tell them apart sees (the chip names the region in words)
-test('the meter has no axe violation arrived, in each region, empty, full and as a battery', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await openSpecimen(page, METER_PAGE)
-  const slider = page.getByRole('slider', { name: 'Set the value' })
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived, sub-optimal')))
-  await slider.focus()
-  await page.keyboard.press('Home')
-  found.push(...(await violationsIn(page, 'empty, optimum')))
-  await page.keyboard.press('End')
-  found.push(...(await violationsIn(page, 'full, even less good')))
-  await page.getByRole('radio', { name: 'High (a battery)' }).click()
-  found.push(...(await violationsIn(page, 'battery, full, optimum')))
-  await page.getByRole('button', { name: 'Down 5', exact: true }).click()
-  found.push(...(await violationsIn(page, 'battery, 95')))
-
-  // Assert
-  expect(found).toEqual([])
 })

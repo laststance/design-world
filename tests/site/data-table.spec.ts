@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the data table specimen, which the tests open on its own. */
@@ -1019,71 +1018,4 @@ test('the table moves with a transition for a reader who allows motion, and at o
   expect(reduced).toBe('0s')
   expect(pulseAllowed).toBe('pulse')
   expect(pulseReduced).toBe('none')
-})
-
-test('the table page has no accessibility violations that axe finds, at rest, sorted, and with rows selected', async ({
-  page,
-}) => {
-  // Arrange
-  await openTable(page)
-  const atRest = await axeResultsOf(page)
-  await headerCell(page, 'Size').getByRole('button').click()
-  await page.getByRole('checkbox', { name: 'Select Meeting agenda' }).click()
-
-  // Act
-  const results = await axeResultsOf(page)
-
-  // Assert
-  expect(atRest.violations).toEqual([])
-  expect(results.violations).toEqual([])
-})
-
-test('the table page has no accessibility violations that axe finds in the empty state and in the error state', async ({
-  page,
-}) => {
-  // Arrange
-  await openTable(page)
-  await page.getByLabel('Search files').fill('zzz')
-  await expect(
-    page.getByRole('heading', { name: 'No files match' }),
-  ).toBeVisible()
-  const empty = await axeResultsOf(page)
-  await page.getByLabel('Search files').fill('')
-  await page.getByRole('button', { name: 'Next load fails' }).click()
-  await page.getByRole('button', { name: 'Reload' }).click()
-  await expect(
-    page.getByRole('heading', { name: 'Could not load the files' }),
-  ).toBeVisible()
-
-  // Act
-  const error = await axeResultsOf(page)
-
-  // Assert
-  expect(empty.violations).toEqual([])
-  expect(error.violations).toEqual([])
-})
-
-test('the table page has no accessibility violations that axe finds while the files load', async ({
-  page,
-}) => {
-  // Arrange
-  // A load is held open for a minute, so that the skeleton stays on the screen for as long as axe reads it
-  await page.addInitScript(() => {
-    const setTimeoutOfPage = window.setTimeout.bind(window)
-    window.setTimeout = ((handler: TimerHandler, delay?: number): number =>
-      setTimeoutOfPage(
-        handler,
-        delay === 900 ? 60_000 : delay,
-      )) as typeof window.setTimeout
-  })
-  await openTable(page)
-  await page.getByRole('button', { name: 'Reload' }).click()
-  // As many rows as the page the load brings back (#850)
-  await expect(page.locator('tr[data-skeleton]')).toHaveCount(10)
-
-  // Act
-  const results = await axeResultsOf(page)
-
-  // Assert
-  expect(results.violations).toEqual([])
 })

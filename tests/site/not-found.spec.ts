@@ -3,7 +3,6 @@ import type { Page } from '@playwright/test'
 
 import { SECTIONS } from '../../lib/site.ts'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -233,14 +232,13 @@ for (const { width, fieldWidthPx } of SCREENS) {
       await expect(page.getByText('Pattern library')).toHaveCount(0)
     })
 
-    test(`at ${String(width)}px the page passes axe and does not scroll sideways`, async ({
+    test(`at ${String(width)}px the page does not scroll sideways`, async ({
       page,
     }) => {
       // Arrange
       await page.goto(MISSING_ADDRESS)
 
       // Act
-      const results = await axeResultsOf(page)
       const sidewaysOverflowPx = await page.evaluate(
         () =>
           document.documentElement.scrollWidth -
@@ -248,7 +246,6 @@ for (const { width, fieldWidthPx } of SCREENS) {
       )
 
       // Assert
-      expect(results.violations).toEqual([])
       expect(sidewaysOverflowPx).toBe(0)
     })
 

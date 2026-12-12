@@ -437,6 +437,66 @@ export function ownTextsOf(
 }
 
 /**
+ * A bare tag of an element that stands inside a line of text, with no attribute: a reader sees no break at it, so
+ * `the <b>next</b> digit` reads `the next digit`. A tag with attributes (`<span class="note">`) parts its text from the
+ * text before it, as two labels that a specimen shows one at a time are no sentence.
+ */
+const BARE_INLINE_TAG =
+  /<\/?(?:a|abbr|b|bdi|bdo|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var)\s*>/giu
+
+/** A style sheet of a static specimen: its rules are code, and only its comments are read. */
+const STYLE_SHEET = /<style\b[^>]*>(?<rules>[\s\S]*?)<\/style>/giu
+
+/** A comment of a style sheet or of a script. */
+const BLOCK_COMMENT = /\/\*[\s\S]*?\*\//gu
+
+/** The space JSX writes where a line of text wraps before an element: `{' '}`. */
+const JSX_SPACE = /\{\s*(['"])\s*\1\s*\}/gu
+
+/**
+ * The marks of code that never stand inside a sentence: brackets of every kind (a tag's `<` and `>` among them), `=`,
+ * `;`, `:`, `_`, `|`, `\`, `$` and the backtick. A run never crosses one, so the words of a class list or a line of logic
+ * (`circle_at_var(--x)`) make no run, while the words of a string, of an element's text, of an attribute's value and of
+ * a comment stay whole.
+ */
+const CODE_MARKS = /[{}[\]()<>=;:_|\\$`]/u
+
+/**
+ * Takes the texts that a file of a specimen writes: what its markup shows, its attributes' words, its strings and its
+ * comments, each piece ended where a mark of code ends it ({@link CODE_MARKS}). A bare inline tag is a space inside the
+ * sentence it stands in ({@link BARE_INLINE_TAG}), and a style sheet gives its comments alone ({@link STYLE_SHEET}). It
+ * needs no parser: once the marks part its words, the code it reads too holds no run of a page's sentence (#529).
+ *
+ * The test of the file calls it for each file of the specimens of each entry tied to a NameThatUI page, and hands what it
+ * returns to {@link copiedRunsOf}.
+ *
+ * @param file - The file's path, which each text names as where it stands.
+ * @param text - The file's text: a static specimen's HTML or a React specimen's TypeScript.
+ * @returns The pieces of text in the order the file holds them, each with the file as where it stands.
+ *
+ * @example
+ * ```ts
+ * specimenTextsOf('specimens/tabs/states.html', '<p class="note">A row of <b>labels</b>.</p>').map(({ text }) => text)
+ * // => ['p class', '"note"', 'A row of  labels .', '/p']
+ * ```
+ */
+export function specimenTextsOf(file: string, text: string): OwnText[] {
+  // A style sheet keeps its comments alone, each fenced by marks so that no run joins it to the text around
+  return text
+    .replaceAll(
+      STYLE_SHEET,
+      (_sheet, rules: string) =>
+        `;${(rules.match(BLOCK_COMMENT) ?? []).join(';')};`,
+    )
+    .replaceAll(BARE_INLINE_TAG, ' ')
+    .replaceAll(JSX_SPACE, ' ')
+    .replaceAll(CHARACTER_REFERENCE, characterOf)
+    .split(CODE_MARKS)
+    .filter((piece) => piece.trim() !== '')
+    .map((piece) => ({ field: file, text: piece }))
+}
+
+/**
  * Finds the NameThatUI names each live entry is tied to: a name whose row in the inventory names the entry by any of
  * its spellings ({@link entriesCalled} of the row's names, every entry the row's names name and not only the one it
  * leads to), or whose page the entry cites under Read or See. An entry is held to the pages of these

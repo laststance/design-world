@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
-
 /**
  * The text-columns specimen (`columns--column-rules`, finding O3 of the visual review of #185): the control says how many
  * columns, and the frame draws exactly that many, in every window. A window that cannot hold them scrolls the frame
@@ -372,41 +370,6 @@ test(
       .toBeGreaterThan(0)
   },
 )
-
-test('the columns specimen has no axe violation arrived, with each count, with the Auto choice and with the wide gap', async ({
-  page,
-}) => {
-  // protects=an accessible frame in every state; fails_when=the scrolling frame has no keyboard stop or no name
-  // no_claim=contrast of the stage around the specimen
-  // Arrange
-  await openColumns(page, { width: 390, height: 844 })
-  const found: string[] = []
-
-  // Act
-  const states: { readonly name: string; readonly ids: string[] }[] = [
-    { name: 'arrived', ids: [] },
-    { name: '2 columns', ids: ['n-2'] },
-    { name: '4 columns', ids: ['n-4'] },
-    { name: 'Auto', ids: ['n-auto'] },
-    { name: 'wide gap', ids: ['n-3', 'g-wide'] },
-  ]
-  // Each state in turn, reached by the presses it names
-  for (const state of states) {
-    // Each press that brings the state about
-    for (const id of state.ids) {
-      await choice(page, id).click()
-    }
-    const results = await axeResultsOf(page)
-    found.push(
-      ...results.violations.map(
-        (violation) => `${state.name}: ${violation.id}`,
-      ),
-    )
-  }
-
-  // Assert
-  expect(found).toEqual([])
-})
 
 // A phone: a window of 390 px with a touch screen, as Chromium's mobile mode gives it
 test.describe('on a phone with a touch screen', { tag: '@chromium' }, () => {

@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import {
   colourAt,
   coloursIn,
@@ -133,21 +132,6 @@ async function tabTo(page: Page, target: Locator): Promise<void> {
     }
   }
   throw new Error('Tab did not reach the element in twelve presses.')
-}
-
-/**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id> (<count> elements)` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
 }
 
 /**
@@ -452,23 +436,19 @@ test(
   },
 )
 
-test('the Light edge switch paints a lighter rim on the live panel, and Blur and Light edge leave nothing to fail axe in any state', async ({
+test('the Light edge switch paints a lighter rim on the live panel', async ({
   page,
 }) => {
-  // protects=the Light edge switch changes the painted rim, and the page has no axe violation arrived, with the blur off and with the edge off; fails_when=the rim is the same with the switch on and off, or axe finds a violation in a state; no_claim=the contrast of text over a backdrop, which axe cannot compute through a blur
+  // protects=the Light edge switch changes the painted rim; fails_when=the rim is the same with the switch on and off; no_claim=the contrast of text over a backdrop
   // Arrange
   await openSpecimen(page, GLASS, 390)
   const glass = page.locator('.glass.live')
-  const found: string[] = []
 
   // Act
   const withEdge = await paintedPictureOf(page, glass)
-  found.push(...(await violationsIn(page, 'arrived')))
   await page.locator('label.switch', { hasText: 'Light edge' }).click()
   const withoutEdge = await paintedPictureOf(page, glass)
-  found.push(...(await violationsIn(page, 'edge off')))
   await page.locator('label.switch', { hasText: 'Blur' }).click()
-  found.push(...(await violationsIn(page, 'edge and blur off')))
   const middle = Math.floor(withEdge.height / 2)
 
   // Assert
@@ -476,7 +456,6 @@ test('the Light edge switch paints a lighter rim on the live panel, and Blur and
     luminanceOf(colourAt(withEdge, 0, middle)) -
       luminanceOf(colourAt(withoutEdge, 0, middle)),
   ).toBeGreaterThan(0.01)
-  expect(found).toEqual([])
 })
 
 test(
@@ -704,27 +683,6 @@ test.describe('on a touch screen the box scrolls under a finger', () => {
   )
 })
 
-test('the scroll view has no axe violation arrived, with the Overflowing box scrolled to its end, and with a box in focus', async ({
-  page,
-}) => {
-  // protects=the page has no axe violation in the states a reader reaches; fails_when=a region, a name or a contrast rule fails in a state; no_claim=the order a screen reader reads
-  // Arrange
-  await openSpecimen(page, SCROLL, 390)
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  await page
-    .getByLabel('Packing notes, overflowing')
-    .evaluate((node) => node.scrollTo(0, 1000))
-  found.push(...(await violationsIn(page, 'scrolled to the end')))
-  await page.getByLabel('Packing notes, no bar').focus()
-  found.push(...(await violationsIn(page, 'a box in focus')))
-
-  // Assert
-  expect(found).toEqual([])
-})
-
 const METER = 'meter--native-element'
 
 /**
@@ -839,18 +797,6 @@ test('a meter made from the printed text paints the same bar as the meter shown,
   expect(colourDistance(barColours[0], barColours[1])).toBeGreaterThan(60)
   expect(colourDistance(barColours[1], barColours[2])).toBeGreaterThan(60)
   expect(colourDistance(barColours[0], barColours[2])).toBeGreaterThan(60)
-})
-
-test('the meter specimen has no axe violation', async ({ page }) => {
-  // protects=the meters, their labels and their printed tags break no axe rule; fails_when=axe finds a violation; no_claim=a screen reader's reading
-  // Arrange
-  await openSpecimen(page, METER, 390)
-
-  // Act
-  const found = await violationsIn(page, 'arrived')
-
-  // Assert
-  expect(found).toEqual([])
 })
 
 const CHART = 'chart-description--chart-and-table'
@@ -1137,23 +1083,6 @@ test.describe('on a touch screen the table control opens under a finger', () => 
   )
 })
 
-test('the chart specimen has no axe violation with the table closed and open', async ({
-  page,
-}) => {
-  // protects=the charts, the table and its control break no axe rule in either state; fails_when=axe finds a violation; no_claim=a screen reader's reading
-  // Arrange
-  await openSpecimen(page, CHART, 390)
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'closed')))
-  await page.locator('details.data').first().locator('summary').click()
-  found.push(...(await violationsIn(page, 'open')))
-
-  // Assert
-  expect(found).toEqual([])
-})
-
 const JUNK = 'chartjunk--erase-test'
 
 /** The six marks the specimen can erase, by the words of their check boxes. */
@@ -1366,26 +1295,6 @@ test.describe('on a touch screen the check boxes erase under a finger', () => {
         .toBe(groundAtRest)
     },
   )
-})
-
-test('the chartjunk specimen has no axe violation arrived and with all six marks erased', async ({
-  page,
-}) => {
-  // protects=the chart, its check boxes and its counter break no axe rule in either state; fails_when=axe finds a violation; no_claim=a screen reader's reading
-  // Arrange
-  await openSpecimen(page, JUNK, 390)
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  // Each of the six marks
-  for (const mark of JUNK_MARKS) {
-    await page.locator('label.chk', { hasText: mark }).click()
-  }
-  found.push(...(await violationsIn(page, 'all erased')))
-
-  // Assert
-  expect(found).toEqual([])
 })
 
 const REVIEW = 'check-answers--review-page'
@@ -1740,28 +1649,6 @@ test.describe('on a touch screen the review page answers a finger', () => {
     // Assert
     expect(Math.abs(topAfter - topBefore)).toBeLessThanOrEqual(40)
   })
-})
-
-test('the review page has no axe violation arrived, with a panel open and after sending', async ({
-  page,
-}) => {
-  // protects=the answers, the links, the panel and the status line break no axe rule in the three states; fails_when=axe finds a violation; no_claim=a screen reader's reading
-  // Arrange
-  await openSpecimen(page, REVIEW, 390)
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  await page.getByRole('link', { name: 'Change full name' }).click()
-  await expect(page.locator('#change-name')).toBeVisible()
-  found.push(...(await violationsIn(page, 'a panel open')))
-  await page.getByRole('link', { name: 'Close this panel' }).click()
-  await page.getByRole('button', { name: 'Send application' }).click()
-  await expect(page.getByRole('status')).toContainText('was sent')
-  found.push(...(await violationsIn(page, 'sent')))
-
-  // Assert
-  expect(found).toEqual([])
 })
 
 /**

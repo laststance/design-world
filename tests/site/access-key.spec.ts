@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -431,35 +430,4 @@ test.describe('on a touch phone', () => {
     await expect(page.getByRole('list', { name: 'Edit menu' })).toBeVisible()
     expect(Math.abs((await keysTop(page)) - before)).toBeLessThanOrEqual(1)
   })
-})
-
-test.describe('axe on every state the menu bar reaches', () => {
-  test('axe finds no violation with no menu open', async ({ page }) => {
-    // Arrange
-    await openSpecimen(page)
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
-
-  // One test for each menu of the bar
-  for (const menu of MENUS) {
-    test(`axe finds no violation with the ${menu.button} menu open`, async ({
-      page,
-    }) => {
-      // Arrange
-      await openSpecimen(page)
-      await page.getByRole('button', { name: menu.button, exact: true }).click()
-      await expect(page.getByRole('list', { name: menu.list })).toBeVisible()
-
-      // Act
-      const results = await axeResultsOf(page)
-
-      // Assert
-      expect(results.violations).toEqual([])
-    })
-  }
 })

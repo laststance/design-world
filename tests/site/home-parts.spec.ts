@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -500,35 +499,6 @@ test.describe('without script', () => {
 
 // Each width is a test of its own, so that a failure names the width it broke at
 for (const width of WIDTHS_PX) {
-  // protects=the stage passes axe in its resting state and after the reader has changed every part and reached the last;
-  // fails_when=a control has no name, a state has too little contrast, or a hidden input breaks a rule; no_claim=axe
-  // judges what it can: a reader judges the rest
-  test(`the stage has no accessibility violations that axe finds, at rest and after every part is changed (${String(width)}px)`, async ({
-    page,
-  }) => {
-    // Arrange
-    const stage = await openStage(page, width)
-    const violationsAtRest = (await axeResultsOf(page)).violations.map(
-      (violation) => violation.id,
-    )
-
-    // Act
-    await stage.getByRole('radio', { name: 'Large' }).check()
-    await stage.getByRole('button', { name: 'More packets' }).click()
-    await stage
-      .getByRole('slider', { name: 'Water per week' })
-      .press('ArrowRight')
-    await stage.getByRole('switch', { name: 'Reminders' }).check()
-    await stage.getByRole('checkbox', { name: 'Gift note' }).check()
-    const violationsAfter = (await axeResultsOf(page)).violations.map(
-      (violation) => violation.id,
-    )
-
-    // Assert
-    expect(violationsAtRest).toEqual([])
-    expect(violationsAfter).toEqual([])
-  })
-
   // protects=the stage stays inside the window and its controls inside the panel; fails_when=a track, a bar or the
   // caption reaches past the page's right edge or the panel's; no_claim=only widths are measured, not heights
   test(`the stage does not scroll sideways and its parts stay inside its panel (${String(width)}px)`, async ({

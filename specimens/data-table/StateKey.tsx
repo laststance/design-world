@@ -135,7 +135,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'sorted-ascending',
     name: 'Sorted ascending',
     description:
-      'The column the rows are sorted by shows an upward triangle and an underline, and its header says aria-sort ascending.',
+      'The column that orders the rows shows an upward triangle and an underline, and its header says aria-sort ascending.',
     sample: <SortSample id="sorted-ascending" sort="ascending" />,
   },
   {

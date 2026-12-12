@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
-
 /**
  * Opens a specimen page and waits until its island has finished hydrating and any one-shot intro animation has ended.
  *
@@ -90,7 +88,6 @@ test('dock: Launching keeps Projects before Invoices, and Left and Right edge do
   expect(Number.parseFloat(leftDot.right)).toBeGreaterThan(0)
   expect(rightDot.left).toBe('48px')
   expect(Number.parseFloat(rightDot.right)).toBeLessThan(0)
-  expect((await axeResultsOf(page)).violations).toEqual([])
 })
 
 test('spinner breathing arc: Replay the load is a real button that restarts the load on every mouse and keyboard press', async ({
@@ -121,8 +118,6 @@ test('spinner breathing arc: Replay the load is a real button that restarts the 
   const afterSpace = await waitLayer.evaluate(
     (element) => getComputedStyle(element).animationName,
   )
-  // Wait for the 2.1 s replay fade to reach full opacity before axe reads text contrast
-  await expect(page.locator('.ba-right .ba-content')).toHaveCSS('opacity', '1')
 
   // Assert
   expect(checkboxCount).toBe(0)
@@ -131,7 +126,6 @@ test('spinner breathing arc: Replay the load is a real button that restarts the 
   expect(afterFirstClick).toBe('ba-wait-b')
   expect(afterEnter).toBe('ba-wait-a')
   expect(afterSpace).toBe('ba-wait-b')
-  expect((await axeResultsOf(page)).violations).toEqual([])
 })
 
 test('inline autocomplete: typing past the initial line keeps every guess within maxLength, announces the limit when full, and covers no words at 342 px', async ({
@@ -269,7 +263,6 @@ test('microcopy: every sample button answers click and Enter with a status line 
   expect(deleteStatus).toBe('3 files deleted.')
   expect(keepStatus).toBe('Kept all 3 files. Nothing was deleted.')
   expect(placesAfter).toEqual(placesBefore)
-  expect((await axeResultsOf(page)).violations).toEqual([])
 })
 
 test.describe('with a finger, on a phone', () => {

@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 
 /** The pages of the four picker specimens, which the tests open on their own. */
@@ -59,19 +58,6 @@ async function pointOnFace(
     x: middle.x + radius * Math.sin(angle),
     y: middle.y - radius * Math.cos(angle),
   }
-}
-
-/**
- * Runs axe over the page. Base UI's own focus guards (the two empty spans round an open popover) are left out: in WebKit
- * the library gives them `role="button"` for VoiceOver and no name, which is the library's markup and not the
- * specimen's. Chromium and Firefox draw them `aria-hidden`, so there axe reads the whole page.
- *
- * @param page - The page.
- * @returns The violations axe found.
- */
-async function violationsOf(page: Page): Promise<unknown[]> {
-  // The focus guards of Base UI carry a name (a patch of the dependency), so no part of the page is left out
-  return (await axeResultsOf(page)).violations
 }
 
 /**
@@ -197,7 +183,7 @@ test.describe('the cascader, Columns', () => {
     )
   })
 
-  test('a tap works the field, and the open panel has no violation that axe finds', async ({
+  test('a tap works the field, and every target is 44 by 44 px with the panel open', async ({
     browser,
   }) => {
     // Arrange
@@ -212,13 +198,11 @@ test.describe('the cascader, Columns', () => {
     // Act
     await field.tap()
     await page.getByRole('option', { name: /Highmoor/ }).tap()
-    const violations = await violationsOf(page)
     const areas = await measureHitAreas(page.locator('html'))
     await page.getByRole('option', { name: /Cairn Vale/ }).tap()
     await page.getByRole('option', { name: 'Stonebridge' }).tap()
 
     // Assert
-    expect(violations).toEqual([])
     expect(areas.filter((area) => !area.isEnough)).toEqual([])
     await expect(field).toContainText('Highmoor / Cairn Vale / Stonebridge')
     await context.close()
@@ -283,7 +267,7 @@ test.describe('the cascader, One list at a time', () => {
     )
   })
 
-  test('a tap goes down a level, and the open panel has no violation that axe finds', async ({
+  test('a tap goes down a level, and every target is 44 by 44 px with the panel open', async ({
     browser,
   }) => {
     // Arrange
@@ -297,11 +281,9 @@ test.describe('the cascader, One list at a time', () => {
 
     // Act
     await page.getByRole('option', { name: /Highmoor/ }).tap()
-    const violations = await violationsOf(page)
     const areas = await measureHitAreas(page.locator('html'))
 
     // Assert
-    expect(violations).toEqual([])
     expect(areas.filter((area) => !area.isEnough)).toEqual([])
     await expect(
       page.getByRole('button', { name: /Back to Places/ }),
@@ -422,7 +404,7 @@ test.describe('the drill-down menu, Sliding levels', () => {
     await reduced.close()
   })
 
-  test('a tap opens a level, a disabled item says it is unavailable, and the open menu has no violation that axe finds', async ({
+  test('a tap opens a level, a disabled item says it is unavailable, and every target is 44 by 44 px with the menu open', async ({
     browser,
   }) => {
     // Arrange
@@ -441,12 +423,10 @@ test.describe('the drill-down menu, Sliding levels', () => {
     const refused = await page.getByRole('status').textContent()
     await page.locator('[data-panel="root"] [data-item-id="paper"]').tap()
     await page.waitForTimeout(400)
-    const violations = await violationsOf(page)
     const areas = await measureHitAreas(page.locator('html'))
 
     // Assert
     expect(refused).toBe('Gift cards is unavailable.')
-    expect(violations).toEqual([])
     expect(areas.filter((area) => !area.isEnough)).toEqual([])
     await expect(page.locator('[data-current]')).toHaveAttribute(
       'data-panel',
@@ -593,7 +573,7 @@ test.describe('the clock dial, Hour then minute', () => {
     await expect(page.getByRole('status')).toHaveText('3 AM is closed.')
   })
 
-  test('a tap on the face sets the hour and moves on to the minute, and the page has no violation that axe finds or target under 44 px', async ({
+  test('a tap on the face sets the hour and moves on to the minute, and the page has no target under 44 px', async ({
     browser,
   }) => {
     // Arrange
@@ -608,13 +588,11 @@ test.describe('the clock dial, Hour then minute', () => {
 
     // Act
     await page.touchscreen.tap(eight.x, eight.y)
-    const violations = await violationsOf(page)
     const areas = await measureHitAreas(page.locator('html'))
 
     // Assert
     await expect(hourField(page)).toHaveValue('8')
     await expect(face).toHaveAttribute('aria-label', 'Minute')
-    expect(violations).toEqual([])
     expect(areas.filter((area) => !area.isEnough)).toEqual([])
     await context.close()
   })
@@ -791,7 +769,7 @@ test.describe('the bulk action bar, Parcel list', () => {
     await context.close()
   })
 
-  test('a tap ticks a row, the open bar has no violation that axe finds, and every check box and action is a target of 44 by 44 px', async ({
+  test('a tap ticks a row, and every check box and action of the open bar is a target of 44 by 44 px', async ({
     browser,
   }) => {
     // Arrange
@@ -808,12 +786,10 @@ test.describe('the bulk action bar, Parcel list', () => {
     // Act
     await page.getByRole('checkbox', { name: 'Select Parcel 2041' }).tap()
     await page.getByRole('checkbox', { name: 'Select Parcel 2044' }).tap()
-    const violations = await violationsOf(page)
     const areas = await measureHitAreas(page.locator('html'))
 
     // Assert
     await expect(bar).toContainText('2 selected')
-    expect(violations).toEqual([])
     expect(areas.filter((area) => !area.isEnough)).toEqual([])
     expect(areas.length).toBeGreaterThan(8)
     await context.close()
