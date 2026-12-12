@@ -413,15 +413,28 @@ test(
     const takenOutLate = dialog(
       `${fadeOut}; document.getElementById('card').addEventListener('transitionend', () => { setTimeout(() => { document.getElementById('dialog').remove(); document.getElementById('title').focus({ preventScroll: true }) }, 150) }, { once: true })`,
     )
+    // The card fades and moves 24px, so that the point of the press lies on the card above its button, and the page takes it out as late
+    const movedFarTakenOutLate = dialog(
+      `${fadeOut.replace('0 12px', '0 24px')}; document.getElementById('card').addEventListener('transitionend', () => { setTimeout(() => { document.getElementById('dialog').remove(); document.getElementById('title').focus({ preventScroll: true }) }, 150) }, { once: true })`,
+    ).replace(
+      'position: absolute; top: 300px',
+      'position: absolute; padding: 20px 0 0; top: 280px',
+    )
     // The card fades and moves 12px, and its faded button stays under the pointer for good
     const leftFaded = dialog(fadeOut)
 
     // Act
     const late = await faultsOfBuiltPage(page, takenOutLate, 'controls')
+    const movedFar = await faultsOfBuiltPage(
+      page,
+      movedFarTakenOutLate,
+      'controls',
+    )
     const left = await faultsOfBuiltPage(page, leftFaded, 'controls')
 
     // Assert
     expect(late).toEqual([])
+    expect(movedFar).toEqual([])
     expect(left).toEqual([
       'pressing button "Keep project" takes it away and moves button "Keep project" under the pointer by 12px',
     ])
