@@ -460,7 +460,7 @@ test("Blume's search dialog draws the list that needs no index in the frame it o
   })
 })
 
-test("Blume's search dialog shows the preview through the site's own markup: a block for each line, a label set apart, never the page's text as one run, in a window that holds more than the pane shows (#808)", () => {
+test("Blume's search dialog shows the preview through the site's own markup: a block for each line, a label set apart, never the page's text as one run, in a window that holds more than the pane shows (#808) and opens on the definition, then on the label of the part that holds the match (#843)", () => {
   // Arrange
   const dialog = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
   const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
@@ -468,10 +468,16 @@ test("Blume's search dialog shows the preview through the site's own markup: a b
   // Act
   const reading = {
     dialogImportsThePreview: dialog.includes(
-      '      matchSnippet,\n      PREVIEW_LENGTH,\n      PREVIEW_RADIUS,\n      previewHtml,\n      SEARCH_LIMIT,\n    } from "./search/types.ts";',
+      '      previewHtml,\n      previewWindow,\n      SEARCH_LIMIT,\n    } from "./search/types.ts";',
     ),
     dialogShowsIt: dialog.includes(
-      '? previewHtml(\n              matchSnippet(\n                hit.content,\n                query,\n                PREVIEW_RADIUS,\n                true,\n                PREVIEW_LENGTH\n              ),',
+      '? previewHtml(previewWindow(hit.content, query), query)',
+    ),
+    windowOpensOnTheDefinition: marks.includes(
+      'export const previewWindow = (text: string, query: string): string => {',
+    ),
+    windowGoesOnAtTheLabelOfTheMatchsPart: marks.includes(
+      'if (isLoneLabel(text.slice(above, line - 1))) {\n      head = above;',
     ),
     windowOpensAsBefore: marks.includes('export const PREVIEW_RADIUS = 600;'),
     windowHoldsMoreThanThePane: marks.includes(
@@ -491,6 +497,8 @@ test("Blume's search dialog shows the preview through the site's own markup: a b
   expect(reading).toEqual({
     dialogImportsThePreview: true,
     dialogShowsIt: true,
+    windowOpensOnTheDefinition: true,
+    windowGoesOnAtTheLabelOfTheMatchsPart: true,
     windowOpensAsBefore: true,
     windowHoldsMoreThanThePane: true,
     windowHoldsWhatItIsGiven: true,
@@ -817,10 +825,11 @@ test("Blume's search dialog puts the open list in the fused order when the layer
   })
 })
 
-test("Blume's search puts a name typed alone in tiers (the page it names, a page it is another name of, a page whose title holds it), lists a Katakana name by the pages that write it, and shows a sentence about the thing under a result and not its other names, a credit or a citation", () => {
+test("Blume's search puts a name in tiers (the page it names, a page it is another name of, a page a design system calls by it, a page whose title holds it), lists a Katakana name by the pages that write it, and shows a sentence about the thing under a result and not its other names, a design system's name of it, a credit or a citation (#842, #843)", () => {
   // Arrange
   const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
   const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
+  const words = readFileSync(BLUME_SEARCH_WORDS, 'utf8')
 
   // Act
   const reading = {
@@ -831,6 +840,15 @@ test("Blume's search puts a name typed alone in tiers (the page it names, a page
       'const askedWordOf = (query: string): string => {',
     ),
     tiersAnOtherName: index.includes('return 2;'),
+    readsTheSystemsNamesOfPages:
+      words.includes('const SYSTEMS_LABEL_LINE = /^In design systems:$/mu;') &&
+      words.includes('if (name !== NO_EQUIVALENT) {') &&
+      index.includes(
+        'new Set((systemsPartOf(doc.content)?.names ?? []).map(nameOf).filter(Boolean)),',
+      ),
+    tiersASystemsNameTypedWhole: index.includes(
+      'if (asked !== "" && systemNamesOfPages?.get(hit.document.route)?.has(asked)) {\n      return 1.5;',
+    ),
     tiersATitleThatHoldsTheWord:
       index.includes(
         'if (title.split(" ").includes(askedWord)) {\n      return 1;',
@@ -845,7 +863,10 @@ test("Blume's search puts a name typed alone in tiers (the page it names, a page
       'const INCIDENTAL_PART = /^(?:Also called|Credit): |\\)\\. Look for: /u;',
     ),
     showsTheFirstPartThatSaysSomething: marks.includes(
-      'parts.find((candidate) => !INCIDENTAL_PART.test(candidate)) ?? parts[0];',
+      '(found.find((candidate) => !isIncidental(candidate)) ?? found[0])?.part;',
+    ),
+    skipsTheSystemsNames: marks.includes(
+      '(systems !== undefined && start >= systems.start && start < systems.end);',
     ),
   }
 
@@ -854,10 +875,13 @@ test("Blume's search puts a name typed alone in tiers (the page it names, a page
     readsTheOtherNamesOfPages: true,
     asksTheOneWordOfAName: true,
     tiersAnOtherName: true,
+    readsTheSystemsNamesOfPages: true,
+    tiersASystemsNameTypedWhole: true,
     tiersATitleThatHoldsTheWord: true,
     listsAKatakanaNameByThePagesThatWriteIt: true,
     skipsOtherNamesCreditsAndCitations: true,
     showsTheFirstPartThatSaysSomething: true,
+    skipsTheSystemsNames: true,
   })
 })
 
@@ -1077,7 +1101,7 @@ test("Blume's search dialog draws the filter chips under the list in its markup,
   })
 })
 
-test("Blume's search dialog makes the row that the Tab key reaches the current row, so that the focus ring, the fill and the preview stand on one row and Enter opens it", () => {
+test("Blume's search dialog makes the row that the Tab key reaches the current row, so that the focus ring, the fill and the preview stand on one row and Enter opens it, and the list's box that scrolls is no Tab stop of its own (#843)", () => {
   // Arrange
   const code = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
 
@@ -1086,12 +1110,20 @@ test("Blume's search dialog makes the row that the Tab key reaches the current r
     code.indexOf('bindRow(item: Selectable) {'),
     code.indexOf('finishRender() {'),
   )
-  const focusSelectsTheRow = bindRow.includes(
-    'item.el.addEventListener("focus", () => {\n          this.selectIndex(this.selectables.indexOf(item));\n        });',
-  )
+  const reading = {
+    focusSelectsTheRow: bindRow.includes(
+      'item.el.addEventListener("focus", () => {\n          this.selectIndex(this.selectables.indexOf(item));\n        });',
+    ),
+    listBoxIsNoTabStop: code.includes(
+      'data-blume-search-results\n          id="blume-search-listbox"\n          role="listbox"\n          tabindex="-1"\n        >',
+    ),
+  }
 
   // Assert
-  expect(focusSelectsTheRow).toBe(true)
+  expect(reading).toEqual({
+    focusSelectsTheRow: true,
+    listBoxIsNoTabStop: true,
+  })
 })
 
 test("Blume's search lists every page of the pool that the filter chips count, each made into a row's words when it is first read, and the dialog draws the first twelve rows with the answer and the rest once they are on screen, and a refine's whole list in one step (#807)", () => {

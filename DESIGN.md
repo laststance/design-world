@@ -440,7 +440,15 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   tiers under that first one, four in all, each above every page that only holds the word: the pages it is another name
   of (the line "Also called: Modal dialog, Dialog." of the entry's copy), then the pages whose title holds it ("Alert
   dialog"), then the pages whose title begins with it, three letters or more, a name still being typed ("drawe" for
-  Drawer; search round 15 measured it on the first letters of every entry's name). A name
+  Drawer; search round 15 measured it on the first letters of every entry's name). A name a design system gives the
+  entry (a line of the part "In design systems" of the entry's copy, "Atlassian Design System: Flag"), typed whole, of
+  one word or more, has a tier of its own below the entry's own names and above the pages whose title holds it: "Flag"
+  lists Toast first, where it stood 15th of 17 under pages that hold the verb "flag" (#842, the reviews'
+  `pr836-dr-101`, `pr836-mi-101`, `pr836-vl-101`, `pr836-wd-101`), and "Snackbar" and "Dialogs" keep Toast and Modal
+  first. A name that is an entry's own stays with its entry ("Label" lists Form label, which goes by it, before Tag,
+  which Primer calls so), and where two systems give one name to two entries ("Alerts") both stand first. Of the 239
+  system names of `pnpm search:dev --system-names` the entry stood first for 203 and in the first three for 223, and
+  stands first for 230 and in the first three for all 239; no question of round 8's halves moves. A name
   written in Katakana alone lists the pages that write it, or the English words it stands for, and no page that holds
   only a pair of its letters: such a row carries no mark and gives the reader nothing to read; a name no page writes
   keeps the pages it matches by pairs, as a description does. The question and
@@ -554,8 +562,10 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   tell them apart. Below 48rem, where no preview stands, the entry's page opens on its definition.
 - **Excerpt.** The excerpt under a result's title is cut from one part of the entry: the first line of the page's plain text
   that holds the match and says something about the thing (its definition, a near entry, its used-for text, a variant's
-  line), and not the line of its other names ("Also called: …"), a credit or a citation ("… Look for: …") unless only such
-  a line holds the match, never across
+  line), and not the line of its other names ("Also called: …"), a line of what a design system calls it ("Apple Human
+  Interface Guidelines: Buttons", which stood under Button for "button": #843, the review's `pr836-wd-102`), a credit or
+  a citation ("… Look for: …") unless only such a line holds the match ("Atlassian Design System: Flag" under Toast for
+  "flag"), never across
   the end of one part into the next ("…lets the reader dismiss it sooner Used for Dialogs…" ran two parts into one run of
   words). A line that is a label standing alone ("Used for", "Variants") goes on into the line under it, so that no row
   shows a bare label. The window follows the rules of "Marks": it begins and ends between words, opens on the part's
@@ -614,14 +624,24 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   the first word of a line, never on the tail of one: where the window around the first match would open inside the
   definition, it opens on the definition's first word instead, while the match keeps a third of the window after it
   (Split view's pane under "drawer" began "…shows." above "Also called": the review's `pr350-wd-101`; the patch's
-  `matchSnippet(…, opensOnLine)`). A row's excerpt is one part of the entry and opens as it did.
+  `matchSnippet(…, opensOnLine)`). The pane always opens on the page's first line, an entry's definition, and goes on to
+  the part that holds the first match: where that part begins more than 200 characters (a third of the window's place,
+  `PREVIEW_RADIUS`) past the definition, the lines between are left out and the pane goes on at the label that heads
+  the part ("Not the same as", "Used for"), and where the match's line stands as far below that label, from the label
+  at that line (`previewWindow` of the patch). The window opened 200 characters before the match, so a match in Used
+  for opened Close button's pane on "Chip: a pill that holds a value…", in the middle of "Not the same as" with its
+  label cut off and no definition (#843, the review's `pr824-wd-101`). Below 48rem, where no pane stands, the entry's
+  page opens on its definition. A row's excerpt is one part of the entry and opens as it did.
 - **One current row.** The row with the focus ring is the row that is filled, previewed and opened by Enter. The
   arrows choose a row while the focus stays in the field; the Tab key then takes the focus to a row of the list, and
   that row becomes the current one, so that the ring never stands on one row with the fill and the pane on another
   (the review's `pr350-wd-102`: the ring on the first row and the fill on the third). The list is one Tab stop, its
   current row (`tabindex` 0, every other row -1): the arrows go through the rows, and the Tab key goes from the current
   row on to the chips. With every counted result a row ("Every counted result is a row"), a Tab stop for each row put
-  49 stops between the field and the chips, where twelve rows had put 13.
+  49 stops between the field and the chips, where twelve rows had put 13. The list's box is no Tab stop of its own
+  (`tabindex="-1"` on `data-blume-search-results`): Firefox makes a box that scrolls one, and the Tab key from the field
+  put a ring round the whole list before it reached the current row (#843, the reviews' `pr824-mi-101`,
+  `pr824-vl-101`, `pr824-dr-101`), as it did on the row of chips ("Chips").
 - **A key acts on the control that has the focus.** Enter in the field opens the current row, and Enter on a row that
   has the focus opens that row, whichever row the arrows chose since; on any other control of the dialog (a filter
   chip, an area or a pill of the miss state) Enter is that control's own, as Space is. Enter on a chip chooses its area
@@ -700,7 +720,10 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   line, and Enter on a chip that chooses its area and leaves the page where it is. It holds what #807 and #808 asked:
   every result that "All" and an area's chip count is a row, the arrows reach the last and Enter opens it; the sentence
   of the areas not open yet names no section the top bar links; "modle" is offered "modal"; no row's line holds an
-  address of the site; the preview shows Accordion's Used for whole and runs on past the pane's foot; on a phone and a
+  address of the site; the preview shows Accordion's Used for whole and runs on past the pane's foot; "Flag" lists Toast
+  first and "Snackbar" and "Dialogs" Toast and Modal (#842); Button's line for "button" is no design system's name, and
+  under "drawer" the panes of Close button and Bottom sheet open on their definitions at 768 and 1280 (#843); one Tab
+  from the field reaches the current row, Firefox's included (#843); on a phone and a
   tablet the list of areas before a word is typed ends on a row faded through its letters; and under a mouse, at
   every fourth pixel the list of areas and a list of results scroll, a row's letters stand half faded (#821). At 390,
   768 and 1280 px it
@@ -727,8 +750,18 @@ page's first screen with the decision's variants and all of its checks (below), 
 there and nowhere else on the page.
 
 The reading part follows 64px lower: from 64rem the contents ("On this page", 14px links, the second grey) stand in a
-column 200px wide beside a column of text 760px wide, and stay in view while the page scrolls, 24px under the top bar;
-below 64rem they stand above the text. The contents are a scrollspy, as Blume's own "On this page" is: the link of the
+column 200px wide beside a column of text 760px wide, and stay in view while the page scrolls, 24px under the top bar.
+Below 64rem the same links stand as a section track ("Patterns", "Section track") above the text, which sticks right
+under the top bar on a band of the top bar's own ground (black at 0.86, blurred, 8px above and below the capsule) that
+the article passes under and that takes a press, and the column is not drawn: a list above the text scrolled away with
+the page, so its mark moved where no reader could see it (#844, the review's `pr832-dr-102`). The row's marked link is
+the pill of the current place, lighter (`--line-2`), white and underlined, as the switch's current pill is, never told
+by its colour alone and no heavier, so that no pill of the row moves; as the mark moves the row scrolls sideways to keep
+it in its middle (`scrollLeftToCentreMark` of `features/decision/decision-contents.ts`), and again when the window
+changes size. While the row stands, the page's own `scroll-padding-top` takes the band in (80px more than the theme's),
+so that a heading or the switch that a link or an address brings up, and a link the keyboard's focus reaches, lands
+under the band and never behind it (a scroll margin on the headings alone left a focused link at 72px, under the row:
+the review of the pull request); the scrollspy reads the same line. The contents are a scrollspy, as Blume's own "On this page" is: the link of the
 part on screen is `aria-current="location"`, white, weight 600 and with the page tree's white bar of 2px beside it, 12px
 left of the column, never told by its colour alone (`features/decision/decision-contents.ts`). A part is on screen once
 its heading has come up to the line a press on its link scrolls it to (the page's `scroll-padding-top` and the heading's
@@ -741,7 +774,9 @@ when the part could not come up to its line (a short last part in a tall window)
 move the mark as they scroll, and nothing of it moves but the mark itself. The page decision names its first layout "Scrollspy",
 and its contents were a column that marked nothing (#813, the review's `pr747-dr-101`): a page that is its own specimen
 shows the thing its switch names. `tests/site/decision-page.spec.ts` scrolls the page with a wheel, a finger and the
-keyboard and presses a link, at 1280 and 390px. The text is the article as Blume sets any article (its paragraphs and lists at
+keyboard and presses a link, at 1280 and 390px, and at 390 and 768px reads the row stuck under the top bar, its marked
+link in view as the page scrolls, a link the keyboard's focus brings up shown whole, and a pressed link's heading under
+the row. The text is the article as Blume sets any article (its paragraphs and lists at
 the measure; its tables, whose words stand in columns, at the column's width, their cells at 17px like any text to
 read), then the entry page's sections: Read and Used for (each entry the variants belong to, once, with its name,
 which leads to the entry, and what it is used for).
@@ -2632,7 +2667,14 @@ takes no press where the track is not) and `section-track` (`theme.css`).
   a pill's side, the 2px gap, 16px of the next) and has no solid part: wherever the track stands, a pill's letters are in
   it, faded and still seen. A fade of 56px whose last 24px were solid left Five ways to wait at 390px with two pills and
   an empty band, the third pill's words starting in the solid part (#811, the reviews' `pr700-mi-104`, `pr700-wd-101`,
-  `pr723-mi-103`). The fades are the track's
+  `pr723-mi-103`). Since the fade shows only through letters, the track's end cuts a pill through its words at rest:
+  where it fell between two pills' words, the track ended on a whole pill with its last letters dimmed and read as
+  finished (Five ways to wait at 342px showed "What each one promises" and no letter of the four sections after it:
+  #844, the reviews' `pr832-dr-101`, `pr832-mi-101`). So `installSectionTracks` of `components/section-track.ts` sets the
+  pills' inline padding of each track that holds more (`--track-pill-padding`, read by `theme.css`) to the one nearest
+  the theme's 16px, from 10 to 22px, at which a pill's words start a fifth of the fade or more inside the end and run on
+  past it, or at which every pill fits (`pillPaddingThatCutsAPill`), as the page arrives, once its faces have loaded and
+  when the window changes size; between two pills' words that is 22 to 46px, under the fade's 64px. The fades are the track's
   own `::before` and `::after`, stuck to the edges of the box that scrolls, and take no press. A pill the keyboard
   brings into view stops short of the fade (`scroll-padding-inline`). The stage's tabs also have a step with the number
   of tabs out of sight; the section track has the fade alone, since each pill is a link and a step would be one more
@@ -2647,13 +2689,17 @@ takes no press where the track is not) and `section-track` (`theme.css`).
 - Every page that uses `.section-nav` (systems and exhibitions alike) keeps the track static below 40rem and sticks it
   (`position: sticky; top: calc(var(--header-height) + var(--space-12))`) only from `@media (min-width: 40rem)`, so the
   capsule never floats over phone content or clips behind the fixed header (`tests/site/frame-fit.spec.ts`). The track
-  itself says nothing of `position` or `z-index`.
+  itself says nothing of `position` or `z-index`. The one track that sticks on a phone is a decision page's contents
+  below 64rem, which is a scrollspy and stands on a band of the top bar's own ground right under it ("The decision
+  page").
 - Proof: `tests/site/frame-fit.spec.ts` counts the rows of the pills of the three exhibitions and the eight systems at
   390, 640, 768, 1023 and 1280px, and reads the track's ground; at 390px, with no script running, it reads that a track
   which holds pills out of sight draws its fade on that side and none at the other end, and
   `components/section-track.test.ts` holds the reveal of a focused pill. `tests/site/section-track.spec.ts` reads every
   page with a track at rest at 342, 390, 768 and 1280px: the fade has no solid part, and a track that holds pills past its
-  end has a pill's letters between a fifth and four fifths covered under its end fade.
+  end cuts a pill through its words, a fifth of the fade of them or more in view; and it reads Five ways to wait at every
+  width from 320 to 389px as the window changes size. `components/section-track.test.ts` holds the choice of the
+  padding.
 
 ### Equal cards
 
