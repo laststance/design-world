@@ -187,13 +187,21 @@ for (const part of pagesInParts(PAGES_THAT_ARRIVE_OPEN)) {
 // The read is tried here on pages that are wrong in one way each, so that a read that finds nothing can be told from a page
 // that has nothing to find
 
-/** A page with a line of words and a control, and a layer of the given kind lying over them. */
+/**
+ * A focus guard as Base UI writes it beside an open popup in WebKit on a Mac, where it finds VoiceOver: a button of 1 by 1
+ * px, clipped to nothing, at the popup's corner and outside it (#906). Nobody sees it or presses it, and a Tab that lands on
+ * it is passed on into the popup at once.
+ */
+const FOCUS_GUARD =
+  '<span data-base-ui-focus-guard tabindex="0" role="button" style="position: fixed; top: 20px; left: 10px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)"></span>'
+
+/** A page with a line of words, a control and a focus guard, and a layer of the given kind lying over them. */
 function pageWithLayer(layer: string): string {
-  return `<!doctype html><body style="margin: 0; font: 16px sans-serif"><main><h1 style="margin: 24px">Notes</h1><p style="margin: 24px">Press an opener.</p><button style="margin: 24px">Sync notes</button></main>${layer}</body>`
+  return `<!doctype html><body style="margin: 0; font: 16px sans-serif"><main><h1 style="margin: 24px">Notes</h1><p style="margin: 24px">Press an opener.</p><button style="margin: 24px">Sync notes</button></main>${FOCUS_GUARD}${layer}</body>`
 }
 
 test(
-  'the arrival read names the words and the control that an open menu, an open dialog and an open tip lie over, and passes the same layers when they say they are the entry, when they stand in the flow and when they are a picture',
+  'the arrival read names the words and the control that an open menu, an open dialog and an open tip lie over and never the focus guard beside them, and passes the same layers when they say they are the entry, when they stand in the flow and when they are a picture',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
