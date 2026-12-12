@@ -1053,8 +1053,9 @@ function hasFocusFallen(): boolean {
 /**
  * Reads where a control stands just before its press, with the pointer already on it (a mouse's hover has lifted it, as
  * it does for a reader whose pointer comes to rest there; the colours a hover lights are not waited for, since they
- * move nothing: {@link changesWhatIsRead}), notes what lies under the point ({@link noteUnderPoint}) and whether the
- * control holds the focus ({@link noteFocusOfPress}), and arms the first read of the press on the page's own clock
+ * move nothing: {@link changesWhatIsRead}), notes what lies under the point ({@link noteUnderPoint}), whether what the
+ * point hits is not drawn already ({@link isFadedUnderPoint}, read by {@link untilTakenOut}) and whether the control
+ * holds the focus ({@link noteFocusOfPress}), and arms the first read of the press on the page's own clock
  * ({@link armAnswer}).
  *
  * @param index - The control's number.
@@ -1071,6 +1072,11 @@ async function settleBefore(
 ): Promise<EdgesOf> {
   await animationsEnd(600, false)
   noteUnderPoint(pointLeftPx, pointTopPx)
+  // What the point hits before the press and is not drawn (a check box at no opacity over its chip) is no layer the press faded
+  document.documentElement.toggleAttribute(
+    'data-press-faded-before',
+    isFadedUnderPoint(pointLeftPx, pointTopPx),
+  )
   noteFocusOfPress(index)
   armAnswer(index, pointLeftPx, pointTopPx, settleMs)
   const box =
@@ -1298,10 +1304,63 @@ function isAnswered(value: unknown): value is Answered {
 }
 
 /**
- * Reads the page once the press has let go of the control's active look and its animations have ended (or 600ms are
- * over): whether the control has left for good (no
- * longer in the page or no longer drawn, as a control that its press closed or took away), where it rests, what that
- * lay under the point moved ({@link movedUnderPoint}), and whether the focus went to another element.
+ * Tells whether what the point of a press hits has faded to nothing: it, or a box around it, has an opacity of 0, and it
+ * still takes the pointer. A layer that a press is taking away stands so between the end of its leaving and its removal:
+ * Base UI takes a closed dialog out in the frame that finishes its closing transitions, and between their end and that
+ * frame `document.getAnimations()` lists none of them. What the point hits may be the pressed button or, where the card
+ * moved further than half the button's height, the card around it (the name and phrase dialog's row of Cancel and Delete
+ * project, 22px down).
+ *
+ * Called by {@link untilTakenOut}.
+ *
+ * @param pointLeftPx - Where the press was made, in px from the window's left.
+ * @param pointTopPx - Where the press was made, in px from the window's top.
+ * @returns Whether a press at the point would reach something that is not drawn.
+ */
+function isFadedUnderPoint(pointLeftPx: number, pointTopPx: number): boolean {
+  const hit = document.elementFromPoint(pointLeftPx, pointTopPx)
+  return hit !== null && !hit.checkVisibility({ checkOpacity: true })
+}
+
+/**
+ * Waits, a frame at a time, until the page takes out a layer that a press faded to nothing under its point
+ * ({@link isFadedUnderPoint}), or until `restBy`. A read at rest that came after a dialog's 200ms close had ended and
+ * before the frame in which Base UI takes the dialog out found no animation to wait for, read the dialog in its ending
+ * style (opacity 0, 12px down) and named its own button as moved under the pointer (#902). A faded layer that the page
+ * never takes out is read once `restBy` has come, and its move is named. Where the point hit something not drawn before
+ * the press already ({@link settleBefore} notes it: a radio at no opacity over the chip that draws it, on the chroma
+ * ladder), that is no layer the press faded, and the read does not wait: it reached its bound on 22 of 1,636 presses so.
+ *
+ * Called by {@link readRested} once the press's animations have ended.
+ *
+ * @param pointLeftPx - Where the press was made, in px from the window's left.
+ * @param pointTopPx - Where the press was made, in px from the window's top.
+ * @param restBy - The time of `performance.now()` after which the read waits no longer.
+ * @returns Nothing, once nothing faded lies under the point or the time is over.
+ */
+async function untilTakenOut(
+  pointLeftPx: number,
+  pointTopPx: number,
+  restBy: number,
+): Promise<void> {
+  const wasFadedBefore = document.documentElement.hasAttribute(
+    'data-press-faded-before',
+  )
+  // Each frame is the page's chance to take out a layer that the press faded; one that stood faded before is no sign
+  while (
+    !wasFadedBefore &&
+    isFadedUnderPoint(pointLeftPx, pointTopPx) &&
+    performance.now() < restBy
+  ) {
+    await frames(1)
+  }
+}
+
+/**
+ * Reads the page once the press has let go of the control's active look, its animations have ended, and a layer that it
+ * faded out under the point has been taken out ({@link untilTakenOut}), or 600ms are over: whether the control has left
+ * for good (no longer in the page or no longer drawn, as a control that its press closed or took away), where it rests,
+ * what that lay under the point moved ({@link movedUnderPoint}), and whether the focus went to another element.
  *
  * @param index - The control's number.
  * @param pointLeftPx - Where the press was made, in px from the window's left.
@@ -1319,7 +1378,9 @@ async function readRested(
   while (pressed?.matches(':active') === true && performance.now() < letGoBy) {
     await frames(1)
   }
+  const restBy = performance.now() + 600
   await animationsEnd(600, true)
+  await untilTakenOut(pointLeftPx, pointTopPx, restBy)
   // A press that loaded another document took the mark of the first with it
   if (!document.documentElement.hasAttribute('data-press-read-page')) {
     return {
@@ -1438,6 +1499,8 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   armAnswer,
   answerAfterPress,
   isAnswered,
+  isFadedUnderPoint,
+  untilTakenOut,
   readRested,
   isFocusOnBody,
   noteFocusOfPress,

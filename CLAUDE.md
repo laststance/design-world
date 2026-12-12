@@ -522,7 +522,8 @@ What the agents take from it:
 - `components.ts`: Blume's component registry. `layout` replaces Blume's `Header`, `MobileNav` and `Footer`. `mdx` adds the tags
   the content uses (`EntryPage`, `DecisionPage`, `HomePage`, `AtlasAreas`, `AreaEntries`,
   `LicenceLinks`, `GalleryRows`, `PickRows`, `PickPage`). A file under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
-- `components/`: the site's chrome. `SiteHeader.astro` is the top bar. `MobileNav.astro` is the full-screen menu below
+- `components/`: the site's chrome. `SiteHeader.astro` is the top bar, and its script installs what every page shares, the
+  picture of a long page that leaves among it (`leaving-parts.ts`, #900). `MobileNav.astro` is the full-screen menu below
   64rem, the width at which Blume's drawer becomes the sidebar: use that width, never 1024px, for what goes with it.
   `SiteFooter.astro` is the footer of every page (columns of links, then the licence line; `footer-view.ts`; `DESIGN.md`,
   "The footer"). `SiteLayout.astro` is the shell of a page under `pages/`: Blume's `RootLayout` with the site's `Header`,

@@ -399,6 +399,48 @@ test(
   },
 )
 
+// protects=the read at rest waits for a button that its press faded out to be taken out of the page before it reads what lies under the pointer, so that a dialog taken out a moment after its closing transition ended is not named (#902: Base UI takes a closed dialog out in the frame that finishes its transitions, and on a loaded runner a read that came between their end and that frame found no animation and named the dialog's own "Keep project" 12px down), while a dialog that leaves its faded button moved under the pointer for good is still named; fails_when=the read takes a page whose animations have ended for one at rest while the faded button still takes the pointer, or a faded button that never goes passes; no_claim=how late a loaded machine's frames come
+test(
+  'the control read waits for a dialog that its press faded out to be taken out before it reads under the pointer, and still names a dialog whose faded button stays moved under the pointer',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const dialog = (leaving: string): string =>
+      `<body style="margin: 0; font: 16px/22px sans-serif"><h2 id="title" tabindex="-1">Project settings</h2><div id="dialog" style="position: fixed; inset: 0; background: rgb(0 0 0 / 0.3)"><div id="card" style="position: absolute; top: 300px; left: 500px; transition: translate 200ms ease-out, opacity 200ms ease-out"><button type="button" onclick="${leaving}" style="width: 240px; height: 40px">Keep project</button></div></div></body>`
+    const fadeOut =
+      "document.getElementById('card').style.opacity = '0'; document.getElementById('card').style.translate = '0 12px'"
+    // The card fades and moves 12px over 200ms, and the page takes the dialog out 150ms after the fade, as a frame of a loaded machine comes late
+    const takenOutLate = dialog(
+      `${fadeOut}; document.getElementById('card').addEventListener('transitionend', () => { setTimeout(() => { document.getElementById('dialog').remove(); document.getElementById('title').focus({ preventScroll: true }) }, 150) }, { once: true })`,
+    )
+    // The card fades and moves 24px, so that the point of the press lies on the card above its button, and the page takes it out as late
+    const movedFarTakenOutLate = dialog(
+      `${fadeOut.replace('0 12px', '0 24px')}; document.getElementById('card').addEventListener('transitionend', () => { setTimeout(() => { document.getElementById('dialog').remove(); document.getElementById('title').focus({ preventScroll: true }) }, 150) }, { once: true })`,
+    ).replace(
+      'position: absolute; top: 300px',
+      'position: absolute; padding: 20px 0 0; top: 280px',
+    )
+    // The card fades and moves 12px, and its faded button stays under the pointer for good
+    const leftFaded = dialog(fadeOut)
+
+    // Act
+    const late = await faultsOfBuiltPage(page, takenOutLate, 'controls')
+    const movedFar = await faultsOfBuiltPage(
+      page,
+      movedFarTakenOutLate,
+      'controls',
+    )
+    const left = await faultsOfBuiltPage(page, leftFaded, 'controls')
+
+    // Assert
+    expect(late).toEqual([])
+    expect(movedFar).toEqual([])
+    expect(left).toEqual([
+      'pressing button "Keep project" takes it away and moves button "Keep project" under the pointer by 12px',
+    ])
+  },
+)
+
 // protects=the control read names a removal that slides the next row's destructive control under the pointer, and passes a removal that leaves the row's room; and a walk in turn presses the Restore that the clearing of a list brings, and names it when the rows it brings back move it (#657, the pills' Restore 98px); fails_when=pressing Remove on a list that closes up passes, or a control that only a press shows is never pressed; no_claim=a list that removes by the keyboard (which hands the focus to the next row)
 test(
   'the control read names a Remove whose row closes up so that the next Remove lies under the pointer, passes a Remove that leaves its row as an empty room, and in turn names the Restore that a cleared list brings and its rows move',
