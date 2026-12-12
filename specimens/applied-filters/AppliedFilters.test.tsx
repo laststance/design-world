@@ -273,7 +273,7 @@ test('the rooms are let go when the pointer leaves the row of chips', async () =
   expect(rooms()).toHaveLength(0)
 })
 
-test("a finger's removal keeps the room for a second and a half and then lets it go", async () => {
+test("a finger's removal keeps the room however long the finger waits, and lets it go at its next press outside the row", async () => {
   // Arrange
   vi.useFakeTimers()
   try {
@@ -285,15 +285,23 @@ test("a finger's removal keeps the room for a second and a half and then lets it
     await pressChipWithPointer('Remove filter: Lamps', 'touch')
     const justAfter = rooms().length
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(1_499)
+      await vi.advanceTimersByTimeAsync(10_000)
     })
-    const almostLater = rooms().length
+    const afterWaiting = rooms().length
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(2)
+      document.body.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          pointerType: 'touch',
+        }),
+      )
+      document.body.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, detail: 1 }),
+      )
     })
 
     // Assert
-    expect([justAfter, almostLater, rooms().length]).toEqual([1, 1, 0])
+    expect([justAfter, afterWaiting, rooms().length]).toEqual([1, 1, 0])
   } finally {
     vi.useRealTimers()
   }
