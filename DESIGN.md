@@ -1946,7 +1946,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   tabbed table's row menu). A label that draws a hidden check box holds its name in words (visually hidden ones beside a
   drawn box), so that the read, a reader and a screen reader name it.
 - **A press holds in every state of its specimen** (issue #657). The rule above is judged where the page rests once a
-  press's animations are over, with the pointer resting on the control first as a reader's does: the pressed control
+  press's animations are over and a control that its press faded to nothing is out of the page (Base UI takes a closed
+  dialog out in the frame that finishes its transitions, and a read made after their end and before that frame, on a
+  loaded runner, named the dialog's own Keep project 12px down: #902), with the pointer resting on the control first as
+  a reader's does: the pressed control
   stands within 1px of where it stood (the move its two edges share: a control that scales round its middle as it takes
   the focus has moved nothing), a control that its press takes away leaves what the pointer is on now where it was (a
   bar that goes leaves the page under it still), the page around an entry's stage holds still, and a link to a place
