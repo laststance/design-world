@@ -344,7 +344,7 @@ test('no live entry shows two spellings of one name under "Also called", nor a s
 // protects=a reader who knows a design system sees on the entry page that the system has no such thing, as the copy
 // says (#833); fails_when=the page leaves out a system read to have none, or says it of an entry nobody looked for in
 // every system; no_claim=how the rows look, which tests/site/entry-page.spec.ts reads in the built page
-test('Toast\'s page says under "In design systems" that Apple\'s guidelines and Primer have no equivalent, and Drawer\'s page, not looked for in every system, says it of none (#833)', () => {
+test("Toast's page says under \"In design systems\" that Apple's guidelines and Primer have no equivalent, and Drawer's page, not looked for in every system, says it of none (#833)", () => {
   // Arrange
   const catalog = catalogOnce()
   const { rows } = readInventory()

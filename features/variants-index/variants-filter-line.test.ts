@@ -125,7 +125,7 @@ test('marks <html> again after the client router has swapped in the next page', 
   expect(marksOnHtml()).toEqual(['null', 'desktop', 'null'])
 })
 
-test('writes two rules for each value a facet offers: one hides the tiles of the other values, one hides the server\'s controls until the island is live', () => {
+test("writes two rules for each value a facet offers: one hides the tiles of the other values, one hides the server's controls until the island is live", () => {
   // Arrange
   const options = OPTIONS
 
@@ -175,7 +175,7 @@ function controlsOnScreen(): string[] {
 // protects=a reader of a filtered address on a slow line never sees the server's controls say "All 635" over the few
 // tiles the address keeps (#730); fails_when=the server's controls show while the marks hide tiles, or the island's live
 // controls stay hidden, or an address with no filter hides them; no_claim=the island's own render, which the e2e reads
-test('while the island has not rendered the address\'s filters, a filtered address hides the server\'s controls, room kept, and shows the island\'s own once it has', () => {
+test("while the island has not rendered the address's filters, a filtered address hides the server's controls, room kept, and shows the island's own once it has", () => {
   // Arrange
   window.history.replaceState(null, '', '/variants?origin=trial')
   markFiltersFromAddress(document)

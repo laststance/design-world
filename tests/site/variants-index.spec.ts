@@ -507,7 +507,7 @@ test('a filter pressed while the list is still arriving shows on every tile at o
 // address keeps (#730, the visual reviews of 2026-12-11: 13 s of "All 635" over 45 trial tiles); fails_when=the server's
 // controls show while the island's script has not come, or the island's own controls do not show once it has;
 // no_claim=how long the island's script takes to come
-test('a filtered address whose island has not come shows no control that the tiles contradict, and the island\'s own controls once it comes', async ({
+test("a filtered address whose island has not come shows no control that the tiles contradict, and the island's own controls once it comes", async ({
   page,
 }) => {
   // Arrange
