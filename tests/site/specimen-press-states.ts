@@ -1,8 +1,7 @@
-import { expect } from '@playwright/test'
 import type { Frame, Page } from '@playwright/test'
 
+import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { builtAddresses } from './built-pages.ts'
-import { openSpecimen } from './specimen-feedback.ts'
 import { pageSurface, readPresses } from './specimen-presses.ts'
 import type {
   PressKind,
@@ -20,6 +19,106 @@ import type {
 
 /** The time the entry page's stage has to show its running specimen: the page, the specimen's frame and its script. */
 const STAGE_READY_MS = 15_000
+
+/** The time a specimen page has to run its specimen once it has loaded, as `specimen-feedback.ts` gives it. */
+const SPECIMEN_READY_MS = 15_000
+
+/** The time the stage has to let the reader in, and its specimen to say it is ready: Playwright's `expect` gave 5s. */
+const ENTER_MS = 5000
+
+/** A mark that a page sets on an element once a step of it is over: the element, the attribute and its value. */
+interface Mark {
+  /** The element, by a selector. */
+  readonly selector: string
+  /** The attribute it takes. */
+  readonly attribute: string
+  /** The value the attribute takes. */
+  readonly value: string
+}
+
+/**
+ * Waits until an element of a document carries a mark ({@link Mark}), by the document's own `MutationObserver`, so that
+ * the read goes on as soon as the page sets it. Playwright's `expect` and `waitForSelector` ask again 0, 20, 50, 100 and
+ * 100ms apart and then every 500ms, so a specimen page that was ready about 400ms after it loaded was seen ready 500ms
+ * later: the part of the press sweep that holds the tabbed table, the lightbox and the rule editor opens some 70 pages
+ * and stages, and in WebKit on CI it ran past its 200s (#868).
+ *
+ * {@link openSpecimenPage} and {@link openStage} call it after each load.
+ *
+ * @param target - The page, or the stage's frame.
+ * @param mark - The mark to wait for.
+ * @param timeoutMs - The longest to wait, in ms.
+ * @throws When the mark has not come within the time, or the document went away.
+ *
+ * @example
+ * ```ts
+ * await untilMarked(page, { selector: 'html', attribute: 'data-specimen-ready', value: '' }, 15_000)
+ * ```
+ */
+async function untilMarked(
+  target: Page | Frame,
+  mark: Mark,
+  timeoutMs: number,
+): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(
+        new Error(
+          `${mark.selector} took no ${mark.attribute}="${mark.value}" within ${String(timeoutMs)}ms`,
+        ),
+      )
+    }, timeoutMs)
+  })
+  const marked = target.evaluate(async ({ selector, attribute, value }) => {
+    await new Promise<void>((resolve) => {
+      const isMarked = (): boolean =>
+        document.querySelector(selector)?.getAttribute(attribute) === value
+      // A mark that is there already ends the wait at once
+      if (isMarked()) {
+        resolve()
+        return
+      }
+      const watch = new MutationObserver(() => {
+        // Each change of the document is a chance that the mark has come
+        if (isMarked()) {
+          watch.disconnect()
+          resolve()
+        }
+      })
+      watch.observe(document, {
+        attributes: true,
+        attributeFilter: [attribute],
+        childList: true,
+        subtree: true,
+      })
+    })
+  }, mark)
+  try {
+    await Promise.race([marked, late])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/**
+ * Opens a specimen page and waits until its specimen runs ({@link untilMarked}): what `specimen-feedback.ts` does to open
+ * one, without the half second that its `expect` loses on each load.
+ *
+ * {@link readPressStates} calls it for each load of a specimen's own page.
+ *
+ * @param page - The browser's page.
+ * @param address - The specimen's page.
+ * @throws When the specimen does not say it is ready.
+ */
+async function openSpecimenPage(page: Page, address: string): Promise<void> {
+  await page.goto(address)
+  await untilMarked(
+    page,
+    { selector: 'html', attribute: 'data-specimen-ready', value: '' },
+    SPECIMEN_READY_MS,
+  )
+}
 
 /**
  * The entry page of each entry the build holds, by the entry's id: `/atlas/<area>/<entry>`, read from the build's own
@@ -83,7 +182,10 @@ async function pressBox(
 
 /**
  * Opens an entry page with a variant on its stage and lets the reader in the way a reader comes in: a press on the
- * stage, where "Operate the specimen" lies. The stage's view then stands in the middle of the window.
+ * stage, where "Operate the specimen" lies. The stage's view then stands in the middle of the window. The page's arrival
+ * has ended first ({@link waitForArrivalToEnd}): its blocks rise 28px over the first second, and a stage still rising
+ * moved 25px under the lightbox's first press in WebKit, which the read named as a scroll of the page around the
+ * specimen. The half second that `expect` lost before the stage was seen ready had hidden it.
  *
  * @param page - The browser's page.
  * @param address - The entry page, with `?variant=`.
@@ -98,9 +200,12 @@ async function openStage(
 ): Promise<Frame> {
   await page.goto(address)
   const view = page.locator('.stage-view')
-  await expect(view).toHaveAttribute('data-phase', 'ready', {
-    timeout: STAGE_READY_MS,
-  })
+  await untilMarked(
+    page,
+    { selector: '.stage-view', attribute: 'data-phase', value: 'ready' },
+    STAGE_READY_MS,
+  )
+  await waitForArrivalToEnd(page)
   await view.evaluate((element) => {
     element.scrollIntoView({ block: 'center', behavior: 'instant' })
   })
@@ -111,16 +216,21 @@ async function openStage(
     throw new Error(`${address}: the stage has no "Operate the specimen"`)
   }
   await pressBox(page, mode, box)
-  await expect(view).toHaveAttribute('data-entered', '')
+  await untilMarked(
+    page,
+    { selector: '.stage-view', attribute: 'data-entered', value: '' },
+    ENTER_MS,
+  )
   const handle = await page.locator('iframe.stage-frame').elementHandle()
   const specimen = await handle?.contentFrame()
   // A frame that holds no document is no specimen
   if (specimen === null || specimen === undefined) {
     throw new Error(`${address}: the stage's frame holds no document`)
   }
-  await expect(specimen.locator('html')).toHaveAttribute(
-    'data-specimen-ready',
-    '',
+  await untilMarked(
+    specimen,
+    { selector: 'html', attribute: 'data-specimen-ready', value: '' },
+    ENTER_MS,
   )
   return specimen
 }
@@ -213,7 +323,7 @@ export async function readPressStates(
 ): Promise<string[]> {
   const onPage = pageSurface(page)
   const openPage = async (): Promise<void> => {
-    await openSpecimen(page, address)
+    await openSpecimenPage(page, address)
   }
   const links = await readPresses(onPage, openPage, 'links', mode, 'arrival', {
     kind: 'every',

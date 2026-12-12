@@ -8,8 +8,9 @@ import type { Page } from '@playwright/test'
  * has before its block has risen: a fast browser aims at the lower place, and the block then rises from under the
  * pointer. An animation that repeats for ever, and one that follows the scroll, never end, so they are not waited for.
  *
- * Called by the tests that press a control by coordinates (`feedback.spec.ts`), and by the tests that read where the parts
- * of a page stand once it has arrived (`page-foot.spec.ts`).
+ * Called by the tests that press a control by coordinates (`feedback.spec.ts`, and the press read's entry stages in
+ * `specimen-press-states.ts`), and by the tests that read where the parts of a page stand once it has arrived
+ * (`page-foot.spec.ts`).
  *
  * @param page - The page that has just loaded.
  * @returns Once every animation that ends has ended.

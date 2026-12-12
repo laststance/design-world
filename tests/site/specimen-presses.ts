@@ -579,26 +579,56 @@ function detailsHeights(): string {
 }
 
 /**
+ * Tells whether an animation can change what the reads before a press measure: where a box stands, what a point of the
+ * window hits, whether a control is drawn, and where the focus is. A transition of a colour or a shadow changes none of
+ * them: it only paints (the hover that lights a button, the look of the press before that fades back). Waited for, it
+ * held each press of a mouse 150ms in {@link settleBefore} for the colours its hover set going: 22s of the 200s that the
+ * press sweep's part of the tabbed table, the lightbox and the rule editor ran to in WebKit on CI (#868).
+ *
+ * Called by {@link animationsEnd} for each animation of the page, before a press only.
+ *
+ * @param animation - An animation of the page.
+ * @returns Whether a read must wait for it: every animation but a transition of a colour or a shadow.
+ */
+function changesWhatIsRead(animation: Animation): boolean {
+  // Only a transition names the one property it moves; an animation of keyframes may move anything
+  if (!(animation instanceof CSSTransition)) {
+    return true
+  }
+  return !/^(?:color|[a-z-]+-color|fill|stroke|box-shadow|text-shadow)$/u.test(
+    animation.transitionProperty,
+  )
+}
+
+/**
  * Waits until the animations of the page that end by themselves have ended, or until `limit` milliseconds are over, so
  * that the next press is made on a page at rest: a dialog that the press before closed has left, and a box that was
  * sliding has stopped. Also waits for any `<details>` whose `::details-content` grid track is still folding, since
  * Chromium's `document.getAnimations()` does not list transitions on UA shadow pseudo-elements. An animation that a
  * scroll drives (`animation-timeline: view()` or `scroll()`) runs for as long as its box can scroll and never ends on a
  * clock (`DESIGN.md`, "Focus and motion"), so it is left out, as `arrival-settled.ts` leaves it out: waited for, it held
- * every press of the four specimens that run one to the limit, twice (issue #709).
+ * every press of the four specimens that run one to the limit, twice (issue #709). Before a press, a transition of a
+ * colour or a shadow changes nothing the reads measure ({@link changesWhatIsRead}), so it is left out too; after a press
+ * the read waits for every animation of the press, its colours too, so that the page is read at rest where it was
+ * always read (`DESIGN.md`: "once a press's animations are over").
  *
  * @param limit - The longest to wait, in ms.
+ * @param waitsForPaint - Whether a transition of a colour or a shadow is waited for: after a press, not before one.
  * @returns Nothing, when the animations have ended or the time is over.
  */
-async function animationsEnd(limit: number): Promise<void> {
+async function animationsEnd(
+  limit: number,
+  waitsForPaint: boolean,
+): Promise<void> {
   const deadline = performance.now() + limit
   const ending = document
     .getAnimations()
-    // An animation that repeats for ever, or that a scroll drives (its timeline has a source), is never waited for
+    // An animation that repeats for ever, that a scroll drives (its timeline has a source), or that only paints before a press, is never waited for
     .filter(
       (animation) =>
         animation.effect?.getComputedTiming().endTime !== Infinity &&
-        !(animation.timeline && 'source' in animation.timeline),
+        !(animation.timeline && 'source' in animation.timeline) &&
+        (waitsForPaint || changesWhatIsRead(animation)),
     )
     .map(async (animation) => {
       try {
@@ -905,7 +935,7 @@ async function prepareToPress(
   index: number,
   putsChoiceBack: boolean,
 ): Promise<Prepared> {
-  await animationsEnd(600)
+  await animationsEnd(600, false)
   const control = document.querySelector(`[data-press-read="${String(index)}"]`)
   // A press before took it out of the page, or out of sight
   if (control === null || !isShownForPress(control)) {
@@ -1003,9 +1033,10 @@ function hasFocusFallen(): boolean {
 }
 
 /**
- * Reads where a control stands just before its press, with the pointer already on it (a mouse's hover has lifted or lit
- * it, as it does for a reader whose pointer comes to rest there), notes what lies under the point
- * ({@link noteUnderPoint}) and whether the control holds the focus ({@link noteFocusOfPress}).
+ * Reads where a control stands just before its press, with the pointer already on it (a mouse's hover has lifted it, as
+ * it does for a reader whose pointer comes to rest there; the colours a hover lights are not waited for, since they
+ * move nothing: {@link changesWhatIsRead}), notes what lies under the point ({@link noteUnderPoint}) and whether the
+ * control holds the focus ({@link noteFocusOfPress}).
  *
  * @param index - The control's number.
  * @param pointLeftPx - Where the press will be made, in px from the window's left.
@@ -1017,7 +1048,7 @@ async function settleBefore(
   pointLeftPx: number,
   pointTopPx: number,
 ): Promise<EdgesOf> {
-  await animationsEnd(600)
+  await animationsEnd(600, false)
   noteUnderPoint(pointLeftPx, pointTopPx)
   noteFocusOfPress(index)
   const box =
@@ -1179,7 +1210,7 @@ async function readRested(
   while (pressed?.matches(':active') === true && performance.now() < letGoBy) {
     await frames(1)
   }
-  await animationsEnd(600)
+  await animationsEnd(600, true)
   // A press that loaded another document took the mark of the first with it
   if (!document.documentElement.hasAttribute('data-press-read-page')) {
     return {
@@ -1277,6 +1308,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   gateFieldsOf,
   frames,
   detailsHeights,
+  changesWhatIsRead,
   animationsEnd,
   isTheControlAt,
   isInsideWindow,
