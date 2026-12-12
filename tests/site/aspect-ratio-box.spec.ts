@@ -10,8 +10,13 @@ const CPU_RATES = [1, 2, 4, 8] as const
 /** Loads of the page for each rate: 50, so 200 in all. */
 const LOADS_PER_RATE = 50
 
-/** Pages that load at once, as in the runs of #384 that read the stale padding. */
-const PAGES_AT_ONCE = 6
+/**
+ * Pages that load at once: two, about the share of the runner's four cores that one of a job's two workers has. On the
+ * specimen as it stood before #439 fixed #384, on Linux, two at once read the stale padding (35.0938px) in each of three
+ * rounds of the 200 loads, eight loads in all, where six at once read it in one round of three, once, and slowed the
+ * job's other worker more: the bulk action bar's row test beside it took a median of 1.6 s against 1.3 s (#897).
+ */
+const PAGES_AT_ONCE = 2
 
 /**
  * Loads `aspect-ratio-box--states` as its still is recorded (a 1024 px window, the state of its variant file, framed) in a
@@ -41,18 +46,19 @@ async function readOldWayPadding(
 // One test for each rate
 for (const rate of CPU_RATES) {
   test(
-    `the old way's percentage padding reads 88.3125px on each of 50 loads, six at once, with the CPU slowed ${String(rate)} times`,
+    `the old way's percentage padding reads 88.3125px on each of 50 loads, two at once, with the CPU slowed ${String(rate)} times`,
     { tag: '@chromium' },
     async ({ context }) => {
       // Arrange
-      // The 50 loads of one rate took 9 to 14 s on the development machine: two minutes hold a runner several times slower
+      // The four rates' 200 loads, two at once, took 1.4 min on a Linux runner with two workers (#897): two minutes hold a
+      // runner several times slower
       test.setTimeout(120_000)
       const reads: string[] = []
 
       // Act
       await Promise.all(
         Array.from({ length: PAGES_AT_ONCE }, async (_, lane) => {
-          // Each lane loads every sixth page of the run, one after another
+          // Each lane loads every other page of the run, one after another
           for (let load = lane; load < LOADS_PER_RATE; load += PAGES_AT_ONCE) {
             reads.push(await readOldWayPadding(context, rate))
           }
