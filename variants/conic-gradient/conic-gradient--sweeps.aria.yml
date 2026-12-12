@@ -14,15 +14,15 @@
     - code: from
     - text: turns the start angle and
     - code: at
-    - text: moves the centre. A stop's position is an angle or a share of one turn, so
+    - text: "moves the centre. A stop's position is an angle or a share of a whole turn:"
     - code: 25%
     - text: and
     - code: 90deg
-    - text: are the same place.
+    - text: both mean a quarter of the way round.
   - heading "The seam when the last stop is not the first" [level=2]
   - paragraph: "Blue to amber: a hard line at the top"
   - paragraph: "Blue to amber to blue: the loop closes"
-  - paragraph: A colour wheel is a conic sweep through every hue with the last stop repeating the first, which is the one way to close the loop without a visible seam.
+  - paragraph: "Ending on the colour it started with is what removes the line at the top. A colour wheel is drawn this way: through every hue and back to the first."
   - 'heading "Hard stops: a pie with no elements" [level=2]'
   - table "Sample shares behind the pie":
     - caption: Sample shares behind the pie
@@ -43,7 +43,7 @@
       - row "Delta 12%":
         - rowheader "Delta"
         - cell "12%"
-  - paragraph: "Two stops at one position leave no room to blend, so each slice is a flat colour. It is paint and not data: the numbers have to live in the markup as well, as the table does."
+  - paragraph: "Each slice ends at the same angle where the next one begins, so no blend shows between them. It is paint and not data: the numbers have to live in the markup as well, as the table does."
   - 'heading "A ring: the same hard stop with the middle cut out" [level=2]'
   - img "A progress ring, 72 percent complete"
   - paragraph: One hard stop at 72% and a radial mask that cuts out the middle. The value is written in the label, because the gradient says nothing to a screen reader.

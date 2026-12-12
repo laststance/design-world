@@ -22,7 +22,7 @@
     - paragraph: Menu
     - paragraph: Level 5
     - paragraph: Dialog
-  - paragraph: "A short, closed scale of six named steps. Offset and blur both grow with the level: a small sharp shadow says the surface is close to the one behind it, a larger soft one says it is farther away."
+  - paragraph: "A short, closed scale of six named steps. The shadow drops further and spreads wider at each step: a small sharp shadow says the surface is close to the one behind it, a larger soft one says it is farther away."
   - heading "The same steps on a dark surface, shadow alone" [level=2]
   - group "Six elevation levels drawn with shadows only on a dark surface":
     - paragraph: Level 0
@@ -37,7 +37,7 @@
     - paragraph: Menu
     - paragraph: Level 5
     - paragraph: Dialog
-  - paragraph: "A dark smudge on a near-black page has almost nothing left to darken. The shadows are there, and the six steps collapse into one colour: the scale no longer says which surface is higher."
+  - paragraph: "A dark shadow on a near-black page hardly shows: the page is already nearly as dark as the shadow. The shadows are there, and the six steps collapse into one colour: the scale no longer says which surface is higher."
   - heading "Dark surface, a lighter film for each level" [level=2]
   - group "Six elevation levels drawn with a lighter fill on a dark surface":
     - paragraph: Level 0
@@ -52,7 +52,7 @@
     - paragraph: Menu
     - paragraph: Level 5
     - paragraph: Dialog
-  - paragraph: "On a dark ground the signal moves from darkness to lightness: a translucent white film over the surface, a little stronger at each level. The scale is the same and only the signal has changed. Each step is lighter than the one below it."
+  - paragraph: "On a dark ground the signal moves from darkness to lightness: each surface gets a see-through layer of white, a little stronger at each level. The scale is the same and only the signal has changed. Each step is lighter than the one below it."
   - heading "Dark surface, a tint of the primary colour plus a shadow" [level=2]
   - group "Six elevation levels drawn with a blue tint and a shadow on a dark surface":
     - paragraph: Level 0
@@ -72,7 +72,7 @@
   - group "Two overlapping pairs of cards":
     - paragraph: Both at level 2
     - paragraph: Level 1 under level 3
-  - paragraph: At the same height nothing says which surface is in front, so the overlap looks like a rendering mistake. The fix is a step, not a stronger shadow.
+  - paragraph: At the same height nothing tells the eye which surface lies on top, and the overlap looks like a drawing error. The fix is a step, not a stronger shadow.
   - heading "One step up while pointed at" [level=2]
   - group "A card at level 1 and the same card at level 2":
     - paragraph: Trip plan

@@ -24,7 +24,7 @@
   - figure "Bottom right":
     - img "Mini player in the bottom right corner"
     - text: Bottom right
-  - paragraph: Any corner works, and the reader can drag the window to another. A corner and a modest size are what keep it from covering the content.
+  - paragraph: Any corner works, and the reader can drag the window to another. Kept small and in a corner, it leaves the article readable.
   - 'heading "Too big: it covers what is read" [level=2]'
   - group "A mini player grown large and covering the text"
   - paragraph: The window has outgrown its corner and sits over the lines being read. A floating player that hides the content is worse than none.
@@ -35,10 +35,10 @@
   - figure "Picture only":
     - img "A mini player with the picture only"
     - text: Picture only
-  - paragraph: A player with no scrubber or volume is a video that can only be watched, which is wrong for anything the reader may want to skip back in.
+  - paragraph: Without a scrubber or a volume control the reader can only watch, and cannot go back to a part they missed.
   - heading "Where the video fills the page" [level=2]
   - group "A page where the video is the content, with no mini player"
-  - paragraph: Here the video is the content and the reader controls it, so nothing needs to float. That is a plain video player, not a picture in picture.
+  - paragraph: Here the video is the main thing on the page, with all its controls in place, so nothing needs to float. That is a plain video player, not a picture in picture.
   - heading "The slot the player leaves behind" [level=2]
   - 'figure "No slot: the text jumps up"':
     - 'img "An article without a slot: the lines have moved up"'

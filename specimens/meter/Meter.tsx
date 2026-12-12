@@ -91,7 +91,7 @@ export default function Meter(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">Meter</h1>
           <p data-specimen-intro className="text-sm text-neutral-300">
             A meter shows a value on a fixed scale and is only read. Move the
-            slider, then switch which end of the range is the good one.
+            slider, then switch whether a low or a high value counts as good.
           </p>
         </header>
         <RadioRow

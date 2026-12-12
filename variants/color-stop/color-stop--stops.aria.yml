@@ -18,4 +18,4 @@
   - heading "Where stops stop being decoration" [level=2]
   - img "A made-up photo with a dark scrim growing toward the bottom, where a caption stands":
     - paragraph: Harbour mornings
-  - paragraph: A scrim is two or three stops chosen so that the dimming is heaviest exactly where the text sits. The stops are now part of the component.
+  - paragraph: The scrim's stops leave the top of the photo clear and reach their darkest behind the caption. Move them and the caption is lost, so they belong to the component.

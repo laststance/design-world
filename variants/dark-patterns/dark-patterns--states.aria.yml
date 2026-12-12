@@ -14,7 +14,7 @@
   - checkbox "Add team backup for $4 a month" [checked]
   - text: Add team backup for $4 a month
   - button "Yes, keep my savings"
-  - button "No thanks, I like paying full price"
+  - button "No thanks, I'd rather waste my money"
   - list:
     - listitem: An extra that costs money is ticked for you.
     - listitem: One answer is big and bright.

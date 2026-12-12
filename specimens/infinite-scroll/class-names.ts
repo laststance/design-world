@@ -67,7 +67,7 @@ export const TAIL_CLASS =
 export const SKELETON_ROW_CLASS =
   'mx-3 my-2 h-10 rounded-md bg-white/10 motion-safe:animate-pulse'
 
-/** The error panel at the end of the list. */
+/** The error panel under the last loaded row. */
 export const ERROR_CLASS =
   'flex min-h-16 flex-col items-center justify-center gap-2 border-t border-red-400/40 bg-red-950/30 px-3 py-3 text-center text-sm text-red-100'
 

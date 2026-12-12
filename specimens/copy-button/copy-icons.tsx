@@ -117,8 +117,9 @@ interface PhaseIconProps {
 
 /**
  * The glyph of a phase: the copy glyph at rest, a busy ring while copying, a tick once copied and a warning when the
- * copy failed. The four stand in one box of one size, so that the button keeps its size while it changes, and a change of
- * phase cross-fades the glyph that goes with the glyph that comes: the button is never empty between them.
+ * copy failed. The four stand in one box of one size, so that the button's width and height stay the same from one
+ * phase to the next, and a change of phase cross-fades the glyph that goes with the glyph that comes: the button is
+ * never empty between them.
  *
  * Both kinds of copy button draw it, and so do the samples of the state key.
  *

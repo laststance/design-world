@@ -1,6 +1,6 @@
 - main:
   - heading "Notch island" [level=1]
-  - paragraph: The right end of the menu bar shrinks to a capsule with a mark and the stop. Hover, press or focus it to open the words and the labelled controls.
+  - paragraph: At its far right, the menu bar shrinks into a capsule with a mark and the stop. Hover, press or focus it to open the words and the labelled controls.
   - region "A screen with a menu bar along its top":
     - paragraph: Step 3 of 8 · Renaming invoices
     - button "Playing. Open the controls"

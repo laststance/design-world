@@ -7,7 +7,7 @@
   - paragraph: The same three items with the gap set once on the parent. Nothing is left under Button, and an item can move to another stack unchanged.
   - heading "Gap taken from a scale" [level=2]
   - text: 8 px 16 px 32 px
-  - paragraph: "One axis, one value from a spacing scale: small, medium and large stacks of the same two items."
+  - paragraph: "Each stack runs in one direction with one gap from the spacing scale: the same two items, spaced small, medium and large."
   - heading "Owl selector" [level=2]
   - group "A stack written with the owl selector": Title Text Button
   - paragraph:

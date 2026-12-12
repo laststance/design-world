@@ -19,7 +19,7 @@
     - code: 1em
     - text: by
     - code: 1em
-    - text: . The name comes from metal type, where the em was the square body a letter was cast on, and the em quad was that square used as a space.
+    - text: ". The name goes back to printing with metal letters: an em was a square as wide as the type size, near the width of a capital M, and a blank piece of that size left a wide space."
   - 'heading "Try it: nest em or rem" [level=2]'
   - group "Unit of the font size":
     - text: Unit of the font size
@@ -32,7 +32,7 @@
   - paragraph:
     - code: "font-size: 1.5em"
     - text: three deep, from a base of 16px
-  - paragraph: "Each 1.5em is 1.5 times the size of its parent, not of the page: 16 becomes 24, then 36, then 54. A component that lands inside another copy of itself grows, or with 0.9em shrinks, at every level."
+  - paragraph: "Each 1.5em is 1.5 times the size of its parent, not of the page: 16 becomes 24, then 36, then 54. Put a component inside a copy of itself and it grows at every level, or shrinks with 0.9em."
   - heading "One unit, two readings" [level=2]
   - group "A 20 pixel parent holding a child with font-size 1.5em and padding 1em": 30px
   - paragraph: parent 20px

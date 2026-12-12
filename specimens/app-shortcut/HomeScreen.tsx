@@ -63,7 +63,7 @@ const KEY_ROWS: readonly KeyRow[] = [
 /**
  * App shortcut, Home screen: six made-up apps on a home screen. Four of them offer three or four shortcuts that open from
  * the icon itself, before the app runs: a right click, a long press or Shift+F10 on the focused icon opens a menu of
- * them, and choosing one opens the app already inside that action. One app offers none, and one is still updating, so it
+ * them, and choosing one starts the app on that action's own screen. One app offers none, and one is still updating, so it
  * takes the focus but opens nothing. The card beside the screen says which screen the phone shows, and the line under says
  * what the last press did.
  *

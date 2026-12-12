@@ -7,7 +7,7 @@
   - button "Notifications"
   - button "More options"
   - heading "Long title" [level=2]
-  - paragraph: The small bar keeps its height and its icons, so a long title is cut with an ellipsis at the room that is left.
+  - paragraph: The small bar stays the same height and loses none of its icons, so a long title ends in an ellipsis where the room runs out.
   - button "Back"
   - paragraph: Quarterly planning notes for the harbour project
   - button "Search"

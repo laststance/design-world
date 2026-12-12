@@ -183,7 +183,7 @@ export default function NotchIsland(): ReactElement {
     <AppScreen>
       <Desk
         heading="Notch island"
-        intro="The right end of the menu bar shrinks to a capsule with a mark and the stop. Hover, press or focus it to open the words and the labelled controls."
+        intro="At its far right, the menu bar shrinks into a capsule with a mark and the stop. Hover, press or focus it to open the words and the labelled controls."
         states={STATES}
       >
         {(bar) => <Island bar={bar} />}

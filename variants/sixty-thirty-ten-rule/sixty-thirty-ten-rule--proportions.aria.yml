@@ -14,7 +14,7 @@
     - text: In greyscale
   - img "A small app screen with a side column, a header and a body with a Save button, painted in the accent and the colours that the choices above set": Save
   - paragraph: Neutral body, blue structure about a third of the area, and amber on one button and the current item. The eye has one place to go.
-  - paragraph: Squint at a screen, or drop it to greyscale, and see whether the thing you want looked at is still found first. With the accent rare the button is still the first thing found; with it everywhere the button is lost in the light grey.
+  - paragraph: Half-close your eyes or turn the colour off, and look at what still pulls the eye. With the accent rare the button is still the first thing found; with it everywhere the button is lost in the light grey.
   - heading "The three shares" [level=2]
   - img "A bar split into sixty, thirty and ten percent": 60 30 10
   - paragraph:
@@ -26,12 +26,12 @@
   - paragraph:
     - strong: Accent, about 10
     - text: "The colour that points: the main action, the current item."
-  - paragraph: An accent works by being rare, so the ten is not a limit placed on it but the way it works. A brand colour usually lives in that ten.
+  - paragraph: "The small share is what makes the accent point: on one thing in ten it draws the eye, and on half of them it draws nothing. The product's own colour is often the one in the ten."
   - heading "Count elements, not area" [level=2]
   - group "Two rows of ten coloured elements":
     - paragraph: 1 of 10 wears the accent
     - paragraph: 5 of 10 wear the accent
-  - paragraph: Nobody measures pixels. If more than one in ten of the coloured things on a screen wears the accent, the ratio is already lost.
+  - paragraph: Count the coloured things, not the pixels. In the first row one of ten is amber; in the second five are, and the amber picks nothing out.
   - heading "A heuristic, not a law" [level=2]
   - group "Three example splits":
     - paragraph: Application screen
@@ -40,4 +40,4 @@
     - img "Thirty, twenty and fifty": 30 20 50
     - paragraph: Illustration-led product
     - img "Thirty-four, thirty-three and thirty-three": 34 33 33
-  - paragraph: Example splits, not measurements. Good work breaks the ratio on purpose; the rule earns its keep on ordinary application screens.
+  - paragraph: Example splits, not measurements. A loud page breaks the ratio on purpose; the rule helps most on a plain app screen like the first.

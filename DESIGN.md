@@ -3116,8 +3116,10 @@ parser: a mark of code (a bracket, `=`, `;`, `:`, `_`, `|`, `\`, `$`, a backtick
 (`<b>`, `</span>`) is a space inside its sentence, a tag with attributes parts two labels, and a style sheet gives its
 comments alone, so a class list or a CSS value makes no run. `lib/namethatui-runs.test.ts` fails on one, naming the file
 and the words. Why: #529 found 37 stretches in 27 files of 25 entries on 2026-12-12, the product tour's three sample
-steps among them, which were the page's own examples; no test had read a specimen. The specimens are not yet held to
-vocab.design's pages: the same reader finds 286 stretches there (#863).
+steps among them, which were the page's own examples; no test had read a specimen. The specimens are held the same way
+to the vocab.design pages their entry is tied to (`tiedVocabPagesOf`): `lib/vocab-design-runs.test.ts` fails on a run of
+six words, naming the file and the words. Why: the same reader found 286 stretches there in 117 files of 107 entries on
+2026-12-12, captions that told the term in the page's sentences and one gradient copied from the page's example (#863).
 
 A Read line says what to find there, quoting a name or two of its thing at most: `lib/read-lines.test.ts` fails on a
 line under Read or See that holds three names or more of the entry's thing besides its title (its other names, its

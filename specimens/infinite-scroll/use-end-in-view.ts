@@ -16,7 +16,7 @@ const END_MARGIN_PX = 64
  * The infinite list calls it on every draw.
  *
  * @param scrollerRef - The scrolling box the list stands in: the observer's root.
- * @param sentinelRef - The empty element at the end of the list.
+ * @param sentinelRef - The empty element after the last row.
  * @param isActive - Whether the end should be watched.
  * @param onEndInView - Called each time the end comes into view while active.
  *

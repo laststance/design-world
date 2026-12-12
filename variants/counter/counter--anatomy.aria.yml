@@ -22,7 +22,7 @@
     - text: "600"
   - img "The letter o at weight 400 with its counter tinted blue"
   - paragraph: "weight 400: counter at 100%"
-  - paragraph: The same o at the same size in the weight you choose. The outer contour hardly moves while the strokes thicken inward, so the counter is what gets used up. Counter area is measured against weight 400.
+  - paragraph: "The same o at the same size in the weight you choose. The outer edge of the o stays nearly where it was: the added weight goes inside, and the hole shrinks. Counter area is measured against weight 400."
   - 'heading "Not this: a CSS counter, a character count" [level=2]'
   - paragraph:
     - text: CSS

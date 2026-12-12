@@ -1,9 +1,9 @@
 <main class="sp" id="sp-top">
   <h1>Broken grid</h1>
   <p class="lead">
-    A composition that sets up a grid and then breaks it on purpose, by
-    overlapping and offsetting. The faint bands are the six tracks of the grid
-    underneath. Only shapes overlap here, never two pieces of text.
+    A layout that lays down a grid, then lets pieces overlap it or slip off its
+    lines on purpose. The faint bands are the six tracks of the grid underneath.
+    Only shapes overlap here, never two pieces of text.
   </p>
   <div class="grid">
     <section class="cell">
@@ -98,15 +98,15 @@
         <div
           class="plane uneven"
           role="group"
-          aria-label="A wide column beside a narrow one"
+          aria-label="Two columns of unequal width, one wide and one narrow"
         >
           <div class="card"><b>Wide</b></div>
           <div class="card two"><b>Narrow</b></div>
         </div>
       </div>
       <p class="note">
-        A wide column beside a narrow one, with nothing overlapping and nothing
-        off its track. That is uneven columns, and it breaks no rule.
+        Two columns of unequal width, with nothing overlapping and nothing off
+        its track. That is uneven columns, and it breaks no rule.
       </p>
     </section>
     <section class="cell">
@@ -169,9 +169,8 @@
         </div>
       </div>
       <p class="note">
-        What looks like one order is read in another by the keyboard and the
-        screen reader, which follow the source. Check the reading order; do not
-        assume it.
+        The eye takes one order, while Tab and a screen reader take the order of
+        the source. Check the reading order; do not assume it.
       </p>
     </section>
   </div>
