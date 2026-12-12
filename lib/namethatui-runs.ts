@@ -10,7 +10,7 @@ import {
   type Entry,
   type Variant,
 } from './catalog.ts'
-import { destinationsOf, type InventoryRow } from './inventory.ts'
+import { entriesCalled, namesOf, type InventoryRow } from './inventory.ts'
 import { BRITISH_OF } from './writing-rules.ts'
 
 /**
@@ -437,8 +437,9 @@ export function ownTextsOf(
 }
 
 /**
- * Finds the NameThatUI names each live entry is tied to: a name whose row in the inventory leads to the entry
- * ({@link destinationsOf}), or whose page the entry cites under Read or See. An entry is held to the pages of these
+ * Finds the NameThatUI names each live entry is tied to: a name whose row in the inventory names the entry by any of
+ * its spellings ({@link entriesCalled} of the row's names, every entry the row's names name and not only the one it
+ * leads to), or whose page the entry cites under Read or See. An entry is held to the pages of these
  * names alone; against all 115 pages the only other runs it shares are common phrases ("at the top of the page").
  *
  * The test of the file calls it once, then checks each entry it returns with {@link copiedRunsOf}.
@@ -465,7 +466,9 @@ export function tiedNamesOf(
     const rowsOfPage = rows.filter((row) =>
       row.sources.some((mention) => pageAddressOf(mention.url) === page),
     )
-    const viaRows = rowsOfPage.flatMap((row) => destinationsOf(catalog, row))
+    const viaRows = rowsOfPage.flatMap((row) =>
+      entriesCalled(catalog, namesOf(row)),
+    )
     const viaSources = shownEntries(catalog).filter((entry) =>
       [...entry.read, ...entry.see].some(
         (source) => pageAddressOf(source.url) === page,
@@ -487,7 +490,7 @@ export function tiedNamesOf(
  * Writes the address of a page without a part of it (`#examples`) and without a slash at its end, so that the ways of
  * writing one page compare equal.
  *
- * {@link tiedNamesOf} and the vocab.design check ({@link vocabPagesCitedBy}) call it.
+ * {@link tiedNamesOf} and the vocab.design check ({@link tiedVocabPagesOf}) call it.
  *
  * @param url - An address.
  * @returns The address of the page.
@@ -499,6 +502,143 @@ export function tiedNamesOf(
  */
 export function pageAddressOf(url: string): string {
   return url.replace(/#.*$/u, '').replace(/\/$/u, '')
+}
+
+/**
+ * How many words in a row make a copied run that no tie excuses: eight. An entry is held to the pages of the names it is
+ * tied to at {@link RUN_WORDS} words ({@link tiedNamesOf}); against the other pages a run of six or seven words is a
+ * common phrase ("in the middle of the screen"), while the one longer run the audit found, ten words of NameThatUI's Dock
+ * page in Dock badge's first phrase, was a copy (#547).
+ */
+const LONG_RUN_WORDS = 8
+
+/**
+ * Finds the stretches of {@link LONG_RUN_WORDS} words or more that some texts share with any page of a file of runs,
+ * whatever names the texts' entry is tied to.
+ *
+ * The test of NameThatUI's file calls it for each live entry ({@link ownTextsOf}).
+ *
+ * @param texts - The texts, each with where it stands.
+ * @param runs - A file's data ({@link readNameThatUiRuns}).
+ * @returns A finding for each long stretch, by text and in order; none when the texts are the site's own.
+ *
+ * @example
+ * ```ts
+ * longCopiedRunsOf([{ field: 'describedAs[0]', text }], runs)
+ * // => [{ field: 'describedAs[0]', words: 'an app icon at the bottom of the mac screen', names: ['Dock'] }]
+ * ```
+ */
+export function longCopiedRunsOf(
+  texts: readonly OwnText[],
+  runs: RunsOfPages,
+): CopiedRun[] {
+  return copiedRunsOf(texts, runs).filter(
+    ({ words }) => words.split(' ').length >= LONG_RUN_WORDS,
+  )
+}
+
+/** How a page fetched again differs from the committed file of runs. */
+type RunsChange =
+  /** The page is one the file must hold, and the file does not hold it. */
+  | 'new'
+  /** The page's name or its runs are not those the file holds: its text changed. */
+  | 'changed'
+  /** The file holds the page, and it is no longer one the file must hold. */
+  | 'gone'
+
+/** One page whose runs a fresh fetch found otherwise than the committed file holds them. */
+interface RunsDifference {
+  readonly url: string
+  readonly change: RunsChange
+}
+
+/**
+ * Compares the pages of a file of runs fetched again with the committed file, page by page, so that a scheduled run
+ * sees a page that changed since `pnpm namethatui:runs` or `pnpm vocab:runs` last ran (#606). The day of the fetch is
+ * no difference.
+ *
+ * `scripts/make-namethatui-runs.ts` and `scripts/make-vocab-design-runs.ts` call it under `--check`.
+ *
+ * @param committed - The committed file's pages.
+ * @param fresh - The pages read again, each with its name and the hashes of its runs.
+ * @param unread - The addresses that a bot wall kept from the fetch: they are neither compared nor gone.
+ * @returns One difference for each page, by address; none when the committed file holds what the pages hold now.
+ *
+ * @example
+ * ```ts
+ * runsDifferencesOf(readVocabDesignRuns(), fresh, new Set()) // => [{ url: 'https://vocab.design/chip', change: 'changed' }]
+ * ```
+ */
+export function runsDifferencesOf(
+  committed: RunsOfPages,
+  fresh: RunsOfPages,
+  unread: ReadonlySet<string>,
+): RunsDifference[] {
+  const committedByUrl = new Map(
+    committed.names.map((page) => [page.url, page]),
+  )
+  const freshUrls = new Set(fresh.names.map(({ url }) => url))
+  const differences: RunsDifference[] = []
+  // Each page read again is held to the page of the same address in the file
+  for (const page of fresh.names) {
+    const held = committedByUrl.get(page.url)
+    // A page the file lacks is new; one whose name or runs moved changed
+    if (held === undefined) {
+      differences.push({ url: page.url, change: 'new' })
+    } else if (
+      held.name !== page.name ||
+      held.hashes.toSorted().join() !== page.hashes.toSorted().join()
+    ) {
+      differences.push({ url: page.url, change: 'changed' })
+    }
+  }
+  // A page of the file that was neither read again nor kept away by a wall is no longer asked for
+  for (const { url } of committed.names) {
+    // A page read again or not read was handled above or stands unjudged
+    if (!freshUrls.has(url) && !unread.has(url)) {
+      differences.push({ url, change: 'gone' })
+    }
+  }
+  return differences.toSorted((first, second) =>
+    first.url.localeCompare(second.url),
+  )
+}
+
+/**
+ * Writes what a check of a file of runs found: a line of counts, then one line for each page that differs and one for
+ * each page a bot wall kept from the runner, by address and never a word of a page.
+ *
+ * The two scripts that make the files print it under `--check`.
+ *
+ * @param file - The file checked, such as {@link NAMETHATUI_RUNS_FILE}.
+ * @param readCount - How many pages were read again.
+ * @param differences - What {@link runsDifferencesOf} found.
+ * @param unread - The addresses a bot wall kept from the fetch.
+ * @returns The report, one line each.
+ *
+ * @example
+ * ```ts
+ * formatRunsCheck('lib/vocab-design-runs.json', 383, [], new Set())
+ * // => 'lib/vocab-design-runs.json: 383 pages read, 0 not read behind a bot wall, 0 differ from the file.'
+ * ```
+ */
+export function formatRunsCheck(
+  file: string,
+  readCount: number,
+  differences: readonly RunsDifference[],
+  unread: ReadonlySet<string>,
+): string {
+  return [
+    `${file}: ${readCount} pages read, ${unread.size} not read behind a bot wall, ${differences.length} differ from the file.`,
+    ...differences.map(({ url, change }) => `- ${change}: ${url}`),
+    ...[...unread].toSorted().map((url) => `- not read (bot wall): ${url}`),
+    // A check that found a difference says how to bring the file up to date
+    ...(differences.length > 0
+      ? [
+          `Run the script without --check on a machine that reads the pages, rewrite every run the copy test then finds, and commit ${file}.`,
+        ]
+      : []),
+  ].join('\n')
 }
 
 /** A run of words that a text of the site shares with a page of NameThatUI or of vocab.design. */

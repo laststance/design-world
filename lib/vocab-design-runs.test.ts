@@ -2,15 +2,18 @@ import { expect, test } from 'vitest'
 
 import { loadCatalog, shownEntries, shownVariantsOf } from './catalog.ts'
 import type { Catalog, Entry } from './catalog.ts'
+import { readInventory } from './inventory.ts'
+import type { InventoryRow } from './inventory.ts'
 import { copiedRunsOf, ownTextsOf } from './namethatui-runs.ts'
 import {
-  citedVocabPagesOf,
   nameOfVocabPage,
   parseVocabDesignRuns,
   readVocabDesignRuns,
-  vocabRunsCitedBy,
+  tiedVocabPagesOf,
   vocabPagesCitedBy,
+  vocabPagesOfFile,
   vocabRunsFileOf,
+  vocabRunsOfPages,
 } from './vocab-design-runs.ts'
 
 /** The catalog, read once for the whole file: a read of all the content takes seconds under coverage in CI. */
@@ -141,7 +144,10 @@ test('a text that shares six words in a row with a vocab.design page its entry c
   ]
 
   // Act
-  const copies = copiedRunsOf(texts, vocabRunsCitedBy(entry, runs))
+  const copies = copiedRunsOf(
+    texts,
+    vocabRunsOfPages(vocabPagesCitedBy(entry), runs),
+  )
 
   // Assert
   expect(copies).toEqual([
@@ -168,7 +174,10 @@ test('a run shared with a vocab.design page the entry does not cite does not cou
   ]
 
   // Act
-  const copies = copiedRunsOf(texts, vocabRunsCitedBy(entry, runs))
+  const copies = copiedRunsOf(
+    texts,
+    vocabRunsOfPages(vocabPagesCitedBy(entry), runs),
+  )
 
   // Assert
   expect(copies).toEqual([])
@@ -205,7 +214,10 @@ test('a text that shares six words in a row with a vocab.design page its entry c
   ]
 
   // Act
-  const copies = copiedRunsOf(texts, vocabRunsCitedBy(entry, runs))
+  const copies = copiedRunsOf(
+    texts,
+    vocabRunsOfPages(vocabPagesCitedBy(entry), runs),
+  )
 
   // Assert
   expect(copies).toEqual([
@@ -261,30 +273,64 @@ test('the file of vocab.design runs refuses a sentence in place of a hash, so no
   expect(parse).toThrow('A hash is 16 digits of 0-9 and a-f.')
 })
 
-test('every vocab.design page a live entry cites has its runs in the file, once (pnpm vocab:runs adds a new one)', () => {
+test('an entry is tied to the vocab.design page of the inventory row that names it even when it cites no page of the site, so that dropping its Read line does not drop the check (#606)', () => {
   // Arrange
-  const cited = citedVocabPagesOf(catalogOnce())
+  const catalog = catalogOnce()
+  const [entry] = shownEntries(catalog)
+  // A catalog with no entry has none to tie
+  if (entry === undefined) {
+    throw new Error('The catalog holds no entry.')
+  }
+  const uncited: Catalog = {
+    ...catalog,
+    entries: catalog.entries.map((each) =>
+      each.id === entry.id ? { ...each, read: [], see: [] } : each,
+    ),
+  }
+  const row: InventoryRow = {
+    name: entry.title,
+    category: 'components',
+    spellings: [],
+    sources: [
+      { source: 'vocab-design', url: 'https://vocab.design/folding-widget/' },
+      { source: 'component-gallery', url: 'https://component.gallery/x/' },
+    ],
+  }
+
+  // Act
+  const pages = [...tiedVocabPagesOf(uncited, [row])].find(
+    ([tiedEntry]) => tiedEntry.id === entry.id,
+  )?.[1]
+
+  // Assert
+  expect(pages).toEqual(['https://vocab.design/folding-widget'])
+})
+
+test('every vocab.design page a live entry is tied to has its runs in the file, once (pnpm vocab:runs adds a new one)', () => {
+  // Arrange
+  const pagesOfFile = vocabPagesOfFile(catalogOnce(), readInventory().rows)
   const runs = readVocabDesignRuns()
 
   // Act
   const pagesInFile = runs.names.map(({ url }) => url)
-  const missing = cited.filter((url) => !pagesInFile.includes(url))
+  const missing = pagesOfFile.filter((url) => !pagesInFile.includes(url))
 
   // Assert
   expect(missing).toEqual([])
   expect(new Set(pagesInFile).size).toBe(pagesInFile.length)
 })
 
-test('no entry copies a run of six words from a vocab.design page it cites (PRODUCT_GOAL.md: 文は写さない)', () => {
+test('no entry copies a run of six words from a vocab.design page it is tied to, cited or led to by its inventory row (PRODUCT_GOAL.md: 文は写さない)', () => {
   // Arrange
   const catalog = catalogOnce()
   const runs = readVocabDesignRuns()
+  const tied = tiedVocabPagesOf(catalog, readInventory().rows)
 
   // Act
-  const copies = shownEntries(catalog).flatMap((entry) =>
+  const copies = [...tied].flatMap(([entry, pages]) =>
     copiedRunsOf(
       ownTextsOf(entry, shownVariantsOf(catalog, entry)),
-      vocabRunsCitedBy(entry, runs),
+      vocabRunsOfPages(pages, runs),
     ).map(
       ({ field, words, names }) =>
         `${entry.file} ${field}: "${words}" (${names.join(', ')})`,

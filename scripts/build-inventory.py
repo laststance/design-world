@@ -1323,7 +1323,7 @@ def entries_cited(repo: Path, rows: list[dict]) -> tuple[list[Mention], list[str
     The entry's own `read` and `see` pages are sources the entry stands on. The page has to hold the name (the check
     every other source passes too). A name matches a row's name only when both are written alike (writing_of): an
     all-caps acronym (such as CART) covers only an all-caps entry name and code (such as <em>) only code, matching
-    lib/inventory.ts's destinationsOf rule. An entry none of its pages holds a name of stays unnamed and is reported."""
+    the rule of entriesCalled in lib/inventory.ts. An entry none of its pages holds a name of stays unnamed and is reported."""
     known = {(writing_of(name), fold(name)) for row in rows for name in [row['name'], *row['spellings']]}
 
     def covered(name: str) -> bool:

@@ -284,7 +284,7 @@ test("a press on a row's definition opens the entry: the whole row is the link's
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/atlas/components')
   const definition = page.getByText(
-    'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
+    'A drawer is a panel anchored to an edge of the screen; it slides in over or beside the page while the page behind it stays in view.',
   )
   // The row may lie below the first screen: bring it to the middle, at once, before its place is read
   await definition.evaluate((element) => {
