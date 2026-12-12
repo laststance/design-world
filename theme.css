@@ -1197,8 +1197,10 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
 }
 
 /* Blume's "Copy code" on a code block (`data-blume-copy`, the commands of the page For agents) is an icon chip of 30px,
-   over the block's corner or in its title strip. Its press reaches 40px with a mouse and 44px with a finger through a
-   stretched `::after` that draws nothing, round the chip and over no other target (DESIGN.md, "Hit areas"). */
+   over the block's corner or in its title strip. Its press reaches 40px with a mouse and 48px with a finger through a
+   stretched `::after` that draws nothing, round the chip and over no other target (DESIGN.md, "Hit areas"): a part of
+   exactly 44px that stands between two pixels is pressed over 43 of them, which Firefox did with both chips of the page
+   For agents (#853), so a finger's part keeps the menu's 48px. */
 [data-blume-copy]:not(.absolute) {
   position: relative;
 }
@@ -1211,7 +1213,7 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
 
 @media (any-pointer: coarse) {
   [data-blume-copy]::after {
-    inset: calc((100% - 44px) / 2);
+    inset: calc((100% - var(--space-48)) / 2);
   }
 }
 
