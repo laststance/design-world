@@ -53,6 +53,39 @@ function focusRegion(region: HTMLElement): void {
 }
 
 /**
+ * Gives the region the focus and leaves every scroller around it where it stood. `preventScroll` asks for that, and
+ * WebKit on Linux scrolled the page to the region anyway when the focus followed a real click: Clear note went 173px
+ * down from under the mouse that pressed it, 241px under a finger (#850). Each scroller the engine moved is put back in
+ * the same task, before a frame is drawn, so no scroll is ever seen.
+ *
+ * @param region - The editing region.
+ *
+ * @example
+ * ```ts
+ * focusRegionInPlace(region) // the region has the focus, and the page has not moved
+ * ```
+ */
+function focusRegionInPlace(region: HTMLElement): void {
+  const scrollers: { box: Element; top: number; left: number }[] = []
+  // Every box around the region, and the document's own scroller, with where each stands
+  for (
+    let box: Element | null = region.parentElement;
+    box !== null;
+    box = box.parentElement
+  ) {
+    scrollers.push({ box, top: box.scrollTop, left: box.scrollLeft })
+  }
+  region.focus({ preventScroll: true })
+  // A scroller that the engine moved for the focus goes back where it stood
+  for (const { box, top, left } of scrollers) {
+    // Only a scroller that moved is written, so that the others take no scroll of their own
+    if (box.scrollTop !== top || box.scrollLeft !== left) {
+      box.scrollTo({ top, left, behavior: 'instant' })
+    }
+  }
+}
+
+/**
  * Gives the editor everything it does to its editing region: formatting at the caret by the browser's editing
  * commands, the shortcuts Ctrl or Cmd with B, I and U, a paste that is kept as plain text, clearing, loading the sample,
  * and reading the region after each of them for the placeholder, the kept document and the toolbar's buttons.
@@ -164,7 +197,7 @@ export function useEditorCommands(
       region.replaceChildren()
       // The focus comes with no scroll: a browser scrolled the stage's window to the region, and Clear note went 201px
       // down from under the finger that pressed it (#657)
-      region.focus({ preventScroll: true })
+      focusRegionInPlace(region)
       readRegion('Note cleared. The placeholder shows.')
     },
     loadSample: (): void => {

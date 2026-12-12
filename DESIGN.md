@@ -1929,7 +1929,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   as the page it brings back (the sortable table's five rows stood for ten, and the end of the load dropped the pager
   240px in every engine, #850); a banner never offers what the state does not draw (the feed's new items could arrive
   over a failed first load, which draws its error alone, and Show handed the focus to a row that was never drawn, so the
-  focus fell to the page body, #850). Test: `tests/site/specimen-presses.spec.ts`, every
+  focus fell to the page body, #850); and a focus that a press hands to an editable region puts back, in the same task,
+  every scroller the engine moved for it (WebKit on Linux scrolled the page to the trip note's region whatever
+  `preventScroll` said once a real click came first, and Clear note dropped 173px under a mouse and 241px under a
+  finger, #850). Test: `tests/site/specimen-presses.spec.ts`, every
   specimen page by a mouse at 1280px and a finger at 390px in each state of `tests/site/specimen-press-states.ts`, with
   the proof of each state on a page built wrong in that one way.
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue
