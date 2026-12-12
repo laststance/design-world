@@ -43,7 +43,8 @@ interface BarDropdownProps {
  * comes up), so that the reader is not shut out of what they were reading. It stays open while the
  * pointer crosses the gap into the panel, and closes on Escape and when a destination is chosen (the focus going back to
  * the button, never to the page body), on a press elsewhere, when the page scrolls, and when the focus leaves. While it
- * is open, ArrowDown and ArrowUp move the focus from the trigger through the destinations and back, and scroll nothing.
+ * is open, ArrowDown and ArrowUp move the focus from the trigger through the destinations and back, and scroll nothing:
+ * every focus it moves stands in the sticky bar, in view, so none asks the browser to scroll (issue #875).
  *
  * The bar renders it as the first item of its list at 768px and above.
  *
@@ -163,7 +164,8 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
       return
     }
     dispatch('escape')
-    triggerRef.current?.focus()
+    // The bar is sticky: a focus that scrolled its button into view would move the page under the bar (issue #875)
+    handFocus(triggerRef.current, { preventScroll: true })
   }
 
   const moveByArrow = (event: KeyboardEvent<HTMLDivElement>): boolean => {
@@ -181,7 +183,9 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
       return false
     }
     event.preventDefault()
-    stops[next]?.focus()
+    // Every stop stands in the sticky bar, in view: a focus that scrolled it into view would move the page under the bar,
+    // which Chromium and WebKit do for a stuck control inside the 64px scroll padding (issue #875)
+    stops[next]?.focus({ preventScroll: true })
     return true
   }
 
@@ -259,7 +263,7 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
                     // back to Product, never to the page body (a jump to the article would take it off again; issue #594)
                     event.preventDefault()
                     dispatch('choose')
-                    handFocus(triggerRef.current)
+                    handFocus(triggerRef.current, { preventScroll: true })
                   }}
                 >
                   <span className="text-sm font-medium text-neutral-50 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-active:scale-[.96]">
