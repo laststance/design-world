@@ -428,23 +428,39 @@ test("a specimen that tells a tied vocab.design page's sentence in its caption o
   ])
 })
 
-test('no specimen of an entry copies a run of six words from a vocab.design page the entry is tied to, in what it shows, its strings or its comments (#863)', () => {
-  // Arrange
-  const catalog = catalogOnce()
-  const runs = readVocabDesignRuns()
-  const tied = tiedVocabPagesOf(catalog, readInventory().rows)
+/**
+ * The entries tied to a vocab.design page in parts, each a test of its own: every file of their specimens is 11 MB of
+ * text, some 438,000 runs of six words to hash, and one test of all 385 entries took 0.8 s under the coverage of the
+ * unit suite on the development machine, which CI's runners take about three times as long over (the test of the
+ * entries' own words above: 0.28 s on that machine, 0.87 s in CI), past the 2 s a test of the suite may take; a part
+ * takes a quarter of it, 0.2 to 0.28 s on that machine.
+ */
+const SPECIMEN_PARTS = 4
 
-  // Act
-  const copies = [...tied].flatMap(([entry, pages]) => {
-    const runsOfPages = vocabRunsOfPages(pages, runs)
-    return filesOfSpecimensOf(catalog, entry).flatMap((file) =>
-      copiedRunsOf(
-        specimenTextsOf(file, readFileSync(file, 'utf8')),
-        runsOfPages,
-      ).map(({ words, names }) => `${file}: "${words}" (${names.join(', ')})`),
-    )
+// Each part of the tied entries, every file of their specimens held to the pages each entry is tied to
+for (let part = 0; part < SPECIMEN_PARTS; part += 1) {
+  test(`no specimen of an entry copies a run of six words from a vocab.design page the entry is tied to, in what it shows, its strings or its comments (#863, part ${String(part + 1)} of ${String(SPECIMEN_PARTS)})`, () => {
+    // Arrange
+    const catalog = catalogOnce()
+    const runs = readVocabDesignRuns()
+    const tied = [...tiedVocabPagesOf(catalog, readInventory().rows)]
+    const size = Math.ceil(tied.length / SPECIMEN_PARTS)
+    const inPart = tied.slice(part * size, (part + 1) * size)
+
+    // Act
+    const copies = inPart.flatMap(([entry, pages]) => {
+      const runsOfPages = vocabRunsOfPages(pages, runs)
+      return filesOfSpecimensOf(catalog, entry).flatMap((file) =>
+        copiedRunsOf(
+          specimenTextsOf(file, readFileSync(file, 'utf8')),
+          runsOfPages,
+        ).map(
+          ({ words, names }) => `${file}: "${words}" (${names.join(', ')})`,
+        ),
+      )
+    })
+
+    // Assert
+    expect(copies).toEqual([])
   })
-
-  // Assert
-  expect(copies).toEqual([])
-})
+}
