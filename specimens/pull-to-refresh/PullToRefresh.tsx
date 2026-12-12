@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import type { PointerEvent, ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocusWherePressed } from '../shared/hand-focus.ts'
 
 import {
   AT_TOP_TOUCH_CLASS,
@@ -208,6 +209,9 @@ export default function PullToRefresh(): ReactElement {
                     <button
                       className={BUTTON_CLASS}
                       onClick={() => {
+                        // Try again goes with the failure it answers, so the focus goes on to the notices and never
+                        // falls to the page body (#874: Firefox on a Mac left it there after a tap)
+                        handFocusWherePressed(scrollerRef.current)
                         dispatch({ type: 'refresh' })
                       }}
                       type="button"
