@@ -8,6 +8,12 @@ const CONTENTS_LINK =
 /** The row of the contents below 64rem: a section track, a box that scrolls sideways. */
 const CONTENTS_ROW = '.decision-contents-row .section-track'
 
+/** The band the row stands on, stuck under the top bar below 64rem. */
+const CONTENTS_BAND = '.decision-contents-row'
+
+/** The mark the band carries while the end of the reading part has pushed it up from under the top bar: it is gone. */
+const BAND_GONE_MARK = 'data-band-gone'
+
 /** The mark of the link to the part on screen, as Blume's own "On this page" marks it (`aria-current`). */
 const PART_ON_SCREEN = 'location'
 
@@ -154,6 +160,56 @@ function revealMarkInTheRow(document: Document): void {
 }
 
 /**
+ * Says whether the band of the contents stands above the place it sticks to: the band sticks inside the reading part,
+ * and where the page's foot under that part is taller than the window below the band (760px at 390px, against 706px of
+ * an 844px window), the part's end comes up into the band's place before the page ends and pushes it up behind the top
+ * bar (#883: the band stood at 10..84px under a bar of 0..64px, its pills faint through the glass and, in WebKit, deaf
+ * to a tap).
+ *
+ * {@link showTheBandWholeOrNone} calls it on every frame the page scrolls.
+ *
+ * @param bandTop - The band's top, in px from the top of the window.
+ * @param stuckTop - The top the band sticks to: the foot of the top bar.
+ * @returns Whether the band stands higher than its place, by more than the fraction of a pixel a scroll can leave.
+ *
+ * @example
+ * ```ts
+ * isBandPushedUp(10, 64) // => true
+ * isBandPushedUp(64, 64) // => false
+ * isBandPushedUp(900, 64) // => false: the band still stands in the page's flow, below its place
+ * ```
+ */
+export function isBandPushedUp(bandTop: number, stuckTop: number): boolean {
+  return bandTop < stuckTop - LANDED_TOLERANCE_PX
+}
+
+/**
+ * Hides the band of the contents whole while the end of the reading part pushes it up from under the top bar, and
+ * shows it again once it stands whole in its place: a band half behind the bar showed its pills through the bar's glass
+ * and took no tap there. `decision-page.css` draws the mark ({@link BAND_GONE_MARK}). A band that is not drawn (from
+ * 64rem) is left alone.
+ *
+ * {@link installDecisionContents} calls it with each measure of the mark.
+ *
+ * @param browserWindow - The window that scrolls.
+ */
+function showTheBandWholeOrNone(browserWindow: Window): void {
+  const band = browserWindow.document.querySelector(CONTENTS_BAND)
+  // No band on the page, or one that is not drawn
+  if (band === null || band.getClientRects().length === 0) {
+    return
+  }
+  const isGone = isBandPushedUp(
+    band.getBoundingClientRect().top,
+    Number.parseFloat(browserWindow.getComputedStyle(band).top),
+  )
+  // Only a change is written, so that a frame that moves nothing writes nothing
+  if (isGone !== band.hasAttribute(BAND_GONE_MARK)) {
+    band.toggleAttribute(BAND_GONE_MARK, isGone)
+  }
+}
+
+/**
  * Measures where a heading stands and where a press on its link puts it.
  *
  * @param browserWindow - The window that scrolls.
@@ -181,7 +237,8 @@ function placeOf(browserWindow: Window, heading: HTMLElement): PlacedHeading {
  * Makes the contents of a decision page a scrollspy: the link of the part on screen carries `aria-current="location"`,
  * which `decision-page.css` draws as the page tree draws "you are here", and it follows the page as a wheel, a finger or
  * the keyboard scrolls it. Below 64rem the contents are a row stuck under the top bar, which scrolls sideways to keep its
- * marked link in view as the mark moves ({@link revealMarkInTheRow}). A press on a link marks that link at once and holds the mark there while the page scrolls to
+ * marked link in view as the mark moves ({@link revealMarkInTheRow}), and which is gone whole while the end of the
+ * reading part pushes it up behind the bar ({@link showTheBandWholeOrNone}). A press on a link marks that link at once and holds the mark there while the page scrolls to
  * its part, so that the mark does not run through the parts in between (the Scrollspy entry's checks); the hold ends once
  * the part's heading has arrived at its line, when the scroll the press started ends, or at the reader's own wheel,
  * finger, key or Back, whichever comes first. The end of a scroll from before the press, which WebKit and Firefox can
@@ -256,6 +313,7 @@ export function installDecisionContents(browserWindow: Window): () => void {
       revealMarkInTheRow(document)
     }
     isRevealAsked = false
+    showTheBandWholeOrNone(browserWindow)
   }
 
   const isAtPageEnd = (): boolean =>

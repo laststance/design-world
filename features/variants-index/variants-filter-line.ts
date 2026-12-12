@@ -136,3 +136,112 @@ export function unmarkFiltersFromAddress(page: Document): void {
 export const VARIANTS_FILTER_LINE = headLineOf(
   markFiltersFromAddress.toString(),
 )
+
+/**
+ * The attribute that carries, on each control of the Variants filters, the query of the address its filter asks for:
+ * on each chip and on each option of the list of areas (`VariantFilters.tsx`).
+ */
+const FILTER_SEARCH_MARK = 'data-filter-search'
+
+/**
+ * Reads the query of the address that a press on a filter asks for: a click on a chip (or on its words), or a pick from
+ * the list of areas. A click anywhere else, and a pick that names no address, ask for nothing.
+ *
+ * {@link keepPressesUntilTheIslandComes} calls it for each press on the server's controls.
+ *
+ * @param event - The `click` or `change` the controls heard.
+ * @returns The query, with its `?`, or an empty string for "All"; `null` when the event chose no filter.
+ *
+ * @example
+ * ```ts
+ * searchOfPress(clickOnTrial) // => '?origin=trial'
+ * searchOfPress(pickOfLayout) // => '?area=layout'
+ * searchOfPress(clickOnTheCount) // => null
+ * ```
+ */
+export function searchOfPress(event: Event): string | null {
+  const { target } = event
+  // A pick from the list of areas asks for the address of the option it chose
+  if (event.type === 'change' && target instanceof HTMLSelectElement) {
+    return target.selectedOptions[0]?.getAttribute(FILTER_SEARCH_MARK) ?? null
+  }
+  // A press on a chip, its words included, asks for the chip's address
+  if (event.type === 'click' && target instanceof Element) {
+    return (
+      target
+        .closest(`button[${FILTER_SEARCH_MARK}]`)
+        ?.getAttribute(FILTER_SEARCH_MARK) ?? null
+    )
+  }
+  return null
+}
+
+/**
+ * Keeps a press on the Variants filters that comes before their island has: the server draws the chips and the list of
+ * areas seconds before the island's script has come on a slow line, and a press then did nothing (#882: a tap on Trial
+ * at 2.3s left "All" pressed and the whole list, and the island came at 5.8s with nothing of the tap). The press writes
+ * its filter's query into the address, as the island would, and the address's filters into the marks on `<html>`
+ * ({@link markFiltersFromSearch}), so that the page's style shows at once only the tiles the filter keeps, and hides
+ * the server's controls, their room kept, until the island renders the address's filters
+ * ({@link prePaintFilterStyles}). The island then comes with the address's filters chosen. Once it renders them
+ * ({@link FILTERS_LIVE_MARK}) its own handlers answer, and this leaves every press to them.
+ *
+ * The inline line right after the island's markup ({@link EARLY_PRESS_LINE}) calls it, as the parser reaches it.
+ *
+ * @param page - The page's document.
+ *
+ * @example
+ * ```ts
+ * keepPressesUntilTheIslandComes(document) // a press on Trial before the island: /variants?origin=trial, trials alone
+ * ```
+ */
+export function keepPressesUntilTheIslandComes(page: Document): void {
+  const controls = page.querySelector('[data-variants-filters]')
+  const view = page.defaultView
+  // A page with no controls (nothing published), or a document with no window, has no press to keep
+  if (controls === null || view === null) {
+    return
+  }
+  const keep = (event: Event): void => {
+    const search = searchOfPress(event)
+    // The island answers its own presses, and a press on no filter asks for nothing
+    if (controls.hasAttribute(FILTERS_LIVE_MARK) || search === null) {
+      return
+    }
+    // Astro's router keeps its own state in the history entry, so the entry's state stays as it is
+    view.history.replaceState(
+      view.history.state,
+      '',
+      `${view.location.pathname}${search}${view.location.hash}`,
+    )
+    markFiltersFromSearch(page)
+  }
+  controls.addEventListener('click', keep)
+  controls.addEventListener('change', keep)
+}
+
+/** The constants the inline line declares, since the functions it carries read them. */
+const LINE_CONSTANTS = {
+  FILTER_MARKS,
+  FILTERS_LIVE_MARK,
+  FILTER_SEARCH_MARK,
+}
+
+/**
+ * The inline script right after the filters' island in `VariantsIndex.astro`: {@link keepPressesUntilTheIslandComes}
+ * with the functions and constants it reads, applied to the page as the parser reaches it, so that the server's
+ * controls keep a press from the moment they are drawn. A module script runs only once the page is parsed, and on a
+ * slow line it comes as late as the island does. The functions it carries read nothing from another module, since a
+ * module loader writes an imported name otherwise than its own.
+ */
+export const EARLY_PRESS_LINE = [
+  '(() => {',
+  ...Object.entries(LINE_CONSTANTS).map(
+    ([name, value]) => `const ${name} = ${JSON.stringify(value)}`,
+  ),
+  ...[markFiltersFromSearch, searchOfPress, keepPressesUntilTheIslandComes].map(
+    String,
+  ),
+  'keepPressesUntilTheIslandComes(document)',
+  '})()',
+].join('\n')

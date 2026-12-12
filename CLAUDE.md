@@ -569,7 +569,9 @@ What the agents take from it:
     a pill for each live section).
   - `variants-index/`: the Variants index. The tiles are the page's own HTML (`VariantsIndex.astro`); the one island is
     `VariantFilters.tsx`, which keeps the filters in the address (`variants-filters.ts`, `variants-address.ts`) and hides
-    the tiles that do not match (`variants-tiles.ts`). React runs in this folder as in the other islands'.
+    the tiles that do not match (`variants-tiles.ts`). React runs in this folder as in the other islands'. An inline line
+    right after the island (`EARLY_PRESS_LINE` of `variants-filter-line.ts`) keeps a press on the server's controls made
+    before the island has come (#882); the functions it carries read only names of their own module.
   - `variant-files/`: the JSON file and the still of each variant (two prerendered routes).
   - `galleries/`: the Galleries page's two lists and the pick page (`gallery-lists.ts`, `pick-view.ts`,
     `gallery-markdown.ts`, `GalleryRows.astro`, `PickRows.astro`, `PickPage.astro`).
