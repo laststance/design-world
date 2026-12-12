@@ -64,8 +64,8 @@ export const PANEL_FRAME_CLASS =
 export const PANEL_FACE_CLASS =
   'rounded-2xl border border-white/15 bg-neutral-900 p-2 shadow-2xl shadow-black/50 supports-[backdrop-filter]:bg-neutral-950/80 supports-[backdrop-filter]:backdrop-blur-xl'
 
-/** A destination in the panel: its title over its line, the whole row the link. */
-export const DESTINATION_CLASS = `group grid min-h-14 gap-0.5 rounded-xl px-3 py-2 hover:bg-white/10 active:brightness-[.82] motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${FOCUS_RING}`
+/** A destination in the panel: its title over its line, the whole row the link, its corner concentric with the panel's (16px less the 9px it stands in). */
+export const DESTINATION_CLASS = `group grid min-h-14 gap-0.5 rounded-[7px] px-3 py-2 hover:bg-white/10 active:brightness-[.82] motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${FOCUS_RING}`
 
 /** A destination pinned as hovered, for the key. */
 export const PINNED_DESTINATION_CLASS = 'bg-white/10'

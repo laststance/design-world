@@ -30,9 +30,9 @@ export const STEP_CARD_CLASS =
 export const STEP_WORDS_CLASS =
   'flex flex-col gap-4 starting:opacity-0 motion-safe:transition-opacity motion-safe:duration-200'
 
-/** The heading of a step, of a notice and of the checklist: it takes focus when the panel changes, and wears no ring. */
+/** The heading of a step, of a notice and of the checklist: it takes focus when the panel changes, and draws the keyboard's ring after a key. */
 export const HEADING_CLASS =
-  'text-lg font-semibold text-neutral-50 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
+  'text-lg font-semibold text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
 
 /** The quiet sentence under a heading. */
 export const BODY_CLASS = 'text-sm leading-relaxed text-neutral-300'

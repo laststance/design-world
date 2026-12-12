@@ -72,7 +72,7 @@ export const ERROR_CLASS =
   'flex min-h-16 flex-col items-center justify-center gap-2 border-t border-red-400/40 bg-red-950/30 px-3 py-3 text-center text-sm text-red-100'
 
 /** The page's footer, which stays outside the scroller so that a reader always reaches it. */
-export const FOOTER_CLASS = `flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-neutral-900 px-3 py-3 text-sm text-neutral-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`
+export const FOOTER_CLASS = `flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-neutral-900 px-3 py-3 text-sm text-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`
 
 /** A link of the footer: 44 px tall. */
 export const FOOTER_LINK_CLASS = `inline-flex min-h-11 min-w-11 items-center rounded-md px-2 text-neutral-50 underline underline-offset-4 hover:bg-white/10 active:brightness-[0.82] ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`

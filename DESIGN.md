@@ -2056,9 +2056,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   area closes nothing); a link of a picture of a site that leads nowhere (the bar's "Get Cindermoth") calls off its jump
   and keeps the focus. The row that takes the focus draws the ring: a class list that
   holds `outline-none` beside `focus-visible:outline-2` draws none at all, since Tailwind 4's `outline-none` sets
-  `--tw-outline-style: none`, which `outline-2` reads for its style (Load more's first new note, issue #627; the same
-  pair stands in seven more class lists of six specimens, which a grep for `outline-none` beside
-  `focus-visible:outline-` finds). Measured
+  `--tw-outline-style: none`, which `outline-2` reads for its style (Load more's first new note, issue #627; seven more
+  class lists of six specimens held the pair, #732). No class list of a specimen holds `outline-none` beside a width of
+  the ring and no style of it (`specimen-rules.test.ts`). Measured
   on every specimen page, for every link and control shown on arrival that its press takes away (gone, hidden, `inert`),
   by a mouse at 1280px and a finger at 390px in Chromium, Firefox and WebKit: `tests/site/specimen-presses.spec.ts`
   (issue #574); the presses of a control that only a press or typing brings, and the keyboard's Enter on the controls of
@@ -2340,7 +2340,16 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   browser and the read does not press it. A summary of an exclusive accordion is no such case: its press folds the open
   section above it, and the host keeps it under the pointer by scrolling the page back by what the fold takes away, frame
   by frame, until it stands still or the reader moves the page by a wheel, a touch, a key or a press
-  (`keepPressedSummariesInPlace`, `specimens/summary-place.ts`; the form's sections moved 166px, #499). A mark on a box above a control exempts nothing: each control of a list of
+  (`keepPressedSummariesInPlace`, `specimens/summary-place.ts`; the form's sections moved 166px, #499). The page can
+  only scroll back as far as it has scrolled: at its top there is nothing to take back, and the sweep, which brings each
+  control to the window's middle first, never pressed there, while a reader who arrived at the form's sections pressed
+  Your project at the page's top and saw it go 166px up in three engines (#499). So an accordion that shows one section
+  at a time stands below its page's first window (the form's sections stand last), and its sections shut at once and
+  open over 200ms, so that a section closing above the one just opened goes in one frame, which the hold scrolls back
+  before the frame is drawn (WebKit drew the 200ms close in jumps that the hold chased a frame behind: 43 to 77px at the
+  sweep's 100ms read). Test:
+  `tests/site/form-sections.spec.ts` presses the summaries from the page's top with the least scroll that shows them,
+  in Chromium, Firefox and WebKit. A mark on a box above a control exempts nothing: each control of a list of
   such links carries its own (`tests/site/specimen-presses.spec.ts` proves a link under a marked box is pressed and
   named, and `specimens/fragment-links.test.ts` that the host holds its press). A press that
   its page already answered (`preventDefault`), one with a modifier key or another button, a link with a `target` and a
@@ -2456,7 +2465,9 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   (`min-height: 0; overflow: clip; overflow-clip-margin: 6px;` so focus rings inside it stay whole) in a
   `::details-content` that is a grid, and the track runs from `minmax(0, 0fr)` to `minmax(0, 1fr)` over 200ms with
   `content-visibility` allowed to change at the end (`transition-behavior: allow-discrete`), so that the content stays
-  drawn while it folds; the arrow turns over the same 200ms and the rows below move with the body. A bare `0fr` keeps the
+  drawn while it folds; the arrow turns over the same 200ms and the rows below move with the body. An accordion that
+  shows one section at a time opens its sections so and shuts them at once, so that a press holds its summary in WebKit
+  too (the form's sections, #499; "A press on a link that leads inside a specimen leaves the page where it is"). A bare `0fr` keeps the
   body's padding as the track's least height, and a body overflows a track of no height, so the closed
   `::details-content` clips (`overflow: clip`) and the open one lets go of the clip (`overflow: visible`) only once the
   open has ended (`overflow 200ms step-end allow-discrete` in the transition of `[open]::details-content`): the review of
@@ -3811,7 +3822,10 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   corner at the button was tried and left out: CSS cannot tell a `transform-origin` which side a fallback flipped the
   popover to, so a menu flipped above its button grew from its far edge. A sheet that
   opens over words is solid: the hero's glass Menu sheet, whose blur did not take, let the headline under it read
-  through Extensions and Pro (`pr602-mi-102`). Proof: `tests/site/static-popovers.spec.ts` finds every live button of
+  through Extensions and Pro (`pr602-mi-102`), and WebKit draws no backdrop blur on a popover in the top layer, so the
+  floating navbar's pill Menu sheet, at the bar's see-through 0.58, showed the headline sharp behind Shop, Blog and About
+  in Safari (#817, `pr742-dr-103`; at 0.92 the words could still be read): its ground is the bar's colour, solid, the
+  same in every engine (`tests/site/floating-navbar.spec.ts` reads it at 390 and 1280px). Proof: `tests/site/static-popovers.spec.ts` finds every live button of
   a static specimen page that opens an `auto` popover, from the specimens' files and the build and from no list kept by
   hand, presses it with the button at the window's top, middle and foot in windows of 342, 390, 768 and 1280px and in
   the entry page's stage at 390 and 1280px, in Chromium, Firefox and WebKit, and wants each popover that draws a box

@@ -100,7 +100,7 @@ export const NAV_BUTTON_CLASS =
 
 /** The heading of the done screen. */
 export const DONE_HEADING_CLASS =
-  'text-2xl font-semibold text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
+  'text-2xl font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
 
 /** The button of the done screen that asks the questions again. */
 export const AGAIN_BUTTON_CLASS =

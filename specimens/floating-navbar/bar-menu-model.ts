@@ -144,3 +144,44 @@ export function hasScrolledAway(
 ): boolean {
   return Math.abs(topNow - topWhenOpened) > SCROLLED_AWAY_AFTER_PX
 }
+
+/** The keys that walk the focus through the open dropdown: the trigger first, then each destination in order. */
+const STEP_OF_KEY: Readonly<Record<string, -1 | 1>> = {
+  ArrowDown: 1,
+  ArrowUp: -1,
+}
+
+/**
+ * Tells where an arrow key takes the focus in the open dropdown, whose stops are the trigger and then its destinations:
+ * ArrowDown goes one stop down and ArrowUp one up, and neither goes past the first or the last stop. A keyboard reader
+ * who reaches for the arrows in the open panel moves through it, and the page under it does not scroll (issue #758).
+ *
+ * The dropdown calls it for each key pressed while its panel is open.
+ *
+ * @param key - The key's name, as `KeyboardEvent.key` gives it.
+ * @param current - The stop that has the focus: 0 is the trigger, -1 a focus on none of them.
+ * @param stopCount - How many stops there are, the trigger included.
+ * @returns
+ * - For ArrowDown or ArrowUp: the stop to focus.
+ * - For any other key: `null`, the key is not the dropdown's.
+ *
+ * @example
+ * ```ts
+ * arrowStop('ArrowDown', 0, 5) // => 1, the first destination
+ * arrowStop('ArrowDown', 4, 5) // => 4, the last stays
+ * arrowStop('ArrowUp', 1, 5) // => 0, back to the trigger
+ * arrowStop('Tab', 0, 5) // => null
+ * ```
+ */
+export function arrowStop(
+  key: string,
+  current: number,
+  stopCount: number,
+): number | null {
+  const step = STEP_OF_KEY[key]
+  // Only the two arrows walk the panel
+  if (step === undefined) {
+    return null
+  }
+  return Math.min(Math.max(current + step, 0), stopCount - 1)
+}
