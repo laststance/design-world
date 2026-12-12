@@ -3,7 +3,9 @@ import { afterEach, expect, test } from 'vitest'
 
 import {
   FILTER_MARKS,
+  FILTERS_LIVE_MARK,
   markFiltersFromAddress,
+  markFiltersFromSearch,
   prePaintFilterStyles,
   unmarkFiltersFromAddress,
   VARIANTS_FILTER_LINE,
@@ -123,7 +125,7 @@ test('marks <html> again after the client router has swapped in the next page', 
   expect(marksOnHtml()).toEqual(['null', 'desktop', 'null'])
 })
 
-test('writes one rule for each value a facet offers, which hides the tiles of the other values', () => {
+test('writes two rules for each value a facet offers: one hides the tiles of the other values, one hides the server\'s controls until the island is live', () => {
   // Arrange
   const options = OPTIONS
 
@@ -133,10 +135,85 @@ test('writes one rule for each value a facet offers, which hides the tiles of th
   // Assert
   expect(rules).toEqual([
     ":root[data-variants-origin='trial'] [data-variants-page] [data-variant-tile]:not([data-origin='trial']) { display: none; }",
+    ":root[data-variants-origin='trial'] [data-variants-page] [data-variants-filters]:not([data-filters-live]) :is(.variants-facets, .variants-status) { visibility: hidden; }",
     ":root[data-variants-origin='original'] [data-variants-page] [data-variant-tile]:not([data-origin='original']) { display: none; }",
+    ":root[data-variants-origin='original'] [data-variants-page] [data-variants-filters]:not([data-filters-live]) :is(.variants-facets, .variants-status) { visibility: hidden; }",
     ":root[data-variants-platform='desktop'] [data-variants-page] [data-variant-tile]:not([data-platform='desktop']) { display: none; }",
+    ":root[data-variants-platform='desktop'] [data-variants-page] [data-variants-filters]:not([data-filters-live]) :is(.variants-facets, .variants-status) { visibility: hidden; }",
     ":root[data-variants-area='layout'] [data-variants-page] [data-variant-tile]:not([data-area='layout']) { display: none; }",
+    ":root[data-variants-area='layout'] [data-variants-page] [data-variants-filters]:not([data-filters-live]) :is(.variants-facets, .variants-status) { visibility: hidden; }",
   ])
+})
+
+/**
+ * Writes the island's controls into the page as the server renders them (no live mark) or as the island renders them in
+ * the browser, above the tiles of {@link tilesWithTheirStyle}.
+ *
+ * @param isLive - Whether the island has rendered the address's filters.
+ */
+function controlsAboveTheTiles(isLive: boolean): void {
+  tilesWithTheirStyle()
+  const page = document.querySelector('[data-variants-page]')
+  const controls = document.createElement('div')
+  controls.setAttribute('data-variants-filters', '')
+  // The island's own mark says that its controls show the address's filters
+  if (isLive) {
+    controls.setAttribute(FILTERS_LIVE_MARK, '')
+  }
+  controls.innerHTML =
+    '<div class="variants-facets">All 635</div><div class="variants-status">635 variants</div>'
+  page?.prepend(controls)
+}
+
+/** Lists the parts of the island's controls that the page's style leaves on screen. */
+function controlsOnScreen(): string[] {
+  return [...document.querySelectorAll('.variants-facets, .variants-status')]
+    .filter((part) => getComputedStyle(part).visibility !== 'hidden')
+    .map((part) => part.className)
+}
+
+// protects=a reader of a filtered address on a slow line never sees the server's controls say "All 635" over the few
+// tiles the address keeps (#730); fails_when=the server's controls show while the marks hide tiles, or the island's live
+// controls stay hidden, or an address with no filter hides them; no_claim=the island's own render, which the e2e reads
+test('while the island has not rendered the address\'s filters, a filtered address hides the server\'s controls, room kept, and shows the island\'s own once it has', () => {
+  // Arrange
+  window.history.replaceState(null, '', '/variants?origin=trial')
+  markFiltersFromAddress(document)
+
+  // Act
+  controlsAboveTheTiles(false)
+  const serversControls = controlsOnScreen()
+  controlsAboveTheTiles(true)
+  const islandsControls = controlsOnScreen()
+  window.history.replaceState(null, '', '/variants')
+  markFiltersFromAddress(document)
+  controlsAboveTheTiles(false)
+  const serversControlsWithNoFilter = controlsOnScreen()
+
+  // Assert
+  expect(serversControls).toEqual([])
+  expect(islandsControls).toEqual(['variants-facets', 'variants-status'])
+  expect(serversControlsWithNoFilter).toEqual([
+    'variants-facets',
+    'variants-status',
+  ])
+})
+
+// protects=a filter pressed while the list is still arriving shows on every tile at once, those still to come too
+// (#730); fails_when=the marks keep the address of the opening after a press; no_claim=when the island calls it
+test('writes the filters of the address as it is now into the marks, so that the tiles follow a press while the list arrives', () => {
+  // Arrange
+  tilesWithTheirStyle()
+  window.history.replaceState(null, '', '/variants')
+  markFiltersFromAddress(document)
+  window.history.replaceState(null, '', '/variants?origin=trial')
+
+  // Act
+  markFiltersFromSearch(document)
+
+  // Assert
+  expect(marksOnHtml()).toEqual(['trial', 'null', 'null'])
+  expect(tilesOnScreen()).toEqual(['a'])
 })
 
 test('keeps each statement on a line of its own, without a branch or a comment, applied to the document', () => {

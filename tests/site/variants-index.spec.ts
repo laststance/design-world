@@ -446,6 +446,117 @@ test('a filtered address whose list is still arriving when the island starts sho
   })
 })
 
+// protects=a reader who presses a filter while a long list is still arriving sees the tiles follow at once, those still
+// to come too (#730: the tiles followed only once the whole list had come, seconds later on a slow line);
+// fails_when=the island leaves the marks of the opening address while the parser is in the list, so that the tiles read
+// so far and the late ones show what the press ruled out; no_claim=how long the page takes to arrive
+test('a filter pressed while the list is still arriving shows on every tile at once, and on the tiles still to come', async ({
+  page,
+}) => {
+  // Arrange
+  const trialIds = VARIANTS.filter(({ origin }) => origin === 'trial').map(
+    ({ id }) => id,
+  )
+  let letTheRestCome = (): void => undefined
+  await holdTheListHalfway(
+    page,
+    new Promise<void>((resolve) => {
+      letTheRestCome = resolve
+    }),
+  )
+  await page.goto('/variants', { waitUntil: 'commit' })
+  // The parser has reached the held script, halfway down the list, and the island renders the address's filters. A page
+  // held halfway never has its load event, so this waits for the page as `goto` does, within the test's own limit
+  await page
+    .locator('[data-variant-tile]')
+    .nth(Math.floor(VARIANTS.length / 2) - 1)
+    .waitFor({ state: 'attached' })
+  await page.locator('[data-variants-filters][data-filters-live]').waitFor()
+
+  // Act
+  await page.getByRole('button', { name: /^Trial/u }).click()
+  await page
+    .getByText(`${trialIds.length} variants of ${VARIANTS.length}`, {
+      exact: true,
+    })
+    .waitFor()
+  const whileArriving = {
+    tilesRead: await page.locator('[data-variant-tile]').count(),
+    tilesShownThatThePressRulesOut: (await shownIds(page)).filter(
+      (id) => !trialIds.includes(id),
+    ),
+  }
+  letTheRestCome()
+  await page.waitForLoadState('domcontentloaded')
+  await islandShowsItsList(page)
+  const idsOnceArrived = await shownIds(page)
+
+  // Assert
+  expect(whileArriving).toEqual({
+    tilesRead: Math.floor(VARIANTS.length / 2),
+    tilesShownThatThePressRulesOut: [],
+  })
+  expect(idsOnceArrived.toSorted()).toEqual(trialIds.toSorted())
+  await expect(page.getByRole('button', { name: /^Trial/u })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
+
+// protects=a reader of a filtered address on a slow line never sees the controls say "All 635" over the tiles the
+// address keeps (#730, the visual reviews of 2026-12-11: 13 s of "All 635" over 45 trial tiles); fails_when=the server's
+// controls show while the island's script has not come, or the island's own controls do not show once it has;
+// no_claim=how long the island's script takes to come
+test('a filtered address whose island has not come shows no control that the tiles contradict, and the island\'s own controls once it comes', async ({
+  page,
+}) => {
+  // Arrange
+  const trialIds = VARIANTS.filter(({ origin }) => origin === 'trial').map(
+    ({ id }) => id,
+  )
+  let letTheIslandCome = (): void => undefined
+  const islandCame = new Promise<void>((resolve) => {
+    letTheIslandCome = resolve
+  })
+  // The island's own module waits, as on a slow line: the page and its style are whole
+  await page.route('**/_astro/VariantFilters.*.js', async (route) => {
+    await islandCame
+    await route.continue()
+  })
+
+  // Act
+  await page.goto('/variants?origin=trial', { waitUntil: 'domcontentloaded' })
+  const beforeTheIsland = {
+    idsShown: (await shownIds(page)).toSorted(),
+    allIsShown: await page
+      .locator('.variants-chip')
+      .filter({ hasText: /^All/u })
+      .first()
+      .isVisible(),
+    countIsShown: await page.locator('.variants-count').isVisible(),
+  }
+  letTheIslandCome()
+  await page.locator('[data-variants-filters][data-filters-live]').waitFor()
+  await islandShowsItsList(page)
+
+  // Assert
+  expect(beforeTheIsland).toEqual({
+    idsShown: trialIds.toSorted(),
+    allIsShown: false,
+    countIsShown: false,
+  })
+  await expect(page.getByRole('button', { name: /^Trial/u })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Trial/u })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(
+    page.getByText(`${trialIds.length} variants of ${VARIANTS.length}`, {
+      exact: true,
+    }),
+  ).toBeVisible()
+})
+
 // protects=a test that asks for every tile of a long list gets them all, never the list as it stood before the island
 // took it over (#720: `showEveryVariant` waited for no `astro-island[ssr]` and looked once for "Show more", which React
 // had not rendered yet, so it returned at once);
