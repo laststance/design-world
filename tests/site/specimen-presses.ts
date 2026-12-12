@@ -1298,10 +1298,65 @@ function isAnswered(value: unknown): value is Answered {
 }
 
 /**
- * Reads the page once the press has let go of the control's active look and its animations have ended (or 600ms are
- * over): whether the control has left for good (no
- * longer in the page or no longer drawn, as a control that its press closed or took away), where it rests, what that
- * lay under the point moved ({@link movedUnderPoint}), and whether the focus went to another element.
+ * Tells whether a control that its press took away still takes the pointer: it has faded to nothing (it, or a box
+ * around it, has an opacity of 0) and is yet what the point of the press hits. The page has not taken it out yet: Base
+ * UI takes a closed dialog out in the frame that finishes its closing transitions, and between their end and that frame
+ * `document.getAnimations()` lists none of them.
+ *
+ * Called by {@link untilTakenOut}.
+ *
+ * @param control - The control that was pressed, or none when it is gone.
+ * @param pointLeftPx - Where the press was made, in px from the window's left.
+ * @param pointTopPx - Where the press was made, in px from the window's top.
+ * @returns Whether the faded control is still what a press at the point would reach.
+ */
+function isFadedUnderPoint(
+  control: Element | null,
+  pointLeftPx: number,
+  pointTopPx: number,
+): boolean {
+  return (
+    control !== null &&
+    !control.checkVisibility({ checkOpacity: true }) &&
+    isTheControlAt(document.elementFromPoint(pointLeftPx, pointTopPx), control)
+  )
+}
+
+/**
+ * Waits, a frame at a time, until the page takes out a control that its press faded to nothing
+ * ({@link isFadedUnderPoint}), or until `restBy`. A read at rest that came after a dialog's 200ms close had ended and
+ * before the frame in which Base UI takes the dialog out found no animation to wait for, read the dialog's own button in
+ * its ending style (opacity 0, 12px down) and named it as moved under the pointer (#902). A faded control that the page
+ * never takes out is read once `restBy` has come, and its move is named.
+ *
+ * Called by {@link readRested} once the press's animations have ended.
+ *
+ * @param control - The control that was pressed, or none when it is gone.
+ * @param pointLeftPx - Where the press was made, in px from the window's left.
+ * @param pointTopPx - Where the press was made, in px from the window's top.
+ * @param restBy - The time of `performance.now()` after which the read waits no longer.
+ * @returns Nothing, once the control no longer takes the pointer or the time is over.
+ */
+async function untilTakenOut(
+  control: Element | null,
+  pointLeftPx: number,
+  pointTopPx: number,
+  restBy: number,
+): Promise<void> {
+  // Each frame is the page's chance to take the faded control out
+  while (
+    isFadedUnderPoint(control, pointLeftPx, pointTopPx) &&
+    performance.now() < restBy
+  ) {
+    await frames(1)
+  }
+}
+
+/**
+ * Reads the page once the press has let go of the control's active look, its animations have ended, and a control
+ * that it faded out has been taken out ({@link untilTakenOut}), or 600ms are over: whether the control has left for good
+ * (no longer in the page or no longer drawn, as a control that its press closed or took away), where it rests, what
+ * that lay under the point moved ({@link movedUnderPoint}), and whether the focus went to another element.
  *
  * @param index - The control's number.
  * @param pointLeftPx - Where the press was made, in px from the window's left.
@@ -1319,7 +1374,9 @@ async function readRested(
   while (pressed?.matches(':active') === true && performance.now() < letGoBy) {
     await frames(1)
   }
+  const restBy = performance.now() + 600
   await animationsEnd(600, true)
+  await untilTakenOut(pressed, pointLeftPx, pointTopPx, restBy)
   // A press that loaded another document took the mark of the first with it
   if (!document.documentElement.hasAttribute('data-press-read-page')) {
     return {
@@ -1438,6 +1495,8 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   armAnswer,
   answerAfterPress,
   isAnswered,
+  isFadedUnderPoint,
+  untilTakenOut,
   readRested,
   isFocusOnBody,
   noteFocusOfPress,
