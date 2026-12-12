@@ -1,12 +1,18 @@
 // @vitest-environment happy-dom
+import { runInNewContext } from 'node:vm'
+
 import { afterEach, expect, test } from 'vitest'
 
 import {
+  EARLY_PRESS_LINE,
   FILTER_MARKS,
+  FILTER_SEARCH_MARK,
   FILTERS_LIVE_MARK,
+  keepPressesUntilTheIslandComes,
   markFiltersFromAddress,
   markFiltersFromSearch,
   prePaintFilterStyles,
+  searchOfPress,
   unmarkFiltersFromAddress,
   VARIANTS_FILTER_LINE,
 } from './variants-filter-line.ts'
@@ -231,4 +237,135 @@ test('keeps each statement on a line of its own, without a branch or a comment, 
     line.endsWith(')(document, window)'),
     Object.values(FILTER_MARKS).every((attribute) => line.includes(attribute)),
   ]).toEqual([true, false, false, true, true])
+})
+
+/**
+ * Writes the server's controls above the tiles of {@link tilesWithTheirStyle}, as the island's server render draws them
+ * before its script has come: a chip for "All" and one for Trial, each with the query its filter asks for, and the list
+ * of areas with an option for each area.
+ */
+function serversControlsAboveTheTiles(): void {
+  tilesWithTheirStyle()
+  const controls = document.createElement('div')
+  controls.setAttribute('data-variants-filters', '')
+  controls.innerHTML = `
+    <div class="variants-facets">
+      <button aria-pressed="true" ${FILTER_SEARCH_MARK}="" type="button"><span>All <span>3</span></span></button>
+      <button aria-pressed="false" ${FILTER_SEARCH_MARK}="?origin=trial" type="button"><span>Trial <span>1</span></span></button>
+      <select>
+        <option ${FILTER_SEARCH_MARK}="" value="">All areas (3)</option>
+        <option ${FILTER_SEARCH_MARK}="?area=layout" value="layout">Layout (3)</option>
+      </select>
+    </div>
+    <div class="variants-status"><p class="variants-count">3 variants of 2 entries</p></div>`
+  document.querySelector('[data-variants-page]')?.prepend(controls)
+}
+
+/**
+ * Finds a chip of the server's controls by its words.
+ *
+ * @param words - The words the chip starts with.
+ * @returns The chip's words, which a press lands on.
+ */
+function chipWords(words: string): HTMLElement | undefined {
+  return [...document.querySelectorAll<HTMLElement>('button > span')].find(
+    (span) => span.textContent.startsWith(words),
+  )
+}
+
+/**
+ * Picks an area from the server's list of areas, as a reader's pick does: the list takes the value and says so with a
+ * change.
+ *
+ * @param value - The area's id.
+ * @throws When the page holds no list of areas.
+ */
+function pickArea(value: string): void {
+  const areas = document.querySelector('select')
+  // The server's controls always hold the list
+  if (areas === null) {
+    throw new Error('The controls hold no list of areas.')
+  }
+  areas.value = value
+  areas.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+// protects=a press on a chip lands on its words, and still asks for the chip's address (#882); fails_when=only a press on
+// the button itself counts, or a press elsewhere in the controls asks for an address; no_claim=when the line listens
+test("reads the query a press asks for: a chip's from a press on its words, an option's from a pick, and nothing from a press on the count", () => {
+  // Arrange
+  serversControlsAboveTheTiles()
+  const heard: (string | null)[] = []
+  const controls = document.querySelector('[data-variants-filters]')
+  // The controls hear a press on a chip and a pick from the list alike
+  for (const type of ['click', 'change']) {
+    controls?.addEventListener(type, (event) => {
+      heard.push(searchOfPress(event))
+    })
+  }
+
+  // Act
+  chipWords('Trial')?.click()
+  chipWords('All')?.click()
+  document.querySelector<HTMLElement>('.variants-count')?.click()
+  pickArea('layout')
+
+  // Assert
+  expect(heard).toEqual(['?origin=trial', '', null, '?area=layout'])
+})
+
+// protects=a reader on a slow line who presses a filter before its island has come gets it at once (#882, the visual
+// reviews' pr860-dr-101: a tap on Trial at 2.3 s was lost); fails_when=the press leaves the address or the marks as they
+// were, or the line answers a press once the island is live; no_claim=the island's own answer, which the e2e reads
+test('a press on a chip before the island has come writes its query into the address and its filters into the marks, so that the tiles follow at once; once the island is live the line leaves presses to it', () => {
+  // Arrange
+  window.history.replaceState(null, '', '/variants')
+  serversControlsAboveTheTiles()
+  keepPressesUntilTheIslandComes(document)
+
+  // Act
+  chipWords('Trial')?.click()
+  const afterTheEarlyPress = {
+    address: `${window.location.pathname}${window.location.search}`,
+    marks: marksOnHtml(),
+    tiles: tilesOnScreen(),
+  }
+  document
+    .querySelector('[data-variants-filters]')
+    ?.setAttribute(FILTERS_LIVE_MARK, '')
+  chipWords('All')?.click()
+  const afterAPressOnTheLiveIsland = `${window.location.pathname}${window.location.search}`
+
+  // Assert
+  expect(afterTheEarlyPress).toEqual({
+    address: '/variants?origin=trial',
+    marks: ['trial', 'null', 'null'],
+    tiles: ['a'],
+  })
+  expect(afterAPressOnTheLiveIsland).toBe('/variants?origin=trial')
+})
+
+// protects=the line the page carries runs on its own, with no module around it, and keeps a pick from the list of areas
+// (#882); fails_when=a function the line carries reads a name it does not declare; no_claim=the order of the page's
+// scripts, which the e2e reads
+test('the inline line, run as the page runs it, keeps a pick from the list of areas before the island has come', () => {
+  // Arrange
+  window.history.replaceState(null, '', '/variants#list')
+  serversControlsAboveTheTiles()
+  runInNewContext(EARLY_PRESS_LINE, {
+    document,
+    Element,
+    Event,
+    HTMLSelectElement,
+    URLSearchParams,
+  })
+
+  // Act
+  pickArea('layout')
+
+  // Assert
+  expect(
+    `${window.location.pathname}${window.location.search}${window.location.hash}`,
+  ).toBe('/variants?area=layout#list')
+  expect(marksOnHtml()).toEqual(['null', 'null', 'layout'])
 })
