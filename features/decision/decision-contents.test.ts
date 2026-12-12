@@ -168,7 +168,9 @@ test('a press on a link marks it at once and holds the mark while the page passe
   ])
 })
 
-test('a scroll that ends before the pressed part arrives gives the mark back to the part on screen once the page has stood still for a frame', async () => {
+// protects=#881: on Linux WebKit sent the end of the scroll from before the press 300px short of Read while the press's
+// own scroll went on, and the mark ran through the parts between
+test('a scroll that ends short of the pressed part leaves the mark on the link pressed, and the reader’s own wheel gives it back to the part on screen', async () => {
   // Arrange
   const { links, moveTo } = contentsOfThreeParts([72, 600, 1200])
   const stop = installDecisionContents(window)
@@ -179,11 +181,13 @@ test('a scroll that ends before the pressed part arrives gives the mark back to 
   moveTo([-500, 60, 700])
   window.scrollTo(0, 572)
   window.dispatchEvent(new Event('scrollend'))
-  const atTheEnd = markedOf(links)
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+  const afterTheEnd = markedOf(links)
+  window.dispatchEvent(new WheelEvent('wheel', { deltaY: 40 }))
   await new Promise((resolve) => requestAnimationFrame(resolve))
 
   // Assert
-  expect([atTheEnd, markedOf(links)]).toEqual([['third'], ['second']])
+  expect([afterTheEnd, markedOf(links)]).toEqual([['third'], ['second']])
 })
 
 test('the end of a scroll from before the press, which comes after it, leaves the mark on the link pressed', async () => {
