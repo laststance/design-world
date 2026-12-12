@@ -33,7 +33,7 @@ const LARGEST_SETTLING_MOVE_PX = 8
  */
 const LARGEST_RESTING_MOVE_PX = 1
 
-/** How long the page has to answer a press before it is read the first time, in ms. */
+/** How long the page has to answer a press before it is read the first time, in ms of the page's own clock ({@link armAnswer}). */
 const SETTLE_MS = 100
 
 /**
@@ -1054,21 +1054,25 @@ function hasFocusFallen(): boolean {
  * Reads where a control stands just before its press, with the pointer already on it (a mouse's hover has lifted it, as
  * it does for a reader whose pointer comes to rest there; the colours a hover lights are not waited for, since they
  * move nothing: {@link changesWhatIsRead}), notes what lies under the point ({@link noteUnderPoint}) and whether the
- * control holds the focus ({@link noteFocusOfPress}).
+ * control holds the focus ({@link noteFocusOfPress}), and arms the first read of the press on the page's own clock
+ * ({@link armAnswer}).
  *
  * @param index - The control's number.
  * @param pointLeftPx - Where the press will be made, in px from the window's left.
  * @param pointTopPx - Where the press will be made, in px from the window's top.
+ * @param settleMs - How long after the press the first read is made, in ms ({@link SETTLE_MS}).
  * @returns The control's box, in px from the window's corner.
  */
 async function settleBefore(
   index: number,
   pointLeftPx: number,
   pointTopPx: number,
+  settleMs: number,
 ): Promise<EdgesOf> {
   await animationsEnd(600, false)
   noteUnderPoint(pointLeftPx, pointTopPx)
   noteFocusOfPress(index)
+  armAnswer(index, pointLeftPx, pointTopPx, settleMs)
   const box =
     document
       .querySelector(`[data-press-read="${String(index)}"]`)
@@ -1204,6 +1208,93 @@ function readAfterPress(
     scrollTopPx: window.scrollY,
     destructiveUnder: destructiveUnderPoint(control, pointLeftPx, pointTopPx),
   }
+}
+
+/**
+ * Arms the first read of a press on the page's own clock: {@link SETTLE_MS} after the pointer lets go, the page keeps
+ * what {@link readAfterPress} says. The test process waits as long on its own clock and then takes what the page kept
+ * ({@link answerAfterPress}), so that a test process that a loaded machine holds up still reads the moment the rule
+ * names: on this Mac the confirm modal's Delete was read after its 200ms close had ended, and the read named the row's
+ * Delete that the dialog had covered at 100ms (#874).
+ *
+ * Called by {@link settleBefore} just before each press.
+ *
+ * @param index - The control's number.
+ * @param pointLeftPx - Where the press will be made, in px from the window's left.
+ * @param pointTopPx - Where the press will be made, in px from the window's top.
+ * @param settleMs - How long after the press the page reads itself, in ms.
+ */
+function armAnswer(
+  index: number,
+  pointLeftPx: number,
+  pointTopPx: number,
+  settleMs: number,
+): void {
+  const previous: unknown = Reflect.get(window, 'pressAnswerWatch')
+  // The watch of the press before this one ends, and what it kept goes
+  if (previous instanceof AbortController) {
+    previous.abort()
+  }
+  Reflect.deleteProperty(window, 'pressAnswer')
+  const watch = new AbortController()
+  Reflect.set(window, 'pressAnswerWatch', watch)
+  const answerLater = (): void => {
+    watch.abort()
+    window.setTimeout(() => {
+      Reflect.set(
+        window,
+        'pressAnswer',
+        readAfterPress(index, pointLeftPx, pointTopPx),
+      )
+    }, settleMs)
+  }
+  // The first of the ways a pointer lets go starts the clock: a mouse's, a finger's
+  for (const type of ['pointerup', 'mouseup', 'touchend']) {
+    window.addEventListener(type, answerLater, {
+      capture: true,
+      once: true,
+      signal: watch.signal,
+    })
+  }
+}
+
+/**
+ * Gives the first read of a press: what the page kept on its own clock ({@link armAnswer}), or, when the page has not
+ * kept one (it never saw the pointer let go, or its clock has not come round yet), what it says now.
+ *
+ * @param index - The control's number.
+ * @param pointLeftPx - Where the press was made, in px from the window's left.
+ * @param pointTopPx - Where the press was made, in px from the window's top.
+ * @returns What the page said {@link SETTLE_MS} after the press.
+ */
+function answerAfterPress(
+  index: number,
+  pointLeftPx: number,
+  pointTopPx: number,
+): Answered {
+  const kept: unknown = Reflect.get(window, 'pressAnswer')
+  Reflect.deleteProperty(window, 'pressAnswer')
+  // A read kept on the page's clock is the one the rule names; a document the press replaced kept none
+  return isAnswered(kept)
+    ? kept
+    : readAfterPress(index, pointLeftPx, pointTopPx)
+}
+
+/**
+ * Tells whether a value that a page kept is a first read of a press ({@link armAnswer}).
+ *
+ * Called by {@link answerAfterPress}, which reads it from the window, where it has no type.
+ *
+ * @param value - What the window holds.
+ * @returns Whether it is a read that {@link readAfterPress} made.
+ */
+function isAnswered(value: unknown): value is Answered {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'isNavigated' in value &&
+    'destructiveUnder' in value
+  )
 }
 
 /**
@@ -1344,6 +1435,9 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   destructiveUnderPoint,
   placeOfPressed,
   readAfterPress,
+  armAnswer,
+  answerAfterPress,
+  isAnswered,
   readRested,
   isFocusOnBody,
   noteFocusOfPress,
@@ -1674,7 +1768,8 @@ interface PassContext {
 }
 
 /**
- * Reads the page once a press has had {@link SETTLE_MS}, and again once it rests.
+ * Reads the page once a press has had {@link SETTLE_MS}, as the page kept it on its own clock ({@link answerAfterPress}),
+ * and again once it rests.
  *
  * @param surface - Where the specimen is pressed.
  * @param specimen - The specimen's document.
@@ -1690,7 +1785,7 @@ async function readsAfterPress(
 ): Promise<{ answered: Answered; rested: Rested } | null> {
   const point = [index, prepared.pointLeftPx, prepared.pointTopPx]
   await surface.page.waitForTimeout(SETTLE_MS)
-  const answered = await inPage<Answered>(specimen, readAfterPress, point)
+  const answered = await inPage<Answered>(specimen, answerAfterPress, point)
   // A press that loaded another document leaves nothing to read
   if (answered.isNavigated) {
     return null
@@ -1746,6 +1841,7 @@ async function pressOne(context: PassContext, index: number): Promise<Outcome> {
     index,
     prepared.pointLeftPx,
     prepared.pointTopPx,
+    SETTLE_MS,
   ])
   await pressAt(surface.page, mode, point.leftPx, point.topPx)
   const read = await readsAfterPress(surface, specimen, index, prepared)
