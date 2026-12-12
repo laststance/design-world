@@ -746,8 +746,12 @@ no-preference`.
     label, while a workflow of `.github/workflows/` is not green on `main` (`REQUIRED_WORKFLOWS`: the eight of the merge
     queue by their runs of `main`'s head, since no push runs them, #728; the daily
     whole run of E2E and the weekly whole run of Production QA, on its schedule or by hand, count on their own,
-    Production QA's whole run and Source links 7 days old at most), while an issue is open, and while a `fixedBy` of the version's file is no merged pull
-    request; it says that it cannot see `pnpm verify`. Each GitHub call goes through `github-cli.ts` as a function the
+    Production QA's whole run and Source links 7 days old at most), while an issue is open, while a `fixedBy` of the version's file is no merged pull
+    request, and while the version's file lacks a page of its round (`versionRoundPages`: every page that is no entry,
+    each area's first and last entry and one in ten of the others, drawn by `sha256("v<N>:<address>")`, with their
+    specimen pages; `pnpm qa:release <N> --round` lists them) or `main`'s head does not follow the round's commit and
+    Production QA's newest whole run with the version's record alone between them (`PR_CYCLE.md`, step 8, #510); it says
+    that it cannot see `pnpm verify`. Each GitHub call goes through `github-cli.ts` as a function the
     tests replace.
 - `lib/`: pure TypeScript shared across features.
   - `catalog.ts` is the one reader of content and the one builder of addresses. No other module reads content or builds

@@ -6,15 +6,20 @@ import { parse } from 'yaml'
 import { runGitHubCli } from './github-cli.ts'
 import {
   fixesOf,
+  gateAsked,
   gateReport,
   mergedPullRequestNumbers,
   openIssues,
   pendingPullRequests,
+  recordsAsked,
   releaseProblems,
   REQUIRED_WORKFLOWS,
   requiredWorkflowProblems,
+  roundPageProblems,
   unmergedFixProblems,
   versionAsked,
+  versionRoundPages,
+  versionRoundProblems,
   workflowRunsOf,
 } from './release-gate.ts'
 
@@ -50,7 +55,7 @@ test('asks GitHub for the merged pull requests that carry the visual pending lab
   ])
 })
 
-test('names each merged pull request that still carries the label, each problem of the version file, each fix that is no merged pull request, each workflow that is not green and each open issue, as what stops the tag', () => {
+test('names each merged pull request that still carries the label, each problem of the version file and of its round, each fix that is no merged pull request, each workflow that is not green and each open issue, as what stops the tag', () => {
   // Arrange
   const findings = {
     pending: [
@@ -62,6 +67,9 @@ test('names each merged pull request that still carries the label, each problem 
     ],
     recordProblems: [
       'reviews/v1.json: v1-wd-1 is open in the released version v1: close it as fixed, fixed-with-rule or declined.',
+    ],
+    roundProblems: [
+      'The round of reviews/v1.json stands on aaaaaaa and main\'s head is bbbbbbb, which does not follow it (GitHub says "diverged").',
     ],
     fixProblems: [
       'reviews/v1.json: v1-dr-2 is fixed by #7, which is no merged pull request of the repository.',
@@ -85,17 +93,19 @@ test('names each merged pull request that still carries the label, each problem 
   expect(problems).toEqual([
     '#73 "Add the card grid" is merged and still carries "qa: visual pending": record its visual review (https://github.com/o/r/pull/73).',
     'reviews/v1.json: v1-wd-1 is open in the released version v1: close it as fixed, fixed-with-rule or declined.',
+    'The round of reviews/v1.json stands on aaaaaaa and main\'s head is bbbbbbb, which does not follow it (GitHub says "diverged").',
     'reviews/v1.json: v1-dr-2 is fixed by #7, which is no merged pull request of the repository.',
     'The workflow E2E is red on main (failure): https://github.com/o/r/actions/runs/1',
     'Issue #466 "A slow test" is open: a version ships only when no issue is open (https://github.com/o/r/issues/466).',
   ])
 })
 
-test('lets a version be tagged when nothing is pending, the version file and its fixes are sound, every workflow is green and no issue is open', () => {
+test('lets a version be tagged when nothing is pending, the version file, its round and its fixes are sound, every workflow is green and no issue is open', () => {
   // Arrange
   const findings = {
     pending: [],
     recordProblems: [],
+    roundProblems: [],
     fixProblems: [],
     workflows: [],
     issues: [],
@@ -121,6 +131,7 @@ function runOf(conclusion: string, createdAt: string) {
     conclusion,
     createdAt,
     url: `https://github.com/o/r/actions/runs/${createdAt}`,
+    headSha: 'c'.repeat(40),
   }
 }
 
@@ -270,7 +281,7 @@ test('asks GitHub for the runs of a workflow on the branch main by its file, and
       '--limit',
       '100',
       '--json',
-      'status,conclusion,createdAt,url',
+      'status,conclusion,createdAt,url,headSha',
     ],
   ])
 })
@@ -537,7 +548,7 @@ test("passes the workflows that the merge queue tests when main's head has a gre
       '--limit',
       '100',
       '--json',
-      'status,conclusion,createdAt,url',
+      'status,conclusion,createdAt,url,headSha',
     ],
     [
       'run',
@@ -549,7 +560,7 @@ test("passes the workflows that the merge queue tests when main's head has a gre
       '--limit',
       '100',
       '--json',
-      'status,conclusion,createdAt,url',
+      'status,conclusion,createdAt,url,headSha',
     ],
   ])
 })
@@ -771,13 +782,13 @@ test('ends what the gate prints with the line that it cannot see pnpm verify, wh
   expect(passing).toBe(
     [
       'No merged pull request waits for its visual review, every fix is a merged pull request, every workflow of main is green and no issue is open.',
-      'The gate cannot see pnpm verify (PRODUCT_GOAL.md, Proof): run it on the commit to be tagged and see it exit 0.',
+      "The gate cannot see pnpm verify (PRODUCT_GOAL.md, Proof): run it whole on main's head, the commit to be tagged, once the version's record has merged, see it exit 0 and keep its log.",
     ].join('\n'),
   )
   expect(failing).toBe(
     [
       'The workflow Walk (walk.yml) has no run on main.',
-      'The gate cannot see pnpm verify (PRODUCT_GOAL.md, Proof): run it on the commit to be tagged and see it exit 0.',
+      "The gate cannot see pnpm verify (PRODUCT_GOAL.md, Proof): run it whole on main's head, the commit to be tagged, once the version's record has merged, see it exit 0 and keep its log.",
     ].join('\n'),
   )
 })
@@ -829,4 +840,295 @@ test('gives what a tool printed, and names the tool and what it said on its stan
   expect(printed).toBe('answer')
   expect(failing).toThrow('-e failed: refused')
   expect(missing).toThrow('a-tool-nobody-installed could not start')
+})
+
+test("reads --round beside the version, and refuses --round with no version, since a round is a version's", () => {
+  // Arrange
+  const asked = [['1', '--round'], ['--round', 'v2'], ['3'], []]
+
+  // Act
+  const read = asked.map(gateAsked)
+
+  // Assert
+  expect(read).toEqual([
+    { version: 1, listsRound: true },
+    { version: 2, listsRound: true },
+    { version: 3, listsRound: false },
+    { version: undefined, listsRound: false },
+  ])
+  expect(() => gateAsked(['--round'])).toThrow(
+    '--round lists the round of a version: give one, such as "pnpm qa:release 2 --round".',
+  )
+})
+
+/**
+ * Makes the catalog of a site with two areas: color with 21 entries (`c01` to `c21`) and motion with three (`m1` to
+ * `m3`), each entry with one variant, and `c05` with a second.
+ *
+ * @returns What the plan knows of the site.
+ */
+function twoAreaCatalog() {
+  const colour = Array.from(
+    { length: 21 },
+    (_, index) => `c${String(index + 1).padStart(2, '0')}`,
+  )
+  const entries = [
+    ...colour.map((id) => ({ area: 'color', address: `/atlas/color/${id}` })),
+    ...['m1', 'm2', 'm3'].map((id) => ({
+      area: 'motion',
+      address: `/atlas/motion/${id}`,
+    })),
+  ]
+  const variants = entries.map((entry) => {
+    const id = entry.address.split('/').at(-1) ?? ''
+    return {
+      address: `/specimens/${id}--plain`,
+      entryId: id,
+      entryAddress: entry.address,
+      folder: id,
+    }
+  })
+  return {
+    entries,
+    variants: [
+      ...variants,
+      {
+        address: '/specimens/c05--stacked',
+        entryId: 'c05',
+        entryAddress: '/atlas/color/c05',
+        folder: 'c05',
+      },
+    ],
+    decisions: ['/decisions/one'],
+  }
+}
+
+test("lists a version's round as every page that is no entry, each area's first and last entry, and one in ten of each area's other entries, at least two, drawn by the SHA-256 of the version and the entry's address, each entry with every specimen page", () => {
+  // Arrange
+  const catalog = twoAreaCatalog()
+  const sitemap = [
+    '/',
+    '/atlas',
+    '/atlas/color',
+    '/atlas/motion',
+    '/decisions',
+    '/decisions/one',
+    ...catalog.entries.map((entry) => entry.address),
+  ]
+
+  // Act
+  const first = versionRoundPages(1, sitemap, catalog)
+  const second = versionRoundPages(2, sitemap, catalog)
+
+  // Assert
+  expect(first).toEqual([
+    '/',
+    '/atlas',
+    '/atlas/color',
+    '/atlas/color/c01',
+    '/atlas/color/c02',
+    '/atlas/color/c05',
+    '/atlas/color/c14',
+    '/atlas/color/c21',
+    '/atlas/motion',
+    '/atlas/motion/m1',
+    '/atlas/motion/m2',
+    '/atlas/motion/m3',
+    '/decisions',
+    '/decisions/one',
+    '/specimens/c01--plain',
+    '/specimens/c02--plain',
+    '/specimens/c05--plain',
+    '/specimens/c05--stacked',
+    '/specimens/c14--plain',
+    '/specimens/c21--plain',
+    '/specimens/m1--plain',
+    '/specimens/m2--plain',
+    '/specimens/m3--plain',
+  ])
+  expect(second.filter((page) => page.startsWith('/atlas/color/'))).toEqual([
+    '/atlas/color/c01',
+    '/atlas/color/c03',
+    '/atlas/color/c15',
+    '/atlas/color/c17',
+    '/atlas/color/c21',
+  ])
+})
+
+/**
+ * Makes a version file of version 1 whose round looked at a commit.
+ *
+ * @param commit - The round's commit.
+ * @param pages - The pages its round opened; none listed when not given.
+ * @returns The file, as `lib/review-record.ts` reads it.
+ */
+function versionFileOf(commit: string, pages?: string[]) {
+  return {
+    file: 'reviews/v1.json',
+    record: {
+      version: 1,
+      date: '2026-12-13',
+      commit,
+      ...(pages === undefined ? {} : { pages }),
+      counts: {
+        'design-review': 0,
+        'visual-lint': 0,
+        'web-designer': 0,
+        'make-interfaces-feel-better': 0,
+      },
+      findings: [],
+    },
+  }
+}
+
+test("names a version file that lists no pages, and one whose round lacks pages of the round's list, the first five by address and the rest counted, and passes one that holds them all", () => {
+  // Arrange
+  const round = ['/', '/a', '/b', '/c', '/d', '/e', '/f', '/g']
+  const commit = 'a'.repeat(40)
+
+  // Act
+  const none = roundPageProblems(versionFileOf(commit), round)
+  const short = roundPageProblems(versionFileOf(commit, ['/', '/extra']), round)
+  const whole = roundPageProblems(
+    versionFileOf(commit, [...round, '/x']),
+    round,
+  )
+
+  // Assert
+  expect(none).toEqual([
+    'reviews/v1.json lists no pages: write the 8 pages its round opened as "pages" (pnpm qa:release 1 --round lists them).',
+  ])
+  expect(short).toEqual([
+    'reviews/v1.json: its round opened 2 pages and lacks 7 of the 8 of the round (pnpm qa:release 1 --round lists them): /a, /b, /c, /d, /e and 2 more.',
+  ])
+  expect(whole).toEqual([])
+})
+
+/**
+ * Makes a fake GitHub command line for the round's checks: `main`'s head, the runs of Production QA's whole run (each
+ * trigger answers the same run), and the comparison of each commit with the head, and notes each call.
+ *
+ * @param head - `main`'s head.
+ * @param wholeRunCommit - The commit of the newest whole run of Production QA.
+ * @param comparisons - What GitHub's comparison gives for each commit, by the commit.
+ * @param calls - Where each call's arguments are noted.
+ * @returns The fake.
+ */
+function ghForRound(
+  head: string,
+  wholeRunCommit: string,
+  comparisons: Readonly<
+    Record<string, { status: string; files: readonly string[] }>
+  >,
+  calls: string[][] = [],
+) {
+  return (args: readonly string[]): string => {
+    calls.push([...args])
+    const path = args[1] ?? ''
+    // main's head, then a comparison, then the runs of the whole run
+    if (path === 'repos/{owner}/{repo}/commits/main') {
+      return head
+    }
+    const compared = /compare\/(?<base>[0-9a-f]+)\.\.\./u.exec(path)?.groups
+      ?.base
+    // A comparison answers for its earlier commit
+    if (compared !== undefined) {
+      return JSON.stringify(comparisons[compared])
+    }
+    return JSON.stringify([
+      {
+        ...runOf('success', '2026-12-13T01:00:00Z'),
+        headSha: wholeRunCommit,
+      },
+    ])
+  }
+}
+
+test("passes a version's round when main's head follows its commit and Production QA's whole run with the version's record alone between them, asking GitHub to compare each commit with the head", () => {
+  // Arrange
+  const round = 'a'.repeat(40)
+  const head = 'b'.repeat(40)
+  const calls: string[][] = []
+  const gh = ghForRound(
+    head,
+    round,
+    {
+      [round]: { status: 'ahead', files: ['CHANGELOG.md', 'reviews/v1.json'] },
+    },
+    calls,
+  )
+
+  // Act
+  const problems = versionRoundProblems(gh, versionFileOf(round, ['/']), ['/'])
+
+  // Assert
+  expect(problems).toEqual([])
+  expect(calls).toContainEqual([
+    'api',
+    `repos/{owner}/{repo}/compare/${round}...${head}`,
+    '--jq',
+    '{status: .status, files: [.files[]?.filename]}',
+  ])
+})
+
+test("fails a version's round when another file than the version's record stands between its commit and main's head, and when Production QA's whole run stands on a commit that main's head does not follow, so that no merge after the round reaches the tag unseen (#510)", () => {
+  // Arrange
+  const round = 'a'.repeat(40)
+  const head = 'b'.repeat(40)
+  const wholeRun = 'd'.repeat(40)
+  const gh = ghForRound(head, wholeRun, {
+    [round]: {
+      status: 'ahead',
+      files: ['CHANGELOG.md', 'specimens/toast/States.tsx', 'reviews/v1.json'],
+    },
+    [wholeRun]: { status: 'diverged', files: ['theme.css'] },
+  })
+
+  // Act
+  const problems = versionRoundProblems(gh, versionFileOf(round, ['/']), ['/'])
+
+  // Assert
+  expect(problems).toEqual([
+    "The round of reviews/v1.json stands on aaaaaaa and main's head is bbbbbbb, with files beyond the version's record between them (specimens/toast/States.tsx): look again at the pages they changed, on main's head (PR_CYCLE.md, step 8).",
+    'Production QA\'s newest whole run stands on ddddddd and main\'s head is bbbbbbb, which does not follow it (GitHub says "diverged").',
+  ])
+})
+
+test("asks nothing of a version's round while its file is not written, which the record's problems name", () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = ghForRound('b'.repeat(40), 'a'.repeat(40), {}, calls)
+
+  // Act
+  const problems = versionRoundProblems(gh, undefined, ['/'])
+
+  // Assert
+  expect(problems).toEqual([])
+  expect(calls).toEqual([])
+})
+
+test("reads every version file's fixes and holds no round when no version is asked about, and only the asked version's file, whose round it holds, when one is", () => {
+  // Arrange
+  const first = versionFileOf('a'.repeat(40))
+  const second = {
+    ...versionFileOf('b'.repeat(40)),
+    file: 'reviews/v2.json',
+    record: { ...versionFileOf('b'.repeat(40)).record, version: 2 },
+  }
+
+  // Act
+  const none = recordsAsked([first, second], undefined)
+  const asked = recordsAsked([first, second], 2)
+  const unwritten = recordsAsked([first, second], 3)
+
+  // Assert
+  expect(none.records.map(({ file }) => file)).toEqual([
+    'reviews/v1.json',
+    'reviews/v2.json',
+  ])
+  expect(none.versionFile).toBeUndefined()
+  expect(asked.records.map(({ file }) => file)).toEqual(['reviews/v2.json'])
+  expect(asked.versionFile?.file).toBe('reviews/v2.json')
+  expect(unwritten.records).toEqual([])
+  expect(unwritten.versionFile).toBeUndefined()
 })
