@@ -245,3 +245,56 @@ test('the film tells a box squeezed by a scale from a box that keeps its width: 
     2,
   )
 })
+
+test('the film shows every 40 ms of a 200 ms slide by `translate` though the page stalls for 600 ms, with the colour changed at once and the length of the transition in each picture', async ({
+  page,
+}) => {
+  // Arrange
+  // The bar slides 100px to the right by `translate` while its colour changes at once, as the meter's fill does; the
+  // stall is the one a loaded machine makes, 600 ms from 30 ms after the click
+  await page.setContent(`
+    <style>
+      body { margin: 0; }
+      #bar { width: 100px; height: 20px; background-color: rgb(0, 0, 255); transition: translate 200ms linear; }
+      #bar.on { translate: 100px 0; background-color: rgb(255, 0, 0); }
+    </style>
+    <div id="bar"></div>
+    <button id="slide">Slide</button>
+    <script>
+      document.getElementById('slide').addEventListener('click', () => {
+        document.getElementById('bar').classList.add('on')
+        setTimeout(() => {
+          const end = performance.now() + 600
+          while (performance.now() < end) {}
+        }, 30)
+      })
+    </script>`)
+
+  // Act
+  const pictures = await filmOfTransitionsWhile(page, '#bar', async () => {
+    await page.getByRole('button', { name: 'Slide' }).click()
+  })
+  const looks = pictures.flat()
+
+  // Assert
+  expect(looks.map((look) => Math.round(look.drawnLeftPx))).toEqual([
+    0, 0, 20, 40, 60, 80, 100, 100,
+  ])
+  expect(looks.map((look) => Math.round(look.drawnRightPx))).toEqual([
+    100, 100, 120, 140, 160, 180, 200, 200,
+  ])
+  expect(looks.map((look) => look.backgroundColor)).toEqual([
+    'rgb(0, 0, 255)',
+    'rgb(255, 0, 0)',
+    'rgb(255, 0, 0)',
+    'rgb(255, 0, 0)',
+    'rgb(255, 0, 0)',
+    'rgb(255, 0, 0)',
+    'rgb(255, 0, 0)',
+    'rgb(255, 0, 0)',
+  ])
+  // At the end of its timeline the transition has finished, so the last two pictures hold none
+  expect(looks.map((look) => look.transitionMs)).toEqual([
+    0, 200, 200, 200, 200, 200, 0, 0,
+  ])
+})
