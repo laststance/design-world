@@ -34,10 +34,11 @@ async function pressChip(page: Page, radioId: string): Promise<void> {
 }
 
 /**
- * Reads the rows of a picture of an element that hold a pixel of a pink line, from the element's top: the rows a drawn
+ * Reads the rows of a picture of an element that a pink dashed line crosses, from the element's top: the rows a drawn
  * line takes, whatever draws it (a border, a pseudo-element). A pixel is the line's when its red stands 30 or more over
  * its green and its blue, which stand within 30 of each other: WebKit blends a line that falls between two rows of
- * pixels into both, at about half its colour.
+ * pixels into both, at about half its colour. A row is the line's when a quarter of it or more is, as the dashes across
+ * the element are: the runner's Chromium drew a few pixels of that colour at the edges of the letters below the line.
  *
  * @param page - The page.
  * @param selector - The element to take the picture of.
@@ -76,11 +77,12 @@ async function rowsOfAPinkLineIn(
         red - green >= 30 && red - blue >= 30 && Math.abs(green - blue) < 30
       )
     }
-    /** Whether a row of the picture holds a pixel of the line's colour. */
+    /** Whether a quarter or more of a row of the picture is the line's colour, as a dashed line across it is. */
     const holdsLine = (row: number): boolean =>
-      Array.from({ length: bitmap.width }, (_, column) => column).some(
+      Array.from({ length: bitmap.width }, (_, column) => column).filter(
         (column) => isLinePixel((row * bitmap.width + column) * 4),
-      )
+      ).length >=
+      bitmap.width / 4
     return Array.from({ length: bitmap.height }, (_, row) => row).filter(
       holdsLine,
     )
