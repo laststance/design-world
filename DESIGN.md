@@ -1969,7 +1969,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   page's own `MutationObserver`, never by `expect`, which asks again every 500ms once its first 270ms are over and so
   saw a page ready up to half a second late on each of the some 70 loads of a part; it reads an entry's stage once the
   page's arrival is over; and on arrival it puts away with Escape a specimen's overlay that a press opened, as a reader
-  closes what is open, where it loaded the page afresh for each control after it (#868).
+  closes what is open, where it loaded the page afresh for each control after it (#868). Its first read is kept by the
+  page 100ms after the pointer lets go, on the page's own clock: a test process that a loaded Mac held up read the
+  confirm modal after its 200ms close and named the row's Delete that the dialog had covered (#874).
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue
   #504). The room that keeps a press from moving the page showed as empty space at rest on two specimens: the chat
   launcher's page held 31rem for its open panel, most of it empty, with the tile at the fold and "Save my list" out of
