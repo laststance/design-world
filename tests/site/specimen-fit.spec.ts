@@ -733,7 +733,7 @@ test(
 
 // No tag: WebKit 27.2 widens the grid of cards with the choices that the measure widens, where Chromium and Firefox keep
 // it at the page's width (#911), so the test runs in every project
-test("the stacked-choice measure reads the room of a row in a card of a grid of cards as the card's, also in an engine that widens the grid with the choices it widens for the measure: it passes a column the card has no room to stand in a row, and names a column whose row fits the card", async ({
+test("the stacked-choice measure reads the room of a row in a card of a grid of cards as the card's, also in an engine that widens the grid with the choices it widens for the measure: it passes a column the card has no room to stand in a row, names a column whose row fits the card, and gives the grid and the page their own style back", async ({
   page,
 }) => {
   // Arrange
@@ -748,12 +748,17 @@ test("the stacked-choice measure reads the room of a row in a card of a grid of 
   // The states page's frame: a grid of cards that fit their columns (`minmax(min(100%, 16rem), 1fr)`), the grid an item
   // of the page's own grid, each card with 16px of padding and a border of 1px around the row
   const cardsIn = (pageWidthPx: number): string =>
-    `<main style="display: grid; width: ${String(pageWidthPx)}px"><div style="display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr))"><section style="display: grid; min-width: 0; padding: 16px; border: 1px solid; box-sizing: border-box"><div class="row" style="display: flex; flex-wrap: wrap; gap: 8px">${choices}</div></section><section style="min-height: 44px"></section></div></main>`
+    `<style>.cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)) }</style><main style="display: grid; width: ${String(pageWidthPx)}px"><div class="cards"><section style="display: grid; min-width: 0; padding: 16px; border: 1px solid; box-sizing: border-box"><div class="row" style="display: flex; flex-wrap: wrap; gap: 8px">${choices}</div></section><section style="min-height: 44px"></section></div></main>`
 
   // Act
   // A card 260px inside: one row of the choices does not fit, and the stack rule (270px) stands them in a column
   await page.setContent(cardsIn(294))
   const noRoomForARow = await fromPage(page, readStackedChoices)
+  // The read holds the grid for its measure alone: the grid keeps no declaration of its own, the page keeps its own
+  const stylesAfterTheRead = await page.evaluate(() => [
+    document.querySelector('main')?.getAttribute('style'),
+    document.querySelector<HTMLElement>('.cards')?.style.length,
+  ])
   // A card 366px inside, under a stack rule of 400px: the column stands where one row fits
   await page.setContent(
     cardsIn(400).replaceAll('calc((270px - 100%)', 'calc((400px - 100%)'),
@@ -762,6 +767,7 @@ test("the stacked-choice measure reads the room of a row in a card of a grid of 
 
   // Assert
   expect(noRoomForARow).toEqual([])
+  expect(stylesAfterTheRead).toEqual(['display: grid; width: 294px', 0])
   expect(roomForARow).toEqual([
     '3 choices in div.row stand in a column, though one row of them takes 268px of the 366px it has',
   ])
