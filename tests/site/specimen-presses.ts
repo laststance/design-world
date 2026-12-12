@@ -1795,6 +1795,32 @@ async function readsAfterPress(
 }
 
 /**
+ * Reads whether a press dropped the focus to the page body, and puts back the choice it changed when the state does:
+ * the last two steps of a press, once the page rests.
+ *
+ * Called by {@link pressOne} once the press has been read at rest.
+ *
+ * @param context - The surface, what is pressed and how.
+ * @param specimen - The specimen's document.
+ * @param mayDropFocus - Whether the press could drop a focus: the control has gone, or it is a link that jumped.
+ * @returns Whether a focus that the pressed control held stands on the page body ({@link hasFocusFallen}).
+ */
+async function focusAndChoiceAfter(
+  context: PassContext,
+  specimen: Frame,
+  mayDropFocus: boolean,
+): Promise<boolean> {
+  // The focus is read once the control has gone, or a link has jumped, and the animations are over: a hand-over has had its time
+  const isFocusDropped =
+    mayDropFocus && (await inPage<boolean>(specimen, hasFocusFallen, []))
+  // Only a state that puts the choice back clicks it back
+  if (context.rules.putsChoicesBack) {
+    await inPage<undefined>(specimen, restoreChoice, [])
+  }
+  return isFocusDropped
+}
+
+/**
  * Presses one marked control: brings it to where the state presses it, makes the press, reads the page once it has had
  * {@link SETTLE_MS} and once it rests, puts back a choice that the press changed when the state does
  * ({@link restoreChoice}), and says what the press did.
@@ -1856,14 +1882,11 @@ async function pressOne(context: PassContext, index: number): Promise<Outcome> {
   }
   const { answered, rested } = read
   const restedPlace = await surface.windowPlace()
-  // The focus is read once the control has gone, or a link has jumped, and the animations are over: a hand-over has had its time
-  const isFocusDropped =
-    (rested.isGone || isPlaceLink) &&
-    (await inPage<boolean>(specimen, hasFocusFallen, []))
-  // Only a state that puts the choice back clicks it back
-  if (rules.putsChoicesBack) {
-    await inPage<undefined>(specimen, restoreChoice, [])
-  }
+  const isFocusDropped = await focusAndChoiceAfter(
+    context,
+    specimen,
+    rested.isGone || isPlaceLink,
+  )
   return {
     state: 'pressed',
     faults: faultsOfPress({
