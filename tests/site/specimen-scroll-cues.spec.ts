@@ -50,6 +50,43 @@ async function openWhole(page: Page, address: string): Promise<void> {
   await page.evaluate(async () => document.fonts.ready)
 }
 
+/**
+ * Waits until the page has answered a change of its window: its ResizeObservers have run, in the first frame after the
+ * change, and so has the work they queued. A specimen that places a part by the window's size measures the window by a
+ * ResizeObserver and lays the part out again in a task of its own after it: the bottom sheet (Base UI's drawer) takes its
+ * height for the new window only then, and a read made at once found it at the height of the window before, its body a
+ * strip 24px tall scrolled past its foot (#852). The page's own observers were made before this one, so they run first in
+ * that frame, and a message posted after them comes after the task each of them posted.
+ *
+ * Called by the tests of this file after each change of the window that a read follows.
+ *
+ * @param page - The browser's page, its window just changed.
+ * @returns Once the page has laid itself out for its new window.
+ *
+ * @example
+ * ```ts
+ * await page.setViewportSize({ width: 342, height: 576 })
+ * await waitForWindowAnswer(page)
+ * ```
+ */
+async function waitForWindowAnswer(page: Page): Promise<void> {
+  await page.evaluate(
+    async () =>
+      new Promise<void>((resolve) => {
+        const observer = new ResizeObserver(() => {
+          observer.disconnect()
+          const channel = new MessageChannel()
+          channel.port1.onmessage = (): void => {
+            channel.port1.close()
+            resolve()
+          }
+          channel.port2.postMessage(null)
+        })
+        observer.observe(document.documentElement)
+      }),
+  )
+}
+
 // A phone: a window with a touch screen, which draws no scroll bar until it is scrolled
 test.describe('in a phone window', () => {
   test.use({
@@ -74,9 +111,10 @@ test.describe('in a phone window', () => {
         // Each page, at each width: the scroll areas that give no sign
         for (const address of part.addresses) {
           await openWhole(page, address)
-          // Each window in turn, on the page that is open
+          // Each window in turn, on the page that is open, once the page has laid itself out for it
           for (const window of PHONE_WINDOWS) {
             await page.setViewportSize(window)
+            await waitForWindowAnswer(page)
             found.push(
               ...(await fromPage(page)).map(
                 (line) =>
@@ -94,6 +132,60 @@ test.describe('in a phone window', () => {
       },
     )
   }
+
+  // protects=the bottom sheets' facts say that more lies below wherever the sheet rests (#852: at its peek height the
+  // standard sheet's facts scrolled a strip 24px tall with no sign, and at its half height a row cut by the edge was a
+  // sign only while the sheet stood at the height of the window before); fails_when=the body of a sheet scrolls with no
+  // fade, shadow or mask at peek, half or full height; no_claim=the sheet while a drag moves it
+  test(
+    'the bottom sheets’ facts show that more lies below at peek, half and full height, in the stage’s phone window and on a phone',
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      const sheets = [
+        {
+          address: '/specimens/bottom-sheet--standard',
+          heights: ['full', 'half', 'peek'],
+        },
+        {
+          address: '/specimens/bottom-sheet--modal?state=open',
+          heights: ['full', 'half'],
+        },
+      ] as const
+      test.setTimeout(MS_PER_PAGE * sheets.length * PHONE_WINDOWS.length)
+      const found: string[] = []
+
+      // Act
+      // Each window in turn
+      for (const window of PHONE_WINDOWS) {
+        // Each sheet opened at its half height and laid out for the window: it is moved up to its full height and down
+        for (const sheet of sheets) {
+          const where = `${sheet.address} at ${String(window.width)} by ${String(window.height)}px`
+          await openWhole(page, sheet.address)
+          await page.setViewportSize(window)
+          await waitForWindowAnswer(page)
+          // Each height the sheet's Expand button and its arrows take it to, read once the sheet rests there
+          for (const height of sheet.heights) {
+            // Up to the full height, then down one height at a time
+            await page
+              .getByRole('button', { name: /^(?:Expand|Collapse) sheet$/u })
+              .press(height === 'full' ? 'ArrowUp' : 'ArrowDown')
+            await expect(
+              page.getByText(`The sheet rests at ${height} height.`),
+            ).toBeVisible()
+            found.push(
+              ...(await fromPage(page)).map(
+                (line) => `${where}, ${height} height: ${line}`,
+              ),
+            )
+          }
+        }
+      }
+
+      // Assert
+      expect(found).toEqual([])
+    },
+  )
 })
 
 /**
@@ -144,7 +236,7 @@ test.describe("in the stage's window on a laptop", () => {
 // The read is tried here on a page that is wrong in one way each, so that a read that finds nothing can be told from a page
 // that has nothing to find
 test(
-  'the scroll-cue read names a table that ends flush at a column, a column whose blank end alone the edge cuts, a box that shows whole rows, a block of prose text cut through its lines, a code block with no fade, a diff line whose ground runs to the end, a popover that arrives closed with whole rows and a row cut by the edge of a box placed by an anchor, and passes a column cut through its ground, a half-seen row, a box that scrolls a sliver, a scroll shadow, a box that says on purpose that it shows none, a fade over the edge and a mask, and closes the popovers again',
+  'the scroll-cue read names a table that ends flush at a column, a column whose blank end alone the edge cuts, a box that shows whole rows, a block of prose text cut through its lines, a code block with no fade, a diff line whose ground runs to the end, a popover that arrives closed with whole rows, a row cut by the edge of a box placed by an anchor and a row cut by the edge of the body of a sheet, and passes a column cut through its ground, a half-seen row, a box that scrolls a sliver, a scroll shadow, a box that says on purpose that it shows none, a fade over the edge and a mask, and closes the popovers again',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -184,6 +276,7 @@ test(
       <div id="closed-popover" popover="auto" style="margin: 0; padding: 0; border: 0"><div id="popover-rows" tabindex="0" style="height: 120px; overflow-y: auto">${rows(6)}</div></div>
       <div style="anchor-name: --proof-bar; width: 200px; height: 40px; margin-top: 300px">Bar</div>
       <div id="anchored" popover="manual" style="position-anchor: --proof-bar; position-area: top; inset: auto; width: 300px; height: 128px; margin: 0; padding: 0; border: 0; overflow-y: auto">${rows(6)}</div>
+      <div style="--drawer-snap-point-offset: 120px"><div id="sheet-body" tabindex="0" style="height: 128px; overflow-y: auto">${rows(6)}</div></div>
     `)
 
     // Act
@@ -202,6 +295,7 @@ test(
       'div#code scrolls sideways and shows no sign of more',
       'div#band scrolls sideways and shows no sign of more',
       'div#bare-no-reason scrolls sideways and shows no sign of more',
+      'div#sheet-body scrolls downwards and shows no sign of more',
       'div#popover-rows scrolls downwards and shows no sign of more',
       'div#anchored scrolls downwards and shows no sign of more',
     ])
@@ -228,6 +322,7 @@ test('the open Edit menu shows that more lies below it in the stage’s phone wi
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(window)
+    await waitForWindowAnswer(page)
     found.push(...(await fromPage(page)))
   }
 

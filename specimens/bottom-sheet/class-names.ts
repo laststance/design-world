@@ -38,9 +38,16 @@ export const POPUP_CLASS =
 /** The popup of a standard sheet: it takes presses again, which its frame does not. */
 export const STANDARD_POPUP_CLASS = `${POPUP_CLASS} pointer-events-auto`
 
-/** The part under the title that holds the facts: it scrolls within the part of the sheet that shows, and takes the keyboard. */
+/**
+ * The part under the title that holds the facts: it scrolls within the part of the sheet that shows, and takes the
+ * keyboard. A fade of 24px at its foot says more lies below (`DESIGN.md`, "A scroll area shows that more lies beyond its
+ * edge": at its peek height the standard sheet's facts scrolled a strip 24px tall with no sign, and a row cut by the edge
+ * at one height falls between two rows at another, #852): a box after the facts, in place of the room the body kept at
+ * its foot, that sticks to the foot of the part that shows and lies over the facts there while more lies below, and
+ * stands under the last row once the body is scrolled to its end.
+ */
 export const CONTENT_CLASS =
-  'min-h-0 flex-1 touch-auto overflow-y-auto overscroll-contain px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
+  "min-h-0 flex-1 touch-auto overflow-y-auto overscroll-contain px-5 pb-[env(safe-area-inset-bottom,0px)] after:pointer-events-none after:sticky after:bottom-0 after:-mx-5 after:block after:h-6 after:bg-linear-to-b after:from-transparent after:to-neutral-900 after:content-[''] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
 
 /**
  * The drag handle's zone: 96 by 44 px, so that a finger or a pointer finds it, with the bar drawn inside. It is no
