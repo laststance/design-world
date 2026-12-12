@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The eight specimens of the search and pickers group: each needs script, so each has its page. */
 const INLINE_PAGE = '/specimens/inline-autocomplete--completion-list-caret'
@@ -382,8 +383,10 @@ test('choosing a result of the grown field by keyboard names the page opened and
   // Act
   await page.getByRole('button', { name: 'Search', exact: true }).press('Enter')
   await page.keyboard.type('soil')
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
+  // The reader's key to the next button: the bar's Close, then the one result (Option+Tab in Safari, which Tab alone skips)
+  await pressTab(page)
+  await pressTab(page)
+  await expect(page.getByRole('button', { name: /^Soil notes/u })).toBeFocused()
   await page.keyboard.press('Enter')
 
   // Assert

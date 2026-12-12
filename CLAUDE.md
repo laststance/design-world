@@ -1148,6 +1148,14 @@ no-preference`.
   by `devicePixelRatio`, never a picture at CSS scale, which is resampled: on the iPad, at a pixel ratio of 2, Linux
   WebKit drew the aspect-ratio box's dashed line, which stands between two CSS rows, into both at a quarter of its
   colour, and the read found no line (#870, `rowsOfAPinkLineIn` of `specimens-say-and-show.spec.ts`).
+- WebKit on a Mac, where `pnpm verify` runs whole (#508), takes the keyboard and the mouse as Safari does, and WebKit on
+  Linux, where CI runs, does not (#905, #907). Tab alone skips buttons and links, so a test moves by the reader's key,
+  `pressTab` of `tests/site/tab-key.ts` (Option+Tab in WebKit). A click on a button with no `tabindex` focuses the
+  nearest box around it that takes the focus (a specimen's `main`), and a button with one, a tab of the stage, takes it,
+  so a test of a hand-over that the pressed control's focus starts presses the control with a key where it holds the
+  focus in every engine (the resource list's Undo). An arrow scrolls the page while it is down, so a test holds it until
+  the page moves (`keyboard.down`, then `up`): a press let go at once, as Playwright's `press` is, can scroll nothing,
+  and two of them after a switch of the stage scrolled nothing in 2 runs of 10.
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.
