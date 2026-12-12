@@ -841,6 +841,85 @@ test('does not count the move to a place on this page that a link makes, so that
   expect(historyMovesSoFar() - movesBefore).toBe(0)
 })
 
+test('does not count the move to a place on this page that a link makes when the browser fires its popstate twice, as Firefox 162 does, so that a switch on its way still comes', () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 3, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+  const stopLinks = keepSamePageLinksInPlace(window)
+  const stopHistory = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stopLinks()
+    stopHistory()
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  const movesBefore = historyMovesSoFar()
+
+  // Act
+  document.dispatchEvent(
+    Object.assign(new Event('astro:before-preparation', { cancelable: true }), {
+      to: new URL(
+        '/atlas/components/drawer?variant=drawer--push#check',
+        window.location.href,
+      ),
+    }),
+  )
+  // As Firefox 162 does for a fragment: one new entry without state, and its event twice in the same task
+  window.history.pushState(
+    null,
+    '',
+    '/atlas/components/drawer?variant=drawer--push#check',
+  )
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+
+  // Assert
+  expect(historyMovesSoFar() - movesBefore).toBe(0)
+})
+
+test('counts Back that comes in a task after the move of a link to a place on this page, though Back goes to an entry without state of that address', async () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 3, scrollX: 0, scrollY: 0 },
+    '',
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+  const stopLinks = keepSamePageLinksInPlace(window)
+  const stopHistory = keepSamePageHistoryInPlace(window)
+  onTestFinished(() => {
+    stopLinks()
+    stopHistory()
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  document.dispatchEvent(
+    Object.assign(new Event('astro:before-preparation', { cancelable: true }), {
+      to: new URL(
+        '/atlas/components/drawer?variant=drawer--push#check',
+        window.location.href,
+      ),
+    }),
+  )
+  window.history.pushState(
+    null,
+    '',
+    '/atlas/components/drawer?variant=drawer--push#check',
+  )
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+  const movesBefore = historyMovesSoFar()
+
+  // Act
+  // A later task: Back (or Forward) to an entry of the same address without state is the reader's move
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+
+  // Assert
+  expect(historyMovesSoFar() - movesBefore).toBe(1)
+})
+
 test('does not count the move to a place on this page that a followed link makes where the router leaves the link to the browser, so that a switch on its way still comes', () => {
   // Arrange
   window.history.replaceState(
