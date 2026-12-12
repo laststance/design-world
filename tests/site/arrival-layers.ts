@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import { runInPage } from './run-in-page.ts'
+import { isClippedToNothing } from './specimen-fit.ts'
 
 /**
  * The read of what a specimen's open layers cover on arrival (`DESIGN.md`, "Specimens: feedback, motion and states", the
@@ -12,7 +13,9 @@ import { runInPage } from './run-in-page.ts'
  */
 
 /**
- * Tells whether an element takes room and is drawn: a layer or a thing under one that a reader could see.
+ * Tells whether an element takes room and is drawn: a layer or a thing under one that a reader could see. An element
+ * clipped to nothing is not: Base UI's focus guard beside an open popup, which WebKit on a Mac makes a button of 1 by 1 px
+ * for VoiceOver, and which nobody sees or presses (#906).
  *
  * @param element - An element of the page.
  * @returns Whether it has a box and nothing hides it.
@@ -22,7 +25,8 @@ function isShown(element: Element): boolean {
   return (
     box.width > 0 &&
     box.height > 0 &&
-    element.checkVisibility({ visibilityProperty: true })
+    element.checkVisibility({ visibilityProperty: true }) &&
+    !isClippedToNothing(element)
   )
 }
 
@@ -169,6 +173,7 @@ export function readCoveredByLayers(): string[] {
 
 /** Every function that the read needs in the page: {@link fromPage} sends the source of each. */
 const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
+  isClippedToNothing,
   isShown,
   isFloating,
   openLayers,
