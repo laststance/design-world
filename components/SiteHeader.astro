@@ -114,12 +114,14 @@ const agentLink = connectYourAgentLink(catalog)
 
 <script>
   import { installCopyState } from './copy-state.ts'
+  import { installLeavingParts } from './leaving-parts.ts'
   import { installMenuToggle } from './menu-toggle.ts'
   import { installChipRow } from './search-chips.ts'
   import { installSectionTracks } from './section-track.ts'
   import { installTreeScroll } from './tree-scroll.ts'
 
   installCopyState(window)
+  installLeavingParts(window)
   installMenuToggle(window)
   installTreeScroll(window)
   installSectionTracks(window)
