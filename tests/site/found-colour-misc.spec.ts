@@ -308,22 +308,35 @@ test('the keepsake card leans toward a mouse, its shadow slides the other way, a
     throw new Error('The stage has no box.')
   }
 
-  // Act
-  await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.2)
   const card = page.locator('[data-tilt-card]')
   const shadow = page.locator('[data-tilt-shadow]')
-  const leaning = await card.evaluate((element) => element.style.transform)
-  const shadowAt = await shadow.evaluate((element) => element.style.transform)
+
+  // Act
+  await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.2)
+
+  // Assert
+  // React draws a pointer's arrival and move in a task of its scheduler after the event, a millisecond or two later: a
+  // read in the next call can come first (#913, #917), so the lean and the shadow's slide are waited for
+  await expect(card).toHaveJSProperty(
+    'style.transform',
+    'rotateX(7.2deg) rotateY(9.6deg)',
+  )
+  await expect(shadow).toHaveJSProperty(
+    'style.transform',
+    'translate3d(-15.4px, 31.5px, 0px)',
+  )
+
+  // Act
   await page.mouse.move(box.x - 40, box.y - 40)
 
   // Assert
-  expect(leaning).toMatch(
-    /^rotateX\([1-9][0-9.]*deg\) rotateY\([1-9][0-9.]*deg\)$/u,
-  )
-  expect(shadowAt).toMatch(/^translate3d\(-/u)
   await expect(card).toHaveJSProperty(
     'style.transform',
     'rotateX(0deg) rotateY(0deg)',
+  )
+  await expect(shadow).toHaveJSProperty(
+    'style.transform',
+    'translate3d(0px, 20px, 0px)',
   )
 })
 
