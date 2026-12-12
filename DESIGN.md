@@ -1968,8 +1968,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   the proof of each state on a page built wrong in that one way. The read waits for the mark each load sets by the
   page's own `MutationObserver`, never by `expect`, which asks again every 500ms once its first 270ms are over and so
   saw a page ready up to half a second late on each of the some 70 loads of a part; it reads an entry's stage once the
-  page's arrival is over; and on arrival it puts away with Escape a specimen's overlay that a press opened, as a reader
-  closes what is open, where it loaded the page afresh for each control after it (#868). Its first read is kept by the
+  page's arrival is over; and on arrival, by a mouse, it puts away with Escape a specimen's overlay that a press opened,
+  as a reader with a keyboard closes what is open, where it loaded the page afresh for each control after it (#868; a
+  finger has no Escape, and its read still loads the page afresh). Its first read is kept by the
   page 100ms after the pointer lets go, on the page's own clock: a test process that a loaded Mac held up read the
   confirm modal after its 200ms close and named the row's Delete that the dialog had covered (#874).
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue

@@ -57,8 +57,8 @@ export type PressKind = 'links' | 'controls'
  * from them.
  *
  * - `'arrival'`: each control in the middle of the window, on the choices the page arrived with (a choice that a press
- *   changes is put back before the next press, and an overlay that a press opens is put away with Escape before a
- *   control it keeps from its press is pressed).
+ *   changes is put back before the next press, and, for a mouse, an overlay that a press opens is put away with
+ *   Escape before a control it keeps from its press is pressed).
  * - `'in-turn'`: each control in the middle of the window, on the page the presses before it left: no choice is put back,
  *   a group of choices is walked there and back (each choice pressed after each of its neighbours, so that the
  *   controls after the group are pressed under its first choice too), and a control that a press brings (a Restore that
@@ -1934,12 +1934,14 @@ function tallyPress(
 
 /**
  * Puts away an overlay of the specimen that a press opened, which lies over the next control or holds it out of reach,
- * with Escape, as a reader closes what is open and as a choice is put back, so that the controls after it are pressed on
- * the same load: a fresh load for
- * each of the tabbed table's row menus, the rule editor's lists and the lightbox's viewer (an entry page and its stage
- * for each in the stage) took half of the 200s of the part that holds them in WebKit on CI (#868). Only an overlay that
- * the specimen marks as open is put away ({@link holdsOpenOverlay}): the stage's frame lets that Escape close it rather
- * than leave the specimen.
+ * with Escape, as a reader with a mouse and a keyboard closes what is open and as a choice is put back, so that the
+ * controls after it are pressed on the same load: a fresh load for each of the tabbed table's row menus, the rule
+ * editor's lists and the lightbox's viewer (an entry page and its stage for each in the stage) took half of the 200s of
+ * the mouse's part that holds them in WebKit on CI (#868); with Escape it took 107s on Linux (diag run 48973600242).
+ * Only an overlay that the specimen marks as open is put away ({@link holdsOpenOverlay}): the stage's frame lets that
+ * Escape close it rather than leave the specimen. A finger has no Escape key, so its read loads the page afresh: put
+ * away by Escape, its presses reached phone layouts that no reader with a finger reaches that way, and three of them
+ * moved in WebKit on Linux (the rule editor, the property filter and the list with Undo).
  *
  * Called by {@link pressPass} when the next control cannot be pressed on a page that a press changed.
  *
@@ -1947,6 +1949,10 @@ function tallyPress(
  * @returns Whether an Escape went to an open overlay; the control is then tried again.
  */
 async function putOverlayAway(context: PassContext): Promise<boolean> {
+  // A reader with a finger has no Escape key: the page is loaded afresh for them
+  if (context.mode === 'finger') {
+    return false
+  }
   const isOpen = await inPage<boolean>(
     context.surface.specimen(),
     holdsOpenOverlay,
