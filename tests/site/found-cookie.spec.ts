@@ -253,11 +253,12 @@ test('illustrated-three-choice built wrong, its preference layer’s words too f
  * It ends when the focus leaves the page, returns to a stop it has been at, or has gone through thirty stops.
  *
  * @param page - The page, with the focus on the document.
- * @returns How many stops the page has, and what is wrong with them, one line for each.
+ * @returns The page's stops in the order Tab meets them, each its tag and its name, and what is wrong with them, one line
+ *   for each.
  */
 async function walkTabStops(
   page: Page,
-): Promise<{ stops: number; problems: string[] }> {
+): Promise<{ stops: string[]; problems: string[] }> {
   const seen = new Set<string>()
   const problems: string[] = []
   // One Tab for each stop, up to thirty
@@ -319,7 +320,7 @@ async function walkTabStops(
     })
     // The focus has left the page for the browser
     if (stop === null) {
-      return { stops: seen.size, problems }
+      return { stops: [...seen], problems }
     }
     // A guard is passed over
     if (stop.isGuard) {
@@ -328,7 +329,7 @@ async function walkTabStops(
     const label = `${stop.tag} "${stop.name}"`
     // The focus is round again to a stop it was at
     if (seen.has(label)) {
-      return { stops: seen.size, problems }
+      return { stops: [...seen], problems }
     }
     seen.add(label)
     // A stop that is outside the window or covered cannot be seen by the reader who tabs to it
@@ -340,7 +341,74 @@ async function walkTabStops(
       problems.push(`${label} is covered at its centre`)
     }
   }
-  return { stops: seen.size, problems }
+  return { stops: [...seen], problems }
+}
+
+/**
+ * The Tab stops of each variant as it arrives with its notice, in the order Tab meets them. "Cookie settings" is none of
+ * them: it has nothing to bring back while the notice shows, and a notice docked at the window's foot would cover it.
+ */
+const STOPS_WITH_THE_NOTICE: Readonly<
+  Record<(typeof SLUGS)[number], readonly string[]>
+> = {
+  'corner-accept-reject': [
+    'a "Read the cookie policy"',
+    'button "Accept"',
+    'button "Reject"',
+    'button "Close and refuse optional cook"',
+  ],
+  'three-button-card': [
+    'a "Read the cookie policy"',
+    'button "Customise"',
+    'button "Reject all"',
+    'button "Accept all"',
+  ],
+  'illustrated-three-choice': [
+    'a "Read the cookie policy"',
+    'button "Accept all cookies"',
+    'button "Necessary cookies only"',
+    'button "Customise settings"',
+  ],
+  'modal-decline-accept': [
+    'button "Accept"',
+    'a "Read the cookie policy"',
+    'button "Decline"',
+  ],
+  'corner-switch-panel': [
+    'button "Necessary cookies"',
+    'button "Analytics cookies"',
+    'button "Marketing cookies"',
+    'a "Read the privacy statement"',
+    'a "Read the cookie policy"',
+    'button "Accept selection"',
+    'button "Accept all"',
+  ],
+  'preference-dialog': [
+    'a "Read the cookie policy"',
+    'button "Reject all"',
+    'button "Accept all"',
+    'button "Necessary cookies"',
+    'button "Show cookies, Necessary cookie"',
+    'button "Preference cookies"',
+    'button "Show cookies, Preference cooki"',
+    'button "Analytics cookies"',
+    'button "Show cookies, Analytics cookie"',
+    'button "Marketing cookies"',
+    'button "Show cookies, Marketing cookie"',
+    'button "Save choices"',
+    'button "Close without changing the ans"',
+  ],
+  'three-column-bar': [
+    'a "Read the cookie policy"',
+    'button "Accept all"',
+    'button "More options"',
+  ],
+  'bottom-bar-manage': [
+    'a "Read the cookie policy"',
+    'button "Accept all cookies"',
+    'button "Manage cookies"',
+  ],
+  'ok-only-notice': ['button "OK"', 'a "Read the cookie policy"'],
 }
 
 // Each variant gets a walk in a laptop's window and in a phone's
@@ -359,7 +427,7 @@ for (const slug of SLUGS) {
       const walked = await walkTabStops(page)
 
       // Assert
-      expect(walked.stops).toBeGreaterThan(2)
+      expect(walked.stops).toEqual(STOPS_WITH_THE_NOTICE[slug])
       expect(walked.problems).toEqual([])
     })
   }
@@ -487,7 +555,8 @@ test('Cookie settings brings the notice back with a visible focus and the notice
   expect(await violationsIn(page, 'brought back')).toEqual([])
 })
 
-test('the docked notice stays at the foot of the window while the page scrolls, and rests above the footer at the end', async ({
+// protects=a docked notice stands at the window's foot from the page's top to its end, under the state key there, so that it covers none of the page's end; fails_when=the notice rests in the page's flow above the footer, mid-window at the page's end; no_claim=the cards in a corner, which the next test presses
+test('the docked notice stays at the foot of the window while the page scrolls, and rests at the foot under the state key at the end', async ({
   page,
 }) => {
   // Arrange
@@ -501,17 +570,72 @@ test('the docked notice stays at the foot of the window while the page scrolls, 
     main.scrollTop = main.scrollHeight
   })
   const atEnd = await notice.boundingBox()
-  const footerTop = await page
-    .getByRole('button', { name: 'Cookie settings' })
-    .evaluate((button) => button.getBoundingClientRect().top)
+  // The footer and the state key share one block of the shop, which ends where the key ends
+  const keyBottom = await page
+    .locator('main footer')
+    .evaluate(
+      (footer) => footer.parentElement?.getBoundingClientRect().bottom ?? 0,
+    )
 
   // Assert
   expect(atTop === null ? 0 : atTop.y + atTop.height).toBeLessThanOrEqual(720)
   expect(atTop === null ? 0 : atTop.y + atTop.height).toBeGreaterThan(680)
-  expect(atEnd === null ? 0 : atEnd.y + atEnd.height).toBeLessThanOrEqual(
-    footerTop,
-  )
+  expect(atEnd === null ? 0 : atEnd.y + atEnd.height).toBeGreaterThan(680)
+  expect(atEnd === null ? 0 : atEnd.y).toBeGreaterThanOrEqual(keyBottom)
 })
+
+// One window for a mouse and one for a phone
+for (const size of [
+  { width: 1280, height: 800 },
+  { width: 390, height: 844 },
+]) {
+  // protects=Cookie settings brings the bottom bar back docked at the window's foot from the page's end, and the button just pressed stays where it stood (pr742-dr-105); fails_when=the bar comes back in the page's flow above the footer, mid-window, and pushes the footer and the button down by its height, or the focus's move scrolls the page; no_claim=a press near the window's foot, where the docked bar comes back over the button, as a docked bar does
+  test(`at ${String(size.width)} px, Cookie settings at the end of the shop brings the bottom bar back docked at the window's foot, with the pressed button where it stood`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize(size)
+    await openSpecimen(page, 'bottom-bar-manage')
+    await page.getByRole('button', { name: 'Accept all cookies' }).click()
+    const notice = page.getByRole('region', { name: 'Cookie notice' })
+    await expect(notice).toBeHidden()
+    const settings = page.getByRole('button', { name: 'Cookie settings' })
+    // A reader who scrolled to the end of the shop, with the button in the upper half of the window
+    await settings.evaluate((button) => {
+      button.scrollIntoView({ block: 'center', behavior: 'instant' })
+    })
+    const before = await settings.boundingBox()
+    const scrolledBefore = await page
+      .locator('main')
+      .evaluate((main) => main.scrollTop)
+
+    // Act
+    await settings.click()
+    await expect(notice).toBeVisible()
+    await expect(
+      notice.getByRole('button', { name: 'Accept all cookies' }),
+    ).toBeFocused()
+    // The bar rises its last 8px into place as it fades in: it is docked once its foot is the window's, to a pixel
+    await expect
+      .poll(async () => {
+        const box = await notice.boundingBox()
+        return box !== null && Math.abs(box.y + box.height - size.height) <= 1
+      })
+      .toBe(true)
+    const docked = await notice.boundingBox()
+    const after = await settings.boundingBox()
+    const scrolledAfter = await page
+      .locator('main')
+      .evaluate((main) => main.scrollTop)
+
+    // Assert
+    expect(docked === null ? 0 : docked.y + docked.height).toBeLessThanOrEqual(
+      size.height + 1,
+    )
+    expect(after?.y).toBe(before?.y)
+    expect(scrolledAfter).toBe(scrolledBefore)
+  })
+}
 
 test('the policy link of a notice leads to the sample policy on the same page', async ({
   page,

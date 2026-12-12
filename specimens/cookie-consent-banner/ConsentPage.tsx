@@ -26,9 +26,12 @@ interface ConsentPageProps {
 
 /**
  * The page every cookie specimen runs in, inside the shared fake application: the bar that says what the reader
- * answered, the sample shop's front, the variant's first layer (after the front and before the footer, so that the
- * page's end is never covered and a notice docked to the window's foot has a page to cover), the footer with the way
- * back to the notice, the state key, and the preference dialog for the variants that have one.
+ * answered, the sample shop's front, the footer with the way back to the notice, the state key, the variant's first
+ * layer, and the preference dialog for the variants that have one. The first layer comes last, so that a notice docked
+ * to the window's foot has the whole page to cover and rests under the key at the page's end, covering none of it, and
+ * so that "Cookie settings" brings it back docked at the window's foot from anywhere on the page: in the page's flow
+ * before the footer it came back mid-window at the page's end and pushed the footer, and the button just pressed,
+ * down by its height (pr742-dr-105).
  *
  * The first layer comes in and goes out as a card does: it stays in the page, out of reach of a press, while it fades
  * and sinks out after an answer ({@link useNoticePresence}). A first layer that is a dialog (`blocksPage`) is always drawn: its
@@ -87,9 +90,9 @@ export function ConsentPage({
         />
         <ShopFront />
       </div>
-      {firstLayer}
       <div className={CONTENT_CLASS}>
         <ShopFooter
+          isNoticeShown={state.layer !== 'none'}
           onOpenSettings={() => {
             dispatch({ type: 'reopen' })
           }}
@@ -97,6 +100,7 @@ export function ConsentPage({
         />
         <StateKey look={config.key} />
       </div>
+      {firstLayer}
       {config.hasPreferenceDialog ? (
         <PreferenceDialog consent={consent} />
       ) : null}

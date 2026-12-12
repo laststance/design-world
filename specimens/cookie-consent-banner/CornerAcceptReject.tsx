@@ -7,6 +7,7 @@ import { AnswerPair } from './AnswerPair.tsx'
 import {
   CLOSE_ICON_CLASS,
   DARK_CARD_CLASS,
+  CARD_DOCK_CLASS,
   DOCKED_CLASS,
   NOTICE_TEXT_CLASS,
 } from './class-names.ts'
@@ -39,7 +40,7 @@ function CornerCard({ consent }: NoticeProps): ReactElement {
   return (
     <section
       aria-label="Cookie notice"
-      className={`${DOCKED_CLASS} bottom-4 ml-4 w-[min(27.5rem,calc(100%-2rem))] ${DARK_CARD_CLASS}`}
+      className={`${DOCKED_CLASS} ${CARD_DOCK_CLASS} ml-4 w-[min(27.5rem,calc(100%-2rem))] ${DARK_CARD_CLASS}`}
     >
       <div className="flex gap-3 pr-10">
         <CookieMark className="mt-0.5 size-6 shrink-0 text-sky-300" />

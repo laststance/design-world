@@ -4,7 +4,7 @@
       <span class="cp-badge" aria-hidden="true"></span>
       <h1 id="cp-title">Your Studio plan is active</h1>
       <p class="cp-text">
-        Three seats, billed monthly. The receipt is printed beside this text and
+        Three seats, billed monthly. The receipt is printed on this page and
         sent to your team's inbox.
       </p>
       <p class="cp-plain">
@@ -298,7 +298,10 @@
     justify-content: space-between;
     gap: 0 12px;
   }
+  /* An amount stands at the right of its row, also on a line of its own under a label too long to share one: on the
+     left there it broke the column of figures (pr651-wd-103) */
   .cp-lines dd {
+    margin-left: auto;
     text-align: right;
     white-space: nowrap;
   }

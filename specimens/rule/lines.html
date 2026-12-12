@@ -268,9 +268,11 @@
     flex: 1;
     border-top: 1px solid #6b6b6b;
   }
+  /* The two ways in are drawn as a wireframe draws a region, with a dashed edge: an outlined box outside any picture
+     looked like a button that a press did nothing to (#856, pr652-dr-104) */
   .sp .alt {
     padding: 10px 12px;
-    border: 1px solid #4a4a4a;
+    border: 1px dashed #6b6b6b;
     border-radius: 8px;
     text-align: center;
   }

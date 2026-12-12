@@ -1,5 +1,5 @@
 - main:
-  - 'heading "Try it: choose a folder, a message and a layout" [level=2]'
+  - 'heading "Try it: choose a folder and a message" [level=2]'
   - group "Layout":
     - text: Layout
     - radio "Three panes" [checked]

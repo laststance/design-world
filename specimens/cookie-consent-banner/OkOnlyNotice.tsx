@@ -3,7 +3,11 @@ import type { ReactElement } from 'react'
 import { AppScreen } from '../shared/AppScreen.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
 
-import { DOCKED_CLASS, NOTICE_TEXT_CLASS } from './class-names.ts'
+import {
+  CARD_DOCK_CLASS,
+  DOCKED_CLASS,
+  NOTICE_TEXT_CLASS,
+} from './class-names.ts'
 import type { ConsentConfig } from './consent-config.ts'
 import { ConsentButton } from './ConsentButton.tsx'
 import { ConsentPage } from './ConsentPage.tsx'
@@ -34,7 +38,7 @@ function AcknowledgeNotice({ consent }: NoticeProps): ReactElement {
   return (
     <section
       aria-label="Cookie notice"
-      className={`${DOCKED_CLASS} bottom-4 mx-auto w-[min(32.5rem,calc(100%-2rem))] rounded-[20px] border border-white/15 bg-neutral-900 p-3 text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)]`}
+      className={`${DOCKED_CLASS} ${CARD_DOCK_CLASS} mx-auto w-[min(32.5rem,calc(100%-2rem))] rounded-[20px] border border-white/15 bg-neutral-900 p-3 text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)]`}
     >
       <div className="grid gap-x-4 gap-y-1 sm:grid-cols-[1fr_auto]">
         <div className="flex gap-3">
