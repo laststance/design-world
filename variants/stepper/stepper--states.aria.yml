@@ -14,7 +14,7 @@
   - paragraph: The button under the pointer lightens. The second stepper holds it on.
   - paragraph: "Second stepper: hover held on, plus."
   - heading "Pressed" [level=2]
-  - paragraph: The button sinks while the press is down. Holding it repeats the step.
+  - paragraph: The button sinks while the press is down. Here each press steps once, however long it is held; in many apps a hold repeats the step.
   - paragraph: Pressed, held on, plus.
   - heading "Focus" [level=2]
   - paragraph: A number field that Up and Down step. Tab to the first for the real ring. The second holds it on.
