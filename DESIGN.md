@@ -1881,7 +1881,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   scrolled the page around the stage 503 to 645px to it, and Firefox 358px up to the cascader's first option (#850); and
   a surface that an engine lays out again on a press keeps each row as tall at every width it may take (the HUD card's
   Stop shortcut keeps its keys on a line of their own: WebKit laid the card out once more at a placement's width, where
-  they fitted beside the name, and the card scrolled to its end came back 8px under the finger, #851). Test: `tests/site/specimen-presses.spec.ts`, every
+  they fitted beside the name, and the card scrolled to its end came back 8px under the finger, #851); and a panel above
+  the controls that a press writes into keeps the room of its longest lines on a phone, since WebKit has no scroll
+  anchoring to hold what stands below a part that grows (where Chromium raised the scroll 6px, WebKit moved the image
+  cropper's Rotate buttons 6px and the time field's samples 2px, #850). Test: `tests/site/specimen-presses.spec.ts`, every
   specimen page by a mouse at 1280px and a finger at 390px in each state of `tests/site/specimen-press-states.ts`, with
   the proof of each state on a page built wrong in that one way.
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue
