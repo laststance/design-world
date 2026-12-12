@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 import { unfinishedAnimationsOf } from './animation-end.ts'
 
-// The judge of the axe rule's animations is tried here on pages that are wrong in one way each, so that a judge that names
+// The judge of a page's animations is tried here on pages that are wrong in one way each, so that a judge that names
 // nothing can be told from a page that has nothing to name (as `phone-overflow.spec.ts` does for the overflow).
 
 test('the judge takes an arrival of 750 ms to its end and names nothing, though the page has stalled for 2.5 s since it began', async ({

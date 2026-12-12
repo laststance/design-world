@@ -8,8 +8,8 @@ import type { Page } from '@playwright/test'
  * has before its block has risen: a fast browser aims at the lower place, and the block then rises from under the
  * pointer. An animation that repeats for ever, and one that follows the scroll, never end, so they are not waited for.
  *
- * Called by the tests that press a control by coordinates (`feedback.spec.ts`), and by the accessibility tests, which let
- * axe read the colours once the blocks have risen (`accessibility.spec.ts`), right after the page has loaded.
+ * Called by the tests that press a control by coordinates (`feedback.spec.ts`), and by the tests that read where the parts
+ * of a page stand once it has arrived (`page-foot.spec.ts`).
  *
  * @param page - The page that has just loaded.
  * @returns Once every animation that ends has ended.

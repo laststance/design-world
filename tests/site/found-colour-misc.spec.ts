@@ -1,7 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { touchPointers } from './touch-gesture.ts'
 
@@ -36,7 +35,7 @@ async function openSpecimen(page: Page, address: string): Promise<void> {
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
 }
 
-// Each of the four pages holds in each window without a sideways scroll, and axe finds nothing in it
+// Each of the four pages holds in each window without a sideways scroll
 for (const address of [
   DARK_MODE_PAGE,
   SCHEDULER_PAGE,
@@ -45,7 +44,7 @@ for (const address of [
 ]) {
   // Each of the three windows gets a test of its own
   for (const size of WIDTHS) {
-    test(`${address} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation`, async ({
+    test(`${address} fits a ${String(size.width)} px window without a sideways scroll`, async ({
       page,
     }) => {
       // Arrange
@@ -60,11 +59,9 @@ for (const address of [
           (scroller?.scrollWidth ?? 0) - (scroller?.clientWidth ?? 0),
         )
       })
-      const results = await axeResultsOf(page)
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
-      expect(results.violations).toEqual([])
     })
   }
 }

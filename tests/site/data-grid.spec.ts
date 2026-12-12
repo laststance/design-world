@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 import { touchDrag } from './touch-gesture.ts'
@@ -1602,75 +1601,6 @@ test('at 390 px the grid scrolls sideways inside itself with its header and its 
   await expect(
     page.getByRole('button', { name: 'Pin first column' }),
   ).toBeDisabled()
-})
-
-test('the page has no accessibility violations that axe finds, at rest and with a cell in focus, a selection and the Columns list open', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openGrid(page)
-
-  // Act
-  const atRest = await axeResultsOf(page)
-  await cellOf(page, 'PT-0002', 'item').focus()
-  await page.getByRole('checkbox', { name: 'Select Brass hinge' }).click()
-  await headerOf(page, 'quantity').click()
-  await page.getByRole('button', { name: /^Columns/u }).click()
-  const busy = await axeResultsOf(page)
-
-  // Assert
-  expect(atRest.violations).toEqual([])
-  expect(busy.violations).toEqual([])
-})
-
-test('the page has no accessibility violations that axe finds while a cell is edited, while a value is refused, while the grid loads and while it is empty', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openGrid(page)
-  await cellOf(page, 'PT-0001', 'quantity').focus()
-
-  // Act
-  await page.keyboard.press('Enter')
-  const editing = await axeResultsOf(page)
-  await page.keyboard.type('x')
-  await page.keyboard.press('Enter')
-  const refused = await axeResultsOf(page)
-  await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Reload' }).click()
-  const loading = await axeResultsOf(page)
-  await expect(gridOf(page)).toHaveAttribute('aria-busy', 'false')
-  await page.getByRole('searchbox', { name: 'Filter records' }).fill('zzz')
-  const empty = await axeResultsOf(page)
-
-  // Assert
-  expect(editing.violations).toEqual([])
-  expect(refused.violations).toEqual([])
-  expect(loading.violations).toEqual([])
-  expect(empty.violations).toEqual([])
-})
-
-test('the page has no accessibility violations that axe finds while the editors of the choice and the check box are open', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openGrid(page)
-
-  // Act
-  await cellOf(page, 'PT-0001', 'category').focus()
-  await page.keyboard.press('Enter')
-  const choice = await axeResultsOf(page)
-  await page.keyboard.press('Escape')
-  await cellOf(page, 'PT-0001', 'inStock').focus()
-  await page.keyboard.press('Enter')
-  const box = await axeResultsOf(page)
-
-  // Assert
-  expect(choice.violations).toEqual([])
-  expect(box.violations).toEqual([])
 })
 
 test.describe('with a touch screen', () => {

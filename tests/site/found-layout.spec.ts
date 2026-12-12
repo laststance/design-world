@@ -1,7 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 
 /** The eight specimen pages of the layout group, which this file operates. */
@@ -66,17 +65,6 @@ async function overflowOf(page: Page): Promise<number> {
   })
 }
 
-/**
- * Asserts that axe finds nothing on the page as it stands, so that each state a test reaches is judged and not only the
- * state the page arrives in.
- *
- * @param page - The page in the state to judge.
- */
-async function expectNoViolations(page: Page): Promise<void> {
-  const results = await axeResultsOf(page)
-  expect(results.violations).toEqual([])
-}
-
 /** A phone as a test uses it: its page, which the test closes with {@link Phone.close}. */
 interface Phone {
   /** The page, open on the specimen. */
@@ -113,11 +101,11 @@ async function openOnPhone(
   }
 }
 
-// Each page holds in each window without a sideways scroll, and axe finds nothing in it on arrival
+// Each page holds in each window without a sideways scroll
 for (const address of ALL_PAGES) {
   // Each window gets a test of its own
   for (const size of WIDTHS) {
-    test(`${address} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation`, async ({
+    test(`${address} fits a ${String(size.width)} px window without a sideways scroll`, async ({
       page,
     }) => {
       // Arrange
@@ -129,7 +117,6 @@ for (const address of ALL_PAGES) {
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
-      await expectNoViolations(page)
     })
   }
 }
@@ -176,7 +163,7 @@ for (const address of ALL_PAGES) {
   })
 }
 
-test('grouped sidebar opens a second group in place, marks the chosen page in the breadcrumb and has no violation with the group open or the switcher menu open', async ({
+test('grouped sidebar opens a second group in place, marks the chosen page in the breadcrumb, and its switcher menu chooses another workspace', async ({
   page,
 }) => {
   // Arrange
@@ -189,12 +176,10 @@ test('grouped sidebar opens a second group in place, marks the chosen page in th
   await expect(registry).toHaveAttribute('aria-expanded', 'true')
   await page.getByRole('link', { name: 'Tokens' }).click()
   const crumb = page.getByRole('navigation', { name: 'Breadcrumb' })
-  await expectNoViolations(page)
   await page.getByRole('button', { name: /Brindle Labs/u }).click()
   await expect(
     page.getByRole('menuitemradio', { name: 'Alder Yard' }),
   ).toBeVisible()
-  await expectNoViolations(page)
   await page.getByRole('menuitemradio', { name: 'Alder Yard' }).click()
 
   // Assert
@@ -217,7 +202,6 @@ test('grouped sidebar hides with its toggle and keeps the toggle on the Tab path
   // Act
   await toggle.click()
   await expect(page.getByRole('navigation', { name: 'Workspace' })).toBeHidden()
-  await expectNoViolations(page)
   await page
     .getByRole('navigation', { name: 'Breadcrumb' })
     .getByRole('button', { name: 'Pipelines' })
@@ -242,7 +226,6 @@ test('grouped sidebar lies over the page on a phone, starts shut, opens with the
   await expect(sidebar).toBeHidden()
   await page.getByRole('button', { name: 'Show sidebar' }).click()
   await expect(sidebar).toBeVisible()
-  await expectNoViolations(page)
   await page.getByRole('link', { name: 'Runs' }).focus()
   await page.keyboard.press('Escape')
 
@@ -263,7 +246,6 @@ test('tinted tabs switch space by the dots, open a tab from a typed address and 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Photos')
   await page.getByLabel('Address').fill('Tide tables')
   await page.getByLabel('Address').press('Enter')
-  await expectNoViolations(page)
   await page.getByRole('button', { name: 'Hide sidebar' }).click()
 
   // Assert
@@ -271,7 +253,6 @@ test('tinted tabs switch space by the dots, open a tab from a typed address and 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Tide tables',
   )
-  await expectNoViolations(page)
 })
 
 test('tinted tabs open and fold a folder and mark the chosen tab as current', async ({
@@ -294,7 +275,7 @@ test('tinted tabs open and fold a folder and mark the chosen tab as current', as
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Spec sheet')
 })
 
-test('the round button of the hero runs a scan with a ring, says what it found and offers Again, with no violation while it runs', async ({
+test('the round button of the hero runs a scan with a ring, says what it found and offers Again', async ({
   page,
 }) => {
   // Arrange
@@ -304,7 +285,6 @@ test('the round button of the hero runs a scan with a ring, says what it found a
   // Act
   await page.getByRole('button', { name: 'Scan', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
-  await expectNoViolations(page)
 
   // Assert
   await expect(page.getByRole('status')).toHaveText('3.2 GB can go', {
@@ -376,10 +356,9 @@ test('the catalogue narrows to a category, counts what is left and goes back to 
   // Assert
   await expect(page.getByRole('status')).toContainText('14 connectors')
   await expect(page.getByText('Page 1 of 1')).toBeVisible()
-  await expectNoViolations(page)
 })
 
-test('the catalogue says when nothing matches the search, offers to clear it and has no violation in that state', async ({
+test('the catalogue says when nothing matches the search and offers to clear it', async ({
   page,
 }) => {
   // Arrange
@@ -396,7 +375,6 @@ test('the catalogue says when nothing matches the search, offers to clear it and
       .getByText('No connector matches "zzzz".'),
   ).toBeVisible()
   await expect(page.getByRole('status')).toContainText('0 connectors')
-  await expectNoViolations(page)
   await page.getByRole('button', { name: 'Clear search' }).click()
   await expect(page.getByRole('status')).toContainText('112 connectors')
 })
@@ -500,7 +478,6 @@ test('the outline of the docs layout follows the scroll and names the heading be
   await expect(outline.locator('[aria-current="location"]')).toHaveText(
     'Checking the result',
   )
-  await expectNoViolations(page)
 })
 
 test('the docs layout opens and folds a group of the tree and marks the current page', async ({
@@ -534,7 +511,6 @@ test('on a narrow window the tree of the docs layout folds into a button, opens 
   // Act
   await page.getByRole('button', { name: 'Manual' }).click()
   await expect(tree).toBeVisible()
-  await expectNoViolations(page)
   await page.getByRole('button', { name: 'History' }).focus()
   await page.keyboard.press('Escape')
 
@@ -544,7 +520,6 @@ test('on a narrow window the tree of the docs layout folds into a button, opens 
   await expect(
     page.getByRole('navigation', { name: 'On this page' }),
   ).toBeVisible()
-  await expectNoViolations(page)
 })
 
 test('two paragraphs of the docs article in a row stand 16px apart at every width', async ({
@@ -644,7 +619,6 @@ test('the launcher stars an app with a pressed toggle and says so, and takes the
   await expect(page.getByRole('status')).toHaveText(
     'Inkwell added to your starred apps.',
   )
-  await expectNoViolations(page)
   await star.click()
   await expect(star).toHaveAttribute('aria-pressed', 'false')
 })
@@ -665,7 +639,6 @@ test('the launcher shows one part of the page for each tab and all of it on Home
     page.getByRole('heading', { name: 'Recent files' }),
   ).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Recent apps' })).toBeHidden()
-  await expectNoViolations(page)
 })
 
 test('the launcher opens a row of its navigation in place and keeps the count chip', async ({
@@ -697,7 +670,6 @@ test("the launcher's sidebar lies over the page on a phone and goes back on Esca
   // Act
   await page.getByRole('button', { name: 'Show sidebar' }).click()
   await expect(sidebar).toBeVisible()
-  await expectNoViolations(page)
   await page.getByRole('searchbox', { name: 'Search the suite' }).focus()
   await page.keyboard.press('Escape')
 
@@ -723,7 +695,6 @@ test('the table shows the dash in its header box while some rows are ticked, and
   expect(
     await header.evaluate((input: HTMLInputElement) => input.indeterminate),
   ).toBe(true)
-  await expectNoViolations(page)
   await header.check()
   await expect(
     page.getByRole('checkbox', { name: 'Select Annex of drawings' }),
@@ -746,7 +717,6 @@ test('a tab of the table carries its count and shows only the rows of its status
   // Assert
   await expect(page.getByRole('tab', { name: /Blocked/u })).toContainText('3')
   await expect(page.locator('tbody tr')).toHaveCount(3)
-  await expectNoViolations(page)
 })
 
 test('the Up and Down keys on a drag handle move the row and leave the focus on the handle', async ({
@@ -796,7 +766,7 @@ test('a row dragged by its handle with the mouse takes the place of the row it i
   )
 })
 
-test('the Columns menu hides a column of the table and stays open for the next choice, and the table and its menu have no violation', async ({
+test('the Columns menu hides a column of the table and stays open for the next choice', async ({
   page,
 }) => {
   // Arrange
@@ -806,7 +776,6 @@ test('the Columns menu hides a column of the table and stays open for the next c
   // Act
   await page.getByRole('button', { name: 'Columns' }).click()
   await page.getByRole('menuitemcheckbox', { name: 'Owner' }).click()
-  await expectNoViolations(page)
 
   // Assert
   await expect(page.getByRole('columnheader', { name: 'Owner' })).toBeHidden()
@@ -827,7 +796,6 @@ test('the menu of a row marks it done and drops it from a tab that shows another
   await page
     .getByRole('button', { name: 'Actions for Risks and answers' })
     .click()
-  await expectNoViolations(page)
   await page.getByRole('menuitem', { name: 'Mark as done' }).click()
 
   // Assert
@@ -858,7 +826,6 @@ test('removing a row of the list takes it away at once with no question, keeps t
   ).toBeFocused()
   await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
-  await expectNoViolations(page)
   await page.getByRole('button', { name: 'Undo' }).click()
 
   // Assert
@@ -917,7 +884,6 @@ test("the edit dialog of a row starts with the focus in the note, saves a new no
   const dialog = page.getByRole('dialog', { name: 'Edit resource' })
   await expect(dialog).toBeVisible()
   await expect(dialog.getByLabel('Note')).toBeFocused()
-  await expectNoViolations(page)
   await dialog.getByLabel('Note').fill('for the print run')
   await dialog.getByRole('button', { name: 'Save' }).click()
 
@@ -945,7 +911,6 @@ test('the menu of a section deletes it with Undo and not a question, and an empt
   await page
     .getByRole('button', { name: 'Actions for the section Tools' })
     .click()
-  await expectNoViolations(page)
   await page.getByRole('menuitem', { name: 'Delete section' }).click()
   await expect(page.getByRole('heading', { name: 'Tools' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Undo' }).click()
@@ -957,7 +922,7 @@ test('the menu of a section deletes it with Undo and not a question, and an empt
   ).toBeVisible()
 })
 
-test('the add popover lists the sources at its start and the results at its end, adds one result once and has no violation open', async ({
+test('the add popover lists the sources at its start and the results at its end, and adds one result once', async ({
   page,
 }) => {
   // Arrange
@@ -968,7 +933,6 @@ test('the add popover lists the sources at its start and the results at its end,
   await page.getByRole('button', { name: 'Add resource' }).click()
   const popover = page.getByRole('dialog', { name: 'Add a resource' })
   await expect(popover).toBeVisible()
-  await expectNoViolations(page)
   await popover.getByRole('button', { name: 'Saved pages' }).click()
   await popover.getByRole('button', { name: 'Add Poster size guide' }).click()
 

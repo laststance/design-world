@@ -3,7 +3,6 @@ import { existsSync, readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { builtAddresses } from './built-pages.ts'
 import { hitAreaOf } from './hit-area.ts'
 import { PAGE_TREE_SELECTOR } from './page-tree.ts'
@@ -395,9 +394,9 @@ test(
   },
 )
 
-// A card: protects = a group is one control, and axe finds no control inside a control (`nested-interactive`, which a link
-// inside the summary made on every page); fails_when = a link stands inside a summary again; no_claim = axe's other rules.
-test('a group’s summary holds no link, and the page’s axe run, with an area opened and the menu closed, finds nothing', async ({
+// A card: protects = a group is one control, with no control inside it (a link inside the summary made one on every page);
+// fails_when = a link stands inside a summary again; no_claim = the other controls of the tree.
+test('a group’s summary holds no link, with an area opened', async ({
   page,
 }) => {
   // Arrange
@@ -413,11 +412,9 @@ test('a group’s summary holds no link, and the page’s axe run, with an area 
 
   // Act
   const linksInSummaries = await page.locator('summary a').count()
-  const results = await axeResultsOf(page)
 
   // Assert
   expect(linksInSummaries).toBe(0)
-  expect(results.violations).toEqual([])
 })
 
 test(

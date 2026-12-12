@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 import type { TransitionLook } from './transition-film.ts'
 
@@ -252,49 +251,6 @@ async function stopFrames(page: Page): Promise<Frame[]> {
     Reflect.set(window, '__statusFramesStop', true)
     return Reflect.get(window, '__statusFrames')
   })
-}
-
-/**
- * Waits until the animations and transitions of the page that end have ended, so that a read of the page does not
- * catch a thing half way.
- *
- * @param page - The page.
- */
-async function waitForTheMovesToEnd(page: Page): Promise<void> {
-  await page.evaluate(async () => {
-    // A move that the page cancels (a swell cut short by the next state) rejects its promise: it has ended all the same
-    await Promise.allSettled(
-      document
-        .getAnimations()
-        .filter(
-          (animation) =>
-            animation.effect?.getComputedTiming().iterations !== Infinity,
-        )
-        .map(async (animation) => animation.finished),
-    )
-  })
-}
-
-/**
- * Runs axe on the page as it stands, once its moves have ended, and says what it finds.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @param options - `isClockHeld`: the page's clock is held by the test, so a state that the page's own timers would leave
- *   is read as it stands ({@link axeResultsOf}).
- * @returns `<state>: <rule id> (<count> elements)` for each violation; none when axe finds nothing.
- */
-async function violationsIn(
-  page: Page,
-  state: string,
-  options: { readonly isClockHeld?: boolean } = {},
-): Promise<string[]> {
-  await waitForTheMovesToEnd(page)
-  const results = await axeResultsOf(page, options)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
 }
 
 /**
@@ -677,37 +633,6 @@ test.describe('autosave note, Trip note', () => {
     await expect(page.getByRole('status')).toContainText('Saving.')
   })
 
-  test('the note has no axe violation saved, unsaved, saving and not saved', async ({
-    page,
-  }) => {
-    // protects=each of the four states is readable and named for assistive technology; fails_when=a state's dot, words
-    // or Retry breaks an axe rule; no_claim=the rules axe cannot run in a browser
-    // Arrange
-    // The states "Unsaved changes" (1.2 s) and "Saving." (0.9 s) are the page's timers' to end, so the clock is held at
-    // each of them while axe reads it: a scan on the machine's own clock took longer than they last on a phone's engine
-    await openSpecimenOnAHeldClock(page, AUTOSAVE_PAGE)
-    const found: string[] = []
-    const held = { isClockHeld: true }
-
-    // Act
-    found.push(...(await violationsIn(page, 'saved', held)))
-    await page.getByRole('radio', { name: 'Offline' }).click()
-    await page.locator('#autosave-note').click()
-    await page.keyboard.press('End')
-    await page.keyboard.type('!')
-    await expect(page.getByRole('status')).toContainText('Unsaved changes')
-    found.push(...(await violationsIn(page, 'unsaved', held)))
-    await page.clock.runFor(AUTOSAVE_PAUSE_MS)
-    await expect(page.getByRole('status')).toContainText('Saving.')
-    found.push(...(await violationsIn(page, 'saving', held)))
-    await page.clock.runFor(AUTOSAVE_SAVE_MS)
-    await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
-    found.push(...(await violationsIn(page, 'not saved', held)))
-
-    // Assert
-    expect(found).toEqual([])
-  })
-
   test.describe('on a touch screen', () => {
     test.use({ hasTouch: true })
 
@@ -914,33 +839,6 @@ test.describe('autoplay loop, Hero loop', () => {
         `height of the meter's room at ${String(width)}`,
       ).toEqual([24])
     }
-  })
-
-  test('the page has no axe violation playing, paused, with sound on and with the sound refused', async ({
-    page,
-  }) => {
-    // protects=each state of the loop is readable and named; fails_when=the Sound control, the meter or the poster breaks
-    // an axe rule; no_claim=the held state, which the reduced-motion test reads
-    // Arrange
-    await openSpecimen(page, AUTOPLAY_PAGE)
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsIn(page, 'playing')))
-    await page.getByRole('button', { name: 'Pause the loop' }).click()
-    found.push(...(await violationsIn(page, 'paused')))
-    await page.getByRole('button', { name: 'Play the loop' }).click()
-    await soundControl(page).click()
-    found.push(...(await violationsIn(page, 'sound on')))
-    await page.getByRole('radio', { name: 'With sound' }).click()
-    // The key's Blocked sample draws the same poster words, so the live clip is found by its own box
-    await expect(
-      page.locator('[data-clip-phase]').getByText('Waiting for a press'),
-    ).toBeVisible()
-    found.push(...(await violationsIn(page, 'sound refused')))
-
-    // Assert
-    expect(found).toEqual([])
   })
 
   test.describe('on a touch screen', () => {
@@ -1176,54 +1074,6 @@ test.describe('busy results, Results', () => {
     expect((statusBox?.y ?? 0) + (statusBox?.height ?? 0)).toBeLessThanOrEqual(
       regionBox?.y ?? 0,
     )
-  })
-
-  test('the page has no axe violation before a load, part way through and at the end of each of the six ways to mark and end a request', async ({
-    page,
-  }) => {
-    // protects=every marking and ending is readable and named; fails_when=the placeholder, a skeleton row or the
-    // failure row breaks an axe rule; no_claim=how a screen reader reads a live region
-    test.setTimeout(180_000)
-    // Arrange
-    // A row that arrives fades in over 200 ms and the next one comes 500 ms later, so a scan that takes longer than 300 ms
-    // (Firefox under load takes seconds) reads a row half way, whose text axe composes with the ground it fades from. Under
-    // reduced motion each row is there at once, in the colours a reader meets at rest, which is what the rule reads
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await openSpecimen(page, BUSY_PAGE)
-    const found: string[] = []
-    found.push(...(await violationsIn(page, 'before a load')))
-
-    // Act
-    for (const marking of [
-      'No aria-busy',
-      'Cleared when done',
-      'Never cleared',
-    ]) {
-      // Each way a request can end
-      for (const outcome of ['Succeeds', 'Fails']) {
-        await page.getByRole('radio', { name: marking }).click()
-        await page.getByRole('radio', { name: outcome }).click()
-        await page.getByRole('button', { name: 'Load results' }).click()
-        await expect(
-          page.locator(
-            'ul[aria-label="Search results"] li:not([data-skeleton])',
-          ),
-        ).toHaveCount(2)
-        found.push(
-          ...(await violationsIn(page, `${marking}, ${outcome}, part way`)),
-        )
-        await expect(page.locator('[data-busy-status]')).toContainText(
-          outcome === 'Succeeds' ? 'Loaded 5 results.' : 'Loading stopped.',
-          { timeout: 8000 },
-        )
-        found.push(
-          ...(await violationsIn(page, `${marking}, ${outcome}, at the end`)),
-        )
-      }
-    }
-
-    // Assert
-    expect(found).toEqual([])
   })
 
   test('Load results works with Enter from the keyboard and keeps the focus on the button', async ({

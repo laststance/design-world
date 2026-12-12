@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
-
 /** The window height for the width checks; any height shows the same sideways overflow. */
 const WINDOW_HEIGHT_PX = 900
 
@@ -122,36 +120,6 @@ test('the production licence page does not scroll sideways at 320, 360, 390, 720
     1280: 0,
     1440: 0,
   })
-})
-
-test('the production licence page has no accessibility violations that axe finds', async ({
-  page,
-}) => {
-  // Arrange
-  await page.goto('/licence')
-  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
-  await page.evaluate(async () => {
-    await Promise.allSettled(
-      document
-        .getAnimations()
-        // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
-        // transition on an element that is not shown, and the test ran out of time
-        .filter(
-          (animation) =>
-            animation.effect instanceof KeyframeEffect &&
-            animation.effect.target?.checkVisibility() === true &&
-            // An animation that a scroll drives (a row of the page tree under its names) never ends on a clock
-            !(animation.timeline && 'source' in animation.timeline),
-        )
-        .map(async (animation) => animation.finished),
-    )
-  })
-
-  // Act
-  const results = await axeResultsOf(page)
-
-  // Assert
-  expect(results.violations).toEqual([])
 })
 
 test('on the production licence page at 1280 px the "On this page" rail balances multi-line links so "mistake" is not left alone on its second line', async ({

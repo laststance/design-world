@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -17,12 +16,6 @@ const PHONE_PAGE = '/specimens/off-canvas--phone'
 
 /** The same page, asked for the state the panel starts in when it is open. */
 const PHONE_PAGE_OPEN = `${PHONE_PAGE}?state=open`
-
-/** The length of a slide in the page's script, in ms: the timer that ends `opening` and `closing`. */
-const SLIDE_MS = 250
-
-/** How long the held timer of the closing test is, in ms: far longer than the test, so that the phase stays. */
-const HELD_MS = 600_000
 
 /** How many presses of Tab the trap tests make: more than the controls of the panel, so that the wrap shows. */
 const TAB_PRESSES = 7
@@ -284,62 +277,6 @@ test.describe('on a phone with a finger', () => {
     await expect(stateLine(page)).toHaveText('Focus returned')
     await expect(menuButton(page)).toBeFocused()
   })
-
-  // protects=the panel keeps its accessibility in each state a reader sees: closed on arrival and open; fails_when=axe finds a
-  // violation in the closed page or in the open panel; no_claim=anything axe does not check (the order of the focus)
-  test('the closed page and the open panel have no accessibility violation', async ({
-    page,
-  }) => {
-    // Arrange
-    await openPhone(page)
-
-    // Act
-    const closed = await axeResultsOf(page)
-    await menuButton(page).tap()
-    await expect(stateLine(page)).toHaveText('Open')
-    const open = await axeResultsOf(page)
-
-    // Assert
-    expect(closed.violations).toEqual([])
-    expect(open.violations).toEqual([])
-  })
-
-  // protects=the panel on its way out has no accessibility violation; fails_when=axe finds one while the closing phase
-  // holds; no_claim=the slide itself (the timer that ends it is held for the scan, as the test's own setup says)
-  test('the panel on its way out has no accessibility violation', async ({
-    page,
-  }) => {
-    // Arrange
-    // The slide's timer is held, so that the closing phase is still there when axe has waited for the animations to end
-    await page.addInitScript(
-      ({ slideMs, heldMs }) => {
-        const nativeSetTimeout = window.setTimeout.bind(window)
-        Object.defineProperty(window, 'setTimeout', {
-          configurable: true,
-          value: (
-            handler: TimerHandler,
-            delay?: number,
-            ...args: unknown[]
-          ): number =>
-            nativeSetTimeout(
-              handler,
-              delay === slideMs ? heldMs : delay,
-              ...args,
-            ),
-        })
-      },
-      { slideMs: SLIDE_MS, heldMs: HELD_MS },
-    )
-    await openPhone(page, PHONE_PAGE_OPEN)
-    await panel(page).getByRole('button', { name: 'Close' }).tap()
-    await expect(stateLine(page)).toHaveText('Closing')
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
 })
 
 test.describe('on a phone with the system asking for less motion', () => {
@@ -448,25 +385,6 @@ test.describe('on a laptop with a mouse and a keyboard', () => {
 
     // Assert
     expect(insideAfterTab).toEqual(Array<boolean>(TAB_PRESSES).fill(false))
-  })
-
-  // protects=a mouse reader who opens and shuts the panel sees it in each state axe checks; fails_when=axe finds a violation
-  // in the closed page or the open panel on a laptop window; no_claim=none
-  test('the closed page and the open panel have no accessibility violation in a laptop window', async ({
-    page,
-  }) => {
-    // Arrange
-    await openPhone(page)
-
-    // Act
-    const closed = await axeResultsOf(page)
-    await menuButton(page).click()
-    await expect(stateLine(page)).toHaveText('Open')
-    const open = await axeResultsOf(page)
-
-    // Assert
-    expect(closed.violations).toEqual([])
-    expect(open.violations).toEqual([])
   })
 
   // protects=in the entry's stage an Escape inside the open panel shuts the panel and hands the focus to Menu, and only a

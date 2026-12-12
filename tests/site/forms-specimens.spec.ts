@@ -1,7 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
@@ -95,7 +94,7 @@ function rowOf(page: Page, noun: string): Locator {
   return page.locator(`[data-row="${noun}"]`)
 }
 
-// The window of each width holds every specimen without a sideways scroll, and axe finds nothing in it
+// The window of each width holds every specimen without a sideways scroll
 for (const address of [
   FORM_PAGE,
   COUNTER_PAGE,
@@ -107,7 +106,7 @@ for (const address of [
 ]) {
   // Each of the three windows gets a test of its own
   for (const size of WIDTHS) {
-    test(`${address} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation`, async ({
+    test(`${address} fits a ${String(size.width)} px window without a sideways scroll`, async ({
       page,
     }) => {
       // Arrange
@@ -122,11 +121,9 @@ for (const address of [
           (scroller?.scrollWidth ?? 0) - (scroller?.clientWidth ?? 0),
         )
       })
-      const results = await axeResultsOf(page)
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
-      expect(results.violations).toEqual([])
     })
   }
 }

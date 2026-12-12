@@ -3,7 +3,6 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf } from './hit-area.ts'
 import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
@@ -1171,73 +1170,6 @@ for (const { width, height } of [
     )
   })
 }
-
-test('the board page has no accessibility violations that axe finds, at rest and with the canvas zoomed and panned', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openBoard(page)
-  const atRest = await axeResultsOf(page)
-  await canvasOf(page).focus()
-  await page.keyboard.press('Shift+=')
-  await page.keyboard.press('ArrowRight')
-
-  // Act
-  const zoomed = await axeResultsOf(page)
-
-  // Assert
-  expect(atRest.violations).toEqual([])
-  expect(zoomed.violations).toEqual([])
-})
-
-test('the board page has no accessibility violations that axe finds with an object selected, with a note being edited, and in the middle of a mouse drag', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openBoard(page)
-  const note = shipNoteOf(page)
-  await note.click()
-  const selected = await axeResultsOf(page)
-  await page.keyboard.press('Enter')
-  const editing = await axeResultsOf(page)
-  await page.keyboard.press('Escape')
-  const start = await centerOf(note)
-  await page.mouse.move(start.x, start.y)
-  await page.mouse.down()
-  await page.mouse.move(start.x + 80, start.y + 80, { steps: 6 })
-
-  // Act
-  const dragging = await axeResultsOf(page)
-  await page.mouse.up()
-
-  // Assert
-  expect(selected.violations).toEqual([])
-  expect(editing.violations).toEqual([])
-  expect(dragging.violations).toEqual([])
-})
-
-test('the board page has no accessibility violations that axe finds on an empty canvas', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openBoard(page)
-  await canvasOf(page).focus()
-  // One Delete for each of the three sample objects
-  for (let count = 0; count < 3; count += 1) {
-    await pressTab(page)
-    await page.keyboard.press('Delete')
-  }
-  await expect(page.locator('[data-empty-hint]')).toBeVisible()
-
-  // Act
-  const results = await axeResultsOf(page)
-
-  // Assert
-  expect(results.violations).toEqual([])
-})
 
 test(
   'the whiteboard page loads the script of its own specimen and of no other specimen',

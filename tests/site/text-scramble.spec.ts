@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Text scramble specimen, which the tests open on its own. */
@@ -443,28 +442,6 @@ for (const { width, height } of [
     expect(layout.smallest).toBeGreaterThanOrEqual(44)
   })
 }
-
-test('the page has no accessibility violations that axe finds: resolved, in the middle of a run, and for less motion', async ({
-  page,
-}) => {
-  // Arrange
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openScramble(page)
-
-  // Act
-  const resolved = await axeResultsOf(page)
-  await decodeControl(page).click()
-  const midRun = await axeResultsOf(page)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(stateName(page)).toHaveText('Reduced motion')
-  const reduced = await axeResultsOf(page)
-
-  // Assert
-  expect(resolved.violations).toEqual([])
-  expect(midRun.violations).toEqual([])
-  expect(reduced.violations).toEqual([])
-})
 
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })

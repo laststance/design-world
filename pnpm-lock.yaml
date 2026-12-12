@@ -183,7 +183,6 @@ settings:
 
 patchedDependencies:
   '@astrojs/react-renderer@0.1.3': d17d4cfe10b93a2f8aee4c8611675961e7874aae627b8e20ba0e202262a43d72
-  '@base-ui/react@1.9.0': 1fa32799dda49d7b8ea2695798a6395c1b09aef4efc3ad8ae1fb55d1b71723c6
   astro@7.4.13: 202a936891e28abd36f7463cb14a747a44866ac0ab4c2e043ce2cbafe3ff542e
   blume@2.2.7: fb74f08e891737c5b86122d5887460e778eecfa6dc81aebef499e5c13f3e3567
 
@@ -193,7 +192,7 @@ importers:
     dependencies:
       '@base-ui/react':
         specifier: 1.9.0
-        version: 1.9.0(patch_hash=1fa32799dda49d7b8ea2695798a6395c1b09aef4efc3ad8ae1fb55d1b71723c6)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource/geist-mono':
         specifier: 5.3.0
         version: 5.3.0
@@ -243,9 +242,6 @@ importers:
       '@vitest/coverage-v8':
         specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
-      axe-core:
-        specifier: 4.14.1
-        version: 4.14.1
       entities:
         specifier: 7.0.1
         version: 7.0.1
@@ -2486,10 +2482,6 @@ packages:
 
   async@3.2.6:
     resolution: {integrity: sha512-htCUDlxyyCLMgaM3xXg0C0LW2xqfuQ6p05pCEIsXuyQ+a1koYKTuBMzRNwmybfLgvJDMd0r1LTn4+E0Ti6C2AA==}
-
-  axe-core@4.14.1:
-    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
-    engines: {node: '>=4'}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -5354,7 +5346,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.15
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@base-ui/react@1.9.0(patch_hash=1fa32799dda49d7b8ea2695798a6395c1b09aef4efc3ad8ae1fb55d1b71723c6)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@base-ui/react@1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 8.1.4
       '@base-ui/utils': 0.5.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -7089,8 +7081,6 @@ snapshots:
   async-sema@3.1.1: {}
 
   async@3.2.6: {}
-
-  axe-core@4.14.1: {}
 
   axobject-query@4.1.0: {}
 

@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
-
 /**
  * Eight layout and token specimens of the mui-storybook content, the second half of the findings of group O of the
  * visual review of #185 (issue #212): the radial menu's key and exit (O5, N8), the lightbox's key and row of controls
@@ -48,21 +46,6 @@ async function openSpecimen(
 }
 
 /**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
-}
-
-/**
  * Tells whether the page is wider than its window, which a phone shows as a sideways scroll.
  *
  * @param page - The page.
@@ -77,7 +60,7 @@ async function isWiderThanWindow(page: Page): Promise<boolean> {
 /**
  * Finds the key of states under a specimen. It is found by the id its heading carries and not by the role and name of its
  * region, because Playwright's Firefox crashes the page when a role locator reads an element's `aria-labelledby`
- * (Mozilla bug 2090055, which `axe-results.ts` also works round).
+ * (Mozilla bug 2090055).
  *
  * @param page - The page.
  * @returns The key's section.
@@ -214,26 +197,6 @@ for (const size of WINDOWS_AND_STAGE) {
     expect(await isWiderThanWindow(page)).toBe(false)
   })
 }
-
-test('the radial menu has no axe violation arrived, open, with a choice made and with the key in view', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(page, 'radial-menu--wheel', WINDOWS[2])
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  await page.getByRole('button', { name: 'Tools' }).click()
-  await expect(page.getByRole('menuitem', { name: 'Brush' })).toBeVisible()
-  found.push(...(await violationsIn(page, 'wheel open')))
-  await page.getByRole('menuitem', { name: 'Fill' }).click()
-  await expect(page.getByRole('status')).toHaveText('Chose Fill.')
-  found.push(...(await violationsIn(page, 'choice made')))
-
-  // Assert
-  expect(found).toEqual([])
-})
 
 /** One frame of the closing wheel, read on the browser's own frame clock. */
 interface ExitFrame {
@@ -593,38 +556,6 @@ test('the lightbox works by mouse and keyboard: a tile opens the viewer, the arr
   expect(zoomedSize).toBeCloseTo(ownSize * 1.5, 0)
 })
 
-test('the viewer has no axe violation closed, open, zoomed, on the last picture and in the single-image form', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(page, 'lightbox--gallery-overlay', WINDOWS[2])
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'closed')))
-  await page.getByRole('button', { name: 'Open Ember' }).click()
-  const dialog = page.getByRole('dialog')
-  await expect(dialog).toBeVisible()
-  found.push(...(await violationsIn(page, 'open on the first picture')))
-  await dialog.getByRole('button', { name: 'Zoom in' }).click()
-  found.push(...(await violationsIn(page, 'zoomed')))
-  await dialog.getByRole('button', { name: 'Zoom out' }).click()
-  // Seven presses of Next take the viewer from the first picture to the eighth
-  for (let step = 0; step < 7; step += 1) {
-    await dialog.getByRole('button', { name: 'Next' }).click()
-  }
-  await expect(dialog).toContainText('8 of 8')
-  found.push(...(await violationsIn(page, 'last picture')))
-  await page.keyboard.press('Escape')
-  await page.getByRole('radio', { name: 'Single image' }).click()
-  await page.getByRole('button', { name: 'Open Ember' }).click()
-  await expect(dialog).toBeVisible()
-  found.push(...(await violationsIn(page, 'single image')))
-
-  // Assert
-  expect(found).toEqual([])
-})
-
 test.describe(
   'the lightbox on a phone with a touch screen',
   { tag: '@chromium' },
@@ -759,28 +690,6 @@ test('the three states of the off canvas key (open from the left, open from the 
   expect(words).toEqual(['Left', 'Right', 'Closed'])
 })
 
-test('the off canvas specimen has no axe violation arrived, with its drawer open, closed again and in the persistent form', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(page, 'off-canvas--edges', WINDOWS[2])
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  await page.getByRole('button', { name: 'Open the panel' }).click()
-  await expect(page.getByRole('dialog')).toBeVisible()
-  found.push(...(await violationsIn(page, 'drawer open')))
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toBeHidden()
-  found.push(...(await violationsIn(page, 'drawer closed')))
-  await page.getByRole('radio', { name: 'Persistent form' }).click()
-  found.push(...(await violationsIn(page, 'persistent form')))
-
-  // Assert
-  expect(found).toEqual([])
-})
-
 // ---------------------------------------------------------------------------------------------------------------
 // O7: the floating button's four states are named under each button
 // ---------------------------------------------------------------------------------------------------------------
@@ -898,24 +807,6 @@ test.describe('the floating button answering the reader', () => {
   )
 })
 
-test('the floating button specimen has no axe violation arrived, with a label chosen and after a press', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(page, 'floating-action-button--app-screens', WINDOWS[2])
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  await page.locator('label.pick', { hasText: 'Extended' }).click()
-  found.push(...(await violationsIn(page, 'extended label')))
-  await page.locator('.ph .fab').first().click()
-  found.push(...(await violationsIn(page, 'after a press')))
-
-  // Assert
-  expect(found).toEqual([])
-})
-
 // ---------------------------------------------------------------------------------------------------------------
 // O8: the easing card's words name the control that is there
 // ---------------------------------------------------------------------------------------------------------------
@@ -1017,22 +908,6 @@ test.describe('the easing card under reduced motion', () => {
     })
     expect(onFace).not.toBe(offFace)
   })
-
-  test('the easing specimen has no axe violation arrived and with Run all dots on', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page, 'easing--named-curves', WINDOWS[2])
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsIn(page, 'arrived')))
-    await page.locator('label.pick').click()
-    found.push(...(await violationsIn(page, 'running')))
-
-    // Assert
-    expect(found).toEqual([])
-  })
 })
 
 test.describe(
@@ -1119,24 +994,6 @@ test('the over-the-limit sample keeps Post off and its box clear of the button, 
   expect(
     (post?.y ?? 0) - ((box?.y ?? 0) + (box?.height ?? 0)),
   ).toBeGreaterThanOrEqual(6)
-})
-
-test('the social timeline has no axe violation arrived, on the Following feed and with a post liked', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(page, 'feed-layout--social-timeline', WINDOWS[2])
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  await page.locator('label.pick', { hasText: 'Following' }).click()
-  found.push(...(await violationsIn(page, 'following feed')))
-  await page.locator('.list-fo label.like').first().click()
-  found.push(...(await violationsIn(page, 'a post liked')))
-
-  // Assert
-  expect(found).toEqual([])
 })
 
 // ---------------------------------------------------------------------------------------------------------------

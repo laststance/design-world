@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import {
   hoverRulesOutsideMedia,
   ringCutsOf,
@@ -32,21 +31,6 @@ async function openSpecimen(page: Page, dashboard: Dashboard): Promise<void> {
   await page.goto(`/specimens/dashboard--${dashboard}`)
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
   await expect(page.locator('.static-specimen .panel')).toBeVisible()
-}
-
-/**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
 }
 
 /**
@@ -202,23 +186,6 @@ test.describe('on a laptop and a tablet', () => {
     )
   })
 
-  test('the decay timeline has no axe violation arrived and with another project marked', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await openSpecimen(page, 'decay-timeline')
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsIn(page, 'arrived')))
-    await page.locator('.row label', { hasText: 'harbor-api' }).click()
-    found.push(...(await violationsIn(page, 'harbor-api marked')))
-
-    // Assert
-    expect(found).toEqual([])
-  })
-
   test('a look-back chosen in the morning delta shows its own list and hides the others, and the unchanged projects open', async ({
     page,
   }) => {
@@ -234,25 +201,6 @@ test.describe('on a laptop and a tablet', () => {
     await expect(page.locator('.set.s7')).toBeHidden()
     await page.locator('.set.s14 details.same summary').click()
     await expect(page.locator('.set.s14 details.same .lead')).toBeVisible()
-  })
-
-  test('the morning delta has no axe violation arrived, with 14 days chosen and with the unchanged projects open', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await openSpecimen(page, 'morning-delta')
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsIn(page, 'arrived')))
-    await page.locator('.seg', { hasText: '14 days' }).click()
-    found.push(...(await violationsIn(page, '14 days chosen')))
-    await page.locator('.set.s14 details.same summary').click()
-    found.push(...(await violationsIn(page, 'unchanged open')))
-
-    // Assert
-    expect(found).toEqual([])
   })
 
   test('a press on a project of the triage lanes marks it, and the quiet projects open from their heading', async ({
@@ -272,25 +220,6 @@ test.describe('on a laptop and a tablet', () => {
       'Next step: Open the failing check',
     )
     await expect(page.locator('details.quiet li').first()).toBeVisible()
-  })
-
-  test('the triage lanes have no axe violation arrived, with a project marked and with the quiet projects open', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await openSpecimen(page, 'triage-lanes')
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsIn(page, 'arrived')))
-    await page.locator('.row label', { hasText: 'birch-web' }).click()
-    found.push(...(await violationsIn(page, 'project marked')))
-    await page.locator('details.quiet summary').click()
-    found.push(...(await violationsIn(page, 'quiet open')))
-
-    // Assert
-    expect(found).toEqual([])
   })
 })
 

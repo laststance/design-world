@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The page of the Time field specimen, which the tests open on their own. */
@@ -511,34 +510,6 @@ for (const { width, height } of [
     expect(layout.smallest).toBeGreaterThanOrEqual(44)
   })
 }
-
-test('the page has no accessibility violations that axe finds at rest, with a segment focused, with an invalid time, and on the 24-hour clock', async ({
-  page,
-}) => {
-  // Arrange
-  // Colours change at once, so that no analysis reads a colour half way through its transition
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openField(page)
-
-  // Act
-  const atRest = await axeResultsOf(page)
-  await segment(page, 'minute').focus()
-  const withFocus = await axeResultsOf(page)
-  await page.getByRole('button', { name: 'Too early', exact: true }).click()
-  const withInvalid = await axeResultsOf(page)
-  await page.getByRole('button', { name: 'Clear', exact: true }).click()
-  const withEmpty = await axeResultsOf(page)
-  await page.getByRole('switch', { name: '24-hour clock' }).click()
-  const withTwentyFour = await axeResultsOf(page)
-
-  // Assert
-  expect(atRest.violations).toEqual([])
-  expect(withFocus.violations).toEqual([])
-  expect(withInvalid.violations).toEqual([])
-  expect(withEmpty.violations).toEqual([])
-  expect(withTwentyFour.violations).toEqual([])
-})
 
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })

@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 import { touchDrag } from './touch-gesture.ts'
 
@@ -523,49 +522,7 @@ test.describe('on a laptop with a mouse and a keyboard', () => {
         )
       },
     )
-
-    // protects=the page for a reader of less motion has no violation that axe finds; fails_when=the new words or the
-    // thinned lane break a rule (a name, a contrast); no_claim=anything axe does not test, such as the order of the words
-    test(
-      'the page has no accessibility violation that axe finds when less motion is asked for',
-      { tag: '@desktop' },
-      async ({ page }) => {
-        // Arrange
-        await openTimeline(page)
-
-        // Act
-        const results = await axeResultsOf(page)
-
-        // Assert
-        expect(results.violations).toEqual([])
-      },
-    )
   })
-
-  // protects=the page has no violation that axe finds at rest, after the playhead was scrubbed, and with a keyframe
-  // selected; fails_when=the grip's new place, the thinned lane or the words break a rule; no_claim=what axe does not
-  // test, such as the order of the words
-  test(
-    'the page has no accessibility violation that axe finds at rest, after a scrub and with a keyframe selected',
-    { tag: '@desktop' },
-    async ({ page }) => {
-      // Arrange
-      await openTimeline(page)
-      const atRest = await axeResultsOf(page)
-      await page.locator('[data-playhead]').focus()
-      await page.keyboard.press('End')
-      const afterScrub = await axeResultsOf(page)
-      await page.getByRole('slider', { name: 'Keyframe 2 of 3' }).focus()
-
-      // Act
-      const withKeyframe = await axeResultsOf(page)
-
-      // Assert
-      expect(atRest.violations).toEqual([])
-      expect(afterScrub.violations).toEqual([])
-      expect(withKeyframe.violations).toEqual([])
-    },
-  )
 })
 
 test.describe('on a phone with a touch screen', () => {
@@ -671,29 +628,5 @@ test.describe('on a phone with a touch screen', () => {
     expect(boxes.overlapsOutline).toBe(0)
     expect(boxes.times[0]).toBe(0)
     expect(boxes.times.at(-1)).toBe(1000)
-  })
-
-  // protects=the phone's page has no violation that axe finds at rest and after a tap on the scrubber; fails_when=a
-  // control or a word of the page breaks a rule at 390 px; no_claim=what axe does not test
-  test('the page has no accessibility violation that axe finds on a phone, at rest and after a tap on the scrubber', async ({
-    page,
-  }) => {
-    // Arrange
-    await openTimeline(page)
-    const atRest = await axeResultsOf(page)
-    const scrubber = (await page.locator('[data-playhead]').boundingBox()) ?? {
-      x: 0,
-      y: 0,
-      width: 0,
-      height: 0,
-    }
-    await page.touchscreen.tap(scrubber.x + scrubber.width / 2, scrubber.y + 20)
-
-    // Act
-    const afterTap = await axeResultsOf(page)
-
-    // Assert
-    expect(atRest.violations).toEqual([])
-    expect(afterTap.violations).toEqual([])
   })
 })

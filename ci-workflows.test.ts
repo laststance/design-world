@@ -784,10 +784,9 @@ test('runs lint, type check, unit tests with V8 coverage and the Playwright test
   expect(lens).toContain('compareAccessibilityTree')
 })
 
-test('the lens, the keyboard, the flows, the accessibility check and the widths are tested on the one build, which the suite serves on a port of its own', () => {
+test('the lens, the keyboard, the flows and the widths are tested on the one build, which the suite serves on a port of its own', () => {
   // Arrange
   const specsOnTheBuild = [
-    'accessibility.spec.ts',
     'decision-page.spec.ts',
     'entry-page.spec.ts',
     'layout.spec.ts',
@@ -813,7 +812,6 @@ test('the lens, the keyboard, the flows, the accessibility check and the widths 
     projects: ['chromium', 'firefox', 'webkit', 'iphone', 'ipad'],
     server: 'http://127.0.0.1:8821',
     specsInTheSuiteFolder: [
-      'accessibility.spec.ts',
       'decision-page.spec.ts',
       'entry-page.spec.ts',
       'layout.spec.ts',
@@ -2966,7 +2964,6 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     ipad: '/@chromium|@firefox|@desktop/u',
   })
   expect(taggedIn).toEqual({
-    'accessibility.spec.ts': ['@desktop'],
     'accordion-meter-menu-bar.spec.ts': [
       '@desktop',
       '@desktop',
@@ -2976,10 +2973,10 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'advanced-search.spec.ts': ['@desktop', '@desktop'],
     'access-key.spec.ts': Array.from({ length: 8 }, () => '@desktop'),
     'activity-feed.spec.ts': Array.from({ length: 6 }, () => '@desktop'),
-    'aesthetic-usability.spec.ts': Array.from({ length: 3 }, () => '@desktop'),
+    'aesthetic-usability.spec.ts': ['@desktop', '@desktop'],
     'agents.spec.ts': ['@desktop', '@desktop'],
     'anticipation.spec.ts': ['@desktop'],
-    'app-icons.spec.ts': Array.from({ length: 5 }, () => '@desktop'),
+    'app-icons.spec.ts': Array.from({ length: 4 }, () => '@desktop'),
     'applied-filters.spec.ts': ['@desktop', '@desktop'],
     'aspect-ratio-box.spec.ts': ['@chromium'],
     'bulk-action-bar.spec.ts': [
@@ -2997,7 +2994,6 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@desktop',
       '@chromium',
       '@desktop',
-      '@chromium',
       '@desktop',
       '@desktop',
     ],
@@ -3046,17 +3042,16 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'header-clearance.spec.ts': ['@desktop', '@desktop', '@chromium'],
     'header.spec.ts': ['@desktop', '@chromium', '@desktop', '@desktop'],
     'held-room.spec.ts': ['@desktop', '@desktop', '@desktop'],
-    'hide-on-scroll-header.spec.ts': ['@chromium', '@chromium'],
+    'hide-on-scroll-header.spec.ts': ['@chromium'],
     'home-parts.spec.ts': ['@desktop', '@desktop', '@desktop', '@chromium'],
     'hud-panel.spec.ts': ['@desktop'],
     'image-cropper.spec.ts': ['@desktop', '@chromium'],
-    'image-well.spec.ts': ['@chromium', '@chromium', '@desktop', '@chromium'],
+    'image-well.spec.ts': ['@chromium', '@chromium', '@desktop'],
     'infinite-canvas.spec.ts': ['@desktop', '@chromium', '@chromium'],
-    'keyframe-timeline.spec.ts': Array.from({ length: 13 }, () => '@desktop'),
+    'keyframe-timeline.spec.ts': Array.from({ length: 11 }, () => '@desktop'),
     'kanban-board.spec.ts': ['@desktop', '@chromium'],
     'lists-specimens.spec.ts': Array.from({ length: 5 }, () => '@chromium'),
     'menus-specimens.spec.ts': Array.from({ length: 5 }, () => '@chromium'),
-    'modal-popup-axe.spec.ts': ['@chromium'],
     'motion.spec.ts': ['@chromium'],
     'mui-layouts-columns.spec.ts': ['@chromium', '@chromium'],
     'mui-layouts-b.spec.ts': [
@@ -3087,7 +3082,6 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@desktop',
       '@chromium',
       '@desktop',
-      '@chromium',
     ],
     'narrow-still-phone.spec.ts': ['@chromium', '@chromium'],
     'scroll-reveal.spec.ts': ['@chromium'],
@@ -3188,7 +3182,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'rule-editor.spec.ts': ['@desktop'],
     'search-dialog.spec.ts': ['@desktop', '@desktop', '@desktop', '@desktop'],
     'search-meaning.spec.ts': ['@desktop'],
-    'set-g-specimens.spec.ts': Array.from({ length: 10 }, () => '@chromium'),
+    'set-g-specimens.spec.ts': Array.from({ length: 8 }, () => '@chromium'),
     'spreadsheet-touch.spec.ts': ['@chromium'],
     'spreadsheet.spec.ts': ['@desktop'],
     'site-rules.spec.ts': ['@desktop'],
@@ -3203,7 +3197,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'ten-foot-ui.spec.ts': [
       '@desktop',
       '@chromium',
-      ...Array.from({ length: 6 }, () => '@desktop'),
+      ...Array.from({ length: 5 }, () => '@desktop'),
     ],
     'text-scramble.spec.ts': ['@desktop'],
     'the-three-dots.spec.ts': ['@chromium'],

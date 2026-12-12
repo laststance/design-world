@@ -6,15 +6,15 @@ import type { Page } from '@playwright/test'
  * An animation ends in time when its own timing says so (its delay and its turns come to `endMs` or less), and not when a
  * machine has got to draw its last frame: a loaded phone stalled for seconds and read an arrival of 750 ms as one that was
  * not over, which a wait on the clock could not tell from a page whose animation is too long. One that ends in time is
- * taken to its end, which is where the page rests and where axe reads its colours.
+ * taken to its end, which is where the page rests.
  *
  * Only what is drawn is judged (on an iPhone, WebKit never settles `finished` of a transition on an element that is not
  * shown), and neither is an animation that no clock ends: one that a scroll or a view timeline drives (a specimen's
  * highlight that follows the scroll finishes when the reader scrolls to the end) or that repeats for ever (the pulse of a
  * loading state, which the page shows at every moment of its cycle).
  *
- * Called by the axe rule of `site-rules.spec.ts` on each page after it has arrived; `animation-end.spec.ts` holds what it
- * must find.
+ * Called by the specs that read a specimen where its fades and moves rest (`found-cookie.spec.ts`, `found-landing.spec.ts`,
+ * `menu-bar-extra.spec.ts`); `animation-end.spec.ts` holds what it must find.
  *
  * @param page - The page, loaded.
  * @param endMs - The longest an animation may take to end, in milliseconds, delay included.

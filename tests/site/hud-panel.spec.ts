@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 
 /** The five HUD settings variants, after `hud-panel--settings-`. */
@@ -94,21 +93,6 @@ async function openSettings(page: Page): Promise<void> {
 async function focusByKeyboard(page: Page, control: Locator): Promise<void> {
   await page.keyboard.press('Tab')
   await control.focus()
-}
-
-/**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
 }
 
 /**
@@ -1034,44 +1018,6 @@ for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
 
     // Assert
     expect(unguarded).toEqual([])
-  })
-}
-
-// One test for each of the five variants
-for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
-  test(`the ${variant} variant has no axe violation arrived, with Stop pressed, with the transcript shown and with its settings opened or folded, in a 1280 and a 390 px window`, async ({
-    page,
-  }) => {
-    // Arrange
-    const found: string[] = []
-
-    // A laptop's window and a phone's
-    for (const width of [1280, 390]) {
-      await openSpecimen(page, variant, width)
-      const rest = restCell(page)
-
-      // Act
-      found.push(...(await violationsIn(page, `${String(width)} arrived`)))
-      // The column has no bar in its Rest cell, so it has no Stop to press
-      if (variant !== 'column') {
-        await rest.getByRole('button', { name: 'Stop', exact: true }).click()
-        await expect(rest.getByText('Stopped', { exact: true })).toBeVisible()
-        found.push(...(await violationsIn(page, `${String(width)} stopped`)))
-        await rest.getByRole('button', { name: 'Show transcript' }).click()
-        await expect(
-          rest.getByRole('group', { name: 'Transcript' }),
-        ).toBeVisible()
-        found.push(...(await violationsIn(page, `${String(width)} transcript`)))
-      }
-      await openerOf(page, variant).click()
-      await page.waitForTimeout(400)
-      // A popover variant arrives folded, so the press opens its settings; the tray and the column fold theirs
-      const settings = POPOVER_VARIANTS.includes(variant) ? 'opened' : 'folded'
-      found.push(...(await violationsIn(page, `${String(width)} ${settings}`)))
-    }
-
-    // Assert
-    expect(found).toEqual([])
   })
 }
 

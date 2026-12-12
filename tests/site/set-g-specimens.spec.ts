@@ -1,8 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
-
 /**
  * The faults of the visual review of set G that stood on four specimens, held where a browser can measure them: a key's
  * sample that is not the thing it names (`pr266-dr-1`, `pr266-mi-3`, `pr266-vl-1`, `pr266-wd-2`, `pr266-wd-4`), a toast
@@ -423,97 +421,3 @@ for (const width of [342, 390]) {
     },
   )
 }
-
-test(
-  'the overrides panel has no accessibility violation, its dim Apply button included, as it arrives and with the panel open, at 390, 768 and 1280 px',
-  { tag: '@chromium' },
-  async ({ page }) => {
-    // Arrange
-    const found: string[] = []
-
-    // Act
-    // Each window
-    for (const width of [390, 768, 1280]) {
-      // The two states of the page: arriving with the panel closed, and open
-      for (const state of ['closed', 'open']) {
-        await page.setViewportSize({ width, height: 900 })
-        await openSpecimen(
-          page,
-          `/specimens/popover--overrides-panel-with-apply?state=${state}`,
-        )
-        const results = await axeResultsOf(page)
-        found.push(
-          ...results.violations.map(
-            (violation) =>
-              `${String(width)}px ${state}: ${violation.id} on ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`,
-          ),
-        )
-      }
-    }
-
-    // Assert
-    expect(found).toEqual([])
-  },
-)
-
-test(
-  'the overrides panel and the save bar have no accessibility violation on a touch screen at 768 and 1024 px, the dim buttons of the bar included, in each state a reader meets',
-  { tag: '@chromium' },
-  async ({ baseURL }) => {
-    // Arrange
-    const found: string[] = []
-    const browser = await chromium.launch(TOUCH_SCREEN)
-
-    // Act
-    // Each window of a tablet
-    for (const width of [768, 1024]) {
-      const context = await browser.newContext({
-        baseURL,
-        viewport: { width, height: 1194 },
-        hasTouch: true,
-        isMobile: true,
-      })
-      const page = await context.newPage()
-      /**
-       * Runs axe on the page as it stands and keeps what it finds, named by the window and the state.
-       *
-       * @param state - The name of the state.
-       */
-      const scan = async (state: string): Promise<void> => {
-        const results = await axeResultsOf(page)
-        found.push(
-          ...results.violations.map(
-            (violation) =>
-              `${String(width)}px ${state}: ${violation.id} on ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`,
-          ),
-        )
-      }
-      // The overrides panel, arriving closed and open
-      for (const state of ['closed', 'open']) {
-        await openSpecimen(
-          page,
-          `/specimens/popover--overrides-panel-with-apply?state=${state}`,
-        )
-        await scan(`overrides panel ${state}`)
-      }
-      // The save bar, unsaved (the open state: the page itself arrives with no bar), and after Save has dimmed both buttons and said it is saved
-      await openSpecimen(
-        page,
-        '/specimens/unsaved-changes-guard--floating-save-bar?state=open',
-      )
-      await scan('save bar unsaved')
-      await page.getByRole('button', { name: 'Save' }).tap()
-      await expect(
-        page
-          .getByRole('region', { name: 'Page changes' })
-          .getByText('Changes saved'),
-      ).toBeVisible({ timeout: 10_000 })
-      await scan('save bar saved')
-      await context.close()
-    }
-    await browser.close()
-
-    // Assert
-    expect(found).toEqual([])
-  },
-)

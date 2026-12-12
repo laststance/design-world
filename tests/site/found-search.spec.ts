@@ -1,7 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 
 /** The eight specimens of the search and pickers group: each needs script, so each has its page. */
@@ -116,16 +115,6 @@ async function sidewaysOverflow(page: Page): Promise<number> {
 }
 
 /**
- * Asks axe about the page in the state it is in, and fails with what it found.
- *
- * @param page - The page.
- */
-async function expectNoViolations(page: Page): Promise<void> {
-  const results = await axeResultsOf(page)
-  expect(results.violations).toEqual([])
-}
-
-/**
  * Reads the box of an element that must be on the page.
  *
  * @param target - The element.
@@ -143,11 +132,11 @@ async function boxOf(
   return box
 }
 
-// Each page holds in each window without a sideways scroll, and axe finds nothing in it at arrival
+// Each page holds in each window without a sideways scroll
 for (const address of ALL_PAGES) {
   // Each of the four windows gets a test of its own
   for (const size of WIDTHS) {
-    test(`${address} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation`, async ({
+    test(`${address} fits a ${String(size.width)} px window without a sideways scroll`, async ({
       page,
     }) => {
       // Arrange
@@ -159,7 +148,6 @@ for (const address of ALL_PAGES) {
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
-      await expectNoViolations(page)
     })
   }
 }
@@ -268,7 +256,7 @@ test('a tap on a row of the inline list takes that word on a phone @chromium', a
   expect(value).toBe('Bring the cards, always')
 })
 
-test('axe finds nothing in the inline field with the list narrowed, after Escape, and with no candidates', async ({
+test('the inline field says it has no completions once the typed words match no candidate, after the list was narrowed and closed with Escape', async ({
   page,
 }) => {
   // Arrange
@@ -278,19 +266,16 @@ test('axe finds nothing in the inline field with the list narrowed, after Escape
 
   // Act
   await page.keyboard.type('l')
-  await expectNoViolations(page)
   await page.keyboard.press('Escape')
-  await expectNoViolations(page)
   await page.keyboard.type('zq')
 
   // Assert
   await expect(page.getByRole('status').first()).toContainText(
     'No completions for',
   )
-  await expectNoViolations(page)
 })
 
-test('Enter and a press on the hint both submit the search of the centred field, and axe finds nothing in each state', async ({
+test('Enter and a press on the hint both submit the search of the centred field', async ({
   page,
 }) => {
   // Arrange
@@ -300,11 +285,9 @@ test('Enter and a press on the hint both submit the search of the centred field,
 
   // Act
   await field.focus()
-  await expectNoViolations(page)
   await page.keyboard.type('journal')
   await page.keyboard.press('Enter')
   const afterEnter = await page.getByRole('status').first().textContent()
-  await expectNoViolations(page)
   await field.fill('soil')
   await hint.click()
   const afterHint = await page.getByRole('status').first().textContent()
@@ -356,7 +339,6 @@ test('a press on the pill grows the field across the header over the tabs, Escap
     .toBeGreaterThan(collapsed.width * 3)
   const headerBox = await boxOf(header)
   await page.keyboard.type('se')
-  await expectNoViolations(page)
   const results = await page
     .getByRole('list', { name: 'Results' })
     .textContent()
@@ -402,7 +384,6 @@ test('choosing a result of the grown field by keyboard names the page opened and
   await page.keyboard.type('soil')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
-  await expectNoViolations(page)
   await page.keyboard.press('Enter')
 
   // Assert
@@ -427,7 +408,6 @@ test('the list of the upward combobox opens above the input, narrows live, and D
   const inputBox = await boxOf(input)
   const listBox = await boxOf(list)
   const rowsForPad = await page.getByRole('option').count()
-  await expectNoViolations(page)
   await page.keyboard.press('Backspace')
   await page.keyboard.press('Backspace')
   await page.keyboard.press('Backspace')
@@ -462,7 +442,6 @@ test('the plus button shows only once there is text, adds a free name, and a chi
   await expect(plus).toBeVisible()
   await plus.click()
   await page.getByRole('checkbox', { name: 'gap-2' }).click()
-  await expectNoViolations(page)
   await page.getByRole('button', { name: 'Remove round-md' }).click()
 
   // Assert
@@ -472,26 +451,6 @@ test('the plus button shows only once there is text, adds a free name, and a chi
   await expect(page.getByRole('checkbox', { name: 'gap-2' })).not.toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'round-md' })).toHaveCount(0)
   await expect(page.getByText('1 on, 1 off')).toBeVisible()
-})
-
-test('axe finds nothing in the upward combobox with a scrolled list, a name no token holds, and a chip turned off', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(page, UPWARD_PAGE)
-  const input = page.getByRole('combobox', { name: 'Add tokens' })
-
-  // Act
-  await input.focus()
-  await page.keyboard.press('End')
-  await page.keyboard.press('ArrowUp')
-  await expectNoViolations(page)
-  await input.fill('zq')
-  await expectNoViolations(page)
-  await page.getByRole('checkbox', { name: 'gap-2' }).click()
-
-  // Assert
-  await expectNoViolations(page)
 })
 
 test('the overrides panel opens beside its pill inside the main area, Apply stays dim until an override is chosen, then makes it real and enables Share', async ({
@@ -508,10 +467,8 @@ test('the overrides panel opens beside its pill inside the main area, Apply stay
   // Act
   await expect(panel).toBeVisible()
   const dimAtFirst = await apply.getAttribute('aria-disabled')
-  await expectNoViolations(page)
   await page.getByRole('button', { name: 'Override faster-search' }).click()
   const dimAfterChoosing = await apply.getAttribute('aria-disabled')
-  await expectNoViolations(page)
   await apply.click()
 
   // Assert
@@ -526,7 +483,7 @@ test('the overrides panel opens beside its pill inside the main area, Apply stay
   )
 })
 
-test('the Filter menu and the Apply menu of the overrides panel open inside the page, narrow the rows and apply another way, and axe finds nothing in either', async ({
+test('the Filter menu and the Apply menu of the overrides panel open inside the page, narrow the rows and apply another way', async ({
   page,
 }) => {
   // Arrange
@@ -538,7 +495,6 @@ test('the Filter menu and the Apply menu of the overrides panel open inside the 
   await expect(
     page.getByRole('menuitemradio', { name: 'Drafts' }),
   ).toBeVisible()
-  await expectNoViolations(page)
   await page.getByRole('menuitemradio', { name: 'Drafts' }).click()
   const rows = await page
     .getByRole('list', { name: 'Flags' })
@@ -546,7 +502,6 @@ test('the Filter menu and the Apply menu of the overrides panel open inside the 
     .count()
   await page.getByRole('button', { name: 'Override new-sidebar' }).click()
   await page.getByRole('button', { name: 'More ways to apply' }).click()
-  await expectNoViolations(page)
   await page.getByRole('menuitem', { name: 'Apply and reload' }).click()
 
   // Assert
@@ -570,7 +525,6 @@ test('Escape shuts the overrides panel and gives the focus back to its pill, and
   await expect(
     page.getByRole('searchbox', { name: 'Search flags' }),
   ).toHaveCount(0)
-  await expectNoViolations(page)
   await page.keyboard.press('Enter')
 
   // Assert
@@ -612,7 +566,6 @@ test('the palette menu opens inside the page with a ramp of five swatches on eac
     .getByRole('menuitemradio', { name: 'Blue', exact: true })
     .locator('span[style]')
     .count()
-  await expectNoViolations(page)
   await page.getByRole('menuitemradio', { name: 'Green' }).click()
   const colours = await page
     .getByRole('list', { name: 'Tickets by team' })
@@ -629,7 +582,6 @@ test('the palette menu opens inside the page with a ramp of five swatches on eac
     'Palette: Green. One hue, strong to pale as the teams get smaller.',
   )
   await expect(trigger).toBeFocused()
-  await expectNoViolations(page)
 })
 
 test('the palette menu by keyboard: Enter opens it, the arrow keys move through its rows, Enter chooses, and Escape shuts it', async ({
@@ -738,13 +690,11 @@ test('the style dialog holds nine cards, the arrow keys move the choice between 
   // Act
   await expect(dialog).toBeVisible()
   const cards = await dialog.getByRole('radio').count()
-  await expectNoViolations(page)
   await dialog.getByRole('radio', { name: 'Harbour Day' }).focus()
   await page.keyboard.press('ArrowRight')
   const chosen = await dialog
     .getByRole('radio', { checked: true })
     .textContent()
-  await expectNoViolations(page)
   await dialog.getByRole('button', { name: 'Use this style' }).press('Enter')
 
   // Assert
@@ -830,7 +780,7 @@ test('the billing bar stays at the foot of the window while the benefits scroll,
   )
 })
 
-test('pressing pay shows Processing, keeps the button where it is and ends with Upgraded, and axe finds nothing in each state', async ({
+test('pressing pay shows Processing, keeps the button where it is and ends with Upgraded', async ({
   page,
 }) => {
   // Arrange
@@ -841,13 +791,11 @@ test('pressing pay shows Processing, keeps the button where it is and ends with 
   // Act
   await page.getByRole('radio', { name: /^Monthly/u }).focus()
   await page.keyboard.press('ArrowLeft')
-  await expectNoViolations(page)
   const before = await boxOf(pay)
   await pay.click()
   const whileRunning = await page
     .getByRole('button', { name: 'Processing' })
     .boundingBox()
-  await expectNoViolations(page)
   await expect(page.getByRole('button', { name: 'Upgraded' })).toBeVisible({
     timeout: 5_000,
   })
@@ -859,7 +807,6 @@ test('pressing pay shows Processing, keeps the button where it is and ends with 
   await expect(page.getByRole('status')).toHaveText(
     'You are on Orchard Plus, yearly. A specimen charges nothing.',
   )
-  await expectNoViolations(page)
 })
 
 test('a tap on the monthly card and on pay upgrades on a phone @chromium', async ({

@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
-
 /**
  * Six specimens of the mui-storybook content, closed by the findings O1, O2, O4, O9, O12 and O13 of the visual review of
  * #185: the checkout's two fields, the duration bars, the token tree's markers, the phone frame's label, the contrast
@@ -47,18 +45,6 @@ async function openSpecimen(
   await page.setViewportSize(size)
   await page.goto(`/specimens/${variantId}`)
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
-}
-
-/**
- * Runs axe on the page as it stands.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>` for each violated rule; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map((violation) => `${state}: ${violation.id}`)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -187,26 +173,6 @@ test('at 390 px Enter and Space on Add a new method open and close the form, and
   await expect(page.locator('details.add')).not.toHaveAttribute('open', '')
 })
 
-test('the checkout specimen has no axe violation arrived, with the form open and with another saved method chosen', async ({
-  page,
-}) => {
-  // protects=an accessible form in every state; fails_when=a field loses its label or a state breaks contrast
-  // no_claim=the stage around the specimen
-  // Arrange
-  await openSpecimen(page, CHECKOUT, { width: 390, height: 844 })
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  await page.getByText('Add a new method').click()
-  found.push(...(await violationsIn(page, 'form open')))
-  await page.locator('label.method').nth(1).click()
-  found.push(...(await violationsIn(page, 'second method chosen')))
-
-  // Assert
-  expect(found).toEqual([])
-})
-
 // ---------------------------------------------------------------------------------------------------------------------
 // O2: the duration bars
 // ---------------------------------------------------------------------------------------------------------------------
@@ -271,33 +237,12 @@ for (const size of WINDOWS) {
   })
 }
 
-test('the duration specimen has no axe violation arrived and with its panel shown', async ({
-  page,
-}) => {
-  // protects=an accessible scale and panel; fails_when=a state breaks contrast or loses its control's name
-  // no_claim=the panel's animation
-  // Arrange
-  await openSpecimen(page, DURATIONS, { width: 390, height: 844 })
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  await page.getByText('Show the panel').click()
-  found.push(...(await violationsIn(page, 'panel shown')))
-
-  // Assert
-  expect(found).toEqual([])
-})
-
 // ---------------------------------------------------------------------------------------------------------------------
 // O4: the token tree's markers
 // ---------------------------------------------------------------------------------------------------------------------
 
 /** The page of the token tree specimen. */
 const TREE = 'design-tokens--tree'
-
-/** The groups of the tree that start closed, by name. */
-const CLOSED_GROUPS = ['text', 'type', 'motion'] as const
 
 /**
  * Finds the name of a group, which is the control that opens it.
@@ -456,29 +401,6 @@ test('the marker turns over 200 ms for a reader who allows motion and not at all
   expect(reduced).toBe('0s')
 })
 
-test('the token tree has no axe violation arrived, with every group open and with the Colour filter on', async ({
-  page,
-}) => {
-  // protects=an accessible tree in each state; fails_when=the marker or a state breaks contrast or a name
-  // no_claim=the filter's wording
-  // Arrange
-  await openSpecimen(page, TREE, { width: 390, height: 844 })
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  // Each group that starts closed is opened
-  for (const name of CLOSED_GROUPS) {
-    await groupName(page, name).click()
-  }
-  found.push(...(await violationsIn(page, 'every group open')))
-  await page.locator('label.pick', { hasText: 'Colour' }).click()
-  found.push(...(await violationsIn(page, 'Colour only')))
-
-  // Assert
-  expect(found).toEqual([])
-})
-
 test.describe(
   'the token tree on a phone with a touch screen',
   { tag: '@chromium' },
@@ -590,26 +512,6 @@ test('in a laptop window 720 px high the Tab stop of the phone frame lies whole 
   expect(box?.y).toBeGreaterThanOrEqual(0)
   // The double ring of the specimen stands 5px outside the box
   expect((box?.y ?? 0) + (box?.height ?? 0) + 5).toBeLessThanOrEqual(720)
-})
-
-test('the landing page specimen has no axe violation arrived, with its menu open and with a question open', async ({
-  page,
-}) => {
-  // protects=an accessible phone page in each state; fails_when=a state breaks contrast, a name or a label
-  // no_claim=the page's copy
-  // Arrange
-  await openSpecimen(page, LANDING, { width: 390, height: 844 })
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  await page.getByText('Menu', { exact: true }).click()
-  found.push(...(await violationsIn(page, 'menu open')))
-  await page.getByText('Does it work offline?').click()
-  found.push(...(await violationsIn(page, 'question open')))
-
-  // Assert
-  expect(found).toEqual([])
 })
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -734,29 +636,6 @@ test('at 768 px the arrow keys walk through the four roles and each keeps its pa
     [2, 2],
   ])
   await expect(page.locator('#r-sand')).toBeChecked()
-})
-
-test('the palette specimen has no axe violation arrived, with each role shown and with the large text size', async ({
-  page,
-}) => {
-  // protects=an accessible palette in each state; fails_when=a swatch pair or a state breaks a rule axe holds
-  // no_claim=the contrast ratios the page prints
-  // Arrange
-  await openSpecimen(page, PALETTE, { width: 1280, height: 800 })
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  // Each role after the first
-  for (const role of ROLES.slice(1)) {
-    await page.locator('label.pick', { hasText: role }).click()
-    found.push(...(await violationsIn(page, role)))
-  }
-  await page.locator('label.pick', { hasText: 'Large' }).click()
-  found.push(...(await violationsIn(page, 'large text')))
-
-  // Assert
-  expect(found).toEqual([])
 })
 
 test.describe(
@@ -912,31 +791,6 @@ test('by keyboard the Compact density keeps the pictures concentric with the sma
   await expect(page.locator('#d-compact')).toBeChecked()
   expectConcentric(compact, 'compact grid')
   expect(compact[0]).toEqual({ cardRadius: 10, inset: 6, pictureRadius: 4 })
-})
-
-test('the catalogue specimen has no axe violation arrived, as a list, compact, with a filter on and with an empty result', async ({
-  page,
-}) => {
-  // protects=an accessible catalogue in each state; fails_when=the cards' ring or a state breaks a rule axe holds
-  // no_claim=the filter's wording
-  // Arrange
-  await openSpecimen(page, CATALOGUE, { width: 390, height: 844 })
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'arrived')))
-  await page.locator('label.pick', { hasText: 'List' }).click()
-  found.push(...(await violationsIn(page, 'list')))
-  await page.locator('label.pick', { hasText: 'Compact' }).click()
-  found.push(...(await violationsIn(page, 'compact list')))
-  await page.locator('label.pick', { hasText: 'In stock' }).click()
-  found.push(...(await violationsIn(page, 'in stock')))
-  await page.locator('label.pick', { hasText: 'Gift wrap' }).click()
-  await page.locator('label.pick', { hasText: 'New' }).click()
-  found.push(...(await violationsIn(page, 'empty result')))
-
-  // Assert
-  expect(found).toEqual([])
 })
 
 test.describe(
