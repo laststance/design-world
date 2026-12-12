@@ -167,8 +167,9 @@
    under the top bar, on a band of the top bar's own ground that the article passes under, and the column is not drawn:
    above the article, a list of the contents scrolled away with the page, and its mark moved where no reader could see
    it (#844, the review's `pr832-dr-102`). The row keeps its marked link in its middle as the mark moves
-   (`decision-contents.ts`). A heading, or the switch, that a link or an address brings up lands under the band, and the
-   scrollspy reads the same line. From 64rem the row is not drawn. */
+   (`decision-contents.ts`). While the row stands the page's own scroll padding takes the band in (80px more than the
+   theme's), so that a heading or the switch a link brings up, and a link the keyboard reaches, land under the band and
+   never behind it; the scrollspy reads the same line. From 64rem the row is not drawn. */
 [data-decision-page] .decision-contents-row {
   display: none;
 }
@@ -191,8 +192,10 @@
     pointer-events: auto;
   }
 
-  [data-decision-page] .decision-reading :is(h2, h3, nav)[id] {
-    scroll-margin-top: calc(var(--space-64) + var(--space-16));
+  html:has([data-decision-page] .decision-contents-row) {
+    scroll-padding-top: calc(
+      var(--header-height) + var(--space-8) + var(--space-64) + var(--space-16)
+    );
   }
 }
 

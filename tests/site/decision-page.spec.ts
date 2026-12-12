@@ -464,9 +464,10 @@ test(
 
 // protects=the page decision's Scrollspy shows its mark move on a phone and a tablet, where no column stands beside the
 // article (#844, pr832-dr-102: the contents stood above the article and scrolled away, so the mark moved unseen);
-// fails_when=the contents scroll away with the page, the marked link stands out of the row's view, or a link brings its
-// heading up under the row; no_claim=the look of the mark, which the test of 1280px reads
-test('below 64rem the contents stand as a row stuck under the top bar that marks the part on screen as the page scrolls, its marked link in view, and a press on a link brings its heading up under the row: at 390 and 768px (#844)', async ({
+// fails_when=the contents scroll away with the page, the marked link stands out of the row's view, or a link or a focus
+// brings its target up behind the row (the review of the pull request: a link the keyboard reached landed at 72px, under
+// the row); no_claim=the look of the mark, which the test of 1280px reads
+test('below 64rem the contents stand as a row stuck under the top bar that marks the part on screen as the page scrolls, its marked link in view, and a link the keyboard reaches or a heading a press brings up stands under the row, never behind it: at 390 and 768px (#844)', async ({
   page,
 }) => {
   // Arrange
@@ -505,24 +506,57 @@ test('below 64rem the contents stand as a row stuck under the top bar that marks
         }),
       )
     }
+    // A link that stands behind the row, 90px from the top of the window, which the keyboard's focus must bring out:
+    // a browser leaves a link where it is when it stands below the page's scroll padding
+    const source = page.locator('.decision-main a[href^="http"]').first()
+    await source.evaluate((link) => {
+      scrollBy({
+        top: link.getBoundingClientRect().top - 90,
+        behavior: 'instant',
+      })
+    })
+    await source.focus()
+    const focusedLinkShows = async (): Promise<string> =>
+      page.evaluate(() => {
+        const link = document.activeElement
+        const box = link?.getBoundingClientRect()
+        const atItsMiddle =
+          box === undefined
+            ? null
+            : document.elementFromPoint(
+                box.left + box.width / 2,
+                box.top + box.height / 2,
+              )
+        return link !== null &&
+          atItsMiddle !== null &&
+          link.contains(atItsMiddle)
+          ? 'the focused link shows'
+          : `the focused link is under ${atItsMiddle?.className ?? 'nothing'}`
+      })
+    // The page scrolls smoothly: the link comes down from behind the row to where it stops
+    await expect.poll(focusedLinkShows).toBe('the focused link shows')
+    looks.push(await focusedLinkShows())
     await row.getByRole('link', { name: 'Read' }).click()
     // The page scrolls back up from Used for, so the heading comes down to its line from above
     await expect
       .poll(async () => Math.abs(await distanceToPart(page, 'read')))
       .toBeLessThan(6)
-    const clearance = await page.evaluate(() => {
+    const landing = await page.evaluate(() => {
       const band = document.querySelector('.decision-contents-row')
-      const heading = document.getElementById('read')
-      return Math.round(
-        (heading?.getBoundingClientRect().top ?? 0) -
-          (band?.getBoundingClientRect().bottom ?? 0),
-      )
+      const top =
+        document.getElementById('read')?.getBoundingClientRect().top ?? 0
+      return {
+        clearance: Math.round(
+          top - (band?.getBoundingClientRect().bottom ?? 0),
+        ),
+        isInTheTopThird: top < innerHeight / 3,
+      }
     })
-    // The heading stands clear of the band, and near it: 80px of scroll margin, less what the band takes
+    // The heading stands clear of the band, and near the top of the window
     looks.push(
-      clearance >= 0 && clearance <= 64
+      landing.clearance >= 0 && landing.isInTheTopThird
         ? 'Read lands under the row'
-        : `Read lands ${String(clearance)}px from the row`,
+        : `Read lands ${String(landing.clearance)}px from the row`,
     )
     seen[String(width)] = looks
   }
@@ -534,12 +568,14 @@ test('below 64rem the contents stand as a row stuck under the top bar that marks
       'Sections folded at 64px, in view',
       'What does not differ at 64px, in view',
       'Used for at 64px, in view',
+      'the focused link shows',
       'Read lands under the row',
     ],
     '768': [
       'Sections folded at 64px, in view',
       'What does not differ at 64px, in view',
       'Used for at 64px, in view',
+      'the focused link shows',
       'Read lands under the row',
     ],
   })

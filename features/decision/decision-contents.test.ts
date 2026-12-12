@@ -345,3 +345,42 @@ test('marks the part on screen in the column and in the row stuck under the top 
     168,
   ])
 })
+
+test('brings the row of the contents back to its marked link when the window changes size, though the mark stays (#844, the review of the pull request: a window narrowed past 64rem showed the row at its start)', async () => {
+  // Arrange
+  const { links } = contentsOfThreeParts([-500, 60, 700])
+  const row = document.createElement('nav')
+  row.className = 'decision-contents-row'
+  const track = document.createElement('ol')
+  track.className = 'section-track'
+  Object.defineProperty(track, 'clientWidth', { value: 356 })
+  Object.defineProperty(track, 'scrollWidth', { value: 900 })
+  Object.defineProperty(track, 'clientLeft', { value: 1 })
+  track.getBoundingClientRect = () => new DOMRect(16, 64, 358, 58)
+  // Three links in the row, each 240px further on, each moving with the row's scroll
+  for (const [index, id] of ['first', 'second', 'third'].entries()) {
+    const link = document.createElement('a')
+    link.className = 'pill'
+    link.href = `#${id}`
+    link.textContent = id
+    link.getBoundingClientRect = () =>
+      new DOMRect(23 + index * 240 - track.scrollLeft, 70, 200, 44)
+    track.append(link)
+  }
+  row.append(track)
+  document.body.append(row)
+  onTestFinished(() => {
+    row.remove()
+  })
+  const stop = installDecisionContents(window)
+  onTestFinished(stop)
+  // The row stands at its start, as one that was not drawn before the window narrowed
+  track.scrollLeft = 0
+
+  // Act
+  window.dispatchEvent(new Event('resize'))
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect([markedOf(links), track.scrollLeft]).toEqual([['second'], 168])
+})

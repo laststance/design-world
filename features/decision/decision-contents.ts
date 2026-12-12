@@ -208,6 +208,7 @@ export function installDecisionContents(browserWindow: Window): () => void {
   let pressedLink: HTMLAnchorElement | null = null
   let scrollAtPress = 0
   let isMarkAsked = false
+  let isRevealAsked = false
 
   const mark = (): void => {
     const rows = contentsRowsOf(document)
@@ -249,10 +250,12 @@ export function installDecisionContents(browserWindow: Window): () => void {
         link.removeAttribute('aria-current')
       }
     }
-    // The row follows the mark only when it moves, so that a reader who slides the row keeps it where they put it
-    if (hasMoved) {
+    // The row follows the mark when it moves, or when the window changes size (a row that comes into being as a window
+    // narrows past 64rem stood at its start), so that a reader who slides the row keeps it where they put it
+    if (hasMoved || isRevealAsked) {
       revealMarkInTheRow(document)
     }
+    isRevealAsked = false
   }
 
   const isAtPageEnd = (): boolean =>
@@ -296,10 +299,17 @@ export function installDecisionContents(browserWindow: Window): () => void {
     passive: true,
     signal,
   })
-  browserWindow.addEventListener('resize', markInTheNextFrame, {
-    passive: true,
-    signal,
-  })
+  browserWindow.addEventListener(
+    'resize',
+    () => {
+      isRevealAsked = true
+      markInTheNextFrame()
+    },
+    {
+      passive: true,
+      signal,
+    },
+  )
   // The reader's own wheel, finger or key, or Back, ends a press's hold at once, wherever the press's scroll stands
   for (const type of ['wheel', 'touchstart', 'keydown', 'popstate']) {
     browserWindow.addEventListener(type, giveTheMarkBack, {

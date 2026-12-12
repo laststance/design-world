@@ -757,9 +757,11 @@ the article passes under and that takes a press, and the column is not drawn: a 
 the page, so its mark moved where no reader could see it (#844, the review's `pr832-dr-102`). The row's marked link is
 the pill of the current place, lighter (`--line-2`), white and underlined, as the switch's current pill is, never told
 by its colour alone and no heavier, so that no pill of the row moves; as the mark moves the row scrolls sideways to keep
-it in its middle (`scrollLeftToCentreMark` of `features/decision/decision-contents.ts`). Below 64rem a heading of the
-reading part, or the switch, that a link or an address brings up lands 80px lower (`scroll-margin-top`), under the
-band, and the scrollspy reads the same line. The contents are a scrollspy, as Blume's own "On this page" is: the link of the
+it in its middle (`scrollLeftToCentreMark` of `features/decision/decision-contents.ts`), and again when the window
+changes size. While the row stands, the page's own `scroll-padding-top` takes the band in (80px more than the theme's),
+so that a heading or the switch that a link or an address brings up, and a link the keyboard's focus reaches, lands
+under the band and never behind it (a scroll margin on the headings alone left a focused link at 72px, under the row:
+the review of the pull request); the scrollspy reads the same line. The contents are a scrollspy, as Blume's own "On this page" is: the link of the
 part on screen is `aria-current="location"`, white, weight 600 and with the page tree's white bar of 2px beside it, 12px
 left of the column, never told by its colour alone (`features/decision/decision-contents.ts`). A part is on screen once
 its heading has come up to the line a press on its link scrolls it to (the page's `scroll-padding-top` and the heading's
@@ -773,7 +775,8 @@ move the mark as they scroll, and nothing of it moves but the mark itself. The p
 and its contents were a column that marked nothing (#813, the review's `pr747-dr-101`): a page that is its own specimen
 shows the thing its switch names. `tests/site/decision-page.spec.ts` scrolls the page with a wheel, a finger and the
 keyboard and presses a link, at 1280 and 390px, and at 390 and 768px reads the row stuck under the top bar, its marked
-link in view as the page scrolls, and a pressed link's heading under the row. The text is the article as Blume sets any article (its paragraphs and lists at
+link in view as the page scrolls, a link the keyboard's focus brings up shown whole, and a pressed link's heading under
+the row. The text is the article as Blume sets any article (its paragraphs and lists at
 the measure; its tables, whose words stand in columns, at the column's width, their cells at 17px like any text to
 read), then the entry page's sections: Read and Used for (each entry the variants belong to, once, with its name,
 which leads to the entry, and what it is used for).
