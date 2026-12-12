@@ -1053,8 +1053,9 @@ function hasFocusFallen(): boolean {
 /**
  * Reads where a control stands just before its press, with the pointer already on it (a mouse's hover has lifted it, as
  * it does for a reader whose pointer comes to rest there; the colours a hover lights are not waited for, since they
- * move nothing: {@link changesWhatIsRead}), notes what lies under the point ({@link noteUnderPoint}) and whether the
- * control holds the focus ({@link noteFocusOfPress}), and arms the first read of the press on the page's own clock
+ * move nothing: {@link changesWhatIsRead}), notes what lies under the point ({@link noteUnderPoint}), whether what the
+ * point hits is not drawn already ({@link isFadedUnderPoint}, read by {@link untilTakenOut}) and whether the control
+ * holds the focus ({@link noteFocusOfPress}), and arms the first read of the press on the page's own clock
  * ({@link armAnswer}).
  *
  * @param index - The control's number.
@@ -1071,6 +1072,11 @@ async function settleBefore(
 ): Promise<EdgesOf> {
   await animationsEnd(600, false)
   noteUnderPoint(pointLeftPx, pointTopPx)
+  // What the point hits before the press and is not drawn (a check box at no opacity over its chip) is no layer the press faded
+  document.documentElement.toggleAttribute(
+    'data-press-faded-before',
+    isFadedUnderPoint(pointLeftPx, pointTopPx),
+  )
   noteFocusOfPress(index)
   armAnswer(index, pointLeftPx, pointTopPx, settleMs)
   const box =
@@ -1321,7 +1327,9 @@ function isFadedUnderPoint(pointLeftPx: number, pointTopPx: number): boolean {
  * ({@link isFadedUnderPoint}), or until `restBy`. A read at rest that came after a dialog's 200ms close had ended and
  * before the frame in which Base UI takes the dialog out found no animation to wait for, read the dialog in its ending
  * style (opacity 0, 12px down) and named its own button as moved under the pointer (#902). A faded layer that the page
- * never takes out is read once `restBy` has come, and its move is named.
+ * never takes out is read once `restBy` has come, and its move is named. Where the point hit something not drawn before
+ * the press already ({@link settleBefore} notes it: a radio at no opacity over the chip that draws it, on the chroma
+ * ladder), that is no layer the press faded, and the read does not wait: it reached its bound on 22 of 1,636 presses so.
  *
  * Called by {@link readRested} once the press's animations have ended.
  *
@@ -1335,8 +1343,12 @@ async function untilTakenOut(
   pointTopPx: number,
   restBy: number,
 ): Promise<void> {
-  // Each frame is the page's chance to take the faded layer out
+  const wasFadedBefore = document.documentElement.hasAttribute(
+    'data-press-faded-before',
+  )
+  // Each frame is the page's chance to take out a layer that the press faded; one that stood faded before is no sign
   while (
+    !wasFadedBefore &&
     isFadedUnderPoint(pointLeftPx, pointTopPx) &&
     performance.now() < restBy
   ) {
