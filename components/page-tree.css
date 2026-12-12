@@ -107,11 +107,14 @@
 
 /* A row of the first level stands under no name: it goes out at the top edge of the box that scrolls the tree, under
    the top bar or the menu's sections, and from the moment that edge reaches its words until it has gone the row draws a
-   cover of its own over the part the edge leaves (a link's `::after`, a group's name's `::before`), on the same scroll
-   timeline and from keyframes written the same way (`tree-covers.ts`; a view timeline on each row was drawn a frame late,
-   #708). A press on such a row while it is covered opens nothing (`tree-covers.ts`), and the cover shows no hand. Such a
-   link clips its words as Blume's `truncate` does, but with `clip`: `overflow: hidden` made the link a box that scrolls,
-   whose `scroll(nearest)` was its own, which never moves, so its cover never came (the review of #708). */
+   cover of its own over the whole of itself (a link's `::after`, a group's name's `::before`), which the box clips at its
+   edge, on the same scroll timeline (`tree-covers.ts`; a view timeline on each row was drawn a frame late, #708). The
+   cover's top stands at the row's top, above the edge: a cover that stopped at the edge left the foot of the words in the
+   box's first line of pixels whenever Chromium drew the rows a fraction of a pixel off the place the cover's height was
+   worked out for, as it does once a finger or a wheel leaves the tree between two whole pixels (#901). A press on such a
+   row while it is covered opens nothing (`tree-covers.ts`), and the cover shows no hand. Such a link clips its words as
+   Blume's `truncate` does, but with `clip`: `overflow: hidden` made the link a box that scrolls, whose `scroll(nearest)`
+   was its own, which never moves, so its cover never came (the review of #708). */
 [data-blume-nav-tree] > div > ul > li > a.blume-nav-link,
 [data-menu-tree] > ul > li > a.blume-nav-link {
   position: relative;
@@ -142,9 +145,7 @@
   background: var(--bg);
   cursor: auto;
   transform: scaleY(0);
-  transform-origin: bottom;
   animation-fill-mode: both;
-  animation-timing-function: linear;
   animation-timeline: scroll(nearest block);
 }
 
