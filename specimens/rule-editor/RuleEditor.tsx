@@ -40,7 +40,8 @@ import { StateKey } from './StateKey.tsx'
 
 /**
  * Rule editor, Smart folder rules: the rows that tell a smart folder which files belong in it, in a fake application. Each
- * row is a criterion pop-up, an operator pop-up and a value field with a minus and a plus at its end; a group above the
+ * row holds three controls, a pop-up for what to test, a second for how to compare it and a field for what to compare
+ * it with, then a minus and a plus; a group above the
  * rows says whether all, any or none of them must match, and rows can be grouped inside it. The list of files under
  * the rows follows every change, a plain sentence says what the rules mean, and a live region says what each action did and
  * how many files match. Everything works by mouse, by keyboard (the pop-ups are Base UI selects) and by finger.

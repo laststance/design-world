@@ -52,7 +52,7 @@ type SortDirection = 'ascending' | 'descending'
 /** What `aria-sort` says of a column header: its direction, or `none` for a column the rows are not sorted by. */
 export type AriaSort = SortDirection | 'none'
 
-/** The column the rows are sorted by and the way. */
+/** Which column orders the rows, and in which direction. */
 interface SortState {
   readonly column: ColumnId
   readonly direction: SortDirection

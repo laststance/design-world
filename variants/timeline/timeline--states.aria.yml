@@ -1,6 +1,6 @@
 - main:
   - heading "Rest" [level=2]
-  - paragraph: Each entry owns the line below its marker, and the line stops at the last one. The date sits across the line from the event.
+  - paragraph: Each entry owns the line below its marker, and the line stops at the last one. Each date stands opposite its event, with the line between them.
   - list:
     - listitem:
       - time: Mar 4

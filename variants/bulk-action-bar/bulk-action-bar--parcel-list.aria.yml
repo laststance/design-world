@@ -70,13 +70,13 @@
         - paragraph: "The keyboard is on the check box: a white outline stands off it, and Space ticks it."
       - listitem:
         - heading "Ticked row" [level=3]
-        - paragraph: A ticked box is white with a tick, and its row turns lighter. The bar says how many rows are ticked.
+        - paragraph: A ticked box is white with a tick, and its row turns lighter. The bar counts the ticked rows.
       - listitem:
         - heading "Mixed header box" [level=3]
         - paragraph: The check box of the header shows a dash while only some rows are ticked, and ticks every row when it is pressed.
       - listitem:
         - heading "Bar with actions" [level=3]
-        - paragraph: The count, the actions that apply to every ticked row and a Clear button that unticks them all.
+        - paragraph: The count, the actions for every ticked row, and Clear, which takes every tick away.
       - listitem:
         - heading "Action hover" [level=3]
         - paragraph: "The pointer is over an action of the bar: it turns lighter."

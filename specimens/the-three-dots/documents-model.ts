@@ -21,7 +21,7 @@ export type ActionId = (typeof ACTION_IDS)[number]
 interface DocumentAction {
   /** The action's id. */
   readonly id: ActionId
-  /** The words of its menu item: they end in an ellipsis where the command asks for more input before it finishes. */
+  /** The words of its menu item: they end in an ellipsis where the command needs a further answer before it is done. */
   readonly label: string
   /** The action as a plain verb, which the status line and the chosen row use. */
   readonly verb: string
