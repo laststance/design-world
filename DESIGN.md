@@ -88,7 +88,10 @@ time out instead of taking its token.
   sections, the field and "GitHub" it fits from 84rem (1,344px) alone, so from 64rem to 84rem "GitHub" gives way to it,
   as it gives way to Menu below 360px: where the bar is short of room, the part that the site's purpose needs least
   leaves first, and the footer links GitHub at every width. Meanwhile the pill takes 12px of side, as the bar's pills do
-  below 400px. Below 64rem "Connect your agent" is a row of the menu, under the sections. The current section has
+  below 400px. Below 64rem "Connect your agent" is a link of the menu after the sections: on a phone held upright from
+  360px it stands at the end of their last row, in the room their one column leaves, so that it takes none of the tree's
+  height (as a row of its own it left a touch screen of 390 by 844 a tree that no longer held the first level whole with
+  an About page's row, #853), and elsewhere it is a row under them. The current section has
   heavier type and a 2px white bar at the bar's lower edge, under its words. **Every control of the bar is a pill** ("The pill"): the name and the sections are pills with no ground of
   their own (`pill pill-bare`: transparent, 12px of side that a negative margin gives back, so that the bar's words
   stand where plain links would), so that one shape is the focus mark of the whole bar, a capsule 40px high at 12px
