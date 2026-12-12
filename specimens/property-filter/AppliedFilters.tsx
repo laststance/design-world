@@ -1,7 +1,9 @@
 import { Button } from '@base-ui/react/button'
+import { useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { listSlotsOf, slotIndexOf } from '../shared/held-rooms.ts'
+import { holdHeight, releaseHeight } from '../shared/hold-height.ts'
 import { useHeldRooms } from '../shared/use-held-rooms.ts'
 
 import {
@@ -59,6 +61,11 @@ export function Cross(): ReactElement {
  * The applied filters: one chip for each term the form asks for, each with a Remove button named after it, and
  * Clear all. Clear all is disabled while there is nothing to clear.
  *
+ * A pointer's removal leaves the chip's room in the list, and the list lets its rooms go when the pointer leaves it
+ * (a finger's, 1.5 seconds after its last removal). The section keeps the height it had for the press until Clear all,
+ * so that the list closing up moves nothing below it: the form's fields stand there, and a finger that taps one as the
+ * rooms go found it 108px higher in WebKit (#914).
+ *
  * The specimen draws it under the query line.
  *
  * @param props - The chips, whether Clear all is enabled and the handlers.
@@ -76,11 +83,13 @@ export function AppliedFilters({
   onClear,
 }: AppliedFiltersProps): ReactElement {
   const { rooms, holdRoom, clearRooms, boxProps } = useHeldRooms()
+  const sectionRef = useRef<HTMLElement>(null)
   const slots = listSlotsOf(chips, rooms)
   return (
     <section
       aria-labelledby="applied-heading"
       className="flex flex-col gap-2"
+      ref={sectionRef}
       {...boxProps}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -94,6 +103,8 @@ export function AppliedFilters({
           className={`${ACTION_BASE_CLASS} ${ACTION_CLASS}`}
           disabled={!canClear}
           onClick={() => {
+            // Clear all stands above the list, so the room the section kept goes with the rooms
+            releaseHeight(sectionRef.current)
             clearRooms()
             onClear()
           }}
@@ -127,8 +138,9 @@ export function AppliedFilters({
                   aria-label={`Remove ${slot.item.label}`}
                   className={CHIP_REMOVE_CLASS}
                   onClick={(event) => {
-                    // A pointer press holds the chip's room until the pointer leaves; a keyboard press moves focus directly
+                    // A pointer press holds the chip's room, and the section its height; a keyboard press moves focus directly
                     if (event.detail > 0) {
+                      holdHeight(sectionRef.current)
                       const rect = event.currentTarget
                         .closest('li')
                         ?.getBoundingClientRect()
