@@ -29,7 +29,7 @@
   - text: Keep a backup (locked on)
   - paragraph: Dimmed, skipped by Tab, and it ignores clicks.
   - heading "Error" [level=2]
-  - checkbox "I accept the team rules" [invalid]
+  - checkbox "I accept the team rules" [invalid] [required]
   - text: I accept the team rules
   - paragraph:
     - strong: "Error:"
