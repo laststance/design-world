@@ -3143,10 +3143,11 @@ flagged 31 and 6 other entries at three and four words in common and none of the
 retold, and 76 entries at two, one of the three among them, so the rule is held by the reviews of the deployed pages. Every live entry also names two sources or more under Read that the weekly link
 check reads (`READ_SOURCES_PER_ENTRY` of `lib/source-links.ts`): a source behind a bot wall is not read, so it vouches
 for nothing the run can see, and the run fails on an entry short of two, naming its file and each source with its
-verdict (#822). A source whose own host stops answering may stand as the Internet Archive's copy of its page (an
-address of `web.archive.org` with the day of the copy, its line under Read naming the copy), which the run reads as it
-reads any page: Olia Lialina's essay on the vernacular web, whose host timed out from 2026-12-12 (#849). A host that
-does not answer is no bot wall, and never goes into `BOT_WALL_HOSTS`.
+verdict (#822). A source whose own host stops answering gives way to another page that names the thing, opened and read
+before it is cited. The Internet Archive's copy is no such page: `web.archive.org` answered GitHub's runner with 429 on
+every try (#849: Olia Lialina's essay on the vernacular web, whose host timed out from 2026-12-12, gave way to Tatjana
+Seitz's essay of the Institute of Network Cultures). A host that does not answer is no bot wall, and never goes into
+`BOT_WALL_HOSTS`.
 
 And one of names: **a name leads to one thing**. An other name ("Also called") is never the name of another entry, in
 any letters, spaces or hyphens or as its plural (`DW1209`, `lib/catalog.test.ts`): the A to Z index lists every title and every other name,
