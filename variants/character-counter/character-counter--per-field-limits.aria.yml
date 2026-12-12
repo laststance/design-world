@@ -3,19 +3,19 @@
     - heading "Your name tag" [level=1]
     - text: Required Family name
     - paragraph: e.g. Brindle
-    - textbox "Required Family name"
+    - textbox "Required Family name" [required]
     - paragraph: 0 / 20
     - text: Required Given name
     - paragraph: e.g. Alder
-    - textbox "Required Given name"
+    - textbox "Required Given name" [required]
     - paragraph: 0 / 20
     - text: Required Family name, as it is said
     - paragraph: e.g. Brin-dul
-    - textbox "Required Family name, as it is said"
+    - textbox "Required Family name, as it is said" [required]
     - paragraph: 0 / 40
     - text: Required Given name, as it is said
     - paragraph: e.g. Awl-der
-    - textbox "Required Given name, as it is said"
+    - textbox "Required Given name, as it is said" [required]
     - paragraph: 0 / 40
     - button "Fill the boxes"
     - button "Overfill the boxes"
