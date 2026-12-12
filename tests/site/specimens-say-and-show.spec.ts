@@ -34,19 +34,19 @@ async function pressChip(page: Page, radioId: string): Promise<void> {
 }
 
 /**
- * Reads the rows of a picture of an element that hold a pixel of the colour given, from the element's top: the rows a
- * drawn line takes, whatever draws it (a border, a pseudo-element).
+ * Reads the rows of a picture of an element that hold a pixel of a pink line, from the element's top: the rows a drawn
+ * line takes, whatever draws it (a border, a pseudo-element). A pixel is the line's when its red stands 30 or more over
+ * its green and its blue, which stand within 30 of each other: WebKit blends a line that falls between two rows of
+ * pixels into both, at about half its colour.
  *
  * @param page - The page.
  * @param selector - The element to take the picture of.
- * @param isLineColour - Whether a pixel's red, green and blue are the line's.
- * @returns The page's y of each row that holds the colour, top first.
+ * @returns The page's y of each row that holds the line, top first.
  * @throws When the page cannot decode its own screenshot.
  */
-async function rowsPaintedIn(
+async function rowsOfAPinkLineIn(
   page: Page,
   selector: string,
-  isLineColour: { red: number; green: number; blue: number },
 ): Promise<number[]> {
   const element = page.locator(selector)
   const box = await element.boundingBox()
@@ -55,36 +55,36 @@ async function rowsPaintedIn(
     return []
   }
   const picture = await page.screenshot({ clip: box, scale: 'css' })
-  const rows = await page.evaluate(
-    async ({ encoded, colour }) => {
-      const response = await fetch(`data:image/png;base64,${encoded}`)
-      const bitmap = await createImageBitmap(await response.blob())
-      const context = new OffscreenCanvas(
-        bitmap.width,
-        bitmap.height,
-      ).getContext('2d')
-      // A page that cannot draw on a canvas cannot read its own screenshot
-      if (context === null) {
-        throw new Error('The page has no 2d canvas to decode its screenshot.')
-      }
-      context.drawImage(bitmap, 0, 0)
-      const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height)
-      /** Whether the pixel that starts at a place of the picture's data is within 24 of each of the line's values. */
-      const isLinePixel = (at: number): boolean =>
-        [colour.red, colour.green, colour.blue].every(
-          (value, channel) => Math.abs(Number(data[at + channel]) - value) < 24,
-        )
-      /** Whether a row of the picture holds a pixel of the line's colour. */
-      const holdsLine = (row: number): boolean =>
-        Array.from({ length: bitmap.width }, (_, column) => column).some(
-          (column) => isLinePixel((row * bitmap.width + column) * 4),
-        )
-      return Array.from({ length: bitmap.height }, (_, row) => row).filter(
-        holdsLine,
+  const rows = await page.evaluate(async (encoded) => {
+    const response = await fetch(`data:image/png;base64,${encoded}`)
+    const bitmap = await createImageBitmap(await response.blob())
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext(
+      '2d',
+    )
+    // A page that cannot draw on a canvas cannot read its own screenshot
+    if (context === null) {
+      throw new Error('The page has no 2d canvas to decode its screenshot.')
+    }
+    context.drawImage(bitmap, 0, 0)
+    const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height)
+    /** Whether the pixel that starts at a place of the picture's data is pink: red over a green and a blue alike. */
+    const isLinePixel = (at: number): boolean => {
+      const red = Number(data[at])
+      const green = Number(data[at + 1])
+      const blue = Number(data[at + 2])
+      return (
+        red - green >= 30 && red - blue >= 30 && Math.abs(green - blue) < 30
       )
-    },
-    { encoded: picture.toString('base64'), colour: isLineColour },
-  )
+    }
+    /** Whether a row of the picture holds a pixel of the line's colour. */
+    const holdsLine = (row: number): boolean =>
+      Array.from({ length: bitmap.width }, (_, column) => column).some(
+        (column) => isLinePixel((row * bitmap.width + column) * 4),
+      )
+    return Array.from({ length: bitmap.height }, (_, row) => row).filter(
+      holdsLine,
+    )
+  }, picture.toString('base64'))
   return rows.map((row) => Math.round(box.y + row))
 }
 
@@ -244,8 +244,9 @@ test('in a 342 px window every amount of the printed receipt stands at its rowâ€
   const gaps = await page.locator('.cp-slip').evaluate((slip) =>
     [...slip.querySelectorAll('.cp-lines > div')].map((row) => {
       const amount = row.querySelector('dd')?.getBoundingClientRect()
-      return Math.round(
-        row.getBoundingClientRect().right - (amount?.right ?? 0),
+      // A rounding of a hair less than none is no gap: Firefox gave -0
+      return (
+        Math.round(row.getBoundingClientRect().right - (amount?.right ?? 0)) + 0
       )
     }),
   )
@@ -265,11 +266,7 @@ for (const width of [342, 1280]) {
     await page.locator('.ratio-twin').scrollIntoViewIfNeeded()
 
     // Act
-    const line = await rowsPaintedIn(page, '.ratio-twin', {
-      red: 255,
-      green: 157,
-      blue: 157,
-    })
+    const line = await rowsOfAPinkLineIn(page, '.ratio-twin')
     const letterTops = await page
       .locator('.ratio-twin .cap')
       .evaluateAll((captions) =>
