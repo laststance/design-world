@@ -398,18 +398,25 @@ function isItemBox(
 }
 
 /**
- * Tells whether an area, or a box that holds it, is placed by an anchor (`position-area`, or a script that names the
- * room the window leaves it: Base UI's `--available-height`): its room is what the window leaves beside the anchor,
- * wherever the reader has scrolled the page, so its height follows the page's scroll (the HUD's settings card, menu
- * and panel, placed by their bar; the Edit menu, which ended through the words of its last row at the stage's foot,
- * #845).
+ * Tells whether the room of an area moves with something other than its own content: an area, or a box that holds it,
+ * placed by an anchor (`position-area`, or a script that names the room the window leaves it: Base UI's
+ * `--available-height`), whose room is what the window leaves beside the anchor wherever the reader has scrolled the
+ * page (the HUD's settings card, menu and panel, placed by their bar; the Edit menu, which ended through the words of
+ * its last row at the stage's foot, #845), or the body of a sheet that rests at more than one height (Base UI's drawer
+ * names the height it rests at, `--drawer-snap-point-offset`), whose room is the part of the sheet that shows (the
+ * bottom sheet's facts, a strip 24px tall with no sign at its peek height, #852).
  *
  * @param area - A scroll area.
- * @returns Whether the area's height follows where its anchor stands.
+ * @returns Whether the area's height follows where its anchor stands or the height its sheet rests at.
  */
-function isPlacedByAnAnchor(area: Element): boolean {
-  // A popup that a script places by its anchor names the room the window leaves it (Base UI's `--available-height`)
-  if (getComputedStyle(area).getPropertyValue('--available-height') !== '') {
+function hasRoomThatMoves(area: Element): boolean {
+  const style = getComputedStyle(area)
+  // A popup that a script places by its anchor names the room the window leaves it (Base UI's `--available-height`), and
+  // a sheet names the height it rests at, which every box inside it inherits
+  if (
+    style.getPropertyValue('--available-height') !== '' ||
+    style.getPropertyValue('--drawer-snap-point-offset') !== ''
+  ) {
     return true
   }
   // Up the chain of boxes, the area itself first
@@ -429,16 +436,17 @@ function isPlacedByAnAnchor(area: Element): boolean {
  * a single-line list row) and smaller than what the area scrolls, and the edge crosses what it draws: its ground, its
  * edges, its words or its picture. The wrapper that holds it all, a multi-line block of text, a line of code cut through
  * its letters, words kept for a screen reader and a box whose blank end alone the edge cuts say nothing. An item cut by
- * the edge of an area placed by an anchor says nothing either ({@link isPlacedByAnAnchor}): at another scroll of the page
- * the edge falls between two rows.
+ * the edge of an area whose room moves says nothing either ({@link hasRoomThatMoves}): at another scroll of the page, or
+ * at another height of its sheet, the edge falls between two rows.
  *
  * @param area - A scroll area.
  * @param axis - The axis it scrolls on.
  * @returns Whether an item of the area is cut by the edge.
  */
 function hasItemCutByEdge(area: Element, axis: 'x' | 'y'): boolean {
-  // Where the area's room follows the page's scroll, the edge that cuts a row at one scroll falls between two at another
-  if (isPlacedByAnAnchor(area)) {
+  // Where the area's room follows the page's scroll or its sheet's height, the edge that cuts a row at one falls between
+  // two at another
+  if (hasRoomThatMoves(area)) {
     return false
   }
   const end = visibleEndOf(area, axis)
@@ -612,7 +620,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   drawnExtentOf,
   isItemBox,
   isItemCutByEdge,
-  isPlacedByAnAnchor,
+  hasRoomThatMoves,
   hasItemCutByEdge,
   hasFadeAtEdge,
   hasScrollShadow,
