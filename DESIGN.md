@@ -1780,6 +1780,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   region of 553px, a phone's screen of 544px: `comparison-table/plans.html`, `landing-page/phone.html`) set
   `html { scroll-padding-block: 64px }` in their own style, the same 64px. `tests/site/specimen-keyboard.spec.ts` holds
   it: every stop lies inside the window.
+- **A box of a specimen that scrolls is no Tab stop of its own, and a row that a key brings into it stands whole** (#885).
+  Firefox makes a box that scrolls a Tab stop: the feed's box (`tabIndex={-1}` now, as `AppScreen`'s `main`) took the
+  Tab that the specimen's words send to the first article, and Page Down then scrolled the box past every article.
+  Firefox also scrolls a focused row only until part of it shows, whatever the scroll padding, so the fourth article
+  rested 29px under the box's foot fade: a row that a key moves the focus to is focused with `preventScroll` and brought
+  in by `scrollIntoView({ block: 'nearest' })`, which counts the 64px padding in every engine. The focus a key moves goes
+  through `handFocus` ("A focus that a script hands on says whose it is"): after a press on an article, Firefox gave a
+  plain `focus()` the press's lack of a ring. `tests/site/feed.spec.ts` holds the three in Chromium, Firefox and WebKit.
 - **A card or a bar fixed over the specimen never covers a control that the keyboard reaches.** A floating card (the
   scheduler's suggestion, the bulk action bar) lies over the part of the window that scrolls, and a control that the Tab
   key brought into view under it stands in plain sight and covered. The controls that can come to its place keep room
