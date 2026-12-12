@@ -24,6 +24,38 @@ async function startRecordingAnimations(page: Page): Promise<void> {
   await page.evaluate(() => {
     const seen = new Set<string>()
     Reflect.set(window, 'recordedAnimations', seen)
+    document.addEventListener(
+      'animationstart',
+      (started) => {
+        const style =
+          started.target instanceof Element
+            ? getComputedStyle(started.target, started.pseudoElement || null)
+            : null
+        const place =
+          style?.animationName.split(', ').indexOf(started.animationName) ?? -1
+        const valueAt = (list: string): string => {
+          const values = list.split(', ')
+          return values[place % values.length] ?? ''
+        }
+        // An animation the style no longer names, or one that a scroll drives, keeps no time to note
+        if (
+          style === null ||
+          place < 0 ||
+          (valueAt(style.getPropertyValue('animation-timeline')) || 'auto') !==
+            'auto'
+        ) {
+          return
+        }
+        const duration = valueAt(style.animationDuration)
+        const durationMs = duration.endsWith('ms')
+          ? Number.parseFloat(duration)
+          : Number.parseFloat(duration) * 1000
+        seen.add(
+          `${started.animationName}:${String(Number(durationMs.toFixed(2)))}`,
+        )
+      },
+      { capture: true },
+    )
     const record = (): void => {
       // Whatever runs on this frame in time is noted once, by its name and duration, however many frames it lasts
       for (const animation of document.getAnimations()) {

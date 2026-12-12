@@ -3727,7 +3727,10 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   walker's look in `tests/walk/walk-check.ts`). Whatever records the page's movements to judge them leaves it out by the
   same rule, since its duration is no time (Firefox gave a row of the page tree 4,310 ms, Chromium and WebKit `4.31%`):
   the recorder of `tests/site/motion.spec.ts`, whose page built wrong proves that a slide of 300 ms still counts and a
-  shade that follows a scroll does not (#705). One such animation for each open group, and not one for each row: two
+  shade that follows a scroll does not (#705), and which notes a CSS animation by the event that starts it as well as by
+  the frames, since a loaded runner can draw no frame in the whole life of a short one: in WebKit 27.2 the next page's
+  180 ms fade-in (`site-content-in`) started and ended between two frames in 4 of 20 moves on a busy Linux runner, both
+  its events sent at once, and the frames alone missed it (#912). One such animation for each open group, and not one for each row: two
   hundred of them made the main thread recompute every row's style in each frame of a change of page (#643).
 - A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
   160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
