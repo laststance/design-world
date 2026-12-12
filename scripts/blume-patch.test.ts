@@ -205,41 +205,72 @@ test("a change to the code that draws Blume's social cards gives every card a ne
     description:
       'An accordion is a vertical stack of headings that are each a button.',
   }
-  const copy = mkdtempSync(join(tmpdir(), 'blume-src-'))
+  // Two copies, at two places, of the card's layout (`og/`) and of a folder it imports from (`theme/`): 16 files. A copy
+  // of all 685 files of Blume's sources proved nothing more and took 4 to 7 s on a loaded Mac (#921)
+  const here = mkdtempSync(join(tmpdir(), 'blume-src-'))
+  const elsewhere = mkdtempSync(join(tmpdir(), 'blume-src-'))
 
   // Act
   const versions = (() => {
     try {
-      cpSync(fileURLToPath(BLUME_SOURCES), copy, { recursive: true })
+      // Each copy holds the same two folders
+      for (const copy of [here, elsewhere]) {
+        for (const folder of ['og', 'theme']) {
+          cpSync(
+            fileURLToPath(new URL(folder, BLUME_SOURCES)),
+            join(copy, folder),
+            { recursive: true },
+          )
+        }
+      }
       const installed = blume.getOgCardVersion()
-      const sameCode = blume.getOgCardVersion(copy)
-      writeFileSync(
-        join(copy, 'theme', 'palette.ts'),
-        `${readFileSync(join(copy, 'theme', 'palette.ts'), 'utf8')}\n// Another accent.\n`,
+      const installedNamed = blume.getOgCardVersion(
+        fileURLToPath(BLUME_SOURCES),
       )
-      const changedImport = blume.getOgCardVersion(copy)
+      const sameCode = blume.getOgCardVersion(here)
+      const sameCodeElsewhere = blume.getOgCardVersion(elsewhere)
       writeFileSync(
-        join(copy, 'og', 'card.ts'),
-        `${readFileSync(join(copy, 'og', 'card.ts'), 'utf8')}\n// Another way to draw a card.\n`,
+        join(here, 'theme', 'palette.ts'),
+        `${readFileSync(join(here, 'theme', 'palette.ts'), 'utf8')}\n// Another accent.\n`,
       )
-      const changedCard = blume.getOgCardVersion(copy)
-      return { installed, sameCode, changedImport, changedCard }
+      const changedImport = blume.getOgCardVersion(here)
+      writeFileSync(
+        join(here, 'og', 'card.ts'),
+        `${readFileSync(join(here, 'og', 'card.ts'), 'utf8')}\n// Another way to draw a card.\n`,
+      )
+      const changedCard = blume.getOgCardVersion(here)
+      return {
+        installed,
+        installedNamed,
+        sameCode,
+        sameCodeElsewhere,
+        changedImport,
+        changedCard,
+      }
     } finally {
-      rmSync(copy, { recursive: true, force: true })
+      rmSync(here, { recursive: true, force: true })
+      rmSync(elsewhere, { recursive: true, force: true })
     }
   })()
   const keys = {
-    installed: await cache.cardCacheKey(versions.installed, card),
     sameCode: await cache.cardCacheKey(versions.sameCode, card),
+    sameCodeElsewhere: await cache.cardCacheKey(
+      versions.sameCodeElsewhere,
+      card,
+    ),
     changedImport: await cache.cardCacheKey(versions.changedImport, card),
     changedCard: await cache.cardCacheKey(versions.changedCard, card),
   }
 
   // Assert
   expect(versions.installed).toMatch(/^2\.2\.7\+src\.[0-9a-f]{16}$/u)
-  expect(versions.sameCode).toBe(versions.installed)
-  expect(new Set(Object.values(versions)).size).toBe(3)
-  expect(keys.sameCode).toBe(keys.installed)
+  expect(versions.installedNamed).toBe(versions.installed)
+  expect(versions.sameCodeElsewhere).toBe(versions.sameCode)
+  expect(
+    new Set([versions.sameCode, versions.changedImport, versions.changedCard])
+      .size,
+  ).toBe(3)
+  expect(keys.sameCodeElsewhere).toBe(keys.sameCode)
   expect(new Set(Object.values(keys)).size).toBe(3)
 })
 
