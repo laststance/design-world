@@ -120,9 +120,12 @@ test("an island whose markup is not the server's still reports that as React doe
 
   // Act
   hydrate(island)(Label, { words: 'Copied' }, {}, { client: 'load' })
-  await new Promise((resolve) => {
-    setTimeout(resolve, 50)
-  })
+  // React reports in a task of its own, which a loaded machine stretches past any fixed time: wait for the report (#915)
+  await expect
+    .poll(() => reported.mock.calls.length, {
+      message: "React's report of the hydration",
+    })
+    .toBeGreaterThan(0)
 
   // Assert
   expect(
