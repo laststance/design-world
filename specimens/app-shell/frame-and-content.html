@@ -428,10 +428,13 @@
     padding: 4px 6px;
     border-radius: 4px;
   }
+  /* The current row and tab are marked as a drawing marks them, with bold words beside or over a bar, never with a chip
+     of their own: a white chip in a picture looked like a control that a press would work (DESIGN.md, "A concept's
+     specimen is operated, and a drawn control works or is a picture"; #856, pr652-wd-101) */
   .sp .nv li.on {
-    background: #e6eeff;
-    color: #1a2438;
+    border-radius: 0;
     font-weight: 600;
+    box-shadow: inset 2px 0 0 #e6eeff;
   }
   .sp .nv li.sub {
     padding-left: 14px;
@@ -507,9 +510,9 @@
     border-radius: 999px;
   }
   .sp .bn span.on {
-    background: #e6eeff;
-    color: #1a2438;
+    border-radius: 0;
     font-weight: 600;
+    box-shadow: inset 0 -2px 0 #e6eeff;
   }
   .sp .app.small .ct {
     min-height: 3.5rem;

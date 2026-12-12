@@ -29,8 +29,9 @@ interface NoticeFocusPlaces {
  * modal's Decline on arrival) gave "Cookie settings" a ring. The move to "Cookie settings" asks for no scroll, since a
  * reader who answered stays where they are; "Cookie settings" brings itself into view when the focus it takes is the
  * keyboard's ({@link revealKeyboardFocus}), so that a keyboard reader who answered at the top of the page finds the
- * ring in the window. The move to the layer's first control scrolls: the card stands in the page above the footer, and
- * a reader who pressed "Cookie settings" lower down must find the control that has the focus in view.
+ * ring in the window. The move to the layer's first control asks for no scroll either: a card or a bar comes back
+ * docked at the window's foot, wherever the reader is, so the control that takes the focus is in view, and the page
+ * stays still under the "Cookie settings" just pressed (pr742-dr-105).
  *
  * It runs in a layout effect, in the commit that changes `isShown`, so that the move is made before the browser has
  * made the layer inert and before it paints: a layer that goes under reduced motion is taken out of the page in that
@@ -59,10 +60,11 @@ export function useNoticeFocus({
     if (wasShown === isShown) {
       return
     }
-    // The notice came back: a card's or a bar's first control takes the focus, as on arrival, scrolled into view
+    // The notice came back docked at the window's foot: its first control takes the focus, as on arrival, where it is
     if (isShown) {
       handFocus(
         slotRef.current?.querySelector<HTMLElement>('[data-specimen-start]'),
+        { preventScroll: true },
       )
       return
     }

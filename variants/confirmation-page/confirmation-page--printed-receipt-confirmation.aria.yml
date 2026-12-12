@@ -1,7 +1,7 @@
 - main:
   - region "Your Studio plan is active":
     - heading "Your Studio plan is active" [level=1]
-    - paragraph: Three seats, billed monthly. The receipt is printed beside this text and sent to your team's inbox.
+    - paragraph: Three seats, billed monthly. The receipt is printed on this page and sent to your team's inbox.
     - paragraph: £25.80 charged Next charge 4 January 2027 Paid with your saved card
     - link "Back to billing":
       - /url: "#cp-billing"

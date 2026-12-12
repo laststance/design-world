@@ -1,16 +1,4 @@
 - main:
-  - heading "The three shares" [level=2]
-  - img "A bar split into sixty, thirty and ten percent": 60 30 10
-  - paragraph:
-    - strong: Dominant, about 60
-    - text: "The quiet neutral base: page background, cards, table rows."
-  - paragraph:
-    - strong: Secondary, about 30
-    - text: "A supporting tone that gives structure: sidebar, header."
-  - paragraph:
-    - strong: Accent, about 10
-    - text: "The colour that points: the main action, the current item."
-  - paragraph: An accent works by being rare, so the ten is not a limit placed on it but the way it works. A brand colour usually lives in that ten.
   - 'heading "Try it: where the accent goes" [level=2]'
   - group "Accent":
     - text: Accent
@@ -27,6 +15,18 @@
   - img "A small app screen with a side column, a header and a body with a Save button, painted in the accent and the colours that the choices above set": Save
   - paragraph: Neutral body, blue structure about a third of the area, and amber on one button and the current item. The eye has one place to go.
   - paragraph: Squint at a screen, or drop it to greyscale, and see whether the thing you want looked at is still found first. With the accent rare the button is still the first thing found; with it everywhere the button is lost in the light grey.
+  - heading "The three shares" [level=2]
+  - img "A bar split into sixty, thirty and ten percent": 60 30 10
+  - paragraph:
+    - strong: Dominant, about 60
+    - text: "The quiet neutral base: page background, cards, table rows."
+  - paragraph:
+    - strong: Secondary, about 30
+    - text: "A supporting tone that gives structure: sidebar, header."
+  - paragraph:
+    - strong: Accent, about 10
+    - text: "The colour that points: the main action, the current item."
+  - paragraph: An accent works by being rare, so the ten is not a limit placed on it but the way it works. A brand colour usually lives in that ten.
   - heading "Count elements, not area" [level=2]
   - group "Two rows of ten coloured elements":
     - paragraph: 1 of 10 wears the accent

@@ -3,7 +3,11 @@ import type { ReactElement } from 'react'
 import { AppScreen } from '../shared/AppScreen.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
 
-import { DOCKED_CLASS, LIGHT_CARD_CLASS } from './class-names.ts'
+import {
+  CARD_DOCK_CLASS,
+  DOCKED_CLASS,
+  LIGHT_CARD_CLASS,
+} from './class-names.ts'
 import type { ConsentConfig } from './consent-config.ts'
 import { ConsentButton } from './ConsentButton.tsx'
 import { ConsentPage } from './ConsentPage.tsx'
@@ -38,7 +42,7 @@ function ThreeButtonNotice({ consent }: NoticeProps): ReactElement {
   return (
     <section
       aria-label="Cookie notice"
-      className={`${DOCKED_CLASS} bottom-4 mx-auto w-[min(33.75rem,calc(100%-2rem))] ${LIGHT_CARD_CLASS}`}
+      className={`${DOCKED_CLASS} ${CARD_DOCK_CLASS} mx-auto w-[min(33.75rem,calc(100%-2rem))] ${LIGHT_CARD_CLASS}`}
     >
       <p className="text-base leading-relaxed text-pretty">
         Pellwick Bakery uses cookies to keep your basket and, if you allow it,

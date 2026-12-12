@@ -6,6 +6,7 @@ import type { SpecimenProps } from '../specimen-state.ts'
 import { AnswerPair } from './AnswerPair.tsx'
 import {
   DARK_CARD_CLASS,
+  CARD_DOCK_CLASS,
   DOCKED_CLASS,
   NOTICE_TEXT_CLASS,
 } from './class-names.ts'
@@ -44,7 +45,7 @@ function IllustratedNotice({ consent }: NoticeProps): ReactElement {
   return (
     <section
       aria-label="Cookie notice"
-      className={`${DOCKED_CLASS} bottom-4 mr-4 ml-auto w-[min(32.5rem,calc(100%-2rem))] ${DARK_CARD_CLASS}`}
+      className={`${DOCKED_CLASS} ${CARD_DOCK_CLASS} mr-4 ml-auto w-[min(32.5rem,calc(100%-2rem))] ${DARK_CARD_CLASS}`}
     >
       <CookieMark className="size-20 text-sky-300" />
       <p className={`mt-3 ${NOTICE_TEXT_CLASS}`}>
