@@ -366,6 +366,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     for (const query of ['drawer', LONG_QUESTION]) {
       // Act
       await dialog.getByRole('combobox').fill(query)
+      await answerOfTheWordsTyped(dialog)
 
       // Assert
       const last = dialog.getByRole('option').last()
@@ -3552,6 +3553,33 @@ for (const [width, height] of [
       })
     },
   )
+}
+
+/**
+ * Waits until the search dialog has answered the words in its field: no typed query waits for the field to rest, and no
+ * answer is on its way (the dialog's own `settleTimer` and `answer`). Until then the list on screen answers the words
+ * before, and every list ends with the link to browse the Atlas, so a read of the last row passed on the list of
+ * "drawer", and the press on it came as the answer to the long question replaced the list 150ms after the field was
+ * filled: the press went to no row, and the page stayed where it was (Firefox on Linux, one run in ten, #850).
+ *
+ * The test of the link that ends every list calls it after each query it types.
+ *
+ * @param dialog - The search dialog.
+ * @returns Nothing, once the list on screen answers the words in the field.
+ */
+async function answerOfTheWordsTyped(dialog: Locator): Promise<void> {
+  await expect
+    .poll(async () =>
+      dialog.evaluate((element) => {
+        const dialogHost = element.closest('blume-search')
+        return (
+          dialogHost !== null &&
+          Reflect.get(dialogHost, 'settleTimer') === undefined &&
+          Reflect.get(dialogHost, 'answer') === undefined
+        )
+      }),
+    )
+    .toBe(true)
 }
 
 /**
