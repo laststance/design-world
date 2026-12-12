@@ -64,7 +64,7 @@ test("a specimen page opened on its own ends with a pill that says its entry's n
   ).toBeVisible()
 })
 
-test("the pill says the entry's name after an arrow, 40px high for a mouse", async ({
+test("the pill says the entry's name after an arrow, 44px high for a mouse as for a finger", async ({
   page,
 }) => {
   // Arrange
@@ -82,7 +82,7 @@ test("the pill says the entry's name after an arrow, 40px high for a mouse", asy
   )
   // A short sample leaves the pill in the first window, under it
   await expect(link).toBeInViewport()
-  expect((await link.boundingBox())?.height).toBe(40)
+  expect((await link.boundingBox())?.height).toBe(44)
 })
 
 // protects=the stage and the stills show the specimen alone, under the entry's own name; fails_when=the pill shows in a

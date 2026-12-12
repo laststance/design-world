@@ -244,14 +244,15 @@ const { title } = Astro.props
 
   /* The band's height: the pill and 16px over and under it */
   :root {
-    --specimen-entry-height: 72px;
+    --specimen-entry-height: 76px;
   }
 
+  /* 44px for a finger and a mouse alike: every control of a specimen page takes a press over 44 by 44 px in every window */
   .specimen-entry-link {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 40px;
+    height: 44px;
     padding: 0 16px;
     border-radius: 999px;
     background: #2e2e2e;
@@ -264,17 +265,6 @@ const { title } = Astro.props
 
   .specimen-entry-arrow {
     color: #b6b6b6;
-  }
-
-  /* A finger's target is 44px, a mouse's 40px, as the site's pill */
-  @media (any-pointer: coarse) {
-    :root {
-      --specimen-entry-height: 76px;
-    }
-
-    .specimen-entry-link {
-      min-height: 44px;
-    }
   }
 
   /* Under a pointer the pill is a shade lighter, and a press darkens it, as the site's pill; a tap leaves nothing lit */
