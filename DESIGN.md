@@ -4198,7 +4198,13 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   choices (a fieldset in a flex row, a set beside its label, sized by their content) hands the rule its own width
   back, and the rule stood the split screen's ratios, the breakout's backgrounds, the catalogue's views and the
   settings' text sizes in a column at every width. Such a group's choices read the width of its holder instead, a
-  container (`container-type: inline-size` on the holder, `calc((<length> - 100cqw) * 999)` on the choices). A ring
+  container (`container-type: inline-size` on the holder, `calc((<length> - 100cqw) * 999)` on the choices). The read
+  finds a row's room by widening its choices for a moment and taking the inner width of the nearest box above it that
+  kept its width, and it holds every grid above the row whose least width is its content's (`min-width: auto`) to none
+  while it does: WebKit 27.2 takes the cards' content as the least width of a grid of cards (`repeat(auto-fit,
+minmax(min(100%, 16rem), 1fr))`, an item of the page's own grid), and the read took the page's 294px for the card's
+  260px and named the tabs' and the HUD panel's states, whose rows rightly stand in a column there (#911,
+  `tests/site/specimen-fit.ts`). A ring
   that a chip draws at rest (the rule "A choice changes no chip's width or place") takes its room from the chip's
   padding and gap, 2px less on the ring's side than after the words, or is drawn at 8px, so that a row that stood in
   one row before the ring still does. A word of a control never breaks inside itself to make a row fit
