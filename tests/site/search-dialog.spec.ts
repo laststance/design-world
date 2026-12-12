@@ -8,7 +8,7 @@ import { entryStates } from './content-state.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { contrastOutside } from './page-contrast.ts'
 import { colourAt, paintedPictureOf } from './painted-picture.ts'
-import { pressTab, pressTabToControl } from './tab-key.ts'
+import { pressTab } from './tab-key.ts'
 
 /** A query that no page of the site matches: it has no word the index knows. */
 const MISS_QUERY = 'zxqvj kwpf'
@@ -384,6 +384,44 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(page).toHaveURL(/\/atlas$/u)
   })
 
+  // A card: protects = a press that comes down while the meaning layer answers the list again keeps the row it came down
+  // on, so that its release opens it (#853: in Firefox the list was replaced between the press and its release, and the
+  // browse link took the reader nowhere); fails_when = the refine replaces the rows after a press; no_claim = the order
+  // the refine gives a list nobody has moved in, which the ranking's own tests read.
+  test('a press that comes down while the meaning layer answers the list again keeps its row, so that the row opens', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill(LONG_QUESTION)
+    const browse = dialog.getByRole('option').last()
+    await expect(browse).toHaveText('Browse the areas of the Atlas')
+
+    // Act
+    // The order of run 48918687329, forced: the refine starts as the layer's arrival starts it, the press comes down on
+    // the row, and the refine's answer comes in after it. The refine's own promise says when it has answered.
+    const isRowKept = await browse.evaluate(async (row) => {
+      const dialogHost = row.closest('blume-search')
+      const refineList: unknown =
+        dialogHost === null ? undefined : Reflect.get(dialogHost, 'search')
+      // The dialog answers a refine through its own search
+      if (typeof refineList !== 'function') {
+        throw new Error('The search dialog has no search to refine its list')
+      }
+      const refine: unknown = Reflect.apply(refineList, dialogHost, [true])
+      row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+      await refine
+      return row.isConnected
+    })
+    await browse.click()
+
+    // Assert
+    expect(isRowKept).toBe(true)
+    await expect(page).toHaveURL(/\/atlas$/u)
+  })
+
   test('the arrows reach the closing link like any row, and while it is the current row the preview says where it leads', async ({
     page,
   }) => {
@@ -435,8 +473,8 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await dialog.getByRole('combobox').fill('drawer')
     const first = dialog.getByRole('option').first()
     await expect(first).toHaveText(/^\s*Drawer\s/u)
-    // Firefox stops on the list itself, a box that scrolls, before its first row
-    await pressTabToControl(page)
+    // One Tab from the field reaches the first row in every engine: the list's box is no stop of its own (#843)
+    await pressTab(page)
     await expect(first).toBeFocused()
     await page.keyboard.press('ArrowDown')
     await expect(dialog.getByRole('option').nth(1)).toHaveAttribute(
@@ -591,7 +629,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(page).toHaveURL(new RegExp(`${lastAddress ?? ''}$`, 'u'))
   })
 
-  test('the list is one Tab stop, its current row: from it the Tab key goes on to the chips past every other of the 48 rows, and Shift+Tab comes back to it (#807)', async ({
+  test('the list is one Tab stop, its current row: one Tab from the field reaches it in every engine, Firefox too, where the box that scrolls was a stop of its own, the next goes on to the chips past every other of the 48 rows, and Shift+Tab comes back to it (#807, #843: pr824-mi-101, pr824-vl-101, pr824-dr-101)', async ({
     page,
   }) => {
     // Arrange
@@ -605,26 +643,21 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       .first()
     await expect(firstChip).toHaveText(/^All \d+$/u)
     const current = dialog.locator('[role="option"][aria-selected="true"]')
-    // Firefox stops on the list itself, a box that scrolls, before its row
-    await pressTabToControl(page)
+
+    // Act
+    await pressTab(page)
+
+    // Assert
     await expect(current).toBeFocused()
 
     // Act
-    await pressTabToControl(page)
+    await pressTab(page)
 
     // Assert
     await expect(firstChip).toBeFocused()
 
     // Act
-    // Firefox stops on the list's own box, which scrolls, on the way back too: at most one stop more
-    for (
-      let stops = 0;
-      stops < 2 &&
-      !(await current.evaluate((row) => row === document.activeElement));
-      stops += 1
-    ) {
-      await pressTab(page, 'back')
-    }
+    await pressTab(page, 'back')
 
     // Assert
     await expect(current).toBeFocused()
@@ -854,6 +887,148 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(
       dialog.locator('[data-blume-search-preview] mark').first(),
     ).toBeVisible()
+  })
+
+  test('a design system\'s name typed whole puts its entry first: Atlassian\'s "Flag" lists Toast with the line that names it, and "Snackbar" and "Dialogs" keep Toast and Modal first (#842: pr836-dr-101, pr836-mi-101, pr836-vl-101, pr836-wd-101)', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const field = dialog.getByRole('combobox')
+    const firstRow = dialog.getByRole('option').first()
+
+    // Act
+    await field.fill('Flag')
+
+    // Assert
+    await expect(firstRow).toHaveText(/^\s*Toast\s/u)
+    await expect(firstRow.locator('.line-clamp-2')).toHaveText(
+      'Atlassian Design System: Flag',
+    )
+
+    // Act
+    await field.fill('Snackbar')
+
+    // Assert
+    await expect(firstRow).toHaveText(/^\s*Toast\s.*Snackbar/su)
+
+    // Act
+    await field.fill('Dialogs')
+
+    // Assert
+    await expect(firstRow).toHaveText(/^\s*Modal\s/u)
+  })
+
+  test("a row's line is the entry's own sentence that holds the word and never the line of a design system's name, while another part holds it: Button under \"button\" (#843, pr836-wd-102)", async ({
+    page,
+  }) => {
+    // Arrange
+    const copy = await (
+      await page.request.get('/atlas/components/button.md')
+    ).text()
+    const systemLines = (
+      /^In design systems:\n\n(?<lines>(?:- .+\n)+)/mu.exec(copy)?.groups
+        ?.lines ?? ''
+    )
+      .trim()
+      .split('\n')
+      .map((line) =>
+        line
+          .replace(/^- /u, '')
+          .replace(/\[(?<name>[^\]]+)\]\([^)]+\)/u, '$<name>'),
+      )
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill('button')
+    const firstRow = dialog.getByRole('option').first()
+    await expect(firstRow).toHaveText(/^\s*Button\s/u)
+    const line = firstRow.locator('.line-clamp-2')
+    await expect(line.locator('mark').first()).toBeVisible()
+    const lineText = (await line.innerText()).trim()
+
+    // Assert
+    expect(systemLines).toContain('Apple Human Interface Guidelines: Buttons')
+    expect(systemLines).not.toContain(lineText)
+    expect(lineText).toMatch(/\bbutton\b/iu)
+  })
+
+  test('the preview opens on the definition and goes on to the part that holds the match from its label, never in the middle of a list, at 768 and 1280px: Close button and Bottom sheet under "drawer" (#843, pr824-wd-101)', async ({
+    page,
+  }) => {
+    // Arrange
+    const definitionOf = async (id: string): Promise<string> =>
+      /^description: '(?<text>.+)'$/mu.exec(
+        await (await page.request.get(`/atlas/components/${id}.md`)).text(),
+      )?.groups?.text ?? ''
+    const closeButton = await definitionOf('close-button')
+    const bottomSheet = await definitionOf('bottom-sheet')
+    const seen: Record<string, string[]> = {}
+
+    // Act
+    for (const viewport of [
+      { width: 1280, height: 800 },
+      { width: 768, height: 1024 },
+    ]) {
+      await page.setViewportSize(viewport)
+      await page.goto('/')
+      await page.keyboard.press('Control+k')
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      await dialog.getByRole('combobox').fill('drawer')
+      const rows = dialog.getByRole('option')
+      await expect(rows.first()).toHaveText(/^\s*Drawer\s/u)
+      const titles = await rows.evaluateAll((elements) =>
+        elements.map(
+          (element) =>
+            element.querySelector('.truncate')?.textContent.trim() ?? '',
+        ),
+      )
+      // Each of the two entries the review read, made the current row by the arrow keys
+      for (const title of ['Close button', 'Bottom sheet']) {
+        const index = titles.indexOf(title)
+        // Down the list to the entry's row, one row a key
+        for (let steps = 0; steps < index; steps += 1) {
+          await page.keyboard.press('ArrowDown')
+        }
+        await expect(
+          dialog.locator('[role="option"][aria-selected="true"]'),
+        ).toHaveText(new RegExp(`^\\s*${title}\\s`, 'u'))
+        const lines = dialog.locator(
+          '[data-blume-search-preview] [data-preview-line]',
+        )
+        await expect(lines.first()).toHaveText(
+          title === 'Close button' ? closeButton : bottomSheet,
+        )
+        seen[`${title} at ${String(viewport.width)}`] = (
+          await lines.allInnerTexts()
+        )
+          .slice(0, 2)
+          .map((text) => text.replace(/\s+/gu, ' ').trim())
+        // Back up to the first row, so that the next entry is counted from it
+        for (let steps = 0; steps < index; steps += 1) {
+          await page.keyboard.press('ArrowUp')
+        }
+      }
+    }
+
+    // Assert
+    expect(closeButton.length).toBeGreaterThan(40)
+    expect(seen).toEqual({
+      'Close button at 1280': [closeButton, 'Used for'],
+      'Bottom sheet at 1280': [
+        bottomSheet,
+        'Also called Half sheet, Modal sheet.',
+      ],
+      'Close button at 768': [closeButton, 'Used for'],
+      'Bottom sheet at 768': [
+        bottomSheet,
+        'Also called Half sheet, Modal sheet.',
+      ],
+    })
   })
 
   test('the search button starts the index on its way when a mouse hovers it, before any press, and the meaning layer only when the dialog opens', async ({

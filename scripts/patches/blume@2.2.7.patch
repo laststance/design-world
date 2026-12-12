@@ -279,7 +279,7 @@ index 9e2e0c20ace2e4967772ece08395b2731e414417..a39ed5241d5c735e72b0982d39a20c92
    for (const route of data.routes) {
      add(
 diff --git a/dist/types/components/layout/search/types.d.ts b/dist/types/components/layout/search/types.d.ts
-index 335ff4e22c00fc4f59db2d033f7b7debe6ef0f18..eec81462ca888a0253fad90bd2da47b1ff1c3915 100644
+index 335ff4e22c00fc4f59db2d033f7b7debe6ef0f18..79c444f6c5c37d592f3fe712322a5809525ad9d1 100644
 --- a/dist/types/components/layout/search/types.d.ts
 +++ b/dist/types/components/layout/search/types.d.ts
 @@ -26,6 +26,13 @@ export interface SectionCount {
@@ -309,7 +309,7 @@ index 335ff4e22c00fc4f59db2d033f7b7debe6ef0f18..eec81462ca888a0253fad90bd2da47b1
  export declare const SEARCH_LIMIT = 12;
  /**
   * How many ranked matches the static providers pull before filtering, so the
-@@ -102,14 +113,33 @@ export declare const highlight: (text: string, query: string) => string;
+@@ -102,14 +113,39 @@ export declare const highlight: (text: string, query: string) => string;
  export declare const sanitizeExcerpt: (html: string) => string;
  /**
   * A plain-text window around the first query match, fenced with ellipses.
@@ -331,9 +331,15 @@ index 335ff4e22c00fc4f59db2d033f7b7debe6ef0f18..eec81462ca888a0253fad90bd2da47b1
 + * A page's plain text without what is for a coding agent (a label and an
 + * address alone, on a line or at its end), so that neither a row's excerpt nor
 + * the preview shows an address that the page does not.
++ */
++export declare const withoutAgentLines: (text: string) => string;
++/**
++ * The window of a page's plain text that the preview pane shows: the page's
++ * first line, an entry's definition, then the part that holds the first match,
++ * opened on the label that heads it.
   */
 -export declare const matchSnippet: (text: string, query: string, radius: number) => string;
-+export declare const withoutAgentLines: (text: string) => string;
++export declare const previewWindow: (text: string, query: string) => string;
  /** Build the excerpt shown under a result title. */
  export declare const excerptFor: (description: string, content: string, query?: string) => string;
  /**
@@ -379,7 +385,7 @@ index 09bbc0d09010eeff45e9874dff7ba7cf32c980c7..d58497655f6aa1cc06da1d82803da96b
                  "claude-code": "claude-code";
 diff --git a/dist/types/search/meaning.d.ts b/dist/types/search/meaning.d.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..373f539ec50df1a6520a217a7e505a476320b32f
+index 0000000000000000000000000000000000000000..528c437a015bfa98061888ab687a640aaab035b6
 --- /dev/null
 +++ b/dist/types/search/meaning.d.ts
 @@ -0,0 +1,234 @@
@@ -556,8 +562,8 @@ index 0000000000000000000000000000000000000000..373f539ec50df1a6520a217a7e505a47
 +    readonly value: number;
 +    /**
 +     * How well the page is named by the question: 3 for the page the question is the name of, 2 for a page it is another
-+     * name of, 1 for a page whose title holds it, 0 for the rest. A page of a higher tier stays above every page of a
-+     * lower one.
++     * name of, 1.5 for a page a design system calls by it, 1 for a page whose title holds it, 0 for the rest. A page of
++     * a higher tier stays above every page of a lower one.
 +     */
 +    readonly tier: number;
 +}
@@ -618,7 +624,7 @@ index 0000000000000000000000000000000000000000..373f539ec50df1a6520a217a7e505a47
 + */
 +export declare const holdsJapanese: (term: string) => boolean;
 diff --git a/dist/types/search/orama-index.d.ts b/dist/types/search/orama-index.d.ts
-index 2ec5e638d061db890393322af2cc09a3364224c6..3a907e2b5e7e1df50a01aa0533d621e5a2053285 100644
+index 2ec5e638d061db890393322af2cc09a3364224c6..f174bfa5a495eee666854902baad47f8e9eb0349 100644
 --- a/dist/types/search/orama-index.d.ts
 +++ b/dist/types/search/orama-index.d.ts
 @@ -1,3 +1,4 @@
@@ -633,7 +639,7 @@ index 2ec5e638d061db890393322af2cc09a3364224c6..3a907e2b5e7e1df50a01aa0533d621e5
 +/** A page of the words' ranking with the value it was ranked by. */
 +export interface ScoredDoc {
 +    document: OramaDoc;
-+    /** How well the question names the page, from 3 (its title, or a Japanese name it holds) to 0. */
++    /** How well the question names the page, from 3 (its title, or a Japanese name it holds) through 1.5 (a design system's name of it) to 0. */
 +    tier: number;
 +    /** The page's value in the ranking by words, which the fusion with the meaning reads. */
 +    value: number;
@@ -911,10 +917,10 @@ index f82d4b4434b0c405de38a0fa8c196df787fd3340..6d9fe9c8a6c604391a8d54cb8a69e671
  </style>
  
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
-index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4cad486e62 100644
+index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea06f60fd4f 100644
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
-@@ -138,12 +138,36 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -138,12 +138,40 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          type="search"
        />
        <kbd class={`${kbd} text-[0.7rem]`}>Esc</kbd>
@@ -927,12 +933,16 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
        data-blume-search-grid
      >
        <div class="flex min-h-0 flex-col md:border-border md:border-e">
++        {/* No Tab stop of its own: Firefox makes a box that scrolls one, so the
++            Tab key from the field stopped on the whole list before its current
++            row, which is the list's one stop. */}
 +        <div
 +          aria-label={s.label}
 +          class="min-h-0 flex-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-2"
 +          data-blume-search-results
 +          id="blume-search-listbox"
 +          role="listbox"
++          tabindex="-1"
 +        >
 +        </div>
 +        {/* A status that is always in the page, empty while it has nothing to
@@ -951,7 +961,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
          {/* The cap shows two full rows of pills plus most of a third as the
              scroll cue: pills are 26px (PILL_BASE below: text-xs, py-1, 1px
              border — change that string and this cap together) on a 32px pitch
-@@ -154,25 +178,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -154,25 +182,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
              the arithmetic holds for long section labels; one wider than the
              column is clipped rather than growing a horizontal bar. */}
          <div
@@ -978,7 +988,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
        </div>
        <div
          class="hidden min-h-0 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-5 md:block"
-@@ -180,6 +190,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -180,6 +194,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        >
        </div>
      </div>
@@ -1009,7 +1019,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
      <div
        class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"
      >
-@@ -211,7 +245,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -211,7 +249,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            <span />
          )
        }
@@ -1018,7 +1028,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
          <span class="flex items-center gap-1">
            <kbd class={`${kbd} text-[0.65rem]`}>↑</kbd>
            <kbd class={`${kbd} text-[0.65rem]`}>↓</kbd>
-@@ -243,19 +277,27 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -243,19 +281,25 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
    <script>
      import { navigate } from "astro:transitions/client";
      import { chromeIcons as icons } from "../../theme/chrome-icons.ts";
@@ -1031,10 +1041,8 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
      import type { SearchTracker } from "./search/analytics.ts";
 -    import { highlight, matchSnippet } from "./search/types.ts";
 +    import {
-+      matchSnippet,
-+      PREVIEW_LENGTH,
-+      PREVIEW_RADIUS,
 +      previewHtml,
++      previewWindow,
 +      SEARCH_LIMIT,
 +    } from "./search/types.ts";
      import type { SearchFn, SearchHit } from "./search/types.ts";
@@ -1049,7 +1057,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
        url?: string;
      }
  
-@@ -267,7 +309,34 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -267,7 +311,34 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        label: string;
      }
  
@@ -1084,7 +1092,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
      const ROW_CLASS =
        "flex w-full cursor-pointer items-start gap-2.5 rounded-blume border border-transparent px-2.5 py-2 text-start text-inherit transition-colors hover:no-underline";
      // A transparent border sits on every row so selecting one only recolors it
-@@ -325,6 +394,22 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -325,6 +396,22 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        return searchClient;
      };
  
@@ -1107,7 +1115,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
      class BlumeSearch extends HTMLElement {
        dialog!: HTMLDialogElement;
        input!: HTMLInputElement;
-@@ -333,6 +418,8 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -333,6 +420,8 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        results!: HTMLElement;
        message!: HTMLElement;
        preview!: HTMLElement;
@@ -1116,7 +1124,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
        searchFn: SearchFn | null = null;
        /** Records settled queries and picked results (search/analytics.ts). */
        tracker!: SearchTracker;
-@@ -342,12 +429,37 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -342,12 +431,37 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        loading = false;
        assistantEnabled = false;
        popular: PopularPage[] = [];
@@ -1154,7 +1162,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
        /** Monotonic id source for option rows (aria-activedescendant). */
        optionSeq = 0;
        previewOn = true;
-@@ -370,6 +482,28 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -370,6 +484,28 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        version = "";
        allVersions = false;
  
@@ -1183,7 +1191,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
        // Document-level, so it outlives this element unless removed: each
        // client-router swap rebuilds the header (and this element with it), and
        // an orphaned copy would keep toggling a dialog that is no longer in the
-@@ -428,6 +562,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -428,6 +564,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.results = this.querySelector("[data-blume-search-results]")!;
          this.message = this.querySelector("[data-blume-search-message]")!;
          this.preview = this.querySelector("[data-blume-search-preview]")!;
@@ -1194,7 +1202,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
          this.assistantEnabled = this.hasAttribute("data-ask");
          // `search.analytics.queries: false` keeps query text off providers.
          this.tracker = createSearchTracker(track, {
-@@ -442,6 +580,31 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -442,6 +582,31 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          } catch {
            this.popular = [];
          }
@@ -1226,7 +1234,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
  
          this.previewOn = readStorage("blume-search-preview") !== "0";
          this.applyPreviewState();
-@@ -503,16 +666,60 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -503,16 +668,60 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            "click",
            () => this.open()
          );
@@ -1288,7 +1296,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
          });
          this.dialog.addEventListener("click", (event) => {
            if (event.target === this.dialog) {
-@@ -523,6 +730,9 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -523,6 +732,9 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
  
        disconnectedCallback() {
          document.removeEventListener("keydown", this.#onDocumentKeydown);
@@ -1298,7 +1306,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
          this.unlockPageScroll();
        }
  
-@@ -542,32 +752,61 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -542,32 +754,61 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          if (this.dialog.open) {
            return;
          }
@@ -1376,7 +1384,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
        lockPageScroll() {
          document.documentElement.setAttribute("data-blume-search-dialog-open", "");
        }
-@@ -576,20 +815,94 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -576,20 +817,94 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          document.documentElement.removeAttribute("data-blume-search-dialog-open");
        }
  
@@ -1476,7 +1484,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
            }
          } else if (
            (event.key === "j" || event.key === "J") &&
-@@ -600,19 +913,126 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -600,19 +915,126 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          }
        }
  
@@ -1485,9 +1493,8 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
          this.message.textContent = text;
 -        this.message.hidden = !text;
 +        this.message.classList.toggle("py-6", Boolean(text));
-       }
- 
--      async render() {
++      }
++
 +      // A search that found nothing: the site's `miss` slot in place of the
 +      // grid, with the query written into each element that echoes it; Blume's
 +      // one line when the site gave the slot nothing.
@@ -1527,8 +1534,9 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
 +          return;
 +        }
 +        this.showPanel("[data-blume-search-failure]");
-+      }
-+
+       }
+ 
+-      async render() {
 +      // Shows the site's panel in the place of the grid with only its part that `selector` marks; a panel with no marked
 +      // parts is shown whole.
 +      showPanel(selector: string) {
@@ -1609,7 +1617,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
  
          if (!query) {
            this.renderFilters([]);
-@@ -627,11 +1047,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -627,11 +1049,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            if (this.loading) {
              // Typing while the first-open load (client import + index fetch)
              // is still in flight: the dev-only hint would be wrong in
@@ -1625,7 +1633,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
            }
            return;
          }
-@@ -649,11 +1069,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -649,11 +1071,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            });
          } catch {
            // A hosted provider can reject (network error, outage); the results
@@ -1640,10 +1648,20 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
            }
            return;
          }
-@@ -664,6 +1085,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -664,6 +1087,20 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            return;
          }
  
++        // A refine that the reader overtook while it answered keeps the list on screen: a press, a key or a pointer that
++        // moved in the list, or a focus that left the field, since it began. A row replaced under a press takes no
++        // click: the press came down on the old row and goes up on the new one (Firefox, issue #853).
++        if (
++          refine &&
++          (this.didMove || document.activeElement !== this.input)
++        ) {
++          return;
++        }
++
 +        if (refine) {
 +          clearList();
 +        }
@@ -1651,7 +1669,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
          // A section picked for an earlier query can be missing from the new
          // pool — and when the pool has fewer than two sections the pills that
          // would clear it are hidden too, so the stale filter would silently
-@@ -686,19 +1111,55 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -686,19 +1123,55 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            this.selectables.push(ask);
          }
  
@@ -1715,7 +1733,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
        }
  
        renderEmpty() {
-@@ -708,6 +1169,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -708,6 +1181,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            group.appendChild(ask.el);
            this.selectables.push(ask);
          }
@@ -1732,7 +1750,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
          if (this.popular.length > 0) {
            const group = this.addGroup(this.popularMsg);
            for (const page of this.popular) {
-@@ -793,6 +1264,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -793,6 +1276,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          return item;
        }
  
@@ -1754,7 +1772,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
        createHitRow(hit: SearchHit, query: string): Selectable {
          const el = document.createElement("a");
          // Index URLs are base-less logical routes; mount them under the
-@@ -845,12 +1331,35 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -845,12 +1343,35 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          // every row needs a stable id and an aria-selected to flip.
          item.el.setAttribute("role", "option");
          item.el.setAttribute("aria-selected", "false");
@@ -1792,7 +1810,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
            item.el.addEventListener("click", (event) => {
              event.preventDefault();
              this.activate(item);
-@@ -891,12 +1400,14 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -891,12 +1412,14 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            current.el.classList.remove(...ROW_ON);
            current.el.classList.add(...ROW_OFF);
            current.el.setAttribute("aria-selected", "false");
@@ -1807,7 +1825,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
          // Focus stays on the input; the selection is surfaced to assistive
          // tech through the active descendant.
          this.input.setAttribute("aria-activedescendant", next.el.id);
-@@ -914,7 +1425,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -914,7 +1437,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        }
  
        activate(item: Selectable) {
@@ -1821,7 +1839,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
            const query = this.input.value.trim();
            this.dialog.close();
            window.dispatchEvent(
-@@ -932,6 +1448,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -932,6 +1460,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            // Close first so the dialog isn't left open over the transition;
            // navigate() rides the client router (and falls back to a normal
            // full load on pages without it).
@@ -1829,7 +1847,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
            this.dialog.close();
            navigate(item.url);
          }
-@@ -946,6 +1463,17 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -946,14 +1475,26 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            return;
          }
          const item = this.selectables[this.selectedIndex];
@@ -1847,21 +1865,13 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..3202c00698b02ee44daa331907021d4c
          if (!item || item.kind !== "link" || !item.hit) {
            this.clearPreview();
            return;
-@@ -953,7 +1481,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+         }
          const hit = item.hit;
          const query = this.input.value.trim();
++        // The preview opens on the definition and goes on to the part that holds the match
          const body = hit.content
 -          ? highlight(matchSnippet(hit.content, query, 600), query)
-+          ? previewHtml(
-+              matchSnippet(
-+                hit.content,
-+                query,
-+                PREVIEW_RADIUS,
-+                true,
-+                PREVIEW_LENGTH
-+              ),
-+              query
-+            )
++          ? previewHtml(previewWindow(hit.content, query), query)
            : (hit.excerpt ?? "");
          this.preview.innerHTML = `
            <h3 class="m-0 mb-3 font-medium text-foreground text-lg ${MARK}">${hit.title}</h3>
@@ -1997,10 +2007,10 @@ index a5f293201411c863b30215678cac9ded502d5f00..c2ee941f5028bd4e3f9dd01d388c3cdd
    };
  };
 diff --git a/src/components/layout/search/types.ts b/src/components/layout/search/types.ts
-index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..2d0a9d9b4ab412de69b5b41641dafd0a31c543cf 100644
+index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e15683a75221a 100644
 --- a/src/components/layout/search/types.ts
 +++ b/src/components/layout/search/types.ts
-@@ -1,6 +1,16 @@
+@@ -1,6 +1,17 @@
  import { escape } from "html-escaper";
  
 -import { accentInsensitive } from "../../../search/fold.ts";
@@ -2014,11 +2024,12 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..2d0a9d9b4ab412de69b5b41641dafd0a
 +  foldSpelling,
 +  stemsOf,
 +  isDroppedLittleWord,
++  systemsPartOf,
 +} from "../../../search/words.ts";
  
  /** A single result rendered in the search dialog. */
  export interface SearchHit {
-@@ -32,6 +42,13 @@ export interface SectionCount {
+@@ -32,6 +43,13 @@ export interface SectionCount {
  export interface SearchResult {
    hits: SearchHit[];
    sections: SectionCount[];
@@ -2032,7 +2043,7 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..2d0a9d9b4ab412de69b5b41641dafd0a
  }
  
  /** A configured query function — the common contract every provider returns. */
-@@ -89,7 +106,11 @@ export const byBoost = <Match>(scored: ScoredMatch<Match>[]): Match[] =>
+@@ -89,7 +107,11 @@ export const byBoost = <Match>(scored: ScoredMatch<Match>[]): Match[] =>
      .toSorted((a, b) => b.score * (b.boost ?? 1) - a.score * (a.boost ?? 1))
      .map(({ match }) => match);
  
@@ -2045,7 +2056,7 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..2d0a9d9b4ab412de69b5b41641dafd0a
  export const SEARCH_LIMIT = 12;
  
  /**
-@@ -98,38 +119,149 @@ export const SEARCH_LIMIT = 12;
+@@ -98,38 +120,149 @@ export const SEARCH_LIMIT = 12;
   */
  export const RESULT_POOL = 48;
  
@@ -2193,6 +2204,14 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..2d0a9d9b4ab412de69b5b41641dafd0a
 -  const tokens = queryTokens(query);
 -  if (tokens.length === 0) {
 -    return escape(text);
+-  }
+-  const pattern = new RegExp(`(${tokens.join("|")})`, "giu");
+-  return text
+-    .split(pattern)
+-    .map((segment, index) =>
+-      index % 2 === 1 ? `<mark>${escape(segment)}</mark>` : escape(segment)
+-    )
+-    .join("");
 +  let marked = "";
 +  let cursor = 0;
 +  for (const [start, end] of matchRanges(text, query)) {
@@ -2203,19 +2222,12 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..2d0a9d9b4ab412de69b5b41641dafd0a
 +    const from = Math.max(start, cursor);
 +    marked += `${escape(text.slice(cursor, from))}<mark>${escape(text.slice(from, end))}</mark>`;
 +    cursor = end;
-   }
--  const pattern = new RegExp(`(${tokens.join("|")})`, "giu");
--  return text
--    .split(pattern)
--    .map((segment, index) =>
--      index % 2 === 1 ? `<mark>${escape(segment)}</mark>` : escape(segment)
--    )
--    .join("");
++  }
 +  return marked + escape(text.slice(cursor));
  };
  
  // Either a tag-shaped run — an opening `<` with a letter or `/` after it,
-@@ -165,51 +297,260 @@ export const sanitizeExcerpt = (html: string): string =>
+@@ -165,51 +298,316 @@ export const sanitizeExcerpt = (html: string): string =>
      .join("");
  
  /**
@@ -2300,6 +2312,11 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..2d0a9d9b4ab412de69b5b41641dafd0a
 -  if (index < 0) {
 -    const head = text.slice(0, radius).trim();
 -    return head.length < text.length ? `${head}…` : head;
+-  }
+-  const start = Math.max(0, index - Math.floor(radius / 3));
+-  const end = Math.min(text.length, start + radius);
+-  const slice = text.slice(start, end).trim();
+-  return `${start > 0 ? "…" : ""}${slice}${end < text.length ? "…" : ""}`;
 +  // Where the match begins, which the window keeps; the head of the text when nothing matches
 +  const keep = Math.max(0, matchIndex(text, query));
 +  let start = Math.max(0, keep - Math.floor(radius / 3));
@@ -2447,17 +2464,61 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..2d0a9d9b4ab412de69b5b41641dafd0a
 +  // The last line, or a line that is text: the part is the line
 +  if (lineEnd < 0 || !isLoneLabel(line)) {
 +    return line;
-   }
--  const start = Math.max(0, index - Math.floor(radius / 3));
--  const end = Math.min(text.length, start + radius);
--  const slice = text.slice(start, end).trim();
--  return `${start > 0 ? "…" : ""}${slice}${end < text.length ? "…" : ""}`;
++  }
 +  const nextEnd = text.indexOf("\n", end + 1);
 +  const next = text.slice(end + 1, nextEnd < 0 ? text.length : nextEnd).trim();
 +  return next === "" ? line : `${line} ${next}`;
  };
  
 -/** Build the excerpt shown under a result title. */
++/**
++ * The window of a page's plain text that the preview pane shows: it opens on
++ * the page's first line, an entry's definition, and goes on to the part that
++ * holds the first match. Where that part begins further down than a third of
++ * {@link PREVIEW_RADIUS} past the definition, the lines between are left out
++ * and the window goes on at the label that heads the part ("Not the same as",
++ * "Used for"); where the match's line stands as far below that label, the
++ * window goes on from the label at the match's line. So the pane always shows
++ * what the thing is, and never opens in the middle of a list with its label
++ * cut off ("Chip: a pill that holds a value…" under "drawer", where the window
++ * opened a third of {@link PREVIEW_RADIUS} before the match). A match far into
++ * a long line keeps a third of the window before it, which opens inside the
++ * line with `…`, as {@link matchSnippet} opens one. The window holds
++ * {@link PREVIEW_LENGTH} characters, cut between words.
++ */
++export const previewWindow = (text: string, query: string): string => {
++  const keep = matchIndex(text, query);
++  const definitionEnd = text.indexOf("\n");
++  // No match, a page of one line, or a match in its first line: one window from the page's first word
++  if (keep < 0 || definitionEnd < 0 || keep <= definitionEnd) {
++    return matchSnippet(text, query, PREVIEW_RADIUS, true, PREVIEW_LENGTH);
++  }
++  const matchLine = text.lastIndexOf("\n", keep - 1) + 1;
++  // The label that heads the match's part: the nearest line above the match's that is a label standing alone
++  let head = matchLine;
++  for (let line = matchLine; line > definitionEnd + 1; ) {
++    const above = text.lastIndexOf("\n", line - 2) + 1;
++    // A label that stands alone heads the lines under it
++    if (isLoneLabel(text.slice(above, line - 1))) {
++      head = above;
++      break;
++    }
++    line = above;
++  }
++  const reach = Math.floor(PREVIEW_RADIUS / 3);
++  // The definition, and the lines under it down to the part's label when they are few
++  const kept = [
++    text.slice(0, head - definitionEnd - 1 <= reach ? head : definitionEnd + 1),
++  ];
++  // The label, and the lines under it down to the match's when they are few
++  if (head < matchLine) {
++    const headEnd = text.indexOf("\n", head) + 1;
++    kept.push(text.slice(head, matchLine - headEnd <= reach ? matchLine : headEnd));
++  }
++  kept.push(matchSnippet(text.slice(matchLine), query, PREVIEW_RADIUS, true, PREVIEW_LENGTH));
++  return matchSnippet(kept.join(""), "", PREVIEW_LENGTH, false, PREVIEW_LENGTH);
++};
++
 +/**
 + * A part of a page's text that lists the other names of the thing, credits its
 + * maker or cites a source ("Also called: Push button.", "Credit: Made for this
@@ -2469,7 +2530,8 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..2d0a9d9b4ab412de69b5b41641dafd0a
 +/**
 + * Build the excerpt shown under a result title: a window of the one part of
 + * the page where the query matches ({@link partAt}), the first part that is
-+ * a sentence about the thing and not its other names, a credit or a citation
++ * a sentence about the thing and not its other names, what a design system
++ * calls it ({@link systemsPartOf}), a credit or a citation
 + * ({@link INCIDENTAL_PART}) unless only such a part matches, or, when the query
 + * matches nowhere in the text, the page's description or the head of its first
 + * part.
@@ -2481,12 +2543,19 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..2d0a9d9b4ab412de69b5b41641dafd0a
  ): string => {
 -  if (query && matchIndex(content, query) >= 0) {
 -    return matchSnippet(content, query, 160);
-+  const parts = query
-+    ? matchRanges(content, query).map(([start]) => partAt(content, start))
++  const found = query
++    ? matchRanges(content, query).map(([start]) => ({
++        part: partAt(content, start),
++        start,
++      }))
 +    : [];
-+  if (query && parts.length > 0) {
-+    const part =
-+      parts.find((candidate) => !INCIDENTAL_PART.test(candidate)) ?? parts[0];
++  const systems = systemsPartOf(content);
++  // A line of what a design system calls the thing names it and says nothing about it, as a line of other names does
++  const isIncidental = ({ part, start }: { part: string; start: number }): boolean =>
++    INCIDENTAL_PART.test(part) ||
++    (systems !== undefined && start >= systems.start && start < systems.end);
++  if (query && found.length > 0) {
++    const part = (found.find((candidate) => !isIncidental(candidate)) ?? found[0])?.part;
 +    return matchSnippet(part ?? "", query, 160);
    }
    if (description) {
@@ -2500,7 +2569,7 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..2d0a9d9b4ab412de69b5b41641dafd0a
  };
  
  /** Tally how many matches fall into each section, in first-seen order. */
-@@ -223,28 +564,57 @@ const countSections = (docs: IndexedDocument[]): SectionCount[] => {
+@@ -223,28 +621,57 @@ const countSections = (docs: IndexedDocument[]): SectionCount[] => {
    return [...counts].map(([label, count]) => ({ count, label }));
  };
  
@@ -2724,7 +2793,7 @@ index 46ae4afb41debb64c86f163ed05950a942fe4f18..9610f610b13f5cdcb4f3aa0c2a317e6a
   * A run of Latin letters and the marks on them (lowercase İ is i plus a
 diff --git a/src/search/meaning.ts b/src/search/meaning.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..cd824a14a2f4f13d2f2f7dfccfd3c3b62e4360d1
+index 0000000000000000000000000000000000000000..ec84a2700658c0527bb1e36825a0ae2fb5a5dd87
 --- /dev/null
 +++ b/src/search/meaning.ts
 @@ -0,0 +1,1425 @@
@@ -3282,8 +3351,8 @@ index 0000000000000000000000000000000000000000..cd824a14a2f4f13d2f2f7dfccfd3c3b6
 +  readonly value: number;
 +  /**
 +   * How well the page is named by the question: 3 for the page the question is the name of, 2 for a page it is another
-+   * name of, 1 for a page whose title holds it, 0 for the rest. A page of a higher tier stays above every page of a
-+   * lower one.
++   * name of, 1.5 for a page a design system calls by it, 1 for a page whose title holds it, 0 for the rest. A page of
++   * a higher tier stays above every page of a lower one.
 +   */
 +  readonly tier: number;
 +}
@@ -4154,10 +4223,10 @@ index 0000000000000000000000000000000000000000..cd824a14a2f4f13d2f2f7dfccfd3c3b6
 +  ];
 +};
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
-index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b2abf404d 100644
+index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012ec97c0a0 100644
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
-@@ -9,6 +9,28 @@ import type {
+@@ -9,6 +9,29 @@ import type {
  } from "@orama/orama";
  
  import { foldLatin, foldLatinTerm, stripSoftHyphens } from "./fold.ts";
@@ -4174,6 +4243,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
 +  isDroppedLittleWord,
 +  japaneseNameOf,
 +  synonymGroupsOf,
++  systemsPartOf,
 +} from "./words.ts";
 +import {
 +  RERANK_ROWS,
@@ -4186,7 +4256,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
  
  /**
   * The minimal document shape both the client-side search dialog and the
-@@ -39,6 +61,8 @@ export interface OramaDoc {
+@@ -39,6 +62,8 @@ export interface OramaDoc {
    boost?: number;
    /** Extra terms the page is found by (`search.keywords`). */
    keywords?: string[];
@@ -4195,7 +4265,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
  }
  
  const SCHEMA = {
-@@ -50,7 +74,12 @@ const SCHEMA = {
+@@ -50,7 +75,12 @@ const SCHEMA = {
    // serves every project's facet keys, with `containsAll` matching a filter
    // set. Derived from `facets` at insert time.
    facetTerms: "enum[]",
@@ -4209,7 +4279,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
    locale: "enum",
    route: "string",
    title: "string",
-@@ -65,7 +94,17 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
+@@ -65,7 +95,17 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
   * Title and description outrank body text, matching the search dialog; a
   * page's keywords count as much as its title, since its author chose them.
   */
@@ -4228,7 +4298,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
  
  /** Databases holding a boosted page, which rank by boosted score. */
  const boostedDatabases = new WeakSet<AnyOrama>();
-@@ -184,24 +223,180 @@ const BIGRAM_SCRIPTS =
+@@ -184,24 +224,180 @@ const BIGRAM_SCRIPTS =
  const TERM =
    /[\p{L}\p{M}\p{N}]+(?:(?:['’](?=\p{L})|(?<=\p{N})[.,](?=\p{N}))[\p{L}\p{M}\p{N}]+)*/gu;
  
@@ -4416,7 +4486,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
  /**
   * Emit every overlapping 2-character window of `run`, or the lone character.
   * Windows are cut by code point: an ideograph outside the basic plane is a
-@@ -352,11 +547,102 @@ const dispatchingTokenizer = (
+@@ -352,11 +548,102 @@ const dispatchingTokenizer = (
    return {
      language: standard.language,
      normalizationCache: standard.normalizationCache,
@@ -4521,7 +4591,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
  /**
   * Build an in-memory Orama full-text index from search documents. Shared by the
   * Orama client loader (browser), the MCP server, and assistant grounding (Node),
-@@ -373,9 +659,10 @@ export const buildOramaIndex = async (
+@@ -373,9 +660,10 @@ export const buildOramaIndex = async (
    documents: OramaDoc[],
    locale?: string
  ): Promise<AnyOrama> => {
@@ -4535,7 +4605,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
    const tokenizer = segmentingTokenizer(locale);
    const translations = tokenizer ? undefined : localeTokenizers(documents);
    let db: AnyOrama;
-@@ -399,6 +686,25 @@ export const buildOramaIndex = async (
+@@ -399,6 +687,34 @@ export const buildOramaIndex = async (
    if (documents.some((doc) => (doc.boost ?? 1) !== 1)) {
      boostedDatabases.add(db);
    }
@@ -4547,6 +4617,15 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
 +    db,
 +    new Map(
 +      documents.map((doc) => [doc.route, new Set(alsoCalledOf(doc.content))])
++    )
++  );
++  pageSystemNames.set(
++    db,
++    new Map(
++      documents.map((doc) => [
++        doc.route,
++        new Set((systemsPartOf(doc.content)?.names ?? []).map(nameOf).filter(Boolean)),
++      ])
 +    )
 +  );
 +  pageJapaneseNames.set(
@@ -4561,7 +4640,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
    return db;
  };
  
-@@ -438,6 +744,15 @@ interface OramaWhereClause {
+@@ -438,6 +754,15 @@ interface OramaWhereClause {
  /** A ranked match, scored and carrying its document. */
  type Hit = Result<OramaDoc>;
  
@@ -4577,7 +4656,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
  /**
   * One search, with the term tokenized under `language`. On a bigrammed
   * tokenizer the strict pass runs first: a term is only meant to match where
-@@ -475,23 +790,309 @@ const boostedScore = (hit: Hit): number =>
+@@ -475,23 +800,321 @@ const boostedScore = (hit: Hit): number =>
    hit.score * (hit.document.boost ?? 1);
  
  /**
@@ -4652,6 +4731,12 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
 +
 +/** The other names of each page of an index: the question that is one of them names the page. */
 +const pageOtherNames = new WeakMap<AnyOrama, Map<string, Set<string>>>();
++
++/**
++ * What the design systems call the thing of each page of an index ("In design systems:", {@link systemsPartOf}),
++ * folded as {@link nameOf} folds a name: a question that is one of them, whole, names the page below its own names.
++ */
++const pageSystemNames = new WeakMap<AnyOrama, Map<string, Set<string>>>();
 +
 +/** The documents each index was built from: {@link suggestSpelling} reads the pages' names from them. */
 +const indexedDocuments = new WeakMap<AnyOrama, readonly OramaDoc[]>();
@@ -4820,21 +4905,27 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
 +    (asked !== "" && nameOf(hit.document.title) === asked) ||
 +    (askedInJapanese !== "" &&
 +      Boolean(namesOfPages?.get(hit.document.route)?.has(askedInJapanese)));
-+  // A name typed alone comes in four tiers: the page it is the title (or the Japanese name) of, the pages it
-+  // is another name of ("Also called: dialog"), the pages whose title holds it as a word ("Alert dialog"), and
-+  // the pages whose title starts with it while still being typed ("drawe" for "Drawer"), each ahead of the
-+  // pages that hold the word anywhere else
++  // A name comes in tiers: the page it is the title (or the Japanese name) of, the pages it is another name of
++  // ("Also called: dialog", a name typed alone), the pages a design system calls by it ("Atlassian Design System:
++  // Flag", a name of one word or more typed whole), the pages whose title holds it as a word ("Alert dialog"), and
++  // the pages whose title starts with it while still being typed ("drawe" for "Drawer"), each ahead of the pages
++  // that hold the word anywhere else
 +  const askedWord = askedWordOf(term);
 +  const otherNamesOfPages = pageOtherNames.get(db);
++  const systemNamesOfPages = pageSystemNames.get(db);
 +  const tierOf = (hit: Hit): number => {
 +    if (isNamed(hit)) {
 +      return 3;
 +    }
++    if (askedWord !== "" && otherNamesOfPages?.get(hit.document.route)?.has(askedWord)) {
++      return 2;
++    }
++    // A design system's name of the thing, below the page's own names
++    if (asked !== "" && systemNamesOfPages?.get(hit.document.route)?.has(asked)) {
++      return 1.5;
++    }
 +    if (askedWord === "") {
 +      return 0;
-+    }
-+    if (otherNamesOfPages?.get(hit.document.route)?.has(askedWord)) {
-+      return 2;
 +    }
 +    const title = nameOf(hit.document.title);
 +    if (title.split(" ").includes(askedWord)) {
@@ -4898,7 +4989,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
    const facetTerms = filters?.facets ? toFacetTerms(filters.facets) : [];
    const where: OramaWhereClause = {};
    if (filters?.locale) {
-@@ -513,17 +1114,47 @@ export const queryOramaIndex = async (
+@@ -513,17 +1136,47 @@ export const queryOramaIndex = async (
    const unfiltered = {
      boost: BOOST,
      limit,
@@ -4949,7 +5040,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
    }
    if (filters?.locale) {
      const { language = "" } = translations.get(filters.locale) ?? {};
-@@ -560,3 +1191,366 @@ export const queryOramaIndex = async (
+@@ -560,3 +1213,369 @@ export const queryOramaIndex = async (
      .slice(0, limit)
      .map((hit) => hit.document);
  };
@@ -4957,7 +5048,10 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
 +/** A page of the words' ranking with the value it was ranked by. */
 +export interface ScoredDoc {
 +  document: OramaDoc;
-+  /** How well the question names the page, from 3 (its title, or a Japanese name it holds) to 0 ({@link WordPage}). */
++  /**
++   * How well the question names the page, from 3 (its title, or a Japanese name it holds) through 1.5 (a design
++   * system's name of it) to 0 ({@link WordPage}).
++   */
 +  tier: number;
 +  /** The page's value in the ranking by words, which the fusion with the meaning reads. */
 +  value: number;
@@ -5318,10 +5412,10 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b
 +};
 diff --git a/src/search/words.ts b/src/search/words.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..8504dbead973cc41327dfad63acc8c0d8cb02920
+index 0000000000000000000000000000000000000000..251834e052be49ba6b5ea17f589e30de67144933
 --- /dev/null
 +++ b/src/search/words.ts
-@@ -0,0 +1,2577 @@
+@@ -0,0 +1,2635 @@
 +/**
 + * What the search index and the search dialog both read in a text: where a
 + * Latin word ends, which little words carry no meaning, where a run of Han,
@@ -7898,6 +7992,64 @@ index 0000000000000000000000000000000000000000..8504dbead973cc41327dfad63acc8c0d
 +    }
 +  }
 +  return [...words];
++};
++
++/**
++ * The line that labels the part of a page's text that lists what each design
++ * system calls the thing, which the site's entry copy writes ("In design
++ * systems:"), one line for each system under it.
++ */
++const SYSTEMS_LABEL_LINE = /^In design systems:$/mu;
++
++/** A line of that part: a system's name, a colon and what the system calls the thing ("Atlassian Design System: Flag"). */
++const SYSTEM_LINE = /^[^:\n]{1,80}: (?<name>\S[^\n]*)$/u;
++
++/** What the line of a system read to have no name for the thing writes in place of one ("Primer: no equivalent"). */
++const NO_EQUIVALENT = "no equivalent";
++
++/** Where the part of a page's text that lists the design systems' names stands, and the names it lists. */
++export interface SystemsPart {
++  /** Where the part's label begins. */
++  readonly start: number;
++  /** Where its last line ends. */
++  readonly end: number;
++  /** What each system calls the thing, as its line writes it; none for a system read to have no equivalent. */
++  readonly names: readonly string[];
++}
++
++/**
++ * The part of a page's text that lists what each design system calls the
++ * thing ("In design systems:", then "Atlassian Design System: Flag" and a line
++ * for each other system), down to the first line that is no system's: the
++ * label of the next part ("Not the same as:", "Used for"). The index reads its
++ * names, so that a question that is one of them names the page as an other
++ * name of it does; the dialog leaves its lines out of a row's line while
++ * another part of the page holds the match, since a line of a system's name
++ * says nothing about the thing.
++ *
++ * @param text - A page's plain text, one line for each part.
++ * @returns Where the part stands and its names; nothing for a page with no such part.
++ */
++export const systemsPartOf = (text: string): SystemsPart | undefined => {
++  const label = SYSTEMS_LABEL_LINE.exec(text);
++  if (!label) {
++    return undefined;
++  }
++  let end = label.index + label[0].length;
++  const names: string[] = [];
++  // Each line under the label that is a system's, up to the label of the next part
++  for (const line of text.slice(end + 1).split("\n")) {
++    const name = SYSTEM_LINE.exec(line.trim())?.groups?.["name"];
++    if (name === undefined) {
++      break;
++    }
++    end += 1 + line.length;
++    // A system read to have no name for the thing names nothing
++    if (name !== NO_EQUIVALENT) {
++      names.push(name);
++    }
++  }
++  return { start: label.index, end, names };
 +};
 diff --git a/src/theme/entry.ts b/src/theme/entry.ts
 index 28706f7afffdb0daea8ea88c1a6f60286337959a..129bda37b559eb6de8c94b1192dfb93f170e4b8b 100644

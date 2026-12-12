@@ -206,7 +206,7 @@ test('every page the build publishes has a title and a description of its own: a
     ],
     [
       'Drawer - Design World',
-      'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
+      'A drawer is a panel anchored to an edge of the screen; it slides in over or beside the page while the page behind it stays in view.',
     ],
     [
       'Licence - Design World',
@@ -411,7 +411,7 @@ test('each section the build publishes has every page of its own in one file at 
     ...ATLAS_PAGES_BELOW_THE_INDEX,
   ])
   expect(sectionFile).toContain(
-    'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
+    'A drawer is a panel anchored to an edge of the screen; it slides in over or beside the page while the page behind it stays in view.',
   )
   expect(otherSections).toEqual([
     'decisions',

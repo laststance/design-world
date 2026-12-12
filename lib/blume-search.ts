@@ -5,9 +5,8 @@ import {
   buildResult,
   highlight,
   matchSnippet,
-  PREVIEW_LENGTH,
-  PREVIEW_RADIUS,
   previewHtml,
+  previewWindow,
   RESULT_POOL,
   type IndexedDocument,
 } from 'blume/components/layout/search/types.ts'
@@ -337,11 +336,12 @@ export function snippetOf(
 }
 
 /**
- * Gives the window of a result's text that Blume's search dialog shows in its preview pane: it opens as {@link snippetOf}
- * opens a window of 600 characters (on the first word of the match's line), and holds more than the pane shows at its
- * largest, so that the pane's fading foot, not the window, is where a part is cut (#808).
+ * Gives the window of a result's text that Blume's search dialog shows in its preview pane: it opens on the page's
+ * first line, an entry's definition, and goes on to the part that holds the match, opened on the label that heads that
+ * part (#843), and holds more than the pane shows at its largest, so that the pane's fading foot, not the window, is
+ * where a part is cut (#808).
  *
- * It calls Blume's `matchSnippet` with the dialog's own numbers, so that a test sees the text a reader sees.
+ * It calls Blume's `previewWindow`, as the dialog does, so that a test sees the text a reader sees.
  * `lib/blume-search.test.ts` calls it.
  *
  * @param text - The text a result shows, as `blume-search.json` holds it.
@@ -354,7 +354,7 @@ export function snippetOf(
  * ```
  */
 export function previewWindowOf(text: string, query: string): string {
-  return matchSnippet(text, query, PREVIEW_RADIUS, true, PREVIEW_LENGTH)
+  return previewWindow(text, query)
 }
 
 /**

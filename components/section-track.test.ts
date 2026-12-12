@@ -3,6 +3,7 @@ import { expect, onTestFinished, test } from 'vitest'
 
 import {
   installSectionTracks,
+  pillPaddingThatCutsAPill,
   scrollLeftToRevealPill,
   sidesWithMore,
 } from './section-track.ts'
@@ -193,4 +194,162 @@ test('takes every section track out of the Tab order, the page’s own and one t
     '-1',
     '-1',
   ])
+})
+
+test("narrows the pills of a track whose end fell between two pills' words, so that the next pill's letters show under the fade: Five ways to wait at 342px (#844, pr832-dr-101, pr832-mi-101)", () => {
+  // Arrange
+  const fiveWaysAt342 = {
+    words: [
+      { start: 23, end: 86 },
+      { start: 120, end: 280 },
+      { start: 314, end: 376 },
+    ],
+    edge: 308,
+    contentWidth: 682,
+    padding: 16,
+  }
+
+  // Act
+  const padding = pillPaddingThatCutsAPill(fiveWaysAt342)
+
+  // Assert
+  // At 12px "Choosing" moves 5 x 4 = 20px in: its words start at 294, a fifth of the fade (12.8px) inside the edge
+  expect(padding).toBe(12)
+})
+
+test('keeps the theme\'s 16px for a track whose end cuts a pill already: Five ways to wait at 390px, where "Cho" shows', () => {
+  // Arrange
+  const fiveWaysAt390 = {
+    words: [
+      { start: 23, end: 86 },
+      { start: 120, end: 280 },
+      { start: 314, end: 376 },
+    ],
+    edge: 356,
+    contentWidth: 682,
+    padding: 16,
+  }
+
+  // Act
+  const padding = pillPaddingThatCutsAPill(fiveWaysAt390)
+
+  // Assert
+  expect(padding).toBe(16)
+})
+
+test('widens the pills when the next pill lies too far past the edge to be pulled in, so that the last pill in view runs past the edge instead', () => {
+  // Arrange
+  const lastPillEndsJustInside = {
+    words: [
+      { start: 23, end: 150 },
+      { start: 184, end: 290 },
+      { start: 324, end: 400 },
+    ],
+    edge: 300,
+    contentWidth: 700,
+    padding: 16,
+  }
+
+  // Act
+  const padding = pillPaddingThatCutsAPill(lastPillEndsJustInside)
+
+  // Assert
+  // At 20px the second pill's words move 3 x 4 = 12px on and end at 302, past the edge; nearer paddings cut none
+  expect(padding).toBe(20)
+})
+
+test('takes a padding at which every pill fits, since a track that holds nothing past its edge needs no sign', () => {
+  // Arrange
+  const fourPixelsTooWide = {
+    words: [
+      { start: 23, end: 86 },
+      { start: 120, end: 200 },
+    ],
+    edge: 300,
+    contentWidth: 304,
+    padding: 16,
+  }
+
+  // Act
+  const padding = pillPaddingThatCutsAPill(fourPixelsTooWide)
+
+  // Assert
+  expect(padding).toBe(15)
+})
+
+test('answers nothing where no padding from 10 to 22px cuts a pill or fits them all', () => {
+  // Arrange
+  const nextPillFarPastTheEdge = {
+    words: [
+      { start: 23, end: 100 },
+      { start: 400, end: 500 },
+    ],
+    edge: 300,
+    contentWidth: 1000,
+    padding: 16,
+  }
+
+  // Act
+  const padding = pillPaddingThatCutsAPill(nextPillFarPastTheEdge)
+
+  // Assert
+  expect(padding).toBeUndefined()
+})
+
+test("sets the padding of a track's pills as its page arrives where the end fell between two pills' words, and leaves a track whose pills all fit alone", () => {
+  // Arrange
+  const realCreateRange = document.createRange.bind(document)
+  const wordsOf = new Map<Node, DOMRect>()
+  document.createRange = () => {
+    const range = realCreateRange()
+    let measured: Node | undefined
+    range.selectNodeContents = (node: Node): void => {
+      measured = node
+    }
+    range.getBoundingClientRect = () =>
+      (measured && wordsOf.get(measured)) ?? new DOMRect()
+    return range
+  }
+  onTestFinished(() => {
+    document.createRange = realCreateRange
+  })
+  const trackOf = (scrollWidth: number): HTMLElement => {
+    const track = document.createElement('ol')
+    track.className = 'section-track'
+    Object.defineProperty(track, 'clientWidth', { value: 308 })
+    Object.defineProperty(track, 'scrollWidth', { value: scrollWidth })
+    Object.defineProperty(track, 'clientLeft', { value: 1 })
+    track.getBoundingClientRect = () => new DOMRect(16, 100, 310, 54)
+    // The three pills of Five ways to wait at 342px, their words where the window put them
+    for (const [start, end] of [
+      [23, 86],
+      [120, 280],
+      [314, 376],
+    ] as const) {
+      const item = document.createElement('li')
+      const pill = document.createElement('a')
+      pill.className = 'pill'
+      pill.style.paddingInlineStart = '16px'
+      wordsOf.set(pill, new DOMRect(17 + start, 112, end - start, 20))
+      item.append(pill)
+      track.append(item)
+    }
+    document.body.append(track)
+    onTestFinished(() => {
+      track.remove()
+    })
+    return track
+  }
+  const holdsMore = trackOf(682)
+  const fits = trackOf(300)
+
+  // Act
+  const stop = installSectionTracks(window)
+  onTestFinished(stop)
+
+  // Assert
+  expect([
+    holdsMore.style.getPropertyValue('--track-pill-padding'),
+    fits.style.getPropertyValue('--track-pill-padding'),
+  ]).toEqual(['12px', ''])
 })
