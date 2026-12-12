@@ -820,7 +820,10 @@
     backdrop-filter: var(--bar-blur);
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
   }
+  /* A row of the sheet spans the sheet, as in the picture of the open sheet, so that the current page's dot stands at the
+     row's end and clear of its word (#876): a row only as wide as its word put the dot on its last letter */
   .sp .fn .sheet .lk {
+    display: flex;
     justify-content: flex-start;
     padding: 0 16px;
     border-radius: 8px;

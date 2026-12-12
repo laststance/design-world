@@ -3011,7 +3011,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'feedback.spec.ts': ['@desktop', '@chromium', '@desktop', '@desktop'],
     'file-upload.spec.ts': ['@desktop'],
     'first-screen.spec.ts': ['@desktop', '@desktop'],
-    'floating-navbar.spec.ts': ['@desktop'],
+    'feed.spec.ts': ['@desktop', '@desktop'],
+    'floating-navbar.spec.ts': ['@desktop', '@desktop', '@desktop'],
     'form-sections.spec.ts': ['@desktop'],
     'glass-scroll-chart-specimens.spec.ts': [
       '@chromium',
@@ -3211,6 +3212,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'time-field.spec.ts': ['@desktop'],
     'touch-gesture.spec.ts': ['@chromium'],
     'typewriter.spec.ts': ['@desktop'],
+    'visual-effect-material.spec.ts': ['@chromium'],
     'waffle-menu.spec.ts': ['@desktop', '@desktop'],
   })
 })

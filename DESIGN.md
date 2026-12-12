@@ -764,7 +764,16 @@ it in its middle (`scrollLeftToCentreMark` of `features/decision/decision-conten
 changes size. While the row stands, the page's own `scroll-padding-top` takes the band in (80px more than the theme's),
 so that a heading or the switch that a link or an address brings up, and a link the keyboard's focus reaches, lands
 under the band and never behind it (a scroll margin on the headings alone left a focused link at 72px, under the row:
-the review of the pull request); the scrollspy reads the same line. The contents are a scrollspy, as Blume's own "On this page" is: the link of the
+the review of the pull request); the scrollspy reads the same line. The band stands whole under the top bar or is
+gone whole, never part behind it: it sticks inside the reading part, and on a phone the page's foot under that part
+(the pager and the site's footer, 760px at 390px) is taller than the window below the band, so the part's end comes up
+into the band's place before the page ends and pushed the band up behind the bar, its pills faint through the glass
+and, in WebKit, deaf to a tap (#883, the reviews' `pr848-wd-102`, `pr848-mi-101`: 10..84px under a bar of 0..64px). While
+the part's end pushes it up, the band is gone (`data-band-gone`, set by `decision-contents.ts` on each frame the page
+scrolls; it fades out over `--dur-leave` and back over `--dur-answer` under `no-preference`, at once under `reduce`),
+and the foot takes the presses. `tests/site/scrollspy-row-at-the-end.spec.ts` reads the band against the bar at the
+page's end at 342, 390 and 768px, with motion and without, and presses each pill where the band last stands whole. A
+box that sticks under the top bar inside a container that ends before the page does takes the same rule. The contents are a scrollspy, as Blume's own "On this page" is: the link of the
 part on screen is `aria-current="location"`, white, weight 600 and with the page tree's white bar of 2px beside it, 12px
 left of the column, never told by its colour alone (`features/decision/decision-contents.ts`). A part is on screen once
 its heading has come up to the line a press on its link scrolls it to (the page's `scroll-padding-top` and the heading's
@@ -901,6 +910,16 @@ width (`features/page-opening/page-opening.css`), set at the left (`page-opening
     hides tiles, the page's style hides those controls, their room kept, so that no control says what the tiles under it
     do not show ("All 635" stood over 45 trial tiles for 13 seconds on a slow line). `tests/site/variants-index.spec.ts`
     holds the list halfway and presses a filter, and holds the island's module back on a filtered address.
+  - **A control that looks ready answers from the moment it is drawn** (#882). The server draws the chips and the list
+    of areas seconds before the island's script has come on a slow line (a phone at 200 KB/s: the chips at 2.3s, the
+    island at 5.8s), and a press then did nothing. Each control carries the query of the address its filter asks for
+    (`data-filter-search`), and an inline line right after the island's markup (`EARLY_PRESS_LINE`,
+    `keepPressesUntilTheIslandComes`) writes a press made before the island into the address and the marks: the tiles
+    show the filter at once, the server's controls hide as on a filtered address, and the island comes with the
+    filter chosen. A link to the filter's address was not taken: the tiles are filtered by script alone, so with no
+    script a link reloads the same whole list, and with script it reloads the page on a slow line where the line answers
+    at once. `tests/site/variants-early-press.spec.ts` holds the island's module back and presses Trial, and picks an
+    area.
 - **A to Z**: pills of one letter (44px wide) link to the groups of the letters that have a name, then each letter as a
   heading (the 30px step) over its names in columns that read down. A column is in order: the first holds the group's
   first names down to its last row and the next goes on with the name after it, so that a reader who knows a name
@@ -1322,6 +1341,11 @@ What a specimen's rows, headings and introductions do when the window is narrow 
 - **A row that cuts an item says so.** A row of tabs, chips or segments that does not fit scrolls inside its own box,
   fades its end edge (with end padding as wide as the fade) and shows one item half seen; a state card that shows "too
   many" shows that cut.
+- **A mark placed from a row's end stands in a row that spans its list** (#876). A current page's dot, a count or a
+  chevron placed from the row's right edge lies over the row's words when the row is only as wide as its words: the pill
+  bar's Menu sheet set its rows as inline boxes inside their list items, and the dot 16px from the end of "Home" stood on
+  its "e". The row spans the list, as the picture of the open sheet draws it, and its spec measures the mark's box
+  against the words' box (`tests/site/floating-navbar.spec.ts`).
 - **A heading that is pressed stays under the pointer.** Sections fold open independently, and an opened section changes
   only what lies below its heading.
 - **A focus ring is never cut by a clipping ancestor.** A control that runs to an `overflow: hidden` edge draws its ring
@@ -1778,6 +1802,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   region of 553px, a phone's screen of 544px: `comparison-table/plans.html`, `landing-page/phone.html`) set
   `html { scroll-padding-block: 64px }` in their own style, the same 64px. `tests/site/specimen-keyboard.spec.ts` holds
   it: every stop lies inside the window.
+- **A box of a specimen that scrolls is no Tab stop of its own, and a row that a key brings into it stands whole** (#885).
+  Firefox makes a box that scrolls a Tab stop: the feed's box (`tabIndex={-1}` now, as `AppScreen`'s `main`) took the
+  Tab that the specimen's words send to the first article, and Page Down then scrolled the box past every article.
+  Firefox also scrolls a focused row only until part of it shows, whatever the scroll padding, so the fourth article
+  rested 29px under the box's foot fade: a row that a key moves the focus to is focused with `preventScroll` and brought
+  in by `scrollIntoView({ block: 'nearest' })`, which counts the 64px padding in every engine. The focus a key moves goes
+  through `handFocus` ("A focus that a script hands on says whose it is"): after a press on an article, Firefox gave a
+  plain `focus()` the press's lack of a ring. `tests/site/feed.spec.ts` holds the three in Chromium, Firefox and WebKit.
 - **A card or a bar fixed over the specimen never covers a control that the keyboard reaches.** A floating card (the
   scheduler's suggestion, the bulk action bar) lies over the part of the window that scrolls, and a control that the Tab
   key brought into view under it stands in plain sight and covered. The controls that can come to its place keep room
@@ -1889,7 +1921,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   column whose control stands at its foot keeps one height for every choice (the tinted tab sidebar's dots on a phone,
   46 and 92px). Three causes are the browser's, not the layout's. A control in a sticky bar that is stuck at the window's
   top lies inside the document's 64px scroll padding, and Chromium scrolls the page when the control takes the focus
-  (184 and 310px), so a sticky bar holds no control (the focus frame's Dim switch stands in the page's head). Chromium's
+  (184 and 310px), so a sticky bar holds no control (the focus frame's Dim switch stands in the page's head). A specimen
+  whose subject is a sticky bar keeps its controls in it, and each focus that its own script moves inside the bar passes
+  `preventScroll`, since WebKit scrolls such a control too: with the article scrolled, the ArrowUp that gave the inset
+  bar's Product the focus back scrolled the article 322px and shut its dropdown, and Escape scrolled it as far (#875,
+  `tests/site/floating-navbar.spec.ts`). Chromium's
   scroll anchoring takes a row inside a screen of fixed height as the window's anchor and scrolls the page by the row's
   move (42px), so a part whose rows a press replaces takes `overflow-anchor: none`. A popup that follows its trigger out
   of a phone's window makes the page wider than the window (781px), and the phone's browser then pulls the page up at the
@@ -2223,7 +2259,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   engine does (how a browser paints a colour outside the screen's range) is measured in Chromium, Firefox and WebKit and
   dated on the page, where the page says "three engines" or "one browser and another" and never names a maker
   (`specimens/real-names.test.ts`; the review of #235 found the two rules at odds, `pr235-mi-1`), and what a standard
-  asks is said apart from what the engines do. A comparison of two rows differs
+  asks is said apart from what the engines do. A behaviour the specimen cannot run is said as what an app does, beside
+  what the specimen does: a static specimen runs no script, so a hold of the stepper's plus steps once, and its Pressed
+  cell, which said that holding repeats the step, says both (#879, `tests/site/specimens-say-and-show.spec.ts`). A comparison of two rows differs
   in what it compares alone (the same hue, the same lightness). Code a specimen prints is what it shows: copying the
   printed text paints the same pixels. Proof: `tests/site/chroma-gamut-specimens.spec.ts`,
   `tests/site/palette-banding-specimens.spec.ts` and `tests/site/glass-scroll-chart-specimens.spec.ts`.
@@ -2241,7 +2279,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   engine's rounding moves the level (the mean of the grain panel equals the smooth one within 0.5 of 255); a blur is
   shown over a backdrop with edges (shapes, stripes or text drawn for the site), where the same panel with the effect on
   and off differs by at least 20 of 255 a pixel, and the words on it hold 4.5:1 against the brightest pixel behind them.
-  Proof: `tests/site/palette-banding-specimens.spec.ts`, `tests/site/glass-scroll-chart-specimens.spec.ts`.
+  Firefox's and WebKit's screenshots leave a backdrop filter out while their screens draw it: a lone box with
+  `backdrop-filter: blur(28px)` over a drawn disc, with no ancestor, reads sharp in both pictures and blurred in
+  Chromium's, while `filter: blur(28px)` on the disc is blurred in all three (Firefox draws a screenshot without WebRender,
+  Mozilla bug 1657997). So a backdrop blur is read from Chromium's pixels, and a review never judges one from the other
+  two engines' pictures: the translucent rail's material read as clear glass there (#878). What those pictures do hold,
+  the picture showing through a material and not through a flat one, is read in all three.
+  Proof: `tests/site/palette-banding-specimens.spec.ts`, `tests/site/glass-scroll-chart-specimens.spec.ts`,
+  `tests/site/visual-effect-material.spec.ts`.
 - **A state the platform draws or hides is also drawn by the specimen.** A box that overflows shows a cut row and an edge
   of its own where the platform hides its scrollbar until the reader scrolls, and the page says so; a box with its bar
   hidden shows neither. A chart's marks are proportional to the figures it names (each bar is its figure's share of one
@@ -3992,11 +4037,15 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   placed by the button that opens it with CSS anchor positioning, as the HUD panel's surfaces are placed: the button
   takes an `anchor-name` (one name for each button, or an `anchor-scope` around a button that repeats), the popover a
   `position-anchor`, a `position-area` on the side it opens to (`bottom span-right` under a button from its left edge,
-  `top span-left` above a button in a corner), `position-try-fallbacks` that flip it to the other side or the other
+  `bottom span-left` under a button from its right edge, `top span-left` above a button in a corner), `position-try-fallbacks` that flip it to the other side or the other
   edge where the window has no room, `inset: auto` and a margin of 8px at most, so that it touches its button or stands
   within 8px of it, and never over it (the HUD panel's surfaces, placed by their bar in #496, stand 12px above it, the
   widest gap the rule allows). A popover that belongs to the bar or box that holds its button (the floating
-  navbar's sheet, the navigation bar's phone menu) is placed by that box, as wide as it (`anchor-size(width)`). The place
+  navbar's sheet, the navigation bar's phone menu) is placed by that box, as wide as it (`anchor-size(width)`). A
+  popover that opens in a cell of a grid of states stays inside that cell, hung toward the cell's middle as the cell's
+  picture of it hangs: the navigation bar's More panel hung from More's left edge and ran past its Dropdown cell, 17px
+  into the next card at 768px, and now hangs to More's right edge (#877, `tests/site/specimens-say-and-show.spec.ts`
+  measures it at 342, 390, 768 and 1280px). The place
   stands inside `@supports (anchor-name: …)`: a browser without anchor positioning shows the popover in the middle of
   the window (`position: fixed; inset: 0; margin: auto` and a `max-height` of the window), never at its corner. A
   dialog (`role="dialog"` or `"alertdialog"`: the save panel's Replace? alert) is a view of its own over the window and
