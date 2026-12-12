@@ -232,6 +232,24 @@ test('a refresh asked to fail keeps the notices and offers Try again, which refr
   expect(phaseShown()).toBe('Refreshed')
 })
 
+test('Try again hands the focus to the notices as it goes, so that the focus never falls to the page body', async () => {
+  // Arrange
+  await drawSpecimen()
+  act(() => {
+    container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click()
+  })
+  press('Refresh')
+  waitForTheRefresh()
+  const tryAgain = buttonNamed('Try again')
+  tryAgain.focus()
+
+  // Act
+  press('Try again')
+
+  // Assert
+  expect(document.activeElement).toBe(scroller())
+})
+
 test('a press on Try again inside the list starts no pull', async () => {
   // Arrange
   await drawSpecimen()

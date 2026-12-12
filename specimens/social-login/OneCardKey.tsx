@@ -128,7 +128,7 @@ const NAMED_STATES: readonly NamedState[] = [
         refusalLine={SAMPLE_LIGHT_REFUSAL_CLASS}
         surface={SAMPLE_LIGHT_SURFACE_CLASS}
         look={PINNED_LIGHT_PROVIDER_CLASS.rest}
-        refusal="Quillon did not confirm who you are. Nothing was created. Try again, or use another way."
+        refusal="Quillon did not confirm who you are. Nothing was created."
       />
     ),
   },

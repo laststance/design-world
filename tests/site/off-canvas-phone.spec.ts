@@ -17,6 +17,12 @@ const PHONE_PAGE = '/specimens/off-canvas--phone'
 /** The same page, asked for the state the panel starts in when it is open. */
 const PHONE_PAGE_OPEN = `${PHONE_PAGE}?state=open`
 
+/** The length of a slide in the page's script, in ms: the timer that ends `opening` and `closing`. */
+const SLIDE_MS = 250
+
+/** How long the held timer of the closing test is, in ms: far longer than the test, so that the phase stays. */
+const HELD_MS = 600_000
+
 /** How many presses of Tab the trap tests make: more than the controls of the panel, so that the wrap shows. */
 const TAB_PRESSES = 7
 
@@ -343,6 +349,50 @@ test.describe('on a laptop with a mouse and a keyboard', () => {
     // Assert
     await expect(stateLine(page)).toHaveText('Focus returned')
     await expect(menuButton(page)).toBeFocused()
+  })
+
+  // protects=the panel that Close slides out is out of sight the moment its slide ends, whichever comes first of that end
+  // and the script's timer that ends `closing` (#869: in Firefox the press read found Close drawn 256px to the side once the
+  // slide had ended and the timer had not yet fired); fails_when=a panel whose slide has ended stays drawn until a timer
+  // of the slide's length fires; no_claim=the names of the status line (the timer still ends `closing`)
+  test("a click on Close leaves the panel out of sight once its slide has ended, before the slide's timer", async ({
+    page,
+  }) => {
+    // Arrange
+    // The slide's timer is held, so that only the panel's own slide can take it out of sight
+    await page.addInitScript(
+      ({ slideMs, heldMs }) => {
+        const nativeSetTimeout = window.setTimeout.bind(window)
+        Object.defineProperty(window, 'setTimeout', {
+          configurable: true,
+          value: (
+            handler: TimerHandler,
+            delay?: number,
+            ...args: unknown[]
+          ): number =>
+            nativeSetTimeout(
+              handler,
+              delay === slideMs ? heldMs : delay,
+              ...args,
+            ),
+        })
+      },
+      { slideMs: SLIDE_MS, heldMs: HELD_MS },
+    )
+    await openPhone(page, PHONE_PAGE_OPEN)
+    const close = panel(page).getByRole('button', { name: 'Close' })
+
+    // Act
+    await close.click()
+    await panel(page).evaluate(async (element) => {
+      await Promise.all(
+        element.getAnimations().map(async (animation) => animation.finished),
+      )
+    })
+
+    // Assert
+    await expect(stateLine(page)).toHaveText('Closing')
+    await expect(close).toBeHidden()
   })
 
   // protects=a keyboard reader reaches Menu by Tab, opens the panel with Enter, and Escape gives the focus back to Menu;
