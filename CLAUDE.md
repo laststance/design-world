@@ -1111,7 +1111,13 @@ no-preference`.
   `enqueueFocus`). A key that closes a popover waits for the popover's `toggle` event, in which a specimen's document
   answers the close (`returnFocusFromPopovers` scrolls the button that keeps the focus into the window): Chromium fired
   that event after the test had scrolled the next button into place, and the answer undid the scroll (#802,
-  `closeWithEscape` of `static-popovers.spec.ts`).
+  `closeWithEscape` of `static-popovers.spec.ts`). A read that follows a change of the window waits for the page's
+  answer to it, its ResizeObservers and the task each of them queued (`waitForWindowAnswer` of
+  `specimen-scroll-cues.spec.ts`): Base UI's drawer measures the window by a ResizeObserver, and a read made at once found
+  the bottom sheet at the height of the window before (#852). A read that changes the page to read it puts it back with
+  no transition started: the fit read opens each folded section with the folds held still (`holdFoldsStill` of
+  `specimen-fit.ts`), since the fold of `::details-content` is no animation that `getAnimations()` lists, and a section
+  put back opening over 200ms was read cut by the next read (#854).
 - A sampler of a move starts once the move before it has ended, its starting style gone and its transitions settled
   (`waitForMenuToHaveEntered` of `accordion-meter-menu-bar.spec.ts`): Base UI takes a popup's starting style off a frame
   after it comes and React writes that a task later, so a loaded runner began a menu's opening fade as late as the

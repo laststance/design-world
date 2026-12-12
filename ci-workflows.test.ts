@@ -3129,6 +3129,9 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
       '@chromium',
       '@chromium',
+      // The reads that open each folded section leave an accordion's open section at rest (#854)
+      '@chromium',
+      // The word measure of a name alone in its box and of a pseudo-element
       '@chromium',
       // The code token measure, from the file of the three specimens that once held the read alone (#592)
       '@desktop',
@@ -3155,7 +3158,13 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
       '@chromium',
     ],
-    'specimen-scroll-cues.spec.ts': ['@desktop', '@desktop', '@chromium'],
+    'specimen-scroll-cues.spec.ts': [
+      '@desktop',
+      // The bottom sheets at each height they rest at (#852)
+      '@desktop',
+      '@desktop',
+      '@chromium',
+    ],
     'specimen-shared-parts.spec.ts': [
       '@desktop',
       '@desktop',

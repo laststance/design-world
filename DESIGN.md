@@ -4248,12 +4248,17 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   `data-no-scroll-cue="<why, in 20 characters or more>"`. An area whose room follows the page's scroll (a popover placed by
   its anchor) gives a scroll shadow, a fade or a mask, since the edge that cuts a row at one scroll of the page falls between
   two rows at another: the HUD's settings card, menu and panel ended on a whole row with their bar in the middle of the
-  window (#662), and a fade now sticks to their foot. A box that scrolls by less than 6px holds nothing more to show. Test:
+  window (#662), and a fade now sticks to their foot. So does the body of a sheet that rests at more than one height, whose
+  room is the part of the sheet that shows: at its peek height the standard bottom sheet's facts scrolled a strip 24px
+  tall with no sign, and a fade 24px tall now sticks to their foot at every height (#852). A box that scrolls by less
+  than 6px holds nothing more to show. Test:
   `tests/site/specimen-scroll-cues.spec.ts` opens every specimen page as a phone in the stage's window (342 by 576px) and
   in a phone's (390 by 844px), and in the stage's window on a laptop (1024 by 576px, where a desktop's overlay scroll bars
   draw nothing at rest either: the cookie notice's switch panel, the feed and the trail guide ended on a whole row there,
-  #593), each at rest, and reads every scroll area of the page as it arrives and of each popover that arrives closed,
-  opened in turn (`tests/site/scroll-cues.ts`), proved on a page that is wrong in one way each.
+  #593), each at rest, once the page has laid itself out for the window (its ResizeObservers and the work they queued: a
+  read made at once found the bottom sheet at the height of the window before, #852), and reads every scroll area of the
+  page as it arrives and of each popover that arrives closed, opened in turn (`tests/site/scroll-cues.ts`), proved on a
+  page that is wrong in one way each; the bottom sheets are read at each height they rest at.
   The site's own pages hold to it as well, and a fade there is judged by what it covers, not by being drawn: a fade of the
   box's own ground shows only through the letters under it, so it is about twice the gap between the letters of two
   items and has no solid part, so that wherever the box stands an item's letters are in it, faded and still seen (the

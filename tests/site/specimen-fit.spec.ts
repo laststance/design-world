@@ -481,6 +481,51 @@ test(
   },
 )
 
+// protects=a read that opens each closed section of an exclusive accordion puts the open one back whole, so that the next
+// read of the page reads it at rest (#854: the form's accordion, whose sections shut at once and open over 200ms, was put back opening, and
+// the fit read found "Team name" cut by its body 7 frames later); fails_when=the section the read shut is put back with its
+// fold running; no_claim=a fold that the page itself starts
+test(
+  'the reads that open each folded section leave the open section of an exclusive accordion whole for the next read, at every frame after them',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.setContent(`<body style="margin: 0; font: 16px sans-serif">
+      <style>
+        details::details-content { display: grid; grid-template-rows: minmax(0, 0fr); overflow: clip; transition: grid-template-rows 200ms ease-out, content-visibility 200ms allow-discrete }
+        details[open]::details-content { grid-template-rows: minmax(0, 1fr); overflow: visible }
+        details:not([open])::details-content { transition: none }
+        details > :not(summary) { min-height: 0; overflow: clip }
+        label, input { display: block }
+      </style>
+      <details name="sections" open><summary>About you</summary><div id="first"><label>Name</label><input><label>Team name</label><input></div></details>
+      <details name="sections"><summary>Your project</summary><div><label>Project title</label><input></div></details>
+    </body>`)
+    const heightAtRest = await page.evaluate(
+      () => document.querySelector('#first')?.getBoundingClientRect().height,
+    )
+
+    // Act
+    await fromPage(page, readBrokenWords)
+    const heightsAfter = await page.evaluate(async () => {
+      const heights: number[] = []
+      // Each of the 12 frames after the read, the 200ms that a fold takes
+      for (let frame = 0; frame < 12; frame += 1) {
+        heights.push(
+          document.querySelector('#first')?.getBoundingClientRect().height ?? 0,
+        )
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+      }
+      return heights
+    })
+
+    // Assert
+    expect(heightAtRest).toBeGreaterThan(60)
+    expect(heightsAfter).toEqual(Array.from({ length: 12 }, () => heightAtRest))
+  },
+)
+
 test(
   'the word measure names a name alone in its box broken at its hyphen and a state word that a pseudo-element draws broken letter by letter, also inside a folded disclosure, passes a hyphenated word of a sentence, an address longer than a name and a pseudo-element word on one line, and puts the pseudo-elements back',
   { tag: '@chromium' },
