@@ -77,21 +77,21 @@ function medianOf(times: readonly number[]): number {
 }
 
 /**
- * Shows every tile of the list: presses "Show more" until the pill goes, each time once the tiles it brought stand.
+ * Shows every tile of the list: presses "Show more" once the tiles of the last press stand, until the pill goes.
  *
  * @param page - The browser's page, on the Variants index once its island has started.
  */
 async function showEveryTile(page: Page): Promise<void> {
-  const more = page
-    .locator('[data-variants-more]')
-    .getByRole('button', { name: 'Show more' })
-  const tiles = page.locator('[data-variant-tile]:visible')
-  // Each press shows one window more, until the list stands whole
-  while (await more.isVisible()) {
-    const before = await tiles.count()
-    await more.click()
-    await tiles.nth(before).waitFor()
+  const more = page.getByRole('button', { name: 'Show more' })
+  // The list stands whole once the pill has gone
+  if (!(await more.isVisible())) {
+    return
   }
+  const shown = page.locator('[data-variant-tile]:visible')
+  const before = await shown.count()
+  await more.click()
+  await shown.nth(before).waitFor()
+  await showEveryTile(page)
 }
 
 /**
