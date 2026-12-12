@@ -203,6 +203,7 @@ test('footer names each of its navigations, so that a screen reader can tell the
 
   // Act
   const names = await page
+    .locator('.static-specimen')
     .getByRole('navigation')
     .evaluateAll((elements) =>
       elements.map((element) => element.getAttribute('aria-label')),

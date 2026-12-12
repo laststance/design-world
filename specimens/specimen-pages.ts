@@ -1,4 +1,8 @@
-import { shownVariants, stillAddress } from '../lib/catalog.ts'
+import {
+  entryOnVariantAddress,
+  shownVariants,
+  stillAddress,
+} from '../lib/catalog.ts'
 import type { Catalog, Entry, Variant } from '../lib/catalog.ts'
 import { SITE_NAME } from '../lib/site.ts'
 import { specimenWindowOf } from '../lib/specimen-window.ts'
@@ -34,6 +38,11 @@ export interface SpecimenPage {
   } | null
   /** What the page says where no script runs, chosen with the still: it promises the picture only when there is one. */
   readonly withoutScriptsWords: string
+  /**
+   * The link that the page opened on its own shows under the specimen (#492): the entry's title, which is the name of
+   * the thing, and the entry's page on this variant.
+   */
+  readonly entryLink: { readonly title: string; readonly address: string }
 }
 
 /** One page the specimen route builds, in the shape Astro's `getStaticPaths` takes. */
@@ -84,7 +93,7 @@ function withoutScriptsWordsFor(still: SpecimenPage['still']): string {
  * @example
  * ```ts
  * specimenPagePaths(catalog)[0]
- * // => { params: { id: 'drawer--overlay' }, props: { page: { variantId: 'drawer--overlay', stillState: 'open', title: 'Drawer, Overlay variant - Design World', still: { … }, withoutScriptsWords: 'Scripts are off in this browser, so this page shows a still of the specimen: …' } } }
+ * // => { params: { id: 'drawer--overlay' }, props: { page: { variantId: 'drawer--overlay', stillState: 'open', title: 'Drawer, Overlay variant - Design World', still: { … }, withoutScriptsWords: 'Scripts are off in this browser, so this page shows a still of the specimen: …', entryLink: { title: 'Drawer', address: '/atlas/components/drawer?variant=drawer--overlay' } } } }
  * ```
  */
 export function specimenPagePaths(catalog: Catalog): SpecimenPagePath[] {
@@ -99,6 +108,10 @@ export function specimenPagePaths(catalog: Catalog): SpecimenPagePath[] {
           title: `${entry.title}, ${variant.title} variant - ${SITE_NAME}`,
           still,
           withoutScriptsWords: withoutScriptsWordsFor(still),
+          entryLink: {
+            title: entry.title,
+            address: entryOnVariantAddress(entry, variant.id),
+          },
         },
       },
     }

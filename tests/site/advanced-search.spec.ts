@@ -1680,8 +1680,9 @@ for (const { width, height, isPhone } of [
       expect(targets.some((target) => target.includes('Try an example'))).toBe(
         true,
       )
-      // A phone shows four disclosures and the fields of the open groups; a wider screen shows every field
-      expect(areas).toHaveLength(isPhone ? 28 : 24)
+      // A phone shows four disclosures and the fields of the open groups; a wider screen shows every field; and the
+      // page ends with the link to its entry (#492)
+      expect(areas).toHaveLength(isPhone ? 29 : 25)
       expect(areas.filter((area) => !area.isEnough)).toEqual([])
     })
   })

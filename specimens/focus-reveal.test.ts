@@ -229,3 +229,28 @@ test('leaves the page where a mouse reader left it when a script gives a button 
   // Assert
   expect(scrolls).not.toHaveBeenCalled()
 })
+
+// protects=a reader who tabs out of an open popup sees the stop the popup hands the focus to, also the link to the entry
+// under a specimen (#492); fails_when=the reveal brings in a focus guard that handed the focus on, and scrolls the page
+// away from the stop; no_claim=where the browser itself scrolls the stop, which tests/site/specimen-keyboard.spec.ts reads
+test("leaves alone an element that the Tab key reached and that handed the focus on at once, as a popup's focus guard does", () => {
+  // Arrange
+  const disconnect = revealFocusedElements(window)
+  onTestFinished(disconnect)
+  window.innerWidth = 1280
+  window.innerHeight = 720
+  const guard = buttonAt({ left: 0, top: -12, right: 1, bottom: -11 })
+  const stop = buttonAt({ left: 16, top: 600, right: 122, bottom: 640 })
+  guard.button.addEventListener('focus', () => {
+    stop.button.focus()
+  })
+
+  // Act
+  pressTabKey()
+  guard.button.focus()
+  releaseKey()
+
+  // Assert
+  expect(document.activeElement).toBe(stop.button)
+  expect(guard.scrolls).not.toHaveBeenCalled()
+})

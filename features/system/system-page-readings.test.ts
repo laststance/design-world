@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import { entryById, loadCatalog } from '../../lib/catalog.ts'
 import type { Catalog, System } from '../../lib/catalog.ts'
-import { readInventory } from '../../lib/inventory.ts'
+import { entriesCalled, readInventory } from '../../lib/inventory.ts'
 import {
   entrySystemNamesOf,
   systemNamesOf,
@@ -208,7 +208,7 @@ test('every page read is a page of a design system the site introduces, and ever
   )
 
   // Assert
-  expect(SYSTEM_PAGE_READINGS.size).toBe(71)
+  expect(SYSTEM_PAGE_READINGS.size).toBe(72)
   expect(pagesOfNoSystem).toEqual([])
   expect(entriesNotLive).toEqual([])
   expect(shownTwice).toEqual([])
@@ -558,4 +558,33 @@ test('an entry page lists the names of #827\'s readings too: Modal is Material D
     'Bootstrap: Toasts',
     'Material Design: Snackbar',
   ])
+})
+
+// protects=a reader who knows Atlassian's spotlight by its new name or by the old, deprecated one lands on one entry, the
+// thing it is (#835); fails_when=either name leads elsewhere on the Atlassian system page or the entry page, or an entry
+// goes by "Onboarding (spotlight)" again; no_claim=the search's ranking, which `pnpm search:dev --system-names` measures
+test('Atlassian\'s "Spotlight" and its deprecated "Onboarding (spotlight)" both stand under Product tour, on the Atlassian system page and on the entry page, and no entry goes by the old name (#835)', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const { rows } = readInventory()
+  const atlassian = systemWithId(catalog, 'atlassian-design-system')
+
+  // Act
+  const onSystemPage = atlasNamesOf(catalog, rows, atlassian).find(
+    ({ entryId }) => entryId === 'product-tour',
+  )?.calledBy
+  const onEntryPage = entrySystemNamesOf(catalog, rows, {
+    id: 'product-tour',
+  }).map(({ name, systemTitle }) => `${systemTitle}: ${name}`)
+  const entriesGoingByTheOldName = entriesCalled(catalog, [
+    'Onboarding (spotlight)',
+  ]).map(({ id }) => id)
+
+  // Assert
+  expect(onSystemPage).toEqual(['Onboarding (spotlight)', 'Spotlight'])
+  expect(onEntryPage).toEqual([
+    'Atlassian Design System: Onboarding (spotlight)',
+    'Atlassian Design System: Spotlight',
+  ])
+  expect(entriesGoingByTheOldName).toEqual([])
 })
