@@ -489,3 +489,29 @@ test('the app shell drawings mark the current row and tab with a bar and no grou
   // Assert
   expect(grounds).toEqual(['rgba(0, 0, 0, 0)'])
 })
+
+// A phone's window and a laptop's
+for (const width of [390, 1280]) {
+  // protects=the Open cell's picture of the multi-select draws its list as the live one stands, as wide as its field (#855, #816); fails_when=the live list takes its field's width and the picture keeps 22rem, so the two differ from about 400px up; no_claim=where the live list opens
+  test(`at ${String(width)} px the multi-select's picture of the open list is as wide as the live list`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'multi-select--states', width)
+    const field = page.locator('.ms > .trg')
+    await field.scrollIntoViewIfNeeded()
+    const pictured = await page
+      .locator('.ms-pic .lst')
+      .evaluate((list) => Math.round(list.getBoundingClientRect().width))
+
+    // Act
+    await field.click()
+    await expect(page.locator('#ms-list')).toBeVisible()
+    const live = await page
+      .locator('#ms-list')
+      .evaluate((list) => Math.round(list.getBoundingClientRect().width))
+
+    // Assert
+    expect(live).toBe(pictured)
+  })
+}

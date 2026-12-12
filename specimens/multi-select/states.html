@@ -358,8 +358,10 @@
   .sp .ms-pic .cnt {
     margin-bottom: 4px;
   }
+  /* The picture's list is as wide as its field, as the live list is (`anchor-size(width)` below), so that the picture
+     draws the list as it stands open at every width */
   .sp .ms-pic .lst {
-    width: min(22rem, 100%);
+    width: 100%;
   }
   /* While the live list is open the picture of it keeps its room and is not drawn: the live list hangs over the Open
      cell, and on a phone the page read Design, Billing, Urgent, Archive and then the picture's same four rows (#855;
