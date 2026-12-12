@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { z } from 'zod'
 
 import { shownEntries, type Catalog, type Entry } from './catalog.ts'
+import { entriesCalled, namesOf, type InventoryRow } from './inventory.ts'
 import {
   HASH_DIGITS,
   linesOfPage,
@@ -14,7 +15,8 @@ import {
 } from './namethatui-runs.ts'
 
 /**
- * The file that holds a hash of each run of words of the vocab.design pages the entries cite, one list for each page,
+ * The file that holds a hash of each run of words of the vocab.design pages the entries are tied to (each page an entry
+ * cites, and the page of each inventory row that names one), one list for each page,
  * made by `pnpm vocab:runs` (`scripts/make-vocab-design-runs.ts`). It holds names, addresses and hashes, never a
  * sentence. The words, the runs and the hashes are those of NameThatUI's file ({@link RUN_WORDS}, {@link HASH_DIGITS}),
  * so that one check reads both.
@@ -27,7 +29,7 @@ const VOCAB_DESIGN_SITE = 'https://vocab.design'
 /** The site's host, whichever protocol or `www.` a citation writes it with. */
 const VOCAB_DESIGN_HOST = 'vocab.design'
 
-/** The file: the day its pages were fetched, the site, the run's length and each cited page's hashes. */
+/** The file: the day its pages were fetched, the site, the run's length and each tied page's hashes. */
 const VOCAB_DESIGN_RUNS = z.strictObject({
   fetchedOn: z.iso.date(),
   site: z.literal(VOCAB_DESIGN_SITE),
@@ -36,13 +38,39 @@ const VOCAB_DESIGN_RUNS = z.strictObject({
   names: z.array(NAME_RUNS).min(1),
 })
 
-/** The hashes of the runs of the cited vocab.design pages, as the file holds them. */
+/** The hashes of the runs of the tied vocab.design pages, as the file holds them. */
 type VocabDesignRuns = z.infer<typeof VOCAB_DESIGN_RUNS>
+
+/**
+ * Lists the pages of vocab.design among some sources, each written as {@link pageAddressOf} writes it.
+ *
+ * {@link vocabPagesCitedBy} calls it for an entry's sources, and {@link tiedVocabPagesOf} for an inventory row's.
+ *
+ * @param sources - The sources, each with its address.
+ * @returns The addresses on vocab.design, each once, in the order the sources give them; none when no source is on it.
+ *
+ * @example
+ * ```ts
+ * vocabPagesAmong([{ url: 'https://vocab.design/chip/#demo' }, { url: 'https://namethatui.com/web/chip' }])
+ * // => ['https://vocab.design/chip']
+ * ```
+ */
+function vocabPagesAmong(
+  sources: readonly { readonly url: string }[],
+): string[] {
+  const pages = sources
+    .filter(
+      ({ url }) =>
+        new URL(url).hostname.replace(/^www\./u, '') === VOCAB_DESIGN_HOST,
+    )
+    .map(({ url }) => pageAddressOf(url))
+  return [...new Set(pages)]
+}
 
 /**
  * Lists the vocab.design pages an entry cites under Read or See, each written as {@link pageAddressOf} writes it.
  *
- * {@link citedVocabPagesOf} calls it for every live entry, and {@link vocabRunsCitedBy} for one.
+ * {@link tiedVocabPagesOf} calls it for every live entry.
  *
  * @param entry - The entry.
  * @returns The addresses, each once, in the order the entry cites them; none when it cites no page of the site.
@@ -53,32 +81,81 @@ type VocabDesignRuns = z.infer<typeof VOCAB_DESIGN_RUNS>
  * ```
  */
 export function vocabPagesCitedBy(entry: Entry): string[] {
-  const pages = [...entry.read, ...entry.see]
-    .filter(
-      ({ url }) =>
-        new URL(url).hostname.replace(/^www\./u, '') === VOCAB_DESIGN_HOST,
-    )
-    .map(({ url }) => pageAddressOf(url))
-  return [...new Set(pages)]
+  return vocabPagesAmong([...entry.read, ...entry.see])
 }
 
 /**
- * Lists every vocab.design page that a live entry cites, the pages whose runs the file must hold.
+ * Finds the vocab.design pages each live entry is tied to: a page it cites under Read or See, or the page of an
+ * inventory row whose names name the entry by any of its spellings ({@link entriesCalled} of the row's names), as
+ * {@link tiedNamesOf} ties an entry to NameThatUI's pages. An entry that stops citing the page of its own term is still
+ * held to it (#606).
+ *
+ * The test of the file calls it to hold each entry to its pages, and {@link vocabPagesOfFile} to list the pages the file
+ * must hold.
+ *
+ * @param catalog - The catalog.
+ * @param rows - The inventory's rows.
+ * @returns Each tied entry with its pages, sorted, in the order of the catalog's live entries; an entry with no tie is
+ * left out.
+ *
+ * @example
+ * ```ts
+ * tiedVocabPagesOf(catalog, readInventory().rows).get(autoplay) // => ['https://vocab.design/autoplay']
+ * ```
+ */
+export function tiedVocabPagesOf(
+  catalog: Catalog,
+  rows: readonly InventoryRow[],
+): Map<Entry, string[]> {
+  const pagesById = new Map<string, Set<string>>()
+  const tie = (entry: Entry, pages: readonly string[]): void => {
+    // Each page joins the entry's set once
+    for (const page of pages) {
+      pagesById.set(entry.id, (pagesById.get(entry.id) ?? new Set()).add(page))
+    }
+  }
+  // A row with a page of the site ties every entry its names name to that page
+  for (const row of rows) {
+    const pages = vocabPagesAmong(row.sources)
+    // A row that no page of the site holds ties nothing
+    if (pages.length > 0) {
+      entriesCalled(catalog, namesOf(row)).forEach((entry) => {
+        tie(entry, pages)
+      })
+    }
+  }
+  shownEntries(catalog).forEach((entry) => {
+    tie(entry, vocabPagesCitedBy(entry))
+  })
+  return new Map(
+    shownEntries(catalog)
+      .filter((entry) => pagesById.has(entry.id))
+      .map((entry) => [entry, [...(pagesById.get(entry.id) ?? [])].toSorted()]),
+  )
+}
+
+/**
+ * Lists every vocab.design page a live entry is tied to ({@link tiedVocabPagesOf}), the pages whose runs the file must
+ * hold.
  *
  * `scripts/make-vocab-design-runs.ts` fetches the pages it lists, and the test of the file checks that each has its
  * hashes.
  *
  * @param catalog - The catalog.
+ * @param rows - The inventory's rows.
  * @returns The addresses, each once, sorted.
  *
  * @example
  * ```ts
- * citedVocabPagesOf(catalog).length // => 269
+ * vocabPagesOfFile(catalog, readInventory().rows).length // => 383
  * ```
  */
-export function citedVocabPagesOf(catalog: Catalog): string[] {
+export function vocabPagesOfFile(
+  catalog: Catalog,
+  rows: readonly InventoryRow[],
+): string[] {
   return [
-    ...new Set(shownEntries(catalog).flatMap(vocabPagesCitedBy)),
+    ...new Set([...tiedVocabPagesOf(catalog, rows).values()].flat()),
   ].toSorted()
 }
 
@@ -124,10 +201,10 @@ interface FetchedVocabPage {
  * Makes the file's data from the pages fetched on one day: the name of each page's term and the hashes of the runs of
  * its main part ({@link linesOfPage}, {@link runHashesOf}), with no word of the page.
  *
- * `scripts/make-vocab-design-runs.ts` calls it once it has fetched every cited page, and writes what it returns.
+ * `scripts/make-vocab-design-runs.ts` calls it once it has fetched every tied page, and writes what it returns.
  *
  * @param fetchedOn - The day the pages were fetched, `YYYY-MM-DD`.
- * @param pages - The pages, in the order of {@link citedVocabPagesOf}.
+ * @param pages - The pages, in the order of {@link vocabPagesOfFile}.
  * @returns The file's data, checked against its schema.
  * @throws When a page has no main part or no heading, or the data breaks the file's schema.
  *
@@ -200,25 +277,26 @@ export function readVocabDesignRuns(
 }
 
 /**
- * Keeps the pages of the file that an entry cites, matched by address, the pages whose runs count against its words.
- * An entry is held to the pages it cites alone: the pages of other terms share only common phrases with it.
+ * Keeps the pages of the file that an entry is tied to, matched by address, the pages whose runs count against its
+ * words. An entry is held to its own pages alone ({@link tiedVocabPagesOf}): the pages of other terms share only common
+ * phrases with it.
  *
  * The test of the file calls it for each live entry, and hands what it returns to {@link copiedRunsOf}.
  *
- * @param entry - The entry.
+ * @param pages - The entry's pages ({@link tiedVocabPagesOf}).
  * @param runs - The file's data.
- * @returns The cited pages that the file holds, each with its name and hashes; none when the entry cites no page of the
- * site.
+ * @returns Those pages of the file, each with its name and hashes; none when the entry is tied to no page of the site.
  *
  * @example
  * ```ts
- * vocabRunsCitedBy(autoplay, readVocabDesignRuns()).names.map(({ name }) => name) // => ['Autoplay']
+ * vocabRunsOfPages(['https://vocab.design/autoplay'], readVocabDesignRuns()).names.map(({ name }) => name)
+ * // => ['Autoplay']
  * ```
  */
-export function vocabRunsCitedBy(
-  entry: Entry,
+export function vocabRunsOfPages(
+  pages: readonly string[],
   runs: VocabDesignRuns,
 ): Pick<VocabDesignRuns, 'names'> {
-  const cited = new Set(vocabPagesCitedBy(entry))
-  return { names: runs.names.filter(({ url }) => cited.has(url)) }
+  const tied = new Set(pages)
+  return { names: runs.names.filter(({ url }) => tied.has(url)) }
 }

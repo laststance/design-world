@@ -4,7 +4,6 @@ import { loadCatalog, shownEntries } from './catalog.ts'
 import type { Catalog } from './catalog.ts'
 import {
   destinationOf,
-  destinationsOf,
   entriesCalled,
   foldName,
   namesMatch,
@@ -246,7 +245,7 @@ test('every one of the 115 names NameThatUI lists (66 web, 35 macOS, 14 visual s
             ),
           )
           return !matchingRows.some(
-            (row) => destinationsOf(catalog, row).length > 0,
+            (row) => entriesCalled(catalog, namesOf(row)).length > 0,
           )
         })
         .map((name) => `${section}: ${name}`),
@@ -478,7 +477,7 @@ test("the inventory holds 568 rows that have a destination in the Atlas, each th
     (row) => destinationOf(catalog, row) ?? [],
   )
   const spellingsOfTwoEntries = inventory.rows.filter(
-    (row) => destinationsOf(catalog, row).length > 1,
+    (row) => entriesCalled(catalog, namesOf(row)).length > 1,
   )
 
   // Assert
@@ -792,12 +791,14 @@ test("the element <address> and Mobbin's Address screen stand in two rows, and <
     'https://mobbin.com/explore/mobile/screens/location-address',
   ])
   expect(
-    emElement === undefined ? ['no row'] : destinationsOf(catalog, emElement),
+    emElement === undefined
+      ? ['no row']
+      : entriesCalled(catalog, namesOf(emElement)),
   ).toEqual([])
   expect(
     emUnit === undefined
       ? ['no row']
-      : destinationsOf(catalog, emUnit).map((entry) => entry.id),
+      : entriesCalled(catalog, namesOf(emUnit)).map((entry) => entry.id),
   ).toEqual(['em'])
 })
 
@@ -942,11 +943,11 @@ test('Captions leads only to captions and never to shopping-cart-page via its al
   const captionsDestinations =
     captionsRow === undefined
       ? []
-      : destinationsOf(catalog, captionsRow).map((entry) => entry.id)
+      : entriesCalled(catalog, namesOf(captionsRow)).map((entry) => entry.id)
   const cartDestinations =
     cartRow === undefined
       ? []
-      : destinationsOf(catalog, cartRow).map((entry) => entry.id)
+      : entriesCalled(catalog, namesOf(cartRow)).map((entry) => entry.id)
 
   // Assert
   expect(captionsRow?.spellings).toContain('CART')
@@ -971,12 +972,13 @@ test('matches all-caps acronyms only against all-caps acronyms and code only aga
   }
 
   // Act
-  const fabDestinations = destinationsOf(catalog, fabRow).map(
+  const fabDestinations = entriesCalled(catalog, namesOf(fabRow)).map(
     (entry) => entry.id,
   )
-  const cartAcronymDestinations = destinationsOf(catalog, cartAcronymRow).map(
-    (entry) => entry.id,
-  )
+  const cartAcronymDestinations = entriesCalled(
+    catalog,
+    namesOf(cartAcronymRow),
+  ).map((entry) => entry.id)
   const checks = [
     namesMatch('CART', 'Cart'),
     namesMatch('CART', 'CART'),
@@ -1009,7 +1011,7 @@ test('a name written with other letter case, spaces or punctuation than the row 
   }
 
   // Act
-  const destinations = destinationsOf(catalog, row)
+  const destinations = entriesCalled(catalog, namesOf(row))
 
   // Assert
   expect(destinations.map((entry) => entry.id)).toEqual(['box-shadow'])
@@ -1026,7 +1028,7 @@ test('a row whose names no entry carries leads nowhere', () => {
   }
 
   // Act
-  const destinations = destinationsOf(catalog, row)
+  const destinations = entriesCalled(catalog, namesOf(row))
 
   // Assert
   expect(destinations).toEqual([])

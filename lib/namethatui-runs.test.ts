@@ -1,15 +1,18 @@
 import { expect, test } from 'vitest'
 
-import { loadCatalog, shownVariantsOf } from './catalog.ts'
+import { loadCatalog, shownEntries, shownVariantsOf } from './catalog.ts'
 import type { Catalog } from './catalog.ts'
 import { readInventory } from './inventory.ts'
 import {
   copiedRunsOf,
+  formatRunsCheck,
   linesOfPage,
+  longCopiedRunsOf,
   namesOfIndex,
   ownTextsOf,
   parseNameThatUiRuns,
   readNameThatUiRuns,
+  runsDifferencesOf,
   runsFileOf,
   tiedNamesOf,
   wordsOf,
@@ -210,6 +213,140 @@ test('a run shared with the page of a name the entry is not tied to does not cou
   expect(copies).toEqual([])
 })
 
+test('a text that shares eight words in a row with the page of a name its entry is not tied to is found, while seven are a common phrase (#547)', () => {
+  // Arrange
+  const runs = runsFileOf('2026-12-10', [
+    {
+      name: 'Folding Widget',
+      url: 'https://namethatui.com/web/folding-widget',
+      summary: 'A widget that folds',
+      html: MADE_UP_PAGE,
+    },
+  ])
+  const texts = [
+    {
+      field: 'describedAs[0]',
+      text: 'ours: the folding widget tucks seven paper corners neatly, in a drawer',
+    },
+    {
+      field: 'describedAs[1]',
+      text: 'ours: the folding widget tucks seven paper corners, in a drawer',
+    },
+  ]
+
+  // Act
+  const copies = longCopiedRunsOf(texts, runs)
+
+  // Assert
+  expect(copies).toEqual([
+    {
+      field: 'describedAs[0]',
+      words: 'the folding widget tucks seven paper corners neatly',
+      names: ['Folding Widget'],
+    },
+  ])
+})
+
+test('a page read again whose runs moved, a page the file lacks and a page no longer asked for are each named, while a page a bot wall kept away and the day of the fetch are no difference (#606)', () => {
+  // Arrange
+  const committed = runsFileOf('2026-12-01', [
+    {
+      name: 'Same',
+      url: 'https://namethatui.com/web/same',
+      summary: '',
+      html: MADE_UP_PAGE,
+    },
+    {
+      name: 'Moved',
+      url: 'https://namethatui.com/web/moved',
+      summary: '',
+      html: MADE_UP_PAGE,
+    },
+    {
+      name: 'Gone',
+      url: 'https://namethatui.com/web/gone',
+      summary: '',
+      html: MADE_UP_PAGE,
+    },
+    {
+      name: 'Walled',
+      url: 'https://namethatui.com/web/walled',
+      summary: '',
+      html: MADE_UP_PAGE,
+    },
+  ])
+  const fresh = runsFileOf('2026-12-12', [
+    {
+      name: 'Same',
+      url: 'https://namethatui.com/web/same',
+      summary: '',
+      html: MADE_UP_PAGE,
+    },
+    {
+      name: 'Moved',
+      url: 'https://namethatui.com/web/moved',
+      summary: '',
+      html: '<main><p>The folding widget now tucks eight paper corners away.</p></main>',
+    },
+    {
+      name: 'New',
+      url: 'https://namethatui.com/web/new',
+      summary: '',
+      html: MADE_UP_PAGE,
+    },
+  ])
+  const unread = new Set(['https://namethatui.com/web/walled'])
+
+  // Act
+  const differences = runsDifferencesOf(committed, fresh, unread)
+  const report = formatRunsCheck(
+    'lib/namethatui-runs.json',
+    3,
+    differences,
+    unread,
+  )
+
+  // Assert
+  expect(report).toBe(
+    [
+      'lib/namethatui-runs.json: 3 pages read, 1 not read behind a bot wall, 3 differ from the file.',
+      '- gone: https://namethatui.com/web/gone',
+      '- changed: https://namethatui.com/web/moved',
+      '- new: https://namethatui.com/web/new',
+      '- not read (bot wall): https://namethatui.com/web/walled',
+      'Run the script without --check on a machine that reads the pages, rewrite every run the copy test then finds, and commit lib/namethatui-runs.json.',
+    ].join('\n'),
+  )
+})
+
+test('a check that finds every page as the file holds it reports no difference and no step to take (#606)', () => {
+  // Arrange
+  const pages = [
+    {
+      name: 'Folding Widget',
+      url: 'https://namethatui.com/web/folding-widget',
+      summary: 'A widget that folds',
+      html: MADE_UP_PAGE,
+    },
+  ]
+  const committed = runsFileOf('2026-12-01', pages)
+  const fresh = runsFileOf('2026-12-12', pages)
+
+  // Act
+  const differences = runsDifferencesOf(committed, fresh, new Set())
+  const report = formatRunsCheck(
+    'lib/namethatui-runs.json',
+    1,
+    differences,
+    new Set(),
+  )
+
+  // Assert
+  expect(report).toBe(
+    'lib/namethatui-runs.json: 1 pages read, 0 not read behind a bot wall, 0 differ from the file.',
+  )
+})
+
 test('the file of runs refuses a sentence in place of a hash, so no text of a page can be kept in it', () => {
   // Arrange
   const text = JSON.stringify({
@@ -284,4 +421,24 @@ test('every NameThatUI name is tied to at least one live entry, so the copy chec
 
   // Assert
   expect(untied).toEqual([])
+})
+
+test('no entry shares a stretch of eight words or more with any NameThatUI page, tied to it or not (#547)', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const runs = readNameThatUiRuns()
+
+  // Act
+  const copies = shownEntries(catalog).flatMap((entry) =>
+    longCopiedRunsOf(
+      ownTextsOf(entry, shownVariantsOf(catalog, entry)),
+      runs,
+    ).map(
+      ({ field, words, names }) =>
+        `${entry.file} ${field}: "${words}" (${names.join(', ')})`,
+    ),
+  )
+
+  // Assert
+  expect(copies).toEqual([])
 })

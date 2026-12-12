@@ -5,7 +5,10 @@ import {
   BOT_WALL_HOSTS,
   checkSourceLinks,
   collectSourceLinks,
+  entriesShortOfReadSources,
+  formatEntriesShortOfReadSources,
   formatSourceLinkReport,
+  isBehindKnownBotWall,
   orderByHostSpread,
   type SourceLinkOutcome,
 } from './source-links.ts'
@@ -528,4 +531,160 @@ test('the report counts the links read, not read and failed, never says ok, name
       '- [HTTP 404] https://example.invalid/missing (cited in content/atlas/components/a.mdx, content/decisions/b.mdx)',
     ].join('\n'),
   )
+})
+
+test('an entry whose second source under Read stood behind a bot wall fails the rule of two read sources, and the log names its file and each source with its verdict (#822)', () => {
+  // Arrange
+  const entries = [
+    {
+      file: 'content/atlas/components/rule.mdx',
+      read: [
+        { url: 'https://namethatui.com/web/divider' },
+        { url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/hr' },
+      ],
+    },
+    {
+      file: 'content/atlas/components/tabs.mdx',
+      read: [
+        { url: 'https://vocab.design/tabs' },
+        { url: 'https://www.w3.org/WAI/ARIA/apg/patterns/tabs/' },
+      ],
+    },
+  ]
+  const outcomes: SourceLinkOutcome[] = [
+    {
+      url: 'https://namethatui.com/web/divider',
+      files: ['content/atlas/components/rule.mdx'],
+      status: 403,
+      verdict: 'not read',
+      reason: 'HTTP 403 (Cloudflare challenge)',
+    },
+    {
+      url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/hr',
+      files: ['content/atlas/components/rule.mdx'],
+      status: 200,
+      verdict: 'read',
+      reason: 'HTTP 200',
+    },
+    {
+      url: 'https://vocab.design/tabs',
+      files: ['content/atlas/components/tabs.mdx'],
+      status: 200,
+      verdict: 'read',
+      reason: 'HTTP 200',
+    },
+    {
+      url: 'https://www.w3.org/WAI/ARIA/apg/patterns/tabs/',
+      files: ['content/atlas/components/tabs.mdx'],
+      status: 200,
+      verdict: 'read',
+      reason: 'HTTP 200',
+    },
+  ]
+
+  // Act
+  const report = formatEntriesShortOfReadSources(
+    entriesShortOfReadSources(entries, outcomes),
+  )
+
+  // Assert
+  expect(report).toBe(
+    [
+      'Entries with fewer than 2 sources under Read that the run read (1):',
+      '- content/atlas/components/rule.mdx: https://namethatui.com/web/divider (not read), https://developer.mozilla.org/en-US/docs/Web/HTML/Element/hr (read)',
+    ].join('\n'),
+  )
+})
+
+test('one source cited twice under Read counts once, so an entry with one read address is short of the two the rule asks (#822)', () => {
+  // Arrange
+  const entries = [
+    {
+      file: 'content/atlas/components/made-up.mdx',
+      read: [
+        { url: 'https://example.com/widget' },
+        { url: 'https://example.com/widget' },
+      ],
+    },
+  ]
+  const outcomes: SourceLinkOutcome[] = [
+    {
+      url: 'https://example.com/widget',
+      files: ['content/atlas/components/made-up.mdx'],
+      status: 200,
+      verdict: 'read',
+      reason: 'HTTP 200',
+    },
+  ]
+
+  // Act
+  const short = entriesShortOfReadSources(entries, outcomes)
+
+  // Assert
+  expect(short).toEqual([
+    {
+      file: 'content/atlas/components/made-up.mdx',
+      sources: [
+        { url: 'https://example.com/widget', verdict: 'read' },
+        { url: 'https://example.com/widget', verdict: 'read' },
+      ],
+    },
+  ])
+})
+
+test('a run in which every entry has two read sources under Read logs nothing more', () => {
+  // Arrange
+  const entries = [
+    {
+      file: 'content/atlas/components/tabs.mdx',
+      read: [
+        { url: 'https://a.example/tabs' },
+        { url: 'https://b.example/tabs' },
+      ],
+    },
+  ]
+  const outcomes: SourceLinkOutcome[] = [
+    {
+      url: 'https://a.example/tabs',
+      files: ['content/atlas/components/tabs.mdx'],
+      status: 200,
+      verdict: 'read',
+      reason: 'HTTP 200',
+    },
+    {
+      url: 'https://b.example/tabs',
+      files: ['content/atlas/components/tabs.mdx'],
+      status: 200,
+      verdict: 'read',
+      reason: 'HTTP 200',
+    },
+  ]
+
+  // Act
+  const report = formatEntriesShortOfReadSources(
+    entriesShortOfReadSources(entries, outcomes),
+  )
+
+  // Assert
+  expect(report).toBe('')
+})
+
+test('a page that a known host walls off is told from a page that another host walls off, so that the weekly hash check names the first as not read and fails on the second (#606)', () => {
+  // Arrange
+  const challenge = { status: 403, cfMitigated: 'challenge' }
+
+  // Act
+  const namethatui = isBehindKnownBotWall(
+    'https://namethatui.com/web/tabs',
+    challenge,
+  )
+  const vocab = isBehindKnownBotWall('https://vocab.design/tabs', challenge)
+  const page = isBehindKnownBotWall('https://namethatui.com/web/tabs', {
+    status: 200,
+  })
+
+  // Assert
+  expect(namethatui).toBe(true)
+  expect(vocab).toBe(false)
+  expect(page).toBe(false)
 })

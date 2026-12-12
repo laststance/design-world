@@ -278,6 +278,40 @@ function botWallOf(response: SourceFetchResponse): string | null {
 }
 
 /**
+ * Tells whether an address is on a host of {@link BOT_WALL_HOSTS}.
+ *
+ * @param url - The address that was asked.
+ * @returns Whether a run has met the bot wall of its host.
+ */
+function isBotWallHost(url: string): boolean {
+  const host = hostOf(url)
+  return BOT_WALL_HOSTS.some((botWallHost) => botWallHost.host === host)
+}
+
+/**
+ * Tells whether the bot wall of a host of {@link BOT_WALL_HOSTS} answered in place of a page, so that a script reading
+ * the page knows it was not read, as the link check knows it, rather than failing on the wall's status.
+ *
+ * `scripts/fetch-slowly.ts` calls it for each page that `pnpm namethatui:runs --check` and `pnpm vocab:runs --check`
+ * fetch again on the weekly Source links run (#606), whose runner meets Cloudflare on every NameThatUI page.
+ *
+ * @param url - The address that was asked.
+ * @param response - The final HTTP status and the bot walls' headers.
+ * @returns Whether a known host's wall answered; a wall of any other host, or the page itself, is not one.
+ *
+ * @example
+ * ```ts
+ * isBehindKnownBotWall('https://namethatui.com/web/tabs', { status: 403, cfMitigated: 'challenge' }) // => true
+ * ```
+ */
+export function isBehindKnownBotWall(
+  url: string,
+  response: SourceFetchResponse,
+): boolean {
+  return botWallOf(response) !== null && isBotWallHost(url)
+}
+
+/**
  * Classifies an HTTP response as read, not read behind a known bot wall, transiently retryable, or failing.
  *
  * @param url - The address that was asked, whose host decides whether a bot wall's answer passes unread.
@@ -292,11 +326,7 @@ function classifyHttpResponse(
   const wall = botWallOf(response)
   // A bot wall answered: the page was not read, which passes only on a host whose wall a run has met before
   if (wall !== null) {
-    const host = hostOf(url)
-    const isKnownWall = BOT_WALL_HOSTS.some(
-      (botWallHost) => botWallHost.host === host,
-    )
-    return isKnownWall
+    return isBotWallHost(url)
       ? {
           verdict: 'not read',
           retryable: false,
@@ -470,5 +500,97 @@ export function formatSourceLinkReport(
           ...notRead.map(lineOf),
         ]
       : []),
+  ].join('\n')
+}
+
+/**
+ * How many sources under Read a live entry must have that a run of the link check read: two, as `PRODUCT_GOAL.md` asks
+ * of every entry (two or more sources that pass the CI link check). A source that a bot wall kept from the runner is
+ * not read, so the run cannot vouch for it (#822: ten entries stood on one source the run could read and one on
+ * NameThatUI, whose every page Cloudflare challenges on GitHub's runner).
+ */
+const READ_SOURCES_PER_ENTRY = 2
+
+/** One source under Read of an entry, and what a run made of it. */
+interface ReadSourceVerdict {
+  readonly url: string
+  readonly verdict: SourceLinkVerdict
+}
+
+/** A live entry with fewer than {@link READ_SOURCES_PER_ENTRY} sources under Read that the run read. */
+interface EntryShortOfReadSources {
+  /** The entry's content file. */
+  readonly file: string
+  /** Each of its sources under Read, in its order, with the run's verdict. */
+  readonly sources: readonly ReadSourceVerdict[]
+}
+
+/**
+ * Finds the live entries that have fewer than {@link READ_SOURCES_PER_ENTRY} distinct sources under Read whose verdict
+ * is `read`, so that no entry stands on one source the run can see.
+ *
+ * `scripts/check-source-links.ts` (`pnpm sources:links`) calls it with the catalog's entries once every link has its
+ * verdict, and fails the run when it finds one.
+ *
+ * @param entries - The live entries, each with its file and its sources under Read.
+ * @param outcomes - The run's outcomes ({@link checkSourceLinks}), one for each distinct address.
+ * @returns Each entry short of read sources, in the order given, with every source under Read and its verdict; an
+ * address the run did not ask counts as failed.
+ *
+ * @example
+ * ```ts
+ * entriesShortOfReadSources(catalog.entries, outcomes)
+ * // => [{ file: 'content/atlas/components/rule.mdx', sources: [{ url: 'https://namethatui.com/web/divider', verdict: 'not read' }, …] }]
+ * ```
+ */
+export function entriesShortOfReadSources(
+  entries: readonly ReadSourcedPage[],
+  outcomes: readonly SourceLinkOutcome[],
+): EntryShortOfReadSources[] {
+  const verdictByUrl = new Map(
+    outcomes.map(({ url, verdict }) => [url, verdict]),
+  )
+  return entries.flatMap((entry) => {
+    const sources = entry.read.map(({ url }) => ({
+      url,
+      verdict: verdictByUrl.get(url) ?? 'failed',
+    }))
+    const readUrls = new Set(
+      sources.filter(({ verdict }) => verdict === 'read').map(({ url }) => url),
+    )
+    return readUrls.size >= READ_SOURCES_PER_ENTRY
+      ? []
+      : [{ file: entry.file, sources }]
+  })
+}
+
+/**
+ * Writes the entries short of read sources for the log of a run: a heading with their count, then one line for each
+ * entry with its file and every source under Read with the run's verdict.
+ *
+ * `scripts/check-source-links.ts` prints it after {@link formatSourceLinkReport} when an entry is short.
+ *
+ * @param entries - What {@link entriesShortOfReadSources} found.
+ * @returns The lines; an empty text when no entry is short.
+ *
+ * @example
+ * ```ts
+ * formatEntriesShortOfReadSources([{ file: 'content/atlas/components/rule.mdx', sources: [...] }])
+ * // => 'Entries with fewer than 2 sources under Read that the run read (1):\n- content/atlas/components/rule.mdx: …'
+ * ```
+ */
+export function formatEntriesShortOfReadSources(
+  entries: readonly EntryShortOfReadSources[],
+): string {
+  // No entry short of read sources leaves the log as it was
+  if (entries.length === 0) {
+    return ''
+  }
+  return [
+    `Entries with fewer than ${READ_SOURCES_PER_ENTRY} sources under Read that the run read (${entries.length}):`,
+    ...entries.map(
+      ({ file, sources }) =>
+        `- ${file}: ${sources.map(({ url, verdict }) => `${url} (${verdict})`).join(', ')}`,
+    ),
   ].join('\n')
 }

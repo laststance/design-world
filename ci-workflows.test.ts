@@ -2898,7 +2898,7 @@ test('once Vercel reports the production deployment of a commit of main as done,
   expect(source).not.toContain('preview')
 })
 
-test('once a week and on demand, the Source links workflow checks every distinct source URL of the catalog through pnpm sources:links and then every Japanese name on its page through pnpm names:check, even after a failed link check, with read-only permissions and no stored token', () => {
+test('once a week and on demand, the Source links workflow checks every distinct source URL of the catalog through pnpm sources:links, then every Japanese name on its page through pnpm names:check, then the hashes of the two copy checks against the pages they hold, each even after a failed check before it, with read-only permissions and no stored token', () => {
   // Arrange
   const scripts = packageScripts()
   const workflow = readWorkflow('source-links.yml')
@@ -2910,16 +2910,28 @@ test('once a week and on demand, the Source links workflow checks every distinct
   )
   const commands = runCommandsOf(job)
   const namesStep = job?.steps.find((step) => step.run === 'pnpm names:check')
+  const hashesStep = job?.steps.find((step) =>
+    step.run?.includes('pnpm vocab:runs --check'),
+  )
 
   // Assert
   expect(Object.keys(workflow.on)).toEqual(['schedule', 'workflow_dispatch'])
   expect(workflow.on.schedule).toEqual([{ cron: '23 4 * * 1' }])
   expect(workflow.permissions).toEqual({ contents: 'read' })
   expect(checkout?.with?.['persist-credentials']).toBe(false)
-  expect(commands).toEqual(['pnpm sources:links', 'pnpm names:check'])
+  expect(commands).toEqual([
+    'pnpm sources:links',
+    'pnpm names:check',
+    'status=0\npnpm vocab:runs --check || status=1\npnpm namethatui:runs --check || status=1\nexit "$status"\n',
+  ])
   expect(namesStep?.if).toBe('${{ !cancelled() }}')
+  expect(hashesStep?.if).toBe('${{ !cancelled() }}')
   expect(scripts['sources:links']).toBe('jiti scripts/check-source-links.ts')
   expect(scripts['names:check']).toBe('jiti scripts/check-japanese-names.ts')
+  expect(scripts['vocab:runs']).toBe('jiti scripts/make-vocab-design-runs.ts')
+  expect(scripts['namethatui:runs']).toBe(
+    'jiti scripts/make-namethatui-runs.ts',
+  )
 })
 
 test('leaves a tagged test out of the projects that cannot run it, and no test is tagged without a change to this list: only chromium runs a test that needs its DevTools protocol, only firefox one that needs its preferences, and neither iphone nor ipad one of the layout for a mouse and a keyboard', () => {
