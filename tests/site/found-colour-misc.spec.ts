@@ -368,18 +368,25 @@ test.describe('the keepsake card on a phone', () => {
     }
     const fingers = touchPointers(page)
     const centreY = box.y + box.height / 2
+    const card = page.locator('[data-tilt-card]')
 
     // Act
     await fingers.down([{ x: box.x + box.width * 0.3, y: centreY }])
     await fingers.move([{ x: box.x + box.width * 0.8, y: centreY }])
-    const whileDown = await page
-      .locator('[data-tilt-card]')
-      .evaluate((element) => element.style.transform)
+
+    // Assert
+    // React draws a move in a task of its scheduler after the event, a millisecond or two later: a read in the next call
+    // found the lean of the finger's first touch in WebKit (#913), so the lean of the move is waited for
+    await expect(card).toHaveJSProperty(
+      'style.transform',
+      'rotateX(0deg) rotateY(7.2deg)',
+    )
+
+    // Act
     await fingers.up()
 
     // Assert
-    expect(whileDown).toMatch(/rotateY\([1-9][0-9.]*deg\)$/u)
-    await expect(page.locator('[data-tilt-card]')).toHaveJSProperty(
+    await expect(card).toHaveJSProperty(
       'style.transform',
       'rotateX(0deg) rotateY(0deg)',
     )

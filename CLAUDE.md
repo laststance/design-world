@@ -1089,6 +1089,13 @@ no-preference`.
   time (`page.clock.pauseAt`, `runFor`); a press that must fall in a run that is going holds the run part way in the task of
   its first press; `tests/site/animation-end.ts` judges an animation by its own timing. A test of the layout for a mouse
   (a tooltip that a hover brings) carries `@desktop`, and what a touch screen must hold stays in a test of its own.
+  The film's look also gives the drawn box's edges, the background colour and the length of the transition on each
+  element (a slide by `translate`, as the meter's fill makes: a sampler of the iPad's frames saw one frame of its 200 ms
+  and called it a jump, #913).
+- A read that follows a pointer's move waits for the page's answer to it (`expect(...)` that retries, never one
+  `evaluate`): React draws the update of a continuous event (`pointermove`, `pointerenter`) in a task of its scheduler a
+  millisecond or two after the event, where a discrete one (`pointerdown`, `click`) is drawn before the event's call
+  returns, and WebKit ran the next call first (the keepsake card read the lean of the finger's first touch, #913).
 - What a loaded runner does to a test's own actions (#622, #637): a press aimed at a part that is still growing in waits
   for its own animations to end (`settled` of `menu-bar-extra.spec.ts`), since Playwright's stable box passes on a runner
   that stalls and the press lands beside the part; a drag is judged by where it is let go, never by its speed, since its
