@@ -3152,6 +3152,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
       // The first read on the page's own clock, for a test process held up (#874)
       '@chromium',
+      // A dialog that its press faded out is read once the page has taken it out (#902)
+      '@chromium',
       '@chromium',
       '@chromium',
       // An overlay that a press opened, put away with Escape (#868)
