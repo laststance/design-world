@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import {
   initialPagerState,
+  PAGER_CAPTIONS,
   pagerCount,
   pagerReducer,
   stepAt,
@@ -79,4 +80,20 @@ test('finds the first step for a place that holds none', () => {
 
   // Assert
   expect(step.id).toBe('hours')
+})
+
+test('lists every caption of the tour in the order of its steps, whose room the card keeps (#908)', () => {
+  // Arrange
+  const steps = [0, 1, 2]
+
+  // Act
+  const captions = steps.map((stepIndex) => stepAt(stepIndex).caption)
+
+  // Assert
+  expect(PAGER_CAPTIONS).toEqual(captions)
+  expect(PAGER_CAPTIONS).toEqual([
+    'Drag across the hours you are free',
+    'Name a slot and choose who comes',
+    'Share the plan with one press',
+  ])
 })

@@ -41,7 +41,31 @@ export const BOX_CLASS =
   'min-h-14 w-full rounded-lg border border-white/25 bg-neutral-950 px-3 pb-1.5 pt-6 text-sm text-neutral-50 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-invalid:border-rose-400 data-invalid:hover:border-rose-300 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The row under a box: the error on the left (its room is kept), the count at the right edge. */
-export const UNDER_ROW_CLASS = 'flex min-h-5 items-start justify-between gap-3'
+export const UNDER_ROW_CLASS =
+  'grid min-h-5 grid-cols-[minmax(0,1fr)_auto] items-start gap-3'
+
+/**
+ * The invisible copy of the error that "Overfill the boxes" brings, an icon's width in, its words painted by `content` so
+ * that the page holds no second copy of the sentence: the left column under a box is as tall as that error at the width
+ * the page has now (#908).
+ */
+export const HELD_ERROR_CLASS =
+  'invisible col-start-1 row-start-1 ps-[1.375rem] text-sm [overflow-wrap:anywhere] before:content-[attr(data-held)]'
+
+/**
+ * The invisible copy of the hint, so that the room under a box keeps the hint's height when the error takes its place. It
+ * breaks its lines as the hint's `p` does (`text-wrap-style: pretty`, which the specimen document gives every `p`): as a
+ * span it took two lines where the hint took three in WebKit at 342px, and the buttons under the boxes rose 60px (#908).
+ */
+export const HELD_HINT_CLASS =
+  'invisible col-start-1 row-start-1 text-sm text-pretty before:content-[attr(data-held)]'
+
+/** The hint that stands in the error's room while the box is within its limit. */
+export const HINT_CLASS = 'col-start-1 row-start-1 text-sm text-neutral-300'
+
+/** The invisible copy of the counter as "Overfill the boxes" leaves it, which holds the width of the counter's column. */
+export const HELD_COUNT_CLASS =
+  'invisible col-start-1 row-start-1 whitespace-nowrap text-xs font-semibold tabular-nums before:content-[attr(data-held)]'
 
 /** The pinned box of the state key: the shape of the real one, a div that holds no focus. */
 export const SAMPLE_BOX_CLASS =
