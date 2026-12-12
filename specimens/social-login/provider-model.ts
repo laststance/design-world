@@ -117,7 +117,9 @@ export function providerLine(state: ProviderState): string {
       return `Waiting for ${name}…`
     case 'handedOff':
       return `${capitalised(name)} confirmed who you are. A real page opens your account here.`
+    // A refusal fits two lines beside its cross, the room the one card keeps for the line (#880: with "Try again, or
+    // use another way." it took three, and the card grew 20px under the reader's pointer as the refusal came)
     case 'refused':
-      return `${capitalised(name)} did not confirm who you are. Nothing was created. Try again, or use another way.`
+      return `${capitalised(name)} did not confirm who you are. Nothing was created.`
   }
 }

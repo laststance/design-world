@@ -298,6 +298,35 @@ for (const width of WINDOWS) {
   })
 }
 
+// One test for each window: the line under the one card's button once the provider has refused
+for (const width of WINDOWS) {
+  test(`at ${String(width)}px a refusal under the one card's Continue with Quillon says it in the room the line keeps, and moves nothing under it (#880)`, async ({
+    page,
+  }) => {
+    // protects=the refusal, with the cross in front of it, fits the two lines the card keeps for the line a press writes (#880: it took three, and the Provider choice under the card went 20px down as the refusal came, in WebKit on CI); fails_when=the card grows when the refusal comes; no_claim=the words of the refusal, which the specimen's own tests read
+    // Arrange
+    await openSpecimen(page, ONE_CARD_PAGE, width)
+    const line = page.getByRole('status').filter({ hasText: /Quillon/ })
+    const footer = page.getByRole('button', { name: 'Sign up' })
+    const refuses = page.getByRole('radio', { name: 'Refuses' })
+    await refuses.click()
+    const footerAtRest = await boxOf(footer)
+    const refusesAtRest = await boxOf(refuses)
+
+    // Act
+    await page.getByRole('button', { name: 'Continue with Quillon' }).click()
+    await expect(line).toContainText('did not confirm who you are', {
+      timeout: 15_000,
+    })
+    const footerRefused = await boxOf(footer)
+    const refusesRefused = await boxOf(refuses)
+
+    // Assert
+    expect(footerRefused.top).toBe(footerAtRest.top)
+    expect(refusesRefused.top).toBe(refusesAtRest.top)
+  })
+}
+
 // One test for each window: the room under the browser bubble card's email box
 for (const width of WINDOWS) {
   test(`at ${String(width)}px the room under the browser bubble card's email box holds its hint at rest, with no blank band before Log in (#689)`, async ({

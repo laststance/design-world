@@ -33,7 +33,7 @@ const LARGEST_SETTLING_MOVE_PX = 8
  */
 const LARGEST_RESTING_MOVE_PX = 1
 
-/** How long the page has to answer a press before it is read the first time, in ms. */
+/** How long the page has to answer a press before it is read the first time, in ms of the page's own clock ({@link armAnswer}). */
 const SETTLE_MS = 100
 
 /**
@@ -57,7 +57,8 @@ export type PressKind = 'links' | 'controls'
  * from them.
  *
  * - `'arrival'`: each control in the middle of the window, on the choices the page arrived with (a choice that a press
- *   changes is put back before the next press).
+ *   changes is put back before the next press, and, for a mouse, an overlay that a press opens is put away with
+ *   Escape before a control it keeps from its press is pressed).
  * - `'in-turn'`: each control in the middle of the window, on the page the presses before it left: no choice is put back,
  *   a group of choices is walked there and back (each choice pressed after each of its neighbours, so that the
  *   controls after the group are pressed under its first choice too), and a control that a press brings (a Restore that
@@ -217,8 +218,6 @@ interface Rested {
   readonly movedUnder: MovedUnder | null
   /** Whether the focus stands on another element than the pressed one, and not on the page body. */
   readonly isFocusElsewhere: boolean
-  /** Whether the focus stands on the page body, or nowhere. */
-  readonly isFocusOnBody: boolean
   /** How far the window is scrolled, in px. */
   readonly scrollTopPx: number
 }
@@ -579,26 +578,56 @@ function detailsHeights(): string {
 }
 
 /**
+ * Tells whether an animation can change what the reads before a press measure: where a box stands, what a point of the
+ * window hits, whether a control is drawn, and where the focus is. A transition of a colour or a shadow changes none of
+ * them: it only paints (the hover that lights a button, the look of the press before that fades back). Waited for, it
+ * held each press of a mouse 150ms in {@link settleBefore} for the colours its hover set going: 22s of the 200s that the
+ * press sweep's part of the tabbed table, the lightbox and the rule editor ran to in WebKit on CI (#868).
+ *
+ * Called by {@link animationsEnd} for each animation of the page, before a press only.
+ *
+ * @param animation - An animation of the page.
+ * @returns Whether a read must wait for it: every animation but a transition of a colour or a shadow.
+ */
+function changesWhatIsRead(animation: Animation): boolean {
+  // Only a transition names the one property it moves; an animation of keyframes may move anything
+  if (!(animation instanceof CSSTransition)) {
+    return true
+  }
+  return !/^(?:color|[a-z-]+-color|fill|stroke|box-shadow|text-shadow)$/u.test(
+    animation.transitionProperty,
+  )
+}
+
+/**
  * Waits until the animations of the page that end by themselves have ended, or until `limit` milliseconds are over, so
  * that the next press is made on a page at rest: a dialog that the press before closed has left, and a box that was
  * sliding has stopped. Also waits for any `<details>` whose `::details-content` grid track is still folding, since
  * Chromium's `document.getAnimations()` does not list transitions on UA shadow pseudo-elements. An animation that a
  * scroll drives (`animation-timeline: view()` or `scroll()`) runs for as long as its box can scroll and never ends on a
  * clock (`DESIGN.md`, "Focus and motion"), so it is left out, as `arrival-settled.ts` leaves it out: waited for, it held
- * every press of the four specimens that run one to the limit, twice (issue #709).
+ * every press of the four specimens that run one to the limit, twice (issue #709). Before a press, a transition of a
+ * colour or a shadow changes nothing the reads measure ({@link changesWhatIsRead}), so it is left out too; after a press
+ * the read waits for every animation of the press, its colours too, so that the page is read at rest where it was
+ * always read (`DESIGN.md`: "once a press's animations are over").
  *
  * @param limit - The longest to wait, in ms.
+ * @param waitsForPaint - Whether a transition of a colour or a shadow is waited for: after a press, not before one.
  * @returns Nothing, when the animations have ended or the time is over.
  */
-async function animationsEnd(limit: number): Promise<void> {
+async function animationsEnd(
+  limit: number,
+  waitsForPaint: boolean,
+): Promise<void> {
   const deadline = performance.now() + limit
   const ending = document
     .getAnimations()
-    // An animation that repeats for ever, or that a scroll drives (its timeline has a source), is never waited for
+    // An animation that repeats for ever, that a scroll drives (its timeline has a source), or that only paints before a press, is never waited for
     .filter(
       (animation) =>
         animation.effect?.getComputedTiming().endTime !== Infinity &&
-        !(animation.timeline && 'source' in animation.timeline),
+        !(animation.timeline && 'source' in animation.timeline) &&
+        (waitsForPaint || changesWhatIsRead(animation)),
     )
     .map(async (animation) => {
       try {
@@ -690,10 +719,10 @@ function whyNotPressable(
 /**
  * Tells whether what lies over a control is a layer over the whole window: the element at the point of the press, or a
  * box around it that does not hold the control, covers the window from corner to corner (the backdrop of a modal menu or
- * dialog). Such a layer lies over every control the window can be scrolled to, so {@link pressPass} leaves the rest of
- * a pass to a fresh load at once: a table whose every row opens a modal menu took one check of four calls for each
- * control under the menu's backdrop, a quarter of its 100s in WebKit on CI, and the part of five pages that held it ran
- * past its 200s (#850).
+ * dialog). Such a layer lies over every control the window can be scrolled to, so {@link pressPass}, when Escape does
+ * not put it away ({@link putOverlayAway}), leaves the rest of a pass to a fresh load at once: a table whose every row opens a modal menu took one check of four calls for each control under
+ * the menu's backdrop, a quarter of its 100s in WebKit on CI, and the part of five pages that held it ran past its 200s
+ * (#850).
  *
  * Called by {@link prepareToPress} when a press would not reach the control.
  *
@@ -720,6 +749,25 @@ function isWindowCoveredBy(hit: Element, control: Element): boolean {
     }
   }
   return false
+}
+
+/**
+ * Tells whether the specimen's document holds the focus and one of its overlays is open, by the marks the stage's frame
+ * reads to let Escape close it rather than leave the specimen (`specimens/frame-bridge.ts`: `data-specimen-overlay`
+ * with `data-open`, or a popover that Escape closes). Such an overlay is put away with Escape, as a reader closes what
+ * is open, where the press read would otherwise load the page afresh for each control after it (#868).
+ *
+ * Called by {@link putOverlayAway} when the next control cannot be pressed.
+ *
+ * @returns Whether an Escape now reaches the specimen and closes an overlay of it.
+ */
+function holdsOpenOverlay(): boolean {
+  return (
+    document.hasFocus() &&
+    document.querySelector(
+      '[data-specimen-overlay][data-open], :popover-open:not([popover="manual"])',
+    ) !== null
+  )
 }
 
 /**
@@ -905,7 +953,7 @@ async function prepareToPress(
   index: number,
   putsChoiceBack: boolean,
 ): Promise<Prepared> {
-  await animationsEnd(600)
+  await animationsEnd(600, false)
   const control = document.querySelector(`[data-press-read="${String(index)}"]`)
   // A press before took it out of the page, or out of sight
   if (control === null || !isShownForPress(control)) {
@@ -1003,23 +1051,28 @@ function hasFocusFallen(): boolean {
 }
 
 /**
- * Reads where a control stands just before its press, with the pointer already on it (a mouse's hover has lifted or lit
- * it, as it does for a reader whose pointer comes to rest there), notes what lies under the point
- * ({@link noteUnderPoint}) and whether the control holds the focus ({@link noteFocusOfPress}).
+ * Reads where a control stands just before its press, with the pointer already on it (a mouse's hover has lifted it, as
+ * it does for a reader whose pointer comes to rest there; the colours a hover lights are not waited for, since they
+ * move nothing: {@link changesWhatIsRead}), notes what lies under the point ({@link noteUnderPoint}) and whether the
+ * control holds the focus ({@link noteFocusOfPress}), and arms the first read of the press on the page's own clock
+ * ({@link armAnswer}).
  *
  * @param index - The control's number.
  * @param pointLeftPx - Where the press will be made, in px from the window's left.
  * @param pointTopPx - Where the press will be made, in px from the window's top.
+ * @param settleMs - How long after the press the first read is made, in ms ({@link SETTLE_MS}).
  * @returns The control's box, in px from the window's corner.
  */
 async function settleBefore(
   index: number,
   pointLeftPx: number,
   pointTopPx: number,
+  settleMs: number,
 ): Promise<EdgesOf> {
-  await animationsEnd(600)
+  await animationsEnd(600, false)
   noteUnderPoint(pointLeftPx, pointTopPx)
   noteFocusOfPress(index)
+  armAnswer(index, pointLeftPx, pointTopPx, settleMs)
   const box =
     document
       .querySelector(`[data-press-read="${String(index)}"]`)
@@ -1158,6 +1211,93 @@ function readAfterPress(
 }
 
 /**
+ * Arms the first read of a press on the page's own clock: {@link SETTLE_MS} after the pointer lets go, the page keeps
+ * what {@link readAfterPress} says. The test process waits as long on its own clock and then takes what the page kept
+ * ({@link answerAfterPress}), so that a test process that a loaded machine holds up still reads the moment the rule
+ * names: on this Mac the confirm modal's Delete was read after its 200ms close had ended, and the read named the row's
+ * Delete that the dialog had covered at 100ms (#874).
+ *
+ * Called by {@link settleBefore} just before each press.
+ *
+ * @param index - The control's number.
+ * @param pointLeftPx - Where the press will be made, in px from the window's left.
+ * @param pointTopPx - Where the press will be made, in px from the window's top.
+ * @param settleMs - How long after the press the page reads itself, in ms.
+ */
+function armAnswer(
+  index: number,
+  pointLeftPx: number,
+  pointTopPx: number,
+  settleMs: number,
+): void {
+  const previous: unknown = Reflect.get(window, 'pressAnswerWatch')
+  // The watch of the press before this one ends, and what it kept goes
+  if (previous instanceof AbortController) {
+    previous.abort()
+  }
+  Reflect.deleteProperty(window, 'pressAnswer')
+  const watch = new AbortController()
+  Reflect.set(window, 'pressAnswerWatch', watch)
+  const answerLater = (): void => {
+    watch.abort()
+    window.setTimeout(() => {
+      Reflect.set(
+        window,
+        'pressAnswer',
+        readAfterPress(index, pointLeftPx, pointTopPx),
+      )
+    }, settleMs)
+  }
+  // The first of the ways a pointer lets go starts the clock: a mouse's, a finger's
+  for (const type of ['pointerup', 'mouseup', 'touchend']) {
+    window.addEventListener(type, answerLater, {
+      capture: true,
+      once: true,
+      signal: watch.signal,
+    })
+  }
+}
+
+/**
+ * Gives the first read of a press: what the page kept on its own clock ({@link armAnswer}), or, when the page has not
+ * kept one (it never saw the pointer let go, or its clock has not come round yet), what it says now.
+ *
+ * @param index - The control's number.
+ * @param pointLeftPx - Where the press was made, in px from the window's left.
+ * @param pointTopPx - Where the press was made, in px from the window's top.
+ * @returns What the page said {@link SETTLE_MS} after the press.
+ */
+function answerAfterPress(
+  index: number,
+  pointLeftPx: number,
+  pointTopPx: number,
+): Answered {
+  const kept: unknown = Reflect.get(window, 'pressAnswer')
+  Reflect.deleteProperty(window, 'pressAnswer')
+  // A read kept on the page's clock is the one the rule names; a document the press replaced kept none
+  return isAnswered(kept)
+    ? kept
+    : readAfterPress(index, pointLeftPx, pointTopPx)
+}
+
+/**
+ * Tells whether a value that a page kept is a first read of a press ({@link armAnswer}).
+ *
+ * Called by {@link answerAfterPress}, which reads it from the window, where it has no type.
+ *
+ * @param value - What the window holds.
+ * @returns Whether it is a read that {@link readAfterPress} made.
+ */
+function isAnswered(value: unknown): value is Answered {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'isNavigated' in value &&
+    'destructiveUnder' in value
+  )
+}
+
+/**
  * Reads the page once the press has let go of the control's active look and its animations have ended (or 600ms are
  * over): whether the control has left for good (no
  * longer in the page or no longer drawn, as a control that its press closed or took away), where it rests, what that
@@ -1179,7 +1319,7 @@ async function readRested(
   while (pressed?.matches(':active') === true && performance.now() < letGoBy) {
     await frames(1)
   }
-  await animationsEnd(600)
+  await animationsEnd(600, true)
   // A press that loaded another document took the mark of the first with it
   if (!document.documentElement.hasAttribute('data-press-read-page')) {
     return {
@@ -1192,7 +1332,6 @@ async function readRested(
       holdsPoint: false,
       movedUnder: null,
       isFocusElsewhere: false,
-      isFocusOnBody: false,
       scrollTopPx: 0,
     }
   }
@@ -1206,7 +1345,6 @@ async function readRested(
     movedUnder: movedUnderPoint(pointLeftPx, pointTopPx),
     isFocusElsewhere:
       focused !== null && focused !== document.body && focused !== control,
-    isFocusOnBody: focused === null || focused === document.body,
     scrollTopPx: window.scrollY,
   }
 }
@@ -1277,11 +1415,13 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   gateFieldsOf,
   frames,
   detailsHeights,
+  changesWhatIsRead,
   animationsEnd,
   isTheControlAt,
   isInsideWindow,
   whyNotPressable,
   isWindowCoveredBy,
+  holdsOpenOverlay,
   choiceOf,
   noteChoice,
   restoreChoice,
@@ -1295,6 +1435,9 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   destructiveUnderPoint,
   placeOfPressed,
   readAfterPress,
+  armAnswer,
+  answerAfterPress,
+  isAnswered,
   readRested,
   isFocusOnBody,
   noteFocusOfPress,
@@ -1457,7 +1600,7 @@ interface PressReading {
   readonly answered: Answered
   /** What the page was once its animations had ended. */
   readonly rested: Rested
-  /** Whether the focus stood on the page body once the control had gone. */
+  /** Whether a focus that the pressed control held stood on the page body once the control had gone, or a link had jumped. */
   readonly isFocusDropped: boolean
   /** How far the specimen's window moved in the page's window, in px: the page around a stage scrolled. */
   readonly windowMovedPx: number
@@ -1558,7 +1701,10 @@ function restingFaultsOf(reading: PressReading): string[] {
 /**
  * Says where a press left the focus when it fell to the page body: a control that took itself away hands the focus on
  * (to the control that opened the thing, or to what takes its place), and a link to a place of the page that stays keeps
- * it, which a browser's jump to the place gives to the body.
+ * it, which a browser's jump to the place gives to the body. Only a focus that the pressed control or link held can
+ * fall ({@link noteFocusOfPress}): Safari on a Mac gives a clicked link no focus, as it gives a clicked button none, so
+ * the docs layout's outline links left the focus on the body where it stood before the click, and no person met a focus
+ * that fell (#874).
  *
  * @param reading - The press and the page's answers.
  * @returns A line for each focus that fell, none for a press that left the focus on a control.
@@ -1570,7 +1716,7 @@ function focusFaultsOf(reading: PressReading): string[] {
     ...(rested.isGone && isFocusDropped
       ? [`pressing ${name} takes it away and leaves the focus on the page body`]
       : []),
-    ...(!rested.isGone && isPlaceLink && rested.isFocusOnBody
+    ...(!rested.isGone && isPlaceLink && isFocusDropped
       ? [
           `pressing ${name} leads to a place of the page and leaves the focus on the page body`,
         ]
@@ -1622,7 +1768,8 @@ interface PassContext {
 }
 
 /**
- * Reads the page once a press has had {@link SETTLE_MS}, and again once it rests.
+ * Reads the page once a press has had {@link SETTLE_MS}, as the page kept it on its own clock ({@link answerAfterPress}),
+ * and again once it rests.
  *
  * @param surface - Where the specimen is pressed.
  * @param specimen - The specimen's document.
@@ -1638,13 +1785,39 @@ async function readsAfterPress(
 ): Promise<{ answered: Answered; rested: Rested } | null> {
   const point = [index, prepared.pointLeftPx, prepared.pointTopPx]
   await surface.page.waitForTimeout(SETTLE_MS)
-  const answered = await inPage<Answered>(specimen, readAfterPress, point)
+  const answered = await inPage<Answered>(specimen, answerAfterPress, point)
   // A press that loaded another document leaves nothing to read
   if (answered.isNavigated) {
     return null
   }
   const rested = await inPage<Rested>(specimen, readRested, point)
   return rested.isNavigated ? null : { answered, rested }
+}
+
+/**
+ * Reads whether a press dropped the focus to the page body, and puts back the choice it changed when the state does:
+ * the last two steps of a press, once the page rests.
+ *
+ * Called by {@link pressOne} once the press has been read at rest.
+ *
+ * @param context - The surface, what is pressed and how.
+ * @param specimen - The specimen's document.
+ * @param mayDropFocus - Whether the press could drop a focus: the control has gone, or it is a link that jumped.
+ * @returns Whether a focus that the pressed control held stands on the page body ({@link hasFocusFallen}).
+ */
+async function focusAndChoiceAfter(
+  context: PassContext,
+  specimen: Frame,
+  mayDropFocus: boolean,
+): Promise<boolean> {
+  // The focus is read once the control has gone, or a link has jumped, and the animations are over: a hand-over has had its time
+  const isFocusDropped =
+    mayDropFocus && (await inPage<boolean>(specimen, hasFocusFallen, []))
+  // Only a state that puts the choice back clicks it back
+  if (context.rules.putsChoicesBack) {
+    await inPage<undefined>(specimen, restoreChoice, [])
+  }
+  return isFocusDropped
 }
 
 /**
@@ -1694,6 +1867,7 @@ async function pressOne(context: PassContext, index: number): Promise<Outcome> {
     index,
     prepared.pointLeftPx,
     prepared.pointTopPx,
+    SETTLE_MS,
   ])
   await pressAt(surface.page, mode, point.leftPx, point.topPx)
   const read = await readsAfterPress(surface, specimen, index, prepared)
@@ -1708,13 +1882,11 @@ async function pressOne(context: PassContext, index: number): Promise<Outcome> {
   }
   const { answered, rested } = read
   const restedPlace = await surface.windowPlace()
-  // The focus is read once the control has gone and its animations are over, when a hand-over has had its time
-  const isFocusDropped =
-    rested.isGone && (await inPage<boolean>(specimen, hasFocusFallen, []))
-  // Only a state that puts the choice back clicks it back
-  if (rules.putsChoicesBack) {
-    await inPage<undefined>(specimen, restoreChoice, [])
-  }
+  const isFocusDropped = await focusAndChoiceAfter(
+    context,
+    specimen,
+    rested.isGone || isPlaceLink,
+  )
   return {
     state: 'pressed',
     faults: faultsOfPress({
@@ -1784,9 +1956,46 @@ function tallyPress(
 }
 
 /**
+ * Puts away an overlay of the specimen that a press opened, which lies over the next control or holds it out of reach,
+ * with Escape, as a reader with a mouse and a keyboard closes what is open and as a choice is put back, so that the
+ * controls after it are pressed on the same load: a fresh load for each of the tabbed table's row menus, the rule
+ * editor's lists and the lightbox's viewer (an entry page and its stage for each in the stage) took half of the 200s of
+ * the mouse's part that holds them in WebKit on CI (#868); with Escape it took 107s on Linux (diag run 48973600242).
+ * Only an overlay that the specimen marks as open is put away ({@link holdsOpenOverlay}): the stage's frame lets that
+ * Escape close it rather than leave the specimen. A finger has no Escape key, so its read loads the page afresh: put
+ * away by Escape, its presses reached phone layouts that no reader with a finger reaches that way, and three of them
+ * moved in WebKit on Linux (the rule editor, the property filter and the list with Undo).
+ *
+ * Called by {@link pressPass} when the next control cannot be pressed on a page that a press changed.
+ *
+ * @param context - The page, what is pressed and how.
+ * @returns Whether an Escape went to an open overlay; the control is then tried again.
+ */
+async function putOverlayAway(context: PassContext): Promise<boolean> {
+  // A reader with a finger has no Escape key: the page is loaded afresh for them
+  if (context.mode === 'finger') {
+    return false
+  }
+  const isOpen = await inPage<boolean>(
+    context.surface.specimen(),
+    holdsOpenOverlay,
+    [],
+  )
+  // A layer that no open overlay of the specimen stands for waits for a fresh load
+  if (!isOpen) {
+    return false
+  }
+  await context.surface.page.keyboard.press('Escape')
+  return true
+}
+
+/**
  * Presses the controls of a list one after the other, each on the page the presses before have left with their choices
- * put back, and notes what each press did in the tally. A control that a layer over the whole window covers, on a page
- * that a press changed, sends it and every control after it to a fresh load ({@link isWindowCoveredBy}).
+ * put back, and notes what each press did in the tally. A control that cannot be pressed on a page that a press changed
+ * is tried again once Escape has put away the specimen's open overlay ({@link putOverlayAway}): a modal one lies over
+ * it, or holds it out of reach (`inert`, `aria-hidden`). When no overlay is open, or the control still cannot be
+ * pressed, it waits for a fresh load, and a layer over the whole window sends every control after it there too
+ * ({@link isWindowCoveredBy}).
  *
  * @param context - The page, what is pressed and how.
  * @param pending - The numbers of the controls to press, in the order they stand.
@@ -1804,7 +2013,15 @@ async function pressPass(
   let isFresh = isFreshLoad
   // One control after the other
   for (const [place, index] of pending.entries()) {
-    const outcome = await pressOne(context, index)
+    let outcome = await pressOne(context, index)
+    // An overlay that a press opened and that keeps the control from its press is put away, and the control is tried again
+    if (
+      outcome.state === 'left' &&
+      !isFresh &&
+      (await putOverlayAway(context))
+    ) {
+      outcome = await pressOne(context, index)
+    }
     // A control that cannot be pressed waits, unless the page is as it arrived
     if (outcome.state === 'left') {
       keepLeft(tally, waiting, index, outcome.why, isFresh)

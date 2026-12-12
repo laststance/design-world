@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { holdHeight } from '../shared/hold-height.ts'
 
 import { BulkSlot } from './BulkSlot.tsx'
 import {
@@ -115,7 +116,9 @@ function TableBody({
  * each row and in the header (with its indeterminate state) select rows and show a bar of bulk actions; page size and
  * page buttons paginate. Every sort, filter, selection and page change is said in a live region, and a key under the
  * table names each state. Everything works by keyboard alone. On a phone the table scrolls sideways inside its own
- * labelled, focusable region, so that the columns keep their meaning and the page itself never scrolls sideways.
+ * labelled, focusable region, so that the columns keep their meaning and the page itself never scrolls sideways. A page
+ * of fewer rows keeps the table's room ({@link holdHeight}), so that the pager under it stays under the pointer that
+ * chose it: Safari has no scroll anchoring, and 25 rows to 5 took the page size field 480px up (#874).
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `data-table--sortable`. The state
  * a specimen starts in makes no difference to a table, so it takes no props.
@@ -205,9 +208,13 @@ export default function Sortable(): ReactElement {
           </div>
           <Pager
             onPage={(page) => {
+              // The table keeps its room for a page of fewer rows, so that the pager stays under the pointer
+              holdHeight(table.regionRef.current)
               dispatch({ type: 'go-to-page', page })
             }}
             onPageSize={(size) => {
+              // The table keeps its room for fewer rows per page, so that the pager stays under the pointer
+              holdHeight(table.regionRef.current)
               dispatch({ type: 'page-size', size })
             }}
             page={state.page}
