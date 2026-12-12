@@ -1111,8 +1111,9 @@ test.describe('the chart, Sales three ways', () => {
   }) => {
     // Arrange
     await openSpecimen(page, PAGES.chart)
-    // Asked by its title's id: Firefox 1.65 crashes when a locator by role reads the name of a box named by aria-labelledby
-    const line = page.locator('[aria-labelledby="sp-line-title"]')
+    const line = page.getByRole('group', {
+      name: 'Line chart: loaves sold, Monday to Saturday',
+    })
 
     // Act
     const dashed = await line
