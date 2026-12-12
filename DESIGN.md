@@ -1917,7 +1917,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   back to itself once the browser has jumped (`keepFocusOnLink` of `specimens/fragment-links.ts`); a header that one at
   a time opens below an open one is held in place while the section above folds (`holdInPlace` of
   `specimens/summary-place.ts`); a line that a press writes keeps its longest sentence's room (the off canvas State box,
-  the cookie answer line, the parcel list's message, the check answers' send box), and so does a row that a choice
+  the cookie answer line, the parcel list's message, the check answers' send box), a mark that stands beside the words
+  counted (the one card's refusal took three lines beside its cross where the card kept two, and the Provider choice
+  under the card went 20px down as it came, #880), and so does a row that a choice
   writes into (every triage lane row says its next step, every block of the focus frame keeps the room of Read); a row of
   removable items keeps a removed item's place, empty and dashed, so that Restore stays where it was (the pills, the
   tags, the token field's recipients); a part whose rows a press reorders takes `overflow-anchor: none` (the CSS grid's
@@ -1929,7 +1931,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   (`handFocusWherePressed` of `specimens/shared/hand-focus.ts`: the toast's Put back slid the page 486px to the row it
   put back); a press that makes a page shorter keeps its height as room at the foot (a static specimen's document,
   `specimens/summary-place.ts`, and a React panel, `holdHeight` of `specimens/shared/hold-height.ts`: the checklist set
-  aside took the cards 387px down at the page's end); parts that a choice swaps stand in one grid cell, the unseen ones
+  aside took the cards 387px down at the page's end), and a table keeps its room for a page of fewer rows, so that the
+  pager under it stays under the pointer (Safari has no scroll anchoring, and 25 rows to 5 took the sortable table's page
+  size field 480px up, #874); parts that a choice swaps stand in one grid cell, the unseen ones
   `visibility: hidden` (the colour roles, the role swatches' sentences, the confirmation's gate line, the clickable
   cards' answer line); a page whose
   parts a press opens below the window's top takes `overflow-anchor: none` (the avatar group, the outline view, the
@@ -1961,7 +1965,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   slid out but drawn, and its Close rested 256px to the side in Firefox, #869). Test:
   `tests/site/specimen-presses.spec.ts`, every
   specimen page by a mouse at 1280px and a finger at 390px in each state of `tests/site/specimen-press-states.ts`, with
-  the proof of each state on a page built wrong in that one way.
+  the proof of each state on a page built wrong in that one way. The read waits for the mark each load sets by the
+  page's own `MutationObserver`, never by `expect`, which asks again every 500ms once its first 270ms are over and so
+  saw a page ready up to half a second late on each of the some 70 loads of a part; it reads an entry's stage once the
+  page's arrival is over; and on arrival it puts away with Escape a specimen's overlay that a press opened, as a reader
+  closes what is open, where it loaded the page afresh for each control after it (#868).
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue
   #504). The room that keeps a press from moving the page showed as empty space at rest on two specimens: the chat
   launcher's page held 31rem for its open panel, most of it empty, with the tile at the fold and "Save my list" out of
@@ -2119,8 +2127,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   round 3, `pr242-vl-102`). Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`
   and `tests/site/menu-bar-extra.spec.ts`. Only a focus that the pressed control held can fall: Safari gives a pressed
   button no focus, so in WebKit the Fitts target and the feed's new items banner went with the focus on the page body
-  before the press as after it, while Enter on either hands it on in every engine (#850). The press sweep judges a fall
-  only where the control held the focus through its press (`noteFocusOfPress` of `tests/site/specimen-presses.ts`). A notice that is
+  before the press as after it, while Enter on either hands it on in every engine (#850), and Safari on a Mac gives a
+  clicked link none either (the docs layout's outline links, #874). The press sweep judges a fall only where the control
+  or the link held the focus through its press (`noteFocusOfPress` of `tests/site/specimen-presses.ts`). Try again,
+  which goes with the failure it answers, hands the focus to the notices it reloads (the pull to refresh notice board's,
+  where Firefox left it on the body after a tap, #874). A notice that is
   answered (a cookie notice's card, bar or dialog) hands the focus to the control that brings it back ("Cookie
   settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`, which `ConsentPage` calls
   once for all nine variants; a dialog gives the focus back to nothing where the notice ends, `finalFocus` false);
