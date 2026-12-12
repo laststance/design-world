@@ -384,6 +384,44 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(page).toHaveURL(/\/atlas$/u)
   })
 
+  // A card: protects = a press that comes down while the meaning layer answers the list again keeps the row it came down
+  // on, so that its release opens it (#853: in Firefox the list was replaced between the press and its release, and the
+  // browse link took the reader nowhere); fails_when = the refine replaces the rows after a press; no_claim = the order
+  // the refine gives a list nobody has moved in, which the ranking's own tests read.
+  test('a press that comes down while the meaning layer answers the list again keeps its row, so that the row opens', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill(LONG_QUESTION)
+    const browse = dialog.getByRole('option').last()
+    await expect(browse).toHaveText('Browse the areas of the Atlas')
+
+    // Act
+    // The order of run 48918687329, forced: the refine starts as the layer's arrival starts it, the press comes down on
+    // the row, and the refine's answer comes in after it. The refine's own promise says when it has answered.
+    const isRowKept = await browse.evaluate(async (row) => {
+      const dialogHost = row.closest('blume-search')
+      const refineList: unknown =
+        dialogHost === null ? undefined : Reflect.get(dialogHost, 'search')
+      // The dialog answers a refine through its own search
+      if (typeof refineList !== 'function') {
+        throw new Error('The search dialog has no search to refine its list')
+      }
+      const refine: unknown = Reflect.apply(refineList, dialogHost, [true])
+      row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+      await refine
+      return row.isConnected
+    })
+    await browse.click()
+
+    // Assert
+    expect(isRowKept).toBe(true)
+    await expect(page).toHaveURL(/\/atlas$/u)
+  })
+
   test('the arrows reach the closing link like any row, and while it is the current row the preview says where it leads', async ({
     page,
   }) => {
