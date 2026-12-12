@@ -1082,10 +1082,13 @@ for (const { width, height, isPhone } of [
         'button.relative.inline-flex.h-10 "Remove wireframe.png"',
         'button.relative.inline-flex.h-10 "Remove floor-plan.png"',
         'button.relative.inline-flex.h-10 "Remove budget.pdf"',
+        // The page opened on its own ends with the link to its entry (#492)
+        'a.specimen-entry-link "← File upload"',
       ])
       expect(
         areas.map((area) => [area.hit.width >= 44, area.hit.height >= 44]),
       ).toEqual([
+        [true, true],
         [true, true],
         [true, true],
         [true, true],

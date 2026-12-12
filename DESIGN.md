@@ -891,6 +891,13 @@ width (`features/page-opening/page-opening.css`), set at the left (`page-opening
     unfiltered (#710). An island that works on the page's own HTML below it waits the same way.
     `tests/site/variants-index.spec.ts` holds the parser halfway down the list and reads the tiles there and once the
     rest has come.
+  - **The controls and the tiles agree at every moment of the arrival** (#730). A filter pressed while the list is
+    still arriving writes the address's filters into the same marks (`markFiltersFromSearch`), so that the page's style
+    hides at once what the press rules out, the tiles still to come too. Until the island renders the address's filters
+    (`data-filters-live` on its root) its controls are the server's, "All" with every variant's count: wherever a mark
+    hides tiles, the page's style hides those controls, their room kept, so that no control says what the tiles under it
+    do not show ("All 635" stood over 45 trial tiles for 13 seconds on a slow line). `tests/site/variants-index.spec.ts`
+    holds the list halfway and presses a filter, and holds the island's module back on a filtered address.
 - **A to Z**: pills of one letter (44px wide) link to the groups of the letters that have a name, then each letter as a
   heading (the 30px step) over its names in columns that read down. A column is in order: the first holds the group's
   first names down to its last row and the next goes on with the name after it, so that a reader who knows a name
@@ -1214,7 +1221,9 @@ other names as plain text (each name one unit: a line breaks between names, and 
 what each design system the site introduces calls the thing, each name a row (the name, which leads with the arrow of an outside link to that system's
 own page for the thing, and the system's name in the second grey; the whole row is the target, as in "Not the same
 as"; the entry's Markdown copy lists the same rows, each name linked to its page, so that the search and an agent hold
-them too, #828), "Not the same as" with
+them too, #828; then, for an entry looked for in every system the inventory reads whole, a row for each such system
+that has no equivalent, the system's name and "No equivalent" in the second grey, with no link, as the copy says it:
+#833, `features/entry/entry-view.test.ts` and `tests/site/entry-page.spec.ts`), "Not the same as" with
 one to three near entries, each a row (its title, which leads to the entry, and its difference in a few words; the
 whole row is the target), and the page's actions at the right ("Copy page", a dark grey pill, and a "Report a
 problem" link). The facts stand under the first screen because their length is not bounded (up to five names and
@@ -1726,6 +1735,20 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   redirect to the new id's in `vercel.json`, and `lib/trial-variants.test.ts` lists the move. A `?variant=` link on the
   old entry's page names an id that is gone, and an unknown id shows the entry's first variant: the reader lands on the
   page they asked for, at its first variant.
+- **A specimen page opened on its own links its entry** (#492). A person who lands on a specimen page sees the thing and
+  reaches its name: under the specimen, after it in the page's order, a band holds one pill, an arrow and the entry's
+  title, which opens the entry's page on the same variant (`?variant=<id>`). The band takes none of the specimen's room:
+  it stands after the specimen, so the specimen keeps its place, its first Tab stop and its window, and a short static
+  sample ends 76px above the window's foot, so that the pill stands in the first window. It is
+  drawn over every layer of the specimen (a modal's backdrop covers the whole window), and only the pill takes a press;
+  the band is a `nav` named "Design World", so that axe finds the page's content in landmarks. A page drawn as the stage
+  frames it (a token or `?framed`: the stage's frame, the stills and their trees) has none of it, since the entry page
+  says the name above the stage: the specimen host renders it only on a page opened on its own (`SpecimenEntryLink.tsx`).
+  A Tab out of an open popup lands on Base UI's focus guard, which hands the focus on to the pill inside its own focus
+  event: the Tab key's reveal (`revealFocusedElements` of `specimens/focus-reveal.ts`) brings in only the element that
+  still holds the focus, since bringing the guard in afterwards scrolled the page away from the pill. The pill is the
+  site's, 44px high as every control of a specimen page is in every window, a shade lighter under a pointer, darker
+  pressed, with the double ring of the focus mark. `tests/site/specimen-entry-link.spec.ts`.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
 - **A phone's stage has a still of its own width, for every variant** (the review of #133, `pr133-dr-3`, and #143, `V9`).
   The stage of an entry lays a specimen out at its own width on a 390px screen (342px) and never scales the window down,

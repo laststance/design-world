@@ -2,10 +2,11 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, onTestFinished, test } from 'vitest'
 
 import { VariantFilters } from './VariantFilters.tsx'
 import type { VariantFiltersProps } from './VariantFilters.tsx'
+import { FILTER_MARKS, FILTERS_LIVE_MARK } from './variants-filter-line.ts'
 
 // React's act() expects to know it runs in a test
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
@@ -168,4 +169,43 @@ test('the island takes away the marks the head line put on <html> for the first 
   expect(document.documentElement.hasAttribute('data-variants-platform')).toBe(
     false,
   )
+})
+
+// protects=a filter pressed while the parser is still in the list shows on the tiles at once, through the marks the
+// page's style reads, those still to come too (#730); fails_when=the island leaves the marks of the opening address while
+// the page is not whole; no_claim=the style that reads the marks, which variants-filter-line.test.ts holds
+test('while the page is not whole, a press writes the new filters into the marks on <html>, and the island marks its controls live', () => {
+  // Arrange
+  // The parser is still in the list: the page's own reader of the state is back once the test ends
+  Object.defineProperty(document, 'readyState', {
+    configurable: true,
+    get: () => 'loading',
+  })
+  onTestFinished(() => {
+    Reflect.deleteProperty(document, 'readyState')
+    Object.values(FILTER_MARKS).forEach((attribute) => {
+      document.documentElement.removeAttribute(attribute)
+    })
+  })
+  openIndex()
+  const mobile = [...document.querySelectorAll('button')].find((button) =>
+    button.textContent.startsWith('Mobile'),
+  )
+
+  // Act
+  act(() => {
+    mobile?.click()
+  })
+
+  // Assert
+  expect(
+    Object.values(FILTER_MARKS).map((attribute) =>
+      document.documentElement.getAttribute(attribute),
+    ),
+  ).toEqual(['null', 'mobile', 'null'])
+  expect(
+    document
+      .querySelector('[data-variants-filters]')
+      ?.hasAttribute(FILTERS_LIVE_MARK),
+  ).toBe(true)
 })

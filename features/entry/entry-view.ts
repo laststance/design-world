@@ -14,7 +14,10 @@ import {
   pageTitleStyles,
   sharedTitleName,
 } from '../../lib/shared-transitions.ts'
-import { entrySystemNamesOf } from '../../lib/system-names.ts'
+import {
+  entrySystemNamesOf,
+  systemsWithNoEquivalentOf,
+} from '../../lib/system-names.ts'
 import type { EntrySystemName } from '../../lib/system-names.ts'
 
 import { reportProblemAddress } from './report-problem.ts'
@@ -88,6 +91,11 @@ interface EntryPageView {
    * empty when no system the site introduces has a name for it (#480).
    */
   readonly systemNames: readonly EntrySystemName[]
+  /**
+   * The design systems read to have no equivalent of the thing, by name in the catalog's order of systems, each a row
+   * under the names that says "No equivalent" (#833); empty for an entry not looked for in every system.
+   */
+  readonly systemsWithNoEquivalent: readonly string[]
   readonly nearEntries: readonly NearEntry[]
   /** The first screen: the stage, and with it what the entry is used for and all of its checks. */
   readonly firstScreen: FirstScreenView
@@ -161,6 +169,7 @@ export function entryPageView(
     entry,
     nameFacts: entryNameFacts(entry),
     systemNames: entrySystemNamesOf(catalog, rows, entry),
+    systemsWithNoEquivalent: systemsWithNoEquivalentOf(catalog, rows, entry),
     nearEntries: nearEntries(catalog, entry),
     firstScreen,
     firstScreenStyles: firstScreenStyles(firstScreen),
