@@ -826,7 +826,10 @@ test('removing a row of the list takes it away at once with no question, keeps t
   ).toBeFocused()
   await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
-  await page.getByRole('button', { name: 'Undo' }).click()
+  // Undo with the focus on it, which it hands to the row it brings back: Safari gives a clicked button no focus to hand
+  // on (it focuses the screen's main), so the key is the press that holds it in every engine; a click on Undo is the
+  // section's test below
+  await page.getByRole('button', { name: 'Undo' }).press('Enter')
 
   // Assert
   await expect(row).toBeVisible()

@@ -374,7 +374,10 @@ function heldPairOf(element: Element): { holder: Element; gap: number } | null {
  * round as, or rounder than, the holder's, or rounder than the holder's radius minus the gap where the gap is narrower
  * than that radius. A capsule or a circle is its own shape, a box that lies outside its holder is left alone, and an
  * element that carries `data-own-shape` (with its reason written in it; an empty one exempts nothing) is not held to the surface that holds it; what
- * it holds is still held to it.
+ * it holds is still held to it. The surfaces are read where they rest, every transition first brought to its end: a change
+ * of the window starts the moves of a specimen whose blocks ease into their places, and a read two frames after it read
+ * a moment of the move (the broken grid's second tile, which slides over 250ms from 5px to 43.4px inside its card as the
+ * window goes from 1280px to 342px, stood 13.6px and 15px in at 42ms and 46ms, where its 3px corner is too round; #907).
  *
  * @returns How many surfaces were compared, and a line for each that breaks the rule.
  *
@@ -387,6 +390,8 @@ function heldPairOf(element: Element): { holder: Element; gap: number } | null {
 export function readShapeFaults(): ShapeReading {
   const faults: string[] = []
   let compared = 0
+  // A block that eases into its place after the window changed is read where it comes to rest
+  finishTransitions()
   // Each element of the page that is a surface with a rounded corner
   for (const element of document.body.querySelectorAll('*')) {
     const pair = heldPairOf(element)

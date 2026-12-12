@@ -261,13 +261,16 @@ test(
     )
 
     // Act
-    await page.keyboard.press('ArrowDown')
-    await page.keyboard.press('ArrowDown')
-
-    // Assert
+    // The arrow is held until the page moves, as a reader's press lasts a moment: WebKit on a Mac scrolls while the key
+    // is down, and a press let go at once, as Playwright's is, moved a bare page 42 times in 60 (#907)
+    await page.keyboard.down('ArrowDown')
     await expect
       .poll(async () => page.evaluate(() => window.scrollY))
       .toBeGreaterThan(0)
+    await page.keyboard.up('ArrowDown')
+
+    // Assert
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
     await expect(page.getByRole('tab', { name: 'Push' })).toBeFocused()
     await expect(page).toHaveURL(
       '/atlas/components/drawer?variant=drawer--push',
