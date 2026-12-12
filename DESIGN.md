@@ -770,7 +770,11 @@ the mark on the part before them); before any has, the first part is, and at the
 link marks it at once and holds the mark while the page scrolls there, so that the mark does not run through the parts
 in between, until the heading arrives at its line, the scroll the press started ends, or the reader's own wheel,
 finger, key or Back takes over; the end of a scroll from before the press is not that end, nor is the end of the page
-when the part could not come up to its line (a short last part in a tall window). The wheel, a finger and the keyboard
+when the part could not come up to its line (a short last part in a tall window). A `scrollend` counts a frame after
+it comes, and only where the page has not moved since: WebKit sends the end of a keyboard's scroll that the press's own
+scroll cut short while that one still runs, and in the task of a scroll's end it drew Read's section 27px low for a
+frame, so that the mark ran through the parts between or went to the part above for a frame (#881,
+`features/decision/decision-contents.test.ts`). The wheel, a finger and the keyboard
 move the mark as they scroll, and nothing of it moves but the mark itself. The page decision names its first layout "Scrollspy",
 and its contents were a column that marked nothing (#813, the review's `pr747-dr-101`): a page that is its own specimen
 shows the thing its switch names. `tests/site/decision-page.spec.ts` scrolls the page with a wheel, a finger and the

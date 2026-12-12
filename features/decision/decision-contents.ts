@@ -187,7 +187,7 @@ function placeOf(browserWindow: Window, heading: HTMLElement): PlacedHeading {
  * finger, key or Back, whichever comes first. The end of a scroll from before the press, which WebKit and Firefox can
  * send just after it, is not that end (the page stands where the press found it), nor is the end of the page when the
  * part could not come up to its line (a short last part in a tall window): the press names the part the reader asked
- * for.
+ * for. An end counts a frame after it comes, and only where the page has not moved since (#881).
  *
  * {@link DecisionPage} runs it once per page load from its bundled script. One listener on the window and the document
  * hears every page the router brings in, and each page is marked as it arrives (`astro:page-load`); a page with no
@@ -320,18 +320,28 @@ export function installDecisionContents(browserWindow: Window): () => void {
   browserWindow.addEventListener(
     'scrollend',
     () => {
-      // The end of a scroll from before the press, which a browser can send just after it, ends where the press found
-      // the page: it leaves the hold in place
-      if (pressedLink !== null && browserWindow.scrollY === scrollAtPress) {
-        return
-      }
-      // A part the page ended before it could bring up to its line is still the one the reader asked for
-      if (isPressedPartOutOfReach()) {
-        return
-      }
-      // A scroll that ends, even one a wheel cut short, gives the mark back to the part on screen
-      pressedLink = null
-      mark()
+      const scrollAtEnd = browserWindow.scrollY
+      // The end counts once the page has stood still for a frame after it: WebKit sends the end of a keyboard's scroll
+      // that the press's own scroll cut short while that one still runs, and in the task of a scroll's end it drew a
+      // part 27px below its place, where it stood a frame later
+      browserWindow.requestAnimationFrame(() => {
+        // A page that moved since the end was sent is still on a scroll, whose own end is still to come
+        if (browserWindow.scrollY !== scrollAtEnd) {
+          return
+        }
+        // The end of a scroll from before the press, which a browser can send just after it, ends where the press
+        // found the page: it leaves the hold in place
+        if (pressedLink !== null && scrollAtEnd === scrollAtPress) {
+          return
+        }
+        // A part the page ended before it could bring up to its line is still the one the reader asked for
+        if (isPressedPartOutOfReach()) {
+          return
+        }
+        // A scroll that ends, even one a wheel cut short, gives the mark back to the part on screen
+        pressedLink = null
+        mark()
+      })
     },
     { signal },
   )
