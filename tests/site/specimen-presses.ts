@@ -57,7 +57,8 @@ export type PressKind = 'links' | 'controls'
  * from them.
  *
  * - `'arrival'`: each control in the middle of the window, on the choices the page arrived with (a choice that a press
- *   changes is put back before the next press).
+ *   changes is put back before the next press, and an overlay that a press opens is put away with Escape before a
+ *   control it keeps from its press is pressed).
  * - `'in-turn'`: each control in the middle of the window, on the page the presses before it left: no choice is put back,
  *   a group of choices is walked there and back (each choice pressed after each of its neighbours, so that the
  *   controls after the group are pressed under its first choice too), and a control that a press brings (a Restore that
@@ -217,8 +218,6 @@ interface Rested {
   readonly movedUnder: MovedUnder | null
   /** Whether the focus stands on another element than the pressed one, and not on the page body. */
   readonly isFocusElsewhere: boolean
-  /** Whether the focus stands on the page body, or nowhere. */
-  readonly isFocusOnBody: boolean
   /** How far the window is scrolled, in px. */
   readonly scrollTopPx: number
 }
@@ -720,10 +719,10 @@ function whyNotPressable(
 /**
  * Tells whether what lies over a control is a layer over the whole window: the element at the point of the press, or a
  * box around it that does not hold the control, covers the window from corner to corner (the backdrop of a modal menu or
- * dialog). Such a layer lies over every control the window can be scrolled to, so {@link pressPass} leaves the rest of
- * a pass to a fresh load at once: a table whose every row opens a modal menu took one check of four calls for each
- * control under the menu's backdrop, a quarter of its 100s in WebKit on CI, and the part of five pages that held it ran
- * past its 200s (#850).
+ * dialog). Such a layer lies over every control the window can be scrolled to, so {@link pressPass}, when Escape does
+ * not put it away ({@link putOverlayAway}), leaves the rest of a pass to a fresh load at once: a table whose every row opens a modal menu took one check of four calls for each control under
+ * the menu's backdrop, a quarter of its 100s in WebKit on CI, and the part of five pages that held it ran past its 200s
+ * (#850).
  *
  * Called by {@link prepareToPress} when a press would not reach the control.
  *
@@ -750,6 +749,25 @@ function isWindowCoveredBy(hit: Element, control: Element): boolean {
     }
   }
   return false
+}
+
+/**
+ * Tells whether the specimen's document holds the focus and one of its overlays is open, by the marks the stage's frame
+ * reads to let Escape close it rather than leave the specimen (`specimens/frame-bridge.ts`: `data-specimen-overlay`
+ * with `data-open`, or a popover that Escape closes). Such an overlay is put away with Escape, as a reader closes what
+ * is open, where the press read would otherwise load the page afresh for each control after it (#868).
+ *
+ * Called by {@link putOverlayAway} when the next control cannot be pressed.
+ *
+ * @returns Whether an Escape now reaches the specimen and closes an overlay of it.
+ */
+function holdsOpenOverlay(): boolean {
+  return (
+    document.hasFocus() &&
+    document.querySelector(
+      '[data-specimen-overlay][data-open], :popover-open:not([popover="manual"])',
+    ) !== null
+  )
 }
 
 /**
@@ -1223,7 +1241,6 @@ async function readRested(
       holdsPoint: false,
       movedUnder: null,
       isFocusElsewhere: false,
-      isFocusOnBody: false,
       scrollTopPx: 0,
     }
   }
@@ -1237,7 +1254,6 @@ async function readRested(
     movedUnder: movedUnderPoint(pointLeftPx, pointTopPx),
     isFocusElsewhere:
       focused !== null && focused !== document.body && focused !== control,
-    isFocusOnBody: focused === null || focused === document.body,
     scrollTopPx: window.scrollY,
   }
 }
@@ -1314,6 +1330,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   isInsideWindow,
   whyNotPressable,
   isWindowCoveredBy,
+  holdsOpenOverlay,
   choiceOf,
   noteChoice,
   restoreChoice,
@@ -1489,7 +1506,7 @@ interface PressReading {
   readonly answered: Answered
   /** What the page was once its animations had ended. */
   readonly rested: Rested
-  /** Whether the focus stood on the page body once the control had gone. */
+  /** Whether a focus that the pressed control held stood on the page body once the control had gone, or a link had jumped. */
   readonly isFocusDropped: boolean
   /** How far the specimen's window moved in the page's window, in px: the page around a stage scrolled. */
   readonly windowMovedPx: number
@@ -1590,7 +1607,10 @@ function restingFaultsOf(reading: PressReading): string[] {
 /**
  * Says where a press left the focus when it fell to the page body: a control that took itself away hands the focus on
  * (to the control that opened the thing, or to what takes its place), and a link to a place of the page that stays keeps
- * it, which a browser's jump to the place gives to the body.
+ * it, which a browser's jump to the place gives to the body. Only a focus that the pressed control or link held can
+ * fall ({@link noteFocusOfPress}): Safari on a Mac gives a clicked link no focus, as it gives a clicked button none, so
+ * the docs layout's outline links left the focus on the body where it stood before the click, and no person met a focus
+ * that fell (#874).
  *
  * @param reading - The press and the page's answers.
  * @returns A line for each focus that fell, none for a press that left the focus on a control.
@@ -1602,7 +1622,7 @@ function focusFaultsOf(reading: PressReading): string[] {
     ...(rested.isGone && isFocusDropped
       ? [`pressing ${name} takes it away and leaves the focus on the page body`]
       : []),
-    ...(!rested.isGone && isPlaceLink && rested.isFocusOnBody
+    ...(!rested.isGone && isPlaceLink && isFocusDropped
       ? [
           `pressing ${name} leads to a place of the page and leaves the focus on the page body`,
         ]
@@ -1740,9 +1760,10 @@ async function pressOne(context: PassContext, index: number): Promise<Outcome> {
   }
   const { answered, rested } = read
   const restedPlace = await surface.windowPlace()
-  // The focus is read once the control has gone and its animations are over, when a hand-over has had its time
+  // The focus is read once the control has gone, or a link has jumped, and the animations are over: a hand-over has had its time
   const isFocusDropped =
-    rested.isGone && (await inPage<boolean>(specimen, hasFocusFallen, []))
+    (rested.isGone || isPlaceLink) &&
+    (await inPage<boolean>(specimen, hasFocusFallen, []))
   // Only a state that puts the choice back clicks it back
   if (rules.putsChoicesBack) {
     await inPage<undefined>(specimen, restoreChoice, [])
@@ -1816,9 +1837,40 @@ function tallyPress(
 }
 
 /**
+ * Puts away an overlay of the specimen that a press opened, which lies over the next control or holds it out of reach,
+ * with Escape, as a reader closes what is open and as a choice is put back, so that the controls after it are pressed on
+ * the same load: a fresh load for
+ * each of the tabbed table's row menus, the rule editor's lists and the lightbox's viewer (an entry page and its stage
+ * for each in the stage) took half of the 200s of the part that holds them in WebKit on CI (#868). Only an overlay that
+ * the specimen marks as open is put away ({@link holdsOpenOverlay}): the stage's frame lets that Escape close it rather
+ * than leave the specimen.
+ *
+ * Called by {@link pressPass} when the next control cannot be pressed on a page that a press changed.
+ *
+ * @param context - The page, what is pressed and how.
+ * @returns Whether an Escape went to an open overlay; the control is then tried again.
+ */
+async function putOverlayAway(context: PassContext): Promise<boolean> {
+  const isOpen = await inPage<boolean>(
+    context.surface.specimen(),
+    holdsOpenOverlay,
+    [],
+  )
+  // A layer that no open overlay of the specimen stands for waits for a fresh load
+  if (!isOpen) {
+    return false
+  }
+  await context.surface.page.keyboard.press('Escape')
+  return true
+}
+
+/**
  * Presses the controls of a list one after the other, each on the page the presses before have left with their choices
- * put back, and notes what each press did in the tally. A control that a layer over the whole window covers, on a page
- * that a press changed, sends it and every control after it to a fresh load ({@link isWindowCoveredBy}).
+ * put back, and notes what each press did in the tally. A control that cannot be pressed on a page that a press changed
+ * is tried again once Escape has put away the specimen's open overlay ({@link putOverlayAway}): a modal one lies over
+ * it, or holds it out of reach (`inert`, `aria-hidden`). When no overlay is open, or the control still cannot be
+ * pressed, it waits for a fresh load, and a layer over the whole window sends every control after it there too
+ * ({@link isWindowCoveredBy}).
  *
  * @param context - The page, what is pressed and how.
  * @param pending - The numbers of the controls to press, in the order they stand.
@@ -1836,7 +1888,15 @@ async function pressPass(
   let isFresh = isFreshLoad
   // One control after the other
   for (const [place, index] of pending.entries()) {
-    const outcome = await pressOne(context, index)
+    let outcome = await pressOne(context, index)
+    // An overlay that a press opened and that keeps the control from its press is put away, and the control is tried again
+    if (
+      outcome.state === 'left' &&
+      !isFresh &&
+      (await putOverlayAway(context))
+    ) {
+      outcome = await pressOne(context, index)
+    }
     // A control that cannot be pressed waits, unless the page is as it arrived
     if (outcome.state === 'left') {
       keepLeft(tally, waiting, index, outcome.why, isFresh)
