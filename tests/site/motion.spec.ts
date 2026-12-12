@@ -7,7 +7,12 @@ import { entryStates } from './content-state.ts'
 const INSTANT_MS = 0.01
 
 /**
- * Starts recording, on every frame, the animations and transitions the page runs in time: their name and duration.
+ * Starts recording the animations and transitions the page runs in time: their name and duration. Each frame notes what
+ * runs on it, and each CSS animation is noted as it starts too (`animationstart`, its duration from the element's
+ * computed `animation-duration`): a loaded runner draws no frame for a quarter of a second around a page's swap, and in
+ * WebKit 27.2 the next page's 180 ms fade-in (`site-content-in`) started and ended between two frames, so that no frame
+ * named it, while the engine sent both its events (#912). A transition or a script's animation sends no such event and is
+ * read from the frames alone.
  *
  * An animation that a scroll drives (`animation-timeline: view()` or `scroll()`, a timeline with a `source`) is left out:
  * it is a state of where a box stands, which holds for a reader who asked for less motion too (DESIGN.md, "Focus and
@@ -269,6 +274,58 @@ test.describe('for a reader who asked for reduced motion', () => {
     expect({ drivenByAScroll, movements: movementsIn(animations) }).toEqual({
       drivenByAScroll: ['scroll-shade'],
       movements: ['wrong-slide:300'],
+    })
+  })
+
+  // protects=the recorder notes an animation that runs wholly between two frames, as the next page's fade-in does in
+  // WebKit 27.2 on a loaded runner (#912: no frame named site-content-in, though the engine sent its start and its end);
+  // fails_when=the recorder reads the frames alone; no_claim=what a frame draws, which the films of #912 judged
+  test('an animation whose whole life passes before a frame is drawn is still recorded, by the event that starts it', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    await animationsEnded(page)
+    await page.addStyleTag({
+      content: `
+        @keyframes between-frames { from { opacity: 0.5; } }
+        .between-frames { animation: between-frames 40ms -1s !important; }
+      `,
+    })
+    await startRecordingAnimations(page)
+
+    // Act
+    // The animation began a second ago and lasted 40 ms: it is over before any frame draws it, as on a stalled runner
+    await page.evaluate(async () => {
+      const block = document.createElement('p')
+      block.className = 'between-frames'
+      block.textContent = 'Over before its first frame'
+      const ended = new Promise((resolve) => {
+        block.addEventListener('animationend', resolve, { once: true })
+      })
+      document.body.append(block)
+      await ended
+    })
+    await animationsEnded(page)
+    const animations = await recordedAnimations(page)
+    const runningNow = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .some(
+          (animation) =>
+            animation instanceof CSSAnimation &&
+            animation.animationName === 'between-frames',
+        ),
+    )
+
+    // Assert
+    expect({
+      runningNow,
+      recorded: animations.includes('between-frames:40'),
+    }).toEqual({
+      runningNow: false,
+      recorded: true,
     })
   })
 
