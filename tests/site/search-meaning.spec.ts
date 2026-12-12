@@ -22,7 +22,7 @@ const JAPANESE_BUDGET_BYTES = 4_400_000
  * meaning layer the switch is first. The question before it ("a control with a sliding knob that enables or disables a
  * feature") lost its carousel first when #847 rewrote 39 Read lines and the words' lengths moved. If a later change
  * moves this order too, write another question whose first row the meaning changes, and check both orders on the
- * build with `searchRoutes` of `lib/blume-search.ts`, by the words alone and with the meaning.
+ * build with {@link searchRoutes} of `lib/blume-search.ts`, by the words alone and with the meaning.
  */
 const SWITCH_QUESTION = 'toggle with a knob sliding left or right'
 
