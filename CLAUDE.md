@@ -646,7 +646,9 @@ no-preference`.
   own words (definition, Used for, checks, phrases, differences, what to look for in a source, its variants' titles and
   reasons) hold a run of the page of a name it is tied to: its inventory row (`entriesCalled` of the row's names), or a
   page it cites (`PRODUCT_GOAL.md`, "文は写さない"), or a run of eight words or more of any of the 115 pages (#547).
-  Write an entry from the facts, never from NameThatUI's sentence.
+  It also fails when a file of the entry's specimens (`specimens/<entry-id>/`, its tests aside) holds a run of six words
+  of such a page in what it shows, its strings or its comments (`specimenTextsOf`, no parser; #529).
+  Write an entry and its specimens from the facts, never from NameThatUI's sentence.
   `make-vocab-design-runs.ts` (`pnpm vocab:runs`, logic in `lib/vocab-design-runs.ts`, the fetch shared with the
   NameThatUI script in `fetch-slowly.ts`) fetches every vocab.design page a live entry is tied to (a page it cites, or
   the page of an inventory row that names it: `tiedVocabPagesOf`, #606) and writes `lib/vocab-design-runs.json` the same

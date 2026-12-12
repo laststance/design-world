@@ -3095,6 +3095,16 @@ read (GitHub's runner meets Cloudflare on every NameThatUI page). Why: after #55
 with words swapped (`pr551-mi-106`, `pr551-mi-107`, `pr561-mi-101`), and the check, once built, found 428 shared runs in
 196 entries, 48 of them Read lines that quoted the page's line of other names whole.
 
+A specimen is held as its entry is: no file of the folder of an entry's specimens (`specimens/<entry-id>/`, its tests
+aside) shares a run of six words with the NameThatUI page of a name the entry is tied to, in what it shows, its
+attributes' words, its strings or its comments. `specimenTextsOf` of `lib/namethatui-runs.ts` reads a file without a
+parser: a mark of code (a bracket, `=`, `;`, `:`, `_`, `|`, `\`, `$`, a backtick) ends a piece of text, a bare inline tag
+(`<b>`, `</span>`) is a space inside its sentence, a tag with attributes parts two labels, and a style sheet gives its
+comments alone, so a class list or a CSS value makes no run. `lib/namethatui-runs.test.ts` fails on one, naming the file
+and the words. Why: #529 found 37 stretches in 27 files of 25 entries on 2026-12-12, the product tour's three sample
+steps among them, which were the page's own examples; no test had read a specimen. The specimens are not yet held to
+vocab.design's pages: the same reader finds 286 stretches there (#863).
+
 A Read line says what to find there, quoting a name or two of its thing at most: `lib/read-lines.test.ts` fails on a
 line under Read or See that holds three names or more of the entry's thing besides its title (its other names, its
 kinds and the names of the inventory row that leads to it, a plural counting as its singular), naming the file and
@@ -3110,7 +3120,10 @@ flagged 31 and 6 other entries at three and four words in common and none of the
 retold, and 76 entries at two, one of the three among them, so the rule is held by the reviews of the deployed pages. Every live entry also names two sources or more under Read that the weekly link
 check reads (`READ_SOURCES_PER_ENTRY` of `lib/source-links.ts`): a source behind a bot wall is not read, so it vouches
 for nothing the run can see, and the run fails on an entry short of two, naming its file and each source with its
-verdict (#822).
+verdict (#822). A source whose own host stops answering may stand as the Internet Archive's copy of its page (an
+address of `web.archive.org` with the day of the copy, its line under Read naming the copy), which the run reads as it
+reads any page: Olia Lialina's essay on the vernacular web, whose host timed out from 2026-12-12 (#849). A host that
+does not answer is no bot wall, and never goes into `BOT_WALL_HOSTS`.
 
 And one of names: **a name leads to one thing**. An other name ("Also called") is never the name of another entry, in
 any letters, spaces or hyphens or as its plural (`DW1209`, `lib/catalog.test.ts`): the A to Z index lists every title and every other name,
