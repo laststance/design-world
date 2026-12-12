@@ -121,7 +121,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'checkbox-checked',
     name: 'Ticked row',
     description:
-      'A ticked box is white with a tick, and its row turns lighter. The bar says how many rows are ticked.',
+      'A ticked box is white with a tick, and its row turns lighter. The bar counts the ticked rows.',
     sample: <SampleCheckbox mark="tick" pinned="checked" />,
   },
   {
@@ -135,7 +135,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'bar-actions',
     name: 'Bar with actions',
     description:
-      'The count, the actions that apply to every ticked row and a Clear button that unticks them all.',
+      'The count, the actions for every ticked row, and Clear, which takes every tick away.',
     sample: (
       <div className={SAMPLE_BAR_CLASS}>
         <p className={COUNT_CLASS}>2 selected</p>

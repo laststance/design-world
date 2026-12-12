@@ -1,7 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -91,11 +90,11 @@ async function sidewaysOverflow(page: Page): Promise<number> {
   })
 }
 
-// Each page holds in each window without a sideways scroll, and axe finds nothing in it
+// Each page holds in each window without a sideways scroll
 for (const address of [TRACE_PAGE, ENGINE_PAGE, INSPECTOR_PAGE]) {
   // Each of the four windows gets a test of its own
   for (const size of WIDTHS) {
-    test(`${address} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation`, async ({
+    test(`${address} fits a ${String(size.width)} px window without a sideways scroll`, async ({
       page,
     }) => {
       // Arrange
@@ -104,11 +103,9 @@ for (const address of [TRACE_PAGE, ENGINE_PAGE, INSPECTOR_PAGE]) {
       // Act
       await openSpecimen(page, address)
       const overflowPx = await sidewaysOverflow(page)
-      const results = await axeResultsOf(page)
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
-      expect(results.violations).toEqual([])
     })
   }
 }

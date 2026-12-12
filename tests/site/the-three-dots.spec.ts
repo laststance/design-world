@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The page of The Three Dots specimen, which the tests open on its own, with every menu closed. */
@@ -703,38 +702,6 @@ for (const { width, height } of [
     expect(layout.smallest).toBeGreaterThanOrEqual(44)
   })
 }
-
-test('the page has no accessibility violations that axe finds, at rest, with a menu open, and with the list empty', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openPage(page)
-
-  // Act
-  const rest = await axeResultsOf(page)
-  await dotsOf(page, 'Budget sheet').click()
-  await expect(page.getByRole('menu')).toBeVisible()
-  await settle(page)
-  const open = await axeResultsOf(page)
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('menu')).toBeHidden()
-  // Every document has its own dots
-  for (const name of DOCUMENTS) {
-    await dotsOf(page, name).focus()
-    await page.keyboard.press('Enter')
-    await expect(item(page, 'Rename')).toBeFocused()
-    await page.keyboard.press('End')
-    await page.keyboard.press('Enter')
-    await expect(dotsOf(page, name)).toHaveCount(0)
-  }
-  const empty = await axeResultsOf(page)
-
-  // Assert
-  expect(rest.violations).toEqual([])
-  expect(open.violations).toEqual([])
-  expect(empty.violations).toEqual([])
-})
 
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })

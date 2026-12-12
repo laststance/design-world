@@ -69,7 +69,7 @@ export const PANEL_CAPTION_CLASS = 'text-xs text-neutral-300'
 export const GRID_CLASS = 'grid grid-cols-3 gap-1'
 
 /**
- * A tile: an icon over a short name, a button at least 96 px tall. Hover and press answer a pointer and focus the
+ * A tile: a button at least 96 px tall, its picture above the app's one-word label. Hover and press answer a pointer and focus the
  * keyboard; the current app has a pale fill and a border, a locked one has a dashed border and dimmer words, and each
  * says so in a word under its name.
  */

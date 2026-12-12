@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 
 /** How the list was drawn on one frame of a sample: whether it was in the page, how opaque, and what its first row said. */
@@ -114,36 +113,6 @@ function inBetweenPopupOpacities(frames: readonly PopupLook[]): number[] {
         .filter((opacity) => opacity > 0 && opacity < 1),
     ),
   ]
-}
-
-/**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  // The transitions that the last change started end first: a layer that is part way through a fade is a colour axe would judge
-  await page.evaluate(async () => {
-    // Two frames first, so that a transition that the change has to start is running when the animations are asked for
-    await new Promise((resolve) => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(resolve)
-      })
-    })
-    await Promise.allSettled(
-      document
-        .getAnimations()
-        .filter((animation) => animation instanceof CSSTransition)
-        .map(async (animation) => animation.finished),
-    )
-  })
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
 }
 
 test.describe('with a mouse and a keyboard, on a laptop', () => {
@@ -313,36 +282,6 @@ test.describe('with a mouse and a keyboard, on a laptop', () => {
     // Assert
     expect(afterKeys).toBe('Errands')
     await expect(field).toHaveValue('General')
-  })
-
-  test('the Create inline combobox has no axe violation arrived, with its list open, with a new name typed, after the category is created and after Escape', async ({
-    page,
-  }) => {
-    // Arrange
-    await openCreateInline(page)
-    const field = page.getByRole('combobox', { name: 'Category' })
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsIn(page, 'arrived')))
-    await field.click()
-    await expect(page.getByRole('listbox')).toBeVisible()
-    found.push(...(await violationsIn(page, 'list open')))
-    await field.fill('Health')
-    await expect(
-      page.getByRole('option', { name: 'Create "Health"' }),
-    ).toBeVisible()
-    found.push(...(await violationsIn(page, 'new name typed')))
-    await page.keyboard.press('Enter')
-    await expect(page.getByRole('listbox')).toBeHidden()
-    found.push(...(await violationsIn(page, 'category created')))
-    await field.click()
-    await page.keyboard.press('Escape')
-    await expect(page.getByRole('listbox')).toBeHidden()
-    found.push(...(await violationsIn(page, 'after Escape')))
-
-    // Assert
-    expect(found).toEqual([])
   })
 })
 

@@ -331,6 +331,14 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       },
     ],
     [
+      'https://atlassian.design/components/onboarding',
+      {
+        entry: 'product-tour',
+        shows:
+          'the deprecated package of the same spotlight, focused messages or a tour of several steps, which Spotlight replaces',
+      },
+    ],
+    [
       'https://developer.apple.com/design/human-interface-guidelines/context-menus',
       {
         entry: 'context-menu',

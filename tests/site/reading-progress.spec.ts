@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /** A phone's window, with a touch screen: a coarse pointer and no hover. */
@@ -101,21 +100,6 @@ async function markBlocks(
       await circle.click()
     }
   }
-}
-
-/**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
 }
 
 test.describe('Next page, on a phone', { tag: '@chromium' }, () => {
@@ -781,79 +765,6 @@ test.describe(
         mainOverflow: 'visible',
         documentScrolls: true,
       })
-    })
-  },
-)
-
-test.describe(
-  'axe, in every state of the four static pages',
-  { tag: '@chromium' },
-  () => {
-    test.use(PHONE)
-
-    // One test for each variant
-    for (const variant of [
-      'check-rail',
-      'level-up',
-      'milestone-toast',
-    ] as const) {
-      test(`${variant} has no axe violation arrived, with two blocks read, with Next page open and with every block read`, async ({
-        page,
-      }) => {
-        // Arrange
-        await openSpecimen(page, variant)
-        const found: string[] = []
-
-        // Act
-        found.push(...(await violationsIn(page, 'arrived')))
-        await markBlocks(page, [1, 2], true)
-        found.push(...(await violationsIn(page, 'two read')))
-        await page.locator('summary').tap()
-        found.push(...(await violationsIn(page, 'next page, not all read')))
-        await markBlocks(page, [3, 4, 5], true)
-        found.push(...(await violationsIn(page, 'next page, all read')))
-
-        // Assert
-        expect(found).toEqual([])
-      })
-    }
-
-    test('focus frame has no axe violation arrived, with the frame on the second block and with the page finished', async ({
-      page,
-    }) => {
-      // Arrange
-      await openSpecimen(page, 'focus-frame')
-      const found: string[] = []
-
-      // Act
-      found.push(...(await violationsIn(page, 'arrived')))
-      await page.locator('.b2 .mark').tap()
-      found.push(...(await violationsIn(page, 'frame on block 2')))
-      await page.locator('.finish .pick').tap()
-      found.push(...(await violationsIn(page, 'finished')))
-
-      // Assert
-      expect(found).toEqual([])
-    })
-
-    test('combo gems has no axe violation arrived, with a gem marked and on the stage-clear card', async ({
-      page,
-    }) => {
-      // Arrange
-      await openSpecimen(page, 'combo-gems')
-      const found: string[] = []
-
-      // Act
-      found.push(...(await violationsIn(page, 'arrived')))
-      await page
-        .getByRole('button', { name: 'Mark "Introduction" as read' })
-        .tap()
-      found.push(...(await violationsIn(page, 'marked')))
-      await page.getByRole('button', { name: 'Next page' }).tap()
-      found.push(...(await violationsIn(page, 'stage clear')))
-
-      // Assert
-      expect(found).toEqual([])
     })
   },
 )

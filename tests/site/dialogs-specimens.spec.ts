@@ -1,7 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 import { touchEventSwipe } from './touch-gesture.ts'
@@ -88,17 +87,6 @@ async function openOnPhone(
       await browser.close()
     },
   }
-}
-
-/**
- * Runs axe over the page with every rule and no part of the page left out.
- *
- * @param page - The page.
- * @returns The violations axe found.
- */
-async function violationsOf(page: Page): Promise<unknown[]> {
-  // The focus guards of Base UI carry a name (a patch of the dependency), so no part of the page is left out
-  return (await axeResultsOf(page)).violations
 }
 
 /**
@@ -239,7 +227,7 @@ async function swipeVertically(
   )
 }
 
-// The window of each width holds every specimen, open and closed, without a sideways scroll, and axe finds nothing in it
+// The window of each width holds every specimen, open and closed, without a sideways scroll
 for (const address of [
   ALERT_PAGE,
   CONFIRM_PAGE,
@@ -251,7 +239,7 @@ for (const address of [
   for (const size of WIDTHS) {
     // The still shows each specimen open, and a reader meets it closed
     for (const state of ['open', 'closed'] as const) {
-      test(`${address} starting ${state} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation`, async ({
+      test(`${address} starting ${state} fits a ${String(size.width)} px window without a sideways scroll`, async ({
         page,
       }) => {
         // Arrange
@@ -270,11 +258,9 @@ for (const address of [
             (popup?.scrollWidth ?? 0) - (popup?.clientWidth ?? 0),
           )
         })
-        const violations = await violationsOf(page)
 
         // Assert
         expect(overflowPx).toBeLessThanOrEqual(0)
-        expect(violations).toEqual([])
       })
     }
   }

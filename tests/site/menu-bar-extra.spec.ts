@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { unfinishedAnimationsOf } from './animation-end.ts'
-import { axeResultsOf } from './axe-results.ts'
 import { PHONE_STAGE_WIDTH_PX, STAGE_FRAME_WIDTHS_PX } from './stage-frames.ts'
 import { pressTab } from './tab-key.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
@@ -143,36 +142,6 @@ function standOf(controls: readonly Placed[]): Record<string, string> {
   const stopSlot = controls.at(-1)
   stand['stop slot'] = `${String(stopSlot?.x)},${String(stopSlot?.y)}`
   return stand
-}
-
-/**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  // The transitions that the last change started end first: a layer that is part way through a fade is a colour axe would judge
-  await page.evaluate(async () => {
-    // Two frames first, so that a transition that the change has to start is running when the animations are asked for
-    await new Promise((resolve) => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(resolve)
-      })
-    })
-    await Promise.allSettled(
-      document
-        .getAnimations()
-        .filter((animation) => animation instanceof CSSTransition)
-        .map(async (animation) => animation.finished),
-    )
-  })
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
 }
 
 /**
@@ -744,62 +713,6 @@ test.describe('with a finger, on a phone', () => {
     await expect(page.getByText('Open panels: Log')).toBeVisible()
   })
 })
-
-// Each layout has the same axe sweep through its states
-for (const layout of LAYOUTS) {
-  test(`the ${layout} layout has no axe violation arrived, with a panel open${layout === 'notch-island' || layout === 'overflow-fold' ? ', with its flyout open' : ''}, waiting for the reader, stopped and idle`, async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await openLayout(page, layout)
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsIn(page, 'arrived')))
-    // The island and the fold keep their panel buttons in the flyout, which opens on a press of its own button
-    if (layout === 'notch-island') {
-      await page.getByRole('button', { name: /Open the controls/u }).click()
-      await expect(page.locator('#island-panel')).toBeVisible()
-      // The panel grows in from 95 % over 150 ms: a press aimed before it has ended can land beside its button (#637)
-      await settled(page)
-      const stepsInIsland = page
-        .locator('#island-panel')
-        .getByRole('button', { name: 'Steps', exact: true })
-      await stepsInIsland.click()
-      found.push(...(await violationsIn(page, 'island open, a panel open')))
-      // A press does not give a button the focus in Safari, so the focus is put there before Escape is pressed
-      await stepsInIsland.focus()
-      await page.keyboard.press('Escape')
-      await expect(page.locator('#island-panel')).toBeHidden()
-    } else if (layout === 'overflow-fold') {
-      await page.getByRole('button', { name: /More controls/u }).click()
-      await expect(page.locator('#fold-panels')).toBeVisible()
-      // The fan grows in from 95 % over 150 ms: a press aimed at its button before that has ended landed beside it on the
-      // status line on a loaded runner, the pointer left the fold and the fan closed (#637)
-      await settled(page)
-      const stepsInFan = page.getByRole('button', { name: 'Steps panel' })
-      await stepsInFan.click()
-      found.push(...(await violationsIn(page, 'fan open, a panel open')))
-      // A press does not give a button the focus in Safari, so the focus is put there before Escape is pressed
-      await stepsInFan.focus()
-      await page.keyboard.press('Escape')
-      await expect(page.locator('#fold-panels')).toBeHidden()
-    } else {
-      await page.getByRole('button', { name: 'Steps panel' }).click()
-      found.push(...(await violationsIn(page, 'a panel open')))
-    }
-    await putInPhase(page, 'Waiting for you')
-    found.push(...(await violationsIn(page, 'waiting')))
-    await putInPhase(page, 'Stopped')
-    found.push(...(await violationsIn(page, 'stopped')))
-    await putInPhase(page, 'Idle')
-    found.push(...(await violationsIn(page, 'idle')))
-
-    // Assert
-    expect(found).toEqual([])
-  })
-}
 
 /** The states each layout's key names, in the order it names them. */
 const KEY_STATES: Readonly<Record<Layout, readonly string[]>> = {

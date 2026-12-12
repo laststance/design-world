@@ -43,7 +43,7 @@ export function ListHeader({
           Each row has three dots at its end. Press them, or focus them and
           press Enter, to open the row&apos;s menu. The arrow keys move over the
           items and Escape closes it. An item that ends in an ellipsis, such as
-          Rename…, will ask for more input before it finishes.
+          Rename…, needs a further answer from you before it is done.
         </p>
       </header>
       <div className="min-h-24 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:min-h-20">

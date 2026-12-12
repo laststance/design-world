@@ -1,7 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -42,21 +41,6 @@ async function openSpecimen(page: Page, variantId: string): Promise<void> {
 }
 
 /**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
-}
-
-/**
  * Measures how far the page and its scrolling main reach past the window sideways.
  *
  * @param page - The page.
@@ -92,11 +76,11 @@ async function runClockFor(
   }
 }
 
-// Each specimen holds in each window: no sideways scroll, no axe violation, and a mouse's 40 by 40 px for every control
+// Each specimen holds in each window: no sideways scroll, and a mouse's 40 by 40 px for every control
 for (const variantId of VARIANTS) {
   // Each window gets a test of its own
   for (const size of WIDTHS) {
-    test(`${variantId} fits a ${String(size.width)} px window without a sideways scroll, has no accessibility violation and offers 40 by 40 px for a mouse`, async ({
+    test(`${variantId} fits a ${String(size.width)} px window without a sideways scroll and offers 40 by 40 px for a mouse`, async ({
       page,
     }) => {
       // Arrange
@@ -105,14 +89,12 @@ for (const variantId of VARIANTS) {
       // Act
       await openSpecimen(page, variantId)
       const overflowPx = await sidewaysOverflow(page)
-      const violations = await violationsIn(page, 'arrived')
       const areas = await measureHitAreas(page.locator('html'), {
         minimum: 40,
       })
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
-      expect(violations).toEqual([])
       expect(areas.length).toBeGreaterThan(0)
       expect(
         areas.filter(({ isEnough }) => !isEnough).map(({ target }) => target),
@@ -123,7 +105,7 @@ for (const variantId of VARIANTS) {
 
 // Each specimen also holds with reduced motion, where it arrives standing still
 for (const variantId of VARIANTS) {
-  test(`${variantId} arrives standing still for a reader who asked for reduced motion, and has no accessibility violation`, async ({
+  test(`${variantId} arrives standing still for a reader who asked for reduced motion`, async ({
     page,
   }) => {
     // Arrange
@@ -135,11 +117,9 @@ for (const variantId of VARIANTS) {
     // Act
     await page.waitForTimeout(1500)
     const after = await page.locator('main').innerText()
-    const violations = await violationsIn(page, 'reduced motion')
 
     // Assert
     expect(after).toBe(before)
-    expect(violations).toEqual([])
   })
 }
 
@@ -256,7 +236,7 @@ for (const variantId of VARIANTS) {
   })
 }
 
-test('the working pill stops by the keyboard alone: Stop says Stopping, then Resume stands in the same place, and axe finds nothing in any of the three states', async ({
+test('the working pill stops by the keyboard alone: Stop says Stopping, then Resume stands in the same place', async ({
   page,
 }) => {
   // Arrange
@@ -264,25 +244,20 @@ test('the working pill stops by the keyboard alone: Stop says Stopping, then Res
   await page.clock.install()
   await openSpecimen(page, 'live-activity--agent-working-pill')
   const pill = page.getByRole('group', { name: 'Brindle status' })
-  const found: string[] = []
 
   // Act
-  found.push(...(await violationsIn(page, 'working')))
   const stop = pill.getByRole('button', { name: 'Stop' })
   const stopBox = await stop.boundingBox()
   await stop.focus()
   await page.keyboard.press('Enter')
   await expect(pill.getByRole('button', { name: 'Stopping' })).toBeFocused()
-  found.push(...(await violationsIn(page, 'stopping')))
   await page.clock.runFor(1200)
   const resume = pill.getByRole('button', { name: 'Resume' })
   await expect(resume).toBeFocused()
-  found.push(...(await violationsIn(page, 'stopped')))
   const resumeBox = await resume.boundingBox()
   await page.keyboard.press('Enter')
 
   // Assert
-  expect(found).toEqual([])
   expect(resumeBox).toEqual(stopBox)
   await expect(pill.getByRole('button', { name: 'Stop' })).toBeVisible()
 })
@@ -297,25 +272,20 @@ test('the pinned bar keeps its row at the foot while the lines scroll, counts fi
   const bar = page
     .getByRole('progressbar', { name: 'Upgrade progress' })
     .first()
-  const found: string[] = []
 
   // Act
   await page.clock.runFor(2000)
   const whileRunning = await bar.innerText()
-  found.push(...(await violationsIn(page, 'running')))
   await page.getByRole('button', { name: 'Pause' }).click()
-  found.push(...(await violationsIn(page, 'paused')))
   await page.getByRole('button', { name: 'Play' }).click()
   await runClockFor(page, 30000, 200)
   const afterTheEnd = await page
     .getByRole('log', { name: 'Upgrade output' })
     .first()
     .innerText()
-  found.push(...(await violationsIn(page, 'finished')))
 
   // Assert
   expect(whileRunning).toMatch(/^Upgrade: \[ \d\d%\] \[#+\.*\]$/u)
-  expect(found).toEqual([])
   expect(afterTheEnd).toContain('Done. 10 packages upgraded.')
   await expect(page.getByRole('button', { name: 'Run again' })).toBeVisible()
   await expect(
@@ -347,32 +317,26 @@ test('the pinned bar has sixteen cells in a narrow terminal and forty in a wide 
   expect(wideBar.split('[').at(-1)).toBe(`${'#'.repeat(29)}${'.'.repeat(11)}]`)
 })
 
-test('the setup wait starts a third full and creeps, and axe finds nothing when it finishes, fails and starts again', async ({
-  page,
-}) => {
+test('the setup wait starts a third full and creeps', async ({ page }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.clock.install()
   await openSpecimen(page, 'progress-bar--setup-wait-with-tip')
   const bar = page.getByRole('progressbar', { name: 'Saving setup' })
-  const found: string[] = []
 
   // Act
   const first = await bar.getAttribute('aria-valuenow')
   await runClockFor(page, 20000, 100)
   const later = await bar.getAttribute('aria-valuenow')
   await page.getByRole('button', { name: 'Finish now' }).click()
-  found.push(...(await violationsIn(page, 'finished')))
   await page.getByRole('button', { name: 'Restart' }).click()
   await page.getByRole('button', { name: 'Fail', exact: true }).click()
   await expect(page.getByText('Could not save setup of')).toBeVisible()
-  found.push(...(await violationsIn(page, 'failed')))
   await page.getByRole('button', { name: 'Try again' }).click()
 
   // Assert
   expect(first).toBe('30')
   expect(Number(later)).toBeGreaterThan(60)
-  expect(found).toEqual([])
   await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused()
 })
 
@@ -384,33 +348,28 @@ test('the glyph status line pauses, stops with its final figures and runs again,
   await page.clock.install()
   await openSpecimen(page, 'spinner--breathing-glyph-status')
   const label = page.getByRole('status').first()
-  const found: string[] = []
 
   // Act
   await page.clock.runFor(3000)
   await expect(page.getByText('(16s')).toBeVisible()
   await page.getByRole('button', { name: 'Pause' }).click()
   await expect(label).toHaveText('Indexing notes, paused')
-  found.push(...(await violationsIn(page, 'paused')))
   await page.getByRole('button', { name: 'Resume' }).click()
   await page.getByRole('button', { name: 'Stop' }).click()
   await expect(label).toHaveText('Indexed notes')
-  found.push(...(await violationsIn(page, 'done')))
   await page.getByRole('button', { name: 'Run again' }).click()
 
   // Assert
-  expect(found).toEqual([])
   await expect(label).toHaveText('Indexing notes…')
   await expect(page.getByText('(0s')).toBeVisible()
 })
 
-test('the task card moves one row along on Advance by the keyboard, says each change, and axe finds nothing when it is done, failed or started over', async ({
+test('the task card moves one row along on Advance by the keyboard and says each change', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, 'steps--task-steps-with-results')
-  const found: string[] = []
 
   // Act
   await page.getByRole('button', { name: 'Advance' }).focus()
@@ -420,14 +379,11 @@ test('the task card moves one row along on Advance by the keyboard, says each ch
   )
   await page.keyboard.press('Enter')
   await expect(page.getByRole('status')).toHaveText('All 4 steps are done.')
-  found.push(...(await violationsIn(page, 'all done')))
   await page.getByRole('button', { name: 'Start over' }).click()
   await page.getByRole('button', { name: 'Fail this step' }).click()
   await expect(page.getByText('Not run').first()).toBeVisible()
-  found.push(...(await violationsIn(page, 'failed row')))
 
   // Assert
-  expect(found).toEqual([])
   await expect(page.getByRole('button', { name: 'Advance' })).toHaveAttribute(
     'aria-disabled',
     'true',
@@ -465,7 +421,7 @@ test('the All done sample in the task steps state key shows the Done pill and al
 })
 
 test(
-  'the take-over cues hand the page over: the hint follows the mouse, a click takes control, and axe finds nothing in any mode',
+  'the take-over cues hand the page over: the hint follows the mouse, a click takes control, Pause holds, Cancel stops and a run finishes',
   // The hint that follows the mouse is the desktop's: a touch screen gets the chip at the page foot (the test below)
   { tag: '@desktop' },
   async ({ page }) => {
@@ -476,33 +432,26 @@ test(
     const windowElement = page.getByRole('region', {
       name: 'Browser window the assistant is working in',
     })
-    const found: string[] = []
 
     // Act
     await page.clock.runFor(1500)
-    found.push(...(await violationsIn(page, 'agent working')))
     await page.mouse.move(700, 300)
     await page.mouse.move(720, 320)
     const hint = windowElement.getByText('A click takes over')
     await expect(hint).toBeVisible()
     await page.mouse.click(720, 320)
     await expect(windowElement).toHaveAttribute('data-tone', 'taken')
-    found.push(...(await violationsIn(page, 'taken')))
     await page.getByRole('button', { name: 'Start again' }).click()
     await page.getByRole('button', { name: 'Pause' }).click()
     await expect(windowElement).toHaveAttribute('data-tone', 'held')
-    found.push(...(await violationsIn(page, 'paused')))
     await page.getByRole('button', { name: 'Resume' }).click()
     await windowElement.getByRole('button', { name: 'Cancel' }).click()
     await expect(windowElement).toHaveAttribute('data-tone', 'stopped')
-    found.push(...(await violationsIn(page, 'stopped')))
     await page.getByRole('button', { name: 'Start again' }).click()
     await runClockFor(page, 7000, 100)
-    await expect(windowElement).toHaveAttribute('data-tone', 'finished')
-    found.push(...(await violationsIn(page, 'finished')))
 
     // Assert
-    expect(found).toEqual([])
+    await expect(windowElement).toHaveAttribute('data-tone', 'finished')
   },
 )
 

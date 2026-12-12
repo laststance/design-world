@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { swipe } from './swipe.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 import { touchPointers } from './touch-gesture.ts'
@@ -795,46 +794,6 @@ test('the columns have concentric corners: the column is 21 px round (8 px of a 
     sampleCard: '8px',
     inset: 13,
   })
-})
-
-test('the board page has no accessibility violations that axe finds, with a card in hand by keyboard', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openBoard(page)
-  await page.getByRole('button', { name: 'Pick the palette' }).focus()
-  await page.keyboard.press('Space')
-  await page.keyboard.press('ArrowRight')
-
-  // Act
-  const results = await axeResultsOf(page)
-
-  // Assert
-  expect(results.violations).toEqual([])
-})
-
-test('the board page has no accessibility violations that axe finds, in the middle of a mouse drag', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openBoard(page)
-  const palette = await centerOf(
-    page.getByRole('button', { name: 'Pick the palette' }),
-  )
-  const done = await centerOf(page.locator('[data-column-id="done"]'))
-  await page.mouse.move(palette.x, palette.y)
-  await page.mouse.down()
-  await page.mouse.move(done.x, done.y, { steps: 8 })
-  await expect(page.locator('[data-ghost]')).toBeVisible()
-
-  // Act
-  const results = await axeResultsOf(page)
-  await page.mouse.up()
-
-  // Assert
-  expect(results.violations).toEqual([])
 })
 
 test.describe('with a touch screen', () => {

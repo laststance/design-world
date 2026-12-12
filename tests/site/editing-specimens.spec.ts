@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { holdFilePickers } from './file-pickers.ts'
 import { measureHitAreas } from './hit-area.ts'
 
@@ -35,17 +34,6 @@ async function openSpecimen(page: Page, address: string): Promise<void> {
 }
 
 /**
- * Runs axe over the page with every rule and no part of the page left out.
- *
- * @param page - The page.
- * @returns The violations axe found.
- */
-async function violationsOf(page: Page): Promise<unknown[]> {
-  // The focus guards of Base UI carry a name (a patch of the dependency), so no part of the page is left out
-  return (await axeResultsOf(page)).violations
-}
-
-/**
  * Finds the middle and the size of an element on the screen.
  *
  * @param locator - The element.
@@ -75,7 +63,7 @@ function numberBefore(text: string | null, word: string): number {
   return Number(match?.[1] ?? Number.NaN)
 }
 
-// Each of the five specimens must hold at every width, pass axe and have targets a finger can press
+// Each of the five specimens must hold at every width and have targets a finger can press
 for (const [name, address] of Object.entries(PAGES)) {
   test.describe(`${name} specimen`, () => {
     // One test for each width, so that a failure names the width
@@ -99,19 +87,7 @@ for (const [name, address] of Object.entries(PAGES)) {
       })
     }
 
-    test('has no violation that axe finds', async ({ page }) => {
-      // Arrange
-      await page.setViewportSize({ width: 1280, height: 900 })
-      await openSpecimen(page, address)
-
-      // Act
-      const violations = await violationsOf(page)
-
-      // Assert
-      expect(violations).toEqual([])
-    })
-
-    test('on a touch screen has no violation that axe finds and no target under 44 by 44 px', async ({
+    test('on a touch screen has no target under 44 by 44 px', async ({
       browser,
     }) => {
       // Arrange
@@ -123,11 +99,9 @@ for (const [name, address] of Object.entries(PAGES)) {
       await openSpecimen(page, address)
 
       // Act
-      const violations = await violationsOf(page)
       const areas = await measureHitAreas(page.locator('html'))
 
       // Assert
-      expect(violations).toEqual([])
       expect(areas.filter((area) => !area.isEnough)).toEqual([])
       await context.close()
     })

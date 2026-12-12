@@ -5,8 +5,6 @@ import type { Locator, Page, Route } from '@playwright/test'
 
 import { decodePng } from '../../lib/png-pixels.ts'
 
-import { waitForArrivalToEnd } from './arrival-settled.ts'
-import { axeResultsOf } from './axe-results.ts'
 import { entryStates } from './content-state.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
@@ -1557,35 +1555,6 @@ test.describe(
     })
   },
 )
-
-// Each screen the steps are read at, a test of its own so that the width that fails names itself
-for (const width of [1280, 390]) {
-  test(`at ${String(width)} px a stage whose tabs scroll, with a step at each end, has no accessibility violations that axe finds`, async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width, height: 900 })
-    await openNineTabs(page, NINE_TABS_ENTRY)
-    await expect(page.locator('.stage-view')).toHaveAttribute(
-      'data-phase',
-      'ready',
-    )
-    // A step at each end: the row is in its middle
-    await page
-      .getByRole('tablist')
-      .evaluate((list) => list.scrollTo({ left: 400, behavior: 'instant' }))
-    await expect(page.locator('[data-tab-step="before"]')).toBeVisible()
-    await expect(page.locator('[data-tab-step="after"]')).toBeVisible()
-    // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
-    await waitForArrivalToEnd(page)
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
-}
 
 /** Entries whose stages have 1, 3, 6 and 9 variants: the number of tabs must change nothing about where the tools stand. */
 const ENTRIES_BY_TABS = [

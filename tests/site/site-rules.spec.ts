@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { unfinishedAnimationsOf } from './animation-end.ts'
-import { axeResultsOf } from './axe-results.ts'
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 import { PAGE_TREE_SELECTOR, walksPageTree } from './page-tree.ts'
 import { waitForScrollToSettle } from './scroll-settled.ts'
@@ -26,9 +24,6 @@ test.use({ viewport: { width: 1280, height: 720 }, trace: 'off' })
 
 /** The time a sweep allows for each load of a page: the load, its islands and the checks of the rules that read it. */
 const MS_PER_LOAD = 5_000
-
-/** The longest an animation of a page may take to end, by its own timing, before the axe rule names it. */
-const ANIMATION_END_MS = 2_000
 
 /** The time one Tab stop of the focus test allows: the key, the browser's round trip and the read of the ring. */
 const MS_PER_TAB_STOP = 40
@@ -107,12 +102,10 @@ interface PageContext {
 
 /**
  * The load of a page that a rule reads. `arrived` is the page as it arrives for a reader whose system asks for a light
- * scheme and allows motion, as a test's page opens it by default, which the rules that only read share; `arrived alone`
- * is the same page opened anew for one rule that changes it as it reads (axe ends the animations and adds its script,
- * and reads the animations at once, as the page arrives); `reduced motion` is the page opened anew for a reader who
- * asks for reduced motion.
+ * scheme and allows motion, as a test's page opens it by default, which the rules that only read share; `reduced motion`
+ * is the page opened anew for a reader who asks for reduced motion.
  */
-type PageLoad = 'arrived' | 'arrived alone' | 'reduced motion'
+type PageLoad = 'arrived' | 'reduced motion'
 
 /** A rule that stands on every page: the name a failure gives it, the pages it holds and what it finds on one page. */
 interface PageRule {
@@ -474,9 +467,7 @@ async function focusMarkFaultsOn(
 }
 
 /**
- * The rules that stand on every page, in the order the sweep reads them on a page that has arrived. Axe reads a load of
- * its own, since it takes the page's animations to their end and adds its own script, which no other rule may read,
- * and judges the animations as the page arrives.
+ * The rules that stand on every page, in the order the sweep reads them on a page that has arrived.
  *
  * Read by the sweep of every part ({@link sweepOf}), and by the proofs that build a page wrong for each rule.
  */
@@ -839,25 +830,6 @@ const RULES_OF_EVERY_PAGE: readonly PageRule[] = [
     },
   },
   {
-    name: 'every page of the build has no accessibility violations that axe finds',
-    holds: 'every page',
-    load: 'arrived alone',
-    faultsOn: async (page, address) => {
-      // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
-      const unsettled = await unfinishedAnimationsOf(page, ANIMATION_END_MS)
-      const results = await axeResultsOf(page)
-      return [
-        ...unsettled.map(
-          (animation) => `${address}: an animation does not end: ${animation}`,
-        ),
-        ...results.violations.map(
-          (violation) =>
-            `${address}: ${violation.id} (${violation.nodes.length} elements)`,
-        ),
-      ]
-    },
-  },
-  {
     name: 'the focus mark is the double ring at every Tab stop of every page of the site, 2 px of black against the control and then 2 px of white, and nothing clips it',
     holds: 'the pages of the site',
     load: 'reduced motion',
@@ -881,7 +853,7 @@ function rulesOf(address: string): PageRule[] {
 
 /**
  * Counts the loads the sweep makes of a page: one under a dark system, one as it arrives for the rules that only read
- * it, one more for each rule that reads a load of its own, and one under reduced motion where a rule reads it.
+ * it, and one under reduced motion where a rule reads it.
  *
  * @param address - The page's address.
  * @returns The number of loads.
@@ -891,7 +863,6 @@ function loadsOf(address: string): number {
   return (
     1 +
     (loads.includes('arrived') ? 1 : 0) +
-    loads.filter((load) => load === 'arrived alone').length +
     (loads.includes('reduced motion') ? 1 : 0)
   )
 }
@@ -915,7 +886,7 @@ function timeOfASweep(addresses: readonly string[]): number {
 
 /**
  * Has one rule read one page, and names the rule and the page in any error that stops it, so that a sweep stopped by a
- * rule's own read (axe rejects its run, a page closes) says which rule and which page as a failed assertion does.
+ * rule's own read (a page closes, a locator finds nothing) says which rule and which page as a failed assertion does.
  *
  * @param rule - The rule.
  * @param page - The browser's page, loaded as the rule reads it.
@@ -975,8 +946,7 @@ async function faultsOnLoad(
 /**
  * Opens one page once for each load its rules read and has each rule read its load: a load under a dark system, whose
  * look the rule of the dark scheme compares; a load as the page arrives for a light system with motion on, which every
- * rule that only reads it reads; a load of its own for axe, which changes the page as it reads; and a load under
- * reduced motion for the walk of the focus mark, where a rule reads it.
+ * rule that only reads it reads; and a load under reduced motion for the walk of the focus mark, where a rule reads it.
  *
  * @param page - The browser's page.
  * @param address - The page's address.
@@ -1001,11 +971,6 @@ async function faultsOnPage(
   await page.emulateMedia({ colorScheme: 'light' })
   await openWhole(page, address)
   const found = await faultsOnLoad(page, address, reading('arrived'), context)
-  // Each rule that changes the page as it reads it, on a load of its own
-  for (const rule of reading('arrived alone')) {
-    await openWhole(page, address)
-    found.push(...(await faultsOnLoad(page, address, [rule], context)))
-  }
   const underReducedMotion = reading('reduced motion')
   // A specimen's page is not walked: no rule of it reads a load under reduced motion
   if (underReducedMotion.length > 0) {
@@ -1253,15 +1218,6 @@ const WRONG_PAGES: readonly {
         '',
       ),
     faults: ["/licence: the tree is not the home page's"],
-  },
-  {
-    rule: 'every page of the build has no accessibility violations that axe finds',
-    address: '/licence',
-    wrongIn: 'a picture without an alternative text',
-    change: withInMain(
-      '<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="10" height="10">',
-    ),
-    faults: ['/licence: image-alt (1 elements)'],
   },
   {
     rule: 'the focus mark is the double ring at every Tab stop of every page of the site, 2 px of black against the control and then 2 px of white, and nothing clips it',

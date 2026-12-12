@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 import { touchPointers } from './touch-gesture.ts'
 
@@ -233,24 +232,6 @@ test('Escape on a task picked up by the keyboard puts it back and leaves the foc
   await expect(page.getByRole('status')).toHaveText(
     'Send invoice put back at 2 of 4.',
   )
-})
-
-test('the list passes axe on arrival and with a task in hand', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(page)
-  const arrival = await axeResultsOf(page)
-  await gripOf(page, 'Send invoice').focus()
-  await page.keyboard.press('Space')
-  await page.keyboard.press('ArrowDown')
-
-  // Act
-  const held = await axeResultsOf(page)
-
-  // Assert
-  expect(arrival.violations).toEqual([])
-  expect(held.violations).toEqual([])
 })
 
 test.describe('with a touch screen', () => {

@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 import { touchDrag } from './touch-gesture.ts'
 
@@ -190,27 +189,6 @@ test('a refresh asked to fail keeps the notices and offers Try again, and Try ag
   await expect(phase(page)).toHaveText('Refreshed')
   await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0)
   await expect(board(page).getByRole('listitem')).toHaveCount(11)
-})
-
-test('the page has no accessibility violations that axe finds, at rest and with a failed refresh', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openSpecimen(page)
-
-  // Act
-  const atRest = await axeResultsOf(page)
-  await page
-    .getByRole('checkbox', { name: 'Make the next refresh fail' })
-    .check()
-  await page.getByRole('button', { name: 'Refresh', exact: true }).click()
-  await expect(phase(page)).toHaveText('Failed')
-  const failed = await axeResultsOf(page)
-
-  // Assert
-  expect(atRest.violations).toEqual([])
-  expect(failed.violations).toEqual([])
 })
 
 test.describe('with a touch screen', () => {

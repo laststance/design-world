@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /** A phone's window, with a touch screen: a coarse pointer and no hover, as the production QA opens its 390 px width. */
@@ -80,21 +79,6 @@ async function press(target: Locator, isTouch: boolean): Promise<void> {
   } else {
     await target.click()
   }
-}
-
-/**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
 }
 
 // Each of these windows: protects=the sentence "nothing under the row moves" of the toolbar swap and the sticky header;
@@ -817,95 +801,6 @@ test.describe('the parcel list bar', { tag: '@desktop' }, () => {
     ).toBeFocused()
   })
 })
-
-test.describe(
-  'axe, in every state of the variants that changed',
-  { tag: '@chromium' },
-  () => {
-    test.use({
-      viewport: { width: 390, height: 844 },
-      hasTouch: true,
-      isMobile: true,
-    })
-
-    // One test for each variant
-    for (const variant of [
-      'toolbar-swap',
-      'sticky-header',
-      'smart-select',
-    ] as const) {
-      test(`${variant} has no axe violation arrived, with one pack ticked, with several ticked and while Delete asks`, async ({
-        page,
-      }) => {
-        // Arrange
-        await openSpecimen(page, variant)
-        const found: string[] = []
-
-        // Act
-        found.push(...(await violationsIn(page, 'arrived')))
-        await page.getByRole('checkbox', { name: 'Select Aster ledger' }).tap()
-        found.push(...(await violationsIn(page, 'one ticked')))
-        await page.getByRole('checkbox', { name: 'Select Birch notes' }).tap()
-        found.push(...(await violationsIn(page, 'two ticked')))
-        await page.getByRole('button', { name: /^Delete 2 packs/u }).tap()
-        await expect(page.getByText('Delete 2 packs?').first()).toBeVisible()
-        found.push(...(await violationsIn(page, 'delete asks')))
-        await page.getByRole('button', { name: 'Cancel' }).tap()
-        await page.getByRole('button', { name: /^Clear/u }).tap()
-        found.push(...(await violationsIn(page, 'cleared')))
-
-        // Assert
-        expect(found).toEqual([])
-      })
-    }
-
-    test('inspector has no axe violation arrived, with one pack selected, with four selected and with its menu open', async ({
-      page,
-    }) => {
-      // Arrange
-      await openSpecimen(page, 'inspector')
-      const found: string[] = []
-
-      // Act
-      found.push(...(await violationsIn(page, 'arrived')))
-      await page.getByRole('option', { name: /Aster ledger/u }).tap()
-      found.push(...(await violationsIn(page, 'one selected')))
-      await page.getByRole('button', { name: 'Tap adds to selection' }).tap()
-      // Each button in turn
-      for (const name of ['Birch notes', 'Cedar planner', 'Dune sketches']) {
-        await page.getByRole('option', { name: new RegExp(name, 'u') }).tap()
-      }
-      found.push(...(await violationsIn(page, 'four selected')))
-
-      // Assert
-      expect(found).toEqual([])
-    })
-
-    test('floating bar has no axe violation arrived, with the bar showing and after it has left', async ({
-      page,
-    }) => {
-      // Arrange
-      await openSpecimen(page, 'floating-bar')
-      const found: string[] = []
-
-      // Act
-      found.push(...(await violationsIn(page, 'arrived')))
-      await page.getByRole('checkbox', { name: 'Select Aster ledger' }).tap()
-      await expect(
-        page.getByRole('region', { name: 'Actions for the ticked packs' }),
-      ).toBeVisible()
-      found.push(...(await violationsIn(page, 'bar showing')))
-      await page.getByRole('button', { name: 'Clear selection' }).tap()
-      await expect(
-        page.getByRole('region', { name: 'Actions for the ticked packs' }),
-      ).toHaveCount(0)
-      found.push(...(await violationsIn(page, 'bar left')))
-
-      // Assert
-      expect(found).toEqual([])
-    })
-  },
-)
 
 test.describe('no sideways scroll', { tag: '@desktop' }, () => {
   // One window for each width

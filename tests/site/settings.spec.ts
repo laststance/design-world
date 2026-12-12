@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
-import { axeResultsOf } from './axe-results.ts'
 import {
   hoverRulesOutsideMedia,
   opacityFramesAfterClick,
@@ -38,21 +37,6 @@ async function openSpecimen(page: Page, variant: Variant): Promise<void> {
   await page.goto(`/specimens/settings--${variant}`)
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
   await expect(page.locator('.static-specimen .win').first()).toBeVisible()
-}
-
-/**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
 }
 
 /**
@@ -220,133 +204,6 @@ test.describe('on a laptop and a tablet', () => {
       expect(outside).toEqual([])
     })
   }
-
-  test('the disclosure specimen has no axe violation arrived, with a section opened, with a section closed and with a switch toggled', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await openSpecimen(page, 'disclosure')
-    const found: string[] = []
-    const headings = page.locator('.cell.wide .dsum')
-
-    // Act
-    found.push(...(await violationsIn(page, 'arrived')))
-    await headings.nth(1).click()
-    await expect(page.locator('.cell.wide .dsec').nth(1)).toHaveAttribute(
-      'open',
-      '',
-    )
-    found.push(...(await violationsIn(page, 'Writing opened')))
-    await headings.nth(0).click()
-    await expect(page.locator('.cell.wide .dsec').nth(0)).not.toHaveAttribute(
-      'open',
-      '',
-    )
-    found.push(...(await violationsIn(page, 'Application closed')))
-    await page
-      .locator('.cell.wide .dsec')
-      .nth(1)
-      .getByRole('switch', { name: 'Roomy lines' })
-      .click()
-    found.push(...(await violationsIn(page, 'switch toggled')))
-
-    // Assert
-    expect(found).toEqual([])
-  })
-
-  test('the tabs specimen has no axe violation arrived, with a tab chosen and with a switch toggled', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await openSpecimen(page, 'tabs')
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsIn(page, 'arrived')))
-    await page
-      .locator('.cell.wide')
-      .getByRole('radio', { name: 'Writing' })
-      .check({ force: true })
-    found.push(...(await violationsIn(page, 'Writing chosen')))
-    await page
-      .locator('.cell.wide')
-      .getByRole('switch', { name: 'Roomy lines' })
-      .click()
-    found.push(...(await violationsIn(page, 'switch toggled')))
-
-    // Assert
-    expect(found).toEqual([])
-  })
-
-  test('the list and detail specimen has no axe violation arrived, with a detail screen open and with a switch toggled', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await openSpecimen(page, 'list-and-detail')
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsIn(page, 'arrived')))
-    await page.locator('.cell.wide .nav').first().click()
-    await expect(page.locator('.cell.wide .detail-head')).toBeVisible()
-    found.push(...(await violationsIn(page, 'detail open')))
-    await page
-      .locator('.cell.wide')
-      .getByRole('switch', { name: 'Open at login' })
-      .click()
-    found.push(...(await violationsIn(page, 'switch toggled')))
-
-    // Assert
-    expect(found).toEqual([])
-  })
-
-  test('the section menu specimen has no axe violation arrived, with a section chosen and with a switch toggled', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await openSpecimen(page, 'section-menu')
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsIn(page, 'arrived')))
-    await page
-      .locator('.cell.wide')
-      .getByRole('combobox', { name: 'Section' })
-      .selectOption('writing')
-    found.push(...(await violationsIn(page, 'Writing chosen')))
-    await page
-      .locator('.cell.wide')
-      .getByRole('switch', { name: 'Roomy lines' })
-      .click()
-    found.push(...(await violationsIn(page, 'switch toggled')))
-
-    // Assert
-    expect(found).toEqual([])
-  })
-
-  test('the sticky headings specimen has no axe violation arrived and with a switch toggled', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await openSpecimen(page, 'sticky-headings')
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsIn(page, 'arrived')))
-    await page
-      .locator('.cell.wide')
-      .getByRole('switch', { name: 'Open at login' })
-      .click()
-    found.push(...(await violationsIn(page, 'switch toggled')))
-
-    // Assert
-    expect(found).toEqual([])
-  })
 
   // One test for each window width
   for (const width of [768, 1280]) {

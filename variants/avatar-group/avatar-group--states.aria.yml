@@ -28,7 +28,7 @@
         - listitem: Sol P. Design
         - listitem: Tam R. Finance
   - heading "Separation ring" [level=2]
-  - paragraph: A ring in the surface colour keeps same-coloured faces apart. Without it they merge.
+  - paragraph: Each face sits inside a thin ring that matches the background, so two faces of one colour stay apart. Without it they merge.
   - list:
     - listitem: With ring
     - listitem: No ring

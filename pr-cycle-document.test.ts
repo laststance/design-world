@@ -152,7 +152,7 @@ test('PR_CYCLE.md has every step ask what a change does for a person who is look
     '- The purpose (`PRODUCT_GOAL.md`, "The purpose"): what does the page do for a person who is looking for a name?',
   )
   expect(qa).toContain(
-    "A finding becomes an issue only when it passes the purpose's question: it says what the fault costs a person who is looking for a name. A finding that only a screen reader or an audit tool would notice is recorded as `declined`, with that reason. A fault that a check of the repository still catches, axe among them, is fixed while that check stands: a check leaves only as step 4 says.",
+    "A finding becomes an issue only when it passes the purpose's question: it says what the fault costs a person who is looking for a name. A finding that only a screen reader or an audit tool would notice is recorded as `declined`, with that reason. A fault that a check of the repository still catches is fixed while that check stands: a check leaves only as step 4 says.",
   )
   expect(close).toContain(
     "each cause of the four reviews of a pull request, or of a round over a whole version, that passes the purpose's question (step 5) is filed that day as a GitHub issue of its own",

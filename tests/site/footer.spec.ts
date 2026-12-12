@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -239,33 +238,6 @@ for (const { width, columnLefts, columnsPerRow } of SCREENS) {
         gapBelowPx: 0,
         sidewaysPx: 0,
       })
-    })
-
-    test(`at ${String(width)}px the footer passes axe`, async ({ page }) => {
-      // Arrange
-      await page.goto('/')
-      // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn. Only
-      // what is on the screen is waited for: Firefox leaves a colour transition of a hidden link running for good.
-      await page.evaluate(async () => {
-        await Promise.allSettled(
-          document
-            .getAnimations()
-            .filter(
-              (animation) =>
-                animation.effect instanceof KeyframeEffect &&
-                animation.effect.target?.checkVisibility() === true &&
-                // An animation that a scroll drives (a row of the page tree under its names) never ends on a clock
-                !(animation.timeline && 'source' in animation.timeline),
-            )
-            .map(async (animation) => animation.finished),
-        )
-      })
-
-      // Act
-      const results = await axeResultsOf(page)
-
-      // Assert
-      expect(results.violations).toEqual([])
     })
   })
 }

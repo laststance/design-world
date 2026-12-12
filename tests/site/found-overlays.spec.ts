@@ -1,7 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -153,32 +152,11 @@ async function openOnPhone(
   }
 }
 
-/**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @param options - `isClockHeld`: the page's clock is held by the test, so a state that the page's own timers would leave
- *   is read as it stands ({@link axeResultsOf}).
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(
-  page: Page,
-  state: string,
-  options: { readonly isClockHeld?: boolean } = {},
-): Promise<string[]> {
-  const results = await axeResultsOf(page, options)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
-}
-
-// Every specimen holds in each window without a sideways scroll, and axe finds nothing in it as it arrives
+// Every specimen holds in each window without a sideways scroll as it arrives
 for (const address of PAGES) {
   // Each window gets a test of its own
   for (const size of WIDTHS) {
-    test(`${address} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation as it arrives`, async ({
+    test(`${address} fits a ${String(size.width)} px window without a sideways scroll as it arrives`, async ({
       page,
     }) => {
       // Arrange
@@ -193,11 +171,9 @@ for (const address of PAGES) {
           (scroller?.scrollWidth ?? 0) - (scroller?.clientWidth ?? 0),
         )
       })
-      const results = await axeResultsOf(page)
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
-      expect(results.violations).toEqual([])
     })
   }
 
@@ -261,7 +237,7 @@ for (const address of PAGES) {
 test.describe('the legal strip, Banner', () => {
   const ADDRESS = PAGES[0]
 
-  test('closing the strip moves nothing below it, keeps the choice through a reload of the page and leaves no accessibility violation', async ({
+  test('closing the strip moves nothing below it and keeps the choice through a reload of the page', async ({
     page,
   }) => {
     // Arrange
@@ -269,13 +245,11 @@ test.describe('the legal strip, Banner', () => {
     await openSpecimen(page, ADDRESS)
     const heading = page.getByRole('heading', { name: 'Drafts' })
     const topBefore = (await boxOf(heading)).y
-    const found: string[] = []
 
     // Act
     await page.getByRole('button', { name: 'Close the notice' }).click()
     const topAfter = (await boxOf(heading)).y
     await expect(heading).toBeFocused()
-    found.push(...(await violationsIn(page, 'closed')))
     await page.getByRole('button', { name: 'Load the page again' }).click()
 
     // Assert
@@ -284,7 +258,6 @@ test.describe('the legal strip, Banner', () => {
       page.getByRole('button', { name: 'Show the strip again' }),
     ).toBeVisible()
     await expect(page.getByText('Page loaded 2 times')).toBeVisible()
-    expect(found).toEqual([])
   })
 
   test('the keyboard closes the strip with Enter, and the five links stand in a row of their own', async ({
@@ -309,20 +282,17 @@ test.describe('the legal strip, Banner', () => {
 test.describe('the keyboard shortcuts dialog', () => {
   const ADDRESS = PAGES[1]
 
-  test('the question-mark key opens the list from the page, a second press and Escape close it, and the list has no accessibility violation in either state', async ({
+  test('the question-mark key opens the list from the page, and a second press and Escape close it', async ({
     page,
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 720 })
     await openSpecimen(page, `${ADDRESS}?state=closed`)
     const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' })
-    const found: string[] = []
 
     // Act
-    found.push(...(await violationsIn(page, 'closed')))
     await page.keyboard.press('Shift+Slash')
     await expect(dialog).toBeVisible()
-    found.push(...(await violationsIn(page, 'open')))
     await page.keyboard.press('Shift+Slash')
     await expect(dialog).toBeHidden()
     await page.keyboard.press('Shift+Slash')
@@ -334,7 +304,6 @@ test.describe('the keyboard shortcuts dialog', () => {
     await expect(
       page.getByRole('button', { name: 'Keyboard shortcuts' }),
     ).toBeFocused()
-    expect(found).toEqual([])
   })
 
   test('a question mark typed in the search field stays in the field and opens nothing', async ({
@@ -400,7 +369,7 @@ test.describe('the keyboard shortcuts dialog', () => {
 test.describe('the frosted newsletter dialog, Modal', () => {
   const ADDRESS = PAGES[2]
 
-  test('the button is dim until the address is whole, an address that is not whole is called wrong only after a press, and every state has no accessibility violation', async ({
+  test('the button is dim until the address is whole, and an address that is not whole is called wrong only after a press', async ({
     page,
   }) => {
     // Arrange
@@ -408,29 +377,22 @@ test.describe('the frosted newsletter dialog, Modal', () => {
     await openSpecimen(page, ADDRESS)
     const field = page.getByRole('textbox', { name: 'Email address' })
     const subscribe = page.getByRole('button', { name: 'Subscribe' })
-    const found: string[] = []
 
     // Act
-    found.push(...(await violationsIn(page, 'empty')))
     await expect(subscribe).toHaveAttribute('aria-disabled', 'true')
     await field.fill('reader@')
     await expect(field).toHaveAttribute('aria-invalid', 'false')
-    found.push(...(await violationsIn(page, 'typing')))
     // A press made on purpose on the dim button: Playwright would otherwise wait for it to light
     await subscribe.click({ force: true })
     await expect(field).toHaveAttribute('aria-invalid', 'true')
-    found.push(...(await violationsIn(page, 'wrong')))
     await field.fill('reader@mail.test')
     await expect(subscribe).toHaveAttribute('aria-disabled', 'false')
-    found.push(...(await violationsIn(page, 'whole')))
     await subscribe.click()
 
     // Assert
     await expect(
       page.getByRole('heading', { name: 'You are on the list' }),
     ).toBeVisible()
-    found.push(...(await violationsIn(page, 'sent')))
-    expect(found).toEqual([])
   })
 
   test('Escape closes the dialog, the page says subscribed after a send, and the focus returns to the opener', async ({
@@ -477,20 +439,18 @@ test.describe('the frosted newsletter dialog, Modal', () => {
 test.describe('the suggestion card, Modal', () => {
   const ADDRESS = PAGES[3]
 
-  test('each way out puts the card away and the page says what it led to, with no accessibility violation after it', async ({
+  test('each way out puts the card away and the page says what it led to', async ({
     page,
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 720 })
     await openSpecimen(page, ADDRESS)
-    const found: string[] = []
     const lines: string[] = []
 
     // Act
     await expect(page.getByRole('button', { name: 'Yes' })).toBeFocused()
     await page.getByRole('button', { name: 'No' }).click()
     lines.push((await page.getByRole('status').textContent()) ?? '')
-    found.push(...(await violationsIn(page, 'answered no')))
     await page.getByRole('button', { name: 'Ask me again' }).click()
     await page.getByRole('button', { name: 'Close' }).click()
     lines.push((await page.getByRole('status').textContent()) ?? '')
@@ -507,7 +467,6 @@ test.describe('the suggestion card, Modal', () => {
     await expect(
       page.getByRole('button', { name: 'Ask me again' }),
     ).toBeFocused()
-    expect(found).toEqual([])
   })
 
   test('Yes and No are the same size, so that neither answer is the bigger', async ({
@@ -530,30 +489,26 @@ test.describe('the suggestion card, Modal', () => {
 test.describe('the notification center', () => {
   const ADDRESS = PAGES[4]
 
-  test('the panel, a tooltip, the settings dialog over it and the empty list have no accessibility violation', async ({
+  test('the panel stays open under its settings dialog and after Escape closes it, and removing every notice leaves "You are all caught up."', async ({
     page,
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 900 })
     await openSpecimen(page, ADDRESS)
-    const found: string[] = []
 
     // Act
     await expect(
       page.getByRole('dialog', { name: 'Notifications' }),
     ).toBeVisible()
-    found.push(...(await violationsIn(page, 'panel open')))
     await page.getByRole('button', { name: 'Mark all as read' }).focus()
     await pressTab(page)
     await expect(page.locator('[role="tooltip"][data-open]')).toHaveText(
       'Notification settings',
     )
-    found.push(...(await violationsIn(page, 'tooltip shown')))
     await page.getByRole('button', { name: 'Notification settings' }).click()
     await expect(
       page.getByRole('dialog', { name: 'Choose what rings the bell' }),
     ).toBeVisible()
-    found.push(...(await violationsIn(page, 'settings dialog')))
     await page.keyboard.press('Escape')
     await expect(
       page.getByRole('dialog', { name: 'Choose what rings the bell' }),
@@ -575,8 +530,6 @@ test.describe('the notification center', () => {
         .getByRole('dialog', { name: 'Notifications' })
         .getByText('You are all caught up.'),
     ).toBeVisible()
-    found.push(...(await violationsIn(page, 'empty list')))
-    expect(found).toEqual([])
   })
 
   test('Escape closes the panel and gives the focus back to the bell, whose name says how many notices are unread', async ({
@@ -616,7 +569,10 @@ test.describe('the notification center', () => {
       const panel = await boxOf(
         page.getByRole('dialog', { name: 'Notifications' }),
       )
-      const windowBox = await boxOf(page.locator('nav').locator('xpath=..'))
+      // The specimen's own rail, not the band under the specimen that links its entry
+      const windowBox = await boxOf(
+        page.locator('nav:not(.specimen-entry)').locator('xpath=..'),
+      )
       const isInside = isWithin(panel, windowBox)
       insets.push(`${String(size.width)}: ${String(isInside)}`)
     }
@@ -779,34 +735,29 @@ test.describe('the notification center', () => {
 })
 
 test.describe('the three toasts', () => {
-  test('the outlined toast is polite for a success and assertive for a failure, each with no accessibility violation', async ({
+  test('the outlined toast is polite for a success and assertive for a failure', async ({
     page,
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 900 })
     await openSpecimen(page, PAGES[5])
-    const found: string[] = []
 
     // Act
     await expect(
       page.getByRole('status').filter({ hasText: 'Name was updated' }),
     ).toBeVisible()
-    found.push(...(await violationsIn(page, 'success')))
     await page.getByRole('radio', { name: 'Failed' }).click()
     await page.getByRole('button', { name: 'Save name' }).click()
     await expect(page.getByRole('alert')).toContainText(
       'Name could not be saved',
     )
-    found.push(...(await violationsIn(page, 'failure')))
     await page.getByRole('radio', { name: 'Too long' }).click()
     await page.getByRole('button', { name: 'Save name' }).click()
+
+    // Assert
     await expect(
       page.getByRole('status').filter({ hasText: 'very long' }),
     ).toBeVisible()
-    found.push(...(await violationsIn(page, 'warning')))
-
-    // Assert
-    expect(found).toEqual([])
   })
 
   test('the cross of the outlined toast closes it and returns the focus to Save name', async ({
@@ -855,13 +806,10 @@ test.describe('the three toasts', () => {
     const phone = await openOnPhone(baseURL, PAGES[6])
     const { page } = phone
     const close = page.getByRole('button', { name: 'Close the offer' })
-    const found: string[] = []
 
     // Act
     const box = await boxOf(close)
-    found.push(...(await violationsIn(page, 'card shown')))
     await close.tap()
-    found.push(...(await violationsIn(page, 'card dismissed')))
 
     // Assert
     expect(box.width).toBeLessThanOrEqual(30)
@@ -869,17 +817,15 @@ test.describe('the three toasts', () => {
       page.getByRole('link', { name: 'Start the free trial' }),
     ).toBeHidden()
     await expect(page.getByRole('heading', { name: 'Plans' })).toBeFocused()
-    expect(found).toEqual([])
     await phone.close()
   })
 
-  test('the undo toast restores a workspace to its own place, its follow-ups are buttons of a row of their own, and every state has no accessibility violation', async ({
+  test('the undo toast restores a workspace to its own place, and its follow-ups are buttons of a row of their own', async ({
     page,
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 900 })
     await openSpecimen(page, `${PAGES[7]}?state=closed`)
-    const found: string[] = []
 
     // Act
     await page.getByRole('button', { name: 'Move to trash: Lantern' }).click()
@@ -888,7 +834,6 @@ test.describe('the three toasts', () => {
         .getByRole('status')
         .filter({ hasText: 'Lantern moved to the trash' }),
     ).toBeVisible()
-    found.push(...(await violationsIn(page, 'moved')))
     await page.getByRole('button', { name: 'Go to trash' }).click()
     await expect(page.getByRole('heading', { name: 'Trash (1)' })).toBeFocused()
     await page.getByRole('button', { name: 'Restore' }).click()
@@ -897,7 +842,6 @@ test.describe('the three toasts', () => {
         .getByRole('status')
         .filter({ hasText: 'Lantern is back in the list' }),
     ).toBeVisible()
-    found.push(...(await violationsIn(page, 'restored')))
     // The list stands after the row that holds the page's heading
     const names = await page
       .locator('div:has(> h1) + ul li > span:first-child')
@@ -908,30 +852,26 @@ test.describe('the three toasts', () => {
     await expect(
       page.getByRole('button', { name: 'Move to trash: Lantern' }),
     ).toBeFocused()
-    expect(found).toEqual([])
   })
 })
 
 test.describe('the toggletip', () => {
   const ADDRESS = PAGES[8]
 
-  test('a press opens the tip in its live region, a second press, Escape and a press elsewhere close it, and each state has no accessibility violation', async ({
+  test('a press opens the tip in its live region, and a second press, Escape and a press elsewhere close it', async ({
     page,
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 900 })
     await openSpecimen(page, `${ADDRESS}?state=closed`)
     const term = page.getByRole('button', { name: 'anchor' })
-    const found: string[] = []
 
     // Act
-    found.push(...(await violationsIn(page, 'closed')))
     await term.click()
     const tip = page.locator('[data-specimen-overlay][data-open]')
     await expect(tip).toContainText('The anchor is the element')
     await expect(tip).toHaveCSS('opacity', '1')
     await expect(term).toHaveAttribute('aria-expanded', 'true')
-    found.push(...(await violationsIn(page, 'open')))
     await term.click()
     await expect(term).toHaveAttribute('aria-expanded', 'false')
     await term.click()
@@ -943,7 +883,6 @@ test.describe('the toggletip', () => {
     await term.click()
     await page.getByRole('heading', { name: 'Skerry' }).click()
     await expect(term).toHaveAttribute('aria-expanded', 'false')
-    expect(found).toEqual([])
   })
 
   test('at 342 and 390 px every tip stays inside the window with an 8 px gutter and its arrow points at its term @chromium', async ({
@@ -991,7 +930,7 @@ test.describe('the toggletip', () => {
 test.describe('the reconnect overlay, Offline indicator', () => {
   const ADDRESS = PAGES[9]
 
-  test('the overlay shows Disconnected and then Connecting, blurs the dashboard behind it, and has no accessibility violation in either state or once connected', async ({
+  test('the overlay shows Disconnected and then Connecting, blurs the dashboard behind it, and leaves once connected', async ({
     page,
   }) => {
     // Arrange
@@ -1009,19 +948,12 @@ test.describe('the reconnect overlay, Offline indicator', () => {
     while (!(await overlay.isVisible())) {
       await page.clock.runFor(16)
     }
-    const found: string[] = []
 
     // Act
     await expect(overlay).toContainText('Disconnected')
     await page.getByRole('button', { name: 'Pause the loop' }).click()
-    found.push(
-      ...(await violationsIn(page, 'disconnected', { isClockHeld: true })),
-    )
     await page.getByRole('button', { name: 'Try again now' }).click()
     await expect(overlay).toContainText('Connecting…')
-    found.push(
-      ...(await violationsIn(page, 'connecting', { isClockHeld: true })),
-    )
     const blur = await overlay.evaluate(
       (element) => getComputedStyle(element).backdropFilter,
     )
@@ -1048,10 +980,6 @@ test.describe('the reconnect overlay, Offline indicator', () => {
     expect(blur).toContain('blur(8px)')
     expect(isTryingAt8399Ms).toBe(true)
     await expect(overlay).toBeHidden()
-    found.push(
-      ...(await violationsIn(page, 'connected', { isClockHeld: true })),
-    )
-    expect(found).toEqual([])
   })
 
   test('the loop goes on by itself with no press, and a reader who asked for less motion starts with it stopped and the icon still', async ({
