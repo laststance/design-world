@@ -465,8 +465,7 @@ const CODE_MARKS = /[{}[\]()<>=;:_|\\$`]/u
  * Takes the texts that a file of a specimen writes: what its markup shows, its attributes' words, its strings and its
  * comments, each piece ended where a mark of code ends it ({@link CODE_MARKS}). A bare inline tag is a space inside the
  * sentence it stands in ({@link BARE_INLINE_TAG}), and a style sheet gives its comments alone ({@link STYLE_SHEET}). It
- * needs no parser: the audit's scan of #529 read the specimens the same way, and the code that it reads too holds no
- * run of a page's sentence.
+ * needs no parser: once the marks part its words, the code it reads too holds no run of a page's sentence (#529).
  *
  * The test of the file calls it for each file of the specimens of each entry tied to a NameThatUI page, and hands what it
  * returns to {@link copiedRunsOf}.
@@ -482,6 +481,7 @@ const CODE_MARKS = /[{}[\]()<>=;:_|\\$`]/u
  * ```
  */
 export function specimenTextsOf(file: string, text: string): OwnText[] {
+  // A style sheet keeps its comments alone, each fenced by marks so that no run joins it to the text around
   return text
     .replaceAll(
       STYLE_SHEET,
