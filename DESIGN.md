@@ -764,7 +764,16 @@ it in its middle (`scrollLeftToCentreMark` of `features/decision/decision-conten
 changes size. While the row stands, the page's own `scroll-padding-top` takes the band in (80px more than the theme's),
 so that a heading or the switch that a link or an address brings up, and a link the keyboard's focus reaches, lands
 under the band and never behind it (a scroll margin on the headings alone left a focused link at 72px, under the row:
-the review of the pull request); the scrollspy reads the same line. The contents are a scrollspy, as Blume's own "On this page" is: the link of the
+the review of the pull request); the scrollspy reads the same line. The band stands whole under the top bar or is
+gone whole, never part behind it: it sticks inside the reading part, and on a phone the page's foot under that part
+(the pager and the site's footer, 760px at 390px) is taller than the window below the band, so the part's end comes up
+into the band's place before the page ends and pushed the band up behind the bar, its pills faint through the glass
+and, in WebKit, deaf to a tap (#883, the reviews' `pr848-wd-102`, `pr848-mi-101`: 10..84px under a bar of 0..64px). While
+the part's end pushes it up, the band is gone (`data-band-gone`, set by `decision-contents.ts` on each frame the page
+scrolls; it fades out over `--dur-leave` and back over `--dur-answer` under `no-preference`, at once under `reduce`),
+and the foot takes the presses. `tests/site/scrollspy-row-at-the-end.spec.ts` reads the band against the bar at the
+page's end at 342, 390 and 768px, with motion and without, and presses each pill where the band last stands whole. A
+box that sticks under the top bar inside a container that ends before the page does takes the same rule. The contents are a scrollspy, as Blume's own "On this page" is: the link of the
 part on screen is `aria-current="location"`, white, weight 600 and with the page tree's white bar of 2px beside it, 12px
 left of the column, never told by its colour alone (`features/decision/decision-contents.ts`). A part is on screen once
 its heading has come up to the line a press on its link scrolls it to (the page's `scroll-padding-top` and the heading's
@@ -904,6 +913,16 @@ width (`features/page-opening/page-opening.css`), set at the left (`page-opening
     hides tiles, the page's style hides those controls, their room kept, so that no control says what the tiles under it
     do not show ("All 635" stood over 45 trial tiles for 13 seconds on a slow line). `tests/site/variants-index.spec.ts`
     holds the list halfway and presses a filter, and holds the island's module back on a filtered address.
+  - **A control that looks ready answers from the moment it is drawn** (#882). The server draws the chips and the list
+    of areas seconds before the island's script has come on a slow line (a phone at 200 KB/s: the chips at 2.3s, the
+    island at 5.8s), and a press then did nothing. Each control carries the query of the address its filter asks for
+    (`data-filter-search`), and an inline line right after the island's markup (`EARLY_PRESS_LINE`,
+    `keepPressesUntilTheIslandComes`) writes a press made before the island into the address and the marks: the tiles
+    show the filter at once, the server's controls hide as on a filtered address, and the island comes with the
+    filter chosen. A link to the filter's address was not taken: the tiles are filtered by script alone, so with no
+    script a link reloads the same whole list, and with script it reloads the page on a slow line where the line answers
+    at once. `tests/site/variants-early-press.spec.ts` holds the island's module back and presses Trial, and picks an
+    area.
 - **A to Z**: pills of one letter (44px wide) link to the groups of the letters that have a name, then each letter as a
   heading (the 30px step) over its names in columns that read down. A column is in order: the first holds the group's
   first names down to its last row and the next goes on with the name after it, so that a reader who knows a name

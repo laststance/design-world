@@ -24,6 +24,7 @@ import {
   isFiltered,
   keptTiles,
   NO_FILTERS,
+  searchOfFilters,
   withFilter,
 } from './variants-filters.ts'
 import type {
@@ -115,33 +116,38 @@ function sumOf(counts: ReadonlyMap<string, number>): number {
 }
 
 /**
- * One value of a facet as a toggle: a pill that says how many variants it shows and whether it is the one chosen.
+ * One value of a facet as a toggle: a pill that says how many variants it shows and whether it is the one chosen. It
+ * carries the query of the address it asks for, which the inline line after the island reads to keep a press made
+ * before the island has come (#882).
  *
  * {@link FacetChips} renders one for "All" and one for each value.
  *
- * @param props - What the toggle shows and does.
+ * @param props - What the toggle shows and does; `search`: the query of the address a press on it asks for.
  * @returns The button.
  *
  * @example
  * ```tsx
- * <Chip count={12} isPressed={false} onPress={choose}>Trial</Chip>
+ * <Chip count={12} isPressed={false} search="?origin=trial" onPress={choose}>Trial</Chip>
  * ```
  */
 function Chip({
   children,
   count,
   isPressed,
+  search,
   onPress,
 }: {
   readonly children: ReactNode
   readonly count: number
   readonly isPressed: boolean
+  readonly search: string
   readonly onPress: () => void
 }): ReactElement {
   return (
     <button
       aria-pressed={isPressed}
       className="pill variants-chip"
+      data-filter-search={search}
       type="button"
       onClick={onPress}
     >
@@ -158,12 +164,12 @@ function Chip({
  *
  * {@link VariantFilters} renders one for each such facet.
  *
- * @param props - The facet, its values, their counts and what is chosen.
+ * @param props - The facet, its values, their counts, what is chosen, and the query of the address each value asks for.
  * @returns The labelled group of toggles.
  *
  * @example
  * ```tsx
- * <FacetChips chosen={null} counts={counts} facet="origin" options={options.origin} onChoose={choose} />
+ * <FacetChips chosen={null} counts={counts} facet="origin" options={options.origin} searchOf={searchOf} onChoose={choose} />
  * ```
  */
 function FacetChips({
@@ -171,12 +177,14 @@ function FacetChips({
   counts,
   facet,
   options,
+  searchOf,
   onChoose,
 }: {
   readonly chosen: string | null
   readonly counts: ReadonlyMap<string, number>
   readonly facet: Facet
   readonly options: readonly FacetOption[]
+  readonly searchOf: (value: string | null) => string
   readonly onChoose: (value: string | null) => void
 }): ReactElement {
   const labelId = `variants-${facet}-label`
@@ -189,6 +197,7 @@ function FacetChips({
         <Chip
           count={sumOf(counts)}
           isPressed={chosen === null}
+          search={searchOf(null)}
           onPress={() => {
             onChoose(null)
           }}
@@ -200,6 +209,7 @@ function FacetChips({
             key={option.value}
             count={counts.get(option.value) ?? 0}
             isPressed={chosen === option.value}
+            search={searchOf(option.value)}
             onPress={() => {
               onChoose(option.value)
             }}
@@ -325,6 +335,9 @@ export function VariantFilters({
   const choose = (facet: Facet, value: string | null): void => {
     writeFilters(window, withFilter(filters, facet, value), indexPath)
   }
+  // The query of the address a value of a facet asks for, with the other facets as the reader has them
+  const searchOf = (facet: Facet, value: string | null): string =>
+    searchOfFilters(withFilter(filters, facet, value))
   const areaCounts = facetCounts(facets, filters, 'area')
   return (
     <div
@@ -342,6 +355,7 @@ export function VariantFilters({
           counts={facetCounts(facets, filters, 'origin')}
           facet="origin"
           options={options.origin}
+          searchOf={(value) => searchOf('origin', value)}
           onChoose={(value) => {
             choose('origin', value)
           }}
@@ -351,6 +365,7 @@ export function VariantFilters({
           counts={facetCounts(facets, filters, 'platform')}
           facet="platform"
           options={options.platform}
+          searchOf={(value) => searchOf('platform', value)}
           onChoose={(value) => {
             choose('platform', value)
           }}
@@ -367,9 +382,15 @@ export function VariantFilters({
               choose('area', event.currentTarget.value || null)
             }}
           >
-            <option value="">{`All areas (${sumOf(areaCounts)})`}</option>
+            <option data-filter-search={searchOf('area', null)} value="">
+              {`All areas (${sumOf(areaCounts)})`}
+            </option>
             {options.area.map((option) => (
-              <option key={option.value} value={option.value}>
+              <option
+                key={option.value}
+                data-filter-search={searchOf('area', option.value)}
+                value={option.value}
+              >
                 {`${option.label} (${areaCounts.get(option.value) ?? 0})`}
               </option>
             ))}

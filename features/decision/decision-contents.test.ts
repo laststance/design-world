@@ -3,6 +3,7 @@ import { expect, onTestFinished, test } from 'vitest'
 
 import {
   installDecisionContents,
+  isBandPushedUp,
   partOnScreen,
   scrollLeftToCentreMark,
 } from './decision-contents.ts'
@@ -433,4 +434,90 @@ test('brings the row of the contents back to its marked link when the window cha
 
   // Assert
   expect([markedOf(links), track.scrollLeft]).toEqual([['second'], 168])
+})
+
+// protects=the band of the contents is gone, never half behind the top bar, once the end of the reading part pushes it
+// up (#883: 10..84px under a bar of 0..64px at the end of the page on a phone); fails_when=a band a pixel's fraction off
+// its place, or one still in the page's flow below it, counts as pushed, or one pushed up does not; no_claim=where the
+// band stands, which the browser lays out
+test('the band counts as pushed up only while it stands higher than its place under the top bar, by more than a fraction of a pixel', () => {
+  // Arrange
+  const stuckTop = 64
+
+  // Act
+  const pushedUp = isBandPushedUp(10, stuckTop)
+  const aFractionOff = isBandPushedUp(63.4, stuckTop)
+  const inItsPlace = isBandPushedUp(64, stuckTop)
+  const stillInTheFlow = isBandPushedUp(900, stuckTop)
+
+  // Assert
+  expect([pushedUp, aFractionOff, inItsPlace, stillInTheFlow]).toEqual([
+    true,
+    false,
+    false,
+    false,
+  ])
+})
+
+/**
+ * Builds the band of the contents, stuck 64px from the top of the window as `decision-page.css` sticks it, at a top
+ * the test sets, and removes it when the test ends.
+ *
+ * @returns The band and a function that moves it.
+ */
+function bandUnderTheTopBar(): {
+  readonly band: HTMLElement
+  readonly moveTo: (top: number) => void
+} {
+  const band = document.createElement('nav')
+  band.className = 'decision-contents-row'
+  band.style.top = '64px'
+  let top = 64
+  // happy-dom lays nothing out: the band stands where the test puts it, and its one box is that rectangle
+  band.getBoundingClientRect = () => new DOMRect(0, top, 390, 74)
+  band.getClientRects = () => {
+    const boxes = [new DOMRect(0, top, 390, 74)]
+    return Object.assign(boxes, {
+      item: (index: number) => boxes[index] ?? null,
+    })
+  }
+  document.body.append(band)
+  onTestFinished(() => {
+    band.remove()
+  })
+  return {
+    band,
+    moveTo: (next): void => {
+      top = next
+    },
+  }
+}
+
+// protects=a reader at the end of a decision page on a phone sees the band whole under the top bar or not at all, and
+// its pills never lie half behind the bar's glass (#883); fails_when=the band keeps no mark while the end of the reading
+// part pushes it up, or keeps the mark once it stands in its place again; no_claim=how the mark is drawn, which
+// scrollspy-row-at-the-end.spec.ts reads in three engines
+test('marks the band gone in the frame after a scroll pushes it up behind the top bar, and takes the mark away once it stands in its place again', async () => {
+  // Arrange
+  contentsOfThreeParts([72, 600, 1200])
+  const { band, moveTo } = bandUnderTheTopBar()
+  const stop = installDecisionContents(window)
+  onTestFinished(stop)
+  const inItsPlace = band.hasAttribute('data-band-gone')
+
+  // Act
+  moveTo(10)
+  window.dispatchEvent(new Event('scroll'))
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+  const pushedUp = band.hasAttribute('data-band-gone')
+  moveTo(64)
+  window.dispatchEvent(new Event('scroll'))
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect([inItsPlace, pushedUp, band.hasAttribute('data-band-gone')]).toEqual([
+    false,
+    true,
+    false,
+  ])
 })
