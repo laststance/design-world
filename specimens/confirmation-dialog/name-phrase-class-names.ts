@@ -30,7 +30,7 @@ export const DANGER_ROW_CLASS =
 
 /** The notice that stands in the danger zone after the project was deleted, and takes the focus the dialog returns. */
 export const DELETED_NOTICE_CLASS =
-  'flex flex-col gap-3 rounded-lg border border-white/15 bg-neutral-950 p-4 text-sm text-neutral-100 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'flex flex-col gap-3 rounded-lg border border-white/15 bg-neutral-950 p-4 text-sm text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** The card of a sample dialog in the state key: small, with the two fields as lines. */
 export const SAMPLE_DIALOG_CLASS =
