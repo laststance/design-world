@@ -61,7 +61,10 @@ function foldsSectionAbove(summary: Element): boolean {
 /**
  * Holds a pressed element under the reader's pointer while what stands above it folds: the host scrolls the element's
  * scroller by the element's drift, frame by frame, until it has stood still for a while ({@link STILL_FRAMES_TO_END}),
- * or the reader moves the page themselves.
+ * or the reader moves the page themselves, or the page scrolls by any hand but the hold's (a scroll bar, a focus, the
+ * next header brought to the middle of the window): at the page's top, where the hold cannot take the fold back, it ran
+ * its 90 frames and pulled every such scroll back, so that the accordion's next header stayed low and its own press
+ * lifted it 43px in WebKit on Linux (#850).
  *
  * A press never moves the page under the pointer (`DESIGN.md`, "A press moves nothing under the pointer"). An
  * accordion that shows one section at a time closes its open section as another opens, and the header pressed below it
@@ -100,9 +103,15 @@ export function holdInPlace(element: Element, until?: AbortSignal): void {
   }
   let stillFrames = 0
   let frames = 0
+  // Where the hold left the scroller, so that a scroll by another hand is told from its own
+  let heldTop = scroller.scrollTop
   const keepPlace = (): void => {
-    // A hold that the reader or the page ended does nothing more
-    if (hold.signal.aborted || until?.aborted === true) {
+    // A hold that the reader or the page ended, or a scroll that the hold did not make, ends the hold
+    if (
+      hold.signal.aborted ||
+      until?.aborted === true ||
+      Math.abs(scroller.scrollTop - heldTop) > 1
+    ) {
       hold.abort()
       return
     }
@@ -110,6 +119,7 @@ export function holdInPlace(element: Element, until?: AbortSignal): void {
     // The fold above moved the element: the page follows it back under the pointer
     if (Math.abs(drift) >= 0.5) {
       scroller.scrollBy({ top: drift, behavior: 'instant' })
+      heldTop = scroller.scrollTop
       stillFrames = 0
     } else {
       stillFrames += 1

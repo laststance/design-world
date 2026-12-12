@@ -158,7 +158,12 @@ type Prepared =
       readonly scrollTopPx: number
       readonly description: string
     }
-  | { readonly state: 'left'; readonly why: string }
+  | {
+      readonly state: 'left'
+      readonly why: string
+      /** Whether what lies over the control is a layer over the whole window ({@link isWindowCoveredBy}). */
+      readonly isWindowCovered: boolean
+    }
 
 /** Where the four edges of a box stand, in px from the window's corner. */
 interface EdgesOf {
@@ -220,7 +225,7 @@ interface Rested {
 
 /** What one press left of the page. */
 type Outcome =
-  | { readonly state: 'left'; readonly why: string }
+  | Extract<Prepared, { state: 'left' }>
   | {
       readonly state: 'pressed'
       readonly faults: string[]
@@ -683,6 +688,41 @@ function whyNotPressable(
 }
 
 /**
+ * Tells whether what lies over a control is a layer over the whole window: the element at the point of the press, or a
+ * box around it that does not hold the control, covers the window from corner to corner (the backdrop of a modal menu or
+ * dialog). Such a layer lies over every control the window can be scrolled to, so {@link pressPass} leaves the rest of
+ * a pass to a fresh load at once: a table whose every row opens a modal menu took one check of four calls for each
+ * control under the menu's backdrop, a quarter of its 100s in WebKit on CI, and the part of five pages that held it ran
+ * past its 200s (#850).
+ *
+ * Called by {@link prepareToPress} when a press would not reach the control.
+ *
+ * @param hit - What the page answers at the point of the press.
+ * @param control - The control that the press is meant for.
+ * @returns Whether a layer that does not hold the control covers the whole window.
+ */
+function isWindowCoveredBy(hit: Element, control: Element): boolean {
+  // Out from what lies over the control, to the first box that holds it
+  for (let box: Element | null = hit; box !== null; box = box.parentElement) {
+    // A box that holds the control is no layer over it
+    if (box.contains(control)) {
+      return false
+    }
+    const edges = box.getBoundingClientRect()
+    // A box over the whole window lies over every place a control can be brought to
+    if (
+      edges.left <= 0 &&
+      edges.top <= 0 &&
+      edges.right >= window.innerWidth &&
+      edges.bottom >= window.innerHeight
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
+/**
  * Gives the check box or radio that a marked control is, or that the label marked in its place draws: the choice a press
  * of it changes.
  *
@@ -869,7 +909,11 @@ async function prepareToPress(
   const control = document.querySelector(`[data-press-read="${String(index)}"]`)
   // A press before took it out of the page, or out of sight
   if (control === null || !isShownForPress(control)) {
-    return { state: 'left', why: 'it is gone or no longer drawn' }
+    return {
+      state: 'left',
+      why: 'it is gone or no longer drawn',
+      isWindowCovered: false,
+    }
   }
   control.scrollIntoView({
     block: 'center',
@@ -884,7 +928,12 @@ async function prepareToPress(
   const why = whyNotPressable(control, pointLeftPx, pointTopPx)
   // A control that the press would not reach is left
   if (why !== null) {
-    return { state: 'left', why }
+    const hit = document.elementFromPoint(pointLeftPx, pointTopPx)
+    return {
+      state: 'left',
+      why,
+      isWindowCovered: hit !== null && isWindowCoveredBy(hit, control),
+    }
   }
   // Only a state that puts the choice back notes it
   if (putsChoiceBack) {
@@ -900,9 +949,63 @@ async function prepareToPress(
 }
 
 /**
+ * Notes whether the pressed control holds the focus through its press: it holds it as the press begins, or the press
+ * gives it the focus (the control a label draws counts for the label). A control that its press takes away can drop only
+ * a focus that it held (`DESIGN.md`, "Focus never falls to the page body"): Chromium and Firefox give a pressed button
+ * the focus, and Safari gives none, so in WebKit the Fitts target and the feed's new items banner went with the focus
+ * standing on the page body before the press as after it, where no person meets a focus that fell (#850). The mark is
+ * `data-press-held-focus` on the document's root, which {@link hasFocusFallen} reads.
+ *
+ * Called by {@link settleBefore} just before each press.
+ *
+ * @param index - The control's number.
+ */
+function noteFocusOfPress(index: number): void {
+  const pressed = document.querySelector(`[data-press-read="${String(index)}"]`)
+  const control =
+    pressed instanceof HTMLLabelElement ? pressed.control : pressed
+  const isPressed = (target: EventTarget | null): boolean =>
+    target !== null && (target === pressed || target === control)
+  const previous: unknown = Reflect.get(window, 'pressFocusWatch')
+  // The watch of the press before this one ends
+  if (previous instanceof AbortController) {
+    previous.abort()
+  }
+  const watch = new AbortController()
+  Reflect.set(window, 'pressFocusWatch', watch)
+  document.documentElement.toggleAttribute(
+    'data-press-held-focus',
+    isPressed(document.activeElement),
+  )
+  document.addEventListener(
+    'focusin',
+    (event) => {
+      // The press gave the pressed control the focus
+      if (isPressed(event.target)) {
+        document.documentElement.setAttribute('data-press-held-focus', '')
+      }
+    },
+    { capture: true, signal: watch.signal },
+  )
+}
+
+/**
+ * Says whether a press dropped the focus to the page body: the focus stands on the body now, and the pressed control held
+ * it through its press ({@link noteFocusOfPress}).
+ *
+ * @returns Whether a focus that the pressed control held fell to the page body.
+ */
+function hasFocusFallen(): boolean {
+  return (
+    isFocusOnBody() &&
+    document.documentElement.hasAttribute('data-press-held-focus')
+  )
+}
+
+/**
  * Reads where a control stands just before its press, with the pointer already on it (a mouse's hover has lifted or lit
- * it, as it does for a reader whose pointer comes to rest there), and notes what lies under the point
- * ({@link noteUnderPoint}).
+ * it, as it does for a reader whose pointer comes to rest there), notes what lies under the point
+ * ({@link noteUnderPoint}) and whether the control holds the focus ({@link noteFocusOfPress}).
  *
  * @param index - The control's number.
  * @param pointLeftPx - Where the press will be made, in px from the window's left.
@@ -916,6 +1019,7 @@ async function settleBefore(
 ): Promise<EdgesOf> {
   await animationsEnd(600)
   noteUnderPoint(pointLeftPx, pointTopPx)
+  noteFocusOfPress(index)
   const box =
     document
       .querySelector(`[data-press-read="${String(index)}"]`)
@@ -1177,6 +1281,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   isTheControlAt,
   isInsideWindow,
   whyNotPressable,
+  isWindowCoveredBy,
   choiceOf,
   noteChoice,
   restoreChoice,
@@ -1192,6 +1297,8 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   readAfterPress,
   readRested,
   isFocusOnBody,
+  noteFocusOfPress,
+  hasFocusFallen,
   leadsToAPlace,
   describedAs,
 ]
@@ -1570,7 +1677,11 @@ async function pressOne(context: PassContext, index: number): Promise<Outcome> {
   }
   // A point that the page around the specimen covers is no press on the specimen
   if (!(await surface.reaches(point))) {
-    return { state: 'left', why: 'the page around the specimen lies over it' }
+    return {
+      state: 'left',
+      why: 'the page around the specimen lies over it',
+      isWindowCovered: false,
+    }
   }
   const isPlaceLink =
     kind === 'links' &&
@@ -1599,7 +1710,7 @@ async function pressOne(context: PassContext, index: number): Promise<Outcome> {
   const restedPlace = await surface.windowPlace()
   // The focus is read once the control has gone and its animations are over, when a hand-over has had its time
   const isFocusDropped =
-    rested.isGone && (await inPage<boolean>(specimen, isFocusOnBody, []))
+    rested.isGone && (await inPage<boolean>(specimen, hasFocusFallen, []))
   // Only a state that puts the choice back clicks it back
   if (rules.putsChoicesBack) {
     await inPage<undefined>(specimen, restoreChoice, [])
@@ -1674,7 +1785,8 @@ function tallyPress(
 
 /**
  * Presses the controls of a list one after the other, each on the page the presses before have left with their choices
- * put back, and notes what each press did in the tally.
+ * put back, and notes what each press did in the tally. A control that a layer over the whole window covers, on a page
+ * that a press changed, sends it and every control after it to a fresh load ({@link isWindowCoveredBy}).
  *
  * @param context - The page, what is pressed and how.
  * @param pending - The numbers of the controls to press, in the order they stand.
@@ -1691,11 +1803,16 @@ async function pressPass(
   const waiting: number[] = []
   let isFresh = isFreshLoad
   // One control after the other
-  for (const index of pending) {
+  for (const [place, index] of pending.entries()) {
     const outcome = await pressOne(context, index)
     // A control that cannot be pressed waits, unless the page is as it arrived
     if (outcome.state === 'left') {
       keepLeft(tally, waiting, index, outcome.why, isFresh)
+      // A layer over the whole window that a press brought lies over the rest too: they all wait for a fresh load
+      if (!isFresh && outcome.isWindowCovered) {
+        waiting.push(...pending.slice(place + 1))
+        break
+      }
       continue
     }
     tallyPress(tally, outcome)

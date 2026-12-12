@@ -830,6 +830,42 @@ function changePageSize(state: TableState, size: number): TableState {
 }
 
 /**
+ * Gives the table as a load that works leaves it: the first files back, on the page it was on, or the last page that
+ * still holds rows.
+ *
+ * @param state - The table that is loading.
+ * @returns The table with the files back, before its selection and its message are brought up to date.
+ */
+function withFilesBack(state: TableState): TableState {
+  const loaded: TableState = {
+    ...state,
+    records: SAMPLE_RECORDS,
+    load: 'ready',
+  }
+  return { ...loaded, page: Math.min(loaded.page, pageCountOf(loaded)) }
+}
+
+/**
+ * Counts the skeleton rows a load draws: as many as the page it brings back, so that the table is as tall while the
+ * files load as once they are there, and the pager under it stays under the finger when they arrive (five rows stood
+ * for a page of ten, and the end of the load dropped the pager 240px in every engine, #850). A page that will hold no
+ * row still draws one.
+ *
+ * The specimen's table body calls it while the files load.
+ *
+ * @param state - The table that is loading.
+ * @returns The number of rows to draw, at least one.
+ *
+ * @example
+ * ```ts
+ * skeletonRowsOf(tableReducer(initialTableState(), { type: 'reload' })) // => 10
+ * ```
+ */
+export function skeletonRowsOf(state: TableState): number {
+  return Math.max(1, pageRecordsOf(withFilesBack(state)).length)
+}
+
+/**
  * Applies the end of a load. A load that was set to fail ends in the error state and the next one works; any other
  * brings the first files back, keeping the selection to what is still there.
  *
@@ -850,15 +886,10 @@ function finishLoad(state: TableState): TableState {
       message: 'Could not load the files. Use Try again to load them.',
     }
   }
-  const loaded: TableState = {
-    ...state,
-    records: SAMPLE_RECORDS,
-    load: 'ready',
-  }
+  const loaded = withFilesBack(state)
   return {
     ...loaded,
     selected: pruneSelection(loaded).selected,
-    page: Math.min(loaded.page, pageCountOf(loaded)),
     message: `Loaded ${filesPhrase(SAMPLE_RECORDS.length)}.`,
   }
 }

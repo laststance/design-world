@@ -921,7 +921,13 @@ async function liesUnderTheFade(parts: Locator): Promise<boolean> {
 
 /**
  * Scrolls the running specimen half way down what it scrolls: its document where that is taller than its window, else
- * an app screen's `main`, as a reader's wheel or finger inside it does.
+ * an app screen's `main`, as a reader's wheel or finger inside it does, which the wheel's own event starts.
+ *
+ * A reader's scroll always comes after the input that makes it, and a page may tell the two apart: for a moment after a
+ * key or a script hands a docked notice's control the focus, the cookie notices put back each scroll that no input made,
+ * which is the browser's own reveal of the control ({@link holdPageOnDockedFocus}, #724), and let go at the reader's wheel.
+ * In Firefox under `isMobile` no `pointerdown` follows a press of "Operate the specimen", so the notice took its focus
+ * for a key's, put this scroll back, and the fade stood over its buttons for the frame between (#853).
  *
  * @param frame - The stage's frame.
  */
@@ -931,7 +937,15 @@ async function scrollTheSpecimenHalfWay(frame: FrameLocator): Promise<void> {
     const main = document.querySelector('main')
     const scroller =
       root.scrollHeight > root.clientHeight + 1 || main === null ? root : main
-    scroller.scrollTop = (scroller.scrollHeight - scroller.clientHeight) / 2
+    const halfWay = (scroller.scrollHeight - scroller.clientHeight) / 2
+    scroller.dispatchEvent(
+      new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        deltaY: halfWay - scroller.scrollTop,
+      }),
+    )
+    scroller.scrollTop = halfWay
   })
 }
 

@@ -1130,6 +1130,10 @@ no-preference`.
   lost its last 21 px to the window's foot, black in one picture of two whenever the other's scroll came after the three
   frames (#837, `palette-banding-specimens.spec.ts`). Playwright's `scrollIntoViewIfNeeded` is no such step: Firefox
   centres the part, and the next press scrolls the page back.
+- A read of a line one CSS px thick from a picture takes the screen's own pixels (`scale: 'device'`) and divides a row
+  by `devicePixelRatio`, never a picture at CSS scale, which is resampled: on the iPad, at a pixel ratio of 2, Linux
+  WebKit drew the aspect-ratio box's dashed line, which stands between two CSS rows, into both at a quarter of its
+  colour, and the read found no line (#870, `rowsOfAPinkLineIn` of `specimens-say-and-show.spec.ts`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

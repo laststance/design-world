@@ -2,8 +2,9 @@
 /**
  * What Blume's navigation drawer holds below 64rem, where the "Menu" button of {@link SiteHeader} opens it: the
  * live sections' links, which stand still at the top, and under them the page tree ({@link SiteNavTree}), which scrolls
- * to the page's row, with its group and area names stuck above the rows. Under the sections stands "Connect your agent",
- * the link to the page For agents that the top bar shows as a pill from 64rem, where the menu ends. Below 360 px, where
+ * to the page's row, with its group and area names stuck above the rows. After the sections stands "Connect your agent",
+ * the link to the page For agents that the top bar shows as a pill from 64rem, where the menu ends: at the end of their
+ * last row on a phone held upright, a row under them elsewhere. Below 360 px, where
  * the top bar has no room for its "GitHub" pill, the link to the repository is the last row of the sections.
  *
  * Registered in components.ts as Blume's mobile navigation part (`layout.MobileNav`); Blume's RootLayout renders
@@ -152,6 +153,23 @@ const agentLink = connectYourAgentLink(catalog)
   /* A row under the sections: "Connect your agent" always, and "GitHub" where the top bar has dropped its pill. */
   .menu-row {
     margin: 0;
+  }
+
+  /* A phone held upright, from 360px: the sections' one column leaves its right side empty, and "Connect your agent"
+     stands there, at the end of the sections' last row, as high as that row, so that it takes none of the tree's height.
+     As a row of its own it took 48px from the tree, and at 390 by 844 on a touch screen the tree no longer held the first
+     level whole with an About page's row (DESIGN.md, "The page tree"; #853). Below 360px the column needs the width, and
+     the link stays a row under it. */
+  @media (22.5rem <= width < 40rem) and (height >= 30rem) {
+    .menu-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+
+    .menu-agent a {
+      min-height: 44px;
+    }
   }
 
   .menu-row a {

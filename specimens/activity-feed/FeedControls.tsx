@@ -56,8 +56,8 @@ export function FilterChips({
 interface DemoControlsProps {
   /** Whether a load is on its way: Reload and the new items wait for it. */
   readonly isLoading: boolean
-  /** Whether new events already wait behind the banner. */
-  readonly hasIncoming: boolean
+  /** Whether new events may arrive now ({@link canArrive}). */
+  readonly canArrive: boolean
   /** Whether the next load will fail. */
   readonly willFail: boolean
   /** Called when Reload is pressed. */
@@ -77,12 +77,12 @@ interface DemoControlsProps {
  *
  * @example
  * ```tsx
- * <DemoControls hasIncoming={false} isLoading={false} onArrive={arrive} onReload={reload} onToggleFailure={toggle} willFail={false} />
+ * <DemoControls canArrive isLoading={false} onArrive={arrive} onReload={reload} onToggleFailure={toggle} willFail={false} />
  * ```
  */
 export function DemoControls({
   isLoading,
-  hasIncoming,
+  canArrive,
   willFail,
   onReload,
   onToggleFailure,
@@ -112,7 +112,7 @@ export function DemoControls({
           Make the next load fail
         </button>
         <button
-          aria-disabled={isLoading || hasIncoming}
+          aria-disabled={!canArrive}
           className={BUTTON_CLASS}
           onClick={onArrive}
           type="button"

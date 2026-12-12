@@ -197,6 +197,10 @@ export const SKELETON_CLASS =
 /** The words of the failed picture's cover. */
 export const ERROR_TEXT_CLASS = 'text-sm font-medium text-rose-300'
 
-/** The page's status panel: the state's name and the live region. */
+/**
+ * The page's status panel: the state's name and the live region. It keeps the room of its longest lines on a phone: a
+ * turn of the picture writes a readout that wraps to a second line, and the panel grew 128 to 134px above Rotate left and
+ * Rotate right, which moved 6px under the finger in WebKit, which has no scroll anchoring to hold them (#850).
+ */
 export const STATUS_PANEL_CLASS =
-  'min-h-32 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:min-h-28'
+  'min-h-36 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:min-h-28'

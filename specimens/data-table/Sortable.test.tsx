@@ -349,12 +349,44 @@ test('a reload shows the skeleton, then the files; a load set to fail shows the 
   })
 
   // Assert
-  expect(loadingRows).toBe(5)
+  expect(loadingRows).toBe(10)
   expect(busy).toBe('true')
   expect(loadedWords).toBe('Loaded 30 files.')
   expect(errorTitle).toBe('Could not load the files')
   expect(rowNames()).toHaveLength(10)
   expect(document.activeElement?.getAttribute('aria-label')).toBe('Files table')
+})
+
+test('a load draws as many skeleton rows as the page it brings back, so that the pager under the table stays under the finger when the files arrive', async () => {
+  // Arrange
+  vi.useFakeTimers()
+  await drawTable()
+  const select = container.querySelector<HTMLSelectElement>('#table-page-size')
+  await press(buttonNamed('Reload'))
+  const tenRowPage = container.querySelectorAll('tr[data-skeleton]').length
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1000)
+  })
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(
+      HTMLSelectElement.prototype,
+      'value',
+    )?.set?.call(select, '25')
+    select?.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  await press(buttonNamed('Page 2'))
+
+  // Act
+  await press(buttonNamed('Reload'))
+  const fiveRowPage = container.querySelectorAll('tr[data-skeleton]').length
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1000)
+  })
+
+  // Assert
+  expect(tenRowPage).toBe(10)
+  expect(fiveRowPage).toBe(5)
+  expect(rowNames()).toHaveLength(5)
 })
 
 test('the header checkbox cannot be ticked while the files load, since the rows it would select are not there', async () => {

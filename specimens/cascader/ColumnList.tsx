@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { ActionDispatch, KeyboardEvent, ReactElement } from 'react'
 
+import { handFocusWherePressed } from '../shared/hand-focus.ts'
 import { PreviousLevelIcon, NextLevelIcon } from '../shared/popup-icons.tsx'
 
 import {
@@ -218,9 +219,13 @@ export function ColumnList({
     if (focusId === null) {
       return
     }
-    rootRef.current
-      ?.querySelector<HTMLElement>(`[data-option-id="${focusId}"]`)
-      ?.focus()
+    // A press scrolls nothing: the panel's first option lay above the window of a phone's stage, and Firefox scrolled
+    // the page around the stage 358px up to it (#850); a key still brings the option into view
+    handFocusWherePressed(
+      rootRef.current?.querySelector<HTMLElement>(
+        `[data-option-id="${focusId}"]`,
+      ),
+    )
   }, [focusId, columns.length])
   // The drill layout shows the last column only, with its way back
   if (layout === 'drill') {

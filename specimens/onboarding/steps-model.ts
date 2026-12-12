@@ -28,7 +28,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'capture',
     title: 'Write a note in one move',
-    body: 'Choose New note, or press N, and the cursor is already in the body. A note is saved while you type, so there is nothing to confirm.',
+    // As long as the other steps' words at the stage's 342px: a fourth line here moved Next 23px down under the finger in
+    // WebKit, which has no scroll anchoring to hold it (#850)
+    body: 'Choose New note or press N, and the cursor is in the body. A note saves as you type, so there is nothing to confirm.',
     hint: 'Try it: press N in the notes list.',
   },
   {
