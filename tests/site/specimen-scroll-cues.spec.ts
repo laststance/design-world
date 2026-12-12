@@ -236,6 +236,87 @@ test('the open Edit menu shows that more lies below it in the stage’s phone wi
   expect(found).toEqual([])
 })
 
+/**
+ * Says how far the item a key moved to stands above the foot of its list: the room the list's foot fade must leave it.
+ *
+ * @param page - The browser's page.
+ * @param itemSelector - The item the keys moved to.
+ * @param listSelector - The list that scrolls.
+ * @returns The distance in whole px from the item's bottom to the list's bottom.
+ */
+async function roomUnderItem(
+  page: Page,
+  itemSelector: string,
+  listSelector: string,
+): Promise<number> {
+  return page.evaluate(
+    ([item, list]) => {
+      const itemBox = document.querySelector(item)?.getBoundingClientRect()
+      const listElement = document.querySelector(list)
+      // Both are on the page once the keys have moved
+      if (itemBox === undefined || listElement === null) {
+        return Number.NaN
+      }
+      const listBottom =
+        listElement.getBoundingClientRect().top +
+        listElement.clientTop +
+        listElement.clientHeight
+      return Math.round(listBottom - itemBox.bottom)
+    },
+    [itemSelector, listSelector] as const,
+  )
+}
+
+// protects=the item the keys move to stands clear of its list's foot fade, its ring and its mark whole (the review of the
+// slice's fades: the vertical tabs and the upward combobox brought the item to their foot, under the 32px fade);
+// fails_when=a list that reveals the keyed item lines its foot up with the list's foot; no_claim=an item a pointer
+// presses or hovers, which must not scroll under the pointer
+test('the tab and the row the arrow keys move to stand clear of their list’s foot fade', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openWhole(page, '/specimens/tabs--scrollable')
+  const rooms: number[] = []
+
+  // Act
+  const verticalList = '[role="tablist"][aria-orientation="vertical"]'
+  await page.locator(`${verticalList} [role="tab"]`).first().focus()
+  // Each tab down the column, by the arrow key
+  for (let press = 0; press < 6; press += 1) {
+    await page.keyboard.press('ArrowDown')
+    rooms.push(
+      await roomUnderItem(
+        page,
+        `${verticalList} [role="tab"]:focus`,
+        verticalList,
+      ),
+    )
+  }
+  await openWhole(page, '/specimens/combobox--upward-list-add-chip')
+  await page.getByPlaceholder('pad, gap, fade').fill('pad')
+  // Each row up and down the open list, by the arrow keys
+  for (const key of [
+    'ArrowDown',
+    'ArrowDown',
+    'ArrowDown',
+    'ArrowDown',
+    'ArrowDown',
+  ]) {
+    await page.keyboard.press(key)
+    rooms.push(
+      await roomUnderItem(
+        page,
+        '[role="option"][aria-selected="true"]',
+        '[role="listbox"]',
+      ),
+    )
+  }
+
+  // Assert
+  expect(rooms.filter((room) => !(room >= 32))).toEqual([])
+})
+
 test('the table Scrolling sample actually scrolls sideways at 342, 390, 768 and 1280px and answers the arrow keys', async ({
   page,
 }) => {
