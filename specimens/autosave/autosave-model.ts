@@ -84,7 +84,7 @@ export function initialNoteState(): NoteState {
 }
 
 /**
- * Says what the status line reads: the one honest sentence about what the system believes about the note right now.
+ * Says what the status line reads: the one honest sentence on where the note stands, as far as the app knows right now.
  *
  * The component draws it in a polite live region, beside the state's name.
  *

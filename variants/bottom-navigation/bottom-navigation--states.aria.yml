@@ -1,6 +1,6 @@
 - main:
   - heading "Bottom navigation bar" [level=1]
-  - paragraph: "A row of three to five top-level places at the bottom of a phone screen, in reach of the thumb. Press an item in any bar: the current mark moves with it."
+  - paragraph: "A row of the app's main places, three, four or five of them, along the foot of a phone screen where the thumb reaches. Press an item in any bar: the current mark moves with it."
   - region "Try it":
     - region "3 items":
       - heading "3 items" [level=2]

@@ -28,8 +28,8 @@ interface AppliedRowProps {
 /**
  * The row of applied filters, above the results: one removable chip for each filter in force, in a fixed order, and a
  * Clear all button in a row of its own under them, at their left edge, so that it is never the neighbour of the chip
- * being aimed at. The chips' row keeps the height of a chip while it is empty, so that the results do not slide up when
- * the last chip goes.
+ * being aimed at. The chips' row keeps the height of a chip while it is empty, so that the results stay where they are
+ * when the last chip goes.
  *
  * A chip removed by a press (a mouse, a pen or a finger) leaves its room standing, empty and dashed, so that the chips
  * after it do not slide under the point that was pressed: a second press there lands on no other chip's remove button.

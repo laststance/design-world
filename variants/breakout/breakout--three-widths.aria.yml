@@ -7,7 +7,7 @@
   - paragraph: One line of CSS and the table asks for the wider track by name. Every word fits, and the text above and below does not move.
   - heading "The named-line grid" [level=2]
   - code: ".page { display: grid; grid-template-columns: [full-start] 1fr [breakout-start] 1fr [content-start] min(60ch, 100%) [content-end] 1fr [breakout-end] 1fr [full-end]; } .page > * { grid-column: content } .figure { grid-column: breakout } .banner { grid-column: full }"
-  - paragraph: The page names its lines from the outside in. Everything defaults to the content track, and a figure opts out by asking for the breakout by name. Nothing overflows and nothing is pulled out of its box, so there is no sideways scroll to chase. The drawings here use the same lines, sized with container units.
+  - paragraph: The page names its lines starting at the window's edges and working inward. Everything defaults to the content track, and a figure opts out by asking for the breakout by name. No element spills over its track or is shifted out of its parent, so there is no sideways scroll to chase. The drawings here use the same lines, sized with container units.
   - heading "Three widths on one page" [level=2]
   - group "Content, breakout and full widths on one page": "Content: prose Breakout: figure Full bleed: edge to edge"
   - paragraph: The breakout stops short of the viewport and keeps a margin of page on each side. The full-bleed band reaches both edges.
@@ -16,7 +16,7 @@
   - paragraph: There is no room for a wider track, so it shrinks to nothing and the figure is as wide as the text. That is right, but check that it still looks deliberate.
   - heading "Too many rungs" [level=2]
   - img "Five figures, each at a different width"
-  - paragraph: Five widths give a page where nothing has a settled width. Two tracks past the content column are a rhythm the reader can learn.
+  - paragraph: With five widths in play, no width looks like the page's own. Two tracks past the content column are a rhythm the reader can learn.
   - heading "The same three widths by other names" [level=2]
   - term: Content
   - definition: The default width of an editor, one column of prose.

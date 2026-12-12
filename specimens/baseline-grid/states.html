@@ -1,8 +1,8 @@
 <main class="sp" id="sp-top">
   <h1>Baseline grid</h1>
   <p class="lead">
-    A ruled field of evenly spaced horizontal lines that every line of text
-    rests on, so that type in neighbouring columns lines up across the page. The
+    A ruled field: lines the same distance apart, each line of text sitting on
+    one of them, so that the columns of a page stand level with each other. The
     lines here are drawn behind the text, 24&nbsp;px apart, and the body text
     has a line height of 24&nbsp;px.
   </p>
@@ -92,8 +92,8 @@
           </div>
           <p class="note">
             The heading takes exactly one unit, 24&nbsp;px, and no margin, so
-            both columns come back to the same lines. The eye crossing the
-            gutter lands on a line and not between two.
+            both columns come back to the same lines. Read across the gap
+            between them and you meet a line of text, not the space between two.
           </p>
         </div>
       </div>
@@ -104,7 +104,7 @@
         <div
           class="paper ongrid big"
           role="group"
-          aria-label="A large heading set on two lines of the grid, with the body text under it still on the lines"
+          aria-label="A large heading that takes two units of the grid, with the body text under it still on the lines"
         >
           <h3>Harbour notes</h3>
           <p>
@@ -186,15 +186,15 @@
       </div>
       <code class="decl">text-box: trim-both cap alphabetic</code>
       <p class="note">
-        On the web the lines align line boxes. The leading is split half above
-        and half below the text, so the baseline lands where the font puts it:
-        the 14&nbsp;px text rests on the red line and the larger sizes sit lower
-        in the same 24&nbsp;px box. The newer property above trims the
-        half-leading away.
+        On the web the lines align line boxes. A line box puts its extra space
+        in two equal halves, over the text and under it, so the baseline lands
+        where the font puts it: the 14&nbsp;px text rests on the red line and
+        the larger sizes sit lower in the same 24&nbsp;px box. The newer
+        property above trims the half-leading away.
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">A box of unknown height breaks the run</h2>
+      <h2 class="state">A figure that is not whole units tall</h2>
       <div class="pair">
         <figure class="mini">
           <div class="sheet">

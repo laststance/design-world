@@ -65,10 +65,10 @@
   </svg>
   <h1>Color banding</h1>
   <p class="lead">
-    The visible stripes across a gradient when a display or a file cannot render
-    enough in-between steps to keep the transition smooth. It is arithmetic and
-    not a bug. Your own screen is part of the system, so this page simulates a
-    coarse one. Pick what the dark panel is drawn with.
+    Stripes that show up in a gradient where a screen or an image file has too
+    few in-between shades for a smooth blend. It is arithmetic and not a bug.
+    Your own screen is part of the system, so this page simulates a coarse one.
+    Pick what the dark panel is drawn with.
   </p>
   <fieldset class="choice">
     <legend>The dark gradient is drawn with</legend>
@@ -113,14 +113,14 @@
       <p class="note mode m-steps">
         Twelve levels, simulated: a screen with only twelve levels across this
         ramp, so each stripe is one flat value
-        <span class="fig" data-fig="stripe-height">14.7</span> px tall, and the
-        eye is extremely good at finding the edge between two of them.
+        <span class="fig" data-fig="stripe-height">14.7</span> px tall, and each
+        edge where one stripe meets the next is easy to see.
       </p>
       <p class="note mode m-grain">
         Twelve levels with grain: fine noise, which averages to zero and so
-        leaves the panel as light as the smooth one, puts neighbouring pixels on
-        both sides of each step, and the eye averages them back into the colour
-        that was missing. The fix for banding is grain, not blur.
+        leaves the panel as light as the smooth one, scatters pixels just above
+        and just below each step, and seen together they blend into the shade
+        the screen could not show. Grain cures banding; blur does not.
       </p>
     </section>
     <section class="cell">
@@ -142,10 +142,10 @@ a stripe differs from the next by
         pixels of the next is a stripe.
       </p>
       <p class="note">
-        Shallow transitions over a large area band hardest: dark hero
-        backgrounds, near-flat overlays and blurred backdrops. Compression makes
-        it worse, and a screenshot can add bands that the live page did not
-        have.
+        Shallow transitions over a large area band hardest: the large dark
+        ground at the head of a page, an overlay that is almost one colour, and
+        a blurred backdrop. Compression makes it worse, and a screenshot may
+        show bands that were not on the page itself.
       </p>
     </section>
   </div>

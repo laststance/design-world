@@ -41,4 +41,4 @@
     - 'img "The same box with the gradient multiplied into the orange: the ramp runs from black to orange"'
     - text: Multiply
     - code: "background-blend-mode: multiply"
-  - paragraph: This property blends only the layers of one element's own background with each other, and never touches the page behind. Here a gradient image blends with the orange background colour of the same box.
+  - paragraph: This property mixes the background layers of one element among themselves only; the page behind the box stays out of it. Here a gradient image blends with the orange background colour of the same box.

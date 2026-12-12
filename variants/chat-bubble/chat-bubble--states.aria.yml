@@ -45,7 +45,7 @@
       - button "Retry"
       - text: Focus
   - heading "Long and short text" [level=2]
-  - paragraph: A bubble hugs its text up to three quarters of the column. A long link wraps inside it.
+  - paragraph: A bubble grows with its text and stops at three quarters of the column's width. A long link wraps inside it.
   - paragraph: "Rae: example.com/invoices/2026/03/inv-1042-final-revised-v3.pdf"
   - paragraph: "You: OK"
   - paragraph: "Rae: Great, then I will forward it to the whole finance team and ask them to book it before the end of the week."

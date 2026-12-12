@@ -15,7 +15,7 @@
   - paragraph:
     - code: color-mix(in srgb, blue, yellow)
   - paragraph:
-    - code: linear-gradient(to right in srgb, blue, yellow)
+    - code: linear-gradient(90deg in srgb, blue, yellow)
   - paragraph:
     - text: In srgb the two colours are points in a box whose edges are red, green and blue, and the blend runs straight from one point to the other. Its middle is
     - code: rgb(128 128 128)

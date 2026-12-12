@@ -18,9 +18,9 @@
     - text: Touch or keyboard
     - paragraph: Send your notes before the QPR is closed.
   - paragraph:
-    - text: A
+    - text: The browser shows a
     - code: title
-    - text: shows as a tooltip on hover (drawn above in the first pane). A touch screen has no hover and the abbreviation is not focusable, so the second pane is what most readers get. Screen readers announce a
+    - text: in a small box once the pointer rests on the word (the first pane draws it above). A touch screen has no hover and the abbreviation is not focusable, so the second pane is what most readers get. Screen readers announce a
     - code: title
     - text: unevenly.
   - heading "Expansions in a visible key" [level=2]
@@ -34,7 +34,7 @@
   - paragraph: When a page uses many short forms, a key on the page itself gives the expansions where everyone can read them, with no pointer needed.
   - heading "Said as letters or as a word" [level=2]
   - text: "QPR An initialism: read letter by letter, \"cue pee are\". SOLA An acronym: read as a word, \"so-la\"."
-  - paragraph: Screen readers guess which way to say a string of capitals, and the guess differs by reader and voice. Spelling the phrase out once in the text is the reliable fix.
+  - paragraph: Screen readers guess whether to read the capitals as a word or letter by letter, and the guess differs by reader and voice. Spelling the phrase out once in the text is the reliable fix.
   - heading "The full stop marks what was cut" [level=2]
   - text: "Prof. Fri. etc. Truncation: the end is cut off, so a full stop stands where the word stops. Dr Mr Contraction: the first and last letters stay, and some styles keep no stop."
   - paragraph: "Either convention works. Pick one and keep it: a page that writes Dr. in one place and Dr in another says only that two people wrote it."
