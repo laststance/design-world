@@ -202,15 +202,18 @@ test('the whole tile is the link’s target: a press on its picture opens the en
   page,
 }) => {
   // Arrange
-  await openVariants(page)
-  const tile = page.locator('[data-variant-id="drawer--overlay"]')
+  // A tile of a short list: Firefox's work to leave the page grows with the tiles it shows (its Reader View check, the
+  // picture of the content that leaves, the swap), and a tile at the end of all 635 kept a loaded runner on the Variants
+  // index past the read's 5 s (#881)
+  await openVariants(page, '?area=interactions')
+  const tile = page.locator('[data-variant-id="drag-and-drop--states"]')
 
   // Act
   await tile.locator('img').click()
 
   // Assert
   await expect(page).toHaveURL(
-    '/atlas/components/drawer?variant=drawer--overlay',
+    '/atlas/interactions/drag-and-drop?variant=drag-and-drop--states',
   )
 })
 
