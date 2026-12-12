@@ -1925,7 +1925,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   cropper's Rotate buttons 6px and the time field's samples 2px, #850); a box that holds a scrolling panel's room
   against a fold keeps its floor in a flex column (`shrink-0`), since a flex item with a `min-height` of its own may
   shrink to it and let its rows overflow it (the docs tree's held box did, and folding Importing at the tree's end still
-  took the tree's scroll and dropped the row 108px in Firefox and WebKit, #850). Test: `tests/site/specimen-presses.spec.ts`, every
+  took the tree's scroll and dropped the row 108px in Firefox and WebKit, #850); and a load's skeleton draws as many rows
+  as the page it brings back (the sortable table's five rows stood for ten, and the end of the load dropped the pager
+  240px in every engine, #850). Test: `tests/site/specimen-presses.spec.ts`, every
   specimen page by a mouse at 1280px and a finger at 390px in each state of `tests/site/specimen-press-states.ts`, with
   the proof of each state on a page built wrong in that one way.
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue

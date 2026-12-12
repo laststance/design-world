@@ -349,7 +349,7 @@ test('a reload shows the skeleton, then the files; a load set to fail shows the 
   })
 
   // Assert
-  expect(loadingRows).toBe(5)
+  expect(loadingRows).toBe(10)
   expect(busy).toBe('true')
   expect(loadedWords).toBe('Loaded 30 files.')
   expect(errorTitle).toBe('Could not load the files')
