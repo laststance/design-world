@@ -1,10 +1,25 @@
 import { expect, test } from 'vitest'
 
 import { buildCatalog, loadCatalog, shownEntries } from '../../lib/catalog.ts'
-import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
+import type { Catalog, ContentFile, VariantFile } from '../../lib/catalog.ts'
+import { readInventory } from '../../lib/inventory.ts'
 import { deriveSearchKeywords } from '../../lib/search-keywords.ts'
 
+import { entryMarkdown } from './entry-markdown.ts'
 import { entryNameFacts, entryPageView } from './entry-view.ts'
+
+/** The site's catalog, read once for the file's tests that read the real content: each read takes seconds under coverage. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the site's catalog the first time a test asks, and hands the same catalog to every later test.
+ *
+ * @returns The catalog of the checkout's content.
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 /** What Drawer is used for, as its file writes it. */
 const DRAWER_USED_FOR =
@@ -305,7 +320,7 @@ test('shows two spellings of one other name as one name under "Also called", the
 
 test('no live entry shows two spellings of one name under "Also called", nor a spelling of its title: Text input, Select, Avatar group and Landmark regions each show one (#810)', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   /** One name written without its letter case, spaces, hyphens, underscores or a plural s. */
   const spellingOf = (name: string): string =>
     name
@@ -324,6 +339,55 @@ test('no live entry shows two spellings of one name under "Also called", nor a s
 
   // Assert
   expect(entriesWithTwoSpellings).toEqual([])
+})
+
+// protects=a reader who knows a design system sees on the entry page that the system has no such thing, as the copy
+// says (#833); fails_when=the page leaves out a system read to have none, or says it of an entry nobody looked for in
+// every system; no_claim=how the rows look, which tests/site/entry-page.spec.ts reads in the built page
+test('Toast\'s page says under "In design systems" that Apple\'s guidelines and Primer have no equivalent, and Drawer\'s page, not looked for in every system, says it of none (#833)', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const { rows } = readInventory()
+
+  // Act
+  const toast = entryPageView(catalog, '/atlas/components/toast', null, rows)
+  const drawer = entryPageView(catalog, '/atlas/components/drawer', null, rows)
+
+  // Assert
+  expect(toast.systemsWithNoEquivalent).toEqual([
+    'Apple Human Interface Guidelines',
+    'Primer',
+  ])
+  expect(drawer.systemsWithNoEquivalent).toEqual([])
+})
+
+// protects=an agent that reads an entry's copy and a reader who reads its page are told the same of each design system
+// (#833); fails_when=the page and the copy list different systems' names or different systems with no equivalent, for
+// any live entry; no_claim=the words of a row, which the copy's own tests hold
+test('every live entry\'s page lists under "In design systems" the same rows as its Markdown copy, the names and the systems with no equivalent alike (#833)', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const { rows } = readInventory()
+
+  // Act
+  const entriesThatDiffer = shownEntries(catalog).flatMap((entry) => {
+    const view = entryPageView(catalog, entry.address, null, rows)
+    const pageRows = [
+      ...view.systemNames.map(
+        ({ name, url, systemTitle }) => `- ${systemTitle}: [${name}](${url})`,
+      ),
+      ...view.systemsWithNoEquivalent.map(
+        (systemTitle) => `- ${systemTitle}: no equivalent`,
+      ),
+    ]
+    const copyRows = entryMarkdown(catalog, entry, rows)
+      .split('\n')
+      .filter((line) => /^- [^[]+: (?:\[|no equivalent$)/u.test(line))
+    return pageRows.join('\n') === copyRows.join('\n') ? [] : [entry.id]
+  })
+
+  // Assert
+  expect(entriesThatDiffer).toEqual([])
 })
 
 test('names each near entry with its difference and a link to its page', () => {

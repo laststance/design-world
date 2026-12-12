@@ -2,8 +2,8 @@
 /**
  * The body of every entry page, rendered from the entry's frontmatter and the catalog: under Blume's title and
  * definition, the first screen ({@link EntryFirstScreen}: the stage, what the entry is used for and its checks), then
- * the facts under it (the other names and the kinds as plain text, what each design system calls it and the near entries
- * it is not the same as, each a row) with the
+ * the facts under it (the other names and the kinds as plain text, what each design system calls it or that it has no
+ * equivalent there, and the near entries it is not the same as, each a row) with the
  * page's actions ("Copy page", "Report a problem"), then the Variants ({@link EntryVariants}), Read and See. The facts
  * stand under the first screen because their length is not bounded, and the stage must start high on a phone.
  * An entry whose variants a decision compares has its Decisions ({@link EntryDecisions}) between the Variants and Read.
@@ -67,7 +67,7 @@ const { entry } = view
           </dd>
         </div>
       ))}
-      {view.systemNames.length > 0 && (
+      {view.systemNames.length + view.systemsWithNoEquivalent.length > 0 && (
         <div class="entry-fact" data-entry-system-names>
           <dt>In design systems</dt>
           <dd>
@@ -79,6 +79,12 @@ const { entry } = view
                     {name}
                     <span aria-hidden="true">&nbsp;↗</span>
                   </a>
+                </li>
+              ))}
+              {view.systemsWithNoEquivalent.map((systemTitle) => (
+                <li>
+                  <span class="entry-system">{systemTitle}</span>{' '}
+                  <span class="entry-system-none">No equivalent</span>
                 </li>
               ))}
             </ul>

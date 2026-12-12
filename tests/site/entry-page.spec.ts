@@ -93,6 +93,40 @@ test('the Menu page, whose one other name is its plural, shows no "Also called" 
   await expect(page.locator('dt', { hasText: 'Also called' })).toHaveCount(0)
 })
 
+// protects=a reader who knows a design system sees on the entry page that the system has no such thing, so that they do
+// not look for it there (#833); fails_when=the page leaves out a system read to have none, links such a row, sets it in
+// another grey, or says it of an entry nobody looked for in every system; no_claim=the copy, which the unit tests hold
+test('the Toast page says under "In design systems" that Apple\'s guidelines and Primer have no equivalent, each a row with no link in the second grey, and the Drawer page says it of no system (#833)', async ({
+  page,
+}) => {
+  // Arrange
+  const rowsWithNoEquivalent = page
+    .locator('[data-entry-system-names] li')
+    .filter({ hasText: 'No equivalent' })
+
+  // Act
+  await page.goto('/atlas/components/toast')
+  const toastRows = await rowsWithNoEquivalent.allTextContents()
+  const toastLinks = await rowsWithNoEquivalent.locator('a').count()
+  const toastColour = await rowsWithNoEquivalent
+    .first()
+    .getByText('No equivalent')
+    .evaluate((words) => getComputedStyle(words).color)
+  await expect(rowsWithNoEquivalent.first()).toBeVisible()
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('[data-entry-system-names]')).toBeVisible()
+  const drawerRows = await rowsWithNoEquivalent.count()
+
+  // Assert
+  expect(toastRows.map((row) => row.replaceAll(/\s+/gu, ' ').trim())).toEqual([
+    'Apple Human Interface Guidelines No equivalent',
+    'Primer No equivalent',
+  ])
+  expect(toastLinks).toBe(0)
+  expect(toastColour).toBe('rgb(182, 182, 182)')
+  expect(drawerRows).toBe(0)
+})
+
 test('"Not the same as" on the Drawer page names Modal with the difference, and its link opens Modal', async ({
   page,
 }) => {
