@@ -16,4 +16,4 @@
   - heading "Try it" [level=2]
   - paragraph: Type a wrong address, then press Tab. The message appears in words.
   - text: Contact email
-  - textbox "Contact email"
+  - textbox "Contact email" [required]

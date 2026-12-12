@@ -13,25 +13,25 @@
   - button "Disable the phone field"
   - text: Given name
   - code: autocomplete="given-name"
-  - textbox "Given name"
+  - textbox "Given name" [required]
   - text: Family name
   - code: autocomplete="family-name"
-  - textbox "Family name"
+  - textbox "Family name" [required]
   - text: Email address
   - code: autocomplete="email"
-  - textbox "Email address"
+  - textbox "Email address" [required]
   - text: Phone (optional)
   - code: autocomplete="tel"
   - textbox "Phone (optional)"
   - text: Street address
   - code: autocomplete="street-address"
-  - textbox "Street address"
+  - textbox "Street address" [required]
   - text: Postal code
   - code: autocomplete="postal-code"
-  - textbox "Postal code"
+  - textbox "Postal code" [required]
   - text: Country
   - code: autocomplete="country-name"
-  - combobox "Country":
+  - combobox "Country" [required]:
     - option "Choose a country" [selected]
     - option "Aldermere"
     - option "Valdrenn"

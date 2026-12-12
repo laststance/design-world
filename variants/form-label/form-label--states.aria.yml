@@ -13,7 +13,7 @@
   - paragraph: The label turns blue and the box has a ring.
   - heading "Required" [level=2]
   - text: Project name (required)
-  - textbox "Project name (required)"
+  - textbox "Project name (required)" [required]
   - paragraph: The word "required" is part of the label text.
   - heading "Disabled" [level=2]
   - text: Project name

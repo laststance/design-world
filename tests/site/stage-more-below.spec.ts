@@ -564,9 +564,7 @@ interface PinnedLayer {
  * Every variant whose specimen pins a layer to its window's foot (fixed, or sticky by its bottom) with a control or a
  * line in the fade's band: those a survey of the 634 variants found on arrival, in the window of a variant and in a
  * phone's stage of 342px (2026-12-11), and the four that open one at a press, which the reviews named (the check
- * answers panel, the HUD's settings card, menu and panel). A part inside a named box finds the box by its id or its
- * label's attribute: Firefox's page crashed when the read of the parts came after Playwright had found the box by its
- * role and name.
+ * answers panel, the HUD's settings card, menu and panel). A part inside a named box finds the box by its role and name.
  */
 const PINNED_LAYERS: readonly PinnedLayer[] = [
   {
@@ -575,7 +573,10 @@ const PINNED_LAYERS: readonly PinnedLayer[] = [
     label: 'the check answers panel’s Close link',
     parts: (frame) =>
       frame
-        .locator('#change-name')
+        .getByRole('region', {
+          name: 'Where Change leads: full name',
+          exact: true,
+        })
         .getByRole('link', { name: 'Close this panel' }),
     open: async (frame): Promise<void> => {
       await frame.getByRole('link', { name: 'Change full name' }).click()
@@ -585,7 +586,13 @@ const PINNED_LAYERS: readonly PinnedLayer[] = [
     address: '/atlas/patterns/check-answers?variant=check-answers--review-page',
     isOpenOnArrival: false,
     label: 'the check answers panel’s last line',
-    parts: (frame) => frame.locator('#change-name').locator('p'),
+    parts: (frame) =>
+      frame
+        .getByRole('region', {
+          name: 'Where Change leads: full name',
+          exact: true,
+        })
+        .locator('p'),
     open: async (frame): Promise<void> => {
       await frame.getByRole('link', { name: 'Change full name' }).click()
     },
@@ -672,7 +679,10 @@ const PINNED_LAYERS: readonly PinnedLayer[] = [
     address: '/atlas/components/hud-panel?variant=hud-panel--settings-card',
     isOpenOnArrival: false,
     label: 'every row of the HUD settings card in the window',
-    parts: (frame) => frame.locator('#settings-card .row'),
+    parts: (frame) =>
+      frame
+        .getByRole('group', { name: 'Settings card', exact: true })
+        .locator('.row'),
     open: async (frame): Promise<void> => {
       await frame
         .getByRole('button', { name: 'Settings', exact: true })
@@ -684,7 +694,10 @@ const PINNED_LAYERS: readonly PinnedLayer[] = [
     address: '/atlas/components/hud-panel?variant=hud-panel--settings-menu',
     isOpenOnArrival: false,
     label: 'every row of the HUD settings menu in the window',
-    parts: (frame) => frame.locator('#settings-menu .row'),
+    parts: (frame) =>
+      frame
+        .getByRole('group', { name: 'Settings menu', exact: true })
+        .locator('.row'),
     open: async (frame): Promise<void> => {
       await frame
         .getByRole('button', { name: 'Settings', exact: true })
@@ -696,7 +709,10 @@ const PINNED_LAYERS: readonly PinnedLayer[] = [
     address: '/atlas/components/hud-panel?variant=hud-panel--settings-panel',
     isOpenOnArrival: false,
     label: 'every row of the HUD settings panel in the window',
-    parts: (frame) => frame.locator('#settings-panel .row'),
+    parts: (frame) =>
+      frame
+        .getByRole('group', { name: 'Settings panel', exact: true })
+        .locator('.row'),
     open: async (frame): Promise<void> => {
       await frame
         .getByRole('button', { name: 'Settings', exact: true })
@@ -711,7 +727,7 @@ const PINNED_LAYERS: readonly PinnedLayer[] = [
     label: 'the inspector’s last line',
     parts: (frame) =>
       frame
-        .locator('section[aria-label="Selection"]')
+        .getByRole('region', { name: 'Selection', exact: true })
         .getByText(/^Select a pack to see/u),
   },
   {
@@ -807,7 +823,7 @@ const PINNED_LAYERS: readonly PinnedLayer[] = [
     label: 'every key of the on-screen keyboard',
     parts: (frame) =>
       frame
-        .locator('section[aria-label="On-screen keyboard"]')
+        .getByRole('region', { name: 'On-screen keyboard', exact: true })
         .getByRole('button'),
     // Entering moves the focus off the field, which lowers the keyboard: a press on the field raises it again
     open: async (frame): Promise<void> => {

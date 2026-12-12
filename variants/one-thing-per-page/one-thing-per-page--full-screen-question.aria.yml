@@ -5,7 +5,7 @@
     - heading "What should we call you?" [level=1]
     - paragraph: Brindle is a pretend scheduling tool. A first name is enough.
     - paragraph: Required
-    - textbox "What should we call you?":
+    - textbox "What should we call you?" [required]:
       - /placeholder: Your first name
     - button "OK"
     - text: press Enter

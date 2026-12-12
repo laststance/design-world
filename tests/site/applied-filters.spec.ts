@@ -346,11 +346,9 @@ for (const width of [STAGE_WINDOW_WIDTH_PX, 390]) {
       }) => {
         // Arrange
         await openInWindow(page, variant)
-        // The count is found by its attributes: a role with a name makes Playwright read the reflected ARIA properties of
-        // the page's other sections, which crashes Firefox's content process (Mozilla bug 2090055)
-        const count = page.locator(
-          'section[aria-label="Done list"] p[role="status"]',
-        )
+        const count = page
+          .getByRole('region', { name: 'Done list' })
+          .getByRole('status')
 
         // Act
         const box = await count.boundingBox()
