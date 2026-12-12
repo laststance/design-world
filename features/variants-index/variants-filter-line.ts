@@ -184,7 +184,9 @@ export function searchOfPress(event: Event): string | null {
  * ({@link markFiltersFromSearch}), so that the page's style shows at once only the tiles the filter keeps, and hides
  * the server's controls, their room kept, until the island renders the address's filters
  * ({@link prePaintFilterStyles}). The island then comes with the address's filters chosen. Once it renders them
- * ({@link FILTERS_LIVE_MARK}) its own handlers answer, and this leaves every press to them.
+ * ({@link FILTERS_LIVE_MARK}) its own handlers answer, and this leaves every press to them. As the island's own write
+ * of the filters does, it writes nothing once the address is another page's: Back puts the next page's address in the
+ * bar before the router swaps that page in (#892).
  *
  * The inline line right after the island's markup ({@link EARLY_PRESS_LINE}) calls it, as the parser reaches it.
  *
@@ -202,10 +204,17 @@ export function keepPressesUntilTheIslandComes(page: Document): void {
   if (controls === null || view === null) {
     return
   }
+  // The address of the page whose controls these are: the line runs as the parser reaches them
+  const indexPath = view.location.pathname
   const keep = (event: Event): void => {
     const search = searchOfPress(event)
-    // The island answers its own presses, and a press on no filter asks for nothing
-    if (controls.hasAttribute(FILTERS_LIVE_MARK) || search === null) {
+    // The island answers its own presses, a press on no filter asks for nothing, and a press made once Back or Forward
+    // has put another page's address in the bar, before the router swaps that page in, belongs in no other address
+    if (
+      controls.hasAttribute(FILTERS_LIVE_MARK) ||
+      search === null ||
+      view.location.pathname !== indexPath
+    ) {
       return
     }
     // Astro's router keeps its own state in the history entry, so the entry's state stays as it is
