@@ -1,0 +1,62 @@
+name: Diag five reds 868 869
+
+# A diagnostic run of one job for issues #868 and #869, on a branch that is deleted after the run. It times part 114 of
+# the press sweep in WebKit with two workers, the old read (A) and the new one (B) taking turns, and runs part 38 and the
+# off canvas spec in Firefox with the fix, and the two parts in Chromium.
+on:
+  push:
+    branches: [diag/five-reds-868]
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    name: Diag 868 869
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      E2E_WORKERS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      - name: Leave out the apt lists of other hosts
+        run: |
+          sudo mkdir -p /etc/apt/sources-left-out
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
+
+      - name: Install the browsers for Playwright
+        timeout-minutes: 15
+        run: |
+          for try in 1 2 3; do
+            if pnpm exec playwright install --with-deps --only-shell chromium firefox webkit; then exit 0; fi
+            [ "$try" = 3 ] || sleep 20
+          done
+          exit 1
+
+      - name: Build
+        run: SITE_URL= VERCEL= pnpm build
+
+      - name: Part 114 in WebKit, old read and new read in turn
+        run: bash .diag/run.sh part114
+
+      - name: Off canvas and part 38 in Firefox, with the fix
+        run: bash .diag/run.sh firefox
+
+      - name: Parts 114 and 38 in Chromium
+        run: bash .diag/run.sh chromium
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: diag-results
+          path: |
+            .diag/out/
+            test-results/
+          retention-days: 7
