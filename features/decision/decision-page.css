@@ -197,6 +197,30 @@
       var(--header-height) + var(--space-8) + var(--space-64) + var(--space-16)
     );
   }
+
+  /* The band sticks inside the reading part, and on a phone the page's foot under that part is taller than the window
+     below the band: the part's end pushed the band up behind the top bar, its pills faint through the glass and deaf to
+     a tap there (#883). While it is pushed up it is gone whole (`data-band-gone`, `decision-contents.ts`), and the
+     foot takes the presses. */
+  [data-decision-page] .decision-contents-row[data-band-gone] {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+@media (width < 64rem) and (prefers-reduced-motion: no-preference) {
+  /* Going, the band fades and stays in reach until its fade is over; coming back, it is in reach at once. */
+  [data-decision-page] .decision-contents-row[data-band-gone] {
+    transition:
+      opacity var(--dur-leave) ease-out,
+      visibility 0s linear var(--dur-leave);
+  }
+
+  [data-decision-page] .decision-contents-row {
+    transition:
+      opacity var(--dur-answer) ease-out,
+      visibility 0s;
+  }
 }
 
 /* The row's mark: the part on screen is the pill of the page's current place, lighter and underlined, as the switch's
