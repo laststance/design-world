@@ -1922,7 +1922,20 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   they fitted beside the name, and the card scrolled to its end came back 8px under the finger, #851); and a panel above
   the controls that a press writes into keeps the room of its longest lines on a phone, since WebKit has no scroll
   anchoring to hold what stands below a part that grows (where Chromium raised the scroll 6px, WebKit moved the image
-  cropper's Rotate buttons 6px and the time field's samples 2px, #850). Test: `tests/site/specimen-presses.spec.ts`, every
+  cropper's Rotate buttons 6px and the time field's samples 2px, #850); a box that holds a scrolling panel's room
+  against a fold keeps its floor in a flex column (`shrink-0`), since a flex item with a `min-height` of its own may
+  shrink to it and let its rows overflow it (the docs tree's held box did, and folding Importing at the tree's end still
+  took the tree's scroll and dropped the row 108px in Firefox and WebKit, #850); and a load's skeleton draws as many rows
+  as the page it brings back (the sortable table's five rows stood for ten, and the end of the load dropped the pager
+  240px in every engine, #850); a banner never offers what the state does not draw (the feed's new items could arrive
+  over a failed first load, which draws its error alone, and Show handed the focus to a row that was never drawn, so the
+  focus fell to the page body, #850); a focus that a press hands to an editable region puts back, in the same task,
+  every scroller the engine moved for it (WebKit on Linux scrolled the page to the trip note's region whatever
+  `preventScroll` said once a real click came first, and Clear note dropped 173px under a mouse and 241px under a
+  finger, #850); and a hold that keeps a pressed header under the pointer ends at a scroll it did not make, since at
+  the page's top, where it cannot take the fold back, it ran its 90 frames and pulled every later scroll back (the
+  accordion's next header stayed low, and its own press lifted it 43px in WebKit on Linux, #850). Test:
+  `tests/site/specimen-presses.spec.ts`, every
   specimen page by a mouse at 1280px and a finger at 390px in each state of `tests/site/specimen-press-states.ts`, with
   the proof of each state on a page built wrong in that one way.
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue
