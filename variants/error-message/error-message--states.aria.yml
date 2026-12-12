@@ -48,6 +48,6 @@
   - heading "Try it" [level=2]
   - paragraph: Type a wrong address, then press Tab. The message and border appear. Make the address valid and they go.
   - text: Email
-  - textbox "Email":
+  - textbox "Email" [required]:
     - /placeholder: name@example.com
   - paragraph: Use the address you sign in with.

@@ -3,36 +3,36 @@
     - heading "Join the trail club" [level=1]
     - group "Name":
       - text: Name Required Given name
-      - textbox "Given name"
+      - textbox "Given name" [required]
       - text: Family name
-      - textbox "Family name"
+      - textbox "Family name" [required]
     - group "Club or company":
       - text: Club or company Club or company
       - textbox "Club or company"
     - group "Postcode":
       - text: Postcode Required Part 1, 2 digits
-      - textbox "Part 1, 2 digits"
+      - textbox "Part 1, 2 digits" [required]
       - text: Part 2, 3 digits
-      - textbox "Part 2, 3 digits"
+      - textbox "Part 2, 3 digits" [required]
       - button "Look up the address" [disabled]
     - group "Address":
       - text: Address Required Region
-      - combobox "Region":
+      - combobox "Region" [required]:
         - option "Choose a region" [selected]
         - option "Northvale"
         - option "Eastmere"
         - option "Southfen"
       - text: Town
-      - textbox "Town"
+      - textbox "Town" [required]
       - text: Street and number
-      - textbox "Street and number"
+      - textbox "Street and number" [required]
     - group "Phone number":
       - text: Phone number Required Part 1, 3 digits
-      - textbox "Part 1, 3 digits"
+      - textbox "Part 1, 3 digits" [required]
       - text: Part 2, 3 digits
-      - textbox "Part 2, 3 digits"
+      - textbox "Part 2, 3 digits" [required]
       - text: Part 3, 4 digits
-      - textbox "Part 3, 4 digits"
+      - textbox "Part 3, 4 digits" [required]
     - button "Send membership"
     - button "Clear"
     - paragraph:
