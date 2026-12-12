@@ -13,7 +13,9 @@
  * decision; the tag finds its decision and the layout by the page's own address ({@link decisionLayoutPageAt}), so one
  * page's code serves every address. The reading part is set in the page's layout ({@link readingOf}): the contents
  * beside the article, which list its sections as they were rendered and mark the one on screen as the page scrolls (a
- * scrollspy, {@link installDecisionContents}), or the article with its sections folded and no contents. A page decision
+ * scrollspy, {@link installDecisionContents}), or the article with its sections folded and no contents. Below 64rem,
+ * where no column stands beside the article, the same links stand as a section track stuck under the top bar, so that a
+ * phone shows the mark move too. A page decision
  * shows the switch between its layouts above its article, a pill for each. The page's Markdown copy comes from the tag's
  * serializer, {@link decisionPageMarkdown}. The parts the page shares with an entry
  * page (the page's actions, the first screen, the closing sections) each stand in a block that carries the entry
@@ -114,6 +116,24 @@ const reading = readingOf(view.layout, await Astro.slots.render('default'))
           {reading.contents.map((section) => (
             <li>
               <a href={`#${section.id}`} set:html={section.titleHtml} />
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    {reading.contents.length > 0 && (
+      <nav
+        aria-labelledby="decision-contents-title"
+        class="decision-contents-row section-nav not-prose"
+      >
+        <ol class="section-track">
+          {reading.contents.map((section) => (
+            <li>
+              <a
+                class="pill"
+                href={`#${section.id}`}
+                set:html={section.titleHtml}
+              />
             </li>
           ))}
         </ol>

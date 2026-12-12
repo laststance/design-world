@@ -1,5 +1,12 @@
-/** A link of a decision page's contents ("On this page"), which leads to the heading of one part of the page. */
-const CONTENTS_LINK = '.decision-contents a[href^="#"]'
+/**
+ * A link of a decision page's contents ("On this page"), which leads to the heading of one part of the page: in the
+ * column beside the article from 64rem, or in the row stuck under the top bar below it. Each part has a link in each.
+ */
+const CONTENTS_LINK =
+  ':is(.decision-contents, .decision-contents-row) a[href^="#"]'
+
+/** The row of the contents below 64rem: a section track, a box that scrolls sideways. */
+const CONTENTS_ROW = '.decision-contents-row .section-track'
 
 /** The mark of the link to the part on screen, as Blume's own "On this page" marks it (`aria-current`). */
 const PART_ON_SCREEN = 'location'
@@ -81,6 +88,72 @@ function contentsRowsOf(document: Document): ContentsRow[] {
 }
 
 /**
+ * Says where the row of the contents should stand so that its marked link is in its middle: clear of the fades at both
+ * edges, with the parts before and after it beside it, as far as the row can scroll.
+ *
+ * {@link revealMarkInTheRow} calls it after each move of the mark.
+ *
+ * @param row - The row: where its inner box starts, how wide it shows and holds, and how far it has scrolled.
+ * @param marked - Where the marked link stands, in the same coordinates as the row's start.
+ * @returns The row's scroll from its start, in whole px.
+ *
+ * @example
+ * ```ts
+ * scrollLeftToCentreMark({ left: 17, scrollLeft: 0, clientWidth: 356, scrollWidth: 900 }, { left: 500, width: 100 }) // => 355
+ * scrollLeftToCentreMark({ left: 17, scrollLeft: 0, clientWidth: 356, scrollWidth: 900 }, { left: 30, width: 100 }) // => 0
+ * ```
+ */
+export function scrollLeftToCentreMark(
+  row: {
+    readonly left: number
+    readonly scrollLeft: number
+    readonly clientWidth: number
+    readonly scrollWidth: number
+  },
+  marked: { readonly left: number; readonly width: number },
+): number {
+  const centre = marked.left + marked.width / 2 - row.left + row.scrollLeft
+  const furthest = Math.max(0, row.scrollWidth - row.clientWidth)
+  return Math.round(
+    Math.min(furthest, Math.max(0, centre - row.clientWidth / 2)),
+  )
+}
+
+/**
+ * Scrolls the row of the contents sideways so that its marked link stands in its middle once the mark has moved: as the
+ * page scrolls, the mark goes to links the row has not shown yet, and a phone must see it move. A row that is not drawn
+ * (from 64rem, where the column stands beside the article) has no box and stays.
+ *
+ * {@link installDecisionContents} calls it after each move of the mark.
+ *
+ * @param document - The page.
+ */
+function revealMarkInTheRow(document: Document): void {
+  const row = document.querySelector<HTMLElement>(CONTENTS_ROW)
+  const marked = row?.querySelector<HTMLElement>(
+    `a[aria-current="${PART_ON_SCREEN}"]`,
+  )
+  // No row, no link of it marked, or a row that is not drawn and so shows nothing
+  if (!row || !marked || row.clientWidth === 0) {
+    return
+  }
+  const box = marked.getBoundingClientRect()
+  const left = scrollLeftToCentreMark(
+    {
+      left: row.getBoundingClientRect().left + row.clientLeft,
+      scrollLeft: row.scrollLeft,
+      clientWidth: row.clientWidth,
+      scrollWidth: row.scrollWidth,
+    },
+    { left: box.left, width: box.width },
+  )
+  // A row that stands elsewhere moves to its marked link
+  if (left !== row.scrollLeft) {
+    row.scrollLeft = left
+  }
+}
+
+/**
  * Measures where a heading stands and where a press on its link puts it.
  *
  * @param browserWindow - The window that scrolls.
@@ -107,7 +180,8 @@ function placeOf(browserWindow: Window, heading: HTMLElement): PlacedHeading {
 /**
  * Makes the contents of a decision page a scrollspy: the link of the part on screen carries `aria-current="location"`,
  * which `decision-page.css` draws as the page tree draws "you are here", and it follows the page as a wheel, a finger or
- * the keyboard scrolls it. A press on a link marks that link at once and holds the mark there while the page scrolls to
+ * the keyboard scrolls it. Below 64rem the contents are a row stuck under the top bar, which scrolls sideways to keep its
+ * marked link in view as the mark moves ({@link revealMarkInTheRow}). A press on a link marks that link at once and holds the mark there while the page scrolls to
  * its part, so that the mark does not run through the parts in between (the Scrollspy entry's checks); the hold ends once
  * the part's heading has arrived at its line, when the scroll the press started ends, or at the reader's own wheel,
  * finger, key or Back, whichever comes first. The end of a scroll from before the press, which WebKit and Firefox can
@@ -134,12 +208,20 @@ export function installDecisionContents(browserWindow: Window): () => void {
   let pressedLink: HTMLAnchorElement | null = null
   let scrollAtPress = 0
   let isMarkAsked = false
+  let isRevealAsked = false
 
   const mark = (): void => {
     const rows = contentsRowsOf(document)
-    const places = rows.map(({ heading }) => placeOf(browserWindow, heading))
-    const pressedIndex = rows.findIndex(({ link }) => link === pressedLink)
-    const pressedPlace = places[pressedIndex]
+    // Each part once, though the column and the row each have a link to it
+    const headings = [...new Set(rows.map(({ heading }) => heading))]
+    const places = headings.map((heading) => placeOf(browserWindow, heading))
+    const pressedHeading = rows.find(
+      ({ link }) => link === pressedLink,
+    )?.heading
+    const pressedPlace =
+      pressedHeading === undefined
+        ? undefined
+        : places[headings.indexOf(pressedHeading)]
     // A pressed part whose heading has arrived at its line, from below or from above, or one the page no longer holds,
     // holds the mark no more
     if (
@@ -149,16 +231,31 @@ export function installDecisionContents(browserWindow: Window): () => void {
       pressedLink = null
     }
     const current =
-      pressedLink ?? rows[partOnScreen(places, isAtPageEnd())]?.link ?? null
-    // Exactly one link carries the mark: the one of the part on screen
-    for (const { link } of rows) {
+      pressedLink === null
+        ? headings[partOnScreen(places, isAtPageEnd())]
+        : pressedHeading
+    let hasMoved = false
+    // One part carries the mark, in the column and in the row alike: the part on screen
+    for (const { link, heading } of rows) {
+      const isCurrent = heading === current
+      // A link that already shows what it should is left as it is, so that a frame that moves nothing writes nothing
+      if (isCurrent === link.hasAttribute('aria-current')) {
+        continue
+      }
+      hasMoved = true
       // The part on screen is marked, every other link unmarked
-      if (link === current) {
+      if (isCurrent) {
         link.setAttribute('aria-current', PART_ON_SCREEN)
       } else {
         link.removeAttribute('aria-current')
       }
     }
+    // The row follows the mark when it moves, or when the window changes size (a row that comes into being as a window
+    // narrows past 64rem stood at its start), so that a reader who slides the row keeps it where they put it
+    if (hasMoved || isRevealAsked) {
+      revealMarkInTheRow(document)
+    }
+    isRevealAsked = false
   }
 
   const isAtPageEnd = (): boolean =>
@@ -202,10 +299,17 @@ export function installDecisionContents(browserWindow: Window): () => void {
     passive: true,
     signal,
   })
-  browserWindow.addEventListener('resize', markInTheNextFrame, {
-    passive: true,
-    signal,
-  })
+  browserWindow.addEventListener(
+    'resize',
+    () => {
+      isRevealAsked = true
+      markInTheNextFrame()
+    },
+    {
+      passive: true,
+      signal,
+    },
+  )
   // The reader's own wheel, finger or key, or Back, ends a press's hold at once, wherever the press's scroll stands
   for (const type of ['wheel', 'touchstart', 'keydown', 'popstate']) {
     browserWindow.addEventListener(type, giveTheMarkBack, {

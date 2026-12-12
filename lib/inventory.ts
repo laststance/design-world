@@ -418,26 +418,6 @@ export function destinationOf(
 }
 
 /**
- * Lists every live entry that a row's names name, by their spelling alone: the entries {@link destinationOf} chooses
- * from, before the kind of a CSS name and the row's own name pick one. It is {@link entriesCalled} of the row's names.
- *
- * The copy check of NameThatUI's pages (`lib/namethatui-runs.ts`) calls it, so that an entry stays held to every page
- * whose names it carries; issue #829 moves that caller to {@link entriesCalled} and removes this function.
- *
- * @param catalog - The catalog.
- * @param row - A row of the inventory.
- * @returns The entries, each once, in the catalog's order; none while no entry carries a name of the row.
- *
- * @example
- * ```ts
- * destinationsOf(catalog, dividerRow).map((entry) => entry.id) // => ['divider', 'rule']
- * ```
- */
-export function destinationsOf(catalog: Catalog, row: InventoryRow): Entry[] {
-  return entriesCalled(catalog, namesOf(row))
-}
-
-/**
  * Picks the one entry that some names name, of the entries that carry one of them: the entry whose title is the own
  * name, then the entry that goes by the own name, then the entry whose title is one of the other names. The first of
  * these that holds an entry decides, and it decides only when it holds one: two entries there are two things the

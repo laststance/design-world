@@ -23,7 +23,7 @@ test('the Markdown copy of Drawer carries its definition, other names and near e
 
   // Assert
   expect(markdown).toContain(
-    '\n\nA drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.\n\n',
+    '\n\nA drawer is a panel anchored to an edge of the screen; it slides in over or beside the page while the page behind it stays in view.\n\n',
   )
   expect(markdown).toContain('Also called: side panel, slide-over, side sheet.')
   expect(markdown).toContain(

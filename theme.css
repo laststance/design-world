@@ -602,7 +602,12 @@ input[type='range'].drawn-range {
   padding-inline-end: var(--space-6);
 }
 
+/* A pill's inline padding is the theme's 16px unless the track's script sets another (`--track-pill-padding`, 10 to 22px,
+   `components/section-track.ts`): the one nearest 16px at which the track's end cuts a pill through its words at rest.
+   The fade shows only through letters, and where the end fell between two pills' words the track ended on a whole pill
+   and an empty band, as if it had no more (#844: Five ways to wait at 342px). */
 .section-track a.pill {
+  padding-inline: var(--track-pill-padding, var(--space-16));
   background: transparent;
   color: var(--fg-2);
 }
