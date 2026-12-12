@@ -3,6 +3,7 @@ import { useEffect, useId, useReducer, useRef } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { FOOT_FADE_HEIGHT_PX } from '../shared/foot-fade-class-names.ts'
 import { CheckIcon } from '../shared/popup-icons.tsx'
 import { UiIcon } from '../shared/ui-icons.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
@@ -71,7 +72,10 @@ export default function UpwardPanel({
   const listId = useId()
   const matches = matchTokens(state.query)
   const isShown = state.isOpen && matches.length > 0
-  // The highlighted row stays inside the capped list
+  // The room a row the keys reach keeps above the list's foot: the fade's height, none for a row the mouse is on, which
+  // must not scroll under the pointer
+  const revealRoomRef = useRef(0)
+  // The highlighted row stays inside the capped list, clear of its foot's fade when the keys moved it there
   useEffect(() => {
     const list = listRef.current
     const row = list?.children[state.highlight]
@@ -81,11 +85,12 @@ export default function UpwardPanel({
         row.offsetTop,
         row.offsetHeight,
         list.scrollTop,
-        list.clientHeight,
+        list.clientHeight - revealRoomRef.current,
       )
     }
   }, [state.highlight, isShown])
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+    revealRoomRef.current = FOOT_FADE_HEIGHT_PX
     const keyed = keyEventOf(event.key, isShown)
     // A key that is not the input's goes on to the page
     if (keyed !== null) {
@@ -212,6 +217,7 @@ export default function UpwardPanel({
                         event.preventDefault()
                       }}
                       onMouseEnter={() => {
+                        revealRoomRef.current = 0
                         dispatch({ type: 'hover', index })
                       }}
                       role="option"

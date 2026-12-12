@@ -1,3 +1,5 @@
+import { FOOT_FADE_ON_NEUTRAL_950_CLASS } from '../shared/foot-fade-class-names.ts'
+
 /**
  * The Tailwind classes of the feed specimen. Only that specimen loads this file, so a build that shows none of it holds
  * no rule of these classes (`../shared/class-names.ts` says why).
@@ -19,8 +21,7 @@ export const LAYOUT_CLASS =
  * The box the feed scrolls in: a fixed height, so that the report and the buttons stay where they are, and excluded
  * from the outer main scroller's scroll anchoring so clamping the inner scroll position on reset never scrolls the page.
  */
-export const SCROLLER_CLASS =
-  'h-[26rem] overflow-y-auto [overflow-anchor:none] rounded-2xl border border-white/15 bg-neutral-900/40 p-2'
+export const SCROLLER_CLASS = `h-[26rem] overflow-y-auto [overflow-anchor:none] rounded-2xl border border-white/15 bg-neutral-900/40 p-2 ${FOOT_FADE_ON_NEUTRAL_950_CLASS}`
 
 /** The feed itself: a column of articles. */
 export const FEED_CLASS = 'grid gap-2'

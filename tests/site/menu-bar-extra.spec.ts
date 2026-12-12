@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import { unfinishedAnimationsOf } from './animation-end.ts'
 import { axeResultsOf } from './axe-results.ts'
+import { PHONE_STAGE_WIDTH_PX, STAGE_FRAME_WIDTHS_PX } from './stage-frames.ts'
 import { pressTab } from './tab-key.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 
@@ -30,9 +31,6 @@ type PhaseWords = (typeof PHASE_WORDS)[number]
  */
 const LIVE_SCREEN =
   'section[aria-label="A screen with a menu bar along its top"]'
-
-/** The width of the stage's window on a 390 px phone: the specimen runs in a window this wide there. */
-const STAGE_WINDOW_WIDTH_PX = 342
 
 /** What one frame of a sample holds for one element: how it was drawn. */
 interface FrameLook {
@@ -241,7 +239,7 @@ function inBetweenOpacities(frames: readonly FrameLook[]): number[] {
 }
 
 // The layouts at the two widths of a phone: the window of a 390 px phone and the 342 px window of the stage there
-for (const width of [390, STAGE_WINDOW_WIDTH_PX]) {
+for (const width of [390, PHONE_STAGE_WIDTH_PX]) {
   test.describe(`in a window ${String(width)} px wide, with a touch screen`, () => {
     test.use({
       viewport: { width, height: 844 },
@@ -310,7 +308,7 @@ for (const width of [390, STAGE_WINDOW_WIDTH_PX]) {
 }
 
 // The leading chip and the stop pill, at every width of the entry
-for (const width of [390, STAGE_WINDOW_WIDTH_PX, 768, 1280]) {
+for (const width of [390, PHONE_STAGE_WIDTH_PX, 768, 1280]) {
   test(`the leading chip holds "Waiting for you" on one line in a chip of one width in every phase, at ${String(width)} px`, async ({
     page,
   }) => {
@@ -358,7 +356,7 @@ for (const width of [390, STAGE_WINDOW_WIDTH_PX, 768, 1280]) {
 // The two layouts that promise that nothing moves, at every width of the entry
 for (const layout of ['leading-chip', 'stop-pill'] as const) {
   // Each width of the entry
-  for (const width of [390, STAGE_WINDOW_WIDTH_PX, 768, 1280]) {
+  for (const width of [390, PHONE_STAGE_WIDTH_PX, 768, 1280]) {
     test(`the ${layout} bar keeps Steps, Log, Settings and the stop slot where they were when the macro goes from Playing to Waiting for you, at ${String(width)} px`, async ({
       page,
     }) => {
@@ -839,8 +837,18 @@ const KEY_STATES: Readonly<Record<Layout, readonly string[]>> = {
   ],
 }
 
-/** The widths the key is read at: the stage's narrowest window, a phone, a tablet's frame, a tablet and a laptop. */
-const KEY_WIDTHS_PX = [STAGE_WINDOW_WIDTH_PX, 390, 656, 768, 1280] as const
+/**
+ * The widths the key is read at: the stage's window on a phone, a phone, the windows the stage gives a specimen in a
+ * tablet's, a narrow laptop's and a laptop's window ({@link STAGE_FRAME_WIDTHS_PX}: 704, 680 and 1024px), a tablet and a
+ * laptop, narrowest first.
+ */
+const KEY_WIDTHS_PX: readonly number[] = [
+  PHONE_STAGE_WIDTH_PX,
+  390,
+  ...STAGE_FRAME_WIDTHS_PX,
+  768,
+  1280,
+].toSorted((narrower, wider) => narrower - wider)
 
 /**
  * Finds the items of a layout's key: the list items of the section named "States".
@@ -1316,7 +1324,7 @@ function panelToggle(page: Page, panel: 'Steps' | 'Log' | 'Settings'): Locator {
 // Each layout draws the panels its buttons open, over the screen, with nothing under the bar moved
 for (const layout of LAYOUTS) {
   // The stage's narrowest window and a laptop's
-  for (const width of [STAGE_WINDOW_WIDTH_PX, 1280]) {
+  for (const width of [PHONE_STAGE_WIDTH_PX, 1280]) {
     test(`the ${layout} layout draws the Steps panel in the screen when its button is pressed and keeps the screen's height and the rows under the bar where they were, at ${String(width)} px`, async ({
       page,
     }) => {

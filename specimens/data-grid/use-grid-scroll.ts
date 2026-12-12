@@ -6,6 +6,7 @@ import type { ColumnDefinition } from './columns.ts'
 import {
   columnLeft,
   hasMoreToTheRight,
+  hasRoomToPin,
   pinnedLeft,
   pinnedWidthOf,
   scrollLeftToReveal,
@@ -28,6 +29,8 @@ interface Viewport {
   readonly heightPx: number
   /** Whether columns lie past the right edge, which the grid then fades. */
   readonly hasMoreRight: boolean
+  /** The scroller's width in CSS pixels, without its border and its scroll bar; none until the page has measured it. */
+  readonly widthPx: number | null
 }
 
 /** What {@link useGridScroll} gives the grid. */
@@ -50,9 +53,15 @@ function viewportOf(grid: HTMLElement, current: Viewport): Viewport {
   const hasMoreRight = hasMoreToTheRight(grid)
   return current.topRow === topRow &&
     current.heightPx === grid.clientHeight &&
-    current.hasMoreRight === hasMoreRight
+    current.hasMoreRight === hasMoreRight &&
+    current.widthPx === grid.clientWidth
     ? current
-    : { topRow, heightPx: grid.clientHeight, hasMoreRight }
+    : {
+        topRow,
+        heightPx: grid.clientHeight,
+        hasMoreRight,
+        widthPx: grid.clientWidth,
+      }
 }
 
 /**
@@ -82,6 +91,7 @@ export function useGridScroll(
     topRow: 0,
     heightPx: INITIAL_HEIGHT_PX,
     hasMoreRight: false,
+    widthPx: null,
   })
   const focusIndex = rowIndexOf(state, state.focus.rowId)
 
@@ -97,19 +107,19 @@ export function useGridScroll(
       focusIndex === 0
         ? grid.scrollTop
         : scrollTopToReveal(focusIndex - 1, grid.scrollTop, grid.clientHeight)
+    // The first column is pinned only where the scroller has room for it (a phone has none)
+    const isFirstPinned =
+      state.isFirstPinned &&
+      hasRoomToPin(grid.clientWidth, columns, state.widths)
     const left = isDataColumn(columnId)
       ? scrollLeftToReveal({
           left: columnLeft(columns, state.widths, columnId),
           width: state.widths[columnId],
           isPinned:
-            pinnedLeft(columnId, columns[0]?.id, state.isFirstPinned) !== null,
+            pinnedLeft(columnId, columns[0]?.id, isFirstPinned) !== null,
           scrollLeft: grid.scrollLeft,
           viewportWidth: grid.clientWidth,
-          pinnedWidth: pinnedWidthOf(
-            columns,
-            state.widths,
-            state.isFirstPinned,
-          ),
+          pinnedWidth: pinnedWidthOf(columns, state.widths, isFirstPinned),
           contentWidth: grid.scrollWidth,
         })
       : grid.scrollLeft

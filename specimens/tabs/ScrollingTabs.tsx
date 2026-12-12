@@ -1,6 +1,8 @@
 import { Tabs } from '@base-ui/react/tabs'
 import type { FocusEvent, ReactElement } from 'react'
 
+import { FOOT_FADE_HEIGHT_PX } from '../shared/foot-fade-class-names.ts'
+
 import {
   CENTRED_LIST_CLASS,
   HORIZONTAL_LIST_CLASS,
@@ -115,8 +117,10 @@ function revealFocusedTab(
   const tabBox = tab.getBoundingClientRect()
   // A column scrolls up and down, a row sideways
   if (isVertical) {
+    // A tab the keys reach stands clear of the fade at the column's foot; a pressed one does not scroll under the pointer
+    const footRoom = tab.matches(':focus-visible') ? FOOT_FADE_HEIGHT_PX : 0
     list.scrollTop = offsetToReveal(
-      { start: listBox.top, end: listBox.bottom },
+      { start: listBox.top, end: listBox.bottom - footRoom },
       { start: tabBox.top, end: tabBox.bottom },
       list.scrollTop,
     )

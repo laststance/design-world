@@ -1,3 +1,5 @@
+import { FOOT_FADE_ON_NEUTRAL_950_CLASS } from '../shared/foot-fade-class-names.ts'
+
 /**
  * The Tailwind classes of the listbox specimen. Only that specimen loads this file, so a build that shows none of it
  * holds no rule of these classes (`../shared/class-names.ts` says why).
@@ -8,8 +10,7 @@
  */
 
 /** The box of a listbox: a bordered, scrolling list that stops at about six options, so that the scroll shows. */
-export const LISTBOX_CLASS =
-  'max-h-64 overflow-y-auto rounded-[11px] border border-white/15 bg-neutral-950 p-1'
+export const LISTBOX_CLASS = `max-h-64 overflow-y-auto rounded-[11px] border border-white/15 bg-neutral-950 p-1 ${FOOT_FADE_ON_NEUTRAL_950_CLASS}`
 
 /**
  * The shape and looks of one option: 40 px tall with a mouse, 44 px on a device with a touch screen. The chosen option lightens, a

@@ -35,6 +35,50 @@ function isPinnedStyle(style: CSSStyleDeclaration): boolean {
   )
 }
 
+/** The values of `overflow` with which a box clips what it holds at its own edges. */
+const CLIPPING_OVERFLOWS: ReadonlySet<string> = new Set([
+  'hidden',
+  'clip',
+  'auto',
+  'scroll',
+])
+
+/**
+ * Measures how much of an element the frame's window shows from top to bottom: its box, cut by every box around it that
+ * clips what it holds (a card that scrolls inside itself hides the rows past its foot, whose boxes still lie further
+ * down the window).
+ *
+ * @param element - A part of the frame's document.
+ * @param frameDocument - The frame's document.
+ * @param frameWindow - The frame's window, used to read computed styles.
+ * @returns The top and the bottom of what is shown, in the window's pixels; the bottom is above the top where nothing is.
+ */
+function shownSpanOf(
+  element: Element,
+  frameDocument: Document,
+  frameWindow: Window,
+): { readonly top: number; readonly bottom: number } {
+  const box = element.getBoundingClientRect()
+  let top = box.top
+  let bottom = box.bottom
+  // Each box around the part, up to the document's root
+  for (
+    let around = element.parentElement;
+    around !== null && around !== frameDocument.documentElement;
+    around = around.parentElement
+  ) {
+    // A box that clips what it holds hides what lies past its own top and bottom
+    if (
+      CLIPPING_OVERFLOWS.has(frameWindow.getComputedStyle(around).overflowY)
+    ) {
+      const edge = around.getBoundingClientRect()
+      top = Math.max(top, edge.top)
+      bottom = Math.min(bottom, edge.bottom)
+    }
+  }
+  return { top, bottom }
+}
+
 /**
  * Says whether a line or a control of a layer pinned to the frame's window lies in the window's lowest band: the band
  * over which the stage draws its fade, which marks what a reader can scroll to (`DESIGN.md`, "The fade marks only what
@@ -45,7 +89,9 @@ function isPinnedStyle(style: CSSStyleDeclaration): boolean {
  * {@link useMoreBelow} calls it at each read while the specimen has more below. It reads the frame's document, of the
  * same origin: each part that lies in the band, and the computed position of the part and of the elements around it,
  * once each, until it finds a pinned one. A part that is hidden (`visibility`) or has no box is not drawn, and does not
- * count.
+ * count, nor does a part that a box around it clips out of the band: the HUD's settings card ends 360px above the foot
+ * of the phone's stage and scrolls inside itself, and the rows its scroll hid lay in the band and kept the fade away
+ * though the specimen went on 2,400px below (#840).
  *
  * @param frameDocument - The frame's document.
  * @param frameWindow - The frame's window, used to read computed styles.
@@ -108,6 +154,15 @@ export function isFootHeldByPinnedLayer(
       box.top < windowHeight
     // A part above the band, below the window or with no box is not under the fade
     if (!isInTheBand) {
+      continue
+    }
+    const shown = shownSpanOf(element, frameDocument, frameWindow)
+    const isShownInTheBand =
+      shown.bottom > shown.top &&
+      shown.bottom > bandTop &&
+      shown.top < windowHeight
+    // A part that a box of its layer clips away (the card's own scroll) is not drawn in the band
+    if (!isShownInTheBand) {
       continue
     }
     const { visibility } = frameWindow.getComputedStyle(element)

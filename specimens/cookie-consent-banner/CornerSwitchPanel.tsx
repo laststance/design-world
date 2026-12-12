@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import { AppScreen } from '../shared/AppScreen.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
 
-import { DOCKED_CLASS } from './class-names.ts'
+import { DOCKED_CLASS, SCROLL_SHADOW_ON_WHITE_CLASS } from './class-names.ts'
 import type { ConsentConfig } from './consent-config.ts'
 import { PURPOSES } from './consent-model.ts'
 import { ConsentButton } from './ConsentButton.tsx'
@@ -55,7 +55,9 @@ function SwitchPanel({ consent }: NoticeProps): ReactElement {
       <h2 className="shrink-0 border-b border-neutral-200 px-4 py-3 text-lg font-semibold">
         Cookies
       </h2>
-      <div className="min-h-0 flex-1 overflow-y-auto scroll-py-4 px-4 py-2">
+      <div
+        className={`min-h-0 flex-1 overflow-y-auto scroll-py-4 px-4 py-2 ${SCROLL_SHADOW_ON_WHITE_CLASS}`}
+      >
         <ul>
           {PANEL_PURPOSES.map((purpose) => (
             <PurposeRow

@@ -1407,7 +1407,11 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   layer lies in the fade's band (its 64px of the page, in the frame's own pixels where the frame is drawn scaled), the
   view has no fade and no words at its cut: the layer is the frame's foot, and the page that goes on behind it shows
   that it goes on. A layer that holds neither (a scrim, a box that only places a layer, an empty region for messages)
-  holds nothing a fade could wash out, and a part the page hides or that has no box does not count. The stage reads
+  holds nothing a fade could wash out, and a part the page hides or that has no box does not count, nor a part that a
+  box of its layer clips out of the band: the HUD settings card, which scrolls inside itself and ended 360px above the
+  foot of the phone's stage, kept the fade away with the rows its own scroll hid there, though the specimen went on
+  2,400px below (#840; proof: the card's case in `features/entry/stage/pinned-layer.test.ts`, and
+  `tests/site/stage-more-below.spec.ts` with the card and the menu open on a phone). The stage reads
   again whenever an element is added or taken away in the frame, an attribute other than `style` changes, a popover or a
   `<details>` toggles, the address's fragment changes (a panel shown by `:target`) and a transition or an animation ends
   (once at the next frame for all the ends that come before it) (`isFootHeldByPinnedLayer` of `features/entry/stage/pinned-layer.ts`, called by `useMoreBelow`).
@@ -1565,7 +1569,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `overflow-wrap: anywhere` is a net for a long address and never what decides where a word breaks: the box grows, stacks
   its parts or scrolls in a labelled region, so that a name and a value keep one line (`white-space: nowrap`), a table that
   cannot hold its longest word stands its rows as a stack, and a card too narrow for a name and its tier side by side puts
-  the tier under the name by its own width (a container query: the token tree). Proof: `tests/site/specimen-fit.spec.ts`
+  the tier under the name by its own width (a container query: the token tree). A name that stands alone in its box (a
+  file name in a row, the label of a switch, a state word: one run of 24 characters or fewer with no space, the only words
+  of the box that holds its lines) stands whole as a token of code does, and breaks at no hyphen: the collapsible
+  sidebar's "pier-" over "plan.sketch" read as two names in the stage's 342px window, and Windows Aero's "Auto-" over
+  "remind" (#663). Its row gives it the room: the size wraps under the file's name, the state word under the switch's
+  label, two swatches stand one over the other. The words a rule draws with `content` (a state word on `::after`) are
+  read as the page's text, by a span that stands in for the pseudo-element while the read measures it: Windows Aero's "On"
+  stood one letter to a line, which a read of the text nodes never met. Proof: `tests/site/specimen-fit.spec.ts`
   (`readBrokenWords`), proved on pages that are wrong in one way each.
 - **A code token stays whole on its line** (the visual reviews after the audit of version 1, `pr555-dr-101`,
   `pr555-vl-102` and `pr548-vl-101`, #583: the job log's "checks/" over "slots.spec.ts:22:3" in Firefox and
@@ -1583,11 +1594,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   room for its longest token at 342px, the stage's width: below 40rem the job log's number column is 3.5rem and its lines
   end 12px short, so that a 25-character reference (195px) has a line of 203px, where it had 179px with a touch screen
   and broke. A token that no line can hold at 342px (a long address) goes in a box that scrolls, or in a box that says its
-  subject is where a word breaks (`data-breaks-words`). Proof: `tests/site/code-tokens.spec.ts` (`readBrokenCodeTokens`
-  in `tests/site/specimen-fit.ts`, which gives each broken token's width and its line's) opens the three specimens at
-  342 and 390px in a phone's window and at 342, 390, 768 and 1280px in a desktop's, in Chromium, Firefox and WebKit, and
-  is proved on a page that is wrong in one way each. The read stands on those three pages alone until the specimens it finds on the
-  others are mended (#592).
+  subject is where a word breaks (`data-breaks-words`). An identifier that no phone's line can hold is written as two
+  tokens in its sentence (the picture-in-picture page's "the `requestWindow()` of `documentPictureInPicture`", 312px of
+  code in a line of 236px). Proof: `tests/site/specimen-fit.spec.ts` reads every specimen page with
+  `readBrokenCodeTokens` (`tests/site/specimen-fit.ts`, which gives each broken token's width and its line's) at 342 and
+  390px in a phone's window and at 768 and 1280px in a desktop's, in Chromium, Firefox and WebKit, and is proved on a
+  page that is wrong in one way each: the first run over every page found tokens broken on 23 specimens (#592: CSS values
+  at a hyphen, `cubic-bezier(0,`, `aria-setsize="`, `initial-scale=1">`, a comment's `-->`, a service's name), each now
+  whole.
 - **A name of several words keeps them on one line** (the review of round 3: "CSS Color" over "4 method" in the colour
   gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
   them with no-break spaces (`&nbsp;`), in every sentence of the specimen that holds it, so that the line breaks before
@@ -3852,7 +3866,12 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   track that holds a card is `minmax(0, 1fr)` and never the implicit `auto`, which grows to the width of a line that
   cannot break (a cause in all six); a drawing that is wider than a narrow card draws itself smaller by a
   container query on the card. At 342, 390, 768 and 1280px no line of text is cut sideways or top-and-bottom by a box
-  that clips it (an ellipsis or `line-clamp` says so, and the frame of an `aria-hidden` picture crops what it draws), no
+  that clips it (an ellipsis or `line-clamp` says so, and the frame of an `aria-hidden` picture crops what it draws): a
+  cut at a line's top counts once it takes more than a fifth of the type size, the room of the face's ascent above its
+  capitals, and at its bottom more than a twentieth, since descenders fill nearly the whole descent; what a box that
+  scrolls downwards hides past its foot is more to scroll to, which "A scroll area shows that more lies beyond its
+  edge" judges. The read of the top and the bottom came with #495 (#372 had been closed with this sentence and no read);
+  its first run named no page in Chromium, Firefox or WebKit at any threshold from 1px, no
   line lies past the nearest drawn box that is 160px wide or more (a card has a background or an edge on both its sides;
   a rule above or below is a divider), no control in the flow leaves its card, no control, chip or badge covers a line
   of the specimen's own words at 342 or 390px unless it says `data-covers-by-design="<why>"`, and the page does not
@@ -3874,8 +3893,9 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   honours it there and nowhere above: on the line or the control that reaches out, on the box that cuts a line (a
   marquee's window), on the card that fills its row. A box that carries it hides nothing that stands inside it (the
   review of #356 found a column of a product page hiding its three size chips, which stood two and one). Test:
-  `tests/site/specimen-fit.spec.ts` opens every specimen page at the four widths and is proved on a page that is wrong
-  in one way each (`tests/site/specimen-fit.ts`).
+  `tests/site/specimen-fit.spec.ts` opens every specimen page at the four widths and is proved on pages that are wrong
+  in one way each, among them two lines that boxes of a fixed height cut at the foot and at the top
+  (`tests/site/specimen-fit.ts`).
 - **A card is as tall as its words** (the visual review of #128, finding Y7). In a grid whose cards differ in height, the
   cards start at the top of their row (`align-items: start`): a neighbour never stretches one by more than 80px, which
   left 260px of empty room under the text of a short card. A React specimen's grid of cards says it in its class list
@@ -4144,16 +4164,27 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
 - **A scroll area shows that more lies beyond its edge** (the visual scan of production, `v1-scan-S04-11` and issue #249: 24 regions at
   390px, none with the fade of the blame view). A phone draws no scroll bar until the reader scrolls, so a table that ends flush at a
   column, a box that shows three whole rows and a code block that stops mid-line say nothing of what lies past them. An area gives
-  one of four signs: an item of its own cut by the edge (a column, a row, a card, a tab or a single-line list row seen
-  half; a multi-line block of text, a word or a line of code cut through its letters is none, and where a sticky footer
-  pins to the foot of a vertical scroller the edge is that footer's top), a scroll shadow (a gradient background that moves with the content,
+  one of four signs: an item of its own that the edge cuts through what it draws, its ground or the two edges that run
+  across the cut, its words, or a picture or a control (a column, a row, a card, a tab or a single-line list row seen
+  half; a multi-line block of text, a line of code cut through its letters, words kept for a screen reader, a band that
+  runs to the far end of what a sideways area scrolls (a diff's coloured line) and a box whose blank end alone the edge
+  cuts are none: in the stage's 342px window the comparison table's edge fell past the Starter column's marks, the plans
+  after it wholly hidden, and the table read as one plan, #662; and where a sticky footer pins to the foot of a vertical
+  scroller the edge is that footer's top), a scroll shadow (a gradient background that moves with the content,
   `background-attachment: local`, over gradients that stay with the box: the pattern of the scroll view's `pane-cue`, which shows
   an edge while more waits past it and covers it once the reader has reached it), a fade over the edge (a gradient on a box that
   takes no press, in the area, in its parent or on a pseudo-element of either, with end padding as wide as the fade where it
   covers the last item: `specimens/blame-view/file.html` is the pattern), or a mask. The window's own scroller and a picture are no
   area. A box whose subject is the lack of a sign (a bar that is hidden, shown beside the box that gives the cue) says so,
-  `data-no-scroll-cue="<why, in 20 characters or more>"`. Test: `tests/site/specimen-scroll-cues.spec.ts` opens every specimen page as a
-  phone at 342 and 390px and reads every scroll area (`tests/site/scroll-cues.ts`), proved on a page that is wrong in one way each.
+  `data-no-scroll-cue="<why, in 20 characters or more>"`. An area whose room follows the page's scroll (a popover placed by
+  its anchor) gives a scroll shadow, a fade or a mask, since the edge that cuts a row at one scroll of the page falls between
+  two rows at another: the HUD's settings card, menu and panel ended on a whole row with their bar in the middle of the
+  window (#662), and a fade now sticks to their foot. A box that scrolls by less than 6px holds nothing more to show. Test:
+  `tests/site/specimen-scroll-cues.spec.ts` opens every specimen page as a phone in the stage's window (342 by 576px) and
+  in a phone's (390 by 844px), and in the stage's window on a laptop (1024 by 576px, where a desktop's overlay scroll bars
+  draw nothing at rest either: the cookie notice's switch panel, the feed and the trail guide ended on a whole row there,
+  #593), each at rest, and reads every scroll area of the page as it arrives and of each popover that arrives closed,
+  opened in turn (`tests/site/scroll-cues.ts`), proved on a page that is wrong in one way each.
   The site's own pages hold to it as well, and a fade there is judged by what it covers, not by being drawn: a fade of the
   box's own ground shows only through the letters under it, so it is about twice the gap between the letters of two
   items and has no solid part, so that wherever the box stands an item's letters are in it, faded and still seen (the
@@ -4167,13 +4198,16 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   A table whose width follows the window does not count on a column the edge happens to cut: at one width the edge falls
   between two columns, and at another it cuts a column through the blank end of its short values, so that nothing looks
   cut. It fades its edge while more lies past it, and the fade is gone at the end; a column the keyboard brings in from
-  that edge stops clear of the fade, and so does one too wide for the room beside the pinned columns, its start under
-  them, so that the focus ring is never under the fade (the review of #564, `pr564-dr-103`: in the stage's 1024px window
-  the edge cut the data grid's Shelf column after its heading and its values, "A-01", and Note lay behind it, in three
-  engines; #684, `pr604-dr-101`: on a phone every column is wider than the 100px between the pinned Item and the fade,
-  none fits it in the stage's 342px window, and each started beside Item with its ring's far side under the fade). Test:
+  that edge stops clear of the fade, so that the focus ring is never under the fade (the review of #564, `pr564-dr-103`:
+  in the stage's 1024px window the edge cut the data grid's Shelf column after its heading and its values, "A-01", and
+  Note lay behind it, in three engines). A grid pins its first column only where the scroller holds, beside the pinned
+  columns, each other column whole clear of the fade (and the last whole at the end): on a phone the pinned select box
+  and Item took 216px of 308 or 356px, no column fitted between them and the fade, and a cell the keys brought in lay half
+  under Item (#783) or, before, half under the fade (#684, `pr604-dr-101`). There the first column scrolls with the rest
+  and the switch "Pin first column" keeps the reader's choice, unpressable, until a wider window. Test:
   `tests/site/data-grid.spec.ts` reads the fade at 1024px and at 390px, at rest, scrolled to the end and with a cell
-  brought in by the keyboard, and the ring of each cell the keyboard brings in at 342 and 390px.
+  brought in by the keyboard, and each cell the keyboard brings in at 342 and 390px, whole between the pinned columns and
+  the fade.
 - **A specimen's own sentences and labels write the straight marks** (the visual scan of production, finding
   `v1-scan-S04-14`, and v1 review `v1-dr-8`). `DW3102` judges the pages and the variants' files and `site-marks.test.ts` the chrome's code, and a
   specimen is none of them: 45 files wrote "No results for “invoce”", "window’s title bar", "Archive project “Brand

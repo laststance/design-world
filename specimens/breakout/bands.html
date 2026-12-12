@@ -54,12 +54,19 @@
       </fieldset>
     </div>
     <p class="note">
-      <span class="val pd-m">padding-block: 32px</span
-      ><span class="val pd-s">padding-block: 16px</span
-      ><span class="val pd-l">padding-block: 64px</span> <br /><span
-        class="val in-col"
-        >max-width: 36rem; margin-inline: auto</span
-      ><span class="val in-full">max-width: none</span>
+      <span class="val pd-m"
+        ><span class="whole">padding-block:</span> 32px</span
+      ><span class="val pd-s"
+        ><span class="whole">padding-block:</span> 16px</span
+      ><span class="val pd-l"
+        ><span class="whole">padding-block:</span> 64px</span
+      >
+      <br /><span class="val in-col"
+        ><span class="whole">max-width:</span> 36rem;
+        <span class="whole">margin-inline:</span> auto</span
+      ><span class="val in-full"
+        ><span class="whole">max-width:</span> none</span
+      >
     </p>
     <div class="page">
       <section class="band" aria-label="Welcome band">
@@ -123,6 +130,11 @@
   </div>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sp .whole {
+    white-space: nowrap;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;

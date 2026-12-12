@@ -381,6 +381,90 @@ test("on a phone a finger that scrolls the HUD settings card and menu to their e
   ])
 })
 
+/** The switches of the HUD settings card that stand whole in the stage's window once the card is scrolled to its end. */
+const SWITCHES_AT_THE_CARD_END = ['Sound on confirm', 'Stop shortcut'] as const
+
+// protects=a finger turns the switch it taps on the HUD settings card scrolled to its end in the entry's stage on a
+// phone (342 by 576 px), where the card has less room above its bar than a placement it tries first keeps (#818);
+// fails_when=the browser lays the card out at a placement taller than the one it keeps while it tries them again on the
+// press, which put the card's scroll 32 px back under the finger between its lift and the click, so that the click
+// reached a heading and the switch stayed on; no_claim=a swipe's own motion (the scroll is set where a swipe leaves it)
+test("in the entry's stage on a phone a finger that scrolls the HUD settings card to its end and taps each switch in view turns it, and the card's scroll stands still through the press", async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(
+    '/atlas/components/hud-panel?variant=hud-panel--settings-card',
+  )
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await page
+    .getByRole('button', { name: /^(?:Operate|Scroll) the specimen$/u })
+    .click()
+  const frame = page.frameLocator('iframe.stage-frame')
+  await expect(frame.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  await frame.locator('button[popovertarget="settings-card"]').tap()
+  const card = frame.locator('#settings-card')
+  await expect(card).toBeVisible()
+  const seen: string[] = []
+
+  // Act
+  // Each switch in view at the card's end: the card is scrolled to its end, the switch tapped where it stands, and the
+  // card's scroll noted at the finger's down, its lift and the click
+  for (const row of SWITCHES_AT_THE_CARD_END) {
+    const scrollEnd = await card.evaluate((element) => {
+      element.scrollTop = element.scrollHeight
+      const scrolls: number[] = []
+      Reflect.set(window, 'cardScrolls', scrolls)
+      // The scroll at each moment of a press, in the order they come
+      for (const type of ['pointerdown', 'pointerup', 'click']) {
+        document.addEventListener(
+          type,
+          () => {
+            scrolls.push(Math.round(element.scrollTop))
+          },
+          { capture: true, once: true },
+        )
+      }
+      return Math.round(element.scrollTop)
+    })
+    const input = card.locator('label.row', { hasText: row }).locator('input')
+    const wasOn = await input.isChecked()
+    const box = await input.boundingBox()
+    // A switch with no box stands nowhere a finger can press
+    if (box === null) {
+      seen.push(`${row}: not on the page`)
+      continue
+    }
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+    await expect
+      .poll(async () =>
+        card.evaluate((): number => {
+          const scrolls: number[] = Reflect.get(window, 'cardScrolls')
+          return scrolls.length
+        }),
+      )
+      .toBe(3)
+    const scrolls = await card.evaluate((): number[] =>
+      Reflect.get(window, 'cardScrolls'),
+    )
+    const turned = (await input.isChecked()) === wasOn ? 'not turned' : 'turned'
+    const stood = scrolls.every((scroll) => scroll === scrollEnd)
+      ? 'stood at its end'
+      : `went ${scrolls.join(', ')} from ${String(scrollEnd)}`
+    seen.push(`${row}: ${turned}, the scroll ${stood}`)
+  }
+
+  // Assert
+  expect(seen).toEqual([
+    'Sound on confirm: turned, the scroll stood at its end',
+    'Stop shortcut: turned, the scroll stood at its end',
+  ])
+})
+
 // protects=the scan measures a target inside a box fixed to the window where the box shows it, without scrolling the page
 // under the box, which would move the bar the box is placed by and shrink the box under the target (#725), and still
 // names a target that something covers; fails_when=the scan scrolls the page to bring such a target to the middle, or

@@ -6,6 +6,7 @@ import { readPageOverflow } from '../../lib/page-overflow.ts'
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 import {
   fromPage,
+  readBrokenCodeTokens,
   readBrokenFigures,
   readBrokenLabels,
   readBrokenWords,
@@ -17,6 +18,7 @@ import {
   readStackPointFaults,
   readStretchedCells,
 } from './specimen-fit.ts'
+import { STAGE_FRAMES, STAGE_FRAME_WIDTHS_PX } from './stage-frames.ts'
 
 /**
  * A specimen fits the window it runs in (`DESIGN.md`, "Specimens: feedback, motion and states", the rule "A specimen
@@ -24,9 +26,11 @@ import {
  * padding), and a specimen that fits at 390 and at 1280 let its labels, its lines and its controls leave their card at
  * 342 (the visual review of #128, finding Y2: ascender, z-index, bidirectional-text, columns, baseline, orphan). This
  * file opens every specimen page at 342, 390, 768 and 1280px, and at the widths of the stage's frame in a tablet's and a
- * laptop's window (680, 704 and 1024px, held to a real entry page's stage first), and fails on a line of text that a box cuts or that lies
- * past its card, on a control that leaves its card, on a page that scrolls sideways, on a number cut from its unit, on
- * a short piece of code that breaks in the middle, on a word of any text that breaks inside itself, on a button whose
+ * laptop's window (680, 704 and 1024px from `stage-frames.ts`, held to a real entry page's stage first), and fails on a line of text that a box cuts or that lies
+ * past its card, on a line whose letters a box cuts at its top or its bottom, on a control that leaves its card, on a
+ * page that scrolls sideways, on a number cut from its unit, on a short piece of code that breaks in the middle, on a
+ * token of code that breaks inside itself, on a word of any text that breaks inside itself (a name alone in its box at
+ * a hyphen too, and a word a pseudo-element draws), on a button whose
  * label of five words or fewer stands on two lines, on one of a set of equal choices or equal cards that stands alone
  * on a row, on a row of choices that stands in a column where one row of them fits, on a stack point more than 4px
  * above one row of its choices or under it (read for every width at once, at the first and the last width), on a
@@ -50,30 +54,6 @@ const MS_PER_PAGE = 20_000
 
 /** The time a specimen has to start running: its script comes from the build, and a loaded machine is slow to run it. */
 const SPECIMEN_READY_MS = 15_000
-
-/**
- * The window the stage gives a specimen of a 1024px window on its entry page, in each desktop window a reader opens the
- * page in: a tablet's (768px: 704px, unscaled), a narrow laptop's (1024px, with the page tree beside the page: 680px,
- * unscaled) and a laptop's (1280px: the stage scales the specimen's 1024px window to its 936px). A phone's stage is 342px,
- * the narrow window every specimen is opened in already. The specimen runs in a window narrower than the page's own, so a
- * set of choices or cards that stands in a row at 768 and 1280 stood two and one in the stage (the visual scan of
- * production, findings `v1-scan-P01-1` and `v1-scan-P01-10`), and a read at 656 and 736px, widths the stage no longer
- * gave, let a row of choices stand in a column in the 704px frame (#596). The desktop tests hold each width equal to the
- * stage of a real entry page before they read a set, so that a change of the page's layout names the width it moved.
- */
-const STAGE_FRAMES: readonly {
-  readonly windowPx: number
-  readonly specimenPx: number
-}[] = [
-  { windowPx: 768, specimenPx: 704 },
-  { windowPx: 1024, specimenPx: 680 },
-  { windowPx: 1280, specimenPx: 1024 },
-]
-
-/** The widths of the stage's frame in a desktop's window (704, 680 and 1024px), which read the sets alone. */
-const STAGE_FRAME_WIDTHS_PX: readonly number[] = STAGE_FRAMES.map(
-  (frame) => frame.specimenPx,
-)
 
 /** An entry page whose variant runs in a window of 1024 by 576px, the window most specimens take. */
 const ENTRY_OF_A_1024_WINDOW = '/atlas/components/drawer'
@@ -158,6 +138,7 @@ async function faultsOfSpecimen(
       ...(await fromPage(page, readFitFaults)),
       ...(await fromPage(page, readBrokenFigures)),
       ...(await fromPage(page, readBrokenWords)),
+      ...(await fromPage(page, readBrokenCodeTokens)),
       ...(await fromPage(page, readBrokenLabels)),
       ...(await fromPage(page, readLoneChoices)),
       ...(await fromPage(page, readStackedChoices)),
@@ -335,6 +316,37 @@ test(
 )
 
 test(
+  'the fit measure names a line that a box of fixed height cuts at its bottom and one it cuts at its top, and passes lines that a clamp hides, a box that clips only the room above and below its letters and a box that scrolls downwards',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(
+      cardAround(`
+        <div style="height: 30px; overflow: hidden; line-height: 20px">Lines that a box of a fixed height cuts in half at its foot</div>
+        <div style="height: 20px; overflow: hidden; line-height: 20px"><p style="margin: -10px 0 0">A line that a box cuts at its top</p></div>
+        <div style="display: -webkit-box; height: 30px; overflow: hidden; line-height: 20px; -webkit-box-orient: vertical; -webkit-line-clamp: 1">Lines that a clamp hides past the first one, which says so</div>
+        <div style="height: 18px; overflow: hidden; line-height: 18px">Tight lines</div>
+        <div style="height: 30px; overflow-y: auto; line-height: 20px">Lines in a box that scrolls downwards are more to scroll to, past its foot</div>
+      `),
+    )
+
+    // Act
+    const faults = await fromPage(page, readFitFaults)
+
+    // Assert
+    expect(faults).toEqual([
+      expect.stringMatching(
+        /^"Lines that a box of a fixed heig" is cut by div at its bottom: \d+px of its \d+px line is hidden$/u,
+      ),
+      expect.stringMatching(
+        /^"A line that a box cuts at its to" is cut by div at its top: \d+px of its \d+px line is hidden$/u,
+      ),
+    ])
+  },
+)
+
+test(
   'the overflow measure names a popup that an absolute position leaves past the window when the window narrows, and passes the same popup fixed to the window',
   { tag: '@chromium' },
   async ({ page }) => {
@@ -425,14 +437,14 @@ test(
 )
 
 test(
-  'the word measure names a word of a link, a name in code, a cell of a table and a short path broken at its slash that breaks inside itself, also inside a folded disclosure, and passes a word broken at a hyphen, a hyphenated word, a box that says its subject is the break, a long token, a word that wraps between words, text kept for a screen reader, Korean text and a text on one line',
+  'the word measure names a word of a link, a name in code, a cell of a table and a short path broken at its slash that breaks inside itself, also inside a folded disclosure, and passes a word of a sentence broken at a hyphen, a hyphenated word, a box that says its subject is the break, a long token, a word that wraps between words, text kept for a screen reader, Korean text and a text on one line',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
     await page.setViewportSize({ width: 800, height: 600 })
     await page.setContent(`<body style="margin: 0; font: 16px monospace">
       <a href="#a" style="display: block; width: 40px; overflow-wrap: anywhere">Overview</a>
-      <a href="#b" style="display: block; width: 60px; overflow-wrap: anywhere">well-known</a>
+      <a href="#b" style="display: block; width: 70px; overflow-wrap: anywhere">See the well-known list</a>
       <a href="#c" style="display: block; width: 100px; overflow-wrap: anywhere">averyveryverylongtokenthatcannotfit</a>
       <a href="#d" style="display: block; width: 100px">Overview</a>
       <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; width: 150px; overflow-wrap: anywhere">
@@ -463,6 +475,91 @@ test(
       '"reports/invoices" in p breaks inside the word',
       '"Hidden" in p breaks inside the word',
       '"words" in p breaks inside the word',
+    ])
+    // The disclosure is put back as it was
+    expect(isStillClosed).toBe(true)
+  },
+)
+
+test(
+  'the word measure names a name alone in its box broken at its hyphen and a state word that a pseudo-element draws broken letter by letter, also inside a folded disclosure, passes a hyphenated word of a sentence, an address longer than a name and a pseudo-element word on one line, and puts the pseudo-elements back',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`<body style="margin: 0; font: 16px sans-serif">
+      <style>
+        .state::after { content: 'Offline'; display: block; width: 24px; overflow-wrap: anywhere }
+        .fits::after { content: 'On'; display: block; width: 80px }
+      </style>
+      <ul style="width: 60px; padding: 0; list-style: none"><li style="display: flex"><span>pier-plan.sketch</span></li></ul>
+      <p style="width: 60px">A well-known name</p>
+      <a href="#a" style="display: block; width: 120px">https://example.test/verify?token=one-two-three-four</a>
+      <div class="state"></div>
+      <div class="fits"></div>
+      <details><summary>Open</summary><span style="display: block; width: 60px">tide-table.doc</span></details>
+    </body>`)
+
+    // Act
+    const faults = await fromPage(page, readBrokenWords)
+    const isPutBack = await page.evaluate(
+      () =>
+        document.querySelectorAll(
+          '[data-fit-stand-in], [data-fit-stand-in-span]',
+        ).length === 0 &&
+        getComputedStyle(
+          document.querySelector('.state') ?? document.body,
+          '::after',
+        ).content === '"Offline"',
+    )
+
+    // Assert
+    expect(faults).toEqual([
+      '"pier-plan.sketch" in span breaks inside the word',
+      '"Offline" in div.state::after breaks inside the word',
+      '"tide-table.doc" in span breaks inside the word',
+    ])
+    expect(isPutBack).toBe(true)
+  },
+)
+
+test(
+  'the code token measure names a flag broken after its dashes, an operator broken at its hyphen and a token wider than its line, also inside a folded disclosure, and passes a token kept whole, a hyphenated word of a sentence, a box that says its subject is the break and a token on one line',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`<body style="margin: 0; font: 16px monospace">
+      <pre style="width: 20ch; margin: 0; font: inherit; white-space: pre-wrap">worklog export --include-paid</pre>
+      <p style="width: 14ch">Type <code style="font: inherit">min-shares:3</code> now</p>
+      <p style="width: 10ch; overflow-wrap: anywhere">checks/slots.spec.ts:22:3</p>
+      <p style="width: 14ch">Type <code style="font: inherit; white-space: nowrap">min-likes:20</code> now</p>
+      <p style="width: 72px; font: 16px sans-serif">A well-known name</p>
+      <p data-breaks-words="the subject of this box is where a word breaks" style="width: 10ch; word-break: break-all">reports/invoices.csv</p>
+      <p style="width: 40ch"><code style="font: inherit">--include-open</code></p>
+      <details><summary>Open</summary><pre style="width: 20ch; margin: 0; font: inherit; white-space: pre-wrap">worklog export --include-open</pre></details>
+    </body>`)
+
+    // Act
+    const faults = await fromPage(page, readBrokenCodeTokens)
+    const isStillClosed = await page.evaluate(
+      () => !document.querySelector('details')?.open,
+    )
+
+    // Assert
+    expect(faults).toEqual([
+      expect.stringMatching(
+        /^"--include-paid" in pre breaks inside the token \(\d+px, its line \d+px\)$/u,
+      ),
+      expect.stringMatching(
+        /^"min-shares:3" in code breaks inside the token \(\d+px, its line \d+px\)$/u,
+      ),
+      expect.stringMatching(
+        /^"checks\/slots\.spec\.ts:22:3" in p breaks inside the token \(\d+px, its line \d+px\)$/u,
+      ),
+      expect.stringMatching(
+        /^"--include-open" in pre breaks inside the token \(\d+px, its line \d+px\)$/u,
+      ),
     ])
     // The disclosure is put back as it was
     expect(isStillClosed).toBe(true)

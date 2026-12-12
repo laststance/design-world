@@ -56,9 +56,14 @@ export const CHAIN_ROW_CLASS =
 export const SPAN_ROW_CLASS =
   'ml-4 flex min-h-10 any-pointer-coarse:min-h-11 w-[calc(100%-1rem)] items-center gap-2 rounded-md px-2 text-left font-mono text-xs whitespace-nowrap text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-yellow-300/20 aria-pressed:hover:bg-yellow-300/30 aria-pressed:ring-2 aria-pressed:ring-yellow-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
-/** The box that scrolls the source: it takes focus, so that its lines can be reached with the arrow keys. */
+/**
+ * The box that scrolls the source: it takes focus, so that its lines can be reached with the arrow keys. It fades its last
+ * 2.5rem, so that a line cut at its edge reads as one that goes on where it stopped mid-call in the stage's 1024px window
+ * (`DESIGN.md`, "A scroll area shows that more lies beyond its edge"), and drops the fade while it has the focus, so that
+ * its ring stands whole; its end room is as wide as the fade.
+ */
 export const CODE_SCROLLER_CLASS =
-  'max-h-80 overflow-auto rounded-sm border border-white/10 bg-neutral-950 py-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
+  'max-h-80 overflow-auto rounded-sm border border-white/10 bg-neutral-950 py-1 pe-10 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] focus-visible:[mask-image:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
 
 /** A line of the source: its number and its code, with a bar at the left while its box is the choice. */
 export const CODE_LINE_CLASS =

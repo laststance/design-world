@@ -311,8 +311,17 @@
     min-height: 48px;
     cursor: pointer;
   }
+  /* The state word is one word: it keeps its width beside the label, where it stood one letter to a line ("O" over "n")
+     in the stage's 342px window, and the label is one name, which broke at its hyphen ("Auto-" over "remind"). Where the
+     row has no room for the switch, the label and the word side by side, the word goes under them (DESIGN.md, "No word
+     of a specimen breaks inside itself at any width", #663). */
+  .sp .sw {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
   .sp .sw::after {
     content: 'Off';
+    flex: none;
     margin-left: auto;
     font-size: 0.875rem;
     font-weight: 600;

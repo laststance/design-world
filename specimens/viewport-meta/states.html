@@ -12,8 +12,9 @@
         stays readable.
       </p>
       <code class="src"
-        >&lt;meta name="viewport" content="width=device-width,
-        initial-scale=1"&gt;</code
+        >&lt;meta name="viewport"
+        <span class="whole">content="width=device-width,</span>
+        <span class="whole">initial-scale=1"&gt;</span></code
       >
       <div
         class="ph2"
@@ -133,6 +134,11 @@
   </div>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sp .whole {
+    white-space: nowrap;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;

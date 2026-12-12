@@ -986,6 +986,24 @@
   .sp .surface[popover] * {
     scroll-margin-block: -64px;
   }
+  /* Where the window leaves the surface less room than its settings take, it scrolls inside itself, and a fade at its
+     foot says that more lies below: with its bar in the middle of a phone's window the surface could end on a whole
+     row and hide most of its settings (DESIGN.md, "A scroll area shows that more lies beyond its edge", #662). The fade
+     is a box of 32px after the settings, in place of the surface's own room at its foot, that sticks to the foot of the
+     surface's window and lies over the rows there while more lies below; scrolled to its end, it stands in its own place
+     under the last row, which it leaves clear. */
+  .sp .surface[popover] {
+    padding-bottom: 0;
+  }
+  .sp .surface[popover]::after {
+    content: '';
+    position: sticky;
+    bottom: 0;
+    display: block;
+    height: 32px;
+    pointer-events: none;
+    background: linear-gradient(rgba(24, 26, 34, 0), #181a22);
+  }
   /* Closed, the surface stands 6px low: it leaves by half the slide it came in by (#686) */
   .sp .surface[popover]:not(:popover-open) {
     opacity: 0;
@@ -1216,14 +1234,19 @@
 
   /* A browser that places a box by an anchor stands the surface above the bar, as wide as its room, and inside the window
      wherever the reader has scrolled the bar to (issue #573: its head stood above the window). The options go in order:
-     above the bar where that side has 15rem, below it where that side has 15rem (`flip-block`), and last above it
+     above the bar where that side has 12rem, below it where that side has 12rem (`flip-block`), and last above it
      whatever room it has. In each the surface is as tall as its content and its area allow, and scrolls inside itself
      where its content is taller. The order alone chooses, so that every engine chooses alike (one engine has no
      position-try-order and squeezed the card into a sliver above a bar near the window's top). No option lays the
      surface out at its whole height: a browser tries the options again on a change of style inside the surface (WebKit,
      any change) or of its layout (Chromium: a row's press shade), and an option with nothing to scroll, tried first, put
      the scroll back at the top, so that a finger on the last row of a scrolled surface pressed a row near its head
-     (#713). Every surface here is taller than 15rem at every width (372px at the least), so the 15rem adds no room. */
+     (#713). Every surface here is taller than 12rem at every width (372px at the least), so the 12rem adds no room. A
+     failed option is laid out at its 12rem all the same, and where the option kept was shorter than that (the last one)
+     a surface scrolled to its end came back by the difference under a finger, and the tap pressed another row (15rem put
+     the card 32px back in the stage, #818). In the stage's 576px window one side of the bar always holds 12rem and the
+     margins (half of 576px less the bar's 89px is 243px; 12rem and 20px are 212px), so the last option is never kept
+     there. */
   @position-try --settings-menu-shortest-above {
     position-area: top;
     max-height: calc(100% - 20px);
@@ -1245,7 +1268,7 @@
       inset: auto;
       width: anchor-size(--settings-menu width);
       max-height: calc(100% - 20px);
-      min-height: 15rem;
+      min-height: 12rem;
       margin: 8px 0 12px;
     }
   }

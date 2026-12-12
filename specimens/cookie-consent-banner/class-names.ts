@@ -144,9 +144,26 @@ export const DIALOG_BACKDROP_CLASS = `${BACKDROP_CLASS} z-20`
 export const DIALOG_POPUP_CLASS =
   'fixed z-40 inset-x-0 top-4 bottom-4 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100vw-2rem))] flex-col rounded-[24px] bg-white text-neutral-900 shadow-[0_24px_64px_rgb(0_0_0/0.6)] outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200'
 
-/** The part of a dialog that scrolls when the words are taller than the window; a focused control scrolls clear of its edges. */
+/**
+ * The scroll shadow of a part of a notice that scrolls inside itself on a white ground (`DESIGN.md`, "A scroll area shows
+ * that more lies beyond its edge"): two shades that stay at the box's top and foot, under two covers of the ground that
+ * move with its words, so that a shade shows only at an edge past which more waits, as the three-column bar's text
+ * shows it. The switch panel's rows scrolled in the stage's 1024 by 576px window and ended on a whole row with nothing
+ * to say more lay below (#593).
+ */
+export const SCROLL_SHADOW_ON_WHITE_CLASS =
+  'bg-white bg-no-repeat [background-attachment:local,local,scroll,scroll] [background-image:linear-gradient(var(--color-white)_35%,transparent),linear-gradient(transparent,var(--color-white)_65%),linear-gradient(rgb(0_0_0/0.14),transparent),linear-gradient(to_top,rgb(0_0_0/0.18),transparent)] [background-position:0_0,0_100%,0_0,0_100%] [background-size:100%_36px,100%_36px,100%_14px,100%_18px]'
+
+/**
+ * The part of a dialog that scrolls when the words are taller than the window; a focused control scrolls clear of its
+ * edges. A fade of 16px at its foot says more lies below (`DESIGN.md`, "A scroll area shows that more lies beyond its
+ * edge": in the stage's 342 by 576px window the dialogs ended on a whole line, #662): a box after the words, in place of
+ * the body's room at its foot, that sticks to the foot of the body's window and lies over the words there while more
+ * lies below. A scroll shadow on the body's own ground would have done it with no box, but a picture behind the words
+ * keeps a contrast check from measuring them.
+ */
 export const DIALOG_BODY_CLASS =
-  'min-h-0 flex-1 overflow-y-auto scroll-py-6 px-6 pt-5 pb-4'
+  "min-h-0 flex-1 overflow-y-auto scroll-py-6 px-6 pt-5 pb-0 after:pointer-events-none after:sticky after:bottom-0 after:-mx-6 after:block after:h-4 after:bg-linear-to-b after:from-transparent after:to-white after:content-['']"
 
 /** The foot of a dialog: it stays in view and holds the button that stores the choices. */
 export const DIALOG_FOOT_CLASS =

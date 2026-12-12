@@ -1,3 +1,5 @@
+import { FOOT_FADE_ON_NEUTRAL_950_CLASS } from '../shared/foot-fade-class-names.ts'
+
 /**
  * The Tailwind classes of the pull to refresh specimen. Only that specimen loads this file, so a build that shows none
  * of it holds no rule of these classes (`../shared/class-names.ts` says why).
@@ -67,7 +69,7 @@ export const INDICATOR_ICON_CLASS = 'size-6 text-neutral-50'
  * window's rounded corners. Its ring stands outside it, where no row of the list can cover it. It never passes a scroll
  * on to the page (`overscroll-contain`), so that a pull at its top never reaches the browser's own refresh of the page.
  */
-export const SCROLLER_CLASS = `relative h-full overflow-y-auto overscroll-contain rounded-[7px] ${FOCUS_RING_CLASS}`
+export const SCROLLER_CLASS = `relative h-full overflow-y-auto overscroll-contain rounded-[7px] ${FOCUS_RING_CLASS} ${FOOT_FADE_ON_NEUTRAL_950_CLASS}`
 
 /**
  * What a finger may do on the scroller at its top: slide sideways or scroll the list on, but not pull it down, which

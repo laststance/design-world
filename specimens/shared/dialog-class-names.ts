@@ -18,9 +18,15 @@
 export const DIALOG_CARD_CLASS =
   'fixed top-1/2 left-1/2 flex max-h-[min(36rem,calc(100dvh-2rem))] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl border border-white/10 bg-neutral-900 text-neutral-100 shadow-[0_24px_64px_rgb(0_0_0/0.6)] outline-none data-ending-style:translate-y-[calc(-50%+0.75rem)] data-ending-style:opacity-0 data-starting-style:translate-y-[calc(-50%+0.75rem)] data-starting-style:opacity-0 motion-safe:transition-[translate,opacity,box-shadow] motion-safe:duration-200 motion-safe:ease-out'
 
-/** The part of the card that holds the words: it scrolls when a message is longer than the window. */
+/**
+ * The part of the card that holds the words: it scrolls when a message is longer than the window. A fade of 16px at its
+ * foot says more lies below (`DESIGN.md`, "A scroll area shows that more lies beyond its edge": in the stage's 342 by
+ * 576px window the name-and-phrase confirmation ended on a whole line, #841): a box after the words, in place of the
+ * body's room at its foot, that sticks to the foot of the body's window and lies over the words there while more lies
+ * below, and stands under the last line once the body is scrolled to its end.
+ */
 export const DIALOG_BODY_CLASS =
-  'min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-4 [overflow-wrap:anywhere]'
+  "min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-0 [overflow-wrap:anywhere] after:pointer-events-none after:sticky after:bottom-0 after:-mx-6 after:block after:h-4 after:bg-linear-to-b after:from-transparent after:to-neutral-900 after:content-['']"
 
 /** The title of a dialog that interrupts. */
 export const DIALOG_TITLE_CLASS = 'text-lg font-semibold text-neutral-50'

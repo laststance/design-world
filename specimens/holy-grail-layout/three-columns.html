@@ -57,10 +57,15 @@
     </div>
     <p class="note">
       Wide frame:
-      <span class="val v-fixed">grid-template-columns: 10rem 1fr 10rem</span
-      ><span class="val v-equal">grid-template-columns: 1fr 1fr 1fr</span
-      ><span class="val v-left">grid-template-columns: 2fr 1fr 1fr</span
-      ><span class="val v-right">grid-template-columns: 1fr 1fr 2fr</span>
+      <span class="val v-fixed"
+        ><span class="whole">grid-template-columns:</span> 10rem 1fr 10rem</span
+      ><span class="val v-equal"
+        ><span class="whole">grid-template-columns:</span> 1fr 1fr 1fr</span
+      ><span class="val v-left"
+        ><span class="whole">grid-template-columns:</span> 2fr 1fr 1fr</span
+      ><span class="val v-right"
+        ><span class="whole">grid-template-columns:</span> 1fr 1fr 2fr</span
+      >
     </p>
     <div class="frame">
       <p class="note now">
@@ -165,6 +170,11 @@
   </div>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sp .whole {
+    white-space: nowrap;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;

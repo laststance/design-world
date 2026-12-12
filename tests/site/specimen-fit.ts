@@ -12,12 +12,29 @@ import type { Page } from '@playwright/test'
  * function of a unit-tested module and no read is one function of three hundred lines.
  */
 
+/**
+ * The share of a line's type size that a box may clip from the top of the line and cut no letter: the room of the face's
+ * ascent above its capitals and its tallest letters (Albert Sans: an ascent of about 0.95em over letters of 0.72 to
+ * 0.75em). Sent to the page with the reads.
+ */
+const LETTER_ROOM_TOP_SHARE = 0.2
+
+/**
+ * The share of a line's type size that a box may clip from the bottom of the line and cut no letter: the room of the
+ * face's descent below its descenders, which fill nearly all of it. Sent to the page with the reads.
+ */
+const LETTER_ROOM_BOTTOM_SHARE = 0.05
+
 /** What a reader sees of one line or one box: its sides after every box that clips it, and the card that holds it. */
 interface Seen {
   readonly left: number
   readonly right: number
-  /** The first box that cut it, none when nothing did. */
+  readonly top: number
+  readonly bottom: number
+  /** The first box that cut it at a side, none when nothing did. */
   readonly cutBy: Element | null
+  /** The first box that cut it at its top or its bottom, none when nothing did. */
+  readonly cutDownBy: Element | null
   /** The nearest drawn box that is wide enough to be a card, or the window. */
   readonly card: {
     readonly left: number
@@ -157,7 +174,7 @@ function isLeftOutOfFit(element: Element): boolean {
 }
 
 /**
- * Tells whether what a box clips is cut on purpose: with an ellipsis, which says so, by the frame of a picture
+ * Tells whether what a box clips is cut on purpose: with an ellipsis or a clamp of its lines (`line-clamp`), which say so, by the frame of a picture
  * (`aria-hidden`), which crops what it draws, or by a box that says it is a window onto more than it shows
  * (`data-reaches-out` on the box that cuts: a marquee).
  *
@@ -165,8 +182,10 @@ function isLeftOutOfFit(element: Element): boolean {
  * @returns Whether the cut is no fault.
  */
 function saysItIsCut(clipper: Element): boolean {
+  const style = getComputedStyle(clipper)
   return (
-    getComputedStyle(clipper).textOverflow === 'ellipsis' ||
+    style.textOverflow === 'ellipsis' ||
+    style.getPropertyValue('-webkit-line-clamp') !== 'none' ||
     clipper.hasAttribute('data-reaches-out') ||
     clipper.closest('[aria-hidden="true"]') !== null
   )
@@ -220,23 +239,64 @@ function containingBlockOf(element: Element): Element | null {
 }
 
 /**
- * Cuts what is seen of a line or a box at the edges of a box that clips it.
+ * Cuts what is seen of a line or a box at the edges of a box that clips it: at its sides where it clips sideways, and at
+ * its top and its bottom where it clips downwards and does not scroll (what a box that scrolls downwards hides past its
+ * foot is more to scroll to, which the read of the scroll areas judges: `tests/site/scroll-cues.ts`).
  *
  * @param seen - What is seen so far.
  * @param clipper - The box that clips.
- * @returns What is seen after the cut, with the first box that cut it.
+ * @param style - The clipper's computed style.
+ * @returns What is seen after the cut, with the first box that cut it at a side and at its top or bottom.
  */
-function clippedBy(seen: Seen, clipper: Element): Seen {
+function clippedBy(
+  seen: Seen,
+  clipper: Element,
+  style: CSSStyleDeclaration,
+): Seen {
   const edge = clipper.getBoundingClientRect()
-  const left = Math.max(seen.left, edge.left)
-  const right = Math.min(seen.right, edge.right)
-  const hasCut = left > seen.left + 1 || right < seen.right - 1
+  const clipsDownwards = ['hidden', 'clip'].includes(style.overflowY)
+  // A box clips what it holds at its padding edge, inside its own border
+  const across = spanCutBy(
+    [seen.left, seen.right],
+    [edge.left, edge.right],
+    style.overflowX !== 'visible',
+  )
+  const down = spanCutBy(
+    [seen.top, seen.bottom],
+    [
+      edge.top + parseFloat(style.borderTopWidth),
+      edge.bottom - parseFloat(style.borderBottomWidth),
+    ],
+    clipsDownwards,
+  )
   return {
     ...seen,
-    left,
-    right,
-    cutBy: seen.cutBy ?? (hasCut ? clipper : null),
+    left: across.from,
+    right: across.to,
+    top: down.from,
+    bottom: down.to,
+    cutBy: seen.cutBy ?? (across.isCut ? clipper : null),
+    cutDownBy: seen.cutDownBy ?? (down.isCut ? clipper : null),
   }
+}
+
+/**
+ * Cuts a span of a line or a box along one axis at the edges of a box that clips it there.
+ *
+ * @param span - The span's start and end so far.
+ * @param edges - The clipping box's start and end on the axis.
+ * @param clips - Whether the box clips along the axis.
+ * @returns The span after the cut, and whether the cut took more than a pixel from either end.
+ */
+function spanCutBy(
+  span: readonly [number, number],
+  edges: readonly [number, number],
+  clips: boolean,
+): { readonly from: number; readonly to: number; readonly isCut: boolean } {
+  const [start, end] = span
+  const from = clips ? Math.max(start, edges[0]) : start
+  const to = clips ? Math.min(end, edges[1]) : end
+  return { from, to, isCut: from > start + 1 || to < end - 1 }
 }
 
 /**
@@ -258,17 +318,11 @@ function cardOf(box: Element, style: CSSStyleDeclaration): Seen['card'] | null {
  * Reads what a reader sees of a line or a box that an element holds, and the card round it.
  *
  * @param element - The element that holds the line or is the box.
- * @param left - The left edge of the line or the box.
- * @param right - The right edge of the line or the box.
+ * @param box - The edges of the line or the box.
  * @param isLine - Whether it is a line of the element's own text, which the element's own box clips too.
  * @returns The sides seen, the box that cut it, the card, and whether it is left out.
  */
-function readSeen(
-  element: Element,
-  left: number,
-  right: number,
-  isLine: boolean,
-): Seen {
+function readSeen(element: Element, box: DOMRect, isLine: boolean): Seen {
   const windowCard = {
     left: 0,
     right: document.documentElement.clientWidth,
@@ -276,9 +330,12 @@ function readSeen(
   }
   const containingBlock = containingBlockOf(element)
   let seen: Seen = {
-    left,
-    right,
+    left: box.left,
+    right: box.right,
+    top: box.top,
+    bottom: box.bottom,
     cutBy: null,
+    cutDownBy: null,
     card: windowCard,
     isLeftOut: false,
   }
@@ -295,9 +352,10 @@ function readSeen(
     if (ancestor === containingBlock) {
       isBeforeContainingBlock = false
     }
+    const clips = style.overflowX !== 'visible' || style.overflowY !== 'visible'
     // A box that clips cuts what it holds at its own edge
-    if (style.overflowX !== 'visible' && !isBeforeContainingBlock) {
-      seen = clippedBy(seen, ancestor)
+    if (clips && !isBeforeContainingBlock) {
+      seen = clippedBy(seen, ancestor, style)
     }
     const card = hasCard ? null : cardOf(ancestor, style)
     // The first card is the card
@@ -313,34 +371,117 @@ function readSeen(
  * Judges what a reader sees of a line or a control against its card.
  *
  * @param label - What to call it in the line.
- * @param width - Its width before any box cut it.
+ * @param box - Its edges before any box cut it.
  * @param seen - What is seen of it.
- * @param cutTolerance - How much a box may clip before a letter is cut: the side bearing of a glyph.
+ * @param cutTolerance - How much a box may clip at a side before a letter is cut: the side bearing of a glyph.
+ * @param letterRoom - How much a box may clip at the top and at the bottom of a line before a letter is cut
+ * ({@link letterRoomOf}), none for a control, which is judged at its sides alone.
  * @returns The line of the fault, none when it fits.
  */
 function faultOfSeen(
   label: string,
-  width: number,
+  box: DOMRect,
+  seen: Seen,
+  cutTolerance: number,
+  letterRoom: { readonly top: number; readonly bottom: number } | null,
+): string | null {
+  const isUnseen =
+    seen.isLeftOut || seen.right - seen.left <= 1 || seen.bottom - seen.top <= 1
+  // What nothing is seen of (hidden by a box, or in a scroller) is no fault
+  if (isUnseen) {
+    return null
+  }
+  return (
+    sideCutFault(label, box, seen, cutTolerance) ??
+    downCutFault(label, box, seen, letterRoom) ??
+    pastCardFault(label, seen)
+  )
+}
+
+/**
+ * Words the fault of a line or a control that a box cuts at a side, with no ellipsis to say so.
+ *
+ * @param label - What to call it in the line.
+ * @param box - Its edges before any box cut it.
+ * @param seen - What is seen of it.
+ * @param cutTolerance - How much a box may clip at a side before a letter is cut: the side bearing of a glyph.
+ * @returns The line of the fault, none when no box cuts it at a side.
+ */
+function sideCutFault(
+  label: string,
+  box: DOMRect,
   seen: Seen,
   cutTolerance: number,
 ): string | null {
-  const visibleWidth = seen.right - seen.left
-  const cut = width - visibleWidth
+  const cut = box.width - (seen.right - seen.left)
+  return seen.cutBy !== null && cut > cutTolerance && !saysItIsCut(seen.cutBy)
+    ? `${label} is cut by ${nameOf(seen.cutBy)}: ${String(Math.round(cut))}px of it is hidden`
+    : null
+}
+
+/**
+ * Words the fault of a line whose letters a box cuts at its top or its bottom, with no clamp of its lines to say so.
+ *
+ * @param label - What to call it in the line.
+ * @param box - Its edges before any box cut it.
+ * @param seen - What is seen of it.
+ * @param letterRoom - How much a box may clip at the top and at the bottom before a letter is cut, none for a control.
+ * @returns The line of the fault, none when no letter is cut.
+ */
+function downCutFault(
+  label: string,
+  box: DOMRect,
+  seen: Seen,
+  letterRoom: { readonly top: number; readonly bottom: number } | null,
+): string | null {
+  const cutAtTop = seen.top - box.top
+  const cutAtBottom = box.bottom - seen.bottom
+  const isTopCut = letterRoom !== null && cutAtTop > letterRoom.top
+  const isBottomCut = letterRoom !== null && cutAtBottom > letterRoom.bottom
+  const cutter = seen.cutDownBy
+  // A cut that takes no letter, or that a clamp of the lines says, is no fault
+  if (cutter === null || !(isTopCut || isBottomCut) || saysItIsCut(cutter)) {
+    return null
+  }
+  const cutDown = isTopCut ? cutAtTop : cutAtBottom
+  return `${label} is cut by ${nameOf(cutter)} at its ${isTopCut ? 'top' : 'bottom'}: ${String(Math.round(cutDown))}px of its ${String(Math.round(box.height))}px line is hidden`
+}
+
+/**
+ * Words the fault of a line or a control that lies past the card that holds it.
+ *
+ * @param label - What to call it in the line.
+ * @param seen - What is seen of it.
+ * @returns The line of the fault, none when it lies inside its card.
+ */
+function pastCardFault(label: string, seen: Seen): string | null {
   const past = Math.max(
     seen.right - seen.card.right,
     seen.card.left - seen.left,
   )
-  // What nothing is seen of (hidden by a box, or in a scroller) is no fault
-  if (seen.isLeftOut || visibleWidth <= 1) {
-    return null
-  }
-  // A box cuts it, with no ellipsis to say so
-  if (seen.cutBy !== null && cut > cutTolerance && !saysItIsCut(seen.cutBy)) {
-    return `${label} is cut by ${nameOf(seen.cutBy)}: ${String(Math.round(cut))}px of it is hidden`
-  }
   return past > 1
     ? `${label} lies ${String(Math.round(past))}px past ${seen.card.name}`
     : null
+}
+
+/**
+ * Measures how much a box may clip at the top and at the bottom of a line of an element's text before it cuts a letter:
+ * a line's box (the face's ascent and descent) stands above its tallest letters and a little below its lowest, so a clip
+ * of that room cuts nothing a reader sees, and a clip of more cuts the tops of its capitals or the tails of its
+ * descenders.
+ *
+ * @param holder - The element that holds the text.
+ * @returns The heights in px that a clip may take from a line's top and from its bottom and cut no letter.
+ */
+function letterRoomOf(holder: Element): {
+  readonly top: number
+  readonly bottom: number
+} {
+  const size = parseFloat(getComputedStyle(holder).fontSize)
+  return {
+    top: size * LETTER_ROOM_TOP_SHARE,
+    bottom: size * LETTER_ROOM_BOTTOM_SHARE,
+  }
 }
 
 /**
@@ -368,9 +509,10 @@ function faultsOfTextNode(node: Node): string[] {
     .map((line) =>
       faultOfSeen(
         label,
-        line.width,
-        readSeen(holder, line.left, line.right, true),
+        line,
+        readSeen(holder, line, true),
         2,
+        letterRoomOf(holder),
       ),
     )
     .filter((fault) => fault !== null)
@@ -408,9 +550,10 @@ function faultOfControl(control: Element): string | null {
   }
   return faultOfSeen(
     nameOf(control),
-    box.width,
-    readSeen(control, box.left, box.right, false),
+    box,
+    readSeen(control, box, false),
     1,
+    null,
   )
 }
 
@@ -785,12 +928,49 @@ function asksForBrokenWords(holder: Element): boolean {
 }
 
 /**
+ * Finds the box whose lines hold a text: the nearest box above it that starts lines of its own, past every inline box
+ * (which stands in the lines of its parent) and every box that draws no box of its own (`display: contents`).
+ *
+ * @param holder - The element that holds the text.
+ * @returns The box, none above the body.
+ */
+function lineStarterOf(holder: Element): Element | null {
+  let box: Element | null = holder
+  // Up the chain of parents, past every box that stands in the lines of its parent
+  while (box !== null) {
+    const { display } = getComputedStyle(box)
+    // A box that starts lines of its own holds them
+    if (display !== 'inline' && display !== 'contents') {
+      return box
+    }
+    box = box.parentElement
+  }
+  return null
+}
+
+/**
+ * Tells whether a text is a name that stands alone in its box: the box whose lines hold it holds no other word (a file
+ * name in a row, a label of a switch, a state word), so that a reader takes its letters for one name, hyphens and all
+ * ("pier-" over "plan.sketch" reads as two names). A run of more than 24 characters is an address or an identifier,
+ * which may break where it must, as a long word of a sentence may.
+ *
+ * @param holder - The element that holds the text.
+ * @returns Whether the words of the box that holds the text are one run of 24 characters or fewer with no space.
+ */
+function isNameAlone(holder: Element): boolean {
+  const words = (lineStarterOf(holder)?.textContent ?? '').trim()
+  return words !== '' && words.length <= 24 && !/\s/u.test(words)
+}
+
+/**
  * Finds the words of one text node that break inside themselves.
  *
  * @param node - A text node that a reader sees.
+ * @param holderName - What to call the element that holds the text, when it is not the element itself (the
+ * pseudo-element a span stands in for).
  * @returns One line for each broken word, named by the control or the link that holds it, else by the element.
  */
-function brokenWordsOf(node: Text): string[] {
+function brokenWordsOf(node: Text, holderName?: string): string[] {
   const controlSelector =
     'a[href], button, summary, label, [role="tab"], [role="menuitem"], [role="option"], [role="button"], [role="link"]'
   const holder = node.parentElement
@@ -800,8 +980,10 @@ function brokenWordsOf(node: Text): string[] {
   if (holder === null || !isOnManyLines(range) || asksForBrokenWords(holder)) {
     return []
   }
-  const named = holder.closest(controlSelector) ?? holder
-  return Array.from((node.textContent ?? '').matchAll(/[^\s­-]+/gu))
+  const name = holderName ?? nameOf(holder.closest(controlSelector) ?? holder)
+  // A name alone in its box breaks at no hyphen, where a word of a sentence may
+  const words = isNameAlone(holder) ? /\S+/gu : /[^\s\u00ad-]+/gu
+  return Array.from((node.textContent ?? '').matchAll(words))
     .filter(
       (word) =>
         word[0].length <= 24 &&
@@ -809,16 +991,130 @@ function brokenWordsOf(node: Text): string[] {
         !/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u.test(word[0]) &&
         isWordBroken(node, word),
     )
-    .map((word) => `"${word[0]}" in ${nameOf(named)} breaks inside the word`)
+    .map((word) => `"${word[0]}" in ${name} breaks inside the word`)
 }
 
 /**
- * Finds the words of the page in its open state that break inside themselves.
+ * Reads the words that a `::before` or an `::after` draws: the strings of its `content`, when it is strings alone and
+ * holds a letter (a counter, an attribute, a picture and a mark with no letter draw no word to read).
+ *
+ * @param style - The computed style of the pseudo-element.
+ * @returns The words, none for a pseudo-element that draws none.
+ */
+function pseudoWordsOf(style: CSSStyleDeclaration): string | null {
+  const strings = /^(?:\s*"(?:[^"\\]|\\.)*")+\s*$/u
+  // Only strings: `none`, `normal`, a counter, an attribute and a picture draw no word of their own
+  if (!strings.test(style.content)) {
+    return null
+  }
+  const words = Array.from(
+    style.content.matchAll(/"((?:[^"\\]|\\.)*)"/gu),
+    (part) => (part[1] ?? '').replace(/\\(.)/gu, '$1'),
+  ).join('')
+  return /\p{L}/u.test(words) ? words : null
+}
+
+/**
+ * Stands a span in for each pseudo-element of an element that draws a box, with every property of the pseudo-element's
+ * computed style, so that the words it draws are laid out where and as the pseudo-element's were, and can be read as a
+ * text of the page (a range cannot select the words of a pseudo-element). The pseudo-elements are hidden while the
+ * spans stand in, by the mark `data-fit-stand-in` that the page's rule reads.
+ *
+ * @param element - An element one of whose pseudo-elements draws words.
+ * @returns Each span that stands in for a pseudo-element that draws words, with the pseudo-element's name.
+ */
+function standInsFor(
+  element: Element,
+): { readonly span: HTMLSpanElement; readonly name: string }[] {
+  const standIns: {
+    span: HTMLSpanElement
+    name: string
+    words: string | null
+  }[] = []
+  // Each pseudo-element that draws a box, words or none, so that the element's layout is kept whole
+  for (const pseudo of ['::before', '::after']) {
+    const style = getComputedStyle(element, pseudo)
+    // A pseudo-element with no content draws no box
+    if (style.content === 'none' || style.content === 'normal') {
+      continue
+    }
+    const span = document.createElement('span')
+    // Every property of the pseudo-element's style, so that the span takes its box
+    for (const property of Array.from(style)) {
+      span.style.setProperty(property, style.getPropertyValue(property))
+    }
+    span.style.setProperty('transition', 'none')
+    span.style.setProperty('animation', 'none')
+    span.setAttribute('data-fit-stand-in-span', '')
+    const words = pseudoWordsOf(style)
+    span.textContent = words ?? ''
+    standIns.push({ span, name: `${nameOf(element)}${pseudo}`, words })
+  }
+  element.setAttribute('data-fit-stand-in', '')
+  // The spans stand where the pseudo-elements stood: before the first child and after the last
+  for (const { span, name } of standIns) {
+    // A `::before` stands before the element's first child, an `::after` after its last
+    if (name.endsWith('::before')) {
+      element.prepend(span)
+    } else {
+      element.append(span)
+    }
+  }
+  return standIns.filter((standIn) => standIn.words !== null)
+}
+
+/**
+ * Finds the words drawn by the pseudo-elements of the page that break inside themselves: a state word that a rule
+ * draws with `content` ("On" over a switch, one letter to a line in the stage's 342px window, which a read of the
+ * page's text nodes never met: #663). Each such pseudo-element has a span stand in for it ({@link standInsFor}) while it
+ * is read, and the page is put back as it was.
+ *
+ * @returns One line for each broken word, named by its element and pseudo-element.
+ */
+function readPseudoWordFaults(): string[] {
+  const drawers = Array.from(document.body.querySelectorAll('*')).filter(
+    (element) =>
+      !isHidden(element) &&
+      ['::before', '::after'].some(
+        (pseudo) => pseudoWordsOf(getComputedStyle(element, pseudo)) !== null,
+      ),
+  )
+  // A page whose pseudo-elements draw no word has none to read
+  if (drawers.length === 0) {
+    return []
+  }
+  const rule = document.createElement('style')
+  rule.textContent =
+    '[data-fit-stand-in]::before, [data-fit-stand-in]::after { content: none !important }'
+  document.head.append(rule)
+  const standIns = drawers.flatMap(standInsFor)
+  const faults = standIns.flatMap(({ span, name }) =>
+    span.firstChild instanceof Text && !isHidden(span)
+      ? brokenWordsOf(span.firstChild, name)
+      : [],
+  )
+  // The page is put back: the spans go, and the pseudo-elements draw again
+  for (const element of drawers) {
+    element.removeAttribute('data-fit-stand-in')
+  }
+  document.querySelectorAll('[data-fit-stand-in-span]').forEach((span) => {
+    span.remove()
+  })
+  rule.remove()
+  return faults
+}
+
+/**
+ * Finds the words of the page in its open state that break inside themselves, in its text and in the words its
+ * pseudo-elements draw.
  *
  * @returns One line for each word of the text a reader sees.
  */
 function readWordFaults(): string[] {
-  return shownTextNodes().flatMap(brokenWordsOf)
+  return [
+    ...shownTextNodes().flatMap((node) => brokenWordsOf(node)),
+    ...readPseudoWordFaults(),
+  ]
 }
 
 /**
@@ -867,17 +1163,7 @@ function isCodeText(holder: Element): boolean {
  * @returns The width in px.
  */
 function lineRoomOf(holder: Element): number {
-  let box: Element | null = holder
-  // Up the chain of parents, past every box that stands in the lines of its parent
-  while (box !== null) {
-    const { display } = getComputedStyle(box)
-    // A box that starts lines of its own gives the room
-    if (!display.startsWith('inline') && display !== 'contents') {
-      break
-    }
-    box = box.parentElement
-  }
-  return contentWidthOf(box)
+  return contentWidthOf(lineStarterOf(holder))
 }
 
 /**
@@ -2002,9 +2288,14 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   isOwnPlace,
   containingBlockOf,
   clippedBy,
+  spanCutBy,
   cardOf,
   readSeen,
   faultOfSeen,
+  sideCutFault,
+  downCutFault,
+  pastCardFault,
+  letterRoomOf,
   faultsOfTextNode,
   readLineFaults,
   faultOfControl,
@@ -2026,7 +2317,12 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   readInEachDisclosure,
   asksForBrokenWords,
   isWordBroken,
+  lineStarterOf,
+  isNameAlone,
   brokenWordsOf,
+  pseudoWordsOf,
+  standInsFor,
+  readPseudoWordFaults,
   readWordFaults,
   readBrokenWords,
   isCodeText,
@@ -2093,5 +2389,7 @@ export async function fromPage(
   read: () => string[],
 ): Promise<string[]> {
   const sources = PAGE_FUNCTIONS.map((fn) => fn.toString()).join('\n')
-  return page.evaluate(`(() => {\n${sources}\nreturn ${read.name}()\n})()`)
+  return page.evaluate(
+    `(() => {\nconst LETTER_ROOM_TOP_SHARE = ${String(LETTER_ROOM_TOP_SHARE)}\nconst LETTER_ROOM_BOTTOM_SHARE = ${String(LETTER_ROOM_BOTTOM_SHARE)}\n${sources}\nreturn ${read.name}()\n})()`,
+  )
 }

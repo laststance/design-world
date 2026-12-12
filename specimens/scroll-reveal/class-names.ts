@@ -1,3 +1,5 @@
+import { FOOT_FADE_ON_NEUTRAL_950_CLASS } from '../shared/foot-fade-class-names.ts'
+
 /**
  * The Tailwind classes of the scroll reveal specimen. Only that specimen loads this file, so a build that shows none of
  * it holds no rule of these classes (`../shared/class-names.ts` says why).
@@ -32,8 +34,7 @@ export const REPLAY_BUTTON_CLASS =
   'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 pl-3.5 pr-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The scroll container: the made-up page the blocks stand in. It scrolls on its own and takes the keyboard. */
-export const SCROLLER_CLASS =
-  'relative h-[min(26rem,60dvh)] overflow-y-auto rounded-xl border border-white/15 bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+export const SCROLLER_CLASS = `relative h-[min(26rem,60dvh)] overflow-y-auto rounded-xl border border-white/15 bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${FOOT_FADE_ON_NEUTRAL_950_CLASS}`
 
 /** The column of blocks in the container. */
 export const BLOCK_LIST_CLASS =

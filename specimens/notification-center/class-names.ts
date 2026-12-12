@@ -44,9 +44,14 @@ export const PANEL_HEADER_CLASS =
 /** The title of the panel. */
 export const PANEL_TITLE_CLASS = 'text-base font-semibold text-neutral-50'
 
-/** The list: it scrolls inside the panel and keeps its scrollbar quiet. */
+/**
+ * The list: it scrolls inside the panel and keeps its scrollbar quiet. A fade sticks to its foot while more lies below,
+ * and stands under its last row once it is scrolled to its end: the panel takes the room the window leaves under the
+ * bell, so the list ended on a whole row with more below in the stage's windows (`DESIGN.md`, "A scroll area shows that
+ * more lies beyond its edge").
+ */
 export const LIST_CLASS =
-  'min-h-0 flex-1 overflow-y-auto overscroll-contain p-1'
+  "min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 after:pointer-events-none after:sticky after:bottom-0 after:block after:h-6 after:bg-linear-to-b after:from-transparent after:to-neutral-900 after:content-['']"
 
 /** One row of the list: the container for the row's own button and its removal control. */
 export const ROW_CLASS = 'group relative'

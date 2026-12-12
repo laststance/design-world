@@ -114,7 +114,7 @@ export function HeaderRow({
           }}
         />
       </div>
-      {columns.map((column) => {
+      {columns.map((column, place) => {
         const direction = sort?.columnId === column.id ? sort.direction : null
         const left = pinnedLeft(column.id, firstShown?.id, isFirstPinned)
         const placement = placementOf(left, true)
@@ -137,6 +137,7 @@ export function HeaderRow({
             {direction === null ? null : <SortMark direction={direction} />}
             <ResizeHandle
               columnId={column.id}
+              isAtEnd={place === columns.length - 1}
               isResizing={resizing === column.id}
               update={update}
               widthPx={widths[column.id]}

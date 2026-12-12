@@ -9,23 +9,26 @@
       <h2 class="state">Horizontal</h2>
       <div class="sg h" aria-hidden="true"><span class="chip">Box</span></div>
       <p class="note">
-        <code>margin-inline: auto</code><br />Across only. The box stays at the
-        top.
+        <code><span class="whole">margin-inline:</span> auto</code><br />Across
+        only. The box stays at the top.
       </p>
     </section>
     <section class="cell">
       <h2 class="state">Vertical</h2>
       <div class="sg v" aria-hidden="true"><span class="chip">Box</span></div>
       <p class="note">
-        <code>display: flex; align-items: center</code><br />Down only. The box
-        stays at the start.
+        <code
+          >display: flex; <span class="whole">align-items:</span> center</code
+        ><br />Down only. The box stays at the start.
       </p>
     </section>
     <section class="cell wide">
       <h2 class="state">Both</h2>
       <div class="sg b" aria-hidden="true"><span class="chip">Box</span></div>
       <p class="note">
-        <code>display: grid; place-items: center</code><br />Across and down.
+        <code
+          >display: grid; <span class="whole">place-items:</span> center</code
+        ><br />Across and down.
       </p>
     </section>
     <section class="cell wide">
@@ -81,6 +84,11 @@
   </div>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sp .whole {
+    white-space: nowrap;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;

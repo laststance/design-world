@@ -14,14 +14,16 @@
       <h2 class="state">Mid</h2>
       <button type="button" class="btn s-mid">Open project</button>
       <p class="val">
-        background #273f63<br />border #83a0c4<br />y -1&nbsp;px
+        background #273f63<br />border #83a0c4<br />y
+        <span class="whole">-1&nbsp;px</span>
       </p>
     </section>
     <section class="cell">
       <h2 class="state">End</h2>
       <button inert type="button" class="btn is-hover">Open project</button>
       <p class="val">
-        background #2f5fa8<br />border #7cb7ff<br />y -2&nbsp;px
+        background #2f5fa8<br />border #7cb7ff<br />y
+        <span class="whole">-2&nbsp;px</span>
       </p>
     </section>
     <section class="cell">
@@ -47,14 +49,19 @@
       <label class="toggle" for="sp-move"
         ><input type="checkbox" id="sp-move" />Move the dot</label
       >
-      <p class="val">transition: transform 300ms ease-out</p>
+      <p class="val">
+        transition: transform 300ms <span class="whole">ease-out</span>
+      </p>
       <div class="track live"><span class="dot"></span></div>
     </section>
     <section class="cell">
       <h2 class="state">Which properties</h2>
       <p class="val">
-        transition: background-color 200ms ease-out, border-color 200ms
-        ease-out, transform 200ms ease-out
+        transition: <span class="whole">background-color</span> 200ms
+        <span class="whole">ease-out,</span>
+        <span class="whole">border-color</span> 200ms
+        <span class="whole">ease-out,</span> transform 200ms
+        <span class="whole">ease-out</span>
       </p>
       <p class="note">Name each property. Never write transition: all.</p>
     </section>
@@ -68,6 +75,11 @@
   </div>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sp .whole {
+    white-space: nowrap;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;
