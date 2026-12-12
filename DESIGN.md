@@ -3713,6 +3713,17 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   `--dur-leave`): the tree is no picture, so it would lie at full strength over the words of the leaving page for the
   first frames (`lib/page-moves-line.ts` marks the page `data-tree-opens`; `lib/page-moves-line.test.ts` holds when).
   A move between two pages that have the tree leaves it as it stands.
+- **The picture of the page that leaves holds what the window shows** (#900). A browser draws the whole of an element
+  it takes a picture of, and WebKit drew all of the Variants index with every tile shown (a column 66 windows tall at
+  1280 by 720), so a press on a tile waited 600ms before the entry came. A column up to eight windows tall (every entry
+  and decision, the front doors) leaves as one picture, as above; a taller one (the Variants index with its tiles shown,
+  the Components index, the A to Z index) leaves as the pictures of its parts in the window, each the smallest box that
+  holds a part of the window and stands on its own (`components/leaving-parts.ts`: a tile, a row of an index), each
+  going as the column would (`::view-transition-old(.page-part)` in `theme.css`), so that the page goes as one picture.
+  A box of columns, a table, words or an inline element are never cut into parts: a browser cannot take a picture of a
+  piece of them. `tests/site/leaving-picture.spec.ts` counts what the picture holds as a tile is pressed on the whole
+  Variants index (at most three windows from its top to its foot), never a time; `scripts/measure-tile-press.ts` measures
+  the press from the page's own events.
 - The arrival is kept as it is, since it holds no wait with nothing to read. Measured on videos of the built site
   (Chromium, 1280 by 720, 25 frames a second, review round 1): the first screen's words are a quarter drawn 240ms after
   the press on a link of the page tree and 280ms after a cold open, and nine tenths drawn by 400 and 480ms; a move
