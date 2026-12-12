@@ -1,7 +1,15 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+
 import { expect, test } from 'vitest'
 
-import { loadCatalog, shownEntries, shownVariantsOf } from './catalog.ts'
-import type { Catalog } from './catalog.ts'
+import {
+  loadCatalog,
+  shownEntries,
+  shownVariantsOf,
+  specimenFile,
+} from './catalog.ts'
+import type { Catalog, Variant } from './catalog.ts'
 import { readInventory } from './inventory.ts'
 import {
   copiedRunsOf,
@@ -14,6 +22,7 @@ import {
   readNameThatUiRuns,
   runsDifferencesOf,
   runsFileOf,
+  specimenTextsOf,
   tiedNamesOf,
   wordsOf,
 } from './namethatui-runs.ts'
@@ -35,6 +44,34 @@ let catalogOfTheFile: Catalog | undefined
 function catalogOnce(): Catalog {
   catalogOfTheFile ??= loadCatalog()
   return catalogOfTheFile
+}
+
+/** A file of a specimen's folder that a reader of the site meets on the stage or in the registry: no test of it. */
+const SPECIMEN_SOURCE = /^(?!.*\.test\.tsx?$).+\.(?:html|tsx?)$/u
+
+/**
+ * Lists the files of an entry's specimens: every file of the folders its variants' specimens stand in
+ * (`specimens/<entry-id>/`), the specimen itself and the modules beside it, without their tests.
+ *
+ * @param variants - The entry's live variants.
+ * @returns The files' paths from the project's root, sorted.
+ *
+ * @example
+ * ```ts
+ * specimenFilesOf(variants) // => ['specimens/waffle-menu/WaffleMenu.tsx', 'specimens/waffle-menu/class-names.ts', …]
+ * ```
+ */
+function specimenFilesOf(variants: readonly Variant[]): string[] {
+  const folders = new Set(
+    variants.map((variant) => dirname(specimenFile(variant))),
+  )
+  return [...folders]
+    .flatMap((folder) =>
+      readdirSync(folder)
+        .filter((name) => SPECIMEN_SOURCE.test(name))
+        .map((name) => join(folder, name)),
+    )
+    .toSorted()
 }
 
 /** A page made up for the tests, in the shape of a NameThatUI page: a frame around a main part. */
@@ -247,6 +284,162 @@ test('a text that shares eight words in a row with the page of a name its entry 
   ])
 })
 
+test("a static specimen's caption, its attributes' words and its comments are read, and a sentence split by an inline element is still found (#529)", () => {
+  // Arrange
+  const runs = runsFileOf('2026-12-12', [
+    {
+      name: 'Folding Widget',
+      url: 'https://namethatui.com/web/folding-widget',
+      summary: 'A widget that folds',
+      html: MADE_UP_PAGE,
+    },
+  ])
+  const html = [
+    '<style>/* The folding widget tucks seven paper corners away. */ .note { display: block; }</style>',
+    '<p class="cap">Ours: the folding <b>widget</b> tucks seven paper corners.</p>',
+    '<button aria-label="the folding widget tucks seven paper corners">Fold</button>',
+    '<!-- The folding widget tucks seven paper corners neatly away. -->',
+    '<span class="c"><span class="cap">Fold</span><span class="note">Folding widget tucks seven paper corners.</span></span>',
+  ].join('\n')
+
+  // Act
+  const copies = copiedRunsOf(
+    specimenTextsOf('specimens/folding-widget/states.html', html),
+    runs,
+  )
+
+  // Assert
+  expect(copies).toEqual([
+    {
+      field: 'specimens/folding-widget/states.html',
+      words: 'the folding widget tucks seven paper corners',
+      names: ['Folding Widget'],
+    },
+    {
+      field: 'specimens/folding-widget/states.html',
+      words: 'the folding widget tucks seven paper corners',
+      names: ['Folding Widget'],
+    },
+    {
+      field: 'specimens/folding-widget/states.html',
+      words: 'the folding widget tucks seven paper corners',
+      names: ['Folding Widget'],
+    },
+    {
+      field: 'specimens/folding-widget/states.html',
+      words: 'the folding widget tucks seven paper corners neatly away',
+      names: ['Folding Widget'],
+    },
+    {
+      field: 'specimens/folding-widget/states.html',
+      words: 'folding widget tucks seven paper corners',
+      names: ['Folding Widget'],
+    },
+  ])
+})
+
+test('two labels that a static specimen shows one at a time, each in an element with attributes of its own, are not read as one sentence (#529)', () => {
+  // Arrange
+  const runs = runsFileOf('2026-12-12', [
+    {
+      name: 'Folding Widget',
+      url: 'https://namethatui.com/web/folding-widget',
+      summary: 'A widget that folds',
+      html: MADE_UP_PAGE,
+    },
+  ])
+  const html =
+    '<p class="who"><span class="w w-1">The folding widget</span><span class="w w-2">tucks seven paper corners</span></p>'
+
+  // Act
+  const copies = copiedRunsOf(
+    specimenTextsOf('specimens/folding-widget/labels.html', html),
+    runs,
+  )
+
+  // Assert
+  expect(copies).toEqual([])
+})
+
+test("a React specimen's strings, its elements' text across a wrapped line and its docstrings are read (#529)", () => {
+  // Arrange
+  const runs = runsFileOf('2026-12-12', [
+    {
+      name: 'Folding Widget',
+      url: 'https://namethatui.com/web/folding-widget',
+      summary: 'A widget that folds',
+      html: MADE_UP_PAGE,
+    },
+  ])
+  const source = [
+    '/**',
+    ' * The folding widget tucks seven',
+    ' * paper corners neatly away.',
+    ' */',
+    'export function Fold(): JSX.Element {',
+    "  const hint = 'The folding widget tucks seven paper corners.'",
+    '  return (',
+    '    <p title={hint}>',
+    "      Ours: the folding widget tucks{' '}",
+    '      <em>seven</em> paper corners.',
+    '    </p>',
+    '  )',
+    '}',
+  ].join('\n')
+
+  // Act
+  const copies = copiedRunsOf(
+    specimenTextsOf('specimens/folding-widget/Fold.tsx', source),
+    runs,
+  )
+
+  // Assert
+  expect(copies).toEqual([
+    {
+      field: 'specimens/folding-widget/Fold.tsx',
+      words: 'the folding widget tucks seven paper corners neatly away',
+      names: ['Folding Widget'],
+    },
+    {
+      field: 'specimens/folding-widget/Fold.tsx',
+      words: 'the folding widget tucks seven paper corners',
+      names: ['Folding Widget'],
+    },
+    {
+      field: 'specimens/folding-widget/Fold.tsx',
+      words: 'the folding widget tucks seven paper corners',
+      names: ['Folding Widget'],
+    },
+  ])
+})
+
+test("the words of a page that a specimen's code holds, in a class list, a style sheet's rules or a line of logic, make no run (#529)", () => {
+  // Arrange
+  const runs = runsFileOf('2026-12-12', [
+    {
+      name: 'Folding Widget',
+      url: 'https://namethatui.com/web/folding-widget',
+      summary: 'A widget that folds',
+      html: MADE_UP_PAGE,
+    },
+  ])
+  const source = [
+    "const face = 'bg-[the_folding_widget_tucks_seven_paper_corners]'",
+    'const style = { the: folding, widget: tucks(seven), paper: corners }',
+    'if (the < folding) widget = tucks[seven] ? paper : corners',
+    '<style>.fold { grid-template-areas: "the folding widget tucks seven paper corners"; }</style>',
+  ].join('\n')
+
+  // Act
+  const copies = copiedRunsOf(
+    specimenTextsOf('specimens/folding-widget/face.ts', source),
+    runs,
+  )
+
+  // Assert
+  expect(copies).toEqual([])
+})
+
 test('a page read again whose runs moved, a page the file lacks and a page no longer asked for are each named, while a page a bot wall kept away and the day of the fetch are no difference (#606)', () => {
   // Arrange
   const committed = runsFileOf('2026-12-01', [
@@ -399,6 +592,30 @@ test('no entry copies a run of six words from the NameThatUI page of a name it i
     ).map(
       ({ field, words, names: holders }) =>
         `${entry.file} ${field}: "${words}" (${holders.join(', ')})`,
+    ),
+  )
+
+  // Assert
+  expect(copies).toEqual([])
+})
+
+test('no specimen of an entry copies a run of six words from the NameThatUI page of a name the entry is tied to, in what it shows, its strings or its comments (#529)', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const runs = readNameThatUiRuns()
+  const tied = tiedNamesOf(catalog, readInventory().rows, runs)
+
+  // Act
+  const copies = [...tied].flatMap(([entry, names]) =>
+    specimenFilesOf(shownVariantsOf(catalog, entry)).flatMap((file) =>
+      copiedRunsOf(
+        specimenTextsOf(file, readFileSync(file, 'utf8')),
+        runs,
+        new Set(names),
+      ).map(
+        ({ words, names: holders }) =>
+          `${file}: "${words}" (${holders.join(', ')})`,
+      ),
     ),
   )
 
