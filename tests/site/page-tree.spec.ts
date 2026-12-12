@@ -501,8 +501,9 @@ test(
             ),
           )
           const angles: string[] = []
-          // One read for each 40 ms of the turn, every transition held at that moment
+          // One read for each 40 ms of the turn
           for (let at = 0; at < endsAt; at += 40) {
+            // Every transition of the turn is held at that moment
             for (const turn of turns) {
               turn.pause()
               turn.currentTime = at
