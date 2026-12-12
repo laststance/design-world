@@ -1,10 +1,18 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+
 import { expect, test } from 'vitest'
 
-import { loadCatalog, shownEntries, shownVariantsOf } from './catalog.ts'
+import {
+  loadCatalog,
+  shownEntries,
+  shownVariantsOf,
+  specimenFile,
+} from './catalog.ts'
 import type { Catalog, Entry } from './catalog.ts'
 import { readInventory } from './inventory.ts'
 import type { InventoryRow } from './inventory.ts'
-import { copiedRunsOf, ownTextsOf } from './namethatui-runs.ts'
+import { copiedRunsOf, ownTextsOf, specimenTextsOf } from './namethatui-runs.ts'
 import {
   nameOfVocabPage,
   parseVocabDesignRuns,
@@ -33,6 +41,40 @@ let catalogOfTheFile: Catalog | undefined
 function catalogOnce(): Catalog {
   catalogOfTheFile ??= loadCatalog()
   return catalogOfTheFile
+}
+
+/** A file of a specimen's folder that a reader meets on the stage or in the registry: an `.html` or a module, no test. */
+const READ_SPECIMEN_FILE = /^(?!.*\.test\.tsx?$).+\.(?:html|tsx?)$/u
+
+/**
+ * Lists the files of the folders an entry's live variants run their specimens from (`specimens/<entry-id>/`): the
+ * specimens and the modules beside them, as the NameThatUI test of `lib/namethatui-runs.test.ts` reads them.
+ *
+ * @param catalog - The catalog, whose variants of the entry are read.
+ * @param entry - A live entry.
+ * @returns The files' paths from the project's root, sorted.
+ *
+ * @example
+ * ```ts
+ * filesOfSpecimensOf(catalog, meter) // => ['specimens/meter/Meter.tsx', 'specimens/meter/meter-model.ts']
+ * ```
+ */
+function filesOfSpecimensOf(catalog: Catalog, entry: Entry): string[] {
+  const folders = new Set(
+    shownVariantsOf(catalog, entry).map((variant) =>
+      dirname(specimenFile(variant)),
+    ),
+  )
+  const files: string[] = []
+  // Each folder gives every file a reader meets, its tests left out
+  for (const folder of folders) {
+    files.push(
+      ...readdirSync(folder)
+        .filter((name) => READ_SPECIMEN_FILE.test(name))
+        .map((name) => join(folder, name)),
+    )
+  }
+  return files.toSorted()
 }
 
 /** A page made up for the tests, in the shape of a vocab.design page: a frame around a main part with a heading. */
@@ -336,6 +378,72 @@ test('no entry copies a run of six words from a vocab.design page it is tied to,
         `${entry.file} ${field}: "${words}" (${names.join(', ')})`,
     ),
   )
+
+  // Assert
+  expect(copies).toEqual([])
+})
+
+test("a specimen that tells a tied vocab.design page's sentence in its caption or its docstring is found, while a page the entry is not tied to does not count against it (#863)", () => {
+  // Arrange
+  const runs = vocabRunsFileOf('2026-12-12', [
+    { url: 'https://vocab.design/folding-widget', html: MADE_UP_PAGE },
+    { url: 'https://vocab.design/paper-look', html: OTHER_MADE_UP_PAGE },
+  ])
+  const entry = entryCiting(['https://vocab.design/folding-widget'])
+  const html = [
+    '<figure class="sp">',
+    '<p class="cap">Here a folding <b>widget</b> tucks seven paper corners into the tray.</p>',
+    '<p class="cap">The paper look lays every card on a soft grey desk.</p>',
+    '</figure>',
+  ].join('\n')
+  const source = [
+    '/**',
+    ' * The fold: a folding widget tucks seven',
+    ' * paper corners neatly away on a press.',
+    ' */',
+    "export const label = 'Folding widget'",
+  ].join('\n')
+
+  // Act
+  const copies = copiedRunsOf(
+    [
+      ...specimenTextsOf('specimens/folding-widget/states.html', html),
+      ...specimenTextsOf('specimens/folding-widget/Fold.tsx', source),
+    ],
+    vocabRunsOfPages(vocabPagesCitedBy(entry), runs),
+  )
+
+  // Assert
+  expect(copies).toEqual([
+    {
+      field: 'specimens/folding-widget/states.html',
+      words: 'a folding widget tucks seven paper corners',
+      names: ['Folding widget'],
+    },
+    {
+      field: 'specimens/folding-widget/Fold.tsx',
+      words: 'a folding widget tucks seven paper corners neatly away',
+      names: ['Folding widget'],
+    },
+  ])
+})
+
+test('no specimen of an entry copies a run of six words from a vocab.design page the entry is tied to, in what it shows, its strings or its comments (#863)', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const runs = readVocabDesignRuns()
+  const tied = tiedVocabPagesOf(catalog, readInventory().rows)
+
+  // Act
+  const copies = [...tied].flatMap(([entry, pages]) => {
+    const runsOfPages = vocabRunsOfPages(pages, runs)
+    return filesOfSpecimensOf(catalog, entry).flatMap((file) =>
+      copiedRunsOf(
+        specimenTextsOf(file, readFileSync(file, 'utf8')),
+        runsOfPages,
+      ).map(({ words, names }) => `${file}: "${words}" (${names.join(', ')})`),
+    )
+  })
 
   // Assert
   expect(copies).toEqual([])
