@@ -215,6 +215,7 @@ test("a change to the code that draws Blume's social cards gives every card a ne
     try {
       // Each copy holds the same two folders
       for (const copy of [here, elsewhere]) {
+        // The card's layout, and the folder of the palette it imports
         for (const folder of ['og', 'theme']) {
           cpSync(
             fileURLToPath(new URL(folder, BLUME_SOURCES)),
