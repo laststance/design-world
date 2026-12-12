@@ -1747,7 +1747,12 @@ function oneRowWidthOf(row: HTMLElement, members: Element[]): number {
  * (a card, a grid's track of `minmax(0, 1fr)`), which is the room its holder gives it. A row of a set width keeps that
  * width. A row as wide as its choices (a fieldset in a flex row, sized by its content) grows to the room its holder
  * gives it: its own width at rest is the width of its stacked choices, which the stack rule then reads back, so that it
- * stands them in a column at every width (the split screen's ratios, #503).
+ * stands them in a column at every width (the split screen's ratios, #503). A grid above the row whose least width is
+ * its content's (`min-width: auto`) is held to none for the moment of the measure, so that the widened children force
+ * no grid of cards past the room it has: WebKit 27.2 takes the cards' content as the least width of a grid of cards
+ * (`repeat(auto-fit, minmax(min(100%, 16rem), 1fr))`, an item of the page's own grid), where Chromium, Firefox and
+ * WebKit 26 do not. The HUD panel's states widened that grid to 100,034px and laid out 367 columns, the card of its
+ * three choices narrowed from 294 to 257px, and the read took the page's 294px for the card's 260px (#911).
  *
  * @param row - A row of controls, an HTML element.
  * @param members - Its children in the flow.
@@ -1757,7 +1762,7 @@ function roomOf(row: HTMLElement, members: Element[]): number {
   const children = members.filter(
     (member): member is HTMLElement => member instanceof HTMLElement,
   )
-  const holders: Element[] = []
+  const holders: HTMLElement[] = []
   // The boxes above the row, up to the page's body
   for (
     let holder = row.parentElement;
@@ -1769,7 +1774,17 @@ function roomOf(row: HTMLElement, members: Element[]): number {
   const widthsBefore = holders.map(
     (holder) => holder.getBoundingClientRect().width,
   )
-  const styles = children.map((child) => child.getAttribute('style'))
+  // The grids above the row whose least width is their content's, which WebKit 27.2 would widen with the children
+  const freedHolders = holders.filter((holder) => {
+    const style = getComputedStyle(holder)
+    return style.minWidth === 'auto' && style.display.includes('grid')
+  })
+  const styles = [...children, ...freedHolders].map((box) =>
+    box.getAttribute('style'),
+  )
+  freedHolders.forEach((holder) => {
+    holder.style.setProperty('min-width', '0', 'important')
+  })
   // Each child wider than any row, so that a row that follows its children takes all the room it is given
   for (const child of children) {
     child.style.setProperty('flex', 'none', 'important')
@@ -1793,7 +1808,7 @@ function roomOf(row: HTMLElement, members: Element[]): number {
   )
   const cap =
     kept === undefined ? document.documentElement.clientWidth : innerOf(kept)
-  giveStylesBack(children, styles)
+  giveStylesBack([...children, ...freedHolders], styles)
   return Math.min(grown, cap)
 }
 
