@@ -578,7 +578,8 @@ What the agents take from it:
   markup with an optional `<style>` and no script. `registry-module.ts` builds the registry module the host imports
   (`virtual:design-world/specimen-registry`) from the variants' `specimen` keys: no list is kept by hand. `SpecimenHost.tsx`
   is the one island that runs a specimen. `SpecimenBoundary.tsx` shows what a specimen that cannot load leaves.
-  `SpecimenDocument.astro` is the bare document of a specimen page. `frame-bridge.ts` is the specimen's side of the frame
+  `SpecimenDocument.astro` is the bare document of a specimen page; opened on its own (never framed) it ends with a pill
+  that links its entry (#492, `DESIGN.md`, "Specimens"). `frame-bridge.ts` is the specimen's side of the frame
   protocol (same origin, no security boundary: only a specimen goes in the frame). `escape-key.ts` says what an Escape is.
   A drawer that stands in the layout (Push, Inline) is a plain panel (`drawer/PanelParts.tsx`, `row-panel.ts`): Base
   UI's portal would keep Tab going round it.
