@@ -184,8 +184,9 @@ async function pressBox(
  * Opens an entry page with a variant on its stage and lets the reader in the way a reader comes in: a press on the
  * stage, where "Operate the specimen" lies. The stage's view then stands in the middle of the window. The page's arrival
  * has ended first ({@link waitForArrivalToEnd}): its blocks rise 28px over the first second, and a stage still rising
- * moved 25px under the lightbox's first press in WebKit, which the read named as a scroll of the page around the
- * specimen. The half second that `expect` lost before the stage was seen ready had hidden it.
+ * moved under a first press, which the read named as a scroll of the page around the specimen (the lightbox's 25px in
+ * WebKit here, and in WebKit on CI the colour palette's "Light" and the parallax hero's "One image" 18px, #880). The
+ * half second that `expect` lost before the stage was seen ready had mostly hidden it.
  *
  * @param page - The browser's page.
  * @param address - The entry page, with `?variant=`.
