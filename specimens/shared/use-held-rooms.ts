@@ -37,9 +37,9 @@ function letGoAfterPressOutside(
   const onPressStart = (event: Event): void => {
     isPressOutside = !isInside(event)
   }
-  const onPressEnd = (): void => {
-    // A press inside the box keeps its rooms, so that the next row's Remove stays where it was; a key's click has no press
-    if (isPressOutside) {
+  const onPressEnd = (event: Event): void => {
+    // Only the click of a press that began outside lets go: a key's click has no press (a scroll's press ends in no click)
+    if (isPressOutside && event instanceof MouseEvent && event.detail > 0) {
       letGo()
     }
     isPressOutside = false
@@ -89,7 +89,7 @@ interface HeldRooms {
 
 /**
  * Keeps the rooms of the items a press has removed until a mouse that pressed leaves the box that holds the list, or,
- * for a finger, which never leaves, until its next press outside the box has done its work. The box keeps the height it had for the
+ * for a finger or a pen, which leave as they lift, until their next press outside the box has done its work. The box keeps the height it had for the
  * press until the list is cleared, so that the rooms closing up moves nothing below it (#914, #920). An item removed
  * with the keyboard holds no room: the focus has moved to its neighbour, and Enter there removes that one, as the
  * reader asked.
@@ -149,10 +149,10 @@ export function useHeldRooms(): HeldRooms {
             : null
       },
       onPointerLeave: (event): void => {
-        // A mouse that pressed lets its rooms go as it leaves; a finger's lift, and a leave after a finger's press, do not
+        // A mouse that pressed lets its rooms go as it leaves; a finger's or a pen's lift, and a leave after their press, do not
         if (
-          event.pointerType !== 'touch' &&
-          lastPointerType.current !== 'touch'
+          event.pointerType === 'mouse' &&
+          lastPointerType.current === 'mouse'
         ) {
           setRooms(NO_ROOMS)
         }

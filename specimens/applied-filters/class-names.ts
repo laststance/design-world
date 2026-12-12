@@ -43,7 +43,7 @@ export const CHIP_CROSS_CLASS = 'text-base leading-none text-sky-200'
 /**
  * The room of a chip that a press has just removed: the same height and shape as a chip, drawn as a faint dashed
  * outline, with the chip's width as a style. It is no control, so the point that pressed the chip's cross holds nothing to
- * press until the pointer has left the row.
+ * press until the pointer is done with the row.
  */
 export const CHIP_ROOM_CLASS =
   'h-11 shrink-0 rounded-full border border-dashed border-white/15'

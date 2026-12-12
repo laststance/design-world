@@ -82,9 +82,11 @@ async function tapOn(target: Element | null): Promise<void> {
 /**
  * Presses the button with a pointer of a kind, and lets the pointer stay on the box.
  *
- * @param pointerType - `mouse` or `touch`.
+ * @param pointerType - `mouse`, `touch` or `pen`.
  */
-async function pressWith(pointerType: 'mouse' | 'touch'): Promise<void> {
+async function pressWith(
+  pointerType: 'mouse' | 'touch' | 'pen',
+): Promise<void> {
   const box = container.querySelector('[data-testid="box"]')
   await act(async () => {
     box?.dispatchEvent(
@@ -97,9 +99,11 @@ async function pressWith(pointerType: 'mouse' | 'touch'): Promise<void> {
 /**
  * Takes the pointer off the box: React tells of a leaving by the `pointerout` that goes to nothing.
  *
- * @param pointerType - `mouse` or `touch`.
+ * @param pointerType - `mouse`, `touch` or `pen`.
  */
-async function leaveWith(pointerType: 'mouse' | 'touch'): Promise<void> {
+async function leaveWith(
+  pointerType: 'mouse' | 'touch' | 'pen',
+): Promise<void> {
   const box = container.querySelector('[data-testid="box"]')
   await act(async () => {
     box?.dispatchEvent(
@@ -201,6 +205,41 @@ test('the box keeps the height it had for the press when its rooms go, and clear
   expect(container.querySelector('p')?.textContent).toBe('0 rooms')
   expect(heldHeight).toBe('96px')
   expect(box?.style.minHeight).toBe('')
+})
+
+test("a pen's lift, which is its leave, does not let the room go", async () => {
+  // Arrange
+  await act(async () => {
+    root.render(<Harness />)
+  })
+  await pressWith('pen')
+
+  // Act
+  await leaveWith('pen')
+
+  // Assert
+  expect(container.querySelector('p')?.textContent).toBe('1 rooms')
+})
+
+test("a key's click after a press outside that ended in no click, such as a scroll, keeps the finger's rooms", async () => {
+  // Arrange
+  await act(async () => {
+    root.render(<Harness />)
+  })
+  await pressWith('touch')
+
+  // Act
+  await act(async () => {
+    document.body.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }),
+    )
+    document.body.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, detail: 0 }),
+    )
+  })
+
+  // Assert
+  expect(container.querySelector('p')?.textContent).toBe('1 rooms')
 })
 
 test("a finger's lift does not let the room go", async () => {
