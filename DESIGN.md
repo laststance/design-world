@@ -245,10 +245,14 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   which made every change of page cost the main thread twice as much (#643: two hundred animations in each copy of the
   tree, against one for each open group now). A row of the first level stands under no name: it goes out at the top
   edge of the box that scrolls the tree, under the top bar or the menu's sections, and from the moment that edge
-  reaches its words until it has gone it draws a cover of its own over the part the edge leaves (a link's `::after`, a
-  group's name's `::before`), from keyframes on the same scroll timeline, written the same way (a handful of rows; a
-  view timeline on each of them was drawn a frame late too, #708). A press on such a row while it is covered opens
-  nothing, and the cover shows no hand. A cover is no fade: a tree at rest would often hold a row halfway through
+  reaches its words until it has gone it draws a cover of its own over the whole of itself (a link's `::after`, a
+  group's name's `::before`), which the box clips at its edge, from keyframes on the same scroll timeline (a handful of
+  rows; a view timeline on each of them was drawn a frame late too, #708). A cover never ends on the edge it hides the
+  words at: its top stands at the row's top, above the box's edge. A cover as tall as the part of the row under the edge
+  left the foot of the words in the box's first line of pixels whenever the rows were drawn a fraction of a pixel off
+  the place the cover's height was worked out for, which Chromium does once a finger or a wheel leaves the tree between
+  two whole pixels ("Decisions" under the menu's sections at rest after a swipe, #901). A press on such a row while it
+  is covered opens nothing, and the cover shows no hand. A cover is no fade: a tree at rest would often hold a row halfway through
   one, whose words read under 4.5:1 ("Rules"). The row keeps its place, its size and its look, so nothing else in the
   tree moves, and it stays in the page for the keyboard and a screen reader. The cover starts right of the group's 1px
   guide, which goes on down the panel through it. The band a cover draws is no part of the name above it: a press there

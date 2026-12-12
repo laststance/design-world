@@ -117,6 +117,24 @@ export function cutStretchOf(row: RowPlace, foot: number): CutStretch {
 }
 
 /**
+ * Turns a place of the scroll into the place of a keyframe: a percent of the scroll the keyframes span.
+ *
+ * {@link coverKeyframes} and {@link edgeCoverKeyframes} call it for each keyframe they write.
+ *
+ * @param scroll - The place of the scroll, in px of the box's `scrollTop`.
+ * @param scrollLength - The length of the scroll the keyframes span, from 0 (the box's `scrollHeight`).
+ * @returns The keyframe's place, no further than the end of the scroll.
+ *
+ * @example
+ * ```ts
+ * keyframePlaceOf(100, 1000) // => '10.0000%'
+ * ```
+ */
+function keyframePlaceOf(scroll: number, scrollLength: number): string {
+  return `${((Math.min(scroll, scrollLength) / scrollLength) * 100).toFixed(OFFSET_DECIMALS)}%`
+}
+
+/**
  * Writes the keyframes of a group's cover on the scroll of the box that holds the tree: over each stretch of the scroll
  * in which a row of the group is cut by the names' foot, the cover reaches from the foot to the row's own foot, so that
  * the part of the row the names leave is not drawn; everywhere else it has no height. The cover follows the row's foot
@@ -140,8 +158,6 @@ export function coverKeyframes(
   scrollLength: number,
   coverHeight: number,
 ): string {
-  const percentOf = (scroll: number): string =>
-    `${((Math.min(scroll, scrollLength) / scrollLength) * 100).toFixed(OFFSET_DECIMALS)}%`
   const ordered = stretches
     .filter((stretch) => stretch.to > 0)
     .toSorted((first, second) => first.from - second.from)
@@ -150,10 +166,47 @@ export function coverKeyframes(
   for (const { from, to, shownAtFrom } of ordered) {
     const start = Math.max(from, 0)
     const shownAtStart = shownAtFrom - (start - from)
-    frames += `${percentOf(start)}{transform:scaleY(${(shownAtStart / coverHeight).toFixed(OFFSET_DECIMALS)});animation-timing-function:linear}`
-    frames += `${percentOf(to)}{transform:scaleY(0);animation-timing-function:step-end}`
+    frames += `${keyframePlaceOf(start, scrollLength)}{transform:scaleY(${(shownAtStart / coverHeight).toFixed(OFFSET_DECIMALS)});animation-timing-function:linear}`
+    frames += `${keyframePlaceOf(to, scrollLength)}{transform:scaleY(0);animation-timing-function:step-end}`
   }
   return `${frames}100%{transform:scaleY(0)}`
+}
+
+/**
+ * Writes the keyframes of the cover a row of the first level draws over itself on the scroll of the box that holds the
+ * tree: over the stretch in which the box's top edge cuts the row, the cover is the whole row, and everywhere else it has
+ * no height. The box clips the part above its edge, so the reader sees the cover from the edge down to the row's foot,
+ * as a cover that followed the edge would show; but its own top stands at the row's top, as far above the edge as the
+ * row has gone, never at the edge itself. A cover as tall as the part under the edge left the words in the box's first
+ * line of pixels whenever the rows stood a fraction of a pixel off the place its height was worked out for, as Chromium
+ * draws a tree that a finger or a wheel left between two whole pixels: "Decisions" showed the foot of its letters under
+ * the menu's sections while the finger rested (#901).
+ *
+ * {@link edgeCoversStyle} calls it once for each row of the first level, whenever the tree is laid out anew.
+ *
+ * @param stretch - The stretch of the scroll in which the box's edge cuts the row ({@link cutStretchOf} at a foot of 0).
+ * @param scrollLength - The length of the scroll the keyframes span, from 0 (the box's `scrollHeight`).
+ * @returns The body of an `@keyframes` rule, whose places are percents of `scrollLength`.
+ *
+ * @example
+ * ```ts
+ * edgeCoverKeyframes({ from: 96, to: 126, shownAtFrom: 30 }, 4000)
+ * // => '0%{transform:scaleY(0);animation-timing-function:step-end}2.4000%{transform:scaleY(1);…'
+ * ```
+ */
+export function edgeCoverKeyframes(
+  stretch: CutStretch,
+  scrollLength: number,
+): string {
+  const none = '0%{transform:scaleY(0);animation-timing-function:step-end}'
+  // A row that has gone past the edge before the scroll can begin is never cut
+  if (stretch.to <= 0) {
+    return `${none}100%{transform:scaleY(0)}`
+  }
+  return (
+    `${none}${keyframePlaceOf(Math.max(stretch.from, 0), scrollLength)}{transform:scaleY(1);animation-timing-function:step-end}` +
+    `${keyframePlaceOf(stretch.to, scrollLength)}{transform:scaleY(0);animation-timing-function:step-end}100%{transform:scaleY(0)}`
+  )
 }
 
 /**
@@ -312,7 +365,7 @@ function edgePlaceOf(
 /**
  * Writes the style sheet of the covers that the rows of the first level draw over themselves: each row's keyframes on
  * the scroll of the box that holds it, over the stretch in which the box's top edge cuts it (no name stands above such
- * a row), from its foot up as far as the edge leaves it. It marks each such row with the number its rules use.
+ * a row), the whole row, which the box clips at its edge. It marks each such row with the number its rules use.
  *
  * {@link writeTreeCovers} calls it.
  *
@@ -341,7 +394,7 @@ function edgeCoversStyle(root: Document): string {
     text +=
       `[data-tree-edge-cover="${String(count)}"]::${part}{animation-name:tree-edge-cover-${String(count)};` +
       `animation-range:0px ${String(box.scrollHeight)}px}` +
-      `@keyframes tree-edge-cover-${String(count)}{${coverKeyframes([cutStretchOf(place, 0)], box.scrollHeight, place.height)}}`
+      `@keyframes tree-edge-cover-${String(count)}{${edgeCoverKeyframes(cutStretchOf(place, 0), box.scrollHeight)}}`
   }
   return text
 }
@@ -402,7 +455,9 @@ export const TREE_COVERS_LINE = [
   ),
   ...[
     cutStretchOf,
+    keyframePlaceOf,
     coverKeyframes,
+    edgeCoverKeyframes,
     scrollContainerOf,
     wordsOffsetOf,
     rowPlacesOf,

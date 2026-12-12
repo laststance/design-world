@@ -6,6 +6,7 @@ import { expect, onTestFinished, test } from 'vitest'
 import {
   coverKeyframes,
   cutStretchOf,
+  edgeCoverKeyframes,
   installTreeCovers,
   TREE_COVERS_LINE,
   writeTreeCovers,
@@ -470,7 +471,7 @@ function buildFirstLevel(rowTop: number): HTMLElement {
   return row
 }
 
-test('a row of the first level, under no name, covers itself from the scroll at which the top edge of its box reaches its words until it has gone', () => {
+test('a row of the first level, under no name, covers itself whole from the scroll at which the top edge of its box reaches its words until it has gone', () => {
   // Arrange
   const row = buildFirstLevel(50)
 
@@ -484,8 +485,53 @@ test('a row of the first level, under no name, covers itself from the scroll at 
   expect(style?.textContent).toBe(
     '[data-tree-edge-cover="1"]::after{animation-name:tree-edge-cover-1;animation-range:0px 4000px}' +
       '@keyframes tree-edge-cover-1{0%{transform:scaleY(0);animation-timing-function:step-end}' +
-      '2.4000%{transform:scaleY(0.7500);animation-timing-function:linear}' +
+      '2.4000%{transform:scaleY(1);animation-timing-function:step-end}' +
       '3.1500%{transform:scaleY(0);animation-timing-function:step-end}100%{transform:scaleY(0)}}',
+  )
+})
+
+test('the cover of a row of the first level is the whole row all the way through its cut, so that its top stands above the edge it hides the words at, never on it (#901)', () => {
+  // Arrange
+  const stretch = { from: 14, to: 48, shownAtFrom: 34 }
+
+  // Act
+  const frames = edgeCoverKeyframes(stretch, 1000)
+
+  // Assert
+  expect(frames).toBe(
+    '0%{transform:scaleY(0);animation-timing-function:step-end}' +
+      '1.4000%{transform:scaleY(1);animation-timing-function:step-end}' +
+      '4.8000%{transform:scaleY(0);animation-timing-function:step-end}' +
+      '100%{transform:scaleY(0)}',
+  )
+})
+
+test('a row of the first level already cut where the scroll begins is covered whole from the first place of the scroll', () => {
+  // Arrange
+  const stretch = { from: -10, to: 20, shownAtFrom: 30 }
+
+  // Act
+  const frames = edgeCoverKeyframes(stretch, 1000)
+
+  // Assert
+  expect(frames).toBe(
+    '0%{transform:scaleY(0);animation-timing-function:step-end}' +
+      '0.0000%{transform:scaleY(1);animation-timing-function:step-end}' +
+      '2.0000%{transform:scaleY(0);animation-timing-function:step-end}' +
+      '100%{transform:scaleY(0)}',
+  )
+})
+
+test('a row of the first level that has gone past the edge before the scroll can begin gets no cover', () => {
+  // Arrange
+  const stretch = { from: -50, to: -20, shownAtFrom: 30 }
+
+  // Act
+  const frames = edgeCoverKeyframes(stretch, 1000)
+
+  // Assert
+  expect(frames).toBe(
+    '0%{transform:scaleY(0);animation-timing-function:step-end}100%{transform:scaleY(0)}',
   )
 })
 
