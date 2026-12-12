@@ -268,6 +268,31 @@ test(
   },
 )
 
+// protects=a link that a press never gives the focus, as Safari on a Mac gives a clicked link none, is not named for a focus on the page body that stood there before the click (#874: the docs layout's outline links), while the jump that throws the window is still named; fails_when=a link that never held the focus is named for dropping it, or its jump goes unnamed; no_claim=a link that takes the focus, whose fall the link read above names
+test(
+  'the link read passes a link that a press never gave the focus, whose jump leaves the focus on the body where it stood, and still names the jump that throws the window',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const far = '<p id="far">The place</p>'
+    // A press down that is called off gives the link no focus, as Safari's click on a Mac gives it none
+    const neverFocused = tallPageAround(
+      '<a href="#far" onmousedown="event.preventDefault()">Show the result</a>',
+      far,
+    )
+
+    // Act
+    const faults = await faultsOfBuiltPage(page, neverFocused, 'links')
+
+    // Assert
+    expect(faults).toEqual([
+      expect.stringMatching(
+        /^a "Show the result" leads inside the page and rests -\d+px from where it stood \(the window scrolled \d+px\)$/u,
+      ),
+    ])
+  },
+)
+
 // protects=the control read names a button that inserts a line above itself so that the point of the press leaves it, a button that sends the focus to a far field and scrolls the window, a button that a line above it moves 20px over a transition while the point stays inside it, and a check box that its tick lowers 1.5px, once the page rests (#657), and passes a button whose line has its room from the start; fails_when=a control that moved 23px (the dialog's Delete) passes, a move that a read at 100ms sees only part of passes, or a room that was reserved is named; no_claim=a move smaller than the 1px of a sub-pixel layout
 test(
   'the control read names a button that a line inserted above it moves from under the pointer, a button that scrolls the window, and a button or a check box that rests even 1.5px from where it stood, and passes a button whose line has its room reserved',
@@ -310,6 +335,66 @@ test(
     ])
     expect(sinking).toEqual([
       'button "Select Parcel 2041" was pressed and rests 2px from where it stood (the window scrolled 0px)',
+    ])
+  },
+)
+
+// protects=the first read of a press is taken 100ms after the press on the page's own clock, so that a test process that a loaded machine holds up still reads that moment (#874: on this Mac the confirm modal's Delete was read after its 200ms close had ended, and the read named the row's Delete it had covered); fails_when=a read made late reads the page as it stands then, or a destructive control that lies under the point at 100ms goes unnamed; no_claim=how late a page's own timers fire on a loaded machine
+test(
+  'the control read takes the first read 100ms after the press on the page clock, so that a test process held up names no Delete that a closing dialog covered then, and still names one that lay under the point',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const dialog = (closing: string): string =>
+      `<body style="margin: 0; font: 16px/22px sans-serif"><h2 id="title" tabindex="-1">Files</h2><button type="button" style="position: fixed; top: 300px; left: 500px; width: 240px; height: 40px">Delete Launch checklist</button><div id="dialog" style="position: fixed; inset: 0; background: rgb(0 0 0 / 0.3)"><button type="button" onclick="${closing}" style="position: absolute; top: 300px; left: 500px; width: 240px; height: 40px">Delete</button></div></body>`
+    // The dialog goes 250ms after its Delete, as a dialog's closing fade ends, and hands the focus to the page's heading
+    const closesLate = dialog(
+      "setTimeout(() => { document.getElementById('dialog').hidden = true; document.getElementById('title').focus({ preventScroll: true }) }, 250)",
+    )
+    const closesAtOnce = dialog(
+      "document.getElementById('dialog').hidden = true; document.getElementById('title').focus({ preventScroll: true })",
+    )
+    // A test process that a loaded machine holds up: each of its waits lasts 300ms more than it asks for
+    const heldUp = new Proxy(page, {
+      get(target, property): unknown {
+        // Only the wait is held up; everything else is the page's own
+        if (property === 'waitForTimeout') {
+          return async (timeoutMs: number): Promise<void> => {
+            await target.waitForTimeout(timeoutMs + 300)
+          }
+        }
+        const value: unknown = Reflect.get(target, property, target)
+        return typeof value === 'function' ? value.bind(target) : value
+      },
+    })
+    await page.setViewportSize(LAPTOP_WINDOW)
+
+    // Act
+    const late = await readPresses(
+      pageSurface(heldUp),
+      async () => {
+        await page.setContent(closesLate)
+      },
+      'controls',
+      'mouse',
+      'arrival',
+      { kind: 'every' },
+    )
+    const atOnce = await readPresses(
+      pageSurface(heldUp),
+      async () => {
+        await page.setContent(closesAtOnce)
+      },
+      'controls',
+      'mouse',
+      'arrival',
+      { kind: 'every' },
+    )
+
+    // Assert
+    expect(late.faults).toEqual([])
+    expect(atOnce.faults).toEqual([
+      'pressing button "Delete" leaves button "Delete Launch checklist" under the pointer',
     ])
   },
 )
@@ -393,6 +478,61 @@ test(
     expect(faults).toEqual([
       'button "Save" was pressed and rests 44px from where it stood (the window scrolled 0px)',
     ])
+  },
+)
+
+// protects=a press that opens a specimen's overlay (`data-specimen-overlay`, the mark the stage's Escape reads) over the whole window, or one that holds the page behind it out of reach, has it put away by Escape, as a reader closes what is open, and the controls after it are pressed on the same load and judged (#868: a fresh load for each of the tabbed table's row menus, the rule editor's lists and the lightbox's viewer took half of a part's 200s in WebKit on CI); fails_when=a control after such an overlay waits for a fresh load, or its fault goes unnamed; no_claim=a layer with no such mark, which still sends the controls after it to a fresh load
+test(
+  'the control read puts away with Escape an overlay that a press opened over the whole window or over a page it holds out of reach, and presses the controls after it on the same load',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const overlaid = tallPageAround(
+      `<button type="button" onclick="const menu = document.getElementById('menu'); menu.hidden = false; menu.setAttribute('data-open', ''); document.getElementById('rename').focus()" style="height: 40px">Open the menu</button><p id="note" style="margin: 0"></p><button type="button" onclick="document.getElementById('note').innerHTML = 'Saved to the shelf.<br>Nothing else changed.'" style="height: 40px">Save</button><button type="button" style="height: 40px">Keep</button>`,
+      `<div id="menu" hidden data-specimen-overlay="" onkeydown="if (event.key === 'Escape') { this.hidden = true; this.removeAttribute('data-open') }" style="position: fixed; inset: 0; background: rgb(0 0 0 / 0.3)"><button type="button" id="rename">Rename</button></div>`,
+    )
+    // A dialog that holds the page behind it out of reach (`inert`), as a modal dialog does, and covers nothing
+    const holdingOut = tallPageAround(
+      `<main id="behind"><button type="button" onclick="const viewer = document.getElementById('viewer'); viewer.hidden = false; viewer.setAttribute('data-open', ''); document.getElementById('behind').inert = true; document.getElementById('next').focus()" style="height: 40px">Open the viewer</button><p id="note" style="margin: 0"></p><button type="button" onclick="document.getElementById('note').innerHTML = 'Saved to the shelf.<br>Nothing else changed.'" style="height: 40px">Save</button></main>`,
+      `<div id="viewer" hidden data-specimen-overlay="" onkeydown="if (event.key === 'Escape') { this.hidden = true; this.removeAttribute('data-open'); document.getElementById('behind').inert = false }" style="position: fixed; top: 0; left: 0; width: 200px"><button type="button" id="next">Next image</button></div>`,
+    )
+    await page.setViewportSize(LAPTOP_WINDOW)
+    let overlaidLoads = 0
+    let holdingOutLoads = 0
+
+    // Act
+    const overlaidRead = await readPresses(
+      pageSurface(page),
+      async () => {
+        overlaidLoads += 1
+        await page.setContent(overlaid)
+      },
+      'controls',
+      'mouse',
+      'arrival',
+      { kind: 'every' },
+    )
+    const holdingOutRead = await readPresses(
+      pageSurface(page),
+      async () => {
+        holdingOutLoads += 1
+        await page.setContent(holdingOut)
+      },
+      'controls',
+      'mouse',
+      'arrival',
+      { kind: 'every' },
+    )
+
+    // Assert
+    expect(overlaidRead.faults).toEqual([
+      'button "Save" was pressed and rests 44px from where it stood (the window scrolled 0px)',
+    ])
+    expect(overlaidLoads).toBe(1)
+    expect(holdingOutRead.faults).toEqual([
+      'button "Save" was pressed and rests 44px from where it stood (the window scrolled 0px)',
+    ])
+    expect(holdingOutLoads).toBe(1)
   },
 )
 

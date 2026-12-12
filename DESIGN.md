@@ -780,9 +780,12 @@ its heading has come up to the line a press on its link scrolls it to (the page'
 own `scroll-margin-top`: Read and Used for land 96px lower than the article's headings, so a line of 72px alone left
 the mark on the part before them); before any has, the first part is, and at the end of the page the last. A press on a
 link marks it at once and holds the mark while the page scrolls there, so that the mark does not run through the parts
-in between, until the heading arrives at its line, the scroll the press started ends, or the reader's own wheel,
-finger, key or Back takes over; the end of a scroll from before the press is not that end, nor is the end of the page
-when the part could not come up to its line (a short last part in a tall window). The wheel, a finger and the keyboard
+in between, until the heading arrives at its line or the reader's own wheel, finger, key or Back takes over. The end
+of a scroll (`scrollend`) ends no hold: WebKit on Linux sent the end of the scroll from before the press 300px short of
+the part while the press's own scroll went on, and the mark ran through the parts between; a page that stops at its end
+before a short last part comes up to its line still shows the part the reader asked for. An end only has the parts read
+again a frame later: in the task of a scroll's end WebKit drew Read's section 27px low, and the mark went to the part
+above for a frame (#881, `features/decision/decision-contents.test.ts`). The wheel, a finger and the keyboard
 move the mark as they scroll, and nothing of it moves but the mark itself. The page decision names its first layout "Scrollspy",
 and its contents were a column that marked nothing (#813, the review's `pr747-dr-101`): a page that is its own specimen
 shows the thing its switch names. `tests/site/decision-page.spec.ts` scrolls the page with a wheel, a finger and the
@@ -916,7 +919,9 @@ width (`features/page-opening/page-opening.css`), set at the left (`page-opening
     (`data-filter-search`), and an inline line right after the island's markup (`EARLY_PRESS_LINE`,
     `keepPressesUntilTheIslandComes`) writes a press made before the island into the address and the marks: the tiles
     show the filter at once, the server's controls hide as on a filtered address, and the island comes with the
-    filter chosen. A link to the filter's address was not taken: the tiles are filtered by script alone, so with no
+    filter chosen. As the island's own write does, the line writes nothing once Back has put another page's address in
+    the bar before the router swaps that page in (#892: a tap then wrote `?origin=trial` over an entry's
+    `?variant=`). A link to the filter's address was not taken: the tiles are filtered by script alone, so with no
     script a link reloads the same whole list, and with script it reloads the page on a slow line where the line answers
     at once. `tests/site/variants-early-press.spec.ts` holds the island's module back and presses Trial, and picks an
     area.
@@ -1766,16 +1771,24 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   reaches its name: under the specimen, after it in the page's order, a band holds one pill, an arrow and the entry's
   title, which opens the entry's page on the same variant (`?variant=<id>`). The band takes none of the specimen's room:
   it stands after the specimen, so the specimen keeps its place, its first Tab stop and its window, and a short static
-  sample ends 76px above the window's foot, so that the pill stands in the first window. It is
-  drawn over every layer of the specimen (a modal's backdrop covers the whole window), and only the pill takes a press;
-  the band is a `nav` named "Design World", so that axe finds the page's content in landmarks. A page drawn as the stage
-  frames it (a token or `?framed`: the stage's frame, the stills and their trees) has none of it, since the entry page
-  says the name above the stage: the specimen host renders it only on a page opened on its own (`SpecimenEntryLink.tsx`).
-  A Tab out of an open popup lands on Base UI's focus guard, which hands the focus on to the pill inside its own focus
-  event: the Tab key's reveal (`revealFocusedElements` of `specimens/focus-reveal.ts`) brings in only the element that
-  still holds the focus, since bringing the guard in afterwards scrolled the page away from the pill. The pill is the
-  site's, 44px high as every control of a specimen page is in every window, a shade lighter under a pointer, darker
-  pressed, with the double ring of the focus mark. `tests/site/specimen-entry-link.spec.ts`.
+  sample ends 76px above the window's foot, so that the pill stands in the first window. The band is a `nav` named
+  "Design World", so that axe finds the page's content in landmarks.
+  - **The pill lies over no layer of the specimen, and where both cannot be seen the layer wins** (#886). The band is
+    drawn in the page's flow, under every layer of the specimen, so that no dialog, sheet or bar fixed to the window ever
+    has the pill drawn or pressed over one of its controls. And it leaves the page (`hidden`, so no Tab stop and no
+    room) while a layer holds the page, its scroll locked as an open dialog locks it, or while a layer fixed to the
+    window stands where the pill would stand at the page's end (`watchEntryLinkRoom` of `specimens/entry-link-room.ts`,
+    which reads the page again at each change of it): a pill under a layer is a target no finger or key can reach.
+    Gone, the band adds no room either: in Firefox, which scrolls a control at the window's foot into its padded window,
+    the 76px of the band had let a press on "Manage cookies" lift the cookie specimens' top bar out of the window and
+    bring the pill, then drawn over every layer, under the dialog's "Save choices". A page drawn as the stage
+    frames it (a token or `?framed`: the stage's frame, the stills and their trees) has none of it, since the entry page
+    says the name above the stage: the specimen host renders it only on a page opened on its own (`SpecimenEntryLink.tsx`).
+    A Tab out of an open popup lands on Base UI's focus guard, which hands the focus on to the pill inside its own focus
+    event: the Tab key's reveal (`revealFocusedElements` of `specimens/focus-reveal.ts`) brings in only the element that
+    still holds the focus, since bringing the guard in afterwards scrolled the page away from the pill. The pill is the
+    site's, 44px high as every control of a specimen page is in every window, a shade lighter under a pointer, darker
+    pressed, with the double ring of the focus mark. `tests/site/specimen-entry-link.spec.ts`.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
 - **A phone's stage has a still of its own width, for every variant** (the review of #133, `pr133-dr-3`, and #143, `V9`).
   The stage of an entry lays a specimen out at its own width on a 390px screen (342px) and never scales the window down,
@@ -1953,7 +1966,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   back to itself once the browser has jumped (`keepFocusOnLink` of `specimens/fragment-links.ts`); a header that one at
   a time opens below an open one is held in place while the section above folds (`holdInPlace` of
   `specimens/summary-place.ts`); a line that a press writes keeps its longest sentence's room (the off canvas State box,
-  the cookie answer line, the parcel list's message, the check answers' send box), and so does a row that a choice
+  the cookie answer line, the parcel list's message, the check answers' send box), a mark that stands beside the words
+  counted (the one card's refusal took three lines beside its cross where the card kept two, and the Provider choice
+  under the card went 20px down as it came, #880), and so does a row that a choice
   writes into (every triage lane row says its next step, every block of the focus frame keeps the room of Read); a row of
   removable items keeps a removed item's place, empty and dashed, so that Restore stays where it was (the pills, the
   tags, the token field's recipients); a part whose rows a press reorders takes `overflow-anchor: none` (the CSS grid's
@@ -1965,7 +1980,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   (`handFocusWherePressed` of `specimens/shared/hand-focus.ts`: the toast's Put back slid the page 486px to the row it
   put back); a press that makes a page shorter keeps its height as room at the foot (a static specimen's document,
   `specimens/summary-place.ts`, and a React panel, `holdHeight` of `specimens/shared/hold-height.ts`: the checklist set
-  aside took the cards 387px down at the page's end); parts that a choice swaps stand in one grid cell, the unseen ones
+  aside took the cards 387px down at the page's end), and a table keeps its room for a page of fewer rows, so that the
+  pager under it stays under the pointer (Safari has no scroll anchoring, and 25 rows to 5 took the sortable table's page
+  size field 480px up, #874); parts that a choice swaps stand in one grid cell, the unseen ones
   `visibility: hidden` (the colour roles, the role swatches' sentences, the confirmation's gate line, the clickable
   cards' answer line); a page whose
   parts a press opens below the window's top takes `overflow-anchor: none` (the avatar group, the outline view, the
@@ -1991,10 +2008,20 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `preventScroll` said once a real click came first, and Clear note dropped 173px under a mouse and 241px under a
   finger, #850); and a hold that keeps a pressed header under the pointer ends at a scroll it did not make, since at
   the page's top, where it cannot take the fold back, it ran its 90 frames and pulled every later scroll back (the
-  accordion's next header stayed low, and its own press lifted it 43px in WebKit on Linux, #850). Test:
+  accordion's next header stayed low, and its own press lifted it 43px in WebKit on Linux, #850); and a part that slides
+  out of sight goes out of sight with its slide's last frame, its `visibility` turning in the same transition, never on
+  a timer of the slide's length, which an engine may run after the slide has ended (the phone's off canvas panel stood
+  slid out but drawn, and its Close rested 256px to the side in Firefox, #869). Test:
   `tests/site/specimen-presses.spec.ts`, every
   specimen page by a mouse at 1280px and a finger at 390px in each state of `tests/site/specimen-press-states.ts`, with
-  the proof of each state on a page built wrong in that one way.
+  the proof of each state on a page built wrong in that one way. The read waits for the mark each load sets by the
+  page's own `MutationObserver`, never by `expect`, which asks again every 500ms once its first 270ms are over and so
+  saw a page ready up to half a second late on each of the some 70 loads of a part; it reads an entry's stage once the
+  page's arrival is over; and on arrival, by a mouse, it puts away with Escape a specimen's overlay that a press opened,
+  as a reader with a keyboard closes what is open, where it loaded the page afresh for each control after it (#868; a
+  finger has no Escape, and its read still loads the page afresh). Its first read is kept by the
+  page 100ms after the pointer lets go, on the page's own clock: a test process that a loaded Mac held up read the
+  confirm modal after its 200ms close and named the row's Delete that the dialog had covered (#874).
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue
   #504). The room that keeps a press from moving the page showed as empty space at rest on two specimens: the chat
   launcher's page held 31rem for its open panel, most of it empty, with the tile at the fold and "Save my list" out of
@@ -2152,8 +2179,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   round 3, `pr242-vl-102`). Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`
   and `tests/site/menu-bar-extra.spec.ts`. Only a focus that the pressed control held can fall: Safari gives a pressed
   button no focus, so in WebKit the Fitts target and the feed's new items banner went with the focus on the page body
-  before the press as after it, while Enter on either hands it on in every engine (#850). The press sweep judges a fall
-  only where the control held the focus through its press (`noteFocusOfPress` of `tests/site/specimen-presses.ts`). A notice that is
+  before the press as after it, while Enter on either hands it on in every engine (#850), and Safari on a Mac gives a
+  clicked link none either (the docs layout's outline links, #874). The press sweep judges a fall only where the control
+  or the link held the focus through its press (`noteFocusOfPress` of `tests/site/specimen-presses.ts`). Try again,
+  which goes with the failure it answers, hands the focus to the notices it reloads (the pull to refresh notice board's,
+  where Firefox left it on the body after a tap, #874). A notice that is
   answered (a cookie notice's card, bar or dialog) hands the focus to the control that brings it back ("Cookie
   settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`, which `ConsentPage` calls
   once for all nine variants; a dialog gives the focus back to nothing where the notice ends, `finalFocus` false);
