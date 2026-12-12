@@ -93,7 +93,8 @@ for (const width of [342, 390, 768, 1280]) {
       const afterBack = await shownBands(page)
 
       // Assert
-      expect(stops).toBe(5)
+      // The specimen's five and the link to its entry that ends the page opened on its own (#492)
+      expect(stops).toBe(6)
       expect(afterOne).toEqual(['Fresh mixes Listen'])
       expect(afterTwo).toEqual(['No content supplied'])
       expect(afterBack).toEqual(['Fresh mixes Listen'])

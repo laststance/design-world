@@ -616,7 +616,10 @@ test.describe('the notification center', () => {
       const panel = await boxOf(
         page.getByRole('dialog', { name: 'Notifications' }),
       )
-      const windowBox = await boxOf(page.locator('nav').locator('xpath=..'))
+      // The specimen's own rail, not the band under the specimen that links its entry
+      const windowBox = await boxOf(
+        page.locator('nav:not(.specimen-entry)').locator('xpath=..'),
+      )
       const isInside = isWithin(panel, windowBox)
       insets.push(`${String(size.width)}: ${String(isInside)}`)
     }
