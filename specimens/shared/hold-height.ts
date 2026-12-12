@@ -5,8 +5,8 @@
  * its end, the scroller then pulls its content down, and where the shorter part stands above the pressed control, the
  * control rises: either way the page moves under the pointer that pressed (`DESIGN.md`, "A press holds in every state
  * of its specimen", #657). The element keeps the room as empty space at its foot until {@link releaseHeight} lets it go,
- * when the next state draws its own height. The chunking test's Reset, the onboarding checklist's Dismiss and the
- * inspector's section folds call it from their click handlers.
+ * when the next state draws its own height. The chunking test's Reset, the onboarding checklist's Dismiss, the
+ * inspector's section folds and the sortable table's pager call it from their click handlers.
  *
  * @param element - The element whose height stays; nothing happens when there is none.
  *
