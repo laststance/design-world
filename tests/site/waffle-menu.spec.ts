@@ -531,10 +531,9 @@ test('every state of the Apps button and its panel is named on the key, each wit
   await openPage(page)
 
   // Assert
-  // The section is found by its attribute: a role with a name makes Playwright read the reflected ARIA properties of the
-  // page's dialog, which crashes Firefox's content process (Mozilla bug 2090055)
   const names = await page
-    .locator('section[aria-labelledby="states-heading"] h3')
+    .getByRole('region', { name: 'States' })
+    .getByRole('heading', { level: 3 })
     .allTextContents()
   expect(names).toEqual([
     'Closed',

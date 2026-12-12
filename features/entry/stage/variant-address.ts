@@ -48,8 +48,8 @@ let linkToPlaceOnItsWay: LinkToPlace | null = null
  * at once) and one a script called off moves nowhere, so their mark ends with that task, as does the mark of a press
  * the browser follows in another tab. A press the browser follows itself in this tab moves there in its own task in
  * Chromium and WebKit, and in a task of its own that the press posts in Firefox, so its mark ends with the task after
- * the press's. A mark ends itself only, never a later one, and the move ends it as it comes
- * ({@link keepSamePageHistoryInPlace}).
+ * the press's. A mark ends itself only, never a later one, and the move ends it with the task the move comes in, in
+ * which Firefox 162 fires the move's popstate twice ({@link keepSamePageHistoryInPlace}).
  *
  * The click listener of {@link keepSamePageHistoryInPlace} calls it for a press that moves this tab to a place on the
  * page, and {@link keepSamePageLinksInPlace} for a link it hands to the browser.
@@ -572,12 +572,21 @@ export function keepSamePageHistoryInPlace(view: Window): () => void {
       // state (a place the browser moved to before the stage was there): the link keeps a switch on its way, which
       // then writes into the new entry
       if (move instanceof PopStateEvent) {
+        const mark = linkToPlaceOnItsWay
         const isLinkToPlace =
-          move.state === null &&
-          linkToPlaceOnItsWay?.href === view.location.href
-        linkToPlaceOnItsWay = null
+          move.state === null && mark?.href === view.location.href
         // The move a link to a place makes is no Back or Forward, so only the other moves are counted
-        if (!isLinkToPlace) {
+        if (isLinkToPlace) {
+          // Firefox 162 fires the popstate of that one move twice in one task: the mark lasts to the end of the task,
+          // so that the second is the same move, and a Back to that address later is counted
+          view.setTimeout(() => {
+            // A later link's mark is that one's to end
+            if (linkToPlaceOnItsWay === mark) {
+              linkToPlaceOnItsWay = null
+            }
+          }, 0)
+        } else {
+          linkToPlaceOnItsWay = null
           historyMoveCount += 1
         }
       }

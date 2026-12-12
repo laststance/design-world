@@ -111,6 +111,86 @@ test("a specimen page drawn as the stage frames it, and the stage's frame on the
   await expect(frame.locator('.specimen-entry-link')).toBeHidden()
 })
 
+// protects=the pill lies over no control of a layer, and where both cannot be seen the layer wins (#886): a bar fixed to
+// the window's foot keeps its control and the pill leaves, and comes back when the bar goes; fails_when=the pill is drawn
+// or pressed over the bar's control, stays covered under it, or never comes back; no_claim=every specimen page, which
+// the touch and keyboard sweeps read
+test("a layer fixed to the window's foot where the pill stands keeps its control, and the pill leaves until the layer goes", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, '/specimens/divider--states')
+  const link = page.locator('.specimen-entry-link')
+  await expect(link).toBeInViewport()
+
+  // Act
+  // A page built wrong: a bar fixed to the window's foot, its button where the pill stands
+  await page.evaluate(() => {
+    const bar = document.createElement('div')
+    bar.id = 'built-wrong-bar'
+    bar.style.cssText =
+      'position: fixed; inset: auto 0 0 0; height: 120px; background: #222;'
+    const button = document.createElement('button')
+    button.textContent = 'Undo'
+    button.style.cssText =
+      'position: absolute; left: 16px; bottom: 16px; width: 200px; height: 44px;'
+    bar.append(button)
+    document.body.append(bar)
+  })
+  await expect(link).toBeHidden()
+  const buttonOnTop = await page.evaluate(() => {
+    const button = document.querySelector('#built-wrong-bar button')
+    const box = button?.getBoundingClientRect() ?? new DOMRect()
+    return (
+      document.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2,
+      ) === button
+    )
+  })
+  await page.evaluate(() => {
+    document.querySelector('#built-wrong-bar')?.remove()
+  })
+
+  // Assert
+  expect(buttonOnTop).toBe(true)
+  await expect(link).toBeVisible()
+})
+
+// protects=while a dialog holds the page (its scroll locked) the pill is out of the way, and it adds no room a browser
+// could scroll into view (#886: Firefox lifted the cookie specimens' top bar out of the window); fails_when=the pill
+// stays while the page is held, or never comes back; no_claim=which element a dialog locks
+test('a layer that holds the page takes the pill and its room out of the page, and they come back when it lets go', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, '/specimens/drawer--push')
+  const link = page.locator('.specimen-entry-link')
+  const roomOfThePage = async (): Promise<number> =>
+    page.evaluate(
+      () => document.documentElement.scrollHeight - window.innerHeight,
+    )
+  const roomBefore = await roomOfThePage()
+
+  // Act
+  // A page built wrong: its scroll locked as an open dialog locks it
+  await page.evaluate(() => {
+    document.body.style.overflowY = 'hidden'
+    document.body.style.overflowX = 'hidden'
+  })
+  await expect(link).toBeHidden()
+  const roomWhileHeld = await roomOfThePage()
+  await page.evaluate(() => {
+    document.body.removeAttribute('style')
+  })
+
+  // Assert
+  expect([roomBefore, roomWhileHeld]).toEqual([76, 0])
+  await expect(link).toBeVisible()
+})
+
 test.describe('on a touch screen', () => {
   test.use({
     viewport: { width: 390, height: 844 },
@@ -118,17 +198,21 @@ test.describe('on a touch screen', () => {
     hasTouch: true,
   })
 
-  // protects=a finger reaches the name from a specimen page, also over a modal's backdrop, which covers the whole
-  // window (#492); fails_when=the pill is under 44px or a layer of the specimen covers it; no_claim=every specimen page,
-  // which the touch sweep reads
-  test('the pill is a 44px target that a tap reaches, also on a page whose modal covers the window', async ({
+  // protects=a finger reaches the name from a specimen page once its modal has closed, and the modal's backdrop never
+  // has the pill over it (#492, #886); fails_when=the pill shows while the modal holds the page, is under 44px, or a layer
+  // covers it after the modal closes; no_claim=every specimen page, which the touch sweep reads
+  test('the pill is gone while a modal holds the page, and once it closes the pill is a 44px target that a tap reaches', async ({
     page,
   }) => {
     // Arrange
     await openSpecimen(page, '/specimens/modal--confirm')
     const link = page.locator('.specimen-entry-link')
+    await expect(page.getByRole('alertdialog')).toBeVisible()
+    const whileOpen = await link.isVisible()
 
     // Act
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('alertdialog')).toBeHidden()
     await link.scrollIntoViewIfNeeded()
     const pill = await link.evaluate((element) => {
       const box = element.getBoundingClientRect()
@@ -141,6 +225,7 @@ test.describe('on a touch screen', () => {
     await link.tap()
 
     // Assert
+    expect(whileOpen).toBe(false)
     expect(pill).toEqual({ height: 44, isReached: true })
     await expect(page).toHaveURL(
       '/atlas/components/modal?variant=modal--confirm',

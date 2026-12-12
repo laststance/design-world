@@ -278,6 +278,9 @@ test.describe('the colour picker, Notebook accent colour', () => {
     const atPress = await thumb.getAttribute('aria-valuetext')
     const wasDragging = await thumb.getAttribute('data-dragging')
     await page.mouse.move(box.x + box.width + 80, box.y + box.height + 80)
+    // React writes a pointer's move in a task of its own after the move's event (a press, in the event itself): the read
+    // waits for the page's answer to the move, which a loaded runner read before it came (#881)
+    await expect(thumb).not.toHaveAttribute('aria-valuetext', atPress ?? '')
     const atEdge = await thumb.getAttribute('aria-valuetext')
     await page.mouse.up()
 
@@ -1111,8 +1114,9 @@ test.describe('the chart, Sales three ways', () => {
   }) => {
     // Arrange
     await openSpecimen(page, PAGES.chart)
-    // Asked by its title's id: Firefox 1.65 crashes when a locator by role reads the name of a box named by aria-labelledby
-    const line = page.locator('[aria-labelledby="sp-line-title"]')
+    const line = page.getByRole('group', {
+      name: 'Line chart: loaves sold, Monday to Saturday',
+    })
 
     // Act
     const dashed = await line

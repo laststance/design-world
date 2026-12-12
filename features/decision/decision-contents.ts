@@ -240,11 +240,11 @@ function placeOf(browserWindow: Window, heading: HTMLElement): PlacedHeading {
  * marked link in view as the mark moves ({@link revealMarkInTheRow}), and which is gone whole while the end of the
  * reading part pushes it up behind the bar ({@link showTheBandWholeOrNone}). A press on a link marks that link at once and holds the mark there while the page scrolls to
  * its part, so that the mark does not run through the parts in between (the Scrollspy entry's checks); the hold ends once
- * the part's heading has arrived at its line, when the scroll the press started ends, or at the reader's own wheel,
- * finger, key or Back, whichever comes first. The end of a scroll from before the press, which WebKit and Firefox can
- * send just after it, is not that end (the page stands where the press found it), nor is the end of the page when the
- * part could not come up to its line (a short last part in a tall window): the press names the part the reader asked
- * for.
+ * the part's heading has arrived at its line, or at the reader's own wheel, finger, key or Back, whichever comes first.
+ * The end of a scroll ends no hold: browsers send the end of a scroll from before the press after the press's own scroll
+ * has begun (WebKit on Linux in the middle of it), and a page that stops at its end before a short last part comes up to
+ * its line still shows the part the reader asked for. A `scrollend` only has the part read again a frame later, where
+ * WebKit draws it in its place (#881).
  *
  * {@link DecisionPage} runs it once per page load from its bundled script. One listener on the window and the document
  * hears every page the router brings in, and each page is marked as it arrives (`astro:page-load`); a page with no
@@ -263,7 +263,6 @@ export function installDecisionContents(browserWindow: Window): () => void {
   const listeners = new AbortController()
   const { signal } = listeners
   let pressedLink: HTMLAnchorElement | null = null
-  let scrollAtPress = 0
   let isMarkAsked = false
   let isRevealAsked = false
 
@@ -320,18 +319,6 @@ export function installDecisionContents(browserWindow: Window): () => void {
     browserWindow.innerHeight + browserWindow.scrollY >=
     document.documentElement.scrollHeight - PAGE_END_TOLERANCE_PX
 
-  const isPressedPartOutOfReach = (): boolean => {
-    const heading = contentsRowsOf(document).find(
-      ({ link }) => link === pressedLink,
-    )?.heading
-    // No press holds the mark, or the page that holds its part is gone
-    if (heading === undefined) {
-      return false
-    }
-    const place = placeOf(browserWindow, heading)
-    return isAtPageEnd() && place.top > place.landing + LANDED_TOLERANCE_PX
-  }
-
   const giveTheMarkBack = (): void => {
     // Only a press holds the mark, and only the reader's own scroll or Back takes it from the press
     if (pressedLink === null) {
@@ -375,24 +362,12 @@ export function installDecisionContents(browserWindow: Window): () => void {
       signal,
     })
   }
-  browserWindow.addEventListener(
-    'scrollend',
-    () => {
-      // The end of a scroll from before the press, which a browser can send just after it, ends where the press found
-      // the page: it leaves the hold in place
-      if (pressedLink !== null && browserWindow.scrollY === scrollAtPress) {
-        return
-      }
-      // A part the page ended before it could bring up to its line is still the one the reader asked for
-      if (isPressedPartOutOfReach()) {
-        return
-      }
-      // A scroll that ends, even one a wheel cut short, gives the mark back to the part on screen
-      pressedLink = null
-      mark()
-    },
-    { signal },
-  )
+  // The end of a scroll has the parts read again a frame later: in the task of a scroll's end WebKit drew a part 27px
+  // below its place, where it stood a frame later, so the frame after the end is where a pressed part is seen to arrive
+  browserWindow.addEventListener('scrollend', markInTheNextFrame, {
+    passive: true,
+    signal,
+  })
   document.addEventListener(
     'click',
     (event) => {
@@ -405,7 +380,6 @@ export function installDecisionContents(browserWindow: Window): () => void {
         return
       }
       pressedLink = link
-      scrollAtPress = browserWindow.scrollY
       mark()
     },
     { signal },

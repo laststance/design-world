@@ -76,10 +76,8 @@ function stateLine(page: Page): Locator {
  * @returns The bar.
  */
 function menuBar(page: Page): Locator {
-  // The bar is found by its attributes: a role with a name makes Playwright read the reflected ARIA properties of the
-  // page's other sections, which crashes Firefox's content process (Mozilla bug 2090055)
   return page
-    .locator('section[aria-label="A screen with a menu bar along its top"]')
+    .getByRole('region', { name: 'A screen with a menu bar along its top' })
     .locator('> div')
     .first()
 }
@@ -100,9 +98,8 @@ interface Placed {
  * @returns The controls in the order of the page.
  */
 async function placedControls(page: Page): Promise<Placed[]> {
-  // The buttons are found by their tag: a role query on them, read together with the page's own world, crashes Firefox
   return menuBar(page)
-    .locator('button')
+    .getByRole('button')
     .evaluateAll((buttons) =>
       buttons.flatMap((button) => {
         const box = button.getBoundingClientRect()
