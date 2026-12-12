@@ -12,7 +12,7 @@
       - paragraph: Both bakeries sell the most on Saturday, 88 and 61 loaves, and the fewest in midweek, 38 on Tuesday and 29 on Wednesday. Harbour sells more than Hill on every day.
   - region "Line chart":
     - heading "Line chart" [level=2]
-    - paragraph: The same numbers by position along the days. The lines are told apart by a dash, a marker shape and a name at the end of the line, not by colour alone.
+    - paragraph: The same numbers by position along the days. The lines are told apart by a dash, a marker shape and a name where each line ends, not by colour alone.
     - 'figure "Line chart: loaves sold, Monday to Saturday Two made-up bakeries, whole loaves a day"':
       - 'heading "Line chart: loaves sold, Monday to Saturday" [level=3]'
       - text: Two made-up bakeries, whole loaves a day

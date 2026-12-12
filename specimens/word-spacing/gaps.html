@@ -1,7 +1,8 @@
 <main class="sp" id="sp-top">
   <h1>Word spacing</h1>
   <p class="lead">
-    The width of the gaps between words. A font draws its own word space, and
+    How wide the space between two words is. A font draws its own word space,
+    and
     <code class="whole">word-spacing</code> adds to it. In the samples every gap
     is tinted amber, so that its width can be seen.
   </p>
@@ -234,9 +235,9 @@
         </div>
       </div>
       <p class="note">
-        A reader must be able to push word spacing to at least 0.16em without
-        losing content. If a box clips its text or hides a button when that
-        happens, the fault is in the box.
+        WCAG asks that text still work when a reader sets word spacing to 0.16em
+        or more. If a box clips its text or hides a button when that happens,
+        the fault is in the box.
       </p>
     </section>
     <section class="cell">
@@ -271,8 +272,9 @@
       </div>
       <p class="note">
         Wider gaps between words separate the words. Wider gaps between letters
-        loosen the words themselves. The two look alike from a distance and have
-        opposite fixes.
+        loosen the words themselves. Seen from afar the two look much the same,
+        yet one is fixed in <code class="whole">word-spacing</code> and the
+        other in <code class="whole">letter-spacing</code>.
       </p>
     </section>
   </div>

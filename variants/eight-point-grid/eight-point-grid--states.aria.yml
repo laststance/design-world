@@ -15,7 +15,7 @@
   - heading "Boxes snap, type does not" [level=2]
   - 'group "A heading and a button on the lattice: the boxes are on the lines but the letters are not multiples of eight"':
     - heading "Field notes" [level=3]
-  - paragraph: The heading box is 32 px high and the button 40 px, both on the lattice. The letters, 22 and 15 px, come from a type scale and are not made to fit the grid.
+  - paragraph: The heading box is 32 px high and the button 40 px, both on the lattice. The letters, 22 and 15 px, keep the sizes the text style gives them and are not rounded to the grid.
   - heading "Whole pixels at every density" [level=2]
   - table "Physical pixels for a length at each screen density":
     - caption: Physical pixels for a length at each screen density
@@ -51,7 +51,7 @@
         - cell "19.5"
         - cell "26"
         - cell "39"
-  - paragraph: A length of eight stays whole at every common density. Five and thirteen land on a half pixel at 1.5x (the amber values), which the renderer has to guess at.
+  - paragraph: A length of eight stays whole at every common density. Five and thirteen land on a half pixel at 1.5x (the amber values), and the screen has to round them up or down.
   - heading "A grid is not a spacing scale" [level=2]
   - list:
     - listitem:
@@ -78,4 +78,4 @@
     - listitem:
       - code: "64"
       - text: in the scale
-  - paragraph: The grid says what every value is a multiple of. A scale says which of those multiples the team may spend. With no shortlist, 40 and 56 stay open for the same job and the layout looks uneven anyway.
+  - paragraph: The grid sets the step; the scale picks the few values in use, the ones marked here. Without that short list, 40 and 56 stay open for the same job and the layout looks uneven anyway.

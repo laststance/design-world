@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 
+import { loadCatalog, shownEntries } from './catalog.ts'
 import type { Source } from './schemas.ts'
 import {
   BOT_WALL_HOSTS,
@@ -468,6 +469,7 @@ test('every host whose bot wall may pass unread is named once, with the day a ru
   // Assert
   expect(hosts).toEqual([
     'design.tutsplus.com',
+    'docs.blender.org',
     'dribbble.com',
     'land-book.com',
     'namethatui.com',
@@ -674,6 +676,33 @@ test('a run in which every entry has two read sources under Read logs nothing mo
 
   // Assert
   expect(report).toBe('')
+})
+
+test('every live entry keeps two pages under Read on hosts that BOT_WALL_HOSTS does not name, so a wall the list lets pass never leaves an entry short of two read sources (#822, #867)', () => {
+  // Arrange
+  const entries = shownEntries(loadCatalog())
+  const walledHosts = new Set(BOT_WALL_HOSTS.map(({ host }) => host))
+  const outcomes: SourceLinkOutcome[] = collectSourceLinks({
+    entries,
+    decisions: [],
+    systems: [],
+    exhibitions: [],
+  }).map(({ url, files }) => ({
+    url,
+    files,
+    status: 200,
+    verdict: walledHosts.has(new URL(url).hostname) ? 'not read' : 'read',
+    reason: 'HTTP 200',
+  }))
+
+  // Act
+  const short = entriesShortOfReadSources(entries, outcomes).map(
+    ({ file }) => file,
+  )
+
+  // Assert
+  expect(entries.length).toBeGreaterThan(400)
+  expect(short).toEqual([])
 })
 
 test('a page that a known host walls off is told from a page that another host walls off, so that the weekly hash check names the first as not read and fails on the second (#606)', () => {

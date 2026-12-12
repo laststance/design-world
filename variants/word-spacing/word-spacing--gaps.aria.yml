@@ -29,10 +29,15 @@
   - paragraph: Please bring the ledger and the spare key to the front desk before the doors close tonight.
   - paragraph: "Height that grows: nothing is lost"
   - paragraph: Please bring the ledger and the spare key to the front desk before the doors close tonight.
-  - paragraph: A reader must be able to push word spacing to at least 0.16em without losing content. If a box clips its text or hides a button when that happens, the fault is in the box.
+  - paragraph: WCAG asks that text still work when a reader sets word spacing to 0.16em or more. If a box clips its text or hides a button when that happens, the fault is in the box.
   - heading "Not the space between letters" [level=2]
   - paragraph: "word-spacing: 0.3em"
   - paragraph: Field notes from a quiet week
   - paragraph: "letter-spacing: 0.1em"
   - paragraph: Field notes from a quiet week
-  - paragraph: Wider gaps between words separate the words. Wider gaps between letters loosen the words themselves. The two look alike from a distance and have opposite fixes.
+  - paragraph:
+    - text: Wider gaps between words separate the words. Wider gaps between letters loosen the words themselves. Seen from afar the two look much the same, yet one is fixed in
+    - code: word-spacing
+    - text: and the other in
+    - code: letter-spacing
+    - text: .

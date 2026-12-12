@@ -36,13 +36,13 @@
   - paragraph: Drawer
   - paragraph: A much longer description that runs on for several lines because nobody limited it.
   - paragraph: Took an hour
-  - paragraph: Reserving the height of the maximum keeps a short description from pulling its footer up, so nothing jumps when the text arrives.
+  - paragraph: Holding room for the most lines keeps a short description from pulling its footer up, so the card keeps its height when its text loads.
   - heading "The cut text must stay reachable" [level=2]
   - paragraph: "Collapsed: 3 lines"
   - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point."
   - paragraph: "Expanded: the clamp removed"
   - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point."
-  - paragraph: "The cut is only visual. The whole string stays in the page for find-in-page, a screen reader and copying, but a sighted reader needs a way to see it: a button that toggles the clamp. It is drawn here, not operable, so the two states can be shown side by side."
+  - paragraph: "The cut is only drawn, and every word is still in the page for find-in-page, a screen reader and copying. A sighted reader still needs a way to see it: a button that toggles the clamp. It is drawn here, not operable, so that the two states can be shown together."
   - heading "Both declarations" [level=2]
   - code: "display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; /* the newer property */ line-clamp: 3;"
   - paragraph:

@@ -197,8 +197,8 @@ export function screenNameOf(state: HomeScreenState): string {
 }
 
 /**
- * The home screen's reducer: pressing an icon opens its app on the start screen, choosing a shortcut opens the app already
- * inside that action, and an app that is still updating only says so.
+ * The home screen's reducer: pressing an icon opens its app on the start screen, choosing a shortcut starts the app on that
+ * action's own screen, and an app that is still updating only says so.
  *
  * `useReducer` in the specimen calls it for every press and every shortcut.
  *

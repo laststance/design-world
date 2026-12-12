@@ -52,7 +52,7 @@ const MODE_CHOICES: readonly {
 /**
  * Calendar, Booking month: a made-up booking page with one month on the screen. The grid follows the ARIA Authoring
  * Practices date picker: one tab stop, the arrows move a day or a week, Home and End go to the ends of the week,
- * Page Up and Page Down change the month and Shift with them the year. Today, the chosen day and a range are drawn
+ * Page Up and Page Down step a month back or on, and with Shift a whole year. Today, the chosen day and a range are drawn
  * apart, a closed day is struck through and refuses a press in words, and a dot under a number has its words in the
  * day's name and in the list beside the grid. The week can start on Sunday or Monday. Nothing is saved or sent.
  *

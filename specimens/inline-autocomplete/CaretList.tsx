@@ -98,7 +98,7 @@ export default function CaretList({
   const start = windowStart(view.candidates.length, view.choice)
   const shown = view.candidates.slice(start, start + VISIBLE_ROWS)
   const isListOpen = shown.length > 0
-  // The remainder is a real selected range, so the next keystroke replaces it
+  // The remainder is a real selection, so a typed letter takes its place
   useLayoutEffect(() => {
     inputRef.current?.setSelectionRange(view.selectionStart, view.selectionEnd)
   }, [view.value, view.selectionStart, view.selectionEnd])

@@ -10,8 +10,8 @@ import { NAMED_STATES, STATES_INTRO } from './named-states.tsx'
 import { PhoneBar } from './PhoneBar.tsx'
 
 /**
- * Bottom navigation, Three and five items: three phones, each with a working bottom bar of three to five top-level
- * places. Pressing, tapping or pressing Enter on an item moves the bar's current mark (the filled pill, the bold label
+ * Bottom navigation, Three and five items: three phones, each with a working bottom bar that holds the app's three,
+ * four or five main places. Pressing, tapping or pressing Enter on an item moves the bar's current mark (the filled pill, the bold label
  * and `aria-current="page"`) and the title of the drawn screen above it; the third bar carries a count badge and a dot
  * badge with hidden words for a screen reader. A status line says what the last press did, and a key under the bars
  * holds each state of an item still and names it. Nothing leaves the page.
@@ -31,7 +31,7 @@ export default function BottomNavigation(): ReactElement {
   return (
     <AppScreen hasRail={false}>
       <PopupDemoPage
-        lead="A row of three to five top-level places at the bottom of a phone screen, in reach of the thumb. Press an item in any bar: the current mark moves with it."
+        lead="A row of the app's main places, three, four or five of them, along the foot of a phone screen where the thumb reaches. Press an item in any bar: the current mark moves with it."
         states={NAMED_STATES}
         statesIntro={STATES_INTRO}
         title="Bottom navigation bar"

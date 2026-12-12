@@ -27,14 +27,14 @@
   - heading "Anchored on neutrals" [level=2]
   - paragraph: Harbour mornings
   - paragraph: Field notes, spring
-  - paragraph: One hue has the largest area. The reading contrast comes from near-black text on a paper ground, not from the other hues, which is what keeps an analogous layout readable.
+  - paragraph: "One hue has the largest area. The reading contrast comes from near-black text on a paper ground, not from the other hues: they set the mood and the dark text carries the words."
   - heading "Where hue is information" [level=2]
   - group "Two sets of status badges":
     - text: Saved Check Failed
     - paragraph: Neighbouring hues 90, 60 and 30
     - text: Saved Check Failed
     - paragraph: Hue distance 150, 85 and 25
-  - paragraph: Status colours already have jobs. Seating warning next to error makes two meanings look alike. Use the neighbourhood where colour is decoration and keep hue distance where it is information.
+  - paragraph: Status colours already have jobs. Put warning beside error on the wheel and a reader can no longer tell them apart. Keep close hues for colour that only decorates, and wide gaps of hue for colour that says something.
   - heading "Beside a complementary pair" [level=2]
   - group "An analogous trio and a complementary pair":
     - paragraph: "Neighbours 200, 230, 260: calm"

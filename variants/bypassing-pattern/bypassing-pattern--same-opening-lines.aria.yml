@@ -23,7 +23,7 @@
     - listitem: A few steps to turn on sign-in codes
     - listitem: Steps to delete old exports
     - listitem: The steps for resetting a webhook
-  - paragraph: With openings of different lengths the eye is bypassed after two words on one line and after four on the next. The column goes ragged, and the list can no longer be scanned down.
+  - paragraph: With openings of different lengths the eye is bypassed after two words on one line and after four on the next. The words that differ start at different places, so the eye cannot run down them.
   - heading "The line that differs is missed" [level=2]
   - list "Five steps, one of which opens with a warning word":
     - listitem: Steps to change the invoice name
@@ -34,7 +34,7 @@
     - listitem: Steps to turn on sign-in codes
     - listitem: Steps to delete old exports
   - paragraph: A reader who has learned to skip openings skips this one too. The one word that matters, Retired, sits in the part that the eye leaves out.
-  - heading "Front-load the word that differs" [level=2]
+  - heading "Put the word that differs first" [level=2]
   - list "Six steps that each open with the word that differs":
     - listitem: "Invoice name: change it"
     - listitem: "Team role: add one"
@@ -52,4 +52,4 @@
     - listitem: turn on sign-in codes
     - listitem: delete old exports
     - listitem: reset a webhook
-  - paragraph: The prefix moves into the heading above the list, where it is stated once and scanned once. Every line then starts on what is new.
+  - paragraph: The shared prefix moves up into the list's heading, so the reader meets it a single time. Every line then starts on what is new.

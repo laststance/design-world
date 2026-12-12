@@ -108,7 +108,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'done',
     name: STATE_NAMES.done,
     description:
-      'The flag came down in the same code path that finished the update, so the region is read once as one result.',
+      'The flag was taken off by the very step that finished the update, so the region is read once, as one result.',
     sample: (
       <Sample
         code={'aria-busy removed\nread once'}
@@ -120,7 +120,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'stuck',
     name: STATE_NAMES.stuck,
     description:
-      'The flag was never taken down, so the region went silent for good. No message put inside it will ever be spoken.',
+      'The flag was never taken down, so the region went silent for good. A screen reader will say nothing that is put in it from now on.',
     sample: (
       <Sample
         code={'aria-busy="true" forever\nsilent'}

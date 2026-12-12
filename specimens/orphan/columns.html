@@ -1,10 +1,10 @@
 <main class="sp" id="sp-top">
   <h1>Orphan</h1>
   <p class="lead">
-    The first line of a paragraph left alone at the bottom of a column or a
-    page, with the rest carried over. Other books swap this word with widow;
-    this page follows its sources. Each sample is a two-column page of fixed
-    height, drawn by hand: browsers differ in how far they honour
+    A paragraph cut after its first line, so that one line ends a column or a
+    page and the rest goes on in the next. Other books swap this word with
+    widow; this page follows its sources. Each sample is a two-column page of
+    fixed height, drawn by hand: browsers differ in how far they honour
     <code>orphans</code>, and the picture must be the same in all of them.
   </p>
   <div class="grid">
@@ -128,8 +128,8 @@
       </div>
       <div class="labels"><span>Column 1</span><span>Column 2</span></div>
       <p class="note">
-        The worst orphan is a heading: it promises something and the reader has
-        to turn to the next column to find it.
+        The worst orphan is a heading: it names a section whose text only starts
+        at the top of the next column.
       </p>
     </section>
     <section class="cell">
@@ -214,10 +214,10 @@
   break-inside: avoid;
 }</code></pre>
       <p class="note">
-        Ask for the outcome and let the browser place the break: the reader's
-        window, font size and zoom all move where a column ends. These rules
-        only mean something where there are fragments to break between, such as
-        columns and print.
+        Ask for the outcome and let the browser place the break: the width of
+        the window, the size of the text and the zoom all decide where each
+        column breaks. These rules do nothing on a plain page; they act only
+        where content is split into columns or printed pages.
       </p>
     </section>
   </div>

@@ -4,7 +4,7 @@
   - button "Close"
   - text: Close
   - heading "In a dialog corner" [level=2]
-  - paragraph: The button stands in the top corner, apart from the two actions below. Escape and a click outside are the quick second ways out; the corner button is the visible one.
+  - paragraph: The button stands in the top corner, apart from the two actions below. Escape and a click outside are the quick second ways out; the button in the corner is the one a reader can see.
   - group "Delete this draft?":
     - button "Close dialog"
     - heading "Delete this draft?" [level=3]

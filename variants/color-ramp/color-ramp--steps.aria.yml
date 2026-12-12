@@ -22,4 +22,4 @@
     - text: 50 200 400 600 800 950 Slate Indigo Amber
     - paragraph: The same three rows in greyscale
     - text: Slate Indigo Amber
-  - paragraph: "Each column holds one lightness in every hue, and only the hue and its chroma scale change, so step 600 stays step 600 whatever colour it is made of: the greyscale rows below the colour rows line up column by column."
+  - paragraph: "Each column holds one lightness in every hue, and only the hue and its chroma scale change, so step 600 is equally light in every hue: the greyscale rows below the colour rows line up column by column."

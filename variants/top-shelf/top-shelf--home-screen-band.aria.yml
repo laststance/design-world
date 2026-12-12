@@ -13,7 +13,7 @@
       - text: Sport
       - radio "Kids"
       - text: Kids
-  - paragraph: "Press an app, or move along the row with the arrow keys: the whole band changes to the one that app supplies. Cook supplies nothing, so a static picture fills the band."
+  - paragraph: "Press an app, or move along the row with the arrow keys: the band swaps to that app's own picture. Cook supplies nothing, so a static picture fills the band."
   - heading "The focused app fills the band" [level=2]
   - figure "Focus on Films":
     - group "Home screen with the Films app in focus": New this week Play Films Music Cook Sport Kids
@@ -27,7 +27,7 @@
   - paragraph: The band is the one place an app can speak while it is closed, and here it says nothing. A static picture is the least an app can leave in it.
   - heading "Inset banner" [level=2]
   - group "Band filled with one inset banner": Season two Films Music Cook Sport Kids
-  - paragraph: "One wide picture, often several in turn. It says what the app is about and nothing else: a poster, with its words inside the picture."
+  - paragraph: "One wide picture, often several in turn, showing only what the app offers: a poster, with its words inside the picture."
   - heading "Sectioned content" [level=2]
   - group "Band filled with a labelled row of items": Continue Part 1 Part 2 Part 3 Films Music Cook Sport Kids
   - paragraph: Rows of single items with titles. The highlight can move up into them, so one episode opens without the app being entered.
@@ -46,7 +46,7 @@
   - 'figure "Inside the dashed line: it stays whole"':
     - group "Band text kept inside the dashed safe area": New this week Films Music Cook Sport Kids
     - text: "Inside the dashed line: it stays whole"
-  - paragraph: The band is cropped by the same overscan rules as the rest of the screen, so nothing that matters goes near an edge. The dashed line marks the safe area.
+  - paragraph: A television may cut off the outer edge of its picture (overscan), the band's edge too, so nothing that matters goes near it. The dashed line marks the safe area.
   - heading "Not a content shelf" [level=2]
   - 'figure "Top shelf: one band, one for each app"':
     - group "One band on one home screen": Top shelf Films Music Cook Sport Kids
@@ -54,4 +54,4 @@
   - 'figure "Content shelves: a row of cards for each category"':
     - group "A page with three rows of cards": Recent Popular Saved
     - text: "Content shelves: a row of cards for each category"
-  - paragraph: A content shelf is a scrolling row of cards, repeated down a page, and any platform can have dozens. The top shelf is one named place on one home screen, and it can hold a row or two.
+  - paragraph: A content shelf is a scrolling row of cards, and a page stacks as many as it likes. There is only one top shelf, at the top of the home screen, and it holds a row or two.

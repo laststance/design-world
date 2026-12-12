@@ -150,8 +150,8 @@
           </p>
           <p class="note">
             Each channel becomes the gap between the two layers' values, so
-            equal colours give black. The result is computed, not chosen, and
-            can land on any colour.
+            equal colours give black. No designer picks the colour that comes
+            out: the formula does, and it can be any colour.
           </p>
         </div>
         <div class="mode is-luminosity">
@@ -170,8 +170,8 @@
           </p>
           <p class="note">
             A mode that works on the whole colour rather than channel by
-            channel: the brightness comes from the top layer, and the hue and
-            saturation from what is behind it.
+            channel: the upper layer gives the brightness, and what lies behind
+            gives the hue and saturation.
           </p>
         </div>
       </div>
@@ -245,9 +245,9 @@
         </figure>
       </div>
       <p class="note">
-        This property blends only the layers of one element's own background
-        with each other, and never touches the page behind. Here a gradient
-        image blends with the orange background colour of the same box.
+        This property mixes the background layers of one element among
+        themselves only; the page behind the box stays out of it. Here a
+        gradient image blends with the orange background colour of the same box.
       </p>
     </section>
   </div>

@@ -1,9 +1,9 @@
 <main class="sp" id="sp-top">
   <h1>8 point grid</h1>
   <p class="lead">
-    A spacing convention in which every size and gap is a multiple of eight,
-    with four as the half step. A faint 8&nbsp;px lattice is drawn over each
-    layout here, so that every edge can be checked against it.
+    A spacing convention that builds each padding, margin and size from steps of
+    8&nbsp;px, with 4 for the small parts. A faint 8&nbsp;px lattice is drawn
+    over each layout here, so that every edge can be checked against it.
   </p>
   <div class="grid">
     <section class="cell wide">
@@ -103,8 +103,8 @@
       </div>
       <p class="note">
         The heading box is 32&nbsp;px high and the button 40&nbsp;px, both on
-        the lattice. The letters, 22 and 15&nbsp;px, come from a type scale and
-        are not made to fit the grid.
+        the lattice. The letters, 22 and 15&nbsp;px, keep the sizes the text
+        style gives them and are not rounded to the grid.
       </p>
     </section>
     <section class="cell">
@@ -155,8 +155,8 @@
       </table>
       <p class="note">
         A length of eight stays whole at every common density. Five and thirteen
-        land on a half pixel at 1.5x (the amber values), which the renderer has
-        to guess at.
+        land on a half pixel at 1.5x (the amber values), and the screen has to
+        round them up or down.
       </p>
     </section>
     <section class="cell">
@@ -190,9 +190,9 @@
         </li>
       </ul>
       <p class="note">
-        The grid says what every value is a multiple of. A scale says which of
-        those multiples the team may spend. With no shortlist, 40 and 56 stay
-        open for the same job and the layout looks uneven anyway.
+        The grid sets the step; the scale picks the few values in use, the ones
+        marked here. Without that short list, 40 and 56 stay open for the same
+        job and the layout looks uneven anyway.
       </p>
     </section>
   </div>

@@ -101,22 +101,41 @@ async function trackAtRest(page: Page): Promise<TrackAtRest> {
   })
 }
 
-// protects=a section track that holds pills past its end says so at rest with a pill its end cuts through its words, so
-// a reader of a phone knows the page has more sections (#811: at 390px Five ways to wait showed two pills and an empty
-// band, the third pill's words starting in the fade's solid 24px; #844: at 342px it ended on a whole pill, "What each
-// one promises", and no letter of the four after it); fails_when=the fade gets a solid part again, or the track's end
-// falls between two pills' words, so that every pill in view is whole; no_claim=how the fade follows a scroll, which
-// tests/site/frame-fit.spec.ts reads
-test('at rest the end of every section track that holds more cuts a pill through its words, a fifth of the fade of them or more in view, at 342, 390, 768 and 1280px (#844)', async ({
-  browser,
-}) => {
-  // Arrange
-  const faults: string[] = []
-  const tracksThatHoldMore: string[] = []
+/**
+ * The pages whose track holds pills past its end at rest at each width, at the least, so that no width's read is of
+ * fades alone where a track holds more: a phone's track on every page, the tablet's on the two exhibitions whose
+ * sections' names are longest, the laptop's on none (measured in all five projects, 2026-12-12).
+ */
+const TRACKS_THAT_HOLD_MORE_AT: Readonly<
+  Record<(typeof WIDTHS)[number], readonly string[]>
+> = {
+  342: PAGES_WITH_A_TRACK,
+  390: PAGES_WITH_A_TRACK,
+  768: [
+    '/exhibitions/easing-twelve-curves',
+    '/exhibitions/liquid-glass-layer-by-layer',
+  ],
+  1280: [],
+}
 
-  // Act
-  for (const width of WIDTHS) {
+// One test for each width: the eleven pages at all four widths in one test loaded 44 pages, and on the runner's iPhone
+// (WebKit at a pixel ratio of 3, some 0.7s a page) the test ran out of its 30s at the 43rd (#870)
+for (const width of WIDTHS) {
+  // protects=a section track that holds pills past its end says so at rest with a pill its end cuts through its words, so
+  // a reader of a phone knows the page has more sections (#811: at 390px Five ways to wait showed two pills and an empty
+  // band, the third pill's words starting in the fade's solid 24px; #844: at 342px it ended on a whole pill, "What each
+  // one promises", and no letter of the four after it); fails_when=the fade gets a solid part again, or the track's end
+  // falls between two pills' words, so that every pill in view is whole; no_claim=how the fade follows a scroll, which
+  // tests/site/frame-fit.spec.ts reads
+  test(`at rest at ${String(width)}px the end of every section track that holds more cuts a pill through its words, a fifth of the fade of them or more in view (#844)`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const faults: string[] = []
+    const tracksThatHoldMore: string[] = []
     const page = await pageAt(browser, width)
+
+    // Act
     // Each page with a track
     for (const address of PAGES_WITH_A_TRACK) {
       await page.goto(address)
@@ -127,14 +146,14 @@ test('at rest the end of every section track that holds more cuts a pill through
         !track.endFade.startsWith('linear-gradient(to left,')
       ) {
         faults.push(
-          `${address} at ${width}px: the end fade ${track.endFade} has a solid part`,
+          `${address}: the end fade ${track.endFade} has a solid part`,
         )
       }
       // Only a track that holds pills past its end draws its end fade
       if (!track.holdsMore) {
         continue
       }
-      tracksThatHoldMore.push(`${address} at ${width}px`)
+      tracksThatHoldMore.push(address)
       // A pill the end cuts: its words start a fifth of the fade or more inside the end, where the fade covers them by
       // four fifths at most, and run on past it
       const cut = track.words.filter(
@@ -143,21 +162,19 @@ test('at rest the end of every section track that holds more cuts a pill through
       // A track that holds more and ends on whole pills looks as if it ended
       if (track.fadeOpacity !== 1 || track.fadeWidth < 64 || cut.length === 0) {
         faults.push(
-          `${address} at ${width}px: fade ${track.fadeWidth}px at ${track.fadeOpacity}, no pill cut by the end (${JSON.stringify(track.words)})`,
+          `${address}: fade ${track.fadeWidth}px at ${track.fadeOpacity}, no pill cut by the end (${JSON.stringify(track.words)})`,
         )
       }
     }
     await page.context().close()
-  }
 
-  // Assert
-  // The phones' tracks hold more on every page, the tablet's on two exhibitions
-  expect(tracksThatHoldMore).toContain(
-    '/exhibitions/five-ways-to-wait at 390px',
-  )
-  expect(tracksThatHoldMore.length).toBeGreaterThanOrEqual(22)
-  expect(faults).toEqual([])
-})
+    // Assert
+    expect(tracksThatHoldMore).toEqual(
+      expect.arrayContaining([...TRACKS_THAT_HOLD_MORE_AT[width]]),
+    )
+    expect(faults).toEqual([])
+  })
+}
 
 // protects=a phone of any width shows that Five ways to wait has more sections (#844: at 342px the track's end fell
 // between two pills' words, and every width from 320 to 389px is some phone's); fails_when=the track's pills keep one

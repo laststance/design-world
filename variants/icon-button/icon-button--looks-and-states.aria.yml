@@ -29,7 +29,7 @@
       - button "Edit tag"
       - text: 32 px paint
   - heading "Accessible name" [level=2]
-  - paragraph: "There is no text, so the name is supplied: an aria-label, or visually hidden text inside the button. Name the action, not the drawing."
+  - paragraph: "There is no text, so the name is supplied: an aria-label, or visually hidden text inside the button. Say what the press does, Delete note, not what the picture shows."
   - button "Delete note"
   - code: aria-label="Delete note"
   - list:
@@ -73,5 +73,5 @@
   - button "Saving note" [disabled]
   - text: Saving note
   - heading "Icon and a word" [level=2]
-  - paragraph: With a word beside the glyph this is a button with a leading icon, not an icon button. It needs no tooltip and no supplied name.
+  - paragraph: With a word beside the glyph it is an ordinary button that also has an icon, not an icon button. It needs no tooltip and no supplied name.
   - button "Edit note"

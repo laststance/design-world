@@ -49,4 +49,4 @@
   - heading "Not the same as mirroring" [level=2]
   - 'group "A header in a left-to-right layout whose title is Hebrew text: the arrow and the badge keep their places"': ההזמנות 3
   - 'group "The same header in a mirrored layout: the arrow, the title and the badge stand in the reverse order and the arrow points the other way"': ההזמנות 3
-  - paragraph: "Left: an English layout showing a Hebrew title needs bidirectional handling and no mirroring. Right: a mirrored layout moves the arrow, the title and the badge and flips the arrow. Mirroring is a layout choice; bidirectional text is what happens inside a line."
+  - paragraph: "Left: an English layout showing a Hebrew title needs bidirectional handling and no mirroring. Right: a mirrored layout moves the arrow, the title and the badge and flips the arrow. Mirroring is a choice about the layout; bidirectional text is about the order of words within one line."

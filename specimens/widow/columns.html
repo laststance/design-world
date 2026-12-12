@@ -1,10 +1,10 @@
 <main class="sp" id="sp-top">
   <h1>Widow</h1>
   <p class="lead">
-    The short last line of a paragraph, often a single word, stranded at the top
-    of the next column or page. Other books swap this word with orphan; this
-    page follows its sources. The column samples are drawn by hand, because
-    browsers differ in how far they honour <code class="whole">widows</code>.
+    A paragraph's last line, often one word, that runs over to start the next
+    column or page on its own. Other books swap this word with orphan; this page
+    follows its sources. The column samples are drawn by hand, because browsers
+    differ in how far they honour <code class="whole">widows</code>.
   </p>
   <div class="grid">
     <section class="cell wide">
@@ -54,7 +54,7 @@
           <div class="labels"><span>Column 1</span><span>Column 2</span></div>
           <p class="note">
             Three lines of the second paragraph fit and one word is left over.
-            It starts column 2 (amber) with nothing above it and nothing after
+            That word alone opens column 2 (amber), and the paragraph ends with
             it.
           </p>
         </div>
@@ -117,7 +117,7 @@
         </p>
       </div>
       <p class="note">
-        Without columns there is nothing to be stranded at the top of, so on the
+        With no columns there is no next column for a line to start, so on the
         web the word usually means this: a paragraph whose last line holds one
         lonely word.
       </p>
@@ -148,11 +148,12 @@ widows: 2;</code></pre>
       <p class="note">
         A no-break space binds the last words.
         <code class="whole">text-wrap: pretty</code>
-        asks the browser to avoid a short last line and
+        lets the browser rewrap a paragraph so that its last line is not one
+        word, and
         <code class="whole">balance</code> evens out a short heading.
         <code class="whole">widows</code>
-        sets the minimum for columns and pages. Do not distort the paragraph to
-        save one word.
+        sets the minimum for columns and pages. Never squeeze the letters or
+        reword a sentence just to pull one word back.
       </p>
     </section>
   </div>

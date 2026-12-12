@@ -1,10 +1,10 @@
 <main class="sp" id="sp-top">
   <h1>APCA</h1>
   <p class="lead">
-    A perceptual contrast algorithm proposed for WCAG 3. It scores a text and
-    background pair as one signed number, Lc, and reads that number against the
-    size and weight of the text. Every value below is computed from the colours
-    shown beside it.
+    A way of measuring contrast by how the eye sees it, put forward for WCAG 3.
+    It gives a text colour on its background one signed number, Lc, and reads
+    that number against the size and weight of the text. Every value below is
+    computed from the colours shown beside it.
   </p>
   <div class="grid">
     <section class="cell">
@@ -42,8 +42,8 @@
       </div>
       <p class="note">
         Swapping the two colours leaves the WCAG 2 ratio unchanged, since it
-        divides lighter by darker. Lc knows which colour is the text: the sign
-        marks light text on a dark field.
+        divides lighter by darker. Lc knows which colour is the text: a minus
+        sign means the text is the lighter of the two.
       </p>
     </section>
     <section class="cell">
@@ -130,7 +130,8 @@
       </ul>
       <p class="note">
         The preliminary levels that APCA publishes. A lookup table by font size
-        and weight refines them, which is why a score alone is not a verdict.
+        and weight refines them, so the number on its own does not say pass or
+        fail.
       </p>
     </section>
     <section class="cell wide">
@@ -178,14 +179,14 @@
       <h2 class="state">Where it stands</h2>
       <ul class="facts">
         <li>
-          <strong>A proposal.</strong> APCA is a candidate for WCAG 3, and WCAG
-          3 is a working draft whose own text says its contrast algorithm is yet
-          to be determined. Nothing about APCA is normative.
+          <strong>A proposal.</strong> WCAG 3 may take APCA, but WCAG 3 is
+          itself still a draft, and that draft leaves its own way of measuring
+          contrast open. Nothing about APCA is normative.
         </li>
         <li>
           <strong>The rule of this site.</strong> The WCAG 2 AA minimum stays
-          the rule: audits quote 4.5:1, and a page that satisfies Lc is not
-          thereby conformant.
+          the rule: audits quote 4.5:1, and a page that meets an Lc level does
+          not conform for that reason alone.
         </li>
         <li>
           <strong>A second opinion.</strong> Read Lc beside the ratio, most of

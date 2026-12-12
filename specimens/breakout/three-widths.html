@@ -5,9 +5,10 @@
 >
   <h1>Breakout</h1>
   <p class="lead">
-    A track wider than the reading column and narrower than the viewport, for
-    the figure, the table or the code that needs more room than prose. The
-    drawings are real grids with named lines; their faint bands are the tracks.
+    A grid track that reaches past the column of text but stops short of the
+    window's edges, for the figure, the table or the code that needs more room
+    than prose. The drawings are real grids with named lines; their faint bands
+    are the tracks.
   </p>
   <div class="grid">
     <section class="cell">
@@ -82,11 +83,12 @@
 .figure { grid-column: breakout }
 .banner { grid-column: full }</code></pre>
         <p class="note">
-          The page names its lines from the outside in. Everything defaults to
-          the content track, and a figure opts out by asking for the breakout by
-          name. Nothing overflows and nothing is pulled out of its box, so there
-          is no sideways scroll to chase. The drawings here use the same lines,
-          sized with container units.
+          The page names its lines starting at the window's edges and working
+          inward. Everything defaults to the content track, and a figure opts
+          out by asking for the breakout by name. No element spills over its
+          track or is shifted out of its parent, so there is no sideways scroll
+          to chase. The drawings here use the same lines, sized with container
+          units.
         </p>
       </div>
     </section>
@@ -153,7 +155,7 @@
         </div>
       </div>
       <p class="note">
-        Five widths give a page where nothing has a settled width. Two tracks
+        With five widths in play, no width looks like the page's own. Two tracks
         past the content column are a rhythm the reader can learn.
       </p>
     </section>

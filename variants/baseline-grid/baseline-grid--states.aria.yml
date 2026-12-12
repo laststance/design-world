@@ -13,7 +13,7 @@
     - paragraph: By the time the lights come on, the postcards are addressed and the gulls have lost interest. Nobody on board says much, and the water does most of the talking.
   - paragraph: The ruler is drawn, but the heading of the second column has a line height and a margin of its own, 22 and 9 px. Every line after it sits 7 px below a line of the first column, so the two columns read as stacks that merely stand side by side.
   - heading "Headings take multiples of the unit" [level=2]
-  - group "A large heading set on two lines of the grid, with the body text under it still on the lines":
+  - group "A large heading that takes two units of the grid, with the body text under it still on the lines":
     - heading "Harbour notes" [level=3]
     - paragraph: By the time the lights come on, the postcards are addressed and the gulls have lost interest.
   - paragraph: A 28 px heading gets a line height of 48 px, two units, and not 1.2 of itself. Its baseline is nudged onto the second line, and the text under it is back on the lines.
@@ -41,8 +41,8 @@
   - text: Quarterly summary
   - code: 20 px
   - code: "text-box: trim-both cap alphabetic"
-  - paragraph: "On the web the lines align line boxes. The leading is split half above and half below the text, so the baseline lands where the font puts it: the 14 px text rests on the red line and the larger sizes sit lower in the same 24 px box. The newer property above trims the half-leading away."
-  - heading "A box of unknown height breaks the run" [level=2]
+  - paragraph: "On the web the lines align line boxes. A line box puts its extra space in two equal halves, over the text and under it, so the baseline lands where the font puts it: the 14 px text rests on the red line and the larger sizes sit lower in the same 24 px box. The newer property above trims the half-leading away."
+  - heading "A figure that is not whole units tall" [level=2]
   - figure "not four units":
     - 'group "A figure of 100 pixels: the text under it is four pixels off the lines"':
       - code: 100 px

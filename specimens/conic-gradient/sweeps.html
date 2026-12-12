@@ -1,9 +1,9 @@
 <main class="sp" id="sp-top">
   <h1>Conic gradient</h1>
   <p class="lead">
-    A gradient whose colours sweep around a centre point like a clock hand,
-    where a linear one runs along a line and a radial one runs outward. The
-    colour at a pixel depends on its angle from the centre.
+    A gradient that changes colour as it turns around a centre point, where a
+    linear one runs along a line and a radial one runs outward. The colour at a
+    pixel depends on its angle from the centre.
   </p>
   <fieldset class="choice">
     <legend>Where the sweep starts</legend>
@@ -53,8 +53,9 @@ background: conic-gradient(
 );</pre>
       <p class="note">
         <code>from</code> turns the start angle and <code>at</code> moves the
-        centre. A stop's position is an angle or a share of one turn, so
-        <code>25%</code> and <code>90deg</code> are the same place.
+        centre. A stop's position is an angle or a share of a whole turn:
+        <code>25%</code> and <code>90deg</code> both mean a quarter of the way
+        round.
       </p>
     </section>
     <section class="cell">
@@ -70,9 +71,9 @@ background: conic-gradient(
         </div>
       </div>
       <p class="note">
-        A colour wheel is a conic sweep through every hue with the last stop
-        repeating the first, which is the one way to close the loop without a
-        visible seam.
+        Ending on the colour it started with is what removes the line at the
+        top. A colour wheel is drawn this way: through every hue and back to the
+        first.
       </p>
     </section>
     <section class="cell">
@@ -110,9 +111,9 @@ background: conic-gradient(
         </table>
       </div>
       <p class="note">
-        Two stops at one position leave no room to blend, so each slice is a
-        flat colour. It is paint and not data: the numbers have to live in the
-        markup as well, as the table does.
+        Each slice ends at the same angle where the next one begins, so no blend
+        shows between them. It is paint and not data: the numbers have to live
+        in the markup as well, as the table does.
       </p>
     </section>
     <section class="cell">
