@@ -278,6 +278,9 @@ test.describe('the colour picker, Notebook accent colour', () => {
     const atPress = await thumb.getAttribute('aria-valuetext')
     const wasDragging = await thumb.getAttribute('data-dragging')
     await page.mouse.move(box.x + box.width + 80, box.y + box.height + 80)
+    // React writes a pointer's move in a task of its own after the move's event (a press, in the event itself): the read
+    // waits for the page's answer to the move, which a loaded runner read before it came (#881)
+    await expect(thumb).not.toHaveAttribute('aria-valuetext', atPress ?? '')
     const atEdge = await thumb.getAttribute('aria-valuetext')
     await page.mouse.up()
 

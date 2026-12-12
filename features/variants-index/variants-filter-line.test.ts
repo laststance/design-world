@@ -344,6 +344,31 @@ test('a press on a chip before the island has come writes its query into the add
   expect(afterAPressOnTheLiveIsland).toBe('/variants?origin=trial')
 })
 
+// protects=an early press never writes the Variants filters into another page's address (#892: Back puts the next
+// page's address in the bar before the router swaps it in, and the old controls still take a press); fails_when=the line
+// writes the press's query whatever the address's path; no_claim=the router's swap, which variants-early-press.spec.ts
+// holds
+test('a press on the old controls once Back has put another page’s address in the bar leaves that address and the marks as they are', () => {
+  // Arrange
+  window.history.replaceState(null, '', '/variants')
+  serversControlsAboveTheTiles()
+  keepPressesUntilTheIslandComes(document)
+  window.history.replaceState(
+    null,
+    '',
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+
+  // Act
+  chipWords('Trial')?.click()
+
+  // Assert
+  expect(`${window.location.pathname}${window.location.search}`).toBe(
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+  expect(marksOnHtml()).toEqual([null, null, null])
+})
+
 // protects=the line the page carries runs on its own, with no module around it, and keeps a pick from the list of areas
 // (#882); fails_when=a function the line carries reads a name it does not declare; no_claim=the order of the page's
 // scripts, which the e2e reads

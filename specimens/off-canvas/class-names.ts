@@ -59,10 +59,14 @@ export const SCRIM_CLASS =
 
 /**
  * The panel of the narrow layout: off the left edge while closed (and out of sight, so that it is no stop for Tab and no
- * line for a screen reader), and slid in while opening and open. A panel on its way out stays in view until its slide ends.
+ * line for a screen reader), and slid in while opening and open. A panel on its way out stays in view until its slide ends,
+ * and goes out of sight with the slide's last frame: its `visibility` turns with the slide, so that no timer of the same
+ * length decides when (#869: the press read found Close drawn 256px to the side in Firefox, once the slide had ended and
+ * before the timer had marked the panel closed). Only the way out turns `visibility` with the slide: on the way in the
+ * panel is shown at once, or the focus that the panel asks for would land on a control still out of sight.
  */
 export const PANEL_CLASS =
-  'absolute inset-y-0 left-0 z-20 flex w-64 -translate-x-full flex-col border-r border-white/10 bg-neutral-900 shadow-[8px_0_32px_rgb(0_0_0/0.5)] data-[phase=closed]:invisible data-[phase=open]:translate-x-0 data-[phase=opening]:translate-x-0 motion-safe:transition-transform motion-safe:duration-250 motion-safe:ease-out'
+  'absolute inset-y-0 left-0 z-20 flex w-64 -translate-x-full flex-col border-r border-white/10 bg-neutral-900 shadow-[8px_0_32px_rgb(0_0_0/0.5)] data-[phase=closed]:invisible data-[phase=closing]:invisible data-[phase=open]:translate-x-0 data-[phase=opening]:translate-x-0 motion-safe:transition-transform motion-safe:duration-250 motion-safe:ease-out motion-safe:data-[phase=closing]:transition-[transform,translate,scale,rotate,visibility]'
 
 /** The sidebar of the wide layout: the same menu, a plain part of the page. */
 export const SIDEBAR_CLASS =
