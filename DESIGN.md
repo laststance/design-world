@@ -1978,7 +1978,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   under the card went 20px down as it came, #880), and so does a row that a choice
   writes into (every triage lane row says its next step, every block of the focus frame keeps the room of Read); a row of
   removable items keeps a removed item's place, empty and dashed, so that Restore stays where it was (the pills, the
-  tags, the token field's recipients); a part whose rows a press reorders takes `overflow-anchor: none` (the CSS grid's
+  tags, the token field's recipients), and a list that lets the rooms of its removed items go keeps its height under
+  them, so that what stands below holds still whenever they go (a mouse's leaving, a finger's pause, or the leaving of a
+  mouse that WebKit sends when the page scrolls under the point a finger touched: the advanced search's next field went
+  108px up under a tap, #914, `holdHeight` in `specimens/property-filter/AppliedFilters.tsx`,
+  `tests/site/applied-filters-room.spec.ts`); a part whose rows a press reorders takes `overflow-anchor: none` (the CSS grid's
   tiles, the tea shelf); a control that folds a sidebar stands where the fold does not carry it (the collapsible
   sidebar's toggle at the header's start); a notice docked flush with the window's foot
   keeps the page still a moment after a focus on its controls that no press came before (a press, on the stage's
@@ -2076,6 +2080,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   (the review of #566, `pr566-dr-107`, `pr566-vl-101`, `pr566-wd-105`, `pr566-mi-101`, `pr566-mi-103`). Test:
   `tests/site/held-room.spec.ts` reads where the next row stands after each step of an edit (open, an empty name's
   error, cancel, saving, saved) at 342, 390, 768 and 1280px.
+  The reserve holds at the stage's 342px as at a page's widths, and a copy of a paragraph's words wraps as the paragraph
+  does (`text-pretty`: a specimen's document gives every `p` `text-wrap-style: pretty`). The character counter's error
+  went beside its count onto a second line, and the product tour's caption took a second line, so a finger's tap in
+  WebKit's stage found Overfill the boxes 80px and Next step 14px from where they stood (#908): the line under each
+  box keeps the room of its error and of its hint, and the caption the room of every step's caption
+  (`tests/site/press-held-lines.spec.ts`).
   A sentence built from a count and a name keeps a copy for each name at the widest count (figures of one width,
   `tabular-nums`, only narrow with fewer digits): one guessed sentence is no reserve. The catalogue's status kept "32
   connectors. Pressed Juniper Terminal; ...", and a press of Amber Counter wrote a second line at 768px and pushed the
