@@ -1470,10 +1470,18 @@ async function filmOfTheTree(
   }, edge)
   const devtools = await page.context().newCDPSession(page)
   const frames: string[] = []
-  devtools.on('Page.screencastFrame', ({ data, sessionId }) => {
+  const acks: Promise<unknown>[] = []
+  const takeFrame = ({
+    data,
+    sessionId,
+  }: {
+    data: string
+    sessionId: number
+  }): void => {
     frames.push(data)
-    void devtools.send('Page.screencastFrameAck', { sessionId })
-  })
+    acks.push(devtools.send('Page.screencastFrameAck', { sessionId }))
+  }
+  devtools.on('Page.screencastFrame', takeFrame)
   await devtools.send('Page.startScreencast', {
     format: 'jpeg',
     quality: 90,
@@ -1481,6 +1489,10 @@ async function filmOfTheTree(
   })
   await scroll()
   await devtools.send('Page.stopScreencast')
+  // The film takes no frame more, and every frame it took is answered before the session goes: an answer sent to a
+  // session already detached failed the test once the film was whole (#864's Chromium job 20 of 40)
+  devtools.off('Page.screencastFrame', takeFrame)
+  await Promise.all(acks)
   await devtools.detach()
   const scrolled =
     (await scroller.evaluate((box) => box.scrollTop)) - band.scrollTop
