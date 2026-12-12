@@ -35,14 +35,18 @@ async function pressChip(page: Page, radioId: string): Promise<void> {
 
 /**
  * Reads the rows of a picture of an element that a pink dashed line crosses, from the element's top: the rows a drawn
- * line takes, whatever draws it (a border, a pseudo-element). A pixel is the line's when its red stands 30 or more over
+ * line takes, whatever draws it (a border, a pseudo-element). The picture holds the screen's own pixels (`scale:
+ * 'device'`): a picture at CSS scale is resampled, and Linux WebKit at a pixel ratio of 2 drew a line that stands between
+ * two CSS rows (at 409.5625px on the aspect-ratio box at 1280px) into both rows at a quarter of its colour, its red 25
+ * over its green, which the rule below does not count (#870). A pixel is the line's when its red stands 30 or more over
  * its green and its blue, which stand within 30 of each other: WebKit blends a line that falls between two rows of
  * pixels into both, at about half its colour. A row is the line's when a quarter of it or more is, as the dashes across
  * the element are: the runner's Chromium drew a few pixels of that colour at the edges of the letters below the line.
  *
  * @param page - The page.
  * @param selector - The element to take the picture of.
- * @returns The page's y of each row that holds the line, top first.
+ * @returns The page's y of each row that holds the line, in CSS px, top first: the screen's rows of one CSS row count
+ *   once.
  * @throws When the page cannot decode its own screenshot.
  */
 async function rowsOfAPinkLineIn(
@@ -55,8 +59,8 @@ async function rowsOfAPinkLineIn(
   if (box === null) {
     return []
   }
-  const picture = await page.screenshot({ clip: box, scale: 'css' })
-  const rows = await page.evaluate(async (encoded) => {
+  const picture = await page.screenshot({ clip: box, scale: 'device' })
+  const { rows, pixelRatio } = await page.evaluate(async (encoded) => {
     const response = await fetch(`data:image/png;base64,${encoded}`)
     const bitmap = await createImageBitmap(await response.blob())
     const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext(
@@ -83,11 +87,15 @@ async function rowsOfAPinkLineIn(
         (column) => isLinePixel((row * bitmap.width + column) * 4),
       ).length >=
       bitmap.width / 4
-    return Array.from({ length: bitmap.height }, (_, row) => row).filter(
-      holdsLine,
-    )
+    return {
+      rows: Array.from({ length: bitmap.height }, (_, row) => row).filter(
+        holdsLine,
+      ),
+      pixelRatio: window.devicePixelRatio,
+    }
   }, picture.toString('base64'))
-  return rows.map((row) => Math.round(box.y + row))
+  // A row of the screen stands at its CSS row: two or three of them make one CSS row on a high-density screen
+  return [...new Set(rows.map((row) => Math.round(box.y + row / pixelRatio)))]
 }
 
 // protects=Line clamp's chip "3" cuts its sample at every width, so that each of the four chips draws a state of its own (pr652-wd-102); fails_when=the sample is three lines or fewer at some width and "3" draws the same block as "All"; no_claim=the samples of the cells below the switch
