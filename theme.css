@@ -1364,7 +1364,8 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
 
 /* A change of page (Astro's router runs a view transition on each navigation). An element the browser shows a picture
    of takes no press, so only what has to move between the two pages is a picture: the content column of the page the
-   reader leaves, "you are here" in the sidebar and a title both pages share. The page they reach is there itself from
+   reader leaves (or, where its column is far taller than the window, the parts of it the window shows:
+   components/leaving-parts.ts), "you are here" in the sidebar and a title both pages share. The page they reach is there itself from
    the first moment (lib/page-moves-line.ts marks it), and so is the rest of the site's frame. */
 :root {
   view-transition-name: none;
@@ -1393,6 +1394,14 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
   /* The page the reader leaves goes first, upwards; the next page's column fades in behind it while its blocks rise
      one after the other (below), so that the two never cross. */
   ::view-transition-old(page-content) {
+    animation: var(--dur-leave) var(--ease-out) both site-content-out;
+  }
+
+  /* A column far taller than the window leaves as its parts in the window (components/leaving-parts.ts): WebKit draws
+     the whole of a named element, and a picture of the whole Variants index held a press on a tile for 600ms (#900).
+     Each part goes as the column would, so that the parts go as one picture. A rule of its own: a browser that does
+     not read the class drops only this one. */
+  ::view-transition-old(.page-part) {
     animation: var(--dur-leave) var(--ease-out) both site-content-out;
   }
 
