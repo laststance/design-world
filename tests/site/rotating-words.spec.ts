@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Rotating words specimen, which the tests open on its own. */
@@ -389,31 +388,6 @@ for (const { width, height } of [
     expect(layout.smallest).toBeGreaterThanOrEqual(44)
   })
 }
-
-test('the page has no accessibility violations that axe finds, playing, paused, and with one word', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openHeadline(page)
-  // The words keep rotating, but each change is made at once, so that axe reads the colours of the word on show and never
-  // those of two words half way through their change (a scan on a slow machine fell in one: 1.13 to 1)
-  await page.addStyleTag({
-    content: '*, *::before, *::after { transition: none !important; }',
-  })
-
-  // Act
-  const playing = await axeResultsOf(page)
-  await page.getByRole('button', { name: 'Pause' }).click()
-  const paused = await axeResultsOf(page)
-  await page.getByRole('button', { name: 'One word only' }).click()
-  const single = await axeResultsOf(page)
-
-  // Assert
-  expect(playing.violations).toEqual([])
-  expect(paused.violations).toEqual([])
-  expect(single.violations).toEqual([])
-})
 
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })

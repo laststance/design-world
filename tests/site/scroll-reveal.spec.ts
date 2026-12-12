@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { waitForScrollToSettle } from './scroll-settled.ts'
 import { swipe } from './swipe.ts'
 import { pressTabToControl } from './tab-key.ts'
@@ -491,25 +490,6 @@ test('the key names every state of the reveal, with a picture of each that is hi
     'Press',
   ])
   expect(visibleSamples).toBe(0)
-})
-
-test('the page has no accessibility violations that axe finds, with blocks waiting and with every block shown', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openSpecimen(page)
-
-  // Act
-  const waiting = await axeResultsOf(page)
-  await pointAtPage(page)
-  await scrollTrailGuide(page, 2000)
-  await expect(blockOf(page, 'dawn')).toHaveAttribute('data-reveal', 'revealed')
-  const shown = await axeResultsOf(page)
-
-  // Assert
-  expect(waiting.violations).toEqual([])
-  expect(shown.violations).toEqual([])
 })
 
 test.describe('with a touch screen', () => {

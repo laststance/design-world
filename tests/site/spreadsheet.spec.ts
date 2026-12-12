@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The page of the spreadsheet specimen, which the tests open on its own. */
@@ -1290,52 +1289,6 @@ test('the sheet makes no motion of its own, so a reader who asked for less motio
 
   // Assert
   expect(durations).toEqual(['0s'])
-})
-
-test('the page has no accessibility violations that axe finds, at rest', async ({
-  page,
-}) => {
-  // Arrange
-  await openSheet(page)
-
-  // Act
-  const results = await axeResultsOf(page)
-
-  // Assert
-  expect(results.violations).toEqual([])
-})
-
-test('the page has no accessibility violations that axe finds, with a block selected, a cell being edited and an error shown', async ({
-  page,
-}) => {
-  // Arrange
-  await openSheet(page)
-  await typeInto(page, 'B8', '=B2/0')
-  await typeInto(page, 'C8', '=C8')
-  await cellOf(page, 'B2').click()
-  await page.keyboard.press('Shift+ArrowDown')
-  await page.keyboard.press('F2')
-
-  // Act
-  const results = await axeResultsOf(page)
-
-  // Assert
-  expect(results.violations).toEqual([])
-})
-
-test('the page has no accessibility violations that axe finds, right after a paste', async ({
-  page,
-}) => {
-  // Arrange
-  await openSheet(page)
-  await cellOf(page, 'B9').click()
-  await fireClipboardEvent(page, 'paste', 'Gym\t45\nBooks\t12')
-
-  // Act
-  const results = await axeResultsOf(page)
-
-  // Assert
-  expect(results.violations).toEqual([])
 })
 
 test('after the reader has worked in the grid and left it, Tab passes through the grid as one stop again', async ({

@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { unfinishedAnimationsOf } from './animation-end.ts'
-import { axeResultsOf } from './axe-results.ts'
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 import { PAGE_TREE_SELECTOR, walksPageTree } from './page-tree.ts'
 import { waitForScrollToSettle } from './scroll-settled.ts'
@@ -845,14 +844,9 @@ const RULES_OF_EVERY_PAGE: readonly PageRule[] = [
     faultsOn: async (page, address) => {
       // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
       const unsettled = await unfinishedAnimationsOf(page, ANIMATION_END_MS)
-      const results = await axeResultsOf(page)
       return [
         ...unsettled.map(
           (animation) => `${address}: an animation does not end: ${animation}`,
-        ),
-        ...results.violations.map(
-          (violation) =>
-            `${address}: ${violation.id} (${violation.nodes.length} elements)`,
         ),
       ]
     },

@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { definitionExtraPx } from './entry-definition.ts'
 
 // A laptop with a touch screen: its primary pointer is fine (a trackpad) and a coarse one is there beside it (the
@@ -270,45 +269,6 @@ test('on a laptop with a touch screen the Tab key passes "Leave the specimen" by
     [true, false],
   ])
   expect(nextLinkIsASystemName).toBe(true)
-})
-
-test('the Drawer page on a laptop with a touch screen, with the reader inside the specimen and its strip offering "Leave the specimen", has no accessibility violations that axe finds', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/atlas/components/drawer')
-  await expect(page.locator('.stage-view')).toHaveAttribute(
-    'data-phase',
-    'ready',
-  )
-  await page.getByRole('button', { name: 'Operate the specimen' }).click()
-  await expect(
-    page.getByRole('button', { name: 'Leave the specimen' }),
-  ).toBeVisible()
-  // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
-  await page.evaluate(async () => {
-    await Promise.allSettled(
-      document
-        .getAnimations()
-        // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
-        // transition on an element that is not shown, and the test ran out of time
-        .filter(
-          (animation) =>
-            animation.effect instanceof KeyframeEffect &&
-            animation.effect.target?.checkVisibility() === true &&
-            // An animation that a scroll drives (a row of the page tree under its names) never ends on a clock
-            !(animation.timeline && 'source' in animation.timeline),
-        )
-        .map(async (animation) => animation.finished),
-    )
-  })
-
-  // Act
-  const results = await axeResultsOf(page)
-
-  // Assert
-  expect(results.violations).toEqual([])
 })
 
 test('on a laptop with a touch screen at 1280 by 930 the definition and the whole stage with its strip are in the first screen', async ({

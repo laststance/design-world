@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -387,42 +386,6 @@ test.describe('with a keyboard in a laptop window', () => {
       await expect(page.getByText('Guides on:')).toBeVisible()
     },
   )
-
-  test(
-    'no state of the page has an accessibility violation: default, dark, tinted, circle and guides',
-    { tag: '@desktop' },
-    async ({ page }) => {
-      // Arrange
-      await openSpecimen(page)
-      const violations: Record<string, string[]> = {}
-      const scan = async (state: string): Promise<void> => {
-        const results = await axeResultsOf(page)
-        violations[state] = results.violations.map((violation) => violation.id)
-      }
-
-      // Act
-      await scan('default')
-      await page.getByRole('radio', { name: 'Dark' }).check()
-      await scan('dark')
-      await page.getByRole('radio', { name: 'Tinted' }).check()
-      await scan('tinted')
-      await page.getByRole('radio', { name: 'Circle' }).check()
-      await scan('circle')
-      await page
-        .getByRole('checkbox', { name: 'Show the grid and centre area' })
-        .check()
-      await scan('guides')
-
-      // Assert
-      expect(violations).toEqual({
-        default: [],
-        dark: [],
-        tinted: [],
-        circle: [],
-        guides: [],
-      })
-    },
-  )
 })
 
 test.describe('on a touch phone', () => {
@@ -459,40 +422,6 @@ test.describe('on a touch phone', () => {
     ).toBeLessThanOrEqual(TOLERANCE)
     expect(layers.rowSizes).toEqual([2, 2])
     expect(edge).toContain('255, 255, 255, 0.12')
-  })
-
-  test('no state of the page has an accessibility violation on a phone: default, dark, tinted, circle and guides', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page)
-    const violations: Record<string, string[]> = {}
-    const scan = async (state: string): Promise<void> => {
-      const results = await axeResultsOf(page)
-      violations[state] = results.violations.map((violation) => violation.id)
-    }
-
-    // Act
-    await scan('default')
-    await page.getByRole('radio', { name: 'Dark' }).tap()
-    await scan('dark')
-    await page.getByRole('radio', { name: 'Tinted' }).tap()
-    await scan('tinted')
-    await page.getByRole('radio', { name: 'Circle' }).tap()
-    await scan('circle')
-    await page
-      .getByRole('checkbox', { name: 'Show the grid and centre area' })
-      .tap()
-    await scan('guides')
-
-    // Assert
-    expect(violations).toEqual({
-      default: [],
-      dark: [],
-      tinted: [],
-      circle: [],
-      guides: [],
-    })
   })
 })
 

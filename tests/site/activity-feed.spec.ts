@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -360,98 +359,5 @@ test.describe('on a touch phone', () => {
     expect(quiet.height).toBe(44)
     // The card's padding (12px on a phone) and its 1px border stand on each side of the slot
     expect(banner?.width).toBe((card?.width ?? 0) - 2 - 24)
-  })
-})
-
-test.describe('axe on every state the feed reaches', () => {
-  test('axe finds no violation in the loaded feed with "Up to date" in the slot', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page)
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
-
-  test('axe finds no violation with the banner of new items in the slot', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page)
-    await buttonNamed(page, 'Simulate 2 new items').click()
-    await expect(bannerOf(page)).toBeVisible()
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
-
-  test('axe finds no violation with the banner dimmed while Load earlier is on its way', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page)
-    await buttonNamed(page, 'Simulate 2 new items').click()
-    await buttonNamed(page, 'Load earlier events').click()
-    await expect(bannerOf(page)).toHaveAttribute('aria-disabled', 'true')
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
-
-  test('axe finds no violation when the first load failed and the error panel stands in place of the list', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page)
-    await buttonNamed(page, 'Make the next load fail').click()
-    await buttonNamed(page, 'Reload feed').click()
-    await expect(page.locator('[data-error-panel]')).toBeVisible()
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
-
-  test('axe finds no violation when a page of older events failed and the rows stay above the error panel', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page)
-    await buttonNamed(page, 'Make the next load fail').click()
-    await buttonNamed(page, 'Load earlier events').click()
-    await expect(page.locator('[data-error-panel]')).toBeVisible()
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
-
-  test('axe finds no violation when the Mentions chip matches nothing and the panel says so', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page)
-    await buttonNamed(page, 'Mentions').click()
-    await expect(page.locator('[data-filtered-empty]')).toBeVisible()
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
   })
 })

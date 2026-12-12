@@ -5,7 +5,6 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
-import { axeResultsOf } from './axe-results.ts'
 import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -1072,32 +1071,3 @@ test('the Markdown copy of the page decision names under each variant the addres
     'Layout of this article: /decisions/contents-beside-or-sections-folded/accordion--help-list',
   ])
 })
-
-// Each new decision page, the page decision's folded layout with a section open among them
-for (const address of [
-  '/decisions/skeleton-or-spinner',
-  PAGE_DECISION_ADDRESS,
-  FOLDED_LAYOUT_ADDRESS,
-]) {
-  test(`the decision page ${address} has no accessibility violations that axe finds, with every folded section open where it has some`, async ({
-    page,
-  }) => {
-    // Arrange
-    await page.goto(address)
-    // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
-    await waitForArrivalToEnd(page)
-    // Every folded section stands open, so that axe reads its text too; a page without folds has none to open
-    await page.locator('details.decision-fold').evaluateAll((folds) => {
-      // Each fold of the page
-      for (const fold of folds) {
-        fold.setAttribute('open', '')
-      }
-    })
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
-}

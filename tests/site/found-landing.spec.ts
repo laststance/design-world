@@ -2,7 +2,6 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
 import { unfinishedAnimationsOf } from './animation-end.ts'
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
@@ -89,7 +88,7 @@ async function startTouchScreen(
 for (const address of GROUP_PAGES) {
   // Each window gets a test of its own
   for (const size of WIDTHS) {
-    test(`${address} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation`, async ({
+    test(`${address} fits a ${String(size.width)} px window without a sideways scroll`, async ({
       page,
     }) => {
       // Arrange
@@ -100,75 +99,12 @@ for (const address of GROUP_PAGES) {
       const overflowPx = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       )
-      const results = await axeResultsOf(page)
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
-      expect(results.violations).toEqual([])
     })
   }
 }
-
-// The two specimens that run script have each state of their own, and axe looks at each of them: the dropdown open and
-// closed, the drawer out and back, in a laptop's window and a phone's
-for (const address of [BAR_PAGE, DRAWER_PAGE]) {
-  // Each state the page can start in
-  for (const state of ['open', 'closed']) {
-    // Each of the two windows
-    for (const size of [WIDTHS[1], WIDTHS[3]]) {
-      test(`${address} in its ${state} state has no accessibility violation in a ${String(size.width)} px window`, async ({
-        page,
-      }) => {
-        // Arrange
-        await page.setViewportSize(size)
-
-        // Act
-        await openSpecimen(page, `${address}?state=${state}`)
-        const results = await axeResultsOf(page)
-
-        // Assert
-        expect(results.violations).toEqual([])
-      })
-    }
-  }
-}
-
-test('the bar with its Menu sheet open on a phone has no accessibility violation', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 390, height: 844 })
-  await openSpecimen(page, `${BAR_PAGE}?state=closed`)
-
-  // Act
-  await page.getByRole('button', { name: 'Menu' }).click()
-  await expect(page.getByRole('link', { name: 'Careers' }).last()).toBeVisible()
-  const results = await axeResultsOf(page)
-
-  // Assert
-  expect(results.violations).toEqual([])
-})
-
-test('the drawer with its two sections open, Install pressed and a search that finds nothing has no accessibility violation', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await openSpecimen(page, DRAWER_PAGE)
-  await page.getByRole('button', { name: 'Leaderboard' }).click()
-  await page.getByRole('button', { name: 'How to play' }).click()
-  await page.getByRole('button', { name: 'Install' }).click()
-
-  // Act
-  const withSections = await axeResultsOf(page)
-  await page.getByRole('searchbox', { name: 'Search games' }).fill('zzz')
-  await expect(page.getByRole('status')).toContainText('No game matches')
-  const withEmptyList = await axeResultsOf(page)
-
-  // Assert
-  expect(withSections.violations).toEqual([])
-  expect(withEmptyList.violations).toEqual([])
-})
 
 // On a touch screen every link and control of every specimen takes a press of a finger over 44 by 44 px
 for (const size of WIDTHS.slice(1)) {

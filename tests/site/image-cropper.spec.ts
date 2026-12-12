@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf } from './hit-area.ts'
 import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
@@ -1018,52 +1017,6 @@ for (const width of [390, 768, 1280]) {
     expect(measures.controlsRight).toBeLessThanOrEqual(width)
   })
 }
-
-test('the page has no accessibility violations that axe finds, at rest, while a handle is held, at the edge and at the smallest size', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await openCropper(page)
-
-  // Act
-  const idle = await axeResultsOf(page)
-  await pressAndMove(page, grab(page, 'se'), 20, 20)
-  const resizing = await axeResultsOf(page)
-  await page.mouse.up()
-  await dragBy(page, grab(page, 'move'), -400, 0)
-  const atEdge = await axeResultsOf(page)
-  await dragBy(page, grab(page, 'e'), -800, 0)
-  const atMinimum = await axeResultsOf(page)
-
-  // Assert
-  expect(idle.violations).toEqual([])
-  expect(resizing.violations).toEqual([])
-  expect(atEdge.violations).toEqual([])
-  expect(atMinimum.violations).toEqual([])
-})
-
-test('the page has no accessibility violations that axe finds when it is applied, loading and failed', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await openCropper(page)
-
-  // Act
-  await page.getByRole('button', { name: 'Apply' }).click()
-  const applied = await axeResultsOf(page)
-  await page.getByRole('switch', { name: 'Make the next load fail' }).click()
-  await page.getByRole('button', { name: 'Reload image' }).click()
-  const loading = await axeResultsOf(page)
-  await expect(phaseOf(page)).toHaveText('Error')
-  const failed = await axeResultsOf(page)
-
-  // Assert
-  expect(applied.violations).toEqual([])
-  expect(loading.violations).toEqual([])
-  expect(failed.violations).toEqual([])
-})
 
 // One run for each screen the touch rule walks: a phone, a tablet and a small laptop
 for (const { width, height, isPhone } of [

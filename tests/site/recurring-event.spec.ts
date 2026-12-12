@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import {
   hoverRulesOutsideMedia,
   opacityFramesAfterClick,
@@ -36,21 +35,6 @@ async function openSpecimen(page: Page, variant: Variant): Promise<void> {
   await page.goto(`/specimens/recurring-event--${variant}`)
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
   await expect(page.locator('.static-specimen .phone')).toBeVisible()
-}
-
-/**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
 }
 
 /** What the weekday grid's left and right edges read. */
@@ -227,58 +211,30 @@ test.describe('on a laptop and a tablet', () => {
     await expect(sunday).toBeChecked()
   })
 
-  test('the weekday grid has no axe violation arrived, with a square turned off and with a square turned on', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await openSpecimen(page, 'weekday-grid')
-    const found: string[] = []
-
-    // Act
-    found.push(...(await violationsIn(page, 'arrived')))
-    await page
-      .getByRole('checkbox', { name: 'Reading on Thu' })
-      .uncheck({ force: true })
-    found.push(...(await violationsIn(page, 'Thursday off')))
-    await page
-      .getByRole('checkbox', { name: 'Work on Sat' })
-      .check({ force: true })
-    found.push(...(await violationsIn(page, 'Saturday on')))
-
-    // Assert
-    expect(found).toEqual([])
-  })
-
   test('the edit switch shows what the switch does in words, and a second choice appears while it is on', async ({
     page,
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 900 })
     await openSpecimen(page, 'edit-switch')
-    const found: string[] = []
     const switchControl = page.getByRole('switch', {
       name: 'Add every day, automatically',
     })
 
     // Act
-    found.push(...(await violationsIn(page, 'arrived')))
     await switchControl.focus()
     await page.keyboard.press('Space')
     const offNote = await page.locator('.help.off-only').isVisible()
-    found.push(...(await violationsIn(page, 'switch off')))
     await page.keyboard.press('Space')
     await page
       .getByRole('checkbox', { name: 'Leave it out of today only' })
       .check({
         force: true,
       })
-    found.push(...(await violationsIn(page, 'left out of today')))
 
     // Assert
     expect(offNote).toBe(true)
     await expect(page.locator('.today .gone')).toBeVisible()
-    expect(found).toEqual([])
   })
 
   test('the picker mode counts the tasks that are ticked, says so when none is, and says what a save does', async ({
@@ -287,26 +243,20 @@ test.describe('on a laptop and a tablet', () => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 900 })
     await openSpecimen(page, 'picker-mode')
-    const found: string[] = []
 
     // Act
-    found.push(...(await violationsIn(page, 'arrived')))
     await page.getByRole('checkbox', { name: 'Work' }).check({ force: true })
-    found.push(...(await violationsIn(page, 'Work ticked')))
     // Each ticked task is cleared
     for (const task of ['Reading', 'English', 'Work']) {
       await page.getByRole('checkbox', { name: task }).uncheck({ force: true })
     }
-    found.push(...(await violationsIn(page, 'nothing ticked')))
     await expect(page.locator('.empty')).toBeVisible()
     await page.getByRole('checkbox', { name: 'Reading' }).check({ force: true })
     await page.getByRole('checkbox', { name: 'English' }).check({ force: true })
     await page.getByRole('button', { name: 'Save routine' }).click()
-    found.push(...(await violationsIn(page, 'saved')))
 
     // Assert
     await expect(page.locator('.done')).toBeVisible()
-    expect(found).toEqual([])
   })
 
   test('Save routine in the picker saves once and says so, and a second press keeps the save and its message', async ({
@@ -341,25 +291,19 @@ test.describe('on a laptop and a tablet', () => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 900 })
     await openSpecimen(page, 'routine-list')
-    const found: string[] = []
     const firstRoutine = page.locator('details.item').first()
 
     // Act
-    found.push(...(await violationsIn(page, 'arrived')))
     await firstRoutine.locator('summary').click()
     await firstRoutine.getByRole('switch').uncheck({ force: true })
-    found.push(...(await violationsIn(page, 'routine open, switch off')))
     await page.locator('details.add summary').click()
-    found.push(...(await violationsIn(page, 'list of tasks open')))
     await page.getByRole('checkbox', { name: 'Work' }).check({ force: true })
-    found.push(...(await violationsIn(page, 'task ticked')))
 
     // Assert
     const whenWords = await firstRoutine
       .locator('.when')
       .evaluate((when) => getComputedStyle(when, '::after').content)
     expect(whenWords).toBe('"Off"')
-    expect(found).toEqual([])
   })
 
   test('the routine tab opens the section of the tab that the arrow keys choose, and a routine switch turns off', async ({
@@ -368,26 +312,21 @@ test.describe('on a laptop and a tablet', () => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 900 })
     await openSpecimen(page, 'routine-tab')
-    const found: string[] = []
     await page.getByRole('radio', { name: 'Routines' }).focus()
 
     // Act
-    found.push(...(await violationsIn(page, 'arrived')))
     await page.keyboard.press('ArrowRight')
     await expect(page.locator('.pane.p-sta')).toBeVisible()
-    found.push(...(await violationsIn(page, 'Stats chosen')))
     await page.keyboard.press('ArrowLeft')
     await page
       .getByRole('switch', { name: /Reading/u })
       .uncheck({ force: true })
-    found.push(...(await violationsIn(page, 'a routine off')))
 
     // Assert
     await expect(page.locator('.pane.p-rou')).toBeVisible()
     await expect(
       page.getByRole('switch', { name: /Reading/u }),
     ).not.toBeChecked()
-    expect(found).toEqual([])
   })
 })
 

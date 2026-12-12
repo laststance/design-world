@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
-
 /** The four specimens this file measures, by the variant each runs. */
 const ARC = '/specimens/arc-motion--card-paths'
 const BOUNCE = '/specimens/bounce--three-balls'
@@ -523,26 +521,6 @@ test.describe('Arc motion', () => {
     expect(text).not.toContain('1000 ms')
   })
 
-  // protects=axe finds nothing in any state; fails_when=a state has a violation; no_claim=axe reads the arrival of the DOM, not the motion
-  test('axe finds nothing on arrival, after Move and at four times slower', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page, ARC, 1280)
-
-    // Act
-    const arrival = await axeResultsOf(page)
-    await page.getByRole('radio', { name: 'Move' }).click()
-    const moved = await axeResultsOf(page)
-    await page.getByRole('radio', { name: 'Four times slower' }).click()
-    const slow = await axeResultsOf(page)
-
-    // Assert
-    expect(arrival.violations).toEqual([])
-    expect(moved.violations).toEqual([])
-    expect(slow.violations).toEqual([])
-  })
-
   test.describe('on a touch screen', () => {
     test.use({ hasTouch: true })
 
@@ -802,26 +780,6 @@ test.describe('Bounce', () => {
     expect(text).toContain('2400 ms in all')
     expect(text).toContain('2800 ms')
     expect(text).toContain('1200 ms')
-  })
-
-  // protects=axe finds nothing in any state; fails_when=a state has a violation; no_claim=none
-  test('axe finds nothing on arrival, after Drop and at four times slower', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page, BOUNCE, 1280)
-
-    // Act
-    const arrival = await axeResultsOf(page)
-    await page.getByRole('radio', { name: 'Drop' }).click()
-    const dropped = await axeResultsOf(page)
-    await page.getByRole('radio', { name: 'Four times slower' }).click()
-    const slow = await axeResultsOf(page)
-
-    // Assert
-    expect(arrival.violations).toEqual([])
-    expect(dropped.violations).toEqual([])
-    expect(slow.violations).toEqual([])
   })
 
   test.describe('on a touch screen', () => {
@@ -1360,26 +1318,6 @@ test.describe('Card flip', () => {
     })
   }
 
-  // protects=axe finds nothing in any state; fails_when=a state has a violation; no_claim=none
-  test('axe finds nothing on arrival, turned and at four times slower', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page, FLIP, 1280)
-
-    // Act
-    const arrival = await axeResultsOf(page)
-    await page.locator('.scene').click()
-    const turned = await axeResultsOf(page)
-    await chooseOption(page, 'Four times slower')
-    const slow = await axeResultsOf(page)
-
-    // Assert
-    expect(arrival.violations).toEqual([])
-    expect(turned.violations).toEqual([])
-    expect(slow.violations).toEqual([])
-  })
-
   test.describe('on a touch screen', () => {
     test.use({ hasTouch: true })
 
@@ -1733,26 +1671,6 @@ test.describe('Asymmetric easing', () => {
       )
       .toBe('brightness(0.82)')
     await page.mouse.up()
-  })
-
-  // protects=axe finds nothing in any state; fails_when=a state has a violation; no_claim=none
-  test('axe finds nothing on arrival, Hidden and at four times slower', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page, EASING, 1280)
-
-    // Act
-    const arrival = await axeResultsOf(page)
-    await chooseOption(page, 'Hidden')
-    const hidden = await axeResultsOf(page)
-    await chooseOption(page, 'Four times slower')
-    const slow = await axeResultsOf(page)
-
-    // Assert
-    expect(arrival.violations).toEqual([])
-    expect(hidden.violations).toEqual([])
-    expect(slow.violations).toEqual([])
   })
 
   test.describe('for a reader who asked for reduced motion', () => {

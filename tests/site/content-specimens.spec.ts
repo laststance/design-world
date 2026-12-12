@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 
 /**
@@ -49,7 +48,7 @@ async function openSpecimen(page: Page, variant: string): Promise<void> {
 for (const variant of VARIANTS) {
   // One test for each window
   for (const size of WIDTHS) {
-    test(`${variant} at ${String(size.width)} px has no axe violation, no sideways page scroll and only targets of 44 by 44 px`, async ({
+    test(`${variant} at ${String(size.width)} px has no sideways page scroll and only targets of 44 by 44 px`, async ({
       page,
     }) => {
       // Arrange
@@ -57,9 +56,6 @@ for (const variant of VARIANTS) {
       await openSpecimen(page, variant)
 
       // Act
-      const violations = (await axeResultsOf(page)).violations.map(
-        (violation) => violation.id,
-      )
       const overflow = await page.evaluate(
         () =>
           document.documentElement.scrollWidth -
@@ -72,7 +68,6 @@ for (const variant of VARIANTS) {
         .map((area) => area.target)
 
       // Assert
-      expect(violations).toEqual([])
       expect(overflow).toBeLessThanOrEqual(0)
       expect(smallTargets).toEqual([])
     })

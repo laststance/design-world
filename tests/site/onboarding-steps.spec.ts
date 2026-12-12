@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { JSHandle, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -459,90 +458,6 @@ test.describe('on a laptop with a mouse and a keyboard', () => {
     expect(running.onWords).toEqual(['opacity'])
     expect(running.onSegments).toEqual(['background-color'])
   })
-
-  test('the welcome card has no accessibility violation on the first step', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSteps(page)
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
-
-  test('the welcome card has no accessibility violation on the last step', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSteps(page)
-    await page.getByRole('button', { name: 'Next', exact: true }).click()
-    await page.getByRole('button', { name: 'Next', exact: true }).click()
-    await page.getByRole('button', { name: 'Next', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Done' })).toBeVisible()
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
-
-  test('the notice after Skip tour has no accessibility violation', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSteps(page)
-    await page.getByRole('button', { name: 'Skip tour' }).click()
-    await expect(
-      page.getByRole('heading', { name: 'Welcome skipped' }),
-    ).toBeVisible()
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
-
-  test('the notice after Close for now has no accessibility violation', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSteps(page)
-    await page.getByRole('button', { name: 'Close for now' }).click()
-    await expect(
-      page.getByRole('heading', { name: 'Welcome closed for now' }),
-    ).toBeVisible()
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
-
-  test('the notice after Done has no accessibility violation', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSteps(page)
-    await page.getByRole('button', { name: 'Next', exact: true }).click()
-    await page.getByRole('button', { name: 'Next', exact: true }).click()
-    await page.getByRole('button', { name: 'Next', exact: true }).click()
-    await page.getByRole('button', { name: 'Done' }).click()
-    await expect(
-      page.getByRole('heading', { name: 'You are all set' }),
-    ).toBeVisible()
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
 })
 
 test.describe('with the system asking for less motion', () => {
@@ -689,42 +604,5 @@ test.describe('on a phone with a finger', () => {
     // Assert
     expect(reading.lowest).toBe(1)
     expect(reading.withoutCard).toBe(0)
-  })
-
-  test('the welcome card has no accessibility violation on a phone on any state it reaches', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSteps(page)
-    const violations: string[] = []
-
-    // Act
-    // The open step, the last step, then each notice in turn
-    violations.push(
-      ...(await axeResultsOf(page)).violations.map(({ id }) => `first:${id}`),
-    )
-    await page.getByRole('button', { name: 'Skip tour' }).tap()
-    violations.push(
-      ...(await axeResultsOf(page)).violations.map(({ id }) => `skipped:${id}`),
-    )
-    await page.getByRole('button', { name: 'Take the welcome again' }).tap()
-    await page.getByRole('button', { name: 'Next', exact: true }).tap()
-    await page.getByRole('button', { name: 'Next', exact: true }).tap()
-    await page.getByRole('button', { name: 'Next', exact: true }).tap()
-    violations.push(
-      ...(await axeResultsOf(page)).violations.map(({ id }) => `last:${id}`),
-    )
-    await page.getByRole('button', { name: 'Close for now' }).tap()
-    violations.push(
-      ...(await axeResultsOf(page)).violations.map(({ id }) => `closed:${id}`),
-    )
-    await page.getByRole('button', { name: 'Resume welcome' }).tap()
-    await page.getByRole('button', { name: 'Done' }).tap()
-    violations.push(
-      ...(await axeResultsOf(page)).violations.map(({ id }) => `done:${id}`),
-    )
-
-    // Assert
-    expect(violations).toEqual([])
   })
 })

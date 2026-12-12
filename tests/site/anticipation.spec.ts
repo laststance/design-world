@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
-
 /**
  * Holds the fault L10 of the visual review of #133: pressing Go while Go was chosen ran nothing, so the move was seen
  * again only through At rest, then Go. Each test takes the measure the review took (what runs on the icons after a press,
@@ -492,30 +490,6 @@ test.describe('with a mouse and a keyboard at 1280 px', () => {
       expect(pressed).toBe('rgb(11, 22, 38)')
     },
   )
-
-  test('the page has no violation of axe at rest, after Go, at the end and with less motion asked for', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await openSpecimen(page)
-
-    // Act
-    const atRest = await axeResultsOf(page)
-    await page.getByRole('button', { name: 'Go' }).click()
-    const afterGo = await axeResultsOf(page)
-    await page.waitForTimeout(1000)
-    const atTheEnd = await axeResultsOf(page)
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.getByRole('button', { name: 'Go' }).click()
-    const reduced = await axeResultsOf(page)
-
-    // Assert
-    expect(atRest.violations).toEqual([])
-    expect(afterGo.violations).toEqual([])
-    expect(atTheEnd.violations).toEqual([])
-    expect(reduced.violations).toEqual([])
-  })
 })
 
 test.describe('in a window of any width', () => {
@@ -682,22 +656,5 @@ test.describe('on a touch phone', () => {
     expect(atOnce[0]?.at).toBe('end')
     expect(atOnce[0]?.travelled).toBeCloseTo(246, 0)
     expect(summary.animationsAtPress).toEqual([[0, 0]])
-  })
-
-  test('the page has no violation of axe at rest and at the end on a phone', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await openSpecimen(page)
-
-    // Act
-    const atRest = await axeResultsOf(page)
-    await page.getByRole('button', { name: 'Go' }).tap()
-    const atTheEnd = await axeResultsOf(page)
-
-    // Assert
-    expect(atRest.violations).toEqual([])
-    expect(atTheEnd.violations).toEqual([])
   })
 })

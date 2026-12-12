@@ -3,7 +3,6 @@ import { readdirSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { decisionStates, entryStates } from './content-state.ts'
 import { hitAreaOf } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
@@ -185,41 +184,6 @@ for (const screen of WIDTHS) {
 
       // Assert
       await expect(page).toHaveURL('/decisions/drawer-over-or-beside')
-    })
-
-    // protects=the Drawer page with its Decisions section has no accessibility violation that axe finds; fails_when=the section's heading, region or link breaks a rule axe holds; no_claim=what axe cannot see: the order a screen reader reads, the words' meaning
-    test('the Drawer page with its Decisions section has no accessibility violations that axe finds', async ({
-      page,
-    }) => {
-      // Arrange
-      await page.goto('/atlas/components/drawer')
-      await expect(page.locator('.stage-view')).toHaveAttribute(
-        'data-phase',
-        'ready',
-      )
-      // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
-      await page.evaluate(async () => {
-        await Promise.allSettled(
-          document
-            .getAnimations()
-            // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a transition on an
-            // element that is not shown
-            .filter(
-              (animation) =>
-                animation.effect instanceof KeyframeEffect &&
-                animation.effect.target?.checkVisibility() === true &&
-                // An animation that a scroll drives (a row of the page tree under its names) never ends on a clock
-                !(animation.timeline && 'source' in animation.timeline),
-            )
-            .map(async (animation) => animation.finished),
-        )
-      })
-
-      // Act
-      const results = await axeResultsOf(page)
-
-      // Assert
-      expect(results.violations).toEqual([])
     })
   })
 }

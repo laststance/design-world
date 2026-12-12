@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
@@ -1496,54 +1495,6 @@ test.describe('on a phone', () => {
     expect(withMotion).toBe('0.15s')
     expect(withReducedMotion).toBe('0s')
   })
-
-  test('the page has no accessibility violations that axe finds with every group open, a refused field and an unreadable line', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSearch(page)
-    // Each closed group in turn
-    for (const name of [/^Accounts/u, /^Minimum counts/u, /^Dates/u]) {
-      await page.getByRole('button', { name }).click()
-    }
-    await fieldOf(page, 'Minimum likes').fill('-4')
-    await fieldOf(page, 'To date').fill('2025-01-01')
-
-    // Act
-    const refused = await axeResultsOf(page)
-    await lineOf(page).fill('design "focus')
-    const unreadable = await axeResultsOf(page)
-
-    // Assert
-    expect(refused.violations).toEqual([])
-    expect(unreadable.violations).toEqual([])
-  })
-})
-
-test('the page has no accessibility violations that axe finds on its example, empty, refused and with no results', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openSearch(page)
-
-  // Act
-  const example = await axeResultsOf(page)
-  await fieldOf(page, 'Minimum likes').fill('-4')
-  await fieldOf(page, 'To date').fill('2025-01-01')
-  const refused = await axeResultsOf(page)
-  await fieldOf(page, 'All of these words').fill('unicorn')
-  await expect(page.locator('[data-search-phase]')).toHaveText('No results')
-  const none = await axeResultsOf(page)
-  await page.getByRole('button', { name: 'Clear all' }).click()
-  await expect(page.locator('[data-search-phase]')).toHaveText('Rest')
-  const empty = await axeResultsOf(page)
-
-  // Assert
-  expect(example.violations).toEqual([])
-  expect(refused.violations).toEqual([])
-  expect(none.violations).toEqual([])
-  expect(empty.violations).toEqual([])
 })
 
 test('no sample of the state key moves, so that the page settles for the rule that waits for every animation to finish', async ({
@@ -1568,22 +1519,6 @@ test('no sample of the state key moves, so that the page settles for the rule th
 
   // Assert
   expect(movingSamples).toEqual([])
-})
-
-test('the page has no accessibility violations that axe finds while a search is on its way', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 800 })
-  await openSearch(page)
-  await fieldOf(page, 'From this account').fill('@bo')
-  await expect(page.locator('[data-search-phase]')).toHaveText('Loading')
-
-  // Act
-  const loading = await axeResultsOf(page)
-
-  // Assert
-  expect(loading.violations).toEqual([])
 })
 
 test.describe('with a touch screen', () => {

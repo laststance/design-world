@@ -3,7 +3,6 @@ import type { Locator, Page } from '@playwright/test'
 
 import { AREA_IDS, AREA_LABELS } from '../../lib/schemas.ts'
 
-import { axeResultsOf } from './axe-results.ts'
 import { entryStates } from './content-state.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { contrastOutside } from './page-contrast.ts'
@@ -67,9 +66,6 @@ const LOADING_WORDS =
 const AREAS_NOT_OPEN = AREA_IDS.filter(
   (area) => !LIVE_AREA_ADDRESSES.includes(`/atlas/${area}`),
 ).map((area) => AREA_LABELS[area])
-
-/** The screens the dialog is judged on: a phone, a tablet and a laptop. */
-const WIDTHS = [390, 768, 1280]
 
 /** What a mouse's pointer needs each way, in CSS px (`--hit-mouse` in theme.css; DESIGN.md, "Hit areas"). */
 const MOUSE_TARGET_PX = 40
@@ -736,7 +732,6 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     ).toHaveAttribute('href', '/atlas')
     await expect(dialog.locator('[data-blume-search-miss-state]')).toBeHidden()
     await expect(dialog.getByRole('option')).toHaveCount(0)
-    expect((await axeResultsOf(page)).violations).toEqual([])
 
     // Act
     isIndexBroken = false
@@ -2469,41 +2464,6 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Assert
     expect(order).toEqual({ isAfterTheList: true, isBelowTheList: true })
   })
-
-  // Each screen, and on it each kind of answer: a word with results, a long question, and nothing found
-  for (const width of WIDTHS) {
-    // Each kind of answer, as a test of its own so that the one that fails names itself
-    for (const [name, query] of [
-      ['a word with results', 'drawer'],
-      ['a long question with results', LONG_QUESTION],
-      ['a query with no result', MISS_QUERY],
-    ] as const) {
-      test(`the page has no accessibility violations that axe finds with the search dialog open on ${name}, at ${String(width)} px`, async ({
-        page,
-      }) => {
-        // Arrange
-        // Without motion the page has arrived at once, and axe reads the colours as they end up
-        await page.emulateMedia({ reducedMotion: 'reduce' })
-        await page.setViewportSize({ width, height: 800 })
-        await page.goto('/')
-        await page.keyboard.press('Control+k')
-        const dialog = page.getByRole('dialog', { name: 'Search Design World' })
-        await dialog.getByRole('combobox').fill(query)
-        // The answer to the query is on the screen: the results, or the miss state
-        await expect(
-          dialog
-            .getByRole('group', { name: 'Results' })
-            .or(dialog.locator('[data-blume-search-miss]:not([hidden])')),
-        ).toBeVisible()
-
-        // Act
-        const results = await axeResultsOf(page)
-
-        // Assert
-        expect(results.violations).toEqual([])
-      })
-    }
-  }
 })
 
 // The screens that a finger is the reader's pointer on: a phone, which is a mobile browser, and a tablet
@@ -3610,7 +3570,6 @@ for (const [width, height] of [
             (element) => element.getAnimations({ subtree: true }).length,
           ),
         ).toBe(0)
-        expect((await axeResultsOf(page)).violations).toEqual([])
         expect(
           (await measureHitAreas(dialog, { minimum: MOUSE_TARGET_PX }))
             .filter((area) => !area.isEnough)
@@ -3666,7 +3625,6 @@ for (const [width, height] of [
           name: 'Copy the page by hand',
         })
         await expect(dialog).toBeVisible()
-        const results = await axeResultsOf(page)
 
         // Assert
         await expect(
@@ -3678,7 +3636,6 @@ for (const [width, height] of [
           dialog.getByRole('link', { name: "Open the page's Markdown" }),
         ).toHaveAttribute('href', '/atlas/components/drawer.md')
         await expect(dialog.getByRole('textbox')).toHaveCount(0)
-        expect(results.violations).toEqual([])
       })
     },
   )

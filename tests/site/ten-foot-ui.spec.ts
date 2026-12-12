@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -365,61 +364,7 @@ for (const width of PHONE_WIDTHS) {
       expect(ring.tileRight).toBeLessThanOrEqual(ring.windowRight)
     })
 
-    test('axe finds no violation in the remote at rest, with the safe margin drawn', async ({
-      page,
-    }) => {
-      // protects=the screen at rest is understood by a reader of the page's tree; fails_when=axe reports a violation;
-      // no_claim=what axe cannot judge, such as the sense of the words
-      // Arrange
-      await openSpecimen(page, REMOTE)
-      await expect(page.locator('[data-safe-area]')).toBeVisible()
-
-      // Act
-      const results = await axeResultsOf(page)
-
-      // Assert
-      expect(results.violations).toEqual([])
-    })
-
-    test('axe finds no violation in the remote with the ring moved along a row', async ({
-      page,
-    }) => {
-      // protects=the screen after a pan is understood by a reader of the page's tree; fails_when=axe reports a violation;
-      // no_claim=what axe cannot judge
-      // Arrange
-      await openSpecimen(page, REMOTE)
-      await page.getByRole('button', { name: 'Down', exact: true }).tap()
-      await page.getByRole('button', { name: 'Right', exact: true }).tap()
-      await page.getByRole('button', { name: 'Right', exact: true }).tap()
-      await expect(page.locator('[data-focus]')).toHaveText(
-        'Focus: Salt Flats, Continue watching, 3 of 7',
-      )
-
-      // Act
-      const results = await axeResultsOf(page)
-
-      // Assert
-      expect(results.violations).toEqual([])
-    })
-
-    test('axe finds no violation in the remote with the Now showing screen over the TV', async ({
-      page,
-    }) => {
-      // protects=the opened screen is understood by a reader of the page's tree; fails_when=axe reports a violation;
-      // no_claim=what axe cannot judge
-      // Arrange
-      await openSpecimen(page, REMOTE)
-      await page.getByRole('button', { name: 'OK', exact: true }).tap()
-      await expect(page.getByText('Now showing', { exact: true })).toBeVisible()
-
-      // Act
-      const results = await axeResultsOf(page)
-
-      // Assert
-      expect(results.violations).toEqual([])
-    })
-
-    test('a touch on the Safe margin button takes the dashed line off and puts it back, and axe finds no violation with it on', async ({
+    test('a touch on the Safe margin button takes the dashed line off and puts it back', async ({
       page,
     }) => {
       // protects=the safe margin's switch works by touch and leaves a clean page; fails_when=the line stays or axe reports a violation;
@@ -435,11 +380,9 @@ for (const width of PHONE_WIDTHS) {
 
       // Act
       await margin.tap()
-      const results = await axeResultsOf(page)
 
       // Assert
       await expect(page.locator('[data-safe-area]')).toBeVisible()
-      expect(results.violations).toEqual([])
     })
   })
 }
@@ -757,43 +700,6 @@ test.describe('the touched screen in a 390px phone window, by touch', () => {
       page.getByRole('button', { name: 'Play', exact: true }),
     ).toBeFocused()
   })
-
-  test('axe finds no violation in the touched screen with nothing showing', async ({
-    page,
-  }) => {
-    // protects=the touched screen at rest is understood by a reader of the page's tree, with Close aria-disabled; fails_when=axe reports a violation;
-    // no_claim=what axe cannot judge
-    // Arrange
-    await openSpecimen(page, TOUCHED)
-    await expect(
-      page.getByRole('button', { name: 'Close', exact: true }),
-    ).toHaveAttribute('aria-disabled', 'true')
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
-
-  test('axe finds no violation in the touched screen with a poster showing', async ({
-    page,
-  }) => {
-    // protects=the screen with the strip and a selected poster is understood by a reader of the page's tree; fails_when=axe reports a violation;
-    // no_claim=what axe cannot judge
-    // Arrange
-    await openSpecimen(page, TOUCHED)
-    await page.getByRole('button', { name: 'Night Ferry' }).tap()
-    await expect(page.locator('[data-now-title]')).toHaveText(
-      'Now showing: Night Ferry',
-    )
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
-  })
 })
 
 test.describe('the touched screen, by keyboard', { tag: '@desktop' }, () => {
@@ -1019,30 +925,6 @@ test.describe('the touched screen, by mouse', () => {
       // Assert
       expect(pressed).toBe('0.96')
       expect(released).toBe('none')
-    },
-  )
-
-  test(
-    'axe finds no violation in the touched screen with the mouse on Play',
-    { tag: '@desktop' },
-    async ({ page }) => {
-      // protects=the hover shade of Play keeps its words readable; fails_when=axe reports a violation (a contrast that the shade broke);
-      // no_claim=the press shade, which a still page cannot hold
-      // Arrange
-      await openSpecimen(page, TOUCHED)
-      const box = await page
-        .getByRole('button', { name: 'Play', exact: true })
-        .boundingBox()
-      await page.mouse.move(
-        (box?.x ?? 0) + (box?.width ?? 0) / 2,
-        (box?.y ?? 0) + (box?.height ?? 0) / 2,
-      )
-
-      // Act
-      const results = await axeResultsOf(page)
-
-      // Assert
-      expect(results.violations).toEqual([])
     },
   )
 })

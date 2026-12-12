@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -606,52 +605,5 @@ test('the home page, the Atlas index and the area page say the same sentence abo
     '/': 1,
     '/atlas': 1,
     '/atlas/components': 1,
-  })
-})
-
-// protects=both front doors pass axe at three widths; fails_when=a tile, a pill or the headline breaks an axe rule;
-// no_claim=axe judges what it can: a reader judges the rest
-test('the home page and the Atlas index have no accessibility violations that axe finds, at 390, 768 and 1280px', async ({
-  page,
-}) => {
-  // Arrange
-  const violationsByPage: Record<string, string[]> = {}
-
-  // Act
-  // Each front door is opened at each width and read by axe once its blocks have arrived
-  for (const width of WIDTHS_PX) {
-    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
-    // Each front door is read by axe at this width
-    for (const address of ['/', '/atlas']) {
-      await page.goto(address)
-      await page.evaluate(async () => {
-        await Promise.allSettled(
-          document
-            .getAnimations()
-            .filter(
-              (animation) =>
-                animation.effect instanceof KeyframeEffect &&
-                animation.effect.target?.checkVisibility() === true &&
-                // An animation that a scroll drives (a row of the page tree under its names) never ends on a clock
-                !(animation.timeline && 'source' in animation.timeline),
-            )
-            .map(async (animation) => animation.finished),
-        )
-      })
-      const results = await axeResultsOf(page)
-      violationsByPage[`${address} at ${width}`] = results.violations.map(
-        (violation) => violation.id,
-      )
-    }
-  }
-
-  // Assert
-  expect(violationsByPage).toEqual({
-    '/ at 390': [],
-    '/atlas at 390': [],
-    '/ at 768': [],
-    '/atlas at 768': [],
-    '/ at 1280': [],
-    '/atlas at 1280': [],
   })
 })

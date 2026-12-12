@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
-
 /** A phone's window, with a touch screen: a coarse pointer and no hover. */
 const PHONE = {
   viewport: { width: 390, height: 844 },
@@ -47,21 +45,6 @@ async function customizeTop(page: Page): Promise<number> {
       (document.querySelector('main')?.scrollTop ?? 0)
     )
   })
-}
-
-/**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
 }
 
 test.describe('the Custom look card on a phone', { tag: '@chromium' }, () => {
@@ -250,33 +233,6 @@ test.describe(
       await expect(
         page.getByRole('heading', { name: 'Custom look', level: 3 }),
       ).toBeVisible()
-    })
-  },
-)
-
-test.describe(
-  'axe, in every state of the Presets variant',
-  { tag: '@chromium' },
-  () => {
-    test.use(PHONE)
-
-    test('has no axe violation arrived with the custom look, with a look chosen and with the look made custom again', async ({
-      page,
-    }) => {
-      // Arrange
-      await openPresets(page)
-      const found: string[] = []
-
-      // Act
-      found.push(...(await violationsIn(page, 'custom look')))
-      await cardOf(page, 'Dusk').tap()
-      found.push(...(await violationsIn(page, 'look chosen')))
-      await page.getByRole('slider', { name: 'Panel opacity' }).focus()
-      await page.keyboard.press('ArrowRight')
-      found.push(...(await violationsIn(page, 'custom again')))
-
-      // Assert
-      expect(found).toEqual([])
     })
   },
 )

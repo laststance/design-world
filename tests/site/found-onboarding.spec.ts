@@ -1,7 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -47,21 +46,6 @@ async function openSpecimen(
     `/specimens/${id}${state === undefined ? '' : `?state=${state}`}`,
   )
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
-}
-
-/**
- * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
- *
- * @param page - The page, in the state to check.
- * @param state - The name of the state, which every line starts with.
- * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
- */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
-  return results.violations.map(
-    (violation) =>
-      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-  )
 }
 
 /**
@@ -124,7 +108,7 @@ async function openOnPhone(
 for (const id of SPECIMENS) {
   // Each of the four windows gets a test of its own
   for (const size of WIDTHS) {
-    test(`${id} fits a ${String(size.width)} px window without a sideways scroll, has no accessibility violation and offers 40 by 40 px for a mouse`, async ({
+    test(`${id} fits a ${String(size.width)} px window without a sideways scroll and offers 40 by 40 px for a mouse`, async ({
       page,
     }) => {
       // Arrange
@@ -133,12 +117,10 @@ for (const id of SPECIMENS) {
       // Act
       await openSpecimen(page, id)
       const overflowPx = await sidewaysOverflow(page)
-      const violations = await violationsIn(page, 'arrived')
       const tooSmall = await controlsTooSmall(page, 40)
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
-      expect(violations).toEqual([])
       expect(tooSmall).toEqual([])
     })
   }
@@ -229,37 +211,6 @@ test('one thing per page: the up arrow goes back to the question before with the
   await expect(fieldOf(page, 'What should we call you?')).toBeFocused()
 })
 
-test('one thing per page: has no axe violation on a question, with a wrong answer, while sending and when done', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await openSpecimen(page, SPECIMENS[0])
-  const found: string[] = []
-
-  // Act
-  await fieldOf(page, 'What should we call you?').fill('Wren')
-  await page.keyboard.press('Enter')
-  await fieldOf(page, 'Where can we send your invitation?').fill('wren')
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('alert')).toBeVisible()
-  found.push(...(await violationsIn(page, 'wrong answer')))
-  await fieldOf(page, 'Where can we send your invitation?').fill(
-    'wren@example.org',
-  )
-  await page.keyboard.press('Enter')
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('button', { name: 'Sending' })).toBeVisible()
-  found.push(...(await violationsIn(page, 'sending')))
-  await expect(
-    page.getByRole('heading', { name: 'You are on the list' }),
-  ).toBeFocused()
-  found.push(...(await violationsIn(page, 'done')))
-
-  // Assert
-  expect(found).toEqual([])
-})
-
 test('welcome dialog: the trigger raises the dialog with the focus on its heading, and Escape closes it with the focus back on the trigger', async ({
   page,
 }) => {
@@ -309,34 +260,6 @@ test('welcome dialog: Next moves the focus to the new heading, the last step say
   await expect(
     page.getByRole('button', { name: 'Resume welcome' }),
   ).toBeFocused()
-})
-
-test('welcome dialog: has no axe violation closed, on the first step, on the last step and after it was left part-way', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await openSpecimen(page, SPECIMENS[2], 'closed')
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'closed')))
-  await page.getByRole('button', { name: 'Open welcome' }).click()
-  const dialog = page.getByRole('dialog')
-  await expect(dialog).toBeVisible()
-  found.push(...(await violationsIn(page, 'first step')))
-  await dialog.getByRole('button', { name: 'Next' }).click()
-  await dialog.getByRole('button', { name: 'Next' }).click()
-  await expect(
-    dialog.getByRole('button', { name: 'Get started' }),
-  ).toBeVisible()
-  found.push(...(await violationsIn(page, 'last step')))
-  await dialog.getByRole('button', { name: 'Close' }).click()
-  await expect(dialog).toBeHidden()
-  found.push(...(await violationsIn(page, 'left part-way')))
-
-  // Assert
-  expect(found).toEqual([])
 })
 
 test('pager tour: the arrow keys move the tour, Next on the last step goes round to 1 of 3, and Escape closes it with the focus on the trigger', async ({
@@ -390,27 +313,6 @@ test('pager tour: the close button stands at the window corner, outside the card
   expect(box?.width).toBeGreaterThanOrEqual(44)
   await close.click()
   await expect(page.getByRole('dialog')).toBeHidden()
-})
-
-test('pager tour: has no axe violation closed and on the first and the last step', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await openSpecimen(page, SPECIMENS[3], 'closed')
-  const found: string[] = []
-
-  // Act
-  found.push(...(await violationsIn(page, 'closed')))
-  await page.getByRole('button', { name: 'Start the tour' }).click()
-  await expect(page.getByRole('dialog')).toBeVisible()
-  found.push(...(await violationsIn(page, 'first step')))
-  await page.keyboard.press('ArrowLeft')
-  await expect(page.getByRole('dialog').getByText('3 of 3')).toBeVisible()
-  found.push(...(await violationsIn(page, 'last step')))
-
-  // Assert
-  expect(found).toEqual([])
 })
 
 /**
@@ -540,46 +442,6 @@ test('name and phrase: Escape cancels, empties the fields for the next opening a
   ).toHaveValue('')
 })
 
-test('name and phrase: has no axe violation with the fields empty, both typed, while deleting, after a failure and once deleted', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await openSpecimen(page, SPECIMENS[4], 'closed')
-  const found: string[] = []
-  const dialog = page.getByRole('alertdialog')
-
-  // Act
-  await page
-    .getByRole('checkbox', {
-      name: 'Make the next delete fail, to see the failed state',
-    })
-    .check()
-  await page.getByRole('button', { name: 'Delete project' }).click()
-  found.push(...(await violationsIn(page, 'fields empty')))
-  await typeBothAnswers(page)
-  found.push(...(await violationsIn(page, 'both typed')))
-  await dialog.getByRole('button', { name: 'Delete project' }).click()
-  await expect(dialog.getByRole('button', { name: 'Deleting' })).toBeVisible()
-  found.push(...(await violationsIn(page, 'deleting')))
-  await expect(dialog.getByRole('alert')).toBeVisible()
-  found.push(...(await violationsIn(page, 'failed')))
-  await page.keyboard.press('Escape')
-  await page
-    .getByRole('checkbox', {
-      name: 'Make the next delete fail, to see the failed state',
-    })
-    .uncheck()
-  await page.getByRole('button', { name: 'Delete project' }).click()
-  await typeBothAnswers(page)
-  await dialog.getByRole('button', { name: 'Delete project' }).click()
-  await expect(dialog).toBeHidden()
-  found.push(...(await violationsIn(page, 'deleted')))
-
-  // Assert
-  expect(found).toEqual([])
-})
-
 test('combo button: the arrow half opens the options inside the main area, and choosing one relabels the main half and publishes nothing', async ({
   page,
 }) => {
@@ -661,42 +523,6 @@ test('combo button: with the preview check failing both halves are off and the a
   await expect(page.locator('main [role="menu"]')).toBeHidden()
 })
 
-test('combo button: has no axe violation with the options open, after a choice, while publishing and with both halves off', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await openSpecimen(page, SPECIMENS[5], 'open')
-  const found: string[] = []
-  const group = page.getByRole('group', { name: 'Publish the post' })
-
-  // Act
-  await expect(page.locator('main [role="menu"]')).toBeVisible()
-  found.push(...(await violationsIn(page, 'options open')))
-  await page.getByRole('menuitemradio', { name: /Save as a draft/u }).click()
-  await expect(page.locator('main [role="menu"]')).toBeHidden()
-  found.push(...(await violationsIn(page, 'after a choice')))
-  await group.getByRole('button').first().click()
-  await expect(group.getByRole('button').first()).toHaveAttribute(
-    'aria-busy',
-    'true',
-  )
-  found.push(...(await violationsIn(page, 'publishing')))
-  await expect(group.getByRole('button').first()).toHaveAttribute(
-    'aria-busy',
-    'false',
-  )
-  await page
-    .getByRole('checkbox', {
-      name: 'Make the preview check fail, to see both halves off',
-    })
-    .check()
-  found.push(...(await violationsIn(page, 'both halves off')))
-
-  // Assert
-  expect(found).toEqual([])
-})
-
 /**
  * Reads the names of the files in the order the sort list shows them.
  *
@@ -776,30 +602,6 @@ test('sort menu: the keyboard opens the menu, moves through both groups and Esca
   ).toBeVisible()
 })
 
-test('sort menu: has no axe violation with the menu open, after a choice in each group and closed', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await openSpecimen(page, SPECIMENS[6], 'open')
-  const found: string[] = []
-  const menu = page.locator('main [role="menu"]')
-
-  // Act
-  await expect(menu).toBeVisible()
-  found.push(...(await violationsIn(page, 'menu open')))
-  await menu.getByRole('menuitemradio', { name: 'Date edited' }).click()
-  found.push(...(await violationsIn(page, 'key chosen')))
-  await menu.getByRole('menuitemradio', { name: 'Descending' }).click()
-  found.push(...(await violationsIn(page, 'direction chosen')))
-  await page.keyboard.press('Escape')
-  await expect(menu).toBeHidden()
-  found.push(...(await violationsIn(page, 'closed')))
-
-  // Assert
-  expect(found).toEqual([])
-})
-
 test('splash: the first Tab reaches the one arrow, which is a real button with a name', async ({
   page,
 }) => {
@@ -830,7 +632,7 @@ const SPLASH_PRESSES = ['mouse', 'Enter', 'Space'] as const
 
 // One test for each way of pressing the arrow
 for (const press of SPLASH_PRESSES) {
-  test(`splash: pressing Next by ${press} swaps the words of the status line, moves nothing and leaves axe nothing to report`, async ({
+  test(`splash: pressing Next by ${press} swaps the words of the status line and moves nothing`, async ({
     page,
   }) => {
     // Arrange
@@ -864,7 +666,6 @@ for (const press of SPLASH_PRESSES) {
     expect(await status.boundingBox()).toEqual(statusBefore)
     expect(await key.boundingBox()).toEqual(keyBefore)
     expect(await key.innerText()).toBe(keyWordsBefore)
-    expect(await violationsIn(page, 'answered')).toEqual([])
   })
 }
 

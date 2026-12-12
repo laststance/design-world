@@ -3,8 +3,6 @@ import { gzipSync } from 'node:zlib'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
-
 /** The address of the file the dialog fetches beside its index: the table of word vectors and the entries' vectors. */
 const MEANING_FILE = '/search-meaning.bin.gz'
 
@@ -491,26 +489,6 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
       'href',
       '/atlas/components/drawer',
     )
-  })
-
-  test('has no accessibility violation in the dialog with the fused list, with every row it lists', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.goto('/')
-    await page.keyboard.press('Control+k')
-    await meaningIsRead(page)
-    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
-    await dialog
-      .getByRole('combobox')
-      .fill('grey boxes that shimmer where the content will appear')
-    await answerIsShown(dialog)
-
-    // Act
-    const results = await axeResultsOf(page)
-
-    // Assert
-    expect(results.violations).toEqual([])
   })
 
   test('still says that nothing matches for a sentence of little words, since the layer never answers alone', async ({

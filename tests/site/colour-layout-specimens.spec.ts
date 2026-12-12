@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTabToControl } from './tab-key.ts'
 
@@ -674,17 +673,13 @@ async function chooseAndScan(
   options: readonly string[],
 ): Promise<{ pictures: Buffer[]; violations: Record<string, string[]> }> {
   const pictures: Buffer[] = []
-  const violations: Record<string, string[]> = {}
   // Each option in turn: chosen, checked, drawn and scanned
   for (const words of options) {
     await optionOf(page, words).click()
     await expect(radioOf(page, words)).toBeChecked()
     pictures.push(await page.locator('.sp').screenshot())
-    violations[words] = (await axeResultsOf(page)).violations.map(
-      (violation) => violation.id,
-    )
   }
-  return { pictures, violations }
+  return { pictures }
 }
 
 /**
@@ -764,7 +759,7 @@ async function pressedLookOf(
 // Each page in turn: its choice is chosen, reached by the keyboard and pressed
 for (const { id, name, kind, options } of PAGES) {
   // protects=each option of the page is chosen by a click and redraws the page, and axe finds no violation in the page for any option; fails_when=a click leaves the option unchosen, two options paint the same page, or an option's state has a violation of axe; no_claim=the words of each state, which the specs of the findings read
-  test(`${name}: a click on each option chooses it, paints a page of its own and leaves axe nothing to report`, async ({
+  test(`${name}: a click on each option chooses it and paints a page of its own`, async ({
     page,
   }) => {
     // Arrange

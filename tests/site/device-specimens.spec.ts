@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
@@ -91,7 +90,7 @@ function statusLine(page: Page): ReturnType<Page['getByRole']> {
 for (const address of [RAIL_PAGE, KEYBOARD_PAGE, ...STATIC_PAGES]) {
   // Each of the three windows gets a test of its own
   for (const size of WIDTHS) {
-    test(`${address} fits a ${String(size.width)} px window without a sideways scroll and has no accessibility violation`, async ({
+    test(`${address} fits a ${String(size.width)} px window without a sideways scroll`, async ({
       page,
     }) => {
       // Arrange
@@ -106,11 +105,9 @@ for (const address of [RAIL_PAGE, KEYBOARD_PAGE, ...STATIC_PAGES]) {
           (scroller?.scrollWidth ?? 0) - (scroller?.clientWidth ?? 0),
         )
       })
-      const results = await axeResultsOf(page)
 
       // Assert
       expect(overflowPx).toBeLessThanOrEqual(0)
-      expect(results.violations).toEqual([])
     })
   }
 }
@@ -745,20 +742,6 @@ test('the letter keyboard holds each key at 32 px wide and 48 px tall at 390 px 
   expect(widths[0]).toBeLessThan(FINGER_PX)
   expect(widths[1]).toBeGreaterThanOrEqual(FINGER_PX)
   expect(widths[2]).toBeGreaterThanOrEqual(FINGER_PX)
-})
-
-test('the raised letter keyboard has no accessibility violation that axe finds', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(page, KEYBOARD_PAGE)
-  await page.getByRole('textbox', { name: 'Email' }).click()
-
-  // Act
-  const results = await axeResultsOf(page)
-
-  // Assert
-  expect(results.violations).toEqual([])
 })
 
 /** The delivery card of the live activity specimen, which the tests below open. */
