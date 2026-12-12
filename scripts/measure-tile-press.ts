@@ -22,16 +22,28 @@ import { loadavg } from 'node:os'
 import { chromium, firefox, webkit } from '@playwright/test'
 import type { Browser, BrowserType, Page } from '@playwright/test'
 
+import {
+  entryAddress,
+  entryOnVariantAddress,
+  VARIANTS_ADDRESS,
+} from '../lib/catalog.ts'
+
 /** The tile pressed: a variant of an area with a short list of its own. */
 const TILE = 'elevation--levels'
 
 /** The address of the entry the tile opens. */
-const ENTRY_ADDRESS = `/atlas/effects/elevation?variant=${TILE}`
+const ENTRY_ADDRESS = entryOnVariantAddress(
+  { address: entryAddress('effects', 'elevation') },
+  TILE,
+)
 
-/** The two lists, by the address that shows them. */
+/** The two lists, by the address that shows them: the tile's area alone, and every variant. */
 const LISTS = [
-  { name: 'short', address: '/variants?area=effects' },
-  { name: 'whole', address: '/variants' },
+  {
+    name: 'short',
+    address: `${VARIANTS_ADDRESS}?${new URLSearchParams({ area: 'effects' }).toString()}`,
+  },
+  { name: 'whole', address: VARIANTS_ADDRESS },
 ] as const
 
 /** The engines by the names the command line takes. */
