@@ -635,7 +635,7 @@ function withoutEmptyGroups(group: Group): Group {
 /**
  * Adds a new row after another row, in the same group.
  *
- * The plus button at the end of a row calls it, through the reducer.
+ * A row's own plus button calls it, through the reducer.
  *
  * @param rule - The root group.
  * @param afterId - The row the new one goes under.
@@ -698,7 +698,7 @@ export function addConditionToGroup(
 /**
  * Adds a new group, holding one new row, after a node.
  *
- * The group button at the end of a row calls it, through the reducer.
+ * A row's own group button calls it, through the reducer.
  *
  * @param rule - The root group.
  * @param afterId - The node the group goes under.
