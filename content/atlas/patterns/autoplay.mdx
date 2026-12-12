@@ -62,11 +62,11 @@ notTheSameAs:
     difference: 'a marquee is text that scrolls by itself; autoplay is media playback that begins without a press'
 usedFor: 'Video feeds play the clip that scrolls into view, shops start short product films and landing pages loop a silent scene behind their headline. On the web it comes from a video element marked autoplay and muted, plus playsinline for phones, or a script that calls play() once the clip is on screen. It spends data and battery, and sound past three seconds needs a control to stop it or turn it down.'
 checks:
-  - 'Nothing with sound starts until the reader clicks, taps or presses a key, and the clip stays muted until the reader turns the sound on.'
-  - 'A moving clip has a Pause control that is reachable by keyboard, with a name and a target of at least 44 by 44 px, so that anything moving over five seconds can be stopped.'
+  - "A page opened and left alone stays silent: whatever moves by itself is muted, and no sound plays before the reader's first press on the page."
+  - 'A clip that moves for longer than five seconds has a Pause button, which the keyboard reaches and which is at least 44 by 44 px.'
   - 'The clip does not start by itself for a reader whose system asks for less motion, and waits on a poster frame.'
-  - 'The picture carries its whole message without sound, with burnt-in words or a text track, and has a poster frame that is judged on its own.'
-  - 'A refused request is handled: a rejected play promise leaves a poster frame and a way to start the clip, and no error is shown to the reader.'
+  - 'While the clip plays muted, its Sound control shows a crossed-out speaker, and one press on it turns the sound on without starting the clip over.'
+  - 'When play() fails with NotAllowedError, the clip keeps its poster frame and a Play button, and the reader sees no error message.'
 read:
   - title: 'Autoplay'
     url: 'https://vocab.design/autoplay'
