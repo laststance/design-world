@@ -41,12 +41,12 @@ test("a specimen page opened on its own ends with a pill that says its entry's n
   await link.scrollIntoViewIfNeeded()
   const place = await page.evaluate(() => {
     const pill = document.querySelector('.specimen-entry-link')
-    const specimen = document.querySelector('astro-island')
+    // The specimen is what stands right before the band
+    const specimen =
+      document.querySelector('.specimen-entry')?.previousElementSibling
     return {
       pillTop: Math.round(pill?.getBoundingClientRect().top ?? 0),
-      specimenBottom: Math.round(
-        specimen?.lastElementChild?.getBoundingClientRect().bottom ?? 0,
-      ),
+      specimenBottom: Math.round(specimen?.getBoundingClientRect().bottom ?? 0),
       pageEnd: Math.round(
         document.documentElement.scrollHeight - window.scrollY,
       ),

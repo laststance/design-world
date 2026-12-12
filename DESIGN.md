@@ -1744,8 +1744,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   the band is a `nav` named "Design World", so that axe finds the page's content in landmarks. A page drawn as the stage
   frames it (a token or `?framed`: the stage's frame, the stills and their trees) has none of it, since the entry page
   says the name above the stage: the specimen host renders it only on a page opened on its own (`SpecimenEntryLink.tsx`).
-  A popup of Base UI hands the keyboard's focus on a frame after the Tab that leaves it, past the Tab key's reveal, so the
-  pill brings itself into view whenever the keyboard's focus lands on it (`revealKeyboardFocus`). The pill is the
+  A Tab out of an open popup lands on Base UI's focus guard, which hands the focus on to the pill inside its own focus
+  event: the Tab key's reveal (`revealFocusedElements` of `specimens/focus-reveal.ts`) brings in only the element that
+  still holds the focus, since bringing the guard in afterwards scrolled the page away from the pill. The pill is the
   site's: 40px, 44px on a touch screen, a shade lighter under a pointer, darker pressed, with the double ring of the
   focus mark. `tests/site/specimen-entry-link.spec.ts`.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
