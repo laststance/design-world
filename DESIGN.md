@@ -3751,9 +3751,10 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   holds a part of the window and stands on its own (`components/leaving-parts.ts`: a tile, a row of an index), each
   going as the column would (`::view-transition-old(.page-part)` in `theme.css`), so that the page goes as one picture.
   A box of columns, a table, words or an inline element are never cut into parts: a browser cannot take a picture of a
-  piece of them. `tests/site/leaving-picture.spec.ts` counts what the picture holds as a tile is pressed on the whole
-  Variants index (at most three windows from its top to its foot), never a time; `scripts/measure-tile-press.ts` measures
-  the press from the page's own events.
+  piece of them. `tests/site/leaving-picture.spec.ts` counts what the picture holds as a tile is pressed on the Variants
+  index (its first 120 tiles, 13 windows: at most three windows from the picture's top to its foot), never a time, and
+  that an entry still leaves whole; `scripts/measure-tile-press.ts` measures the press on the whole list from the page's
+  own events.
 - The arrival is kept as it is, since it holds no wait with nothing to read. Measured on videos of the built site
   (Chromium, 1280 by 720, 25 frames a second, review round 1): the first screen's words are a quarter drawn 240ms after
   the press on a link of the page tree and 280ms after a cold open, and nine tenths drawn by 400 and 480ms; a move

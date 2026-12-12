@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { showEveryVariant } from './variants-show-more.ts'
+import { islandShowsItsList } from './variants-show-more.ts'
 
 /** What the picture of the page that leaves holds, read as the router swaps the next page in. */
 interface LeavingPicture {
@@ -63,25 +63,27 @@ async function leavingPictureOf(page: Page): Promise<LeavingPicture> {
   return JSON.parse(noted)
 }
 
-// protects=a press on a tile of the whole Variants index opens the entry without the browser drawing the whole list
-// first (#900: WebKit drew a picture of the column, 66 windows tall at 1280 by 720, and a press waited 600ms on it);
-// fails_when=the page that leaves is a picture of more than the window shows and a window above and below it;
-// no_claim=how long the press takes, which no runner's clock can hold (scripts/measure-tile-press.ts measures it)
-test('a tile pressed on the whole Variants index leaves a picture of what the window shows, never of the whole list', async ({
+// protects=a press on a tile of a long Variants index opens the entry without the browser drawing the whole list first
+// (#900: WebKit drew a picture of the column, 66 windows tall at 1280 by 720 with every tile shown, and a press waited
+// 600ms on it); fails_when=the page that leaves is a picture of more than the window shows and a window above and below
+// it; no_claim=how long the press takes, which no runner's clock can hold (scripts/measure-tile-press.ts measures it on
+// the whole list, which this test leaves alone: Firefox's own work to leave 635 tiles outlasts a read on a loaded
+// runner, #898)
+test('a tile pressed on the Variants index, a column of many windows, leaves a picture of what the window shows, never of the whole list', async ({
   page,
 }) => {
   // Arrange
   await page.goto('/variants')
-  await showEveryVariant(page)
-  const tile = page.locator('[data-variant-id="elevation--levels"]')
+  await islandShowsItsList(page)
+  // A tile halfway down the first window of tiles, with tiles above and below the window
+  const tile = page.locator('[data-variant-tile]:visible').nth(60)
   await tile.scrollIntoViewIfNeeded()
+  const address = await tile.getByRole('link').getAttribute('href')
   await noteTheLeavingPicture(page)
 
   // Act
   await tile.locator('img').click()
-  await expect(page).toHaveURL(
-    '/atlas/effects/elevation?variant=elevation--levels',
-  )
+  await expect(page).toHaveURL(address ?? '')
   const picture = await leavingPictureOf(page)
 
   // Assert
