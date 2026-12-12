@@ -9,6 +9,13 @@ Commit, Entries, Variants, Areas and Findings, where the reviews give a whole nu
 "Entries by area" (`- components: 12`) and "Names added" (`- components: Drawer; Modal`, names split by `;`). A mistake
 here fails every command with a code from `ERRORS.md` (DW2201 to DW2206).
 
+Commit is the commit whose content a version counts and whose pages its round looked at, the commit of
+`reviews/v<N>.json`. The version's row and that file merge on top of it, and the tag stands on that merge, so Commit is
+the tag's parent (`PR_CYCLE.md`, step 8). Version 1 was first tagged before that rule (#510): its counts are of
+6237512, the commit its record (#462) merged on, which holds the same entries and variants as its tag c6002477 (the
+three merges between changed specimen code, tests and stills); its round looked at d498db82, nine merges before the
+tag.
+
 ## v1 (2026-12-09)
 
 - Commit: 6237512

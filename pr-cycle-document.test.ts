@@ -2,6 +2,9 @@ import { existsSync, readFileSync } from 'node:fs'
 
 import { expect, test } from 'vitest'
 
+import { parseChangelog } from './lib/changelog.ts'
+import { readVersionRecords } from './lib/review-record.ts'
+
 /**
  * Lists the paths a document names in backticks: each token with a folder and an extension, and none with a
  * placeholder (`<N>`), which names a family of files and no one file.
@@ -423,4 +426,77 @@ test('PR_CYCLE.md asks every entry for at least ten English and ten Japanese des
 
   // Assert
   expect(hasTenOfEach).toBe(true)
+})
+
+test("PR_CYCLE.md says how many pages a version's round opens and on which commit it, Production QA's whole run and pnpm verify stand, with the record's merge alone between the round and the tag, so that no version is tagged on a state its round did not see (#510)", () => {
+  // Arrange
+  const step8 = sectionOf(
+    readFileSync('PR_CYCLE.md', 'utf8'),
+    '## 8. Version',
+  ).replace(/\s+/gu, ' ')
+
+  // Act
+  const missing = [
+    'Each of the four reviews of step 5 opens every page of one list, at 390, 768 and 1280 px in Chromium',
+    'The fixed sample of step 5 (`fixedSample` in `scripts/production-plan.ts`): every page of the sitemap that is no entry',
+    "each area's first and last entry by address, each with the specimen page of every variant",
+    "A draw of each area's other entries: one in ten of the area's entries, rounded up and at least two, those whose SHA-256 of `v<N>:<the entry's address>` is lowest",
+    'The pages of each merged pull request that still carries `qa: visual pending` when the round is planned',
+    '`pnpm qa:release <N> --round` prints the pages of 1 and 2',
+    "The version's file holds the pages its round opened (`pages`), and `pnpm qa:release <N>` fails while that list lacks a page of the round.",
+    'the list of version 1 is 229 pages',
+    'a fault on one entry in ten escapes the 56 drawn entries with a chance of 0.9^56, about 0.3 %',
+    'Each request to production is billed (step 5).',
+    "The round looks at one commit of `main`, the round's commit, which production serves while it runs",
+    "Between the round's commit and the tag stands one merge: the version's record, `reviews/v<N>.json` and the version's row of `CHANGELOG.md`",
+    "The tag stands on that merge. So the row's Commit, written before the merge, is the round's commit, the tag's parent.",
+    "Merge every fix first and look once, on the last one's commit, which becomes the round's commit",
+    "Production QA's whole run (step 5) is the workflow started by hand once the round's last fix has merged (`gh workflow run production-qa.yml`), so that it stands on the round's commit.",
+    "`pnpm verify` runs whole on the commit the tag stands on, after the record's merge",
+    "`pnpm qa:release <N>` fails when `main`'s head does not follow the round's commit, or the commit of Production QA's newest whole run, with the version's record alone between them.",
+  ].filter((words) => !step8.includes(words))
+
+  // Assert
+  expect(missing).toEqual([])
+})
+
+test("CHANGELOG.md says what a version's Commit is: the round's commit, the commit of reviews/v<N>.json, and the tag's parent (#510)", () => {
+  // Arrange
+  const changelog = readFileSync('CHANGELOG.md', 'utf8')
+
+  // Act
+  const opening = changelog
+    .slice(0, changelog.indexOf('\n## '))
+    .replace(/\s+/gu, ' ')
+
+  // Assert
+  expect(opening).toContain(
+    'Commit is the commit whose content a version counts and whose pages its round looked at, the commit of `reviews/v<N>.json`.',
+  )
+  expect(opening).toContain(
+    "The version's row and that file merge on top of it, and the tag stands on that merge, so Commit is the tag's parent (`PR_CYCLE.md`, step 8).",
+  )
+})
+
+test("each version of CHANGELOG.md that has a file in reviews/ names that file's commit as its Commit, or the file's opening names the row's commit and says why, so that no row names another commit than its round's unexplained (#510)", () => {
+  // Arrange
+  const text = readFileSync('CHANGELOG.md', 'utf8')
+  const opening = text.slice(0, text.indexOf('\n## ')).replace(/\s+/gu, ' ')
+  const rows = parseChangelog(text).versions
+
+  // Act
+  const unexplained = readVersionRecords().flatMap(({ file, record }) => {
+    const row = rows.find((version) => version.label === `v${record.version}`)
+    // A row that names its file's commit, or one the opening explains, says what its commit is
+    return row === undefined ||
+      record.commit.startsWith(row.commit) ||
+      opening.includes(
+        `Version ${record.version} was first tagged before that rule (#510): its counts are of ${row.commit}`,
+      )
+      ? []
+      : [`${file}: ${record.commit.slice(0, 7)}, its row: ${row.commit}`]
+  })
+
+  // Assert
+  expect(unexplained).toEqual([])
 })

@@ -211,12 +211,17 @@ const VISUAL_REVIEW = z
 /** The visual review of a merged pull request: the commit, the pages, and each review's findings. */
 export type VisualReview = z.infer<typeof VISUAL_REVIEW>
 
-/** A version file: the round's date and commit, the four counts, and every finding of the version. */
+/**
+ * A version file: the round's date and commit, the pages its four reviews each opened, the four counts, and every
+ * finding of the version. `pages` came in after version 1's first round, whose file has none: `pnpm qa:release <N>`
+ * fails on a version that lists none, or lacks a page of its round (`PR_CYCLE.md`, step 8).
+ */
 const VERSION_RECORD = z
   .strictObject({
     version: z.int().positive(),
     date: z.iso.date(),
     commit: COMMIT,
+    pages: z.array(TEXT).min(1).optional(),
     counts: z.strictObject({
       'design-review': z.int().min(0),
       'visual-lint': z.int().min(0),
