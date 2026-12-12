@@ -473,26 +473,48 @@ test(
   async ({ page }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 800 })
-    /** Presses a group's name and reads the chevron's `rotate` in each of the next frames. */
+    /**
+     * Presses a group's name and reads its chevron's `rotate` on the turn's own timeline, in the task of the press: each
+     * transition the press starts on the chevron is held at its first frame and set to every 40 ms of its length, then
+     * finished. Twenty frames counted after the press drew none in the 150 ms of the turn on a loaded runner (WebKit,
+     * #887).
+     */
     const turnsAfterAPress = async (): Promise<string[]> => {
       await page.goto('/atlas/layout/flexbox-layout')
       return groupLabelled(page, 'Patterns')
         .locator('> summary')
-        .evaluate(async (summary) => {
+        .evaluate((summary) => {
           const chevron = summary.querySelector(':scope > span:last-child')
-          const turns: string[] = []
-          // A summary is an HTML element: the guard tells the type so
-          if (summary instanceof HTMLElement) {
-            summary.click()
+          // A summary is an HTML element with a chevron: the guard tells the type so
+          if (!(summary instanceof HTMLElement) || chevron === null) {
+            return []
           }
-          // Twenty frames are 330ms at 60 per second: past the end of the 150ms
-          for (let frame = 0; frame < 20; frame += 1) {
-            await new Promise((done) => {
-              requestAnimationFrame(done)
-            })
-            turns.push(chevron ? getComputedStyle(chevron).rotate : '')
+          summary.click()
+          // Asking for the chevron's animations resolves its style, which starts the turn's transition at once
+          const turns = chevron
+            .getAnimations()
+            .filter((animation) => animation instanceof CSSTransition)
+          const endsAt = Math.max(
+            0,
+            ...turns.map((turn) =>
+              Number(turn.effect?.getComputedTiming().endTime ?? 0),
+            ),
+          )
+          const angles: string[] = []
+          // One read for each 40 ms of the turn, every transition held at that moment
+          for (let at = 0; at < endsAt; at += 40) {
+            for (const turn of turns) {
+              turn.pause()
+              turn.currentTime = at
+            }
+            angles.push(getComputedStyle(chevron).rotate)
           }
-          return turns
+          // The turn goes on to its end, as the page would have taken it
+          for (const turn of turns) {
+            turn.finish()
+          }
+          angles.push(getComputedStyle(chevron).rotate)
+          return angles
         })
     }
 
