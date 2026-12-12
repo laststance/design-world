@@ -30,7 +30,10 @@ const PROPS: VariantFiltersProps = {
   },
 }
 
-test('renders a pressed "All" toggle with the number of variants for each facet, as the server sends it', () => {
+// protects=the server's chips each carry the address their filter asks for, which the page's inline line reads to keep a
+// press made before the island has come (#882); fails_when=a chip loses its count, its pressed state or its address;
+// no_claim=the line that reads them, which variants-filter-line.test.ts holds
+test('renders a pressed "All" toggle with the number of variants for each facet, as the server sends it, each toggle with the query of the address it asks for', () => {
   // Arrange
   const props = PROPS
 
@@ -42,17 +45,17 @@ test('renders a pressed "All" toggle with the number of variants for each facet,
 
   // Assert
   expect(html).toContain(
-    '<button aria-pressed="true" class="pill variants-chip" type="button"><span class="variants-chip-label">All <span class="variants-chip-count">4</span></span></button>',
+    '<button aria-pressed="true" class="pill variants-chip" data-filter-search="" type="button"><span class="variants-chip-label">All <span class="variants-chip-count">4</span></span></button>',
   )
   expect(html).toContain(
-    '<button aria-pressed="false" class="pill variants-chip" type="button"><span class="variants-chip-label">Trial <span class="variants-chip-count">1</span></span></button>',
+    '<button aria-pressed="false" class="pill variants-chip" data-filter-search="?origin=trial" type="button"><span class="variants-chip-label">Trial <span class="variants-chip-count">1</span></span></button>',
   )
   expect(html).toContain(
-    '<button aria-pressed="false" class="pill variants-chip" type="button"><span class="variants-chip-label">Mobile <span class="variants-chip-count">1</span></span></button>',
+    '<button aria-pressed="false" class="pill variants-chip" data-filter-search="?platform=mobile" type="button"><span class="variants-chip-label">Mobile <span class="variants-chip-count">1</span></span></button>',
   )
 })
 
-test('renders the areas as a list to pick from, "All areas" chosen, each area with its number of variants', () => {
+test('renders the areas as a list to pick from, "All areas" chosen, each area with its number of variants and the query of the address it asks for', () => {
   // Arrange
   const props = PROPS
 
@@ -66,9 +69,15 @@ test('renders the areas as a list to pick from, "All areas" chosen, each area wi
   expect(html).toContain(
     '<label class="variants-facet-label" for="variants-area">Area</label>',
   )
-  expect(html).toContain('<option value="" selected="">All areas (4)</option>')
-  expect(html).toContain('<option value="components">Components (2)</option>')
-  expect(html).toContain('<option value="layout">Layout (2)</option>')
+  expect(html).toContain(
+    '<option data-filter-search="" value="" selected="">All areas (4)</option>',
+  )
+  expect(html).toContain(
+    '<option data-filter-search="?area=components" value="components">Components (2)</option>',
+  )
+  expect(html).toContain(
+    '<option data-filter-search="?area=layout" value="layout">Layout (2)</option>',
+  )
 })
 
 test('says how many variants of how many entries, and offers no "Clear filters" while nothing is chosen', () => {
