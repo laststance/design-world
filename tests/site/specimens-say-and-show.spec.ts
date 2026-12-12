@@ -525,3 +525,83 @@ for (const width of [390, 1280]) {
     expect(live).toBe(pictured)
   })
 }
+
+// protects=the navigation bar's live More panel opens inside the Dropdown cell it belongs to, so that it never lies over the next card (#877, pr859-dr-101); fails_when=the panel hangs from More's left edge and runs past the cell's right border (by 17px at 768, 9px at 1280); no_claim=whether the panel stands at More, which static-popovers.spec.ts holds
+test("the navigation bar's live More panel lies inside its Dropdown cell at 342, 390, 768 and 1280 px", async ({
+  page,
+}) => {
+  // Arrange
+  const readings: string[] = []
+
+  // Act
+  // The stage's phone window, a phone's, a tablet's and a laptop's
+  for (const width of [342, 390, 768, 1280]) {
+    await openSpecimen(page, 'navigation-bar--states', width)
+    const more = page.locator('button.more')
+    // More stands in the window's middle, as a reader reads the cell: the panel has room under it in every engine
+    // (WebKit's own scroll into view left More at the window's foot, where the panel rightly flips above it)
+    await more.evaluate((button) => {
+      button.scrollIntoView({ block: 'center' })
+    })
+    await more.click()
+    await expect(page.locator('#nb-more')).toBeVisible()
+    const isInside = await page.locator('#nb-more').evaluate((panel) => {
+      const live = panel.getBoundingClientRect()
+      const cell = panel.closest('.cell')?.getBoundingClientRect()
+      // A panel outside any cell lies inside none
+      if (cell === undefined) {
+        return false
+      }
+      return (
+        live.left >= cell.left - 0.5 &&
+        live.right <= cell.right + 0.5 &&
+        live.top >= cell.top - 0.5 &&
+        live.bottom <= cell.bottom + 0.5
+      )
+    })
+    readings.push(`${String(width)}: ${isInside ? 'inside' : 'past'}`)
+  }
+
+  // Assert
+  expect(readings).toEqual([
+    '342: inside',
+    '390: inside',
+    '768: inside',
+    '1280: inside',
+  ])
+})
+
+// protects=the stepper's Pressed cell says what its live stepper does with a press held down, one step, and says the repeat as what an app's stepper does (#879, pr800-wd-102); fails_when=the cell says that holding repeats the step while a hold of the live plus steps once; no_claim=the sinking look of a press, which specimen-feedback.spec.ts holds
+test("the stepper's Pressed cell says a press steps once, and a plus held down for 1.5 s of the page's clock steps the live stepper once", async ({
+  page,
+}) => {
+  // Arrange
+  await page.clock.install()
+  await openSpecimen(page, 'stepper--states', 1280)
+  const plus = page.locator('.qs label.b.p.p2')
+  await plus.scrollIntoViewIfNeeded()
+  const box = await plus.boundingBox()
+  // A plus that draws no box cannot be held
+  if (box === null) {
+    throw new Error('The live plus draws no box.')
+  }
+
+  // Act
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.clock.runFor(1500)
+  await page.mouse.up()
+  const checked = await page.locator('.qs input:checked').getAttribute('id')
+  const note = await page
+    .locator('.cell')
+    .filter({ has: page.getByRole('heading', { name: 'Pressed' }) })
+    .locator('.note')
+    .first()
+    .innerText()
+
+  // Assert
+  expect(checked).toBe('q3')
+  expect(note).toBe(
+    'The button sinks while the press is down. Here each press steps once, however long it is held; in many apps a hold repeats the step.',
+  )
+})
