@@ -12,12 +12,15 @@
  * `tnum` feature that Fontsource's lack, so that `tabular-nums` draws digits of one width in a specimen as it does on
  * the site's own pages).
  *
+ * It draws the band that the specimen host renders under the specimen of a page opened on its own (`.specimen-entry`,
+ * {@link SpecimenEntryLink}, #492): a pill that says the entry's title and opens the entry's page on the same variant.
+ *
  * Rendered by the specimen route (`pages/_specimens/[id].astro`) around the specimen host.
  *
  * @example
  * ```astro
  * <SpecimenDocument title="Drawer, Overlay variant - Design World">
- *   <SpecimenHost client:only="react" variantId="drawer--overlay" stillState="open" />
+ *   <SpecimenHost client:only="react" entryLink={page.entryLink} variantId="drawer--overlay" stillState="open" />
  * </SpecimenDocument>
  * ```
  */
@@ -172,6 +175,8 @@ const { title } = Astro.props
      and its lead are hidden, the sample stays in the middle of the stage's window. */
   html:not([data-framed]) .static-specimen {
     align-items: start;
+    /* The page opened on its own ends with the link to the entry (below): a short sample leaves it in the first window */
+    min-height: calc(100vh - var(--specimen-entry-height));
   }
 
   /* The monospace face is Geist Mono, served with the page like Albert Sans (a specimen names it first: `'Geist Mono',
@@ -220,6 +225,80 @@ const { title } = Astro.props
   @layer base {
     :where([data-specimen-intro], .static-specimen .sp > h1 + .lead) {
       max-width: 38rem;
+    }
+  }
+
+  /* The way to the thing's name from a specimen page opened on its own (#492, `SpecimenEntryLink.tsx`, which the host
+     renders on no framed page): under the specimen, one pill that says the entry's title and opens the entry's page on
+     this variant. It stands after the specimen in the page's order, so that the specimen keeps its own place, its first
+     Tab stop and its window. It is drawn over every layer of the specimen (a modal's backdrop, a bar fixed to the window's
+     foot), and only the pill takes a press: the band round it lets a press through. The band is a `nav` named for the
+     site, so that axe finds the page's content in landmarks and the specimen's own `nav` apart. */
+  .specimen-entry {
+    position: relative;
+    z-index: 2147483647;
+    display: flex;
+    padding: 16px;
+    pointer-events: none;
+  }
+
+  /* The band's height: the pill and 16px over and under it */
+  :root {
+    --specimen-entry-height: 72px;
+  }
+
+  .specimen-entry-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: #2e2e2e;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    pointer-events: auto;
+  }
+
+  .specimen-entry-arrow {
+    color: #b6b6b6;
+  }
+
+  /* A finger's target is 44px, a mouse's 40px, as the site's pill */
+  @media (any-pointer: coarse) {
+    :root {
+      --specimen-entry-height: 76px;
+    }
+
+    .specimen-entry-link {
+      min-height: 44px;
+    }
+  }
+
+  /* Under a pointer the pill is a shade lighter, and a press darkens it, as the site's pill; a tap leaves nothing lit */
+  @media (hover: hover) {
+    .specimen-entry-link:hover {
+      background-color: #3a3a3a;
+    }
+  }
+
+  .specimen-entry-link:active {
+    filter: brightness(0.82);
+  }
+
+  .specimen-entry-link:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #000;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .specimen-entry-link {
+      transition:
+        background-color 150ms ease-out,
+        filter 150ms ease-out;
     }
   }
 
