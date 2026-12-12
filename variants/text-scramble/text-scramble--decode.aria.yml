@@ -2,7 +2,7 @@
   - region "Text scramble":
     - paragraph: Incoming message
     - heading "Access granted" [level=1]
-    - paragraph: Each letter churns through random glyphs, then locks onto its real character, from the left.
+    - paragraph: Each letter flickers through stand-in characters before it settles on the right one, working from the left.
     - paragraph:
       - text: "State:"
       - strong: Reduced motion

@@ -37,7 +37,7 @@
   - paragraph: A ring grows and fades behind a solid dot, only while Play is ticked. At rest it stays faint.
   - paragraph: Team standup Live now
   - heading "Separation ring" [level=2]
-  - paragraph: A border in the surface colour keeps the dot readable over a bright picture.
+  - paragraph: A thin edge that matches the background lets the dot stand out on a bright picture.
   - list:
     - listitem: With ring
     - listitem: No ring

@@ -19,7 +19,7 @@
     - listitem: In the middle
     - listitem: At the end
   - heading "Scroll shadow" [level=2]
-  - paragraph: The rows stay solid under a soft shadow. Each shadow goes away at its end.
+  - paragraph: A soft shadow lies over the rows, which keep their full strength. Each shadow goes away at its end.
   - region "Invoices, list with scroll shadow":
     - list:
       - listitem: Invoice 1041

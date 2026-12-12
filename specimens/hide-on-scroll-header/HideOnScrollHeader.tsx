@@ -30,7 +30,7 @@ const SCROLL_UP_PX = 120
  * Hide-on-scroll header: a made-up almanac page in a scroll container with a sticky header. The header slides out of
  * the page when the page is scrolled down past its first screen and slides back in at the first scroll up, wherever the
  * page stands. It stays while the page is at the top, while focus is on one of its controls (the search field, the
- * menu button) and while its menu is open. The container takes the keyboard (it has a name and a tab stop), three
+ * menu button) and for as long as the menu stays open. The container takes the keyboard (it has a name and a tab stop), three
  * buttons scroll it for a finger or a keyboard, and a panel names the header's state and the page's offset. With less
  * motion asked for, the header is in or out at once. A key under the page names every state.
  *

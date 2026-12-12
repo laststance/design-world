@@ -29,12 +29,12 @@ import {
 import { WaffleDots } from './WaffleDots.tsx'
 
 /**
- * Waffle menu: a top bar in a fake application with a button of nine dots, named "Apps", that opens a panel of the
- * workspace's apps in a Base UI popover (a dialog that is not a `menu`: its tiles are destinations). The panel holds
- * nine tiles, three to a row, each an icon over a short name. By mouse or finger a press on the button opens it and a
+ * Waffle menu: a top bar in a fake application with a button of nine dots, named "Apps", that shows every app of the
+ * workspace in a Base UI popover (a dialog that is not a `menu`: its tiles are destinations). The panel holds
+ * nine tiles, three to a row, each a picture with the app's one-word label under it. By mouse or finger a press on the button opens it and a
  * press outside closes it. By keyboard Enter or Space opens it, focus goes to the first tile, the arrow keys, Home and
- * End move over the grid, Enter opens a tile, and Escape closes the panel and puts focus back on the button. While it
- * is open the button keeps a pale circle. The current app is marked, a locked app says so when it is pressed, a slow
+ * End move over the grid, Enter opens a tile, and Escape closes the panel and puts focus back on the button. A pale
+ * circle stays behind the button for as long as the panel is out. The current app is marked, a locked app says so when it is pressed, a slow
  * network shows placeholders of the same size, and a workspace with no apps says "No apps yet". On a phone the panel
  * stays inside the screen. A key under the page names every state.
  *

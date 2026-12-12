@@ -25,7 +25,7 @@
   - text: New project Start a project in one click. 1 of 4 Back Next
   - heading "Last step" [level=2]
   - paragraph: Next becomes Finish, and the tour closes when it is pressed.
-  - text: Export Download any view as a CSV file. 4 of 4 Back Finish
+  - text: Export Save this view as a spreadsheet. 4 of 4 Back Finish
   - heading "Hover" [level=2]
   - paragraph: Point at the first row of buttons. The second row holds hover on.
   - button "Back"

@@ -38,7 +38,7 @@ export const SIGN_IN_CLASS =
 export const TOP_BAR_CLASS =
   'flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2'
 
-/** The block at the top of the menu that says who is signed in: text, never a target, so no hover and no outline. */
+/** The first block of the menu, naming the signed-in account: text, never a target, so no hover and no outline. */
 export const HEADER_CLASS = 'flex flex-col gap-0.5 px-3 py-2'
 
 /** The person's name in the header. */

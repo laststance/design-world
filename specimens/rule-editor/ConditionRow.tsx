@@ -42,8 +42,8 @@ interface ConditionRowProps {
 }
 
 /**
- * One row of the rule: a criterion pop-up, an operator pop-up, a value field and, at the end, the buttons that remove the
- * row, add a rule under it and add a group under it. Each control is named after the row's number ("Operator of
+ * One row of the rule: a pop-up for the criterion, a second for the operator, a field for the value and, at the end, the
+ * buttons that remove the row, add a rule under it and add a group under it. Each control is named after the row's number ("Operator of
  * rule 2"). A value that cannot be used says why in words under the field, and a value still empty says the row filters
  * nothing yet. A locked row has every control disabled except the two add buttons, and says Locked in words.
  *

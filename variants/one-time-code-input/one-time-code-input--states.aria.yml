@@ -7,7 +7,7 @@
   - textbox "Verification code":
     - /placeholder: " "
   - heading "Active box" [level=2]
-  - paragraph: The box that takes the next digit has a ring and a bar. In a real build the ring follows the typing; here it stays on box 4.
+  - paragraph: The box the next digit goes into has a ring and a bar. In a real build the ring follows the typing; here it stays on box 4.
   - img "Digits 4, 2 and 8 typed, the fourth box is active"
   - heading "Hover" [level=2]
   - paragraph: The boxes lighten under the pointer. The second field holds it on.

@@ -78,8 +78,8 @@ export default function TextScramble(): ReactElement {
               />
             </h1>
             <p className={SUBLINE_CLASS}>
-              Each letter churns through random glyphs, then locks onto its real
-              character, from the left.
+              Each letter flickers through stand-in characters before it settles
+              on the right one, working from the left.
             </p>
           </div>
           <EffectStatus

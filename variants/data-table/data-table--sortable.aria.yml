@@ -156,7 +156,7 @@
         - paragraph: "A mouse button or a finger is down on a control: its face turns darker for as long as it is held."
       - listitem:
         - heading "Sorted ascending" [level=3]
-        - paragraph: The column the rows are sorted by shows an upward triangle and an underline, and its header says aria-sort ascending.
+        - paragraph: The column that orders the rows shows an upward triangle and an underline, and its header says aria-sort ascending.
       - listitem:
         - heading "Sorted descending" [level=3]
         - paragraph: A second press turns the triangle down and sorts from high to low. A third press takes the sort off.
