@@ -210,6 +210,32 @@ test(
   },
 )
 
+// protects=the open Edit menu says that it scrolls where the stage's phone window leaves it less room than its rows (#845:
+// it ended through the words of its last row, "Text size", at the stage's foot); fails_when=the menu, placed by its
+// trigger, scrolls with no fade, shadow or mask; no_claim=the menu at rest, which the sweep reads
+test('the open Edit menu shows that more lies below it in the stage’s phone window and on a phone', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 342, height: 576 })
+  await openWhole(page, '/specimens/menu--edit?state=open')
+  const found: string[] = []
+
+  // Act
+  // The stage's window, then a phone's own
+  for (const window of [
+    { width: 342, height: 576 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(window)
+    found.push(...(await fromPage(page)))
+  }
+
+  // Assert
+  await expect(page.getByRole('menu')).toBeVisible()
+  expect(found).toEqual([])
+})
+
 test('the table Scrolling sample actually scrolls sideways at 342, 390, 768 and 1280px and answers the arrow keys', async ({
   page,
 }) => {

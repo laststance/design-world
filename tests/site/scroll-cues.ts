@@ -259,44 +259,69 @@ function drawnExtentOf(
   item: Element,
   axis: 'x' | 'y',
 ): { readonly start: number; readonly finish: number } | null {
+  const shown = [...seenWordBoxesOf(item), ...pictureBoxesOf(item)].filter(
+    (box) => box.width > 0 && box.height > 0,
+  )
+  // A box with no words and no picture draws no content of its own
+  if (shown.length === 0) {
+    return null
+  }
+  const starts = shown.map((box) => (axis === 'x' ? box.left : box.top))
+  const finishes = shown.map((box) => (axis === 'x' ? box.right : box.bottom))
+  return { start: Math.min(...starts), finish: Math.max(...finishes) }
+}
+
+/**
+ * Tells whether a text of a box is words a reader sees: no code, not blank, and not kept for a screen reader.
+ *
+ * @param node - A text of the box.
+ * @returns Whether the text draws words for the eye.
+ */
+function isSeenWords(node: Node): boolean {
+  const holder = node.parentElement
+  return (
+    holder !== null &&
+    holder.closest('code, pre, kbd, samp') === null &&
+    !/mono/iu.test(getComputedStyle(holder).fontFamily) &&
+    (node.textContent ?? '').trim() !== '' &&
+    isTextSeen(holder)
+  )
+}
+
+/**
+ * Lists the boxes of the lines of a box's words that a reader sees ({@link isSeenWords}).
+ *
+ * @param item - A box of the area.
+ * @returns One box for each line of each such text.
+ */
+function seenWordBoxesOf(item: Element): DOMRect[] {
   const boxes: DOMRect[] = []
   const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT)
-  // Each text of the box that a reader sees, is no code and holds a letter
+  // Each text of the box that a reader sees as words
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-    const holder = node.parentElement
-    const isDrawnWords =
-      holder !== null &&
-      holder.closest('code, pre, kbd, samp') === null &&
-      !/mono/iu.test(getComputedStyle(holder).fontFamily) &&
-      (node.textContent ?? '').trim() !== '' &&
-      isTextSeen(holder)
     // A line of code, a blank text and a text kept for a screen reader draw nothing that tells an item cut
-    if (isDrawnWords) {
+    if (isSeenWords(node)) {
       const range = document.createRange()
       range.selectNodeContents(node)
       boxes.push(...Array.from(range.getClientRects()))
     }
   }
-  // Each picture and control of the box
-  for (const drawn of item.querySelectorAll(
-    'img, svg, video, canvas, input, select, textarea, button',
-  )) {
-    boxes.push(drawn.getBoundingClientRect())
-  }
-  const shown = boxes.filter((box) => box.width > 0 && box.height > 0)
-  // A box with no words and no picture draws no content of its own
-  if (shown.length === 0) {
-    return null
-  }
-  return axis === 'x'
-    ? {
-        start: Math.min(...shown.map((box) => box.left)),
-        finish: Math.max(...shown.map((box) => box.right)),
-      }
-    : {
-        start: Math.min(...shown.map((box) => box.top)),
-        finish: Math.max(...shown.map((box) => box.bottom)),
-      }
+  return boxes
+}
+
+/**
+ * Lists the boxes of a box's pictures and controls.
+ *
+ * @param item - A box of the area.
+ * @returns One box for each picture and control inside it.
+ */
+function pictureBoxesOf(item: Element): DOMRect[] {
+  return Array.from(
+    item.querySelectorAll(
+      'img, svg, video, canvas, input, select, textarea, button',
+    ),
+    (drawn) => drawn.getBoundingClientRect(),
+  )
 }
 
 /**
@@ -320,23 +345,21 @@ function isItemCutByEdge(
   content: number,
 ): boolean {
   const style = getComputedStyle(item)
-  // Ignore wrappers, inline runs, sticky chrome and multi-line prose blocks
-  if (
-    style.display === 'inline' ||
-    style.display === 'contents' ||
-    isIgnoredCutCandidate(item, style, axis)
-  ) {
-    return false
-  }
   const box = item.getBoundingClientRect()
   const [start, finish] =
     axis === 'x' ? [box.left, box.right] : [box.top, box.bottom]
-  const isDrawn = box.width > 0 && box.height > 0
-  const isDistinctItem = finish - start < content * WHOLE_CONTENT_SHARE
   const crosses = (from: number, to: number): boolean =>
     from < end - CUT_MARGIN_PX && to > end + CUT_MARGIN_PX
   // Only a box of its own that the edge crosses can be an item seen half
-  if (!isDrawn || !isDistinctItem || !crosses(start, finish)) {
+  if (
+    !isItemBox(
+      item,
+      style,
+      axis,
+      finish - start < content * WHOLE_CONTENT_SHARE,
+    ) ||
+    !crosses(start, finish)
+  ) {
     return false
   }
   const isBandToTheEnd = axis === 'x' && finish >= contentEnd - CUT_MARGIN_PX
@@ -344,6 +367,33 @@ function isItemCutByEdge(
   return (
     (isDrawnAcrossCut(style, axis) && !isBandToTheEnd) ||
     (drawnExtent !== null && crosses(drawnExtent.start, drawnExtent.finish))
+  )
+}
+
+/**
+ * Tells whether a descendant of an area is a box of its own that could be an item: drawn with a size, smaller than what
+ * the area scrolls, and no wrapper, inline run, sticky chrome or multi-line block of prose.
+ *
+ * @param item - A descendant box inside the scroll area.
+ * @param style - Its computed style.
+ * @param axis - The axis its area scrolls on.
+ * @param isDistinct - Whether it is smaller than what the area scrolls.
+ * @returns Whether the box may be an item cut by the edge.
+ */
+function isItemBox(
+  item: Element,
+  style: CSSStyleDeclaration,
+  axis: 'x' | 'y',
+  isDistinct: boolean,
+): boolean {
+  const box = item.getBoundingClientRect()
+  return (
+    isDistinct &&
+    box.width > 0 &&
+    box.height > 0 &&
+    style.display !== 'inline' &&
+    style.display !== 'contents' &&
+    !isIgnoredCutCandidate(item, style, axis)
   )
 }
 
@@ -556,7 +606,11 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   isIgnoredCutCandidate,
   isDrawnAcrossCut,
   isTextSeen,
+  isSeenWords,
+  seenWordBoxesOf,
+  pictureBoxesOf,
   drawnExtentOf,
+  isItemBox,
   isItemCutByEdge,
   isPlacedByAnAnchor,
   hasItemCutByEdge,

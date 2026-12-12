@@ -847,11 +847,11 @@ async function liesUnderTheFade(parts: Locator): Promise<boolean> {
       box.bottom > other.top &&
       box.left < other.right &&
       box.right > other.left
-    const isUnderAtThisFrame = (element: Element): boolean => {
-      const frameBox = host.getBoundingClientRect()
-      const scale = frameBox.height / window.innerHeight
+    // What the window shows of a part: its box cut by each box around it that clips (a card that scrolls inside itself)
+    const shownBoxOf = (
+      element: Element,
+    ): { top: number; bottom: number; left: number; right: number } => {
       const box = element.getBoundingClientRect()
-      // What the window shows of the part: its box cut by each box around it that clips (a card that scrolls inside itself)
       const own = {
         top: box.top,
         bottom: box.bottom,
@@ -873,6 +873,12 @@ async function liesUnderTheFade(parts: Locator): Promise<boolean> {
           own.bottom = Math.min(own.bottom, edge.bottom)
         }
       }
+      return own
+    }
+    const isUnderAtThisFrame = (element: Element): boolean => {
+      const frameBox = host.getBoundingClientRect()
+      const scale = frameBox.height / window.innerHeight
+      const own = shownBoxOf(element)
       // A part clipped away is under no fade
       if (own.bottom <= own.top) {
         return false

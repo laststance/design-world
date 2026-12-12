@@ -65,8 +65,7 @@ export function builtAddresses(ending: '.html' | '.json' | '.md'): string[] {
 /**
  * The specimens whose own address arrives at rest (the variant file says `stillState: "closed"`) but whose open state
  * holds controls and words that a rule of every page must also measure: the menu of the donut chart, whose rows are 44px
- * under a finger, the save bar that a typed name raises, the habit log and the two TV screens after their presses, and
- * the open Edit menu, which ended through the words of its last row at the stage's foot (#845). A
+ * under a finger, the save bar that a typed name raises, the habit log and the two TV screens after their presses. A
  * reader never meets them when only the page that arrives at rest is opened. Each `?state=open` address joins the pages
  * of the rules of every page ({@link withOpenStates}).
  */
@@ -76,7 +75,6 @@ const PAGES_WITH_AN_OPEN_STATE: readonly string[] = [
   '/specimens/achievement-badge--habits',
   '/specimens/ten-foot-ui--remote',
   '/specimens/ten-foot-ui--pointer-touch',
-  '/specimens/menu--edit',
 ]
 
 /**

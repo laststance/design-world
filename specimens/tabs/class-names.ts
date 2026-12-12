@@ -4,6 +4,7 @@
  */
 
 import type { CSSProperties } from 'react'
+
 import { FOOT_FADE_ON_NEUTRAL_950_CLASS } from '../shared/foot-fade-class-names.ts'
 
 /**

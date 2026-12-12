@@ -1526,9 +1526,10 @@ for (const width of [342, 390]) {
             return 'no cell'
           }
           const box = cell.getBoundingClientRect()
+          const gridLeft = grid.getBoundingClientRect().left + grid.clientLeft
           // The pinned cells of the focused cell's row stick at the scroller's left edge: the last one's right side
           const pinnedRight = Math.max(
-            grid.getBoundingClientRect().left + grid.clientLeft,
+            gridLeft,
             ...Array.from(
               cell.parentElement?.querySelectorAll('[data-cell]') ?? [],
             )
@@ -1540,19 +1541,20 @@ for (const width of [342, 390]) {
               .map((sibling) => sibling.getBoundingClientRect().right),
           )
           const isFadeShown = getComputedStyle(fade).opacity === '1'
+          // The fade's left side where it is drawn, else, at the end of the grid, the scroller's right edge
           const stop = isFadeShown
             ? fade.getBoundingClientRect().left
-            : grid.getBoundingClientRect().left +
-              grid.clientLeft +
-              grid.clientWidth
-          const underPinned = pinnedRight - box.left
-          const pastStop = box.right - stop
-          // A cell starts under the pinned cells when its left side stands before their right side
-          if (underPinned > 0.5) {
-            return `${cell.dataset.columnId ?? ''}: ${String(Math.round(underPinned))}px under the pinned columns`
+            : gridLeft + grid.clientWidth
+          const where = (pastPinned: number, pastStop: number): string => {
+            // A cell starts under the pinned cells when its left side stands before their right side
+            if (pastPinned > 0.5) {
+              return `${String(Math.round(pastPinned))}px under the pinned columns`
+            }
+            return pastStop <= 0.5
+              ? 'whole'
+              : `${String(Math.round(pastStop))}px under the ${isFadeShown ? 'fade' : 'edge'}`
           }
-          // A cell is whole when it also ends at or before the fade (or, at the end, the edge)
-          return `${cell.dataset.columnId ?? ''}: ${pastStop <= 0.5 ? 'whole' : `${String(Math.round(pastStop))}px under the ${isFadeShown ? 'fade' : 'edge'}`}`
+          return `${cell.dataset.columnId ?? ''}: ${where(pinnedRight - box.left, box.right - stop)}`
         }),
       )
     }

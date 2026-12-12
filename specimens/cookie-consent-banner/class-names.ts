@@ -147,7 +147,7 @@ export const DIALOG_POPUP_CLASS =
 /**
  * The scroll shadow of a part of a notice that scrolls inside itself on a white ground (`DESIGN.md`, "A scroll area shows
  * that more lies beyond its edge"): two shades that stay at the box's top and foot, under two covers of the ground that
- * move with its words, so that a shade shows only at an edge past which more waits, as the three-column bar's prose
+ * move with its words, so that a shade shows only at an edge past which more waits, as the three-column bar's text
  * shows it. The switch panel's rows scrolled in the stage's 1024 by 576px window and ended on a whole row with nothing
  * to say more lay below (#593).
  */

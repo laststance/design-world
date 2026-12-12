@@ -254,28 +254,49 @@ function clippedBy(
   style: CSSStyleDeclaration,
 ): Seen {
   const edge = clipper.getBoundingClientRect()
-  const clipsSideways = style.overflowX !== 'visible'
   const clipsDownwards = ['hidden', 'clip'].includes(style.overflowY)
   // A box clips what it holds at its padding edge, inside its own border
-  const topEdge = edge.top + parseFloat(style.borderTopWidth)
-  const bottomEdge = edge.bottom - parseFloat(style.borderBottomWidth)
-  const left = clipsSideways ? Math.max(seen.left, edge.left) : seen.left
-  const right = clipsSideways ? Math.min(seen.right, edge.right) : seen.right
-  const top = clipsDownwards ? Math.max(seen.top, topEdge) : seen.top
-  const bottom = clipsDownwards
-    ? Math.min(seen.bottom, bottomEdge)
-    : seen.bottom
-  const hasCutSide = left > seen.left + 1 || right < seen.right - 1
-  const hasCutDown = top > seen.top + 1 || bottom < seen.bottom - 1
+  const across = spanCutBy(
+    [seen.left, seen.right],
+    [edge.left, edge.right],
+    style.overflowX !== 'visible',
+  )
+  const down = spanCutBy(
+    [seen.top, seen.bottom],
+    [
+      edge.top + parseFloat(style.borderTopWidth),
+      edge.bottom - parseFloat(style.borderBottomWidth),
+    ],
+    clipsDownwards,
+  )
   return {
     ...seen,
-    left,
-    right,
-    top,
-    bottom,
-    cutBy: seen.cutBy ?? (hasCutSide ? clipper : null),
-    cutDownBy: seen.cutDownBy ?? (hasCutDown ? clipper : null),
+    left: across.from,
+    right: across.to,
+    top: down.from,
+    bottom: down.to,
+    cutBy: seen.cutBy ?? (across.isCut ? clipper : null),
+    cutDownBy: seen.cutDownBy ?? (down.isCut ? clipper : null),
   }
+}
+
+/**
+ * Cuts a span of a line or a box along one axis at the edges of a box that clips it there.
+ *
+ * @param span - The span's start and end so far.
+ * @param edges - The clipping box's start and end on the axis.
+ * @param clips - Whether the box clips along the axis.
+ * @returns The span after the cut, and whether the cut took more than a pixel from either end.
+ */
+function spanCutBy(
+  span: readonly [number, number],
+  edges: readonly [number, number],
+  clips: boolean,
+): { readonly from: number; readonly to: number; readonly isCut: boolean } {
+  const [start, end] = span
+  const from = clips ? Math.max(start, edges[0]) : start
+  const to = clips ? Math.min(end, edges[1]) : end
+  return { from, to, isCut: from > start + 1 || to < end - 1 }
 }
 
 /**
@@ -364,34 +385,80 @@ function faultOfSeen(
   cutTolerance: number,
   letterRoom: { readonly top: number; readonly bottom: number } | null,
 ): string | null {
-  const visibleWidth = seen.right - seen.left
-  const visibleHeight = seen.bottom - seen.top
-  const cut = box.width - visibleWidth
+  const isUnseen =
+    seen.isLeftOut || seen.right - seen.left <= 1 || seen.bottom - seen.top <= 1
+  // What nothing is seen of (hidden by a box, or in a scroller) is no fault
+  if (isUnseen) {
+    return null
+  }
+  return (
+    sideCutFault(label, box, seen, cutTolerance) ??
+    downCutFault(label, box, seen, letterRoom) ??
+    pastCardFault(label, seen)
+  )
+}
+
+/**
+ * Words the fault of a line or a control that a box cuts at a side, with no ellipsis to say so.
+ *
+ * @param label - What to call it in the line.
+ * @param box - Its edges before any box cut it.
+ * @param seen - What is seen of it.
+ * @param cutTolerance - How much a box may clip at a side before a letter is cut: the side bearing of a glyph.
+ * @returns The line of the fault, none when no box cuts it at a side.
+ */
+function sideCutFault(
+  label: string,
+  box: DOMRect,
+  seen: Seen,
+  cutTolerance: number,
+): string | null {
+  const cut = box.width - (seen.right - seen.left)
+  return seen.cutBy !== null && cut > cutTolerance && !saysItIsCut(seen.cutBy)
+    ? `${label} is cut by ${nameOf(seen.cutBy)}: ${String(Math.round(cut))}px of it is hidden`
+    : null
+}
+
+/**
+ * Words the fault of a line whose letters a box cuts at its top or its bottom, with no clamp of its lines to say so.
+ *
+ * @param label - What to call it in the line.
+ * @param box - Its edges before any box cut it.
+ * @param seen - What is seen of it.
+ * @param letterRoom - How much a box may clip at the top and at the bottom before a letter is cut, none for a control.
+ * @returns The line of the fault, none when no letter is cut.
+ */
+function downCutFault(
+  label: string,
+  box: DOMRect,
+  seen: Seen,
+  letterRoom: { readonly top: number; readonly bottom: number } | null,
+): string | null {
   const cutAtTop = seen.top - box.top
   const cutAtBottom = box.bottom - seen.bottom
+  const isTopCut = letterRoom !== null && cutAtTop > letterRoom.top
+  const isBottomCut = letterRoom !== null && cutAtBottom > letterRoom.bottom
+  const cutter = seen.cutDownBy
+  // A cut that takes no letter, or that a clamp of the lines says, is no fault
+  if (cutter === null || !(isTopCut || isBottomCut) || saysItIsCut(cutter)) {
+    return null
+  }
+  const cutDown = isTopCut ? cutAtTop : cutAtBottom
+  return `${label} is cut by ${nameOf(cutter)} at its ${isTopCut ? 'top' : 'bottom'}: ${String(Math.round(cutDown))}px of its ${String(Math.round(box.height))}px line is hidden`
+}
+
+/**
+ * Words the fault of a line or a control that lies past the card that holds it.
+ *
+ * @param label - What to call it in the line.
+ * @param seen - What is seen of it.
+ * @returns The line of the fault, none when it lies inside its card.
+ */
+function pastCardFault(label: string, seen: Seen): string | null {
   const past = Math.max(
     seen.right - seen.card.right,
     seen.card.left - seen.left,
   )
-  // What nothing is seen of (hidden by a box, or in a scroller) is no fault
-  if (seen.isLeftOut || visibleWidth <= 1 || visibleHeight <= 1) {
-    return null
-  }
-  // A box cuts it, with no ellipsis to say so
-  if (seen.cutBy !== null && cut > cutTolerance && !saysItIsCut(seen.cutBy)) {
-    return `${label} is cut by ${nameOf(seen.cutBy)}: ${String(Math.round(cut))}px of it is hidden`
-  }
-  const isTopCut = letterRoom !== null && cutAtTop > letterRoom.top
-  const isBottomCut = letterRoom !== null && cutAtBottom > letterRoom.bottom
-  // A box cuts the letters of a line at its top or its bottom, with no clamp of its lines to say so
-  if (
-    seen.cutDownBy !== null &&
-    (isTopCut || isBottomCut) &&
-    !saysItIsCut(seen.cutDownBy)
-  ) {
-    const cutDown = isTopCut ? cutAtTop : cutAtBottom
-    return `${label} is cut by ${nameOf(seen.cutDownBy)} at its ${isTopCut ? 'top' : 'bottom'}: ${String(Math.round(cutDown))}px of its ${String(Math.round(box.height))}px line is hidden`
-  }
   return past > 1
     ? `${label} lies ${String(Math.round(past))}px past ${seen.card.name}`
     : null
@@ -2221,9 +2288,13 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   isOwnPlace,
   containingBlockOf,
   clippedBy,
+  spanCutBy,
   cardOf,
   readSeen,
   faultOfSeen,
+  sideCutFault,
+  downCutFault,
+  pastCardFault,
   letterRoomOf,
   faultsOfTextNode,
   readLineFaults,
