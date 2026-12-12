@@ -406,6 +406,23 @@ test('no entry copies a run of six words from the NameThatUI page of a name it i
   expect(copies).toEqual([])
 })
 
+test('an entry is held to the NameThatUI page of a row whose names name it even where the row leads to another entry, as before #829', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const runs = readNameThatUiRuns()
+
+  // Act
+  const tied = [...tiedNamesOf(catalog, readInventory().rows, runs)]
+  const namesOfEntry = (id: string): string[] =>
+    tied.find(([entry]) => entry.id === id)?.[1] ?? []
+
+  // Assert
+  expect(namesOfEntry('site-header')).toContain('Menu Bar')
+  expect(namesOfEntry('toggle-group')).toContain('Segmented Control')
+  expect(namesOfEntry('text-input')).toContain('Form Field')
+  expect(namesOfEntry('backdrop-blur')).toContain('Glassmorphism')
+})
+
 test('every NameThatUI name is tied to at least one live entry, so the copy check reaches each page', () => {
   // Arrange
   const catalog = catalogOnce()

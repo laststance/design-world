@@ -114,6 +114,41 @@ export async function withHtmlOf<Item extends { readonly url: string }>(
   return pages
 }
 
+/** How many times a page that gave a passing answer (408, 429, 5xx) or none at all is asked again, as the link check does. */
+const RETRIES = 2
+
+/**
+ * Tells a passing answer, which a second ask may not give, from a lasting one.
+ *
+ * @param status - The answer's HTTP status.
+ * @returns Whether the status is 408, 429 or 5xx.
+ */
+function isPassingStatus(status: number): boolean {
+  return status === 408 || status === 429 || status >= 500
+}
+
+/**
+ * Asks for one address until the answer is a lasting one, at most {@link RETRIES} times more, with a pause between two
+ * asks, so that one passing failure among the hundreds of pages of a weekly check names no page wrongly.
+ *
+ * @param url - The address.
+ * @returns The first lasting answer, or the last answer once the asks are spent.
+ * @throws When no answer comes on the last ask.
+ */
+async function lastingResponseOf(url: string): Promise<Response> {
+  // Each ask but the last goes again after a pause on a passing answer or none
+  for (let ask = 0; ask < RETRIES; ask += 1) {
+    const response = await responseOf(url).catch(() => undefined)
+    // A lasting answer ends the asking
+    if (response !== undefined && !isPassingStatus(response.status)) {
+      return response
+    }
+    await response?.body?.cancel()
+    await pauseBetweenPages()
+  }
+  return responseOf(url)
+}
+
 /**
  * Fetches one address as text unless the bot wall of a host that the link check names answered in its place
  * ({@link isBehindKnownBotWall}), and fails on any other answer but 200.
@@ -133,7 +168,7 @@ export async function withHtmlOf<Item extends { readonly url: string }>(
 export async function textUnlessWalledOf(
   url: string,
 ): Promise<string | undefined> {
-  const response = await responseOf(url)
+  const response = await lastingResponseOf(url)
   const wall = {
     status: response.status,
     cfMitigated: response.headers.get('cf-mitigated'),

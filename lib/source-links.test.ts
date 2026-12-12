@@ -596,20 +596,27 @@ test('an entry whose second source under Read stood behind a bot wall fails the 
   )
 })
 
-test('one source cited twice under Read counts once, so an entry with one read address is short of the two the rule asks (#822)', () => {
+test('one page cited twice under Read, once with a part of it, counts once, so an entry with one read page is short of the two the rule asks (#822)', () => {
   // Arrange
   const entries = [
     {
       file: 'content/atlas/components/made-up.mdx',
       read: [
         { url: 'https://example.com/widget' },
-        { url: 'https://example.com/widget' },
+        { url: 'https://example.com/widget#states' },
       ],
     },
   ]
   const outcomes: SourceLinkOutcome[] = [
     {
       url: 'https://example.com/widget',
+      files: ['content/atlas/components/made-up.mdx'],
+      status: 200,
+      verdict: 'read',
+      reason: 'HTTP 200',
+    },
+    {
+      url: 'https://example.com/widget#states',
       files: ['content/atlas/components/made-up.mdx'],
       status: 200,
       verdict: 'read',
@@ -626,7 +633,7 @@ test('one source cited twice under Read counts once, so an entry with one read a
       file: 'content/atlas/components/made-up.mdx',
       sources: [
         { url: 'https://example.com/widget', verdict: 'read' },
-        { url: 'https://example.com/widget', verdict: 'read' },
+        { url: 'https://example.com/widget#states', verdict: 'read' },
       ],
     },
   ])

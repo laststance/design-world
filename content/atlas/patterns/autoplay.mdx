@@ -1,6 +1,6 @@
 ---
 title: 'Autoplay'
-description: 'Autoplay is playback of a video or sound that starts by itself as its page opens or scrolls into view; browsers let it run muted and usually refuse sound until the reader clicks, taps or types.'
+description: 'Autoplay is playback of a video or sound that starts by itself as its page opens or it scrolls into view; browsers let it run muted and usually refuse sound until the reader clicks, taps or types.'
 type: term
 mode: wide
 area: patterns
@@ -60,7 +60,7 @@ notTheSameAs:
     difference: 'a carousel is a component of slides, which may or may not advance by itself; autoplay is playback that begins by itself, in any media'
   - entry: marquee
     difference: 'a marquee is text that scrolls by itself; autoplay is media playback that begins without a press'
-usedFor: 'Video feeds play the clip that scrolls into view, shops start short product films and landing pages loop a silent scene behind their headline. On the web it is a video element marked autoplay and muted, plus playsinline for phones, or a script that calls play() once the clip is on screen. It spends data and battery, and sound that runs past three seconds needs a control to stop it or turn it down.'
+usedFor: 'Video feeds play the clip that scrolls into view, shops start short product films and landing pages loop a silent scene behind their headline. On the web it comes from a video element marked autoplay and muted, plus playsinline for phones, or a script that calls play() once the clip is on screen. It spends data and battery, and sound past three seconds needs a control to stop it or turn it down.'
 checks:
   - 'Nothing with sound starts until the reader clicks, taps or presses a key, and the clip stays muted until the reader turns the sound on.'
   - 'A moving clip has a Pause control that is reachable by keyboard, with a name and a target of at least 44 by 44 px, so that anything moving over five seconds can be stopped.'

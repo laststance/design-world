@@ -191,10 +191,8 @@ function namesQuotedIn(
 ): string[] {
   const words = wordsOfName(lookFor)
   const titleKey = wordsOfName(title).join(' ')
-  const candidates: [string, string | undefined][] = [
-    [titleKey, undefined],
-    ...nameKeysOf(names, titleKey),
-  ].toSorted(
+  const titleCandidate: [string, string | undefined] = [titleKey, undefined]
+  const candidates = [titleCandidate, ...nameKeysOf(names, titleKey)].toSorted(
     ([first], [second]) => second.split(' ').length - first.split(' ').length,
   )
   const taken = new Set<number>()
@@ -288,6 +286,40 @@ test("a line under Read that quotes three of its thing's other names is found, w
   // Assert
   expect(threeNames).toEqual(['Fold-out', 'Paper corner', 'Tuck bar'])
   expect(twoNames).toEqual(['Paper corner', 'Tuck bar'])
+})
+
+test("a Read line that quotes three of an entry's other names and the names of the inventory row that leads to it is found in the catalog, by the entry's file and the names (#660)", () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const quoting: Catalog = {
+    ...catalog,
+    entries: catalog.entries.map((entry) =>
+      entry.id === 'meter'
+        ? {
+            ...entry,
+            read: [
+              ...entry.read,
+              {
+                title: 'Meter',
+                url: 'https://vocab.design/meter',
+                publisher: 'vocab.design',
+                kind: 'Reference',
+                lookFor:
+                  'the heading "Meter" and the other names capacity indicator, strength meter and usage bar',
+              },
+            ],
+          }
+        : entry,
+    ),
+  }
+
+  // Act
+  const lines = linesQuotingManyNames(quoting, readInventory().rows)
+
+  // Assert
+  expect(lines).toEqual([
+    'content/atlas/components/meter.mdx read: vocab.design: capacity indicator, Strength meter, Usage bar',
+  ])
 })
 
 test("every line under Read and See quotes a name or two of its thing at most and says what to find, never the page's line of other names (#660)", () => {

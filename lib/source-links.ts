@@ -526,8 +526,8 @@ interface EntryShortOfReadSources {
 }
 
 /**
- * Finds the live entries that have fewer than {@link READ_SOURCES_PER_ENTRY} distinct sources under Read whose verdict
- * is `read`, so that no entry stands on one source the run can see.
+ * Finds the live entries that have fewer than {@link READ_SOURCES_PER_ENTRY} distinct pages under Read whose verdict
+ * is `read` (two parts of one page are one page), so that no entry stands on one source the run can see.
  *
  * `scripts/check-source-links.ts` (`pnpm sources:links`) calls it with the catalog's entries once every link has its
  * verdict, and fails the run when it finds one.
@@ -555,8 +555,11 @@ export function entriesShortOfReadSources(
       url,
       verdict: verdictByUrl.get(url) ?? 'failed',
     }))
+    // One page cited twice, with or without a part of it (`#examples`), is one source
     const readUrls = new Set(
-      sources.filter(({ verdict }) => verdict === 'read').map(({ url }) => url),
+      sources
+        .filter(({ verdict }) => verdict === 'read')
+        .map(({ url }) => url.replace(/#.*$/u, '')),
     )
     return readUrls.size >= READ_SOURCES_PER_ENTRY
       ? []
