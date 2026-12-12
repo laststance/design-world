@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocus } from '../shared/hand-focus.ts'
 
 import { ArticleCard } from './ArticleCard.tsx'
 import {
@@ -110,7 +111,12 @@ export default function Feed(): ReactElement {
     const article = feedRef.current?.children.item(state.focusRequest)
     // Only an HTML element has a focus() to call
     if (article instanceof HTMLElement) {
-      article.focus()
+      // A key moved the focus, so the article shows its ring and its bar whatever held the focus before: Firefox gives a
+      // plain focus() the mark of a press that came first (issue #885)
+      handFocus(article, { preventScroll: true })
+      // The box brings the article whole into view, clear of its foot fade: the 64px scroll padding of every scroller
+      // counts, where Firefox's own focus scroll left an article that showed in part under the fade (issue #885)
+      article.scrollIntoView({ block: 'nearest' })
     }
   }, [state.focusRequest, state.loaded])
 
@@ -167,7 +173,9 @@ export default function Feed(): ReactElement {
                 Make the next load fail
               </label>
             </div>
-            <div className={SCROLLER_CLASS} ref={scrollerRef}>
+            {/* The box scrolls, and Firefox makes a box that scrolls a Tab stop of its own: the Tab key goes to its
+                articles instead (issue #885) */}
+            <div className={SCROLLER_CLASS} ref={scrollerRef} tabIndex={-1}>
               <div
                 aria-busy={state.isLoading}
                 aria-labelledby="feed-heading"
