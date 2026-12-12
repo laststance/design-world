@@ -92,7 +92,7 @@ interface ImageWellProps {
 /**
  * The image well: a box that shows the picture in use and is also the place the next one goes. A press (Enter or Space
  * too) opens the file chooser, a picture dropped on it replaces the background and lights its border while the drag is
- * over, a picture pasted while it has the keyboard does the same, and Delete or Backspace clears it back to an empty box.
+ * over, a picture pasted while it has the keyboard does the same, and Delete or Backspace empties it.
  *
  * The compact row, the gallery, the preview and the quick-change variants draw one as their picture.
  *
@@ -353,8 +353,8 @@ interface ChooseButtonsProps {
 }
 
 /**
- * The two buttons beside a well: Choose image…, which opens the file chooser for the reader who would rather browse than
- * drag, and Remove image, which is off while no picture is in use.
+ * The two buttons beside a well: Choose image…, which opens the file chooser for a reader who picks a file from a list
+ * in place of a drag, and Remove image, which is off while no picture is in use.
  *
  * @param props - The settings, the dispatcher and the intake.
  * @returns The buttons.

@@ -1,8 +1,8 @@
 <main class="sp" id="sp-top">
   <h1>Line clamp</h1>
   <p class="lead">
-    Text cut off after a fixed number of lines, with an ellipsis at the end of
-    the last one. It counts lines, not characters, so a block keeps the same
+    Text that stops after a set number of lines and ends the last of them with
+    an ellipsis. It counts lines, not characters, so a block keeps the same
     height at any width. The whole text stays in the page.
   </p>
   <div class="grid">
@@ -87,8 +87,8 @@
             </p>
           </div>
           <p class="note">
-            The text wraps as usual and is cut after the second line. The
-            ellipsis lands wherever that line ends.
+            The text wraps as usual and is cut after the second line, where the
+            ellipsis follows the last word that fits.
           </p>
         </div>
         <div class="choice-pane is-clamp-3">
@@ -187,8 +187,8 @@
         </div>
       </div>
       <p class="note">
-        Reserving the height of the maximum keeps a short description from
-        pulling its footer up, so nothing jumps when the text arrives.
+        Holding room for the most lines keeps a short description from pulling
+        its footer up, so the card keeps its height when its text loads.
       </p>
     </section>
     <section class="cell wide">
@@ -220,10 +220,10 @@
         </div>
       </div>
       <p class="note">
-        The cut is only visual. The whole string stays in the page for
-        find-in-page, a screen reader and copying, but a sighted reader needs a
-        way to see it: a button that toggles the clamp. It is drawn here, not
-        operable, so the two states can be shown side by side.
+        The cut is only drawn, and every word is still in the page for
+        find-in-page, a screen reader and copying. A sighted reader still needs
+        a way to see it: a button that toggles the clamp. It is drawn here, not
+        operable, so that the two states can be shown together.
       </p>
     </section>
     <section class="cell wide">

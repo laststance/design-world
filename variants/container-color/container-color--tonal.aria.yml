@@ -19,8 +19,8 @@
   - paragraph: primary-container
   - paragraph: on-primary-container
   - paragraph: "Blue fill #1f53aa with #f8fcff on it: 7.08 to 1. Container #d7e9ff with #202938 on it: 11.83 to 1."
-  - paragraph: Every container ships with its own on-colour, and that pair is what a contrast ratio is measured between. The ratios above are measured, not claimed.
+  - paragraph: Each fill and each container comes with an on-colour for what sits on it, and the ratios above are of those pairs. They are measured, not claimed.
   - heading "A region shaded without shouting" [level=2]
   - text: "Filter: unread"
   - paragraph: Three drafts are waiting. Ordinary text reads on the container without effort.
-  - paragraph: "A container is a fill defined by the fact that a foreground can live on it. An on-colour is the opposite half: a foreground defined by the fill it has to stay legible against."
+  - paragraph: A container is there for text to sit on, as the line above does. Its on-colour is the text colour picked to stay easy to read on that container.

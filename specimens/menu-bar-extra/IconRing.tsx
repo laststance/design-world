@@ -243,7 +243,7 @@ export default function IconRing(): ReactElement {
     <AppScreen>
       <Desk
         heading="Icon ring"
-        intro="The state and the stop are one ring at the right end of the menu bar. Its words open under it for a few seconds after a change, and while you hover it or focus it."
+        intro="The state and the stop are one ring at the far right of the menu bar. Its words open under it for a few seconds after a change, and while you hover it or focus it."
         states={STATES}
       >
         {(bar) => (

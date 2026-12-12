@@ -12,9 +12,9 @@
   - heading "The same card, one bias" [level=2]
   - paragraph: Storage plan
   - paragraph: 12 GB of 50 GB used
-  - paragraph: "Warm greys hold a trace of yellow or red. Text on the card: 14.91 to 1, muted text: 7.01 to 1."
-  - paragraph: The bias changes only the hue of each grey, never its lightness, so the contrast ratios hardly move when a team changes direction. Pick one direction for every neutral and choose accents that lean the same way.
+  - paragraph: "Warm greys have a touch of yellow and red in them. Text on the card: 14.91 to 1, muted text: 7.01 to 1."
+  - paragraph: Each bias moves only the tint of a grey and keeps its lightness, so the contrast ratios in the captions change by less than a tenth. Choose one bias for all the greys, and accents that match it.
   - heading "Kelvin runs the other way" [level=2]
   - img "Colour of light at 2000, 3000, 4000, 5000, 6500 and 10000 kelvins, from amber through near white to pale blue": 2000 3000 4000 5000 6500 10000
-  - paragraph: Approximate colours of light at each temperature in kelvins. A higher figure is bluer light, so the number goes up as a designer would say the colour gets cooler. Night shift modes move a whole screen back toward amber after dark.
-  - paragraph: "Temperature is relative, not absolute: a colour only reads warm next to something cooler, and shifting a grey warm does nothing for legibility, which stays a matter of lightness."
+  - paragraph: "Approximate colours of light at each temperature in kelvins. The numbers rise toward the blue end, the end a designer calls cool: high kelvin, cool colour. Night shift modes move a whole screen back toward amber after dark."
+  - paragraph: "Temperature is relative, not absolute: the same beige looks warm beside a blue and cool beside an orange. A warmer grey is no easier to read; only its lightness changes that."

@@ -31,7 +31,7 @@
       <div
         class="mock"
         role="img"
-        aria-label="A small made-up screen: a filled button, a link, a focus ring and a selected row, all drawn in the accent token, and one badge that still uses a primitive directly"
+        aria-label="A small made-up screen whose filled button, link, focus ring and selected row take the accent token, beside one badge that names a primitive directly"
       >
         <span class="m-btn">Save changes</span>
         <span class="m-link">View history</span>
@@ -126,10 +126,10 @@
         </div>
       </dl>
       <p class="note">
-        A primitive is named for what the colour is. A semantic token is named
-        for the job and holds a reference to a primitive. A component asks for
-        the semantic token only, so a retheme is one edit instead of a search
-        for a hex value that was also wrong in three places.
+        A primitive's name is the colour itself: <code>blue.600</code> is a
+        blue. A semantic name says what the colour is for and points at a
+        primitive. A component asks only for the semantic name, so a new brand
+        colour is one changed line, not a hunt for every copy of a hex value.
       </p>
     </section>
     <section class="cell wide">
@@ -153,9 +153,10 @@
         </div>
       </div>
       <p class="note">
-        The same set also has to reach CSS custom properties, a design tool's
-        variables and native code, which is why tokens have a shared file format
-        with typed values and explicit references.
+        One set of tokens is written out for the web as CSS custom properties,
+        for a design tool as its variables and for native apps as code. So
+        tokens have a common file format, where each value says its type and
+        each reference names the token it points at.
       </p>
     </section>
   </div>

@@ -15,7 +15,7 @@
   - img "The picture itself, drawn in its own 3 to 2 shape"
   - text: "the picture, 3 : 2"
   - code: "object-fit: fill"
-  - paragraph: The picture is stretched to the box on both axes. The sun becomes an oval and the scene is squeezed, which is almost never what anyone wants.
+  - paragraph: The picture is stretched to the box on both axes. The sun becomes an oval and the scene is squeezed, a result that is seldom wanted.
   - 'heading "scale-down: never bigger than it is" [level=2]'
   - figure "scale-down, large picture":
     - img "A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
@@ -49,4 +49,4 @@
   - figure "contain":
     - img "A drawn diagram of five bars with a red marker above the last one"
     - code: contain
-  - paragraph: A diagram of five bars and a marker. Cover leaves a sliver of the first and last bars and drops the marker, which is what the picture was for. A texture or a hero background can lose its edges, a diagram or a product shot cannot.
+  - paragraph: A diagram of five bars and a marker. Cover leaves a sliver of the first and last bars and drops the marker, which is what the picture was for. A pattern or a wide banner photo can spare its edges; a diagram or a photo of a product cannot.

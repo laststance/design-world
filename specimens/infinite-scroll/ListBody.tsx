@@ -17,7 +17,7 @@ import type { ListState } from './list-model.ts'
 interface ListBodyProps {
   /** The list's state. */
   readonly state: ListState
-  /** The empty element at the end of the list that the observer watches. */
+  /** The empty element after the last row, which the observer watches. */
   readonly sentinelRef: RefObject<HTMLDivElement | null>
   /** Called when the reader presses Load more or Try again. */
   readonly onLoadByButton: () => void

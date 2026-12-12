@@ -123,8 +123,8 @@ const ROUND_ORDER: readonly Condition[] = [
 const FIRST_CONDITION: Condition = { size: 'medium', distance: 'middle' }
 
 /**
- * The index of difficulty of a target, in bits, as NN/g and vocab.design write it: the base-2 logarithm of twice the
- * distance divided by the width. A wider target and a nearer one make it smaller.
+ * The index of difficulty of a target, in bits, as NN/g and vocab.design write it: the base-2 logarithm of 2D/W, where
+ * D is the distance to the target and W its width. A wider target and a nearer one make it smaller.
  *
  * {@link difficultyOf} calls it for the nine conditions, and the model's tests call it with the sources' own numbers.
  *

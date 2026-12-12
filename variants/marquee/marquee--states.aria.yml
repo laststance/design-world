@@ -31,7 +31,7 @@
   - paragraph: With fade
   - text: Pinecrest Alder & Co Harborline
   - heading "The seam" [level=2]
-  - paragraph: The loop is invisible only if the copy lands where the group began. The gap after the last item belongs to the group.
+  - paragraph: The loop is invisible only if the copy lands where the group began, so the space behind the last item is part of the group too.
   - heading "Text ticker" [level=2]
   - paragraph: "Headlines instead of logos. It is decoration: nothing here is only found in the strip."
   - text: Invoice 1041 paid Stand-up moved to 10:30 3 files shared with you

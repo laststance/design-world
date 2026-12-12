@@ -21,11 +21,11 @@ import { WellNotes } from './WellNotes.tsx'
 const FIRST_SAMPLE = 1
 
 /**
- * Image well, Profile picture: a made-up account page whose picture is an image well, the square that shows the current
- * picture and is also the place the next one is put. A file dragged onto it, an image pasted with Ctrl or Cmd and V, or
- * a file chosen with the picker (Enter or Space on the well) replaces the picture; Delete takes it away. A file that is
- * no PNG, JPEG, WebP or GIF, or is over two megabytes, is turned away in words and the picture stays. Pictures are read
- * on this device and nothing is uploaded; the sample pictures are drawn by the page.
+ * Image well, Profile picture: a made-up account page whose picture is an image well, the square that both shows the
+ * current picture and receives a new one. A file dragged onto it, an image pasted with Ctrl or Cmd and V, or a file
+ * chosen with the picker (Enter or Space on the well) replaces the picture; Delete takes it away. A file that is no
+ * PNG, JPEG, WebP or GIF, or is over two megabytes, is turned away in words and the picture stays. Pictures are read on
+ * this device and nothing is uploaded; the sample pictures are drawn by the page.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `image-well--profile-picture`. The
  * state a specimen starts in makes no difference here, so it takes no props.

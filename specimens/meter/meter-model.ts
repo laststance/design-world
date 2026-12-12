@@ -3,7 +3,7 @@
  * range in three parts, and which part counts as good. It holds no React, so that a test reads it without a screen.
  */
 
-/** Which end of the range is the good one: a drive is better when it is emptier, a battery when it is fuller. */
+/** Whether a low or a high value is good: a drive is better when it is emptier, a battery when it is fuller. */
 export type MeterDirection = 'lower' | 'higher'
 
 /** The three regions a meter's range is cut into, named as the HTML specification names them. */
@@ -53,7 +53,7 @@ const SENTENCES: Readonly<Record<MeterRegion, string>> = {
 }
 
 /**
- * Finds the region a value is in, given which end of the range is the good one.
+ * Finds the region a value is in, given whether a low or a high value counts as good.
  *
  * The range is cut at {@link METER_LOW} and {@link METER_HIGH}: the low part, the middle and the high part. The part at the
  * good end is the optimum, the middle is sub-optimal, and the part at the other end is even less good.
@@ -61,7 +61,7 @@ const SENTENCES: Readonly<Record<MeterRegion, string>> = {
  * The specimen calls it each time the value or the direction changes.
  *
  * @param value - The meter's value.
- * @param direction - Which end of the range is the good one.
+ * @param direction - Whether a low or a high value counts as good.
  * @returns The region.
  *
  * @example
@@ -91,7 +91,7 @@ export function regionOf(
 /**
  * Names the thing the meter measures, for its label.
  *
- * @param direction - Which end of the range is the good one.
+ * @param direction - Whether a low or a high value counts as good.
  * @returns `Drive used` for a meter where lower is better, `Battery charge` where higher is better.
  *
  * @example
@@ -108,7 +108,7 @@ export function labelOf(direction: MeterDirection): string {
  * Says a value in words, for the meter's `aria-valuetext`.
  *
  * @param value - The meter's value.
- * @param direction - Which end of the range is the good one.
+ * @param direction - Whether a low or a high value counts as good.
  * @returns A phrase such as `62 percent of the drive is used`.
  *
  * @example
@@ -128,7 +128,7 @@ export function valueTextOf(value: number, direction: MeterDirection): string {
  * Builds what the report under the meter says about a value.
  *
  * @param value - The meter's value.
- * @param direction - Which end of the range is the good one.
+ * @param direction - Whether a low or a high value counts as good.
  * @returns The value, its words, its region and a sentence about the region.
  *
  * @example
