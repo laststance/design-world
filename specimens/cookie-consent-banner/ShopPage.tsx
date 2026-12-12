@@ -150,26 +150,31 @@ interface ShopFooterProps {
   readonly onOpenSettings: () => void
   /** Where the "Cookie settings" button is kept: the notice hands the focus to it when it is answered. */
   readonly settingsRef: Ref<HTMLButtonElement>
+  /** Whether a layer of the notice shows, so that "Cookie settings" has nothing to bring back. */
+  readonly isNoticeShown: boolean
 }
 
 /**
  * The foot of the sample shop: the sample cookie policy that every notice's link row leads to, and the "Cookie
  * settings" control that brings the notice back after an answer, because consent that cannot be taken back is no
- * consent. The policy lists each purpose with the made-up cookies it stores and how long each stays.
+ * consent. The policy lists each purpose with the made-up cookies it stores and how long each stays. While a layer of
+ * the notice shows, "Cookie settings" has nothing to bring back and is idle: a notice docked at the window's foot lay
+ * over it wherever a short window put it in its lower half, and a press on it did nothing.
  *
- * Every cookie specimen draws it under the notice.
+ * Every cookie specimen draws it above the notice.
  *
- * @param props - What a press on "Cookie settings" does, and where its button is kept.
+ * @param props - What a press on "Cookie settings" does, where its button is kept, and whether the notice shows.
  * @returns The footer.
  *
  * @example
  * ```tsx
- * <ShopFooter onOpenSettings={() => dispatch({ type: 'reopen' })} settingsRef={consent.settingsRef} />
+ * <ShopFooter isNoticeShown={false} onOpenSettings={() => dispatch({ type: 'reopen' })} settingsRef={consent.settingsRef} />
  * ```
  */
 export function ShopFooter({
   onOpenSettings,
   settingsRef,
+  isNoticeShown,
 }: ShopFooterProps): ReactElement {
   return (
     <footer className={FOOTER_CLASS}>
@@ -198,11 +203,11 @@ export function ShopFooter({
         <ConsentButton
           buttonRef={settingsRef}
           className="min-w-40"
+          isIdle={isNoticeShown}
           onClick={onOpenSettings}
           onFocus={(event) => {
             revealKeyboardFocus(event.currentTarget)
           }}
-          scrollsByDesign="Cookie settings brings back the cookie notice above the footer and moves focus to its first control"
           tone="line"
         >
           Cookie settings

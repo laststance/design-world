@@ -10,27 +10,6 @@
     - listitem: Rye loaf 4.20
     - listitem: Cardamom bun 2.80
     - listitem: Seed crackers 3.50
-  - region "Cookie notice":
-    - heading "Cookies" [level=2]
-    - list:
-      - listitem:
-        - heading "Necessary cookies" [level=3]
-        - switch "Necessary cookies" [checked]
-        - paragraph: Keep the basket working and remember this answer. They cannot be switched off.
-      - listitem:
-        - heading "Analytics cookies" [level=3]
-        - switch "Analytics cookies"
-        - paragraph: Count visits and show which pages are slow, so that we can fix them.
-      - listitem:
-        - heading "Marketing cookies" [level=3]
-        - switch "Marketing cookies"
-        - paragraph: Show our offers on other sites you visit.
-    - link "Read the privacy statement":
-      - /url: "#cookie-policy"
-    - link "Read the cookie policy":
-      - /url: "#cookie-policy"
-    - button "Accept selection"
-    - button "Accept all"
   - region "Cookie policy (sample)":
     - heading "Cookie policy (sample)" [level=2]
     - list:
@@ -46,7 +25,7 @@
       - listitem:
         - heading "Marketing cookies" [level=3]
         - paragraph: Offers on other sites, 90 days
-  - button "Cookie settings"
+  - button "Cookie settings" [disabled]
   - paragraph: A made-up shop for this sample.
   - region "States":
     - heading "States" [level=2]
@@ -82,3 +61,24 @@
       - listitem:
         - heading "Switch fixed on" [level=3]
         - paragraph: The necessary purpose shows its switch on and fixed. It takes focus and is read, but a press changes nothing.
+  - region "Cookie notice":
+    - heading "Cookies" [level=2]
+    - list:
+      - listitem:
+        - heading "Necessary cookies" [level=3]
+        - switch "Necessary cookies" [checked]
+        - paragraph: Keep the basket working and remember this answer. They cannot be switched off.
+      - listitem:
+        - heading "Analytics cookies" [level=3]
+        - switch "Analytics cookies"
+        - paragraph: Count visits and show which pages are slow, so that we can fix them.
+      - listitem:
+        - heading "Marketing cookies" [level=3]
+        - switch "Marketing cookies"
+        - paragraph: Show our offers on other sites you visit.
+    - link "Read the privacy statement":
+      - /url: "#cookie-policy"
+    - link "Read the cookie policy":
+      - /url: "#cookie-policy"
+    - button "Accept selection"
+    - button "Accept all"

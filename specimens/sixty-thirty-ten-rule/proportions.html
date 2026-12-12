@@ -8,45 +8,6 @@
   </p>
   <div class="grid">
     <section class="cell wide">
-      <h2 class="state">The three shares</h2>
-      <div
-        class="bar"
-        role="img"
-        aria-label="A bar split into sixty, thirty and ten percent"
-      >
-        <span class="seg dom g60">60</span>
-        <span class="seg sec g30">30</span>
-        <span class="seg acc g10">10</span>
-      </div>
-      <div class="legend">
-        <div class="lg">
-          <span class="chip dom" aria-hidden="true"></span>
-          <p>
-            <strong>Dominant, about 60</strong> The quiet neutral base: page
-            background, cards, table rows.
-          </p>
-        </div>
-        <div class="lg">
-          <span class="chip sec" aria-hidden="true"></span>
-          <p>
-            <strong>Secondary, about 30</strong> A supporting tone that gives
-            structure: sidebar, header.
-          </p>
-        </div>
-        <div class="lg">
-          <span class="chip acc" aria-hidden="true"></span>
-          <p>
-            <strong>Accent, about 10</strong> The colour that points: the main
-            action, the current item.
-          </p>
-        </div>
-      </div>
-      <p class="note">
-        An accent works by being rare, so the ten is not a limit placed on it
-        but the way it works. A brand colour usually lives in that ten.
-      </p>
-    </section>
-    <section class="cell wide">
       <h2 class="state">Try it: where the accent goes</h2>
       <fieldset>
         <legend>Accent</legend>
@@ -115,12 +76,61 @@
           no longer points at anything: the button is one more amber thing, and
           the fix is subtraction, not a new colour.
         </p>
+        <p class="note say-rare-grey">
+          The rare accent in greyscale: the blue and the amber are gone, and the
+          button still stands out as a light block on a dark body, so the eye
+          still finds it first.
+        </p>
+        <p class="note say-loud-grey">
+          The loud accent in greyscale: the header and the body are one light
+          grey, and the button is only an outline inside it. Nothing stands out,
+          so the eye has nowhere to go.
+        </p>
       </div>
       <p class="note">
         Squint at a screen, or drop it to greyscale, and see whether the thing
         you want looked at is still found first. With the accent rare the button
         is still the first thing found; with it everywhere the button is lost in
         the light grey.
+      </p>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">The three shares</h2>
+      <div
+        class="bar"
+        role="img"
+        aria-label="A bar split into sixty, thirty and ten percent"
+      >
+        <span class="seg dom g60">60</span>
+        <span class="seg sec g30">30</span>
+        <span class="seg acc g10">10</span>
+      </div>
+      <div class="legend">
+        <div class="lg">
+          <span class="chip dom" aria-hidden="true"></span>
+          <p>
+            <strong>Dominant, about 60</strong> The quiet neutral base: page
+            background, cards, table rows.
+          </p>
+        </div>
+        <div class="lg">
+          <span class="chip sec" aria-hidden="true"></span>
+          <p>
+            <strong>Secondary, about 30</strong> A supporting tone that gives
+            structure: sidebar, header.
+          </p>
+        </div>
+        <div class="lg">
+          <span class="chip acc" aria-hidden="true"></span>
+          <p>
+            <strong>Accent, about 10</strong> The colour that points: the main
+            action, the current item.
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        An accent works by being rare, so the ten is not a limit placed on it
+        but the way it works. A brand colour usually lives in that ten.
       </p>
     </section>
     <section class="cell">
@@ -471,19 +481,20 @@
   .sp:has(#acc-loud:checked) .ui .btn {
     border-color: #1a1200;
   }
-  /* The two notes share one place as tall as the longer, and the chosen one shows */
+  /* The four notes share one place as tall as the longest, and the one that says what the two choices draw shows: a
+     greyscale drawing is never called blue and amber (pr652-mi-102, pr652-wd-103) */
   .sp .says {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
   .sp .says > .note {
     grid-area: 1 / 1;
-  }
-  .sp .say-loud,
-  .sp:has(#acc-loud:checked) .say-rare {
     visibility: hidden;
   }
-  .sp:has(#acc-loud:checked) .say-loud {
+  .sp:has(#acc-rare:checked):has(#view-colour:checked) .say-rare,
+  .sp:has(#acc-loud:checked):has(#view-colour:checked) .say-loud,
+  .sp:has(#acc-rare:checked):has(#view-grey:checked) .say-rare-grey,
+  .sp:has(#acc-loud:checked):has(#view-grey:checked) .say-loud-grey {
     visibility: visible;
   }
 

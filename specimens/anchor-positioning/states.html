@@ -577,16 +577,19 @@
     height: 132px;
   }
 
-  /* The anchor: a small chip. It is only looked at, so it is no control and takes no focus. */
+  /* The anchor: the outline of the element a tooltip is anchored to, drawn as a wireframe draws a region, with a dashed
+     edge and no fill. It is only looked at, so it is no control and takes no focus; a button's fill and border made it
+     look like a Save button that a press would work (DESIGN.md, "A concept's specimen is operated, and a drawn control
+     works or is a picture"; pr652-vl-102, pr652-wd-101). */
   .sp .anchor {
     position: absolute;
     display: grid;
     place-items: center;
     width: 48px;
     height: 28px;
-    border: 1px solid #7a8fb8;
+    border: 1px dashed #9db0d6;
     border-radius: 2px;
-    background: #2b3a55;
+    background: none;
     color: #e6eeff;
     font-size: 0.8125rem;
     line-height: 1;

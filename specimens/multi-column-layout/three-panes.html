@@ -6,7 +6,7 @@
     can fold to a narrow rail, and a phone shows one pane at a time.
   </p>
   <section class="cell wide">
-    <h2 class="state">Try it: choose a folder, a message and a layout</h2>
+    <h2 class="state">Try it: choose a folder and a message</h2>
     <div class="controls">
       <fieldset>
         <legend class="cap">Layout</legend>
@@ -31,8 +31,10 @@
     <div class="frame">
       <p class="note now">
         Frame now:
-        <b class="is-wide">three panes, 832px or wider</b
-        ><b class="is-mid">the folder pane starts as a rail</b
+        <b class="is-wide three">three panes, 832px or wider</b
+        ><b class="is-wide two">two panes, list and message</b
+        ><b class="is-mid three">the folder pane starts as a rail</b
+        ><b class="is-mid two">two panes, list and message</b
         ><b class="is-narrow">one pane at a time</b>
       </p>
       <fieldset class="nb">
@@ -507,6 +509,24 @@
   .sp .is-mid,
   .sp .is-narrow {
     display: none;
+  }
+  /* The frame's line says what the frame draws: the width picks the line, and the Layout choice picks its three-pane or
+     its two-pane words, so that "three panes" never stands over a frame of two (pr651-vl-106) */
+  .sp:has(#l-three:checked) .now b.two,
+  .sp:has(#l-two:checked) .now b.three {
+    display: none;
+  }
+  /* The Layout choice is offered only where the frame lays out more than one pane: a phone's frame shows one pane at a
+     time under both choices, so a tap on either changed nothing (pr651-wd-104). The cell is the container, so that the
+     whole row of controls leaves; its frame is one pane wide below 34rem, and the frame stands 26px inside the cell's
+     content (12px of padding and 1px of border on each side). */
+  .sp .cell:has(> .controls) {
+    container-type: inline-size;
+  }
+  @container (max-width: 569.84px) {
+    .sp .controls {
+      display: none;
+    }
   }
   .sp .nb {
     display: none;

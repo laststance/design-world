@@ -3,7 +3,11 @@ import type { ReactElement } from 'react'
 import { AppScreen } from '../shared/AppScreen.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
 
-import { DOCKED_CLASS, SCROLL_SHADOW_ON_WHITE_CLASS } from './class-names.ts'
+import {
+  CARD_DOCK_CLASS,
+  DOCKED_CLASS,
+  SCROLL_SHADOW_ON_WHITE_CLASS,
+} from './class-names.ts'
 import type { ConsentConfig } from './consent-config.ts'
 import { PURPOSES } from './consent-model.ts'
 import { ConsentButton } from './ConsentButton.tsx'
@@ -50,7 +54,7 @@ function SwitchPanel({ consent }: NoticeProps): ReactElement {
   return (
     <section
       aria-label="Cookie notice"
-      className={`${DOCKED_CLASS} bottom-4 mr-4 ml-auto ${PANEL_CLASS}`}
+      className={`${DOCKED_CLASS} ${CARD_DOCK_CLASS} mr-4 ml-auto ${PANEL_CLASS}`}
     >
       <h2 className="shrink-0 border-b border-neutral-200 px-4 py-3 text-lg font-semibold">
         Cookies

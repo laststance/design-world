@@ -40,6 +40,13 @@ export const BUTTON_SHAPE_CLASS =
 export const BUTTON_LABEL_CLASS =
   'motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-active:scale-[0.96]'
 
+/**
+ * The look of a real button that has nothing to do now: a fainter edge and words, and no hover or press. "Cookie
+ * settings" takes it while a layer of the notice shows, since the notice it brings back is already there.
+ */
+export const BUTTON_IDLE_CLASS =
+  'disabled:cursor-not-allowed disabled:border-white/25 disabled:text-neutral-400 disabled:hover:bg-transparent disabled:active:brightness-100'
+
 /** The words on a sample held in the press: they give as the real ones do. */
 export const PINNED_LABEL_PRESS_CLASS = 'scale-[0.96]'
 

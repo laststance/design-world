@@ -1,6 +1,7 @@
 import type { FocusEvent, ReactElement, ReactNode, Ref } from 'react'
 
 import {
+  BUTTON_IDLE_CLASS,
   BUTTON_LABEL_CLASS,
   BUTTON_SHAPE_CLASS,
   PINNED_LABEL_PRESS_CLASS,
@@ -26,10 +27,10 @@ interface ConsentButtonProps {
   readonly className?: string
   /** Where the real button is kept, for a page that hands the focus to it; a sample has no button to keep. */
   readonly buttonRef?: Ref<HTMLButtonElement>
-  /** Why a press scrolls the app or moves focus to a far place; omitted for buttons that leave the page still. */
-  readonly scrollsByDesign?: string
   /** What the real button does when it takes the focus; nothing by default. */
   readonly onFocus?: (event: FocusEvent<HTMLButtonElement>) => void
+  /** Whether the real button has nothing to do now, so that it takes no press and no focus; it is live by default. */
+  readonly isIdle?: boolean
 }
 
 /**
@@ -55,9 +56,9 @@ export function ConsentButton({
   isStart = false,
   className = '',
   buttonRef,
-  scrollsByDesign,
   onFocus,
   opensChoices = false,
+  isIdle = false,
 }: ConsentButtonProps): ReactElement {
   // A sample is a picture of one look: no selector waits for the pointer, and nothing takes focus
   if (pinned !== undefined) {
@@ -73,10 +74,10 @@ export function ConsentButton({
   }
   return (
     <button
-      className={`${BUTTON_SHAPE_CLASS} ${TONES[tone].real} ${className}`}
-      data-scrolls-by-design={scrollsByDesign}
+      className={`${BUTTON_SHAPE_CLASS} ${TONES[tone].real} ${BUTTON_IDLE_CLASS} ${className}`}
       data-opens-choices={opensChoices ? '' : undefined}
       data-specimen-start={isStart ? '' : undefined}
+      disabled={isIdle}
       onClick={onClick}
       onFocus={onFocus}
       ref={buttonRef}

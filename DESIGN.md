@@ -2080,8 +2080,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   answered (a cookie notice's card, bar or dialog) hands the focus to the control that brings it back ("Cookie
   settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`, which `ConsentPage` calls
   once for all nine variants; a dialog gives the focus back to nothing where the notice ends, `finalFocus` false);
-  "Cookie settings" hands it on to a card's or a bar's first control (`data-specimen-start`), scrolled into view, and a
-  mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
+  "Cookie settings" hands it on to a card's or a bar's first control (`data-specimen-start`) where it stands, with no
+  scroll, since the notice comes back docked at the window's foot, and a mouse answer draws no ring on the control it
+  lands on. Measured in each of the nine cookie variants, with and without
   motion: `tests/site/cookie-focus.spec.ts`. A row of a menu or a sheet that closes it hands the focus to the button that
   opened it, and a row that leads nowhere in a picture of a site calls off its jump, since a browser's jump to a place
   that takes no focus (`#article`) takes the focus off the button again (the floating navbar's phone sheet, "Get
@@ -2455,7 +2456,19 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   draws it in place with no entrance, so that axe, the hit areas and the stills read a settled page. A dialog is Base
   UI's and fades itself, so its `open` follows the state and is never `{state ? <Dialog /> : null}`. Under `reduce` each
   is one step. Proof: `tests/site/cookie-layers.spec.ts` (the opacity of the layer on every frame, and the curve of the
-  seven cards and bars) and `specimens/cookie-consent-banner/NoticeMotion.test.tsx`.
+  seven cards and bars) and `specimens/cookie-consent-banner/NoticeMotion.test.tsx`. **A notice docked to the window's
+  foot is the last part of its page** (#816, `pr742-dr-105`): after the footer and the state key, so that it rests under
+  the key at the page's end and covers none of it, and so that "Cookie settings" brings it back docked at the window's
+  foot from anywhere, with the page and the button just pressed where they stood. Before the footer it came back in the
+  page's flow, mid-window at the page's end, and pushed the footer and the button 196 to 890px down. A card that stands
+  16px above the foot keeps 16px of its own below it in the flow (`CARD_DOCK_CLASS`), so that at the page's end it rests
+  there too and is not lifted over the key's foot. While a layer of
+  the notice shows, "Cookie settings" has nothing to bring back and is `disabled`, not `aria-disabled`: a notice docked
+  at the foot lies over the lower half of a short window, where the button was a covered stop that did nothing, and the
+  focus never rests on it then (the press that brings a layer hands the focus into it, and the answer that takes the
+  layer away hands it back to the button once it is live). Proof: `tests/site/found-cookie.spec.ts` (the notice under
+  the key at the page's end, and Cookie settings pressed there at 390 and 1280px) and
+  `specimens/cookie-consent-banner/CookieNotices.test.tsx`.
 - **A focus that a script hands on after a keyboard action lands in the window.** A control that takes the focus because
   the reader answered with the keyboard (the footer's "Cookie settings", far under the cookie notice that the answer
   took away, or the control that a dialog returns the focus to) brings itself wholly into the window when the focus is
@@ -3719,7 +3732,24 @@ no list of exceptions kept in a test.
   whose JSX does, and fails above 0; it is proved on a drawing, a control that is `inert`, `aria-hidden` or disabled,
   and a chip, a summary and a scrolling region. `tests/site/concept-switches.spec.ts` presses each chip of every row of
   them (`div.picks`) and runs axe after each press, since the sweep of every page reads a page as it arrives (a
-  `figcaption` took `role="status"`, which axe allows on no caption: the live region is a `span` inside it).
+  `figcaption` took `role="status"`, which axe allows on no caption: the live region is a `span` inside it). **What a
+  switch's words say is true of every state it draws, at every width** (#815, #816). A note under a drawing that two
+  choices change has one sentence for each pair of choices, sharing one cell: the 60-30-10 rule's note followed the
+  Accent choice alone and called its greyscale drawing blue and amber (`pr652-mi-102`, `pr652-wd-103`); the multi-column
+  layout's frame line was picked by the width alone and said three panes over a frame of two (`pr651-vl-106`). A sample
+  shows its state at every width: line clamp's text was three lines in a card of 736px, so "3" drew the same block as
+  "All" (`pr652-wd-102`), and it is longer than three lines at every width now. A choice that changes nothing at a width
+  is not offered there: a phone's frame of the multi-column layout shows one pane under both layouts, so its Layout chips
+  leave below that width (`pr651-wd-104`). A sentence about a place says what holds at every width (the printed receipt
+  is "on this page", not "beside this text", which it is only from 768px, `pr651-vl-105`). A switch stands where the
+  stage shows it and the drawing it changes: the 60-30-10 switch stood under the card of the three shares, at the
+  stage's foot with its drawing below the view, and stands first now (`pr652-wd-106`). A drawn control marks its state
+  as a drawing does: a drawn anchor has a dashed edge and no fill, and a drawn current tab or section a bar under its
+  words (a row of a column, a bar beside them), never a chip of its own (`pr652-vl-102`, `pr652-wd-101`: the anchor
+  positioning drawings, the app silhouette and the app shell); a drawn button outside any picture has a dashed edge, as
+  a wireframe's region has (Rule's "Continue with a code", #856); and a word outside any picture is link-blue only where
+  a press on it does something (line clamp's "Open" under each card is a quiet line now, `pr652-dr-104`). Proof:
+  `tests/site/specimens-say-and-show.spec.ts`.
 - **A control that stays lit shows a hover of its own, and a press stands after the hover.** The current page, the open
   popup's trigger, a pressed toggle and a ready key cap already stand on a lit ground, and a hover that is the same
   ground (`hover:bg-white/10` under `aria-[current=page]:bg-white/10`) shows nothing: eight specimens had it. The lit
@@ -3922,7 +3952,20 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   specimen's live sheet was a check box's state, so Escape left it open and its buttons came before its own button in
   the Tab order): a popover (`role="dialog"`) placed over a hidden copy of its box that its window keeps, its foot at
   its button's gap above the button, and in the middle of the window where its window's head is out of view. The held
-  copy of the open sheet beside it is `inert` (`pr613-dr-102`).
+  copy of the open sheet beside it is `inert` (`pr613-dr-102`). **A live popover never lies over the held picture of
+  itself, and agrees with it** (#815, #816, #855). A picture of the open popover, in its cell or the next, keeps its
+  room and is not drawn while the live one is open (`.cell:has(.panel:popover-open) > .pic { visibility: hidden }`):
+  the navigation bar's live More panel opened over the Dropdown cell's picture of the open panel, and two copies of
+  Reports, Exports and Settings read as one list of five (`pr742-mi-101`, `pr742-vl-101`); the multi-select's live list
+  hung over the Open cell, and a phone read its four rows and then the picture's same four. A popover is as wide as the field it hangs
+  from where it belongs to that field (`width: anchor-size(width)`): the multi-select's list kept 22rem under a phone's
+  308px field and ran past the card to the window's edge (`pr742-vl-105`). No bubble draws an arrow of its own, live or
+  pictured: CSS cannot tell a popover's parts which side a fallback flipped it to, and an arrow placed from both the
+  trigger and the popover (two anchors in its insets) stood apart from them once the page scrolled in Firefox and
+  WebKit, so the popover specimen's pictures lost the arrow the live bubble could not draw (`pr742-dr-110`); the
+  trigger's own arrow turns up while its popover is open. A sentence that says where a popover opens says the flip too
+  ("under it, or above it where the window has no room below", `pr742-dr-108`). Proof:
+  `tests/site/specimens-say-and-show.spec.ts`.
 - **A box that only clips uses `overflow: clip`, never `overflow: hidden`** (issue #373). `overflow: hidden` makes a
   programmatic scroll container that silently scrolls out of shape when Tab focuses a control near an edge beside a
   decorative child that reaches past the box (a phone frame's glow, a banner's background sheets, a hero's wash, a

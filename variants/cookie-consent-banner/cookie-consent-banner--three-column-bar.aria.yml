@@ -10,16 +10,6 @@
     - listitem: Rye loaf 4.20
     - listitem: Cardamom bun 2.80
     - listitem: Seed crackers 3.50
-  - region "Cookie notice":
-    - paragraph:
-      - strong: About cookies on this site.
-      - text: Some cookies are needed to keep your basket. With your consent we would also count visits and show our offers on other sites.
-    - paragraph: The cookie policy lists every cookie, what it is for and how long it stays.
-    - link "Read the cookie policy":
-      - /url: "#cookie-policy"
-    - paragraph: "Your choice is shared by every Pellwick page: the shop, the recipes and the baking club."
-    - button "Accept all"
-    - button "More options"
   - region "Cookie policy (sample)":
     - heading "Cookie policy (sample)" [level=2]
     - list:
@@ -35,7 +25,7 @@
       - listitem:
         - heading "Marketing cookies" [level=3]
         - paragraph: Offers on other sites, 90 days
-  - button "Cookie settings"
+  - button "Cookie settings" [disabled]
   - paragraph: A made-up shop for this sample.
   - region "States":
     - heading "States" [level=2]
@@ -62,3 +52,13 @@
       - listitem:
         - heading "Brought back" [level=3]
         - paragraph: Cookie settings in the footer brings the notice back, so that taking an answer back is as easy as giving it.
+  - region "Cookie notice":
+    - paragraph:
+      - strong: About cookies on this site.
+      - text: Some cookies are needed to keep your basket. With your consent we would also count visits and show our offers on other sites.
+    - paragraph: The cookie policy lists every cookie, what it is for and how long it stays.
+    - link "Read the cookie policy":
+      - /url: "#cookie-policy"
+    - paragraph: "Your choice is shared by every Pellwick page: the shop, the recipes and the baking club."
+    - button "Accept all"
+    - button "More options"
