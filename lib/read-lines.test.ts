@@ -140,6 +140,42 @@ function wordsOfName(text: string): string[] {
 }
 
 /**
+ * Writes each name of a thing as the words the count compares, once for each spelling: a name that is the title
+ * written another way is the title, and of two spellings of one name the first stands for both.
+ *
+ * @param names - The other names of the thing.
+ * @param titleKey - The title's words, joined by spaces.
+ * @returns Each name's words joined by spaces, with the name as it is written.
+ */
+function nameKeysOf(
+  names: readonly string[],
+  titleKey: string,
+): [string, string][] {
+  const keyed = names
+    .map((name): [string, string] => [wordsOfName(name).join(' '), name])
+    .filter(([key]) => key !== '' && key !== titleKey)
+  return [...new Map(keyed.toReversed())].toReversed()
+}
+
+/**
+ * Lists the places where some words stand in a row in a line.
+ *
+ * @param words - The line's words.
+ * @param nameWords - The words to find.
+ * @returns The index of each first word, in order.
+ */
+function startsOf(
+  words: readonly string[],
+  nameWords: readonly string[],
+): number[] {
+  return words.flatMap((_, start) =>
+    nameWords.every((word, index) => words[start + index] === word)
+      ? [start]
+      : [],
+  )
+}
+
+/**
  * Finds the names of an entry's thing that a line quotes, besides its title: each name whose words stand in a row in
  * the line, the longest names first, and a word that one name, or the title, takes counts for no other.
  *
@@ -155,40 +191,27 @@ function namesQuotedIn(
 ): string[] {
   const words = wordsOfName(lookFor)
   const titleKey = wordsOfName(title).join(' ')
-  const nameByKey = new Map<string, string>()
-  // A name that is the title written another way is the title; two spellings of one name are one name
-  for (const name of names) {
-    const key = wordsOfName(name).join(' ')
-    // Only the first spelling of a key stands for it
-    if (key !== '' && key !== titleKey && !nameByKey.has(key)) {
-      nameByKey.set(key, name)
-    }
-  }
-  const candidates = [
-    { key: titleKey, name: undefined },
-    ...[...nameByKey].map(([key, name]) => ({ key, name })),
+  const candidates: [string, string | undefined][] = [
+    [titleKey, undefined],
+    ...nameKeysOf(names, titleKey),
   ].toSorted(
-    (first, second) =>
-      second.key.split(' ').length - first.key.split(' ').length,
+    ([first], [second]) => second.split(' ').length - first.split(' ').length,
   )
-  const taken = words.map(() => false)
+  const taken = new Set<number>()
   const quoted = new Set<string>()
   // Each name takes every run of the line's words that spells it and no other name has taken
-  for (const { key, name } of candidates) {
-    const nameWords = key.split(' ')
-    // Every start that leaves room for the whole name is tried
-    for (let start = 0; start + nameWords.length <= words.length; start += 1) {
-      const span = words.slice(start, start + nameWords.length)
-      const isFree = !taken.slice(start, start + nameWords.length).some(Boolean)
-      // A run that spells the name and is free is taken by it, and counts unless it is the title
-      if (isFree && span.every((word, index) => word === nameWords[index])) {
-        span.forEach((_, index) => {
-          taken[start + index] = true
-        })
-        // The title takes its words without being counted
-        if (name !== undefined) {
-          quoted.add(name)
-        }
+  for (const [key, name] of candidates) {
+    // Each place the name stands is taken by it unless a longer name took a word of it
+    for (const start of startsOf(words, key.split(' '))) {
+      const places = key.split(' ').map((_, index) => start + index)
+      // A run another name took is not this name's
+      if (places.some((place) => taken.has(place))) {
+        continue
+      }
+      places.forEach((place) => taken.add(place))
+      // The title takes its words without being counted
+      if (name !== undefined) {
+        quoted.add(name)
       }
     }
   }
