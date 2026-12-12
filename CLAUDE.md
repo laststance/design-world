@@ -1153,7 +1153,7 @@ no-preference`.
   focus (a specimen's `main`), so a test of a hand-over that the pressed control's focus starts presses the control with
   a key where it holds the focus in every engine (the resource list's Undo). An arrow scrolls the page while it is
   down, so a test holds it until the page moves (`keyboard.down`, then `up`): a press let go at once, as Playwright's
-  `press` is, moved a bare page 42 times in 60 (Chromium 60 in 60).
+  `press` is, can scroll nothing, and two of them after a switch of the stage scrolled nothing in 2 runs of 10.
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.
