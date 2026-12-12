@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { filmOfTransitionsWhile } from './transition-film.ts'
+import type { TransitionLook } from './transition-film.ts'
 
 /** The three specimens this file operates: the accordion, the meter and the menu bar. */
 const ACCORDION_PAGE = '/specimens/accordion--help-list'
@@ -1246,8 +1248,122 @@ test('holding the Right arrow on the slider keeps the fill on the value, across 
   expect(samples.at(-1)?.chip).toBe('Even less good')
 })
 
+/** The meter's parts that its film looks at, in the page's order: the track, the fill that slides in it, the region dot and the chip's words. */
+const METER_PARTS = [
+  '[role="meter"] :has(> [data-region])',
+  '[role="meter"] [data-region]',
+  'p > [data-region]',
+  'p:has(> [data-region]) > span:not([aria-hidden])',
+].join(', ')
+
+/** One picture of the meter's film, as the test of its four buttons reads it. */
+interface MeterPicture {
+  /** How much of the track the fill paints, in percent of the track's width. */
+  readonly paintedPercent: number
+  /** The length of the transition on the fill, in milliseconds: 0 where none runs. */
+  readonly fillTransitionMs: number
+  /** Whether the region dot has the fill's colour. */
+  readonly isDotWithFill: boolean
+  /** The words of the region chip. */
+  readonly chip: string
+}
+
+/**
+ * Gives one part of a picture of the meter's film, by its place in {@link METER_PARTS}.
+ *
+ * @param picture - The looks of one picture.
+ * @param place - The part's place: 0 the track, 1 the fill, 2 the dot, 3 the chip.
+ * @returns The part's look.
+ * @throws When the picture lacks the part: the selector no longer finds it.
+ */
+function meterPartOf(
+  picture: readonly TransitionLook[],
+  place: number,
+): TransitionLook {
+  const look = picture[place]
+  // A picture without the part is a mistake of the test
+  if (look === undefined) {
+    throw new Error(`The picture holds no part ${String(place)} of the meter.`)
+  }
+  return look
+}
+
+/**
+ * Reads one picture of the meter's film: how much of the track the fill paints, the transition on it, the dot's colour
+ * against the fill's and the chip's words.
+ *
+ * @param picture - The looks of one picture, the parts of {@link METER_PARTS} in order.
+ * @returns The picture, read.
+ */
+function meterPictureOf(picture: readonly TransitionLook[]): MeterPicture {
+  const track = meterPartOf(picture, 0)
+  const fill = meterPartOf(picture, 1)
+  const trackWidth = track.drawnRightPx - track.drawnLeftPx
+  // The fill is as wide as its track and slides in from the left (`translate`): what it paints is what its right edge
+  // leaves inside the track
+  const paintedPx = Math.min(
+    Math.max(fill.drawnRightPx - track.drawnLeftPx, 0),
+    trackWidth,
+  )
+  return {
+    paintedPercent: (paintedPx / trackWidth) * 100,
+    fillTransitionMs: fill.transitionMs,
+    isDotWithFill:
+      meterPartOf(picture, 2).backgroundColor === fill.backgroundColor,
+    chip: meterPartOf(picture, 3).text,
+  }
+}
+
+/**
+ * Says whether a picture shows the fill on its way: its transition held and the fill more than one point from where it
+ * started and from where it ends.
+ *
+ * @param picture - One picture of the film.
+ * @param lowest - The least the fill paints in the film.
+ * @param highest - The most the fill paints in the film.
+ * @returns Whether the fill stands between the two with its transition running.
+ */
+function isFillOnItsWay(
+  picture: MeterPicture,
+  lowest: number,
+  highest: number,
+): boolean {
+  return (
+    picture.fillTransitionMs > 0 &&
+    picture.paintedPercent > lowest + 1 &&
+    picture.paintedPercent < highest - 1
+  )
+}
+
+/**
+ * Tells how the fill went to a button's value in one film: whether it eased (a picture of the transition's own timeline
+ * stands between the fill's start and its end), where it ended, the longest transition, and in how many pictures the
+ * dot's colour or the chip's words parted from the fill's region.
+ *
+ * @param film - The pictures, the page before the press first and the page after the transitions last.
+ * @param value - The button's value.
+ * @returns One line, such as `eases to 100, at most 200 ms, dot apart 0, chip apart 0`.
+ */
+function easingOf(film: readonly MeterPicture[], value: number): string {
+  const shares = film.map((picture) => picture.paintedPercent)
+  const lowest = Math.min(...shares)
+  const highest = Math.max(...shares)
+  const isEasing = film.some((picture) =>
+    isFillOnItsWay(picture, lowest, highest),
+  )
+  const end = Math.round(film.at(-1)?.paintedPercent ?? -1)
+  const longest = Math.max(...film.map((picture) => picture.fillTransitionMs))
+  const dotApart = film.filter((picture) => !picture.isDotWithFill).length
+  const chipApart = film
+    .slice(1)
+    .filter((picture) => picture.chip !== regionNameOfDrive(value)).length
+  return `${isEasing ? 'eases' : 'jumps'} to ${String(end)}, at most ${String(longest)} ms, dot apart ${String(dotApart)}, chip apart ${String(chipApart)}`
+}
+
 // protects=the four buttons still ease the fill to their value, in 200 ms or less, while the region's colours change at
-// once with the chip; fails_when=a button's jump has no easing, or the colour eases behind the chip; no_claim=the curve
+// once with the chip; fails_when=a button's jump has no easing, or the colour eases behind the chip; no_claim=the curve.
+// The fill is read on its transition's own timeline (`filmOfTransitionsWhile`): a sampler of the frames that the iPad
+// drew saw one frame of Full's transition and then its end, and called it a jump (#913)
 test('Down 5, Up 5, Empty and Full ease the fill in 200 ms or less, with the dot and the chip changing at once', async ({
   page,
 }) => {
@@ -1256,40 +1372,33 @@ test('Down 5, Up 5, Empty and Full ease the fill in 200 ms or less, with the dot
   const eased: string[] = []
 
   // Act
+  // Each button in turn, from where the one before left the fill
   for (const [button, value] of [
-    ['Full', '100'],
-    ['Down 5', '95'],
-    ['Empty', '0'],
-    ['Up 5', '5'],
+    ['Full', 100],
+    ['Down 5', 95],
+    ['Empty', 0],
+    ['Up 5', 5],
   ] as const) {
-    await startMeterSampler(page)
-    await page.getByRole('button', { name: button, exact: true }).click()
-    await expect(page.getByRole('meter')).toHaveAttribute(
-      'aria-valuenow',
-      value,
+    const pictures = await filmOfTransitionsWhile(
+      page,
+      METER_PARTS,
+      async () => {
+        await page.getByRole('button', { name: button, exact: true }).click()
+        await expect(page.getByRole('meter')).toHaveAttribute(
+          'aria-valuenow',
+          String(value),
+        )
+      },
     )
-    await page.waitForTimeout(350)
-    const samples = await stopMeterSampler(page)
-    const longest = Math.max(
-      ...samples.map((sample) => sample.easing.longestMs),
-    )
-    const isEasing = samples.some(
-      (sample) =>
-        sample.easing.count > 0 &&
-        sample.fillPercent > Math.min(sample.value, 62) + 1 &&
-        sample.fillPercent < Math.max(sample.value, 62) - 1,
-    )
-    eased.push(
-      `${button}: ${isEasing ? 'eases' : 'jumps'}, at most ${String(longest)} ms, dot apart ${String(followingOf(samples).dotApart)}`,
-    )
+    eased.push(`${button}: ${easingOf(pictures.map(meterPictureOf), value)}`)
   }
 
   // Assert
   expect(eased).toEqual([
-    'Full: eases, at most 200 ms, dot apart 0',
-    'Down 5: jumps, at most 200 ms, dot apart 0',
-    'Empty: eases, at most 200 ms, dot apart 0',
-    'Up 5: jumps, at most 200 ms, dot apart 0',
+    'Full: eases to 100, at most 200 ms, dot apart 0, chip apart 0',
+    'Down 5: eases to 95, at most 200 ms, dot apart 0, chip apart 0',
+    'Empty: eases to 0, at most 200 ms, dot apart 0, chip apart 0',
+    'Up 5: eases to 5, at most 200 ms, dot apart 0, chip apart 0',
   ])
 })
 
