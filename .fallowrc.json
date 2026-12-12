@@ -32,6 +32,7 @@
         "scripts/make-namethatui-runs.ts",
         "scripts/make-search-meaning.ts",
         "scripts/make-vocab-design-runs.ts",
+        "scripts/measure-tile-press.ts",
         "scripts/prune-near-repeats.ts",
         "scripts/qa-plan.ts",
         "scripts/qa-production.ts",
