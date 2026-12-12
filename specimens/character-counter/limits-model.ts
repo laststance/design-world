@@ -1,4 +1,4 @@
-import { countCharacters } from './counter-model.ts'
+import { charactersWords, countCharacters } from './counter-model.ts'
 import type { CounterStatus } from './counter-model.ts'
 
 /** The share of a box's own limit at which its counter stops being quiet and says how many characters are left. */
@@ -80,15 +80,16 @@ export const LONG_VALUES: NameValues = {
  *
  * @param count - How many characters the box holds.
  * @param limit - The most characters this box holds.
- * @returns The sentence, which names how many characters are too many.
+ * @returns The sentence, which names how many characters are too many, in the singular for one.
  *
  * @example
  * ```ts
  * limitErrorWords(27, 20) // => 'Error: 7 characters too long.'
+ * limitErrorWords(21, 20) // => 'Error: 1 character too long.'
  * ```
  */
 export function limitErrorWords(count: number, limit: number): string {
-  return `Error: ${String(count - limit)} characters too long.`
+  return `Error: ${charactersWords(count - limit)} too long.`
 }
 
 /** The words of a box's two lines that the room under it keeps from the start. */
@@ -223,6 +224,7 @@ export function limitWords(count: number, limit: number): string {
  * ```ts
  * limitAnnouncement('Given name', 'under', 'near', 17, 20) // => 'Given name: 3 characters left.'
  * limitAnnouncement('Given name', 'at', 'over', 23, 20) // => 'Given name: 3 characters over the limit of 20.'
+ * limitAnnouncement('Given name', 'at', 'over', 21, 20) // => 'Given name: 1 character over the limit of 20.'
  * limitAnnouncement('Given name', 'over', 'near', 18, 20) // => 'Given name: back within the limit. 2 characters left.'
  * limitAnnouncement('Given name', 'empty', 'under', 1, 20) // => ''
  * ```
@@ -237,7 +239,7 @@ export function limitAnnouncement(
   const left = limit - count
   // Crossing the limit is the one change that asks the reader to act
   if (next === 'over') {
-    return `${label}: ${String(count - limit)} characters over the limit of ${String(limit)}.`
+    return `${label}: ${charactersWords(count - limit)} over the limit of ${String(limit)}.`
   }
   // On the limit the line says it is reached
   if (next === 'at') {
@@ -245,11 +247,11 @@ export function limitAnnouncement(
   }
   // Coming back from over says so, once
   if (previous === 'over') {
-    return `${label}: back within the limit. ${String(left)} characters left.`
+    return `${label}: back within the limit. ${charactersWords(left)} left.`
   }
   // Near the limit the line says how many are left
   if (next === 'near') {
-    return `${label}: ${String(left)} characters left.`
+    return `${label}: ${charactersWords(left)} left.`
   }
   return ''
 }
