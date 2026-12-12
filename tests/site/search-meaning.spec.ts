@@ -18,15 +18,16 @@ const JAPANESE_MEANING_FILE = '/search-meaning-ja.bin.gz'
 const JAPANESE_BUDGET_BYTES = 4_400_000
 
 /**
- * A description of a switch. The words alone put the carousel first (a "control" with a "sliding" part); with the
- * meaning layer the switch is first. If a later round changes this order, take another question of
- * `lib/search-reviewers-questions.json` whose first row changes (`pnpm search:dev --words` and `pnpm search:dev`).
+ * A description of a switch, written for this test. The words alone put the toggle group first (a "toggle"); with the
+ * meaning layer the switch is first. The question before it ("a control with a sliding knob that enables or disables a
+ * feature") lost its carousel first when #847 rewrote 39 Read lines and the words' lengths moved. If a later change
+ * moves this order too, write another question whose first row the meaning changes, and check both orders on the
+ * build with `searchRoutes` of `lib/blume-search.ts`, by the words alone and with the meaning.
  */
-const SWITCH_QUESTION =
-  'a control with a sliding knob that enables or disables a feature'
+const SWITCH_QUESTION = 'toggle with a knob sliding left or right'
 
 /** The pages the question ranks first by the words alone, and by the words and the meaning. */
-const FIRST_BY_WORDS = '/atlas/components/carousel'
+const FIRST_BY_WORDS = '/atlas/components/toggle-group'
 const FIRST_BY_MEANING = '/atlas/components/switch'
 
 /** The results the dialog shows for a question: their routes, in order, without the closing link to browse. */
