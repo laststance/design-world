@@ -150,7 +150,7 @@ delegates are `pstack:poteto-agent` subagents.
   `specimen-rules.test.ts`, `tests/site/specimen-feedback.spec.ts`, `tests/site/specimen-controls.spec.ts`,
   `tests/site/specimen-utilities.spec.ts`, `tests/site/specimen-document.spec.ts`, `tests/site/specimen-text.spec.ts` and
   `specimen-keyboard.spec.ts` fail on a specimen that repeats one of these faults.
-- Every page: axe 0, every action by keyboard, a visible focus, 44 by 44 px touch targets, no link inside a sentence,
+- Every page: every action by keyboard, a visible focus, 44 by 44 px touch targets, no link inside a sentence,
   motion only under `prefers-reduced-motion: no-preference`, no horizontal overflow at 390, 768 and 1280.
 - `lib/inventory.json` holds a row that names the entry (`lib/inventory.test.ts`). If none does, add a row made from
   sources: the name, its spellings and the source addresses only. Update the counts in `lib/inventory.test.ts`.
@@ -415,8 +415,8 @@ One finding for each cause: a fault of a shared template is one finding, and its
 
 A finding becomes an issue only when it passes the purpose's question: it says what the fault costs a person who is
 looking for a name. A finding that only a screen reader or an audit tool would notice is recorded as `declined`, with
-that reason. A fault that a check of the repository still catches, axe among them, is fixed while that check stands: a
-check leaves only as step 4 says.
+that reason. A fault that a check of the repository still catches is fixed while that check stands: a check leaves only
+as step 4 says.
 
 **What a reviewer returns.** First line `PASS` (no finding), `ISSUES` or `BLOCKED`; the commit the site was at, the pages
 and widths opened and how many screenshots were looked at; the table of findings; the count by severity; what could not

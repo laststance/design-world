@@ -184,8 +184,8 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
 - **A summary is one control.** Its label and its chevron are the whole of it: a press anywhere on the row, or Enter and
   Space on it, opens or closes the group, and goes nowhere. The group's own page is the first row inside the group,
   named "Overview" (`scripts/patches/blume@2.2.7.patch`: Blume put a link to that page inside the summary, which is a
-  control inside a control, `nested-interactive` of axe, a serious violation on every page; and two stops of the
-  keyboard for one row). A group has such a row only where it has an own page (an area's index, the Atlas), and
+  control inside a control on every page, and two stops of the keyboard for one row). A group has such a row only where
+  it has an own page (an area's index, the Atlas), and
   "you are here" stands on it when that page is on screen. The chevron turns a quarter turn over `--dur-hint` (`rotate`
   is in the control transition list of `theme.css`: a transition that names no `rotate` turns it in one frame, which
   the first version did), only under `prefers-reduced-motion: no-preference`; nothing else in the tree moves. A change of Blume that the patch no
@@ -430,8 +430,8 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   dialog stays inside the window at 390 by 844, 768 by 1024, 1280 by 800 and 1280 by 600 (`tests/site/search-dialog.spec.ts`).
 
 - **Appearance.** The dialog and its scrim open and close in one frame, with no fade, on purpose: it is a tool that a
-  key opens many times in a session and that must answer at once, and the half-faded dialog of a fade is what axe, the
-  walker and the touch measure would read. The menu (below 64rem) is a place the reader goes to, and it fades in and
+  key opens many times in a session and that must answer at once, and the half-faded dialog of a fade is what the walker
+  and the touch measure would read. The menu (below 64rem) is a place the reader goes to, and it fades in and
   out over `--dur-answer` and `--dur-leave`. If the dialog ever fades, it stays under those two times and only under
   `prefers-reduced-motion: no-preference`.
 - **Names.** A name typed whole puts its entry first: the title in English, and in Japanese a name the entry holds in
@@ -612,9 +612,9 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   (whose later layout a row showed as its raw address for "accordion": #808, the review's `pr747-mi-101`), the
   Variants index's "JSON index" and the "Data" that ends each of its lines. A row's line is then words of the page's
   own, and a decision's later layout is not listed, since the index holds no page of it. A line with a stop in it, or
-  a line a window cut (it carries `…`), is text. It does not scroll: what does not fit fades out at its foot, since a
-  region that scrolls and holds nothing the keyboard reaches fails axe (`scrollable-region-focusable`), and the arrow
-  keys belong to the results. Its window holds 3,000 characters from where it opens (`PREVIEW_LENGTH`), more than the
+  a line a window cut (it carries `…`), is text. It does not scroll: what does not fit fades out at its foot, since the
+  keyboard cannot scroll a region that holds nothing it reaches, and the arrow keys belong to the results. Its window
+  holds 3,000 characters from where it opens (`PREVIEW_LENGTH`), more than the
   pane shows at its largest (26 lines of about 93 characters at 62.5rem by 48rem, 1,803 at most on the site's pages),
   so that the pane's fading foot is where a part is cut, never the window: the window of 600 characters ended
   "Used for / Help centres, product pages with…" above an empty half of the pane (#808, the reviews' `pr743-mi-103`,
@@ -702,8 +702,8 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   of areas, and a "Close" pill (the pill's rule), which stands where the "Esc" key cap stood. Where the main pointer is a finger (`pointer: coarse`) the strip of key hints is gone as well:
   it names keys that a finger has not.
 - **Proof.** `tests/site/search-dialog.spec.ts` opens the dialog with a mouse, with the keyboard and by touch, on a
-  word with results, a long question and a query that finds nothing, and asks axe for nothing at 390, 768 and 1280
-  px; it measures where a finger lands on every control of the dialog; and it reads the dialog's ground, its corners,
+  word with results, a long question and a query that finds nothing, at 390, 768 and 1280 px; it measures where a finger
+  lands on every control of the dialog; and it reads the dialog's ground, its corners,
   its scrim and its marks. It also measures the page's brightest text under the scrim on a phone and on a tablet (at most
   1.3:1), that the first open has its list in the first frame with the index held back, that no fade stands on the
   dialog, that a press shades a row, and what the dialog's boxes do at their foot. With a mouse at 768 and 1280 it asks
@@ -1018,7 +1018,7 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
   compare it ("The entry page").
 - **Proof.** `tests/site/front-doors.spec.ts` opens both pages at 390, 768 and 1280px and holds the headline and its step,
   the one white pill, the worked example, the stage and the panel for agents on the home page, the stills, the Systems
-  tile and the reading paths on the Atlas, the sentence of each area, the link to the decision, axe and the page's width;
+  tile and the reading paths on the Atlas, the sentence of each area, the link to the decision and the page's width;
   `tests/site/shell.spec.ts` counts the white controls of every page of the build; `features/home/home-view.test.ts` and
   `features/indexes/atlas-view.test.ts` hold what the catalog gives each page.
 
@@ -1074,7 +1074,7 @@ on the page of its own entry ("Each page loads the code of its own specimen only
   checkbox still work and the stepper and the count, which need it, are not drawn.
 - **Proof.** `features/home/home-parts-view.test.ts` holds what the catalog gives the stage, `features/home/home-parts.test.ts`
   the marking, the count and the stepper, `tests/site/home-parts.spec.ts` each part by mouse, by keyboard and by touch,
-  the caption that moves nothing, the count, reduced motion, axe and the page's width, and `tests/site/front-doors.spec.ts`
+  the caption that moves nothing, the count, reduced motion and the page's width, and `tests/site/front-doors.spec.ts`
   the home page's order and that no sentence stands outside a heading.
 
 ## The system page's library
@@ -1140,7 +1140,7 @@ door for a reader who is lost, so it offers two ways on, a search and the sectio
 - **Proof.** `features/not-found/not-found-view.test.ts` and `features/page-opening/search-opener.test.ts` hold the words, the
   pills and the opener; `tests/site/not-found.spec.ts` opens a missing address at 390, 768 and 1280px and holds the answer, the one
   headline, the search field by mouse, keyboard and touch, the pills against the footer's Browse column, their two to a row on a phone, that every
-  link answers 200, no white control, axe and no sideways scroll; `tests/site/page-sides.spec.ts` holds the field's
+  link answers 200, no white control and no sideways scroll; `tests/site/page-sides.spec.ts` holds the field's
   place on a phone, and `tests/site/touch.spec.ts` the 44px targets.
 
 ## Social cards
@@ -1777,15 +1777,13 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   content when something comes into view (an infinite list's end, a lazy region) lets a control that holds the focus
   decide: the Tab key brings a button at the list's end into view, and a load that started by itself would remove that
   button and drop the focus to the page (`specimens/infinite-scroll/LoadMore.tsx`). The reader's press loads.
-- A control's name holds the words it shows, so that voice control can say them and axe's `label-content-name-mismatch`
-  finds nothing: the Filter button with a count is "Filter 2 applied" (its words, then one more), never an `aria-label`
+- A control's name holds the words it shows, so that voice control can say them: the Filter button with a count is
+  "Filter 2 applied" (its words, then one more), never an `aria-label`
   that rewords them ("Filter, 2 applied" broke the words apart). A control that shows no words (an icon) takes any name.
 - A menu or a listbox of a specimen is drawn inside the specimen's main area (the popup's `container` is an element of
-  the page, as in `PresetBar.tsx`), so that no part of the page lies outside a landmark while it is open (axe's
-  `region`). A dialog is its own landmark.
-- A specimen that has states (a popup, a chosen filter, a removed chip) has a spec that runs axe through `axeResultsOf`
-  in each of them, not only on arrival (`tests/site/applied-filters.spec.ts` is the model): the page's own sweep reads
-  the arrival state alone.
+  the page, as in `PresetBar.tsx`), so that no part of the page lies outside a landmark while it is open. A dialog is
+  its own
+  landmark.
 - **A value that follows a held control has no transition while it is held** (the review of #187, group R). A fill, a
   position or a colour that follows a slider or a drag stands on every value the control passes through; only a button's
   jump to a value may ease it, in 200ms or less and under `prefers-reduced-motion: no-preference`, and a colour never eases
@@ -1992,18 +1990,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   on arrival and its key said "Press Place order above to watch the send" while the button was dimmed and then gone
   (`pr245-wd-2`). It arrives with the button lit and the status line empty (`stillState: "closed"`), the run is one press
   away and a named, pinned state of the key, and `?state=open` still gives the run. Proof: `tests/site/found-forms-b.spec.ts`.
-- **The trigger of a modal popup stands off the five points that axe reads, and the popup is positioned fixed** (the
-  production QA of `donut-chart--palette-menu-with-ramps`). A modal Base UI popup has focus guards that are `aria-hidden`
-  and focusable by design; axe excuses them while a modal is open (`isModalOpen`: an element at least 75 per cent of the
-  window in size, positioned, that lies under all of five points: an eighth in from each corner, and the middle). Base UI
-  cuts a hole in the backdrop where the trigger is, so a trigger that covers one of the five points takes the backdrop out
-  of that stack and the guards are reported (`aria-hidden-focus`, serious): a phone's 44px trigger stood at the first point
-  (48px from the left, 105px from the top of a 390 by 844 window). A trigger on its own row at a phone's width stands at
-  the middle (`mx-auto`), clear of both side points. A popup that a specimen draws inside its page takes
-  `positionMethod="fixed"`: its first position is read before its offset parent is known, and WebKit keeps the sideways
-  scroll that the first position made (40px at 768 and 1280) after the popup has settled. Proof:
-  `tests/site/modal-popup-axe.spec.ts` (axe on arrival and with the menu open at 342, 390, 768 and 1280px in every
-  project, and as the QA opens a phone), `tests/site/found-search.spec.ts` (no sideways scroll).
+- **A popup that a specimen draws inside its page is positioned fixed** (the production QA of
+  `donut-chart--palette-menu-with-ramps`). It takes `positionMethod="fixed"`: its first position is read before its
+  offset parent is known, and WebKit keeps the sideways scroll that the first position made (40px at 768 and 1280) after
+  the popup has settled. Proof: `tests/site/found-search.spec.ts` (no sideways scroll).
 - **A phone's stage is 342px, not 390px.** The stage of an entry frames a mobile specimen at 342px (390 less the page's
   sides and the stage's own padding), and the specimen is laid out for that width: nothing runs under a control, no name
   breaks word by word, and no title of one line wraps. A row that cannot hold its parts at 342px wraps by the width of
@@ -2334,7 +2324,7 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   actions are one press away and a named state of the key, and `?state=open` gives the state that the presses make. The
   still and the accessibility tree of such a variant are its arrival, the rest state, since a still stands for what a
   reader meets first; no recording keeps the open state, so every rule of every page reads both addresses
-  (`withOpenStates` of `tests/site/built-pages.ts`: the axe run of each variant, the fit, faces, controls, document,
+  (`withOpenStates` of `tests/site/built-pages.ts`: the fit, faces, controls, document,
   utilities and shared-parts reads, the curly marks and the rules of the site). A layer
   that is the entry itself (a menu, a dialog, a list, a panel) may stand open on arrival, and a live line that the open
   state owns (a toast, an overlay a lost connection raises, a wait that runs by itself) says so in its markup,
@@ -2433,8 +2423,9 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   paused one, one at a rate of 0, one in a part the browser skips, as the content of a closed `<details>` or of
   `content-visibility: auto` below the screen, whose `finished` never settles in Firefox and WebKit), nor one of an
   element the browser does not draw (`display: none`). An animation of an element that `visibility: hidden` hides ends
-  in every engine and is waited for (#501, `specimens/frame-bridge.ts`). Proof: `tests/site/accessibility.spec.ts` waits
-  five seconds, hydration included, for each specimen page to be ready, and names the page that is not.
+  in every engine and is waited for (#501, `specimens/frame-bridge.ts`). Proof: the sweep of every page
+  (`tests/site/site-rules.spec.ts`), `tests/site/phone-overflow.spec.ts` and `tests/site/specimen-arrival.spec.ts` wait
+  five seconds, hydration included, for each specimen page to be ready.
 
 - **Every state change moves, and only under `prefers-reduced-motion: no-preference`:** a switch's knob and track, a tab,
   a tile, a row, a check mark, a swapped word or glyph, and the entrance and the exit of a popup, card, tray or column.
@@ -2453,7 +2444,7 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   should be quick, the review of round 3; the banner strip's fade takes the same curve), and is taken out when the 200ms
   are over (`useNoticePresence`, as `useBarExit` does for the bulk bar). It comes back drawn out of its place for one
   frame and then fades and rises in, so that the transition has a start; a specimen that arrives with the card open
-  draws it in place with no entrance, so that axe, the hit areas and the stills read a settled page. A dialog is Base
+  draws it in place with no entrance, so that the hit areas and the stills read a settled page. A dialog is Base
   UI's and fades itself, so its `open` follows the state and is never `{state ? <Dialog /> : null}`. Under `reduce` each
   is one step. Proof: `tests/site/cookie-layers.spec.ts` (the opacity of the layer on every frame, and the curve of the
   seven cards and bars) and `specimens/cookie-consent-banner/NoticeMotion.test.tsx`. **A notice docked to the window's
@@ -3730,9 +3721,7 @@ no list of exceptions kept in a test.
   added by the screen blend in the swatch beside them). Test: `specimens/operable-specimens.test.ts` counts the entries
   with no specimen whose recorded tree lists a control, whose static markup holds an element that takes the focus, or
   whose JSX does, and fails above 0; it is proved on a drawing, a control that is `inert`, `aria-hidden` or disabled,
-  and a chip, a summary and a scrolling region. `tests/site/concept-switches.spec.ts` presses each chip of every row of
-  them (`div.picks`) and runs axe after each press, since the sweep of every page reads a page as it arrives (a
-  `figcaption` took `role="status"`, which axe allows on no caption: the live region is a `span` inside it). **What a
+  and a chip, a summary and a scrolling region. **What a
   switch's words say is true of every state it draws, at every width** (#815, #816). A note under a drawing that two
   choices change has one sentence for each pair of choices, sharing one cell: the 60-30-10 rule's note followed the
   Accent choice alone and called its greyscale drawing blue and amber (`pr652-mi-102`, `pr652-wd-103`); the multi-column
@@ -3765,15 +3754,15 @@ no list of exceptions kept in a test.
   `tests/site/specimen-feedback.spec.ts`, and `specimen-lit-hover.test.ts`, which reads every class list of the specimens
   and fails on a lit variant (`data-checked:`, `aria-pressed:`, `aria-selected:`, `data-popup-open:` and the others) whose
   hover is its lit look again (the selected row of the data grid and the open trigger of the three dots had it).
-- **A dim control keeps its words at 4.5 to 1.** An `aria-disabled` control is no `disabled` one, so axe reads its words
-  (`color-contrast`), and a sample of the key is no control at all: the Apply button dimmed as 45% of a light ground with
+- **A dim control keeps its words at 4.5 to 1.** An `aria-disabled` control is no `disabled` one, so a reader still
+  reads its words, and a sample of the key is no control at all: the Apply button dimmed as 45% of a light ground with
   grey words (`text-neutral-700`) held 2 to 1, the dim Share's `text-neutral-500` 4.1 to 1, and the save bar's dim Save
   (`opacity-50`, which dims the words with the ground) 3 to 1 on a tablet. A control is dimmed by a darker ground or lighter
   words that still measure 4.5 to 1 against what is really behind them (`bg-neutral-50/55` with `text-neutral-950`: 6 to 1;
   `text-neutral-400` on the panel: 8 to 1; `bg-emerald-700/50` with `text-neutral-200`: 8 to 1), never by words alone sunk
-  toward the ground and never by `opacity` on a control that holds words. Test: `tests/site/set-g-specimens.spec.ts` runs
-  axe on the overrides panel closed and open at 390, 768 and 1280px, and on a touch screen at 768 and 1024px on the panel
-  and the save bar, unsaved and after Save. The same holds for the small words of a row on a lit ground: a description or a
+  toward the ground and never by `opacity` on a control that holds words. axe measured it until #799 took
+  axe out of the suite; no test reads the ratio now. The same holds for the small words of a row on a lit ground: a
+  description or a
   trailing hint in `text-neutral-400` measures 3.7 to 1 on the pressed row (`bg-white/20`) and 4.4 to 1 on the chosen one
   (`bg-white/15`), so the action list's are `text-neutral-300`; and the accordion's disabled header, live and pinned, is
   `text-neutral-400` (`text-neutral-500` held 3.8 to 1, which axe read on a tablet, where the key is in the window).
@@ -4421,7 +4410,7 @@ more>"`, and the test leaves that file out: a rule has no list of exceptions kep
   the line, Space or Enter drops, Escape puts it back, and the list says it is open (`data-open` on `data-specimen-overlay`) so
   that Escape is the list's and not the frame's. The key under it names the moments the list cannot hold still (the drop
   targets that accept and refuse, which belong to a list that sends rows to other places). Test: `tests/site/drag-and-drop.spec.ts`
-  drags with a mouse and with a finger (CDP touch), cancels with Escape, reorders by the keyboard, and runs axe with a task in hand;
+  drags with a mouse and with a finger (CDP touch), cancels with Escape, reorders by the keyboard;
   `specimens/drag-and-drop/*.test.ts(x)` hold the order, the sentences and the keys.
 - **A menu of a specimen is a menu to the keyboard** (the visual scan of production, finding `v1-scan-S02-8`). The context menu
   was a `details` with plain buttons: after Enter the focus stayed on the row, ArrowDown scrolled the page, and the entries were
