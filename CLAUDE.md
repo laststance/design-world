@@ -1109,7 +1109,9 @@ no-preference`.
   React's Suspense reveal, 304 ms, `found-overlays.spec.ts`); a sampler of frames also reads at each change of the
   markup, which no stall skips, and proves its reach by the states it saw, never by a count of frames (the walk's press
   watch by the words of the controls its first counted look found and a look after the last picture, `press.spec.ts`:
-  a sum of over 50 looks read 28, one look of the area index's 28 controls, on a loaded runner, #749); a transition is
+  a sum of over 50 looks read 28, one look of the area index's 28 controls, on a loaded runner, #749); a recorder of
+  animations notes each CSS animation by its `animationstart` too, which the engine sends for one that starts and ends
+  between two frames (`startRecordingAnimations` of `motion.spec.ts`, #912); a transition is
   noted by asking for the animations when the change that starts it is made, never by waiting a time for
   `transitionrun`; and a key to a menu waits for the focus that the menu moves at its next frame (Base UI's
   `enqueueFocus`). A key that closes a popover waits for the popover's `toggle` event, in which a specimen's document

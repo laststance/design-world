@@ -6,6 +6,10 @@
  * router's own events, never from the runner's; the router's events also say how long the browser took its picture of
  * the page that leaves (from `astro:after-preparation` to `astro:before-swap`).
  *
+ * The press comes once the pictures of the tiles in the window are decoded and two frames drawn: on WebKit 27.2 a press
+ * made at once landed while the tiles that "Show more" and the scroll brought still decoded, and read 1216 ms on the
+ * whole list for a move of about 360 ms (#912).
+ *
  * Run it against a build that a server hands out, one browser at a time on a quiet machine:
  * `pnpm build && pnpm preview --host 127.0.0.1 --port 9800`, then
  * `pnpm exec jiti scripts/measure-tile-press.ts http://127.0.0.1:9800 chromium,firefox,webkit 10`.
@@ -118,6 +122,20 @@ async function pressOnce(
   await showEveryTile(page)
   const tile = page.locator(`[data-variant-id="${TILE}"]`)
   await tile.scrollIntoViewIfNeeded()
+  // The reader presses a tile they see: the pictures in the window are decoded and two frames drawn, so that the press
+  // measures the move and not the tiles still arriving under it
+  await page.evaluate(async () => {
+    const inWindow = [
+      ...document.querySelectorAll<HTMLImageElement>('[data-variant-tile] img'),
+    ].filter((picture) => {
+      const box = picture.getBoundingClientRect()
+      return box.bottom > 0 && box.top < innerHeight
+    })
+    await Promise.allSettled(inWindow.map(async (picture) => picture.decode()))
+    await new Promise((drawn) =>
+      requestAnimationFrame(() => requestAnimationFrame(drawn)),
+    )
+  })
   await page.evaluate(() => {
     const marks: Record<string, number> = {}
     Object.assign(window, { pressMarks: marks })
