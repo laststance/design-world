@@ -27,9 +27,14 @@ const CONFIG: ConsentConfig = {
   },
 }
 
-/** The bar's surface: a pale blue strip across the window, with a hairline above it. */
+/**
+ * The bar's surface: a pale blue strip across the window, with a hairline above it. Where its words take more than half
+ * the window it scrolls inside itself and shows a shade at the edge past which more waits, the scroll shadow that the
+ * dialogs draw on white, on its own ground (in the stage's 342 by 576px window it ended flush with 14px of its words
+ * below, #662).
+ */
 const BAR_CLASS =
-  'bottom-0 max-h-[50dvh] overflow-y-auto border-t border-sky-300 bg-sky-100 text-neutral-900 shadow-[0_-8px_32px_rgb(0_0_0/0.35)]'
+  'bottom-0 max-h-[50dvh] overflow-y-auto border-t border-sky-300 bg-sky-100 bg-no-repeat text-neutral-900 shadow-[0_-8px_32px_rgb(0_0_0/0.35)] [background-attachment:local,local,scroll,scroll] [background-image:linear-gradient(var(--color-sky-100)_35%,transparent),linear-gradient(transparent,var(--color-sky-100)_65%),linear-gradient(rgb(0_0_0/0.14),transparent),linear-gradient(to_top,rgb(0_0_0/0.18),transparent)] [background-position:0_0,0_100%,0_0,0_100%] [background-size:100%_36px,100%_36px,100%_14px,100%_18px]'
 
 /**
  * The bar: a bold line with the drawn cookie, two sentences of what is stored and why, the policy on a row of its own,

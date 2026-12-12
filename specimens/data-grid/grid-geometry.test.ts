@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import {
   columnLeft,
   hasMoreToTheRight,
+  hasRoomToPin,
   indexesToDraw,
   pageSizeOf,
   pinnedLeft,
@@ -265,4 +266,27 @@ test('the pinned columns together are as wide as the selection column, and the f
   expect(pinned).toBe(216)
   expect(unpinned).toBe(48)
   expect(none).toBe(48)
+})
+
+test('the first column is pinned where the scroller holds every other column whole beside it and the fade, and scrolls with the rest on a phone', () => {
+  // Arrange
+  const state = initialGridState()
+  const shown = shownColumns(state)
+
+  // Act
+  const stagePhone = hasRoomToPin(308, shown, state.widths)
+  const phone = hasRoomToPin(356, shown, state.widths)
+  const tabletFrame = hasRoomToPin(670, shown, state.widths)
+  // The pinned 216px and the last column, Note, whole at the end of the grid: 456px
+  const justEnough = hasRoomToPin(456, shown, state.widths)
+  const onePixelShort = hasRoomToPin(455, shown, state.widths)
+  const notMeasured = hasRoomToPin(null, shown, state.widths)
+
+  // Assert
+  expect(stagePhone).toBe(false)
+  expect(phone).toBe(false)
+  expect(tabletFrame).toBe(true)
+  expect(justEnough).toBe(true)
+  expect(onePixelShort).toBe(false)
+  expect(notMeasured).toBe(true)
 })

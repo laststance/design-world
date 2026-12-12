@@ -1,187 +1,195 @@
 <main class="sp" id="sp-top">
   <h1>retry-delay.ts</h1>
   <form class="rv" aria-label="Review of retry-delay.ts">
-    <div
-      class="diff"
-      role="region"
-      aria-label="Changes to retry-delay.ts: 2 lines removed, 3 lines added"
-      tabindex="0"
-    >
-      <table class="dt">
-        <caption class="vh">
-          Changes to retry-delay.ts, with the old and the new line number of
-          each line
-        </caption>
-        <thead class="vh">
-          <tr>
-            <th scope="col">Old line</th>
-            <th scope="col">New line</th>
-            <th scope="col">Change</th>
-            <th scope="col">Code</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="hunk">
-            <td colspan="4">Lines 12 to 17, after 11 unchanged lines</td>
-          </tr>
-          <tr class="cx">
-            <th class="no" scope="row">12</th>
-            <td class="nn">12</td>
-            <td class="sg">
-              <span class="vh">Unchanged</span>
-              <label class="add"
-                ><input class="vh" type="checkbox" /><span
-                  class="pl"
-                  aria-hidden="true"
-                  >+</span
-                ><span class="vh">Comment on line 12</span></label
-              >
-            </td>
-            <td class="cd">
-              <code
-                ><span class="k">export</span> <span class="k">function</span>
-                <span class="f">nextDelay</span>(attempt:
-                <span class="t">number</span>):
-                <span class="t">number</span> {</code
-              >
-            </td>
-          </tr>
-          <tr class="cx">
-            <th class="no" scope="row">13</th>
-            <td class="nn">13</td>
-            <td class="sg">
-              <span class="vh">Unchanged</span>
-              <label class="add"
-                ><input class="vh" type="checkbox" /><span
-                  class="pl"
-                  aria-hidden="true"
-                  >+</span
-                ><span class="vh">Comment on line 13</span></label
-              >
-            </td>
-            <td class="cd">
-              <code class="i1"
-                ><span class="k">const</span> base =
-                <span class="n">250</span></code
-              >
-            </td>
-          </tr>
-          <tr class="rm">
-            <th class="no" scope="row">14</th>
-            <td class="nn"><span class="vh">No new line</span></td>
-            <td class="sg">
-              <span class="minus" aria-hidden="true"></span
-              ><span class="vh">Removed</span>
-              <label class="add"
-                ><input class="vh" type="checkbox" /><span
-                  class="pl"
-                  aria-hidden="true"
-                  >+</span
-                ><span class="vh">Comment on removed line 14</span></label
-              >
-            </td>
-            <td class="cd">
-              <code class="i1"
-                ><span class="k">const</span> grown = base * attempt</code
-              >
-            </td>
-          </tr>
-          <tr class="rm">
-            <th class="no" scope="row">15</th>
-            <td class="nn"><span class="vh">No new line</span></td>
-            <td class="sg">
-              <span class="minus" aria-hidden="true"></span
-              ><span class="vh">Removed</span>
-              <label class="add"
-                ><input class="vh" type="checkbox" /><span
-                  class="pl"
-                  aria-hidden="true"
-                  >+</span
-                ><span class="vh">Comment on removed line 15</span></label
-              >
-            </td>
-            <td class="cd">
-              <code class="i1"><span class="k">return</span> grown</code>
-            </td>
-          </tr>
-          <tr class="ad">
-            <th class="no" scope="row"><span class="vh">No old line</span></th>
-            <td class="nn">14</td>
-            <td class="sg">
-              <span aria-hidden="true">+</span><span class="vh">Added</span>
-              <label class="add"
-                ><input class="vh" type="checkbox" /><span
-                  class="pl"
-                  aria-hidden="true"
-                  >+</span
-                ><span class="vh">Comment on added line 14</span></label
-              >
-            </td>
-            <td class="cd">
-              <code class="i1"
-                ><span class="k">const</span> jitter =
-                <span class="f">Math</span>.random() * base</code
-              >
-            </td>
-          </tr>
-          <tr class="ad">
-            <th class="no" scope="row"><span class="vh">No old line</span></th>
-            <td class="nn">15</td>
-            <td class="sg">
-              <span aria-hidden="true">+</span><span class="vh">Added</span>
-              <label class="add"
-                ><input class="vh" type="checkbox" /><span
-                  class="pl"
-                  aria-hidden="true"
-                  >+</span
-                ><span class="vh">Comment on added line 15</span></label
-              >
-            </td>
-            <td class="cd">
-              <code class="i1"
-                ><span class="k">const</span> grown = base *
-                <span class="n">2</span> ** attempt</code
-              >
-            </td>
-          </tr>
-          <tr class="ad">
-            <th class="no" scope="row"><span class="vh">No old line</span></th>
-            <td class="nn">16</td>
-            <td class="sg">
-              <span aria-hidden="true">+</span><span class="vh">Added</span>
-              <label class="add"
-                ><input class="vh" type="checkbox" /><span
-                  class="pl"
-                  aria-hidden="true"
-                  >+</span
-                ><span class="vh">Comment on added line 16</span></label
-              >
-            </td>
-            <td class="cd">
-              <code class="i1"
-                ><span class="k">return</span>
-                <span class="f">Math</span>.min(grown + jitter,
-                <span class="n">30_000</span>)</code
-              >
-            </td>
-          </tr>
-          <tr class="cx">
-            <th class="no" scope="row">16</th>
-            <td class="nn">17</td>
-            <td class="sg">
-              <span class="vh">Unchanged</span>
-              <label class="add"
-                ><input class="vh" type="checkbox" /><span
-                  class="pl"
-                  aria-hidden="true"
-                  >+</span
-                ><span class="vh">Comment on line 17</span></label
-              >
-            </td>
-            <td class="cd"><code>}</code></td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="diff-frame">
+      <div
+        class="diff"
+        role="region"
+        aria-label="Changes to retry-delay.ts: 2 lines removed, 3 lines added"
+        tabindex="0"
+      >
+        <table class="dt">
+          <caption class="vh">
+            Changes to retry-delay.ts, with the old and the new line number of
+            each line
+          </caption>
+          <thead class="vh">
+            <tr>
+              <th scope="col">Old line</th>
+              <th scope="col">New line</th>
+              <th scope="col">Change</th>
+              <th scope="col">Code</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="hunk">
+              <td colspan="4">Lines 12 to 17, after 11 unchanged lines</td>
+            </tr>
+            <tr class="cx">
+              <th class="no" scope="row">12</th>
+              <td class="nn">12</td>
+              <td class="sg">
+                <span class="vh">Unchanged</span>
+                <label class="add"
+                  ><input class="vh" type="checkbox" /><span
+                    class="pl"
+                    aria-hidden="true"
+                    >+</span
+                  ><span class="vh">Comment on line 12</span></label
+                >
+              </td>
+              <td class="cd">
+                <code
+                  ><span class="k">export</span> <span class="k">function</span>
+                  <span class="f">nextDelay</span>(attempt:
+                  <span class="t">number</span>):
+                  <span class="t">number</span> {</code
+                >
+              </td>
+            </tr>
+            <tr class="cx">
+              <th class="no" scope="row">13</th>
+              <td class="nn">13</td>
+              <td class="sg">
+                <span class="vh">Unchanged</span>
+                <label class="add"
+                  ><input class="vh" type="checkbox" /><span
+                    class="pl"
+                    aria-hidden="true"
+                    >+</span
+                  ><span class="vh">Comment on line 13</span></label
+                >
+              </td>
+              <td class="cd">
+                <code class="i1"
+                  ><span class="k">const</span> base =
+                  <span class="n">250</span></code
+                >
+              </td>
+            </tr>
+            <tr class="rm">
+              <th class="no" scope="row">14</th>
+              <td class="nn"><span class="vh">No new line</span></td>
+              <td class="sg">
+                <span class="minus" aria-hidden="true"></span
+                ><span class="vh">Removed</span>
+                <label class="add"
+                  ><input class="vh" type="checkbox" /><span
+                    class="pl"
+                    aria-hidden="true"
+                    >+</span
+                  ><span class="vh">Comment on removed line 14</span></label
+                >
+              </td>
+              <td class="cd">
+                <code class="i1"
+                  ><span class="k">const</span> grown = base * attempt</code
+                >
+              </td>
+            </tr>
+            <tr class="rm">
+              <th class="no" scope="row">15</th>
+              <td class="nn"><span class="vh">No new line</span></td>
+              <td class="sg">
+                <span class="minus" aria-hidden="true"></span
+                ><span class="vh">Removed</span>
+                <label class="add"
+                  ><input class="vh" type="checkbox" /><span
+                    class="pl"
+                    aria-hidden="true"
+                    >+</span
+                  ><span class="vh">Comment on removed line 15</span></label
+                >
+              </td>
+              <td class="cd">
+                <code class="i1"><span class="k">return</span> grown</code>
+              </td>
+            </tr>
+            <tr class="ad">
+              <th class="no" scope="row">
+                <span class="vh">No old line</span>
+              </th>
+              <td class="nn">14</td>
+              <td class="sg">
+                <span aria-hidden="true">+</span><span class="vh">Added</span>
+                <label class="add"
+                  ><input class="vh" type="checkbox" /><span
+                    class="pl"
+                    aria-hidden="true"
+                    >+</span
+                  ><span class="vh">Comment on added line 14</span></label
+                >
+              </td>
+              <td class="cd">
+                <code class="i1"
+                  ><span class="k">const</span> jitter =
+                  <span class="f">Math</span>.random() * base</code
+                >
+              </td>
+            </tr>
+            <tr class="ad">
+              <th class="no" scope="row">
+                <span class="vh">No old line</span>
+              </th>
+              <td class="nn">15</td>
+              <td class="sg">
+                <span aria-hidden="true">+</span><span class="vh">Added</span>
+                <label class="add"
+                  ><input class="vh" type="checkbox" /><span
+                    class="pl"
+                    aria-hidden="true"
+                    >+</span
+                  ><span class="vh">Comment on added line 15</span></label
+                >
+              </td>
+              <td class="cd">
+                <code class="i1"
+                  ><span class="k">const</span> grown = base *
+                  <span class="n">2</span> ** attempt</code
+                >
+              </td>
+            </tr>
+            <tr class="ad">
+              <th class="no" scope="row">
+                <span class="vh">No old line</span>
+              </th>
+              <td class="nn">16</td>
+              <td class="sg">
+                <span aria-hidden="true">+</span><span class="vh">Added</span>
+                <label class="add"
+                  ><input class="vh" type="checkbox" /><span
+                    class="pl"
+                    aria-hidden="true"
+                    >+</span
+                  ><span class="vh">Comment on added line 16</span></label
+                >
+              </td>
+              <td class="cd">
+                <code class="i1"
+                  ><span class="k">return</span>
+                  <span class="f">Math</span>.min(grown + jitter,
+                  <span class="n">30_000</span>)</code
+                >
+              </td>
+            </tr>
+            <tr class="cx">
+              <th class="no" scope="row">16</th>
+              <td class="nn">17</td>
+              <td class="sg">
+                <span class="vh">Unchanged</span>
+                <label class="add"
+                  ><input class="vh" type="checkbox" /><span
+                    class="pl"
+                    aria-hidden="true"
+                    >+</span
+                  ><span class="vh">Comment on line 17</span></label
+                >
+              </td>
+              <td class="cd"><code>}</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
     <div class="composer">
       <p class="picked">
@@ -416,6 +424,35 @@
   }
   .sp .diff:focus-visible {
     outline-offset: -3px;
+  }
+  /* Where the code is wider than its box (a phone: 578px of code in 340px), the box fades its right edge to its ground,
+     inside the focus ring, so that a line cut at the edge reads as one that goes on, where "nextDela" and "Math.ra" stopped
+     mid-letter with nothing to say the box scrolls (DESIGN.md, "A scroll area shows that more lies beyond its edge",
+     #662). Each line ends 40px inside its box, the fade's width, so that its last letters stand clear of the fade once the
+     box is scrolled to its end. A box as wide as its code draws no fade. */
+  /* The frame is a grid item that takes no width from the code it holds, so that the box inside it scrolls */
+  .sp .diff-frame {
+    position: relative;
+    min-width: 0;
+  }
+  /* Up to a window of 40rem the box is narrower than its code (the page's 24px sides take 48px of the window, and the
+     code is 578px wide). A container query would not do: its style containment would keep the rows' count of picked
+     lines from the composer under the box. */
+  @media (max-width: 40rem) {
+    .sp .diff-frame::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      bottom: 4px;
+      width: 40px;
+      pointer-events: none;
+      background: linear-gradient(to left, #0d1117, rgba(13, 17, 23, 0));
+    }
+    .sp .dt .cd {
+      padding-right: 40px;
+    }
+  }
   }
   .sp .dt {
     min-width: max-content;

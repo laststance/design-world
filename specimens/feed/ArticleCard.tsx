@@ -72,8 +72,15 @@ export function ArticleCard({
       <p className={ARTICLE_SUMMARY_CLASS} id={`${article.id}-summary`}>
         {article.summary}
       </p>
+      {/* Each attribute is one token of code: a line breaks between the two and never inside one (DESIGN.md, "A code
+          token stays whole on its line": "aria-setsize="" broke at its hyphen in the stage's 342px window) */}
       <p aria-hidden="true" className={ARTICLE_ATTRIBUTES_CLASS}>
-        aria-posinset=&quot;{position}&quot; aria-setsize=&quot;{setSize}&quot;
+        <span className="whitespace-nowrap">
+          aria-posinset=&quot;{position}&quot;
+        </span>{' '}
+        <span className="whitespace-nowrap">
+          aria-setsize=&quot;{setSize}&quot;
+        </span>
       </p>
     </article>
   )

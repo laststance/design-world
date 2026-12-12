@@ -118,14 +118,19 @@
         A link that wraps a button gives a screen reader two things to press in
         one place, and the keyboard cannot tell which one Enter means.
       </p>
-      <pre class="bad"><code>&lt;a href="/map"&gt;
+      <pre class="bad"><code>&lt;a <span class="whole">href="/map"&gt;</span>
   Harbour map
-  &lt;button&gt;Save&lt;/button&gt;   &lt;!-- invalid: interactive inside a link --&gt;
-&lt;/a&gt;</code></pre>
+  <span class="whole">&lt;button&gt;Save&lt;/button&gt;</span>   <span class="whole">&lt;!--</span> invalid: interactive inside a link <span class="whole">--&gt;</span>
+<span class="whole">&lt;/a&gt;</span></code></pre>
     </section>
   </div>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sp .whole {
+    white-space: nowrap;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;

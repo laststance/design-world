@@ -140,10 +140,13 @@
     max-width: 37.75rem;
     color: #b3b3b3;
   }
+  /* A cell is as tall as its words: the first cell's swatches stand one over the other where two do not fit side by side,
+     and its neighbour keeps its own height (DESIGN.md, "A card is as tall as its words") */
   .sp .grid {
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -351,10 +354,12 @@
     display: block;
   }
 
-  /* Two swatches and a shaded region. */
+  /* Two swatches and a shaded region. A swatch is as wide as its longest role name ("on-primary-container" is 135px at
+     13px, and the swatch's padding 24px): where two do not fit side by side they stand one over the other, so that no name
+     breaks at its hyphens (DESIGN.md, "No word of a specimen breaks inside itself at any width", #663). */
   .sp .pair-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     gap: 6px;
   }
   .sp .swatch {

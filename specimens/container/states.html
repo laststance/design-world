@@ -11,9 +11,9 @@
         <div class="cn w960"><i></i><i></i><i></i><i></i></div>
       </div>
       <p class="note">
-        <span class="val">max-width: 960px</span> ·
-        <span class="val">margin-inline: auto</span><br />Equal space of
-        160&nbsp;px on both sides.
+        <span class="val"><span class="whole">max-width:</span> 960px</span> ·
+        <span class="val"><span class="whole">margin-inline:</span> auto</span
+        ><br />Equal space of 160&nbsp;px on both sides.
       </p>
     </section>
     <section class="cell">
@@ -23,8 +23,8 @@
       </div>
       <p class="note">
         <span class="val">width: 768&nbsp;px</span> ·
-        <span class="val">padding-inline: 16px</span><br />The cap of
-        960&nbsp;px is not reached, so it fills the window.
+        <span class="val"><span class="whole">padding-inline:</span> 16px</span
+        ><br />The cap of 960&nbsp;px is not reached, so it fills the window.
       </p>
     </section>
     <section class="cell wide">
@@ -34,8 +34,8 @@
       </div>
       <p class="note">
         <span class="val">width: 390&nbsp;px</span> ·
-        <span class="val">padding-inline: 16px</span><br />The text is
-        358&nbsp;px wide and never touches the edge.
+        <span class="val"><span class="whole">padding-inline:</span> 16px</span
+        ><br />The text is 358&nbsp;px wide and never touches the edge.
       </p>
     </section>
     <section class="cell wide">
@@ -66,6 +66,11 @@
   </div>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sp .whole {
+    white-space: nowrap;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;

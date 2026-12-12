@@ -15,12 +15,23 @@
         <div class="tile">
           <p class="tag">web font (a serif stands in)</p>
           <p class="face web">Send the March invoice today.</p>
-          <p class="note"><code>font-family: ui-serif, Georgia, serif</code></p>
+          <p class="note">
+            <code
+              ><span class="whole">font-family:</span>
+              <span class="whole">ui-serif,</span> Georgia, serif</code
+            >
+          </p>
         </div>
         <div class="tile">
           <p class="tag">fallback (a sans stands in)</p>
           <p class="face fb">Send the March invoice today.</p>
-          <p class="note"><code>font-family: system-ui, sans-serif</code></p>
+          <p class="note">
+            <code
+              ><span class="whole">font-family:</span>
+              <span class="whole">system-ui,</span>
+              <span class="whole">sans-serif</span></code
+            >
+          </p>
         </div>
       </div>
       <p class="note">
@@ -30,7 +41,9 @@
     </section>
     <section class="cell">
       <h2 class="state">Fallback text shown first</h2>
-      <p class="val"><code>font-display: swap</code></p>
+      <p class="val">
+        <code><span class="whole">font-display:</span> swap</code>
+      </p>
       <p class="face fb">Send the March invoice today.</p>
       <div class="tl">
         <span class="seg seg-fb">fallback text is readable at once</span
@@ -58,7 +71,9 @@
     </section>
     <section class="cell">
       <h2 class="state">Invisible text while loading</h2>
-      <p class="val"><code>font-display: block</code></p>
+      <p class="val">
+        <code><span class="whole">font-display:</span> block</code>
+      </p>
       <div class="ghost" aria-hidden="true"><span></span><span></span></div>
       <div class="tl">
         <span class="seg seg-blank">invisible text, blank space</span
@@ -97,6 +112,11 @@
   </div>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sp .whole {
+    white-space: nowrap;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;

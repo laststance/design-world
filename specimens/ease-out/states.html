@@ -21,7 +21,10 @@
         <path class="line" d="M4 44 C4 44 27.2 4 44 4" />
       </svg>
       <div class="rbody">
-        <p class="val">ease-out = cubic-bezier(0, 0, 0.58, 1)</p>
+        <p class="val">
+          <span class="whole">ease-out</span> =
+          <span class="whole">cubic-bezier(0,</span> 0, 0.58, 1)
+        </p>
         <div class="track live eo"><span class="dot"></span></div>
       </div>
     </div>
@@ -31,7 +34,7 @@
         <path class="line" d="M4 44 C12 44 4 4 44 4" />
       </svg>
       <div class="rbody">
-        <p class="val">cubic-bezier(0.2, 0, 0, 1)</p>
+        <p class="val"><span class="whole">cubic-bezier(0.2,</span> 0, 0, 1)</p>
         <div class="track live cb"><span class="dot"></span></div>
       </div>
     </div>
@@ -108,6 +111,11 @@
   </section>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sp .whole {
+    white-space: nowrap;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;

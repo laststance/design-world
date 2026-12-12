@@ -60,7 +60,9 @@
               </svg>
               <span>Starting: Preparing sample data</span>
             </p>
-            <p class="sl-body">Loading a small set of made-up records.</p>
+            <p class="sl-body">
+              Loading a small set of <span class="whole">made-up</span> records.
+            </p>
             <p class="sl-body">Running: alder seed</p>
             <p class="sl-line sl-fail">
               <svg
@@ -178,6 +180,11 @@
   </div>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sl .whole {
+    white-space: nowrap;
+  }
   .sl,
   .sl *,
   .sl *::before,

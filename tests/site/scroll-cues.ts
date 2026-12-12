@@ -348,14 +348,20 @@ function isItemCutByEdge(
 }
 
 /**
- * Tells whether an area, or a box that holds it, is placed by an anchor (`position-area`): its room is what the window
- * leaves beside the anchor, wherever the reader has scrolled the page, so its height follows the page's scroll (the
- * HUD's settings card, menu and panel, placed by their bar).
+ * Tells whether an area, or a box that holds it, is placed by an anchor (`position-area`, or a script that names the
+ * room the window leaves it: Base UI's `--available-height`): its room is what the window leaves beside the anchor,
+ * wherever the reader has scrolled the page, so its height follows the page's scroll (the HUD's settings card, menu
+ * and panel, placed by their bar; the Edit menu, which ended through the words of its last row at the stage's foot,
+ * #845).
  *
  * @param area - A scroll area.
  * @returns Whether the area's height follows where its anchor stands.
  */
 function isPlacedByAnAnchor(area: Element): boolean {
+  // A popup that a script places by its anchor names the room the window leaves it (Base UI's `--available-height`)
+  if (getComputedStyle(area).getPropertyValue('--available-height') !== '') {
+    return true
+  }
   // Up the chain of boxes, the area itself first
   for (let box: Element | null = area; box !== null; box = box.parentElement) {
     const placement = getComputedStyle(box).getPropertyValue('position-area')

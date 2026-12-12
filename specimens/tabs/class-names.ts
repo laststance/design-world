@@ -4,6 +4,7 @@
  */
 
 import type { CSSProperties } from 'react'
+import { FOOT_FADE_ON_NEUTRAL_950_CLASS } from '../shared/foot-fade-class-names.ts'
 
 /**
  * The page: one column of sections. Nothing of it anchors the screen's scroll: a tab that swapped its panel took the
@@ -36,8 +37,7 @@ export const HORIZONTAL_LIST_CLASS =
   'relative flex min-w-0 gap-1 overflow-x-auto rounded-xl border border-white/10 bg-neutral-950 p-1 [scrollbar-width:thin]'
 
 /** The list of a vertical tab set: a column that scrolls when its tabs do not fit. Its corner is 12px, as the row's. */
-export const VERTICAL_LIST_CLASS =
-  'relative flex max-h-44 min-w-0 shrink-0 flex-col gap-1 overflow-y-auto rounded-xl border border-white/10 bg-neutral-950 p-1 [scrollbar-width:thin] sm:w-40'
+export const VERTICAL_LIST_CLASS = `relative flex max-h-44 min-w-0 shrink-0 flex-col gap-1 overflow-y-auto rounded-xl border border-white/10 bg-neutral-950 p-1 [scrollbar-width:thin] sm:w-40 ${FOOT_FADE_ON_NEUTRAL_950_CLASS}`
 
 /** Added to a horizontal list that centres its tabs: the first and the last tab push the others to the middle, and give way when they do not fit. */
 export const CENTRED_LIST_CLASS =

@@ -35,9 +35,15 @@ export const STRIP_BUTTON_CLASS = `relative grid size-10 any-pointer-coarse:size
 export const BELL_COUNT_CLASS =
   'absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-red-700 px-1 text-xs font-semibold text-white'
 
-/** The track of the segmented tabs: a rounded grey bar that scrolls sideways on a phone. */
+/**
+ * The track of the segmented tabs: a rounded grey bar that scrolls sideways on a phone, and fades its last 2.5rem so that
+ * a segment cut at the edge reads as one of more (`DESIGN.md`, "A scroll area shows that more lies beyond its edge"). Its
+ * end room is as wide as the fade, so the last segment stands clear of it once the bar is scrolled to its end. Firefox
+ * makes the bar a Tab stop of its own, and a mask cuts the ring drawn round it, so the bar drops the fade while it has
+ * the focus.
+ */
 export const TAB_TRACK_CLASS =
-  'flex gap-1 overflow-x-auto rounded-xl bg-neutral-200 p-1'
+  'flex gap-1 overflow-x-auto rounded-xl bg-neutral-200 p-1 pe-10 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] focus-visible:[mask-image:none]'
 
 /** A segment: the chosen one is a raised white tab. */
 export const TAB_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 min-w-20 shrink-0 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-medium text-neutral-800 hover:bg-neutral-100 aria-selected:bg-white aria-selected:text-neutral-950 aria-selected:shadow-sm aria-selected:hover:bg-neutral-100 ${ANSWER_CLASS}`

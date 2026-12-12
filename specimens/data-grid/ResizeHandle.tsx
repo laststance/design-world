@@ -1,7 +1,11 @@
 import { useRef } from 'react'
 import type { PointerEvent, ReactElement } from 'react'
 
-import { HANDLE_CLASS, HANDLE_LINE_CLASS } from './class-names.ts'
+import {
+  HANDLE_AT_END_CLASS,
+  HANDLE_CLASS,
+  HANDLE_LINE_CLASS,
+} from './class-names.ts'
 import type { ColumnId } from './columns.ts'
 import { beginResize, endResize, resizeColumn } from './grid-layout.ts'
 import type { GridUpdate } from './grid-state.ts'
@@ -14,6 +18,8 @@ interface ResizeHandleProps {
   readonly widthPx: number
   /** Whether this handle is being dragged. */
   readonly isResizing: boolean
+  /** Whether the column is the last one, whose handle stands inside its header at the grid's right edge. */
+  readonly isAtEnd: boolean
   /** Hands the grid a change. */
   readonly update: (update: GridUpdate) => void
 }
@@ -31,18 +37,20 @@ interface DragStart {
  *
  * Every sortable header draws one.
  *
- * @param props - The column, its width, whether it is dragged, and how to hand the grid a change.
+ * @param props - The column, its width, whether it is dragged, whether it is the last column's, and how to hand the grid
+ * a change.
  * @returns The handle.
  *
  * @example
  * ```tsx
- * <ResizeHandle columnId="note" isResizing={false} update={update} widthPx={240} />
+ * <ResizeHandle columnId="note" isAtEnd isResizing={false} update={update} widthPx={240} />
  * ```
  */
 export function ResizeHandle({
   columnId,
   widthPx,
   isResizing,
+  isAtEnd,
   update,
 }: ResizeHandleProps): ReactElement {
   const dragStart = useRef<DragStart | null>(null)
@@ -78,7 +86,7 @@ export function ResizeHandle({
   return (
     <div
       aria-hidden="true"
-      className={HANDLE_CLASS}
+      className={isAtEnd ? HANDLE_AT_END_CLASS : HANDLE_CLASS}
       data-resize-handle={columnId}
       data-resizing={isResizing ? '' : undefined}
       onClick={(event): void => {

@@ -26,6 +26,8 @@ const COLUMNS_PANEL_ID = 'data-grid-columns'
 
 /** What {@link GridToolbar} draws. */
 interface GridToolbarProps {
+  /** Whether the grid has room to pin its first column: on a phone it has none, and the switch waits for a wider window. */
+  readonly canPin: boolean
   /** What the filter field holds. */
   readonly filter: string
   /** Whether the first column is pinned. */
@@ -46,15 +48,17 @@ interface GridToolbarProps {
  * focus back; the list marks itself as an open overlay while it is open, so that the stage does not take that Escape as
  * "leave the specimen".
  *
- * @param props - The filter, the pin, the hidden columns, the count of the selection and how to hand the grid a change.
+ * @param props - Whether the grid has room to pin, the filter, the pin, the hidden columns, the count of the selection and
+ * how to hand the grid a change.
  * @returns The toolbar and, when it is open, the list of columns.
  *
  * @example
  * ```tsx
- * <GridToolbar filter="" hidden={[]} isFirstPinned selectedCount={0} update={update} />
+ * <GridToolbar canPin filter="" hidden={[]} isFirstPinned selectedCount={0} update={update} />
  * ```
  */
 export function GridToolbar({
+  canPin,
   filter,
   isFirstPinned,
   hidden,
@@ -106,9 +110,11 @@ export function GridToolbar({
         >
           Columns ({shownCount} of {COLUMNS.length})
         </button>
+        {/* Where the grid has no room to pin its first column (a phone), the switch keeps the reader's choice and waits */}
         <button
           aria-pressed={isFirstPinned}
           className={TOGGLE_BUTTON_CLASS}
+          disabled={!canPin}
           onClick={(): void => {
             update((state) => setFirstPinned(state, !state.isFirstPinned))
           }}

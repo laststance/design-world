@@ -110,9 +110,15 @@
               <figcaption>the anchor moved</figcaption>
             </figure>
           </div>
-          <code class="decl">anchor-name: --save</code>
           <code class="decl"
-            >position-anchor: --save; position-area: block-end</code
+            ><span class="whole">anchor-name:</span>
+            <span class="whole">--save</span></code
+          >
+          <code class="decl"
+            ><span class="whole">position-anchor:</span>
+            <span class="whole">--save;</span>
+            <span class="whole">position-area:</span>
+            <span class="whole">block-end</span></code
           >
           <p class="note">
             The anchor declares a name and the tooltip claims it. From then on
@@ -141,7 +147,9 @@
               Tip
             </div>
           </div>
-          <figcaption><code>block-start</code></figcaption>
+          <figcaption>
+            <code><span class="whole">block-start</span></code>
+          </figcaption>
         </figure>
         <figure class="mini">
           <div
@@ -159,7 +167,9 @@
               Tip
             </div>
           </div>
-          <figcaption><code>inline-end</code></figcaption>
+          <figcaption>
+            <code><span class="whole">inline-end</span></code>
+          </figcaption>
         </figure>
         <figure class="mini">
           <div
@@ -177,7 +187,9 @@
               Tip
             </div>
           </div>
-          <figcaption><code>block-end</code></figcaption>
+          <figcaption>
+            <code><span class="whole">block-end</span></code>
+          </figcaption>
         </figure>
         <figure class="mini">
           <div
@@ -198,7 +210,12 @@
               Tip
             </div>
           </div>
-          <figcaption><code>block-start inline-end</code></figcaption>
+          <figcaption>
+            <code
+              ><span class="whole">block-start</span>
+              <span class="whole">inline-end</span></code
+            >
+          </figcaption>
         </figure>
       </div>
       <p class="note">
@@ -245,7 +262,10 @@
           <figcaption>right to left</figcaption>
         </figure>
       </div>
-      <code class="decl">position-area: inline-end</code>
+      <code class="decl"
+        ><span class="whole">position-area:</span>
+        <span class="whole">inline-end</span></code
+      >
       <p class="note">
         The terms are logical, not physical. In a right to left layout the same
         inline-end puts the tooltip on the other side, and no second rule is
@@ -298,7 +318,10 @@
           <figcaption>with a fallback</figcaption>
         </figure>
       </div>
-      <code class="decl">position-try-fallbacks: flip-block</code>
+      <code class="decl"
+        ><span class="whole">position-try-fallbacks:</span>
+        <span class="whole">flip-block</span></code
+      >
       <p class="note">
         The first choice stays the intention: below the anchor, from its
         bottom-left corner. With no room there, the tooltip on the left
@@ -356,7 +379,9 @@
           <figcaption>wide field</figcaption>
         </figure>
       </div>
-      <code class="decl">width: anchor-size(width)</code>
+      <code class="decl"
+        >width: <span class="whole">anchor-size(width)</span></code
+      >
       <p class="note">
         anchor() reads one edge of the anchor and anchor-size() one of its
         sizes. The list hangs from the bottom-left corner of the field and is
@@ -399,7 +424,10 @@
           <figcaption>a misspelt name</figcaption>
         </figure>
       </div>
-      <code class="decl">position-anchor: --c7typo</code>
+      <code class="decl"
+        ><span class="whole">position-anchor:</span>
+        <span class="whole">--c7typo</span></code
+      >
       <p class="note">
         A name that no anchor holds resolves to nothing, whether it is misspelt
         or declared in a part of the tree that the tooltip cannot see. The
@@ -410,6 +438,11 @@
   </div>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sp .whole {
+    white-space: nowrap;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;

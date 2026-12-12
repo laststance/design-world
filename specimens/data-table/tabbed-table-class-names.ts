@@ -21,9 +21,15 @@ export const QUICK_ADD_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 flex-1
 export const PHONE_STRIP_CLASS =
   'flex shrink-0 items-center gap-2 border-b border-white/10 bg-neutral-900 p-2 md:hidden'
 
-/** The track of the tabs: a rounded dark bar that scrolls sideways when the tabs do not fit. */
+/**
+ * The track of the tabs: a rounded dark bar that scrolls sideways when the tabs do not fit, and fades its last 2.5rem
+ * so that a tab cut at the edge reads as one of more (`DESIGN.md`, "A scroll area shows that more lies beyond its edge":
+ * in the stage's 342px window the bar ended on the Blocked tab with nothing to say the tabs went on). Its end room is as
+ * wide as the fade, so the last tab stands clear of it once the bar is scrolled to its end. Firefox makes the bar a Tab
+ * stop of its own, and a mask cuts the ring drawn round it, so the bar drops the fade while it has the focus.
+ */
 export const TAB_TRACK_CLASS =
-  'flex gap-1 overflow-x-auto rounded-xl bg-neutral-900 p-1'
+  'flex gap-1 overflow-x-auto rounded-xl bg-neutral-900 p-1 pe-10 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] focus-visible:[mask-image:none]'
 
 /** A tab: the chosen one is a raised lighter segment; the badge holds the count. */
 export const TAB_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap text-neutral-300 hover:bg-white/10 hover:text-white aria-selected:bg-neutral-700 aria-selected:text-white aria-selected:hover:bg-neutral-600 ${ANSWER_CLASS}`
@@ -35,8 +41,13 @@ export const TAB_BADGE_CLASS =
 /** A button of the toolbar: an outlined dark one, whose first icon takes 2px less room on its side than its words do. */
 export const TOOLBAR_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/20 bg-neutral-900 pr-3 pl-2.5 text-sm font-medium text-neutral-100 hover:bg-neutral-800 data-popup-open:bg-neutral-800 ${ANSWER_CLASS}`
 
-/** The region that holds the table: it scrolls sideways by itself, holds the table's screen-reader words (which stand at their place in the table, not at the page's edge) and is a stop of its own. */
-export const TABLE_REGION_CLASS = `relative overflow-x-auto rounded-xl border border-white/10 bg-neutral-900/60 ${RING_DARK_CLASS}`
+/**
+ * The region that holds the table: it scrolls sideways by itself, holds the table's screen-reader words (which stand at
+ * their place in the table, not at the page's edge) and is a stop of its own. It fades its last 2.5rem so that a column
+ * cut at the edge reads as one of more, and drops the fade while it has the focus, so that its ring stands whole (the
+ * keys then scroll it); its end room is as wide as the fade.
+ */
+export const TABLE_REGION_CLASS = `relative overflow-x-auto rounded-xl border border-white/10 bg-neutral-900/60 pe-10 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] focus-visible:[mask-image:none] ${RING_DARK_CLASS}`
 
 /** The table: as wide as its columns need, and no narrower than the region. */
 export const TABLE_CLASS =

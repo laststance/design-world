@@ -20,7 +20,9 @@
   <div class="grid">
     <section class="cell">
       <h2 class="state">Motion on</h2>
-      <p class="val">transition: transform 500ms ease-out</p>
+      <p class="val">
+        transition: transform 500ms <span class="whole">ease-out</span>
+      </p>
       <div class="track live m-on"><span class="dot"></span></div>
       <p class="note">The dot slides to the end.</p>
     </section>
@@ -45,6 +47,11 @@
   </section>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sp .whole {
+    white-space: nowrap;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;

@@ -85,8 +85,11 @@ export const TRIGGER_CLASS = `${TRIGGER_LOOK_CLASS} max-[30rem]:mx-auto hover:bg
 /**
  * The menu's popup: the shared menu surface, 15 rem wide, as tall as its eleven rows wherever the window leaves room for
  * them, and scrolling only where it does not. A cap of 30 rem cut the last row in half on a phone that had room to spare.
+ * Where the window leaves it less room than its rows (the stage's 342 by 576px window), it scrolls, and a fade at its foot
+ * says more lies below (`DESIGN.md`, "A scroll area shows that more lies beyond its edge"): a box of 1.5rem after its
+ * rows that sticks to the foot of its window and stands under its last row once it is scrolled to its end.
  */
-export const POPUP_CLASS = `${MENU_POPUP_CLASS} w-60 max-h-(--available-height) overflow-y-auto rounded-[14px]!`
+export const POPUP_CLASS = `${MENU_POPUP_CLASS} w-60 max-h-(--available-height) overflow-y-auto rounded-[14px]! after:pointer-events-none after:sticky after:bottom-0 after:block after:h-6 after:bg-linear-to-b after:from-transparent after:to-neutral-900 after:content-['']`
 
 /** The ramp of a menu row: five swatches at the row's right end. */
 export const SWATCHES_CLASS = 'ml-auto flex shrink-0 gap-0.5'

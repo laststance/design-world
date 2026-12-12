@@ -15,10 +15,12 @@
  * reads (so it never takes its width from the frame), it scrolls sideways when the frame is wider (`overflow-x-auto`; a
  * swipe or a wheel moves it, and a press of the remote pans it, smoothly when motion is allowed), it holds the rounded
  * corners and the border so that they stay while the frame moves under them, and it draws the focus ring on its own edge so
- * that the ring is in view at every pan.
+ * that the ring is in view at every pan. Where the frame is wider (the stage's 1024px window) it fades its last 2.5rem, so
+ * that the screen cut at its edge reads as one that goes on (`DESIGN.md`, "A scroll area shows that more lies beyond its
+ * edge"), and drops the fade while it has the focus, so that its ring stands whole.
  */
 export const SCREEN_WINDOW_CLASS =
-  '@container w-full max-w-5xl overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-xl border border-white/20 outline-none [scrollbar-width:thin] focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-sky-300 focus-visible:outline-offset-[-3px] motion-safe:scroll-smooth'
+  '@container w-full max-w-5xl overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-xl border border-white/20 outline-none [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:thin] focus-visible:[mask-image:none] focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-sky-300 focus-visible:outline-offset-[-3px] motion-safe:scroll-smooth'
 
 /**
  * The frame: a 16 by 9 screen with the TV's dark ground, clipping what runs past its edge. The screen sets its width (as
