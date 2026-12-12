@@ -231,15 +231,12 @@ const { title } = Astro.props
   /* The way to the thing's name from a specimen page opened on its own (#492, `SpecimenEntryLink.tsx`, which the host
      renders on no framed page): under the specimen, one pill that says the entry's title and opens the entry's page on
      this variant. It stands after the specimen in the page's order, so that the specimen keeps its own place, its first
-     Tab stop and its window. It is drawn over every layer of the specimen (a modal's backdrop, a bar fixed to the window's
-     foot), and only the pill takes a press: the band round it lets a press through. The band is a `nav` named for the
-     site, so that axe finds the page's content in landmarks and the specimen's own `nav` apart. */
+     Tab stop and its window. It is drawn in the page's flow, under every layer of the specimen, and leaves the page while
+     a layer holds it or stands where the pill would stand (`entry-link-room.ts`, #886): the layer wins. The band is a
+     `nav` named for the site, so that axe finds the page's content in landmarks and the specimen's own `nav` apart. */
   .specimen-entry {
-    position: relative;
-    z-index: 2147483647;
     display: flex;
     padding: 16px;
-    pointer-events: none;
   }
 
   /* The band's height: the pill and 16px over and under it */
@@ -260,7 +257,6 @@ const { title } = Astro.props
     font-size: 14px;
     font-weight: 500;
     text-decoration: none;
-    pointer-events: auto;
   }
 
   .specimen-entry-arrow {

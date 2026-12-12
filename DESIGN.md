@@ -1742,16 +1742,24 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   reaches its name: under the specimen, after it in the page's order, a band holds one pill, an arrow and the entry's
   title, which opens the entry's page on the same variant (`?variant=<id>`). The band takes none of the specimen's room:
   it stands after the specimen, so the specimen keeps its place, its first Tab stop and its window, and a short static
-  sample ends 76px above the window's foot, so that the pill stands in the first window. It is
-  drawn over every layer of the specimen (a modal's backdrop covers the whole window), and only the pill takes a press;
-  the band is a `nav` named "Design World", so that axe finds the page's content in landmarks. A page drawn as the stage
-  frames it (a token or `?framed`: the stage's frame, the stills and their trees) has none of it, since the entry page
-  says the name above the stage: the specimen host renders it only on a page opened on its own (`SpecimenEntryLink.tsx`).
-  A Tab out of an open popup lands on Base UI's focus guard, which hands the focus on to the pill inside its own focus
-  event: the Tab key's reveal (`revealFocusedElements` of `specimens/focus-reveal.ts`) brings in only the element that
-  still holds the focus, since bringing the guard in afterwards scrolled the page away from the pill. The pill is the
-  site's, 44px high as every control of a specimen page is in every window, a shade lighter under a pointer, darker
-  pressed, with the double ring of the focus mark. `tests/site/specimen-entry-link.spec.ts`.
+  sample ends 76px above the window's foot, so that the pill stands in the first window. The band is a `nav` named
+  "Design World", so that axe finds the page's content in landmarks.
+  - **The pill lies over no layer of the specimen, and where both cannot be seen the layer wins** (#886). The band is
+    drawn in the page's flow, under every layer of the specimen, so that no dialog, sheet or bar fixed to the window ever
+    has the pill drawn or pressed over one of its controls. And it leaves the page (`hidden`, so no Tab stop and no
+    room) while a layer holds the page, its scroll locked as an open dialog locks it, or while a layer fixed to the
+    window stands where the pill would stand at the page's end (`watchEntryLinkRoom` of `specimens/entry-link-room.ts`,
+    which reads the page again at each change of it): a pill under a layer is a target no finger or key can reach.
+    Gone, the band adds no room either: in Firefox, which scrolls a control at the window's foot into its padded window,
+    the 76px of the band had let a press on "Manage cookies" lift the cookie specimens' top bar out of the window and
+    bring the pill, then drawn over every layer, under the dialog's "Save choices". A page drawn as the stage
+    frames it (a token or `?framed`: the stage's frame, the stills and their trees) has none of it, since the entry page
+    says the name above the stage: the specimen host renders it only on a page opened on its own (`SpecimenEntryLink.tsx`).
+    A Tab out of an open popup lands on Base UI's focus guard, which hands the focus on to the pill inside its own focus
+    event: the Tab key's reveal (`revealFocusedElements` of `specimens/focus-reveal.ts`) brings in only the element that
+    still holds the focus, since bringing the guard in afterwards scrolled the page away from the pill. The pill is the
+    site's, 44px high as every control of a specimen page is in every window, a shade lighter under a pointer, darker
+    pressed, with the double ring of the focus mark. `tests/site/specimen-entry-link.spec.ts`.
 - A specimen's overlay animates under `motion-safe` only, as the pattern would in a product.
 - **A phone's stage has a still of its own width, for every variant** (the review of #133, `pr133-dr-3`, and #143, `V9`).
   The stage of an entry lays a specimen out at its own width on a 390px screen (342px) and never scales the window down,
