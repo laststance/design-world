@@ -4420,7 +4420,10 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   arrives closed instead, and its key holds a pinned "Open" sample (#525): the Edit menu (`menu--edit`) covered the Keys
   list at 390px. Test: `tests/site/specimen-arrival.spec.ts` opens every specimen page in the four windows (342, 390, 768 and 1280px) and
   reads what a menu, dialog, list or tip that is open on arrival lies over (`tests/site/arrival-layers.ts`), proved on a
-  page that is wrong in one way each.
+  page that is wrong in one way each. The read counts what a reader sees: an element clipped to nothing (`clip`, or a
+  `clip-path` of `inset(50%)`) is no layer and nothing a layer covers. Base UI writes a focus guard of that kind beside
+  every open popup, a button of 1 by 1 px in WebKit on a Mac, where it finds VoiceOver, and the read counted two of them
+  under the overrides popover (#906); the proof page holds one beside its layers.
 - **A static specimen opens at the top of its window, and an introduction stops at 38rem** (the visual scan of production,
   `v1-scan-S04-13` and `v1-scan-S04-7`). A short static page that its window centred opened with 120 to 206px of empty room above
   its title (nine pages at 768px), while a page that fills its window starts at 24px: opened on its own, a static specimen stands

@@ -97,42 +97,67 @@ interface Answer {
   readonly isPage: boolean
 }
 
-/** How many paths the test asks the server for at once: the Variants index alone leads to hundreds of entries. */
-const REQUESTS_AT_ONCE = 16
+/**
+ * What the server has answered this worker, by path. The build does not change while the suite runs, and the pages of
+ * the site link to many of the same pages (their trees, the header, the footer), so each path is asked once in a worker
+ * and the parts after it read the answer. 30 parts asked the one server 6,397 times for 873 paths, while it served 16
+ * workers, and parts ran out of their time waiting for the answers (#904).
+ */
+const answersSoFar = new Map<string, Answer>()
 
 /**
- * Asks the server once for each path that the links lead to: whether it answers, and whether what it sends is a page.
+ * Asks the server for each path that the links lead to and that this worker has not asked yet: whether it answers, and
+ * whether what it sends is a page.
  *
  * A path is asked with HEAD, which carries the status and the type of what a GET sends and none of its body: an entry's
  * page is 288 kB, and the Variants index leads to 467 of them, so a GET of each took 2.9s here and over five seconds on
- * the runner, the whole time that one page is given. The paths are asked in groups, a group's requests side by side.
+ * the runner, the whole time that one page is given.
  *
- * @param page - The browser's page, whose requests carry the site's address.
+ * The page asks, with `fetch`, so that every request goes through the browser's own connections to the server, which the
+ * page loads use too: a browser holds at most six to one server and keeps them open, and the rest wait their turn.
+ * Playwright's request context opened a new connection for each request in flight. A part asked 16 paths at once, so a
+ * Mac's 16 workers opened up to 256 connections at once to the one `blume preview`, whose listen queue holds 128
+ * (`kern.ipc.somaxconn`; Linux holds 4,096), and macOS resets each connection past it: `connect ECONNRESET`, or a HEAD that
+ * waits out the test's time (#904).
+ *
+ * @param page - The browser's page, on a page of the site, whose `fetch` asks the server.
  * @param links - The links of a part of the build's pages.
- * @returns The answer for each path the links lead to.
+ * @returns The answer for each path the links lead to, among those of the parts before it in this worker.
  */
 async function answersTo(
   page: Page,
   links: readonly Link[],
-): Promise<Map<string, Answer>> {
-  const answers = new Map<string, Answer>()
-  // Each path once, however many pages lead to it
-  const paths = [...new Set(links.map(({ path }) => path))]
-  // One group of paths at a time, so that the server is never asked for hundreds of files at once
-  for (let first = 0; first < paths.length; first += REQUESTS_AT_ONCE) {
-    const group = paths.slice(first, first + REQUESTS_AT_ONCE)
-    const responses = await Promise.all(
-      group.map(async (path) => page.request.head(path)),
-    )
-    // Each answer is kept under the path that was asked
-    for (const [index, response] of responses.entries()) {
-      answers.set(group[index] ?? '', {
-        isOk: response.ok(),
-        isPage: (response.headers()['content-type'] ?? '').includes('html'),
-      })
-    }
+): Promise<ReadonlyMap<string, Answer>> {
+  // Each path once, however many pages lead to it, and only a path that no part before this one asked
+  const paths = [...new Set(links.map(({ path }) => path))].filter(
+    (path) => !answersSoFar.has(path),
+  )
+  const answers = await page.evaluate(
+    async (asked) =>
+      Promise.all(
+        asked.map(async (path): Promise<[string, Answer]> => {
+          const response = await fetch(path, {
+            method: 'HEAD',
+            cache: 'no-store',
+          })
+          return [
+            path,
+            {
+              isOk: response.ok,
+              isPage: (response.headers.get('content-type') ?? '').includes(
+                'html',
+              ),
+            },
+          ]
+        }),
+      ),
+    paths,
+  )
+  // Each answer is kept for the parts after this one
+  for (const [path, answer] of answers) {
+    answersSoFar.set(path, answer)
   }
-  return answers
+  return answersSoFar
 }
 
 /**

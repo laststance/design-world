@@ -1022,8 +1022,13 @@ no-preference`.
   read, which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The build is served by
   `blume preview` on 127.0.0.1:8821: the suite adds `--host 127.0.0.1 --port 8821` to `pnpm preview`; run by hand, it
   serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`. Nothing else may hold the port
-  when the tests start: Playwright starts its own server. The recording uses port 8823 and the walker port 8824. Before
-  acting on an island, wait for it to hydrate (the stage's `data-phase`, or an `astro-island` without `ssr`).
+  when the tests start: Playwright starts its own server. On a Mac its listen queue holds 128 connections
+  (`kern.ipc.somaxconn`), and macOS resets each connection past it (`connect ECONNRESET`): a test that asks the server
+  for many files asks through the page (`fetch`), whose browser holds at most six connections to the server, never
+  through Playwright's request context side by side, which opens a connection for each request in flight (`answersTo`
+  of `links.spec.ts`: 16 workers asking 16 paths each failed 151 parts of the sweep, #904). The recording uses port
+  8823 and the walker port 8824. Before acting on an island, wait for it to hydrate (the stage's `data-phase`, or an
+  `astro-island` without `ssr`).
   An `astro-island` without `ssr` says only that React has the work (`@astrojs/react` hydrates in `startTransition`),
   not that it has rendered or run an effect: a test that reads what an island does to the page's own HTML waits for
   that island's own mark (the Variants index takes its head line's marks off `<html>` in the moment it shows its list,
