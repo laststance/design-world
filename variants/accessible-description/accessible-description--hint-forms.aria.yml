@@ -9,7 +9,7 @@
     - text: Bubble that nothing links
   - 'heading "No description: the field" [level=2]'
   - text: Username
-  - textbox "Username"
+  - textbox "Username" [required]
   - paragraph: The field has a name and nothing else. The rule for the username is nowhere on the screen.
   - heading "Markup (made up)" [level=2]
   - text: <label for="u"> Username </label> <input id="u" required>

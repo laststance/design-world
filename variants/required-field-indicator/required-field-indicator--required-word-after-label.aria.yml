@@ -8,7 +8,7 @@
     - paragraph: Short, and easy to say out loud.
     - link "Open the name ideas":
       - /url: "#rw-ideas"
-    - textbox "Studio name Required"
+    - textbox "Studio name Required" [required]
   - region "States":
     - heading "States" [level=2]
     - paragraph: The marker is a word, so it needs no legend. It stands on the label line, the hint that helps comes before the box, and only the field that must be filled is marked. Each look is held still here and named.

@@ -85,7 +85,7 @@
   - heading "Rest" [level=2]
   - paragraph: A real date field. Type the date, or use the calendar icon to open your browser's picker.
   - text: Due date
-  - textbox "Due date"
+  - textbox "Due date" [required]
   - heading "Error" [level=2]
   - paragraph: The date is before today. The field is outlined and the message says what to do.
   - textbox "Due date" [invalid]: 2026-12-01

@@ -2,7 +2,7 @@
   - region "Parcel pick-up":
     - heading "Parcel pick-up" [level=1]
     - text: Order name Required
-    - textbox "Order name Required"
+    - textbox "Order name Required" [required]
     - paragraph: "For example: Spring seed order"
     - text: Shop name
     - textbox "Shop name"
@@ -11,7 +11,7 @@
     - textbox "Branch"
     - paragraph: "For example: Brindle Lane"
     - text: Pick-up person Required
-    - textbox "Pick-up person Required"
+    - textbox "Pick-up person Required" [required]
     - paragraph: "For example: Sam Cinder"
     - text: Floor or room
     - textbox "Floor or room"
