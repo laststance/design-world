@@ -141,3 +141,48 @@ test('an area picked before the filters’ island has come is kept: the list sho
   expect(searchOf(page)).toBe('?area=layout')
   expect((await shownIds(page)).toSorted()).toEqual(layoutIds)
 })
+
+// protects=a reader who presses Back from the Variants index on a slow line, and taps a filter before the page Back goes
+// to has swapped in, lands on that page with its own address (#892, CodeRabbit's review of #890: the early press wrote
+// ?origin=trial over the entry's ?variant=drawer--push); fails_when=the line writes an early press into an address that
+// is no longer the index's; no_claim=how long the router takes to bring the page in
+test('a press on Trial once Back has put the entry’s address in the bar, before the router swaps the entry in, leaves the entry its own address', async ({
+  page,
+}) => {
+  // Arrange
+  await holdTheIsland(page)
+  await page.goto('/atlas/components/drawer?variant=drawer--push')
+  // The router brings the index in, so that Back is a move of the router's and not a load of the browser's
+  await page.evaluate(() => {
+    document.querySelector<HTMLAnchorElement>('a[href="/variants"]')?.click()
+  })
+  await expect(page.locator('[data-variants-filters]')).toBeVisible()
+  let letTheEntryCome = (): void => undefined
+  const entryMayCome = new Promise<void>((resolve) => {
+    letTheEntryCome = resolve
+  })
+  await page.route(
+    (url) => url.pathname === '/atlas/components/drawer',
+    async (route) => {
+      await entryMayCome
+      await route.continue()
+    },
+  )
+
+  // Act
+  await page.evaluate(() => {
+    history.back()
+  })
+  // Back has put the entry's address in the bar, and the index stands on screen until the entry comes
+  await expect
+    .poll(() => new URL(page.url()).pathname)
+    .toBe('/atlas/components/drawer')
+  await page.getByRole('button', { name: /^Trial/u }).click()
+  const whileTheEntryComes = new URL(page.url()).search
+  letTheEntryCome()
+  await expect(page.locator('[data-variants-filters]')).toHaveCount(0)
+
+  // Assert
+  expect(whileTheEntryComes).toBe('?variant=drawer--push')
+  expect(new URL(page.url()).search).toBe('?variant=drawer--push')
+})

@@ -920,7 +920,9 @@ width (`features/page-opening/page-opening.css`), set at the left (`page-opening
     (`data-filter-search`), and an inline line right after the island's markup (`EARLY_PRESS_LINE`,
     `keepPressesUntilTheIslandComes`) writes a press made before the island into the address and the marks: the tiles
     show the filter at once, the server's controls hide as on a filtered address, and the island comes with the
-    filter chosen. A link to the filter's address was not taken: the tiles are filtered by script alone, so with no
+    filter chosen. As the island's own write does, the line writes nothing once Back has put another page's address in
+    the bar before the router swaps that page in (#892: a tap then wrote `?origin=trial` over an entry's
+    `?variant=`). A link to the filter's address was not taken: the tiles are filtered by script alone, so with no
     script a link reloads the same whole list, and with script it reloads the page on a slow line where the line answers
     at once. `tests/site/variants-early-press.spec.ts` holds the island's module back and presses Trial, and picks an
     area.
