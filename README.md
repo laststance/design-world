@@ -565,11 +565,12 @@ failed jobs run again) six tests failed on their own time limits and wall-clock 
 of them, the bottom sheet's mouse drag (#637). A pull request merges only when every job is green, so the jobs stay at 2
 workers, and #624 measures the step up again once those tests hold under load. Under GitHub Free the account ran 20 jobs
 at a time: 15 of the 36 jobs waited for the first wave to end, and the run took 1,961 s. Since 2026-12-10 the
-organisation is on GitHub Team, which runs 60 jobs at a time, so the 36 Chromium jobs start beside a pull request's 26
-other jobs: 62, of which two wait at most for a quick check to end (`ci-workflows.test.ts` counts them), and the run's
-wall time is the longest job's, not two waves'. Its jobs install Chromium's headless shell alone (`playwright install
---only-shell`; 26 to 33 s where the full browser took 36), which a headless run with no `channel` starts: no test opens
-a window or names a channel (`ci-workflows.test.ts` holds both).
+organisation is on GitHub Team, which runs 60 jobs at a time, so the Chromium jobs start beside a pull request's 26
+other jobs. In 36 jobs the slowest took 17.1 of its 18 minutes on pull request #859 and the median about 14.4, so the
+project runs in 40 since #861: 66 jobs, of which six wait at most for the quick checks to end (`ci-workflows.test.ts`
+counts them), and the run's wall time is the longest job's, not two waves'. Its jobs install Chromium's headless shell
+alone (`playwright install --only-shell`; 26 to 33 s where the full browser took 36), which a headless run with no
+`channel` starts: no test opens a window or names a channel (`ci-workflows.test.ts` holds both).
 One test that opened every page alone set the time of the whole run,
 whatever the workers: a rule of every page is one test for each ten pages or fewer, each of the same number of pages give or take one, so that no test is left with one page and the time of one (`pagesInParts` in `tests/site/built-pages.ts`).
 
@@ -610,7 +611,7 @@ Live workflow is in "Hosting".
 The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome), `firefox` (Desktop Firefox), `webkit`
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
 test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project as a matrix of
-jobs (the Chromium project 36 jobs, Firefox 36, WebKit 40, the iPhone 32 and the iPad 28, each of 2 workers; the tests dealt out to it, a blob
+jobs (the Chromium project 40 jobs, Firefox 36, WebKit 40, the iPhone 32 and the iPad 28, each of 2 workers; the tests dealt out to it, a blob
 report for each; "How the run is split"), and a report job merges the blob reports into
 one HTML report. A pull request to `main` and a merge group run the Chromium project alone; the five projects run every
 day at 03:00 UTC and on demand (`gh workflow run e2e.yml --ref <branch>`, or before a version is tagged): the other four
