@@ -474,49 +474,45 @@ test(
     // Arrange
     await page.setViewportSize({ width: 1280, height: 800 })
     /**
-     * Presses a group's name and reads its chevron's `rotate` on the turn's own timeline, in the task of the press: each
-     * transition the press starts on the chevron is held at its first frame and set to every 40 ms of its length, then
-     * finished. Twenty frames counted after the press drew none in the 150 ms of the turn on a loaded runner (WebKit,
-     * #887).
+     * Presses a group's name and reads its chevron's `rotate` on the turn's own timeline: in the task of the press each
+     * transition the press starts is held at its first frame, and then the chevron's are set to every 40 ms of their
+     * length and finished. Twenty frames counted after the press drew none in the 150 ms of the turn on a loaded runner
+     * (WebKit, #887).
      */
     const turnsAfterAPress = async (): Promise<string[]> => {
       await page.goto('/atlas/layout/flexbox-layout')
-      return groupLabelled(page, 'Patterns')
-        .locator('> summary')
-        .evaluate((summary) => {
-          const chevron = summary.querySelector(':scope > span:last-child')
-          // A summary is an HTML element with a chevron: the guard tells the type so
-          if (!(summary instanceof HTMLElement) || chevron === null) {
-            return []
-          }
-          summary.click()
-          // Asking for the chevron's animations resolves its style, which starts the turn's transition at once
-          const turns = chevron
-            .getAnimations()
-            .filter((animation) => animation instanceof CSSTransition)
-          const endsAt = Math.max(
-            0,
-            ...turns.map((turn) =>
-              Number(turn.effect?.getComputedTiming().endTime ?? 0),
-            ),
-          )
-          const angles: string[] = []
-          // One read for each 40 ms of the turn
-          for (let at = 0; at < endsAt; at += 40) {
-            // Every transition of the turn is held at that moment
-            for (const turn of turns) {
-              turn.pause()
-              turn.currentTime = at
-            }
-            angles.push(getComputedStyle(chevron).rotate)
-          }
-          // The turn goes on to its end, as the page would have taken it
+      const summary = groupLabelled(page, 'Patterns').locator('> summary')
+      await summary.evaluate((pressed: HTMLElement) => {
+        pressed.click()
+        // Asking for the animations resolves the style, which starts the turn at once: each is held at its first frame
+        for (const animation of pressed.getAnimations({ subtree: true })) {
+          animation.pause()
+        }
+      })
+      return summary.locator(':scope > span:last-child').evaluate((chevron) => {
+        const turns = chevron.getAnimations()
+        const endsAt = Math.max(
+          0,
+          ...turns.map((turn) =>
+            Number(turn.effect?.getComputedTiming().endTime),
+          ),
+        )
+        const angles: string[] = []
+        // One read for each 40 ms of the turn
+        for (let at = 0; at < endsAt; at += 40) {
+          // Every transition of the turn stands at that moment
           for (const turn of turns) {
-            turn.finish()
+            turn.currentTime = at
           }
           angles.push(getComputedStyle(chevron).rotate)
-          return angles
-        })
+        }
+        // The turn goes on to its end, as the page would have taken it
+        for (const turn of turns) {
+          turn.finish()
+        }
+        angles.push(getComputedStyle(chevron).rotate)
+        return angles
+      })
     }
 
     // Act
