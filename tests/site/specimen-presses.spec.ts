@@ -339,6 +339,66 @@ test(
   },
 )
 
+// protects=the first read of a press is taken 100ms after the press on the page's own clock, so that a test process that a loaded machine holds up still reads that moment (#874: on this Mac the confirm modal's Delete was read after its 200ms close had ended, and the read named the row's Delete it had covered); fails_when=a read made late reads the page as it stands then, or a destructive control that lies under the point at 100ms goes unnamed; no_claim=how late a page's own timers fire on a loaded machine
+test(
+  'the control read takes the first read 100ms after the press on the page clock, so that a test process held up names no Delete that a closing dialog covered then, and still names one that lay under the point',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const dialog = (closing: string): string =>
+      `<body style="margin: 0; font: 16px/22px sans-serif"><h2 id="title" tabindex="-1">Files</h2><button type="button" style="position: fixed; top: 300px; left: 500px; width: 240px; height: 40px">Delete Launch checklist</button><div id="dialog" style="position: fixed; inset: 0; background: rgb(0 0 0 / 0.3)"><button type="button" onclick="${closing}" style="position: absolute; top: 300px; left: 500px; width: 240px; height: 40px">Delete</button></div></body>`
+    // The dialog goes 250ms after its Delete, as a dialog's closing fade ends, and hands the focus to the page's heading
+    const closesLate = dialog(
+      "setTimeout(() => { document.getElementById('dialog').hidden = true; document.getElementById('title').focus({ preventScroll: true }) }, 250)",
+    )
+    const closesAtOnce = dialog(
+      "document.getElementById('dialog').hidden = true; document.getElementById('title').focus({ preventScroll: true })",
+    )
+    // A test process that a loaded machine holds up: each of its waits lasts 300ms more than it asks for
+    const heldUp = new Proxy(page, {
+      get(target, property): unknown {
+        // Only the wait is held up; everything else is the page's own
+        if (property === 'waitForTimeout') {
+          return async (timeoutMs: number): Promise<void> => {
+            await target.waitForTimeout(timeoutMs + 300)
+          }
+        }
+        const value: unknown = Reflect.get(target, property, target)
+        return typeof value === 'function' ? value.bind(target) : value
+      },
+    })
+    await page.setViewportSize(LAPTOP_WINDOW)
+
+    // Act
+    const late = await readPresses(
+      pageSurface(heldUp),
+      async () => {
+        await page.setContent(closesLate)
+      },
+      'controls',
+      'mouse',
+      'arrival',
+      { kind: 'every' },
+    )
+    const atOnce = await readPresses(
+      pageSurface(heldUp),
+      async () => {
+        await page.setContent(closesAtOnce)
+      },
+      'controls',
+      'mouse',
+      'arrival',
+      { kind: 'every' },
+    )
+
+    // Assert
+    expect(late.faults).toEqual([])
+    expect(atOnce.faults).toEqual([
+      'pressing button "Delete" leaves button "Delete Launch checklist" under the pointer',
+    ])
+  },
+)
+
 // protects=the control read names a removal that slides the next row's destructive control under the pointer, and passes a removal that leaves the row's room; and a walk in turn presses the Restore that the clearing of a list brings, and names it when the rows it brings back move it (#657, the pills' Restore 98px); fails_when=pressing Remove on a list that closes up passes, or a control that only a press shows is never pressed; no_claim=a list that removes by the keyboard (which hands the focus to the next row)
 test(
   'the control read names a Remove whose row closes up so that the next Remove lies under the pointer, passes a Remove that leaves its row as an empty room, and in turn names the Restore that a cleared list brings and its rows move',

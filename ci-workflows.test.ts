@@ -3149,10 +3149,11 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       // A link that a press never gives the focus, as Safari on a Mac gives none (#874)
       '@chromium',
       '@chromium',
+      // The first read on the page's own clock, for a test process held up (#874)
+      '@chromium',
       '@chromium',
       '@chromium',
       // An overlay that a press opened, put away with Escape (#868)
-      '@chromium',
       '@chromium',
       '@chromium',
       '@chromium',
