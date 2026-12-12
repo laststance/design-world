@@ -219,6 +219,19 @@ export async function ringCutsOf(
   // A part has a few dozen stops at the most: the bound ends a walk that never leaves the part
   for (let step = 0; step < 80; step += 1) {
     await pressTab(page)
+    // The rings are read in the frame the browser draws once the focus has moved, and the one after it: WebKit scrolls
+    // a focused control into view in the next rendering of the page and not in the task of the key, and a read between
+    // the two found the Rest window of sticky-headings still scrolled to the stop before, its button cut by 5.78px at
+    // the window's foot (iPad, #853)
+    await page.evaluate(async () => {
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      })
+    })
     const readings = await page.evaluate(readElementsOf, scope)
     // The part holds the focus while its own reading says so; once it does not, the walk is over
     if (!readings[0]?.holdsFocus) {
