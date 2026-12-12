@@ -365,18 +365,25 @@
     outline: 1px dashed #8a8a8a;
   }
 
-  /* The dashed line stands where the caption started, across both pages: the first caption draws it from where the
-     caption stands (an absolute box with no top keeps its place in the flow), so that it follows the slot's height at
-     every width, 4px above the caption's box, clear of its letters. A line at a fixed 79px crossed the tops of both
-     captions wherever the pages were narrower than 130px (pr652-dr-103, pr652-vl-104). */
+  /* The dashed line stands where the caption started, across both pages: the first caption draws it 4px above its own
+     box, so that it follows the slot's height at every width and stays clear of the letters, and it reaches from the
+     page's outer edge (8px of padding and 1px of border to the caption's left) across the whole row of pages, which is
+     the container it measures. A line at a fixed 79px crossed the tops of both captions wherever the pages were
+     narrower than 130px (pr652-dr-103, pr652-vl-104); a line left at its place in the flow stood under the captions in
+     the runner's Chromium. */
+  .sp :is(.none-twin, .ratio-twin) {
+    container-type: inline-size;
+  }
+  .sp :is(.none-twin, .ratio-twin) > .mini:first-of-type .cap {
+    position: relative;
+  }
   .sp :is(.none-twin, .ratio-twin) > .mini:first-of-type .cap::before {
     content: '';
-    display: block;
     position: absolute;
-    left: 0;
-    right: 0;
+    top: -4px;
+    left: -9px;
+    width: 100cqw;
     height: 0;
-    margin-top: -4px;
     border-top: 1px dashed #ff9d9d;
     pointer-events: none;
   }
