@@ -361,6 +361,18 @@ What the agents take from it:
   The proof 173 of 180 with every rank as `main` had it, the names 26 of 26, the pages 0 of 37 lowered, the held set
   477 of 498 before and after. The search file grew from 2,641,150 to 2,656,743 bytes (850,472 to 854,038 gzipped);
   the meaning files stayed byte for byte. The cheaper carrier (the names as keywords of the entry) was not needed.
+- Round 17 (2026-12-12, issue #842) gave a design system's name of an entry a tier of the names: a question that is,
+  whole, one of the names of the entry's part "In design systems" (`systemsPartOf` of `src/search/words.ts`, its lines
+  "Atlassian Design System: Flag", a line "no equivalent" naming nothing), folded as a title is, puts the entry at tier
+  1.5 of `rerankByCoverage`, below its title or Japanese name (3) and its "Also called" names (2), above a page whose
+  title holds the word (1). "Flag" had Toast 15th of 17 under pages that hold the verb. Judged by round 15's rule: the
+  system-name set went from 203 first and 223 in the first three of 239 (a page that is no entry first 2) to 230, 239
+  and 0 (of the 118 the entry did not go by already, 84 and 102 to 109 and 118); no question of A or B moved (A 798 of
+  851, English 390, Japanese 408; B 846 of 918, English 421, Japanese 425); the proof 173 of 180 with every rank as
+  `main` had it, the names 26 of 26, the pages 0 of 37 lowered, the prefixes 281 and 3, the held set 477 of 498. The
+  search file stayed byte for byte (2,656,743 bytes, 854,038 gzipped); the dialog's client grew by 199 bytes (26
+  gzipped). An upgrade of Blume needs it made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts`
+  fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
@@ -379,7 +391,12 @@ What the agents take from it:
   unseen status that says the miss or failure panel's line (`data-blume-search-miss-status`, written from the shown
   part's `data-blume-search-miss-line`; the panel itself is no live region, #741); Enter opens a row
   only from the field or a row; and the client and the index's download start on the hover or the focus of the search
-  button, while the index is built, and the meaning file fetched, when the dialog opens. Since #807 and #808
+  button, while the index is built, and the meaning file fetched, when the dialog opens. Since #843 (2026-12-12) the
+  preview opens on the page's first line, the definition, and goes on to the part that holds the match from the label
+  that heads it, the lines between left out when that part stands far down (`previewWindow` of `types.ts`, which
+  `Search.astro` and `previewWindowOf` of `lib/blume-search.ts` call); a row's line is no line of a design system's name
+  while another part holds the match (`excerptFor`); and the list's box is no Tab stop of its own (`tabindex="-1"`),
+  which Firefox made of a box that scrolls. Since #807 and #808
   (2026-12-11), and still none of how it ranks: `buildResult` lists every page of the pool that the chips count, each
   hit's marked title, text and excerpt made when first read (`hitOf`), and the dialog draws the first twelve rows with
   the answer and the rest once they are on screen (`appendHitRows`, `afterPaint`), a refine's whole list in one step,

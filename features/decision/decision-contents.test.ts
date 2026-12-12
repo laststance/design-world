@@ -1,7 +1,11 @@
 // @vitest-environment happy-dom
 import { expect, onTestFinished, test } from 'vitest'
 
-import { installDecisionContents, partOnScreen } from './decision-contents.ts'
+import {
+  installDecisionContents,
+  partOnScreen,
+  scrollLeftToCentreMark,
+} from './decision-contents.ts'
 
 test('marks the last part whose heading has come up to the line its link puts it on', () => {
   // Arrange
@@ -261,4 +265,83 @@ test('at the end of the page a pressed part that could not come up to its line k
 
   // Assert
   expect(markedOf(links)).toEqual(['second'])
+})
+
+test('puts the row of the contents where its marked link stands in its middle, and at its start for a link near the start (#844)', () => {
+  // Arrange
+  const row = { left: 17, scrollLeft: 0, clientWidth: 356, scrollWidth: 900 }
+
+  // Act
+  const forALinkFurtherOn = scrollLeftToCentreMark(row, {
+    left: 500,
+    width: 100,
+  })
+  const forTheFirstLink = scrollLeftToCentreMark(row, { left: 30, width: 100 })
+
+  // Assert
+  // The link's middle stands 533px into the row; less half the row's 356px, 355px
+  expect([forALinkFurtherOn, forTheFirstLink]).toEqual([355, 0])
+})
+
+test('stops the row of the contents at its end for the last link, and counts how far the row has scrolled already (#844)', () => {
+  // Arrange
+  const scrolledRow = {
+    left: 17,
+    scrollLeft: 200,
+    clientWidth: 356,
+    scrollWidth: 900,
+  }
+
+  // Act
+  const forTheLastLink = scrollLeftToCentreMark(scrolledRow, {
+    left: 300,
+    width: 100,
+  })
+
+  // Assert
+  // The link's middle stands 533px into the row, which can scroll 544px at most: 355px
+  expect(forTheLastLink).toBe(355)
+})
+
+test('marks the part on screen in the column and in the row stuck under the top bar alike, and scrolls the row to its marked link as the mark moves (#844)', async () => {
+  // Arrange
+  const { links, moveTo } = contentsOfThreeParts([72, 600, 1200])
+  const row = document.createElement('nav')
+  row.className = 'decision-contents-row'
+  const track = document.createElement('ol')
+  track.className = 'section-track'
+  Object.defineProperty(track, 'clientWidth', { value: 356 })
+  Object.defineProperty(track, 'scrollWidth', { value: 900 })
+  Object.defineProperty(track, 'clientLeft', { value: 1 })
+  track.getBoundingClientRect = () => new DOMRect(16, 64, 358, 58)
+  const rowLinks = ['first', 'second', 'third'].map((id, index) => {
+    const link = document.createElement('a')
+    link.className = 'pill'
+    link.href = `#${id}`
+    link.textContent = id
+    link.getBoundingClientRect = () =>
+      new DOMRect(23 + index * 240 - track.scrollLeft, 70, 200, 44)
+    track.append(link)
+    return link
+  })
+  row.append(track)
+  document.body.append(row)
+  onTestFinished(() => {
+    row.remove()
+  })
+  const stop = installDecisionContents(window)
+  onTestFinished(stop)
+
+  // Act
+  moveTo([-500, 60, 700])
+  window.dispatchEvent(new Event('scroll'))
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  // The second link of the row stands 246px to 446px in: its middle, 346px, less half the row's 356px is 168px
+  expect([markedOf(links), markedOf(rowLinks), track.scrollLeft]).toEqual([
+    ['second'],
+    ['second'],
+    168,
+  ])
 })

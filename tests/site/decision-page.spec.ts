@@ -462,6 +462,90 @@ test(
   },
 )
 
+// protects=the page decision's Scrollspy shows its mark move on a phone and a tablet, where no column stands beside the
+// article (#844, pr832-dr-102: the contents stood above the article and scrolled away, so the mark moved unseen);
+// fails_when=the contents scroll away with the page, the marked link stands out of the row's view, or a link brings its
+// heading up under the row; no_claim=the look of the mark, which the test of 1280px reads
+test('below 64rem the contents stand as a row stuck under the top bar that marks the part on screen as the page scrolls, its marked link in view, and a press on a link brings its heading up under the row: at 390 and 768px (#844)', async ({
+  page,
+}) => {
+  // Arrange
+  const seen: Record<string, string[]> = {}
+  const row = page.locator('.decision-contents-row')
+
+  // Act
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto(PAGE_DECISION_ADDRESS)
+    // Each block rises 28px over the first second after a load: the headings stand where a press puts them once it has ended
+    await waitForArrivalToEnd(page)
+    const looks: string[] = []
+    // Three parts in turn, each heading brought just past its line
+    for (const id of ['sections-folded', 'what-does-not-differ', 'used-for']) {
+      const distance = await distanceToPart(page, id)
+      await page.evaluate((by) => {
+        scrollBy({ top: by, behavior: 'instant' })
+      }, distance)
+      looks.push(
+        await row.evaluate(async (nav) => {
+          // The mark and the row's scroll follow in the frame after the page's: two frames later they stand
+          await new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          )
+          const track = nav.querySelector('.section-track')
+          const marked = nav.querySelector('a[aria-current="location"]')
+          const trackBox = track?.getBoundingClientRect()
+          const markBox = marked?.getBoundingClientRect()
+          const isInView =
+            trackBox !== undefined &&
+            markBox !== undefined &&
+            markBox.left >= trackBox.left &&
+            markBox.right <= trackBox.right
+          return `${marked?.textContent.trim() ?? 'none'} at ${String(Math.round(nav.getBoundingClientRect().top))}px, ${isInView ? 'in view' : 'out of view'}`
+        }),
+      )
+    }
+    await row.getByRole('link', { name: 'Read' }).click()
+    // The page scrolls back up from Used for, so the heading comes down to its line from above
+    await expect
+      .poll(async () => Math.abs(await distanceToPart(page, 'read')))
+      .toBeLessThan(6)
+    const clearance = await page.evaluate(() => {
+      const band = document.querySelector('.decision-contents-row')
+      const heading = document.getElementById('read')
+      return Math.round(
+        (heading?.getBoundingClientRect().top ?? 0) -
+          (band?.getBoundingClientRect().bottom ?? 0),
+      )
+    })
+    // The heading stands clear of the band, and near it: 80px of scroll margin, less what the band takes
+    looks.push(
+      clearance >= 0 && clearance <= 64
+        ? 'Read lands under the row'
+        : `Read lands ${String(clearance)}px from the row`,
+    )
+    seen[String(width)] = looks
+  }
+  const isColumnShown = await page.locator('.decision-contents').isVisible()
+
+  // Assert
+  expect(seen).toEqual({
+    '390': [
+      'Sections folded at 64px, in view',
+      'What does not differ at 64px, in view',
+      'Used for at 64px, in view',
+      'Read lands under the row',
+    ],
+    '768': [
+      'Sections folded at 64px, in view',
+      'What does not differ at 64px, in view',
+      'Used for at 64px, in view',
+      'Read lands under the row',
+    ],
+  })
+  expect(isColumnShown).toBe(false)
+})
+
 // protects=the scrollspy follows a finger on a phone (#813); fails_when=a swipe's scroll leaves the mark where it was;
 // no_claim=WebKit's and Firefox's touch input, which Playwright cannot drive as a swipe
 test(
