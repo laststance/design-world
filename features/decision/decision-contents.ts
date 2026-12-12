@@ -237,7 +237,11 @@ export function installDecisionContents(browserWindow: Window): () => void {
     // One part carries the mark, in the column and in the row alike: the part on screen
     for (const { link, heading } of rows) {
       const isCurrent = heading === current
-      hasMoved ||= isCurrent !== link.hasAttribute('aria-current')
+      // A link that already shows what it should is left as it is, so that a frame that moves nothing writes nothing
+      if (isCurrent === link.hasAttribute('aria-current')) {
+        continue
+      }
+      hasMoved = true
       // The part on screen is marked, every other link unmarked
       if (isCurrent) {
         link.setAttribute('aria-current', PART_ON_SCREEN)
