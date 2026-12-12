@@ -163,6 +163,55 @@
   content: '';
 }
 
+/* Below 64rem no column stands beside the article, so the contents stand as a section track ("Section track") stuck
+   under the top bar, on a band of the top bar's own ground that the article passes under, and the column is not drawn:
+   above the article, a list of the contents scrolled away with the page, and its mark moved where no reader could see
+   it (#844, the review's `pr832-dr-102`). The row keeps its marked link in its middle as the mark moves
+   (`decision-contents.ts`). While the row stands the page's own scroll padding takes the band in (80px more than the
+   theme's), so that a heading or the switch a link brings up, and a link the keyboard reaches, land under the band and
+   never behind it; the scrollspy reads the same line. From 64rem the row is not drawn. */
+[data-decision-page] .decision-contents-row {
+  display: none;
+}
+
+@media (width < 64rem) {
+  [data-decision-page] .decision-contents {
+    display: none;
+  }
+
+  [data-decision-page] .decision-contents-row {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 10;
+    display: flex;
+    align-self: start;
+    padding-block: var(--space-8);
+    background: rgb(0 0 0 / 0.86);
+    backdrop-filter: blur(14px);
+    /* The band takes a press, so that none reaches the article that passes under it */
+    pointer-events: auto;
+  }
+
+  html:has([data-decision-page] .decision-contents-row) {
+    scroll-padding-top: calc(
+      var(--header-height) + var(--space-8) + var(--space-64) + var(--space-16)
+    );
+  }
+}
+
+/* The row's mark: the part on screen is the pill of the page's current place, lighter and underlined, as the switch's
+   current pill is, and white; never told by its colour alone. Its weight stays, so that no pill of the row moves. */
+.decision-page[data-decision-page]
+  .decision-contents-row
+  a.pill[aria-current='location'] {
+  background: var(--line-2);
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 6px;
+}
+
 /* The article is text to read at the measure; its first block starts where the contents do. A table stands at the
    column's width, wider than the measure, since its words stand in columns. Its cells are text to read too: Blume's
    13px small print is no size for a comparison. */

@@ -7,7 +7,7 @@ area: components
 otherNames:
   - 'Dock tile badge'
 describedAs:
-  - 'the red circle with a number on an app icon at the bottom of the Mac screen'
+  - 'the red circle with a number on a Mac app icon along the bottom of the screen'
   - 'a small count stuck to the corner of an icon in the row of apps'
   - 'the red dot that tells you mail is waiting before you even open the app'
   - "a number on the app's picture in the strip of icons that clears when you have read things"
@@ -71,6 +71,11 @@ read:
     publisher: 'Apple Developer Documentation'
     kind: 'Documentation'
     lookFor: "the string drawn in the tile's badging area, and how setting it empty removes the badge"
+  - title: 'Class: Dock'
+    url: 'https://www.electronjs.org/docs/latest/api/dock'
+    publisher: 'Electron'
+    kind: 'Documentation'
+    lookFor: "dock.setBadge, which writes a short string on the app's icon in the Dock, and dock.getBadge, which reads it back"
 see: []
 platform: desktop
 tier: 2
@@ -80,10 +85,11 @@ search:
     - red
     - circle
     - number
+    - mac
     - app
     - icon
+    - along
     - bottom
-    - mac
     - screen
     - small
     - count

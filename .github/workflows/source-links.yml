@@ -3,8 +3,11 @@ name: Source links
 # Checks every distinct external source URL cited under read or see across entries, decisions, systems and exhibitions,
 # and under the galleries and the picks' findIn. A bot wall's challenge in place of the page (Cloudflare's, AWS WAF's)
 # counts as not read: it passes only on a host that BOT_WALL_HOSTS of lib/source-links.ts names with the day a run met
-# its wall, the log names each such link, and on any other host it fails. Then it opens the page of every Japanese name
-# of an entry (namesJa) and checks that the page holds the name.
+# its wall, the log names each such link, and on any other host it fails; it also fails on a live entry with fewer than
+# two sources under Read that the run read. Then it opens the page of every Japanese name of an entry (namesJa) and
+# checks that the page holds the name. Last, it fetches again the pages whose runs of words the copy checks hold
+# (lib/vocab-design-runs.json, lib/namethatui-runs.json, no other page) and fails when one differs from the committed
+# file, naming the page; a page behind a bot wall that BOT_WALL_HOSTS names is named as not read.
 on:
   schedule:
     - cron: '23 4 * * 1'
@@ -37,3 +40,12 @@ jobs:
       - name: Check every Japanese name on its page
         if: ${{ !cancelled() }}
         run: pnpm names:check
+
+      # Runs after a failed check too: each check names its own failures, and a check that differs names each page
+      - name: Check the copy checks' hashes against the pages they hold
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          pnpm vocab:runs --check || status=1
+          pnpm namethatui:runs --check || status=1
+          exit "$status"
