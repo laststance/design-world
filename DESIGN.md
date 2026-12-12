@@ -1875,7 +1875,13 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   cards' answer line); a page whose
   parts a press opens below the window's top takes `overflow-anchor: none` (the avatar group, the outline view, the
   content chunks, the job log, the onboarding checklist); and a select whose list takes the focus as it opens keeps the page round
-  its button (`holdPageAroundPress` of `specimens/label-presses.ts`). Test: `tests/site/specimen-presses.spec.ts`, every
+  its button (`holdPageAroundPress` of `specimens/label-presses.ts`); the first focus of a popup that a press opens scrolls
+  only for a key (`handFocusWherePressed`, given by the specimen in place of Base UI's own, which focuses with no
+  `preventScroll`): the action sheet's first row stood below the window as the sheet slid in, and WebKit and Firefox
+  scrolled the page around the stage 503 to 645px to it, and Firefox 358px up to the cascader's first option (#850); and
+  a surface that an engine lays out again on a press keeps each row as tall at every width it may take (the HUD card's
+  Stop shortcut keeps its keys on a line of their own: WebKit laid the card out once more at a placement's width, where
+  they fitted beside the name, and the card scrolled to its end came back 8px under the finger, #851). Test: `tests/site/specimen-presses.spec.ts`, every
   specimen page by a mouse at 1280px and a finger at 390px in each state of `tests/site/specimen-press-states.ts`, with
   the proof of each state on a page built wrong in that one way.
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue
@@ -2041,7 +2047,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   stop of the menu bar extra's macro player (the pill, the ring, the disc) is one real button in every phase and is
   `aria-disabled` at Idle, so that Enter at Stopped, which takes the macro to Idle, leaves the focus on it (the review of
   round 3, `pr242-vl-102`). Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`
-  and `tests/site/menu-bar-extra.spec.ts`. A notice that is
+  and `tests/site/menu-bar-extra.spec.ts`. Only a focus that the pressed control held can fall: Safari gives a pressed
+  button no focus, so in WebKit the Fitts target and the feed's new items banner went with the focus on the page body
+  before the press as after it, while Enter on either hands it on in every engine (#850). The press sweep judges a fall
+  only where the control held the focus through its press (`noteFocusOfPress` of `tests/site/specimen-presses.ts`). A notice that is
   answered (a cookie notice's card, bar or dialog) hands the focus to the control that brings it back ("Cookie
   settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`, which `ConsentPage` calls
   once for all nine variants; a dialog gives the focus back to nothing where the notice ends, `finalFocus` false);

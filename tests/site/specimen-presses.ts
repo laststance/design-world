@@ -900,9 +900,63 @@ async function prepareToPress(
 }
 
 /**
+ * Notes whether the pressed control holds the focus through its press: it holds it as the press begins, or the press
+ * gives it the focus (the control a label draws counts for the label). A control that its press takes away can drop only
+ * a focus that it held (`DESIGN.md`, "Focus never falls to the page body"): Chromium and Firefox give a pressed button
+ * the focus, and Safari gives none, so in WebKit the Fitts target and the feed's new items banner went with the focus
+ * standing on the page body before the press as after it, where no person meets a focus that fell (#850). The mark is
+ * `data-press-held-focus` on the document's root, which {@link hasFocusFallen} reads.
+ *
+ * Called by {@link settleBefore} just before each press.
+ *
+ * @param index - The control's number.
+ */
+function noteFocusOfPress(index: number): void {
+  const pressed = document.querySelector(`[data-press-read="${String(index)}"]`)
+  const control =
+    pressed instanceof HTMLLabelElement ? pressed.control : pressed
+  const isPressed = (target: EventTarget | null): boolean =>
+    target !== null && (target === pressed || target === control)
+  const previous: unknown = Reflect.get(window, 'pressFocusWatch')
+  // The watch of the press before this one ends
+  if (previous instanceof AbortController) {
+    previous.abort()
+  }
+  const watch = new AbortController()
+  Reflect.set(window, 'pressFocusWatch', watch)
+  document.documentElement.toggleAttribute(
+    'data-press-held-focus',
+    isPressed(document.activeElement),
+  )
+  document.addEventListener(
+    'focusin',
+    (event) => {
+      // The press gave the pressed control the focus
+      if (isPressed(event.target)) {
+        document.documentElement.setAttribute('data-press-held-focus', '')
+      }
+    },
+    { capture: true, signal: watch.signal },
+  )
+}
+
+/**
+ * Says whether a press dropped the focus to the page body: the focus stands on the body now, and the pressed control held
+ * it through its press ({@link noteFocusOfPress}).
+ *
+ * @returns Whether a focus that the pressed control held fell to the page body.
+ */
+function hasFocusFallen(): boolean {
+  return (
+    isFocusOnBody() &&
+    document.documentElement.hasAttribute('data-press-held-focus')
+  )
+}
+
+/**
  * Reads where a control stands just before its press, with the pointer already on it (a mouse's hover has lifted or lit
- * it, as it does for a reader whose pointer comes to rest there), and notes what lies under the point
- * ({@link noteUnderPoint}).
+ * it, as it does for a reader whose pointer comes to rest there), notes what lies under the point
+ * ({@link noteUnderPoint}) and whether the control holds the focus ({@link noteFocusOfPress}).
  *
  * @param index - The control's number.
  * @param pointLeftPx - Where the press will be made, in px from the window's left.
@@ -916,6 +970,7 @@ async function settleBefore(
 ): Promise<EdgesOf> {
   await animationsEnd(600)
   noteUnderPoint(pointLeftPx, pointTopPx)
+  noteFocusOfPress(index)
   const box =
     document
       .querySelector(`[data-press-read="${String(index)}"]`)
@@ -1192,6 +1247,8 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   readAfterPress,
   readRested,
   isFocusOnBody,
+  noteFocusOfPress,
+  hasFocusFallen,
   leadsToAPlace,
   describedAs,
 ]
@@ -1599,7 +1656,7 @@ async function pressOne(context: PassContext, index: number): Promise<Outcome> {
   const restedPlace = await surface.windowPlace()
   // The focus is read once the control has gone and its animations are over, when a hand-over has had its time
   const isFocusDropped =
-    rested.isGone && (await inPage<boolean>(specimen, isFocusOnBody, []))
+    rested.isGone && (await inPage<boolean>(specimen, hasFocusFallen, []))
   // Only a state that puts the choice back clicks it back
   if (rules.putsChoicesBack) {
     await inPage<undefined>(specimen, restoreChoice, [])
