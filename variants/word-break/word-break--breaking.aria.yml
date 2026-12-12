@@ -26,7 +26,7 @@
     - text: also lowers the minimum width, so the bubble shrinks to fit the row and the string breaks inside it.
   - 'heading "word-break: break-all chops every word" [level=2]'
   - text: Send the summary to the front desk before noon.
-  - paragraph: Lines break wherever they run out, so ordinary words are cut as readily as the long one. Keep this for columns of identifiers, and never put it on the whole page.
+  - paragraph: Lines break wherever they run out, so ordinary words are cut as readily as the long one. Keep this for columns of identifiers, never for a page's running text.
   - 'heading "word-break: keep-all, for CJK text" [level=2]'
   - paragraph: normal
   - paragraph: 새로운 기능을 지금 사용해 보세요

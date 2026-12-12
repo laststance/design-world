@@ -13,7 +13,7 @@
     - text: The midpoint,
     - code: color-mix(in srgb)
   - paragraph:
-    - text: sRGB averages the raw channels, so blue and amber meet in a flat grey (about
+    - text: sRGB takes the mean of red, green and blue one by one, so blue and amber meet in a flat grey (about
     - code: "#888a86"
     - text: ), because the two sit on opposite sides.
   - heading "One colour, three ways of asking for it" [level=2]

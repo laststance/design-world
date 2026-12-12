@@ -2,9 +2,9 @@
   <h1>Outline color</h1>
   <p class="lead">
     The colour that draws boundaries, named as a role and split in two: a strong
-    value for edges that must be seen and a weak value for dividers that only
-    hint at structure. Every card below sits on the same dark surface and has
-    the same fill.
+    value for an edge a reader has to find, such as a field's, and a weak one
+    for dividers that only group things. Every card below sits on the same dark
+    surface and has the same fill.
   </p>
   <div class="grid">
     <section class="cell wide">
@@ -94,8 +94,8 @@
           <p class="note">
             <code class="whole">outline</code> at 4.67:1 against the card fill.
             Every edge can be seen, and every edge shouts. A card holds several
-            elements of its own, so it does not need the value kept for edges
-            that must be seen.
+            elements of its own, so it does not need the value kept for edges a
+            reader must find.
           </p>
         </div>
         <div class="choice-pane is-outline-weak">
@@ -157,7 +157,7 @@
       <p class="note">
         Where the edge is the only thing that marks a field or a check box, WCAG
         2.2 asks 3:1 against the colour next to it. The weak value loses the
-        field. The strong value is the one held to that ratio.
+        field. The strong value is chosen to clear that 3:1.
       </p>
     </section>
     <section class="cell">
@@ -252,8 +252,8 @@
       <p class="note">
         A drawing, not a control. The ring is the CSS property
         <code class="whole">outline-color</code> set to the strong token, so the
-        value that draws a field edge also draws the ring. A ring nobody can see
-        is a control nobody can use.
+        value that draws a field edge also draws the ring. If the ring cannot be
+        seen, a keyboard user cannot tell which control has the focus.
       </p>
     </section>
   </div>

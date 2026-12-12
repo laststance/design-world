@@ -34,7 +34,7 @@
       - listitem: Invoices
       - listitem: Reports
     - text: Invoices Filter panel · content Footer · shell
-  - paragraph: What every destination needs is in the frame. A filter panel that two screens use belongs in the content region, because a thing in the shell is promised to every screen.
+  - paragraph: "What every destination needs is in the frame. The Invoices page's filter panel is content: only some screens need it, and whatever the shell holds, every screen shows."
   - heading "Shell on a phone" [level=2]
   - 'img "Phone showing Invoices inside a shell: a header, the Invoices content and a bottom bar of Inbox, Bills and More"': Header Invoices Inbox Bills More
   - 'img "The same phone showing Inbox inside the same shell: the same header and bottom bar, the Inbox content"': Header Inbox Inbox Bills More

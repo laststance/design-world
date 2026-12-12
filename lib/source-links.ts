@@ -89,11 +89,13 @@ interface BotWallHost {
  * fails the run, so that a new wall is seen and either added here with its day or the source replaced (#468). Before,
  * a Cloudflare challenge passed on any host, a dead page behind one too. The records of the days: land-book.com in
  * #441, dribbble.com (AWS WAF, a `202` with no body) in the audit of #468, pageflows.com in run 48818116792 of the Source
- * links workflow (its wall comes and goes: run 48812278857 an hour before read its 7 pages), and the other three in run
- * 48812278857, whose runner met Cloudflare on every one of NameThatUI's 113 addresses.
+ * links workflow (its wall comes and goes: run 48812278857 an hour before read its 7 pages), the other three in run
+ * 48812278857, whose runner met Cloudflare on every one of NameThatUI's 113 addresses, and docs.blender.org in run
+ * 48950465922 (#867; runs 48945554486 and 48946438390 an hour before read its page).
  */
 export const BOT_WALL_HOSTS: readonly BotWallHost[] = [
   { host: 'design.tutsplus.com', seen: '2026-12-12' },
+  { host: 'docs.blender.org', seen: '2026-12-12' },
   { host: 'dribbble.com', seen: '2026-12-09' },
   { host: 'land-book.com', seen: '2026-12-09' },
   { host: 'namethatui.com', seen: '2026-12-12' },

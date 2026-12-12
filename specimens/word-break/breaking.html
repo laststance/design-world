@@ -1,9 +1,9 @@
 <main class="sp" id="sp-top">
   <h1>Word break</h1>
   <p class="lead">
-    Whether a long unbroken string may split inside a word instead of running
-    past the edge of its box, and where the split may happen. The strings below
-    are invented. The dashed outline is the box.
+    Whether a long string with no spaces may be cut inside a word, so that it
+    stays in its box and does not spill out, and where the cut may fall. The
+    strings below are invented. The dashed outline is the box.
   </p>
   <div class="grid">
     <section class="cell wide">
@@ -53,8 +53,8 @@
             Send quarterly_summary_final_export to the front desk.
           </div>
           <p class="note">
-            A last resort: only the word that cannot fit on a line of its own is
-            split. Every other word stays whole.
+            A last resort: a word is split only when it is too long for a whole
+            line. Every other word stays whole.
           </p>
         </div>
         <div class="choice-pane is-wrap-anywhere">
@@ -110,8 +110,8 @@
       </div>
       <p class="note">
         Lines break wherever they run out, so ordinary words are cut as readily
-        as the long one. Keep this for columns of identifiers, and never put it
-        on the whole page.
+        as the long one. Keep this for columns of identifiers, never for a
+        page's running text.
       </p>
     </section>
     <section class="cell wide">

@@ -13,11 +13,11 @@
   - paragraph: The kettle clicked off and the whole kitchen smelled of
   - paragraph: toast.
   - text: Column 1 Column 2
-  - paragraph: Three lines of the second paragraph fit and one word is left over. It starts column 2 (amber) with nothing above it and nothing after it.
+  - paragraph: Three lines of the second paragraph fit and one word is left over. That word alone opens column 2 (amber), and the paragraph ends with it.
   - 'heading "The web sense: one word on the last line" [level=2]'
   - group "A paragraph whose last line holds one word":
     - paragraph: The kettle clicked off and the whole kitchen slowly filled with the smell of toast.
-  - paragraph: "Without columns there is nothing to be stranded at the top of, so on the web the word usually means this: a paragraph whose last line holds one lonely word."
+  - paragraph: "With no columns there is no next column for a line to start, so on the web the word usually means this: a paragraph whose last line holds one lonely word."
   - heading "Last two words tied with a no-break space" [level=2]
   - group "The same paragraph with its last two words kept together":
     - paragraph: The kettle clicked off and the whole kitchen slowly filled with the smell of toast.
@@ -27,8 +27,8 @@
   - paragraph:
     - text: A no-break space binds the last words.
     - code: "text-wrap: pretty"
-    - text: asks the browser to avoid a short last line and
+    - text: lets the browser rewrap a paragraph so that its last line is not one word, and
     - code: balance
     - text: evens out a short heading.
     - code: widows
-    - text: sets the minimum for columns and pages. Do not distort the paragraph to save one word.
+    - text: sets the minimum for columns and pages. Never squeeze the letters or reword a sentence just to pull one word back.

@@ -15,10 +15,10 @@ const NAME_RULES = { isRequired: true, maxLength: 40, noun: 'project name' }
 const NOTE_RULES = { isRequired: false, maxLength: 80, noun: 'note' }
 
 /**
- * Inline edit, Project details: a made-up regatta project with two values that read as text and become an input in the
- * same place. The project name cannot be empty; the note can, and starts empty. A click, Enter or F2 opens the input,
- * Enter or Save keeps the change, Escape or Cancel throws it away, and leaving the input keeps it. A kept change takes a
- * moment to save, then shows a Saved mark. A line under each row says each step in words. Nothing is stored.
+ * Inline edit, Project details: a made-up regatta project with two values shown as text that each turn into an input
+ * where they stand. The project name cannot be empty; the note can, and starts empty. A click, Enter or F2 opens the
+ * input, Enter or Save keeps the change, Escape or Cancel throws it away, and leaving the input keeps it. A kept change
+ * takes a moment to save, then shows a Saved mark. A line under each row says each step in words. Nothing is stored.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `inline-edit--project-details`. The
  * state a specimen starts in makes no difference here, so it takes no props.

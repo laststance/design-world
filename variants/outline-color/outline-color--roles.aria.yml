@@ -32,7 +32,7 @@
       - text: With
       - code: outline
       - text: ", 5.12:1"
-  - paragraph: Where the edge is the only thing that marks a field or a check box, WCAG 2.2 asks 3:1 against the colour next to it. The weak value loses the field. The strong value is the one held to that ratio.
+  - paragraph: Where the edge is the only thing that marks a field or a check box, WCAG 2.2 asks 3:1 against the colour next to it. The weak value loses the field. The strong value is chosen to clear that 3:1.
   - heading "Black at 12 percent, two surfaces" [level=2]
   - group "The same translucent edge on a light and on a dark surface":
     - paragraph: Light surface
@@ -77,4 +77,4 @@
   - paragraph:
     - text: A drawing, not a control. The ring is the CSS property
     - code: outline-color
-    - text: set to the strong token, so the value that draws a field edge also draws the ring. A ring nobody can see is a control nobody can use.
+    - text: set to the strong token, so the value that draws a field edge also draws the ring. If the ring cannot be seen, a keyboard user cannot tell which control has the focus.

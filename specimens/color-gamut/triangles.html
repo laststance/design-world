@@ -1,10 +1,10 @@
 <main class="sp" id="sp-top">
   <h1>Color gamut</h1>
   <p class="lead">
-    The set of colours a space or a screen can actually produce. A value can be
-    legal CSS and still be impossible on the screen in front of you. The diagram
-    draws the three common triangles inside the area of all colours a person can
-    see. Pick one to see how it sits.
+    The range of colours that a colour space, or a screen, is able to show. A
+    value can be legal CSS and still be impossible on the screen in front of
+    you. The diagram draws the three common triangles inside the area of all
+    colours a person can see. Pick one to see how it sits.
   </p>
   <fieldset class="choice">
     <legend>Triangle to light up</legend>
@@ -33,7 +33,7 @@
         class="diagram"
         viewBox="0 0 160 180"
         role="img"
-        aria-label="A chromaticity diagram: a horseshoe-shaped outline of every colour a person can see, with three triangles inside it, sRGB the smallest, Display P3 larger and Rec. 2020 the largest"
+        aria-label="A chromaticity diagram: a horseshoe-shaped outline holding all the colours human eyes see, with three triangles inside it, sRGB the smallest, Display P3 larger and Rec. 2020 the largest"
       >
         <path
           class="locus"
@@ -57,13 +57,13 @@
         <li><span class="key k-locus"></span>All visible colours</li>
       </ul>
       <p class="note mode m-srgb">
-        sRGB is the triangle the web assumed for about twenty years: the
-        smallest of the three, and one that nearly every colour display can
+        For about twenty years the web drew its colours from the sRGB triangle:
+        the smallest of the three, and one that nearly every colour display can
         show.
       </p>
       <p class="note mode m-p3">
-        Display P3 is the same shape pushed out toward the reds and greens. Only
-        a screen with that range shows all of it.
+        Display P3 stretches the sRGB triangle further toward red and green.
+        Only a screen with that range shows all of it.
       </p>
       <p class="note mode m-rec">
         Rec. 2020 reaches further still. A colour written in it is not
@@ -166,9 +166,9 @@
         >
         <p class="cap">
           Wide gamut is decoration, never information: the meaning is in the
-          word and the icon, and the extra vividness is a bonus. A status that
-          is only distinguishable as a more vivid red on a good laptop is broken
-          everywhere else.
+          word and the icon, and the extra vividness is a bonus. If the only
+          sign of a status is a brighter red on a fine laptop, every other
+          screen loses it.
         </p>
       </div>
     </section>

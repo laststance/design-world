@@ -1,10 +1,11 @@
 <main class="sp" id="sp-top">
   <h1>Color stop</h1>
   <p class="lead">
-    A colour pinned at a position along a gradient. Everything between two stops
-    is blended, and everything before the first or after the last is flat. A
-    bare percentage between two stops is a hint that moves where they mix half
-    and half. Pick a gradient and read where its stops sit.
+    One colour of a gradient and the place along its line where that colour is
+    reached. The strip blends from stop to stop, and keeps the nearest stop's
+    colour before the first stop and past the last. A bare percentage between
+    two stops is a hint that moves where they mix half and half. Pick a gradient
+    and read where its stops sit.
   </p>
   <fieldset class="choice">
     <legend>Gradient</legend>
@@ -59,15 +60,15 @@
         <div
           class="strip s-three"
           role="img"
-          aria-label="A strip from blue through pink at the middle to amber"
+          aria-label="A strip from blue through amber at the middle to pink"
         ></div>
         <div class="marks" aria-hidden="true">
           <span class="mark first" style="left: 0%">blue 0%</span>
-          <span class="mark" style="left: 50%">pink 50%</span>
-          <span class="mark last" style="left: 100%">amber 100%</span>
+          <span class="mark" style="left: 50%">amber 50%</span>
+          <span class="mark last" style="left: 100%">pink 100%</span>
         </div>
         <pre class="code">
-linear-gradient(90deg, #1d63d2 0%, #c0459b 50%, #f2b23a 100%)</pre>
+linear-gradient(90deg, #1d63d2 0%, #f2b23a 50%, #c0459b 100%)</pre>
         <p class="note">
           Each colour has a position. Moving the middle stop to 20% would
           shorten the first blend and lengthen the second.
@@ -91,9 +92,10 @@ linear-gradient(90deg,
   #1d63d2 0 25%, #f2b23a 25% 50%,
   #c0459b 50% 75%, #1d63d2 75% 100%)</pre>
         <p class="note">
-          Two stops at one position leave no room to blend: a hard edge. The
-          double-position shorthand writes a colour with both of its edges at
-          once, which is how stripes and segmented meters are made.
+          Two stops at one position leave no room to blend: a hard edge. Two
+          positions after one colour, as in 25% 50%, give it a solid band from
+          the first to the second; stripes and segmented meters are made this
+          way.
         </p>
       </div>
       <div class="demo mode m-hint">
@@ -109,9 +111,9 @@ linear-gradient(90deg,
         </div>
         <pre class="code">linear-gradient(90deg, #1d63d2, 30%, #f2b23a)</pre>
         <p class="note">
-          The hint is no stop and has no colour. The strip still runs between
-          the same two colours, but reaches the half and half mixture in the
-          first third, so the blue gives way early.
+          The hint is no stop and has no colour. Blue and amber are still the
+          only colours, but their even mix now falls at 30% instead of halfway,
+          so the strip turns amber sooner.
         </p>
       </div>
       <div class="demo mode m-back">
@@ -141,8 +143,9 @@ linear-gradient(90deg,
         <p class="caption">Harbour mornings</p>
       </div>
       <p class="note">
-        A scrim is two or three stops chosen so that the dimming is heaviest
-        exactly where the text sits. The stops are now part of the component.
+        The scrim's stops leave the top of the photo clear and reach their
+        darkest behind the caption. Move them and the caption is lost, so they
+        belong to the component.
       </p>
     </section>
   </div>
@@ -357,7 +360,7 @@ linear-gradient(90deg,
     background: linear-gradient(90deg, #1d63d2, #f2b23a);
   }
   .sp .s-three {
-    background: linear-gradient(90deg, #1d63d2 0%, #c0459b 50%, #f2b23a 100%);
+    background: linear-gradient(90deg, #1d63d2 0%, #f2b23a 50%, #c0459b 100%);
   }
   .sp .s-hard {
     background: linear-gradient(

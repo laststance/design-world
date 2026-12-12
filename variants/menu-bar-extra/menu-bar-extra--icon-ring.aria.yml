@@ -1,6 +1,6 @@
 - main:
   - heading "Icon ring" [level=1]
-  - paragraph: The state and the stop are one ring at the right end of the menu bar. Its words open under it for a few seconds after a change, and while you hover it or focus it.
+  - paragraph: The state and the stop are one ring at the far right of the menu bar. Its words open under it for a few seconds after a change, and while you hover it or focus it.
   - region "A screen with a menu bar along its top":
     - paragraph: Step 3 of 8 · Renaming invoices
     - button "Steps panel"

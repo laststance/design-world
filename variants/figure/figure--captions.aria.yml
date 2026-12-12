@@ -59,7 +59,7 @@
   - 'heading "Decoration: no figure" [level=2]'
   - paragraph: A picture that only decorates has empty alt text and no caption. It needs no figure, because nothing in the text points at it.
   - 'heading "Moved aside: the caption goes along" [level=2]'
-  - paragraph: The staff gauge in Figure 5 was read at low water on the day the survey began. If the picture moves to the top of the page or into a side column, this sentence still reads, because it names the figure by its number and not by its place.
+  - paragraph: Figure 5 shows the tide gauge at Gannet Point on the first morning of the count. Wherever the layout puts the picture, above this paragraph or beside it, this sentence still reads, because it names the figure by its number and not by its place.
   - figure "Figure 5. Gannet Point at low water.":
     - img "The lighthouse seen from the water"
     - text: Figure 5. Gannet Point at low water.

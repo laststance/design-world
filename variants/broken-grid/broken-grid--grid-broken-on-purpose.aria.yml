@@ -12,8 +12,8 @@
   - group "Three cards, the middle one a few pixels off its tracks": A B C
   - paragraph: The middle card lands a few pixels off its tracks. Nothing says it is meant, so it reads as an error. What matters is not how far a block moves but whether the grid stays legible.
   - 'heading "Uneven columns: not broken" [level=2]'
-  - group "A wide column beside a narrow one": Wide Narrow
-  - paragraph: A wide column beside a narrow one, with nothing overlapping and nothing off its track. That is uneven columns, and it breaks no rule.
+  - group "Two columns of unequal width, one wide and one narrow": Wide Narrow
+  - paragraph: Two columns of unequal width, with nothing overlapping and nothing off its track. That is uneven columns, and it breaks no rule.
   - 'heading "Too much: no grid left to break" [level=2]'
   - img "Five shapes piled over one another with no tracks to read"
   - paragraph: When every block overlaps another, the eye finds no structure to be surprised by. The page reads as unresolved, not as composed.
@@ -26,4 +26,4 @@
     - text: decides which wins. It is set on purpose, never found out afterwards.
   - heading "The eye and the source disagree" [level=2]
   - group "Three blocks whose visual order differs from their source order": Eye 2 Source 1 Eye 3 Source 2 Eye 1 Source 3
-  - paragraph: What looks like one order is read in another by the keyboard and the screen reader, which follow the source. Check the reading order; do not assume it.
+  - paragraph: The eye takes one order, while Tab and a screen reader take the order of the source. Check the reading order; do not assume it.

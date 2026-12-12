@@ -37,7 +37,7 @@
         - paragraph: "A mouse button or a finger is down on a row: its surface is at its lightest until it is let go."
       - listitem:
         - heading "Destructive row" [level=3]
-        - paragraph: The choice that destroys something has rose words and stands at the top of the list, away from Cancel.
+        - paragraph: The choice that destroys something has rose words and stands first, as far from Cancel as a row can be.
       - listitem:
         - heading "Disabled row" [level=3]
         - paragraph: A row that cannot be used now is dim and says why. It stays in the list and keeps its place for the arrow keys, and pressing it does nothing.

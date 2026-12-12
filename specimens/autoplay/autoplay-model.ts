@@ -71,8 +71,8 @@ type ClipAction =
 
 /**
  * Builds the state a page load leaves: what the autoplay policy lets the request start, and whether the reader asked for
- * less motion. A muted request is granted; a request with sound is refused, because sound needs a click, a tap or a key
- * press first; and a reader who asked for less motion is given a clip that waits.
+ * less motion. A muted request is granted; a request with sound is refused, because sound waits for the reader to click,
+ * tap or press a key first; and a reader who asked for less motion is given a clip that waits.
  *
  * The reducer calls it when the page loads and when a different request is chosen.
  *
