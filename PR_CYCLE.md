@@ -10,16 +10,16 @@ is taken on, the step asks **what does this do for a person who is looking for a
 a "Purpose:" line, step 2 makes each choice the issue leaves open by it, step 3's template asks it of the pull request,
 step 4 lets a check leave only for it, and steps 5 and 7 make a review finding an issue only when it passes it.
 
-| Step | What                                              | Who                                         |
-| ---- | ------------------------------------------------- | ------------------------------------------- |
-| 1    | Spec: `/spec` files the issue                     | The author                                  |
-| 2    | Implement: `/pstack:poteto-mode` builds the issue | The author                                  |
-| 3    | Open the pull request: `/gstack-ship`             | The author; CI runs the checks              |
-| 4    | Merge, through the merge queue                    | The author, once every check of CI is green |
-| 5    | Production QA, after the deploy                   | CI (mechanical), the author (visual)        |
-| 6    | Record the visual review                          | The author, with `pnpm qa:record`           |
-| 7    | Close every finding                               | The author, in a pull request               |
-| 8    | Version: the round over the whole site, then tag  | The author, with `pnpm qa:release`          |
+| Step | What                                                  | Who                                         |
+| ---- | ----------------------------------------------------- | ------------------------------------------- |
+| 1    | Spec: `/spec` files the issue                         | The author                                  |
+| 2    | Implement: `/pstack:poteto-mode` builds the issue     | The author                                  |
+| 3    | Open the pull request: `/gstack-ship`                 | The author; CI runs the checks              |
+| 4    | Merge, through the merge queue                        | The author, once every check of CI is green |
+| 5    | Production QA, after the deploy                       | CI (mechanical), the author (visual)        |
+| 6    | Record the visual review                              | The author, with `pnpm qa:record`           |
+| 7    | Close every finding                                   | The author, in a pull request               |
+| 8    | Version: a round on the commit to be tagged, then tag | The author, with `pnpm qa:release`          |
 
 Production is this project's staging. A merge to `main` is the production deploy, and the production QA (step 5) judges
 the real site after it. Ahead of the merge, CI is the gate: a pull request merges only when every check of its CI is
@@ -339,7 +339,8 @@ Each page it opens is a request that Vercel bills, so a deploy asks production o
   loads in two windows of one engine, where three engines in four windows made 1,644.
 - **Once a week** (Sunday), **and when the workflow is started by hand:** the whole sitemap and every
   specimen page, in the three engines and the four windows: 13,776 page loads on 2026-12-11, which a daily run made seven
-  times a week. So does `pnpm qa:production` on a machine, and it is run before a version (step 8).
+  times a week. So does `pnpm qa:production` on a machine. Before a version the workflow is started by hand on the
+  round's commit (step 8): the release gate sees the workflow's run, and a machine's run it cannot.
 - The jobs check out the commit the status is of. The plan job hands the page jobs the engines of its scope, and one job
   for each of those engines and each share (4 shares) opens its part of the plan, in the windows of the scope. The last
   job reads the plan, so that a share of an engine of the scope that did not report fails the run, finds the pull
@@ -488,10 +489,75 @@ reason.
 
 ## 8. Version
 
-Before a version's tag:
+A version is tagged on a commit that one round of the four reviews looked at: the round opens a share of the site that
+holds every page type and every area, it looks at one commit, and between that commit and the tag stands the version's
+own record and nothing else. Version 1 was first tagged before these rules (#510): each of its four reviews opened about
+50 of 1,145 pages, on a commit nine merges before the tag.
 
-1. One round of the four reviews over the whole deployed site (the pages of step 5, for every area), and one run of
-   `pnpm qa:production` over the whole sitemap.
+### The round's pages
+
+Each of the four reviews of step 5 opens every page of one list, at 390, 768 and 1280 px in Chromium, and in Firefox
+and WebKit where a press, a tap, the keyboard or the focus is judged. The round is planned in parts of about 40 pages,
+as the rounds of merged pull requests are. The list:
+
+1. The fixed sample of step 5 (`fixedSample` in `scripts/production-plan.ts`): every page of the sitemap that is no
+   entry, which is every page type but the entry page (the home page, the Atlas, each area's index, the A to Z index,
+   the Variants index, the Decisions index and every decision, the Galleries page and every pick, the Exhibitions index
+   and every exhibition, the Systems index and every system, About, For agents, the Changelog and the Licence), and each
+   area's first and last entry by address, each with the specimen page of every variant.
+2. A draw of each area's other entries: one in ten of the area's entries, rounded up and at least two, those whose
+   SHA-256 of `v<N>:<the entry's address>` is lowest, each with the specimen page of every variant.
+3. The pages of each merged pull request that still carries `qa: visual pending` when the round is planned, as step 5
+   names them: one look serves both, and their records (step 6) come from the round.
+4. Opened on pages of the list: the 404 page (an address that is no page), the search dialog (a word that finds
+   something and a word that finds nothing) and the menu below 64rem.
+
+`pnpm qa:release <N> --round` prints the pages of 1 and 2, from the checkout's catalog and production's sitemap: anyone
+who runs it again on the same commit gets the same list. The version's file holds the pages its round opened
+(`pages`), and `pnpm qa:release <N>` fails while that list lacks a page of the round.
+
+On 2026-12-12 (464 entries in 13 areas, 635 variants: 1,148 pages with the specimen pages) the list of version 1 is 229
+pages: 49 that are no entry, 82 entries (26 first and last, 56 drawn) and their 98 specimen pages, a fifth of the site.
+Why that many:
+
+- Every page type and every area is in it, so that a fault of a shared template or of the theme shows on each.
+- The draw is a share of every area, so that a fault that one cause leaves on many specimens shows in it: a fault on
+  one entry in ten escapes the 56 drawn entries with a chance of 0.9^56, about 0.3 %, and a fault on one entry in twenty
+  with 0.95^56, about 6 %. The pages that pull requests changed since the last version and no round saw are not listed
+  apart: the three rounds after the audit of version 1 opened 427 pages and left 3,008 of their pull requests' pages
+  out, so such a list is most of the site, and the draw samples it as it samples the rest.
+- Each request to production is billed (step 5). A page costs about twelve page loads (four reviews at three widths),
+  more where a press is judged in two more engines: 229 pages are about 2,800 to 3,600 loads, a quarter of one whole run
+  of Production QA (13,776 on 2026-12-11), once a version, and about 24 reviewer runs (six parts, four reviews each). The
+  whole site would be 13,776 loads in Chromium alone, as many as a whole run of Production QA, and about 116 reviewer
+  runs, several windows of the account's five-hour usage limit.
+
+### The round's commit
+
+1. The round looks at one commit of `main`, the round's commit, which production serves while it runs. The planner asks
+   for `main`'s head when the round starts and when it ends, and both are the round's commit, built for production
+   (`gh api repos/laststance/design-world/commits/main`). A merge while the round runs is looked at again as a fix is
+   (3).
+2. Between the round's commit and the tag stands one merge: the version's record, `reviews/v<N>.json` and the version's
+   row of `CHANGELOG.md`, which change the page `/changelog` by that row and no other page (`lib/changelog.ts` and its
+   tests hold the row). The tag stands on that merge. So the row's Commit, written before the merge, is the round's
+   commit, the tag's parent.
+3. A fix that a finding of the round needs is filed (step 7) and merged, and the four reviews look again, on its
+   commit, at the pages it changed: those of its files (`changedPages` in `scripts/production-plan.ts`) and, when it
+   changes a file that shapes every page and names no page of its own, the whole fixed sample. Merge every fix first and
+   look once, on the last one's commit, which becomes the round's commit; that look's findings join the version's file.
+   A page that no fix changed stands as the round saw it.
+4. Production QA's whole run (step 5) is the workflow started by hand once the round's last fix has merged
+   (`gh workflow run production-qa.yml`), so that it stands on the round's commit.
+5. `pnpm verify` runs whole on the commit the tag stands on, after the record's merge, since the build and the tests
+   read `CHANGELOG.md`. Its log, with its exit status, is kept.
+6. `pnpm qa:release <N>` fails when `main`'s head does not follow the round's commit, or the commit of Production QA's
+   newest whole run, with the version's record alone between them. A merge that changes another file (a fix for
+   `pnpm verify` or for the gate) is looked at again as in 3, and the record is written again on its commit.
+
+### Before the tag
+
+1. The round (above), and Production QA's whole run on the round's commit.
 2. No merged pull request still carries `qa: visual pending`.
 3. No finding is open.
 4. Every workflow of `main` is green. A pull request runs E2E's Chromium project alone, and E2E's other four projects,
@@ -499,12 +565,13 @@ Before a version's tag:
    looked at. Start Production QA by hand (`gh workflow run production-qa.yml`) when its weekly whole run is older than
    7 days. A red one is fixed first. No check is removed or weakened to make it green; a check that does not serve the
    purpose leaves only as step 4 says.
-5. The version's file is written: `reviews/v<N>.json`. It holds the round's date and commit, the four counts, and every
-   finding of the version, each with its status (`open`, `fixed`, `fixed-with-rule` or `declined`) and its closing
-   fields: `fixedBy` (the pull request that fixed it), `rule` (`heading` of `DESIGN.md`, and `test`, the test file, or
-   `null` with `untested` saying why the rule cannot be measured) or `reason`. `lib/review-record.test.ts` holds the
-   shape. The `CHANGELOG.md` row of the version takes its four counts from this file.
-6. Run `pnpm qa:release <N>`. It asks GitHub (`gh`) for merged pull requests that still carry the label; for the runs of
+5. The version's file is written: `reviews/v<N>.json`. It holds the round's date and commit, the pages it opened
+   (`pages`), the four counts, and every finding of the version, each with its status (`open`, `fixed`,
+   `fixed-with-rule` or `declined`) and its closing fields: `fixedBy` (the pull request that fixed it), `rule` (`heading`
+   of `DESIGN.md`, and `test`, the test file, or `null` with `untested` saying why the rule cannot be measured) or
+   `reason`. `lib/review-record.test.ts` holds the shape. The `CHANGELOG.md` row of the version takes its four counts
+   from this file, and its Commit is the file's commit. The file and the row merge together, as the record (above).
+6. `pnpm qa:release <N>` is the gate. It asks GitHub (`gh`) for merged pull requests that still carry the label; for the runs of
    every workflow of `.github/workflows/` (`REQUIRED_WORKFLOWS` of `scripts/release-gate.ts`: the eight of the merge
    queue by their runs of the commit at `main`'s head, the others by their newest runs on `main`), and
    names a workflow with no run, with only cancelled or skipped runs, still running, red, or, for Source links and for
@@ -512,8 +579,11 @@ Before a version's tag:
    Production QA (the whole sitemap, on its schedule or started by hand) count on their own, so that a green run of a
    part never hides a red run of the whole; for the open issues (a version ships with none); and for the merged pull requests, which
    each `fixedBy` of `reviews/v<N>.json` must be. It names each problem and fails when there is one. It also fails when
-   `reviews/v<N>.json` is missing or has an open finding. It cannot see `pnpm verify`, and its last line says so: run it
-   on the commit to be tagged.
+   `reviews/v<N>.json` is missing, has an open finding, lists no `pages` or lacks a page of the round, or when its
+   commit or the commit of Production QA's newest whole run does not stand for `main`'s head ("The round's commit",
+   6). It cannot see `pnpm verify`, and its last line says so.
+7. Once the record has merged: `pnpm verify` whole on `main`'s head, then `pnpm qa:release <N>` there, then the tag
+   `v<N>` on that commit.
 
 The tests keep the files honest. They fail on a wrong shape, an id used twice, a count that is not the number of
 findings, a `fixed-with-rule` whose heading `DESIGN.md` does not have or whose test file does not exist, a `declined`
@@ -529,6 +599,7 @@ with no reason, and an `open` finding in a version that `CHANGELOG.md` lists.
 | The comment, the label and their rules    | `scripts/qa-report.ts`, `scripts/pull-request-qa.ts`   |
 | Recording a visual review                 | `scripts/qa-record.ts`, `lib/review-record.ts`         |
 | The release gate                          | `scripts/qa-release.ts`, `scripts/release-gate.ts`     |
+| A version's round of pages, and its draw  | `versionRoundPages` of `scripts/release-gate.ts`       |
 | The version files                         | `reviews/v<N>.json`, read by `lib/review-record.ts`    |
 | The checklist of a pull request           | `.github/pull_request_template.md`                     |
 | The pre-gate's list of root files         | `.gstack/pregate.json`                                 |

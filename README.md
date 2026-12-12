@@ -42,6 +42,7 @@ pnpm live             # ask the production site what it answers (the Live workfl
 pnpm qa:production    # open every page of the deployed site in three engines in four windows, 768 px both ways (the whole sitemap, weekly in CI; after each production deploy a workflow opens a plan of it in Chromium at 390 and 1280 px)
 pnpm qa:record 73 review.json  # record the visual review of merged pull request 73
 pnpm qa:release 3     # the gate before version 3's tag: visual reviews recorded, fixes merged, every workflow green on main, no open issue
+pnpm qa:release 3 --round  # the pages of version 3's round (PR_CYCLE.md, step 8), one to a line
 ```
 
 Run by hand, `pnpm preview` serves at `http://localhost:4321`, which answers on `localhost` and not on `127.0.0.1`.
@@ -648,9 +649,10 @@ off. A finding that is a class of fault changes `DESIGN.md` in the pull request 
 `reviews/v<N>.json` has an open finding or a `fixedBy` that is no merged pull request, a workflow of
 `.github/workflows/` is not green on `main` (the eight of the merge queue by their runs of `main`'s head, the others by
 their newest run on `main`; the daily whole run of E2E and the weekly whole run of Production QA count on their
-own, and the weekly runs of Production QA's whole sitemap and of the link check must be 7 days old at most), or an
-issue is open. It
-cannot see `pnpm verify`, and says so.
+own, and the weekly runs of Production QA's whole sitemap and of the link check must be 7 days old at most), an
+issue is open, the version's file lacks a page of its round (`pnpm qa:release <version> --round` lists them), or
+`main`'s head does not follow the round's commit and Production QA's newest whole run with the version's record alone
+between them (`PR_CYCLE.md`, step 8). It cannot see `pnpm verify`, and says so.
 
 ## The branch rule of main
 

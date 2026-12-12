@@ -124,6 +124,27 @@ test('reads a version file with its four counts and each finding in the way it s
   expect(record.counts['design-review']).toBe(2)
 })
 
+test('reads the pages a version round opened, which the release gate holds to the round, and refuses an empty list of pages', () => {
+  // Arrange
+  const withPages = JSON.stringify({
+    ...SOUND_VERSION,
+    pages: ['/', '/atlas/components/drawer', '/specimens/drawer--push'],
+  })
+  const withNoPage = JSON.stringify({ ...SOUND_VERSION, pages: [] })
+
+  // Act
+  const record = parseVersionRecord('reviews/v1.json', withPages)
+  const read = (): unknown => parseVersionRecord('reviews/v1.json', withNoPage)
+
+  // Assert
+  expect(record.pages).toEqual([
+    '/',
+    '/atlas/components/drawer',
+    '/specimens/drawer--push',
+  ])
+  expect(read).toThrow('pages')
+})
+
 test('refuses a version file with a key it does not know, so that a misspelt field is not silently dropped', () => {
   // Arrange
   const text = JSON.stringify({ ...SOUND_VERSION, commits: 'a' })

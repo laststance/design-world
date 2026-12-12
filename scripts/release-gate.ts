@@ -1,8 +1,12 @@
+import { createHash } from 'node:crypto'
+
 import { z } from 'zod'
 
 import { VISUAL_PENDING_LABEL } from '../lib/review-record.ts'
 import type { readVersionRecords } from '../lib/review-record.ts'
 
+import { fixedSample } from './production-plan.ts'
+import type { PlanCatalog } from './production-plan.ts'
 import type { GitHubCli } from './pull-request-qa.ts'
 
 /** A list of pull requests or issues, as `gh pr list` and `gh issue list` give them with `--json number,title,url`. */
@@ -74,6 +78,196 @@ export function versionAsked(args: readonly string[]): number | undefined {
   return Number(first.replace(/^v/u, ''))
 }
 
+/** The option of `pnpm qa:release <N>` that prints the version's round of pages and asks GitHub nothing. */
+const ROUND_OPTION = '--round'
+
+/**
+ * Reads what `pnpm qa:release` was asked: the version, and whether to print the version's round of pages
+ * ({@link versionRoundPages}) in place of the gate.
+ *
+ * `qa:release` calls it first.
+ *
+ * @param args - The arguments after the script's name.
+ * @returns The version (`undefined` when none was asked about) and whether `--round` was given.
+ * @throws When the version is wrong ({@link versionAsked}), or `--round` is given with no version.
+ *
+ * @example
+ * ```ts
+ * gateAsked(['1', '--round']) // => { version: 1, listsRound: true }
+ * gateAsked([]) // => { version: undefined, listsRound: false }
+ * ```
+ */
+export function gateAsked(args: readonly string[]): {
+  version: number | undefined
+  listsRound: boolean
+} {
+  const listsRound = args.includes(ROUND_OPTION)
+  const version = versionAsked(args.filter((arg) => arg !== ROUND_OPTION))
+  // A round is a version's: there is none to list without one
+  if (listsRound && version === undefined) {
+    throw new Error(
+      `${ROUND_OPTION} lists the round of a version: give one, such as "pnpm qa:release 2 ${ROUND_OPTION}".`,
+    )
+  }
+  return { version, listsRound }
+}
+
+/** Of each area's entries, one in this many is drawn into a version's round, beside its first and its last entry. */
+const ROUND_DRAW_SHARE = 10
+
+/** The fewest entries drawn from an area beside its first and its last, while it has that many more. */
+const ROUND_DRAW_LEAST = 2
+
+/**
+ * Gives the key an entry is drawn by into a version's round: the SHA-256 of `v<N>:<the entry's address>`, so that
+ * anyone can draw the same entries again, and each version draws others.
+ *
+ * @param version - The version.
+ * @param address - The entry's page.
+ * @returns The key, as hexadecimal digits.
+ */
+function roundDrawKey(version: number, address: string): string {
+  return createHash('sha256').update(`v${version}:${address}`).digest('hex')
+}
+
+/**
+ * Lists the pages a version's round of the four reviews opens (`PR_CYCLE.md`, step 8): the fixed sample that every
+ * deploy is looked at through ({@link fixedSample}: each page of the sitemap that is no entry, and each area's first
+ * and last entry with their specimen pages), and of each area's other entries one in {@link ROUND_DRAW_SHARE} of the
+ * area's entries, rounded up and at least {@link ROUND_DRAW_LEAST}, those with the lowest {@link roundDrawKey}, each
+ * with the specimen page of every variant. The draw is a share of every area, so a fault that a shared cause leaves on
+ * a share of the site shows in it, and the list grows with the site at a tenth of its entries.
+ *
+ * `pnpm qa:release <N> --round` prints it for the planner of the round, and the gate holds the version file's `pages`
+ * to it ({@link roundPageProblems}).
+ *
+ * @param version - The version whose round it is: the seed of the draw.
+ * @param sitemap - The paths the deployed sitemap names.
+ * @param catalog - What the plan knows of the commit ({@link PlanCatalog}).
+ * @returns The pages, each once, sorted.
+ *
+ * @example
+ * ```ts
+ * versionRoundPages(1, sitemap, catalog).length // => 229
+ * ```
+ */
+export function versionRoundPages(
+  version: number,
+  sitemap: readonly string[],
+  catalog: PlanCatalog,
+): string[] {
+  const sample = fixedSample(sitemap, catalog)
+  const areas = [...new Set(catalog.entries.map((entry) => entry.area))]
+  const drawn = areas.flatMap((area) => {
+    const pages = catalog.entries
+      .filter((entry) => entry.area === area)
+      .map((entry) => entry.address)
+    const share = Math.max(
+      ROUND_DRAW_LEAST,
+      Math.ceil(pages.length / ROUND_DRAW_SHARE),
+    )
+    // The lowest keys are drawn, compared digit by digit as the hexadecimal text reads
+    return pages
+      .filter((page) => !sample.includes(page))
+      .map((page) => ({ page, key: roundDrawKey(version, page) }))
+      .toSorted((first, second) => (first.key < second.key ? -1 : 1))
+      .slice(0, share)
+      .map(({ page }) => page)
+  })
+  const specimens = catalog.variants
+    .filter((variant) => drawn.includes(variant.entryAddress))
+    .map((variant) => variant.address)
+  return [...new Set([...sample, ...drawn, ...specimens])].toSorted()
+}
+
+/** How many of the missing pages a problem names before it says how many more there are. */
+const PAGES_NAMED = 5
+
+/** A version file as `lib/review-record.ts` reads it: its path and its record. */
+type VersionFile = ReturnType<typeof readVersionRecords>[number]
+
+/**
+ * Picks the version files the gate reads: the asked version's alone, or every file when no version is asked about.
+ *
+ * `qa:release` calls it with every file of `reviews/`.
+ *
+ * @param records - Every version file ({@link readVersionRecords}).
+ * @param version - The version asked about, if any.
+ * @returns The files whose fixes the gate looks up, and the asked version's file, whose round it holds (`undefined`
+ * when no version is asked about or its file is not written).
+ *
+ * @example
+ * ```ts
+ * recordsAsked(readVersionRecords(), 1).versionFile?.file // => 'reviews/v1.json'
+ * recordsAsked(readVersionRecords(), undefined).versionFile // => undefined
+ * ```
+ */
+export function recordsAsked(
+  records: readonly VersionFile[],
+  version: number | undefined,
+): { records: VersionFile[]; versionFile: VersionFile | undefined } {
+  const asked = records.filter(
+    ({ record }) => version === undefined || record.version === version,
+  )
+  // With no version asked about, every file's fixes count and no round is held
+  return {
+    records: asked,
+    versionFile: version === undefined ? undefined : asked[0],
+  }
+}
+
+/**
+ * Says what keeps a version file's list of pages from standing for its round: no list, or a page of the round's list
+ * ({@link versionRoundPages}) that the four reviews did not open.
+ *
+ * {@link versionRoundProblems} calls it for the version the gate is asked about.
+ *
+ * @param versionFile - The version file: its `pages` are the pages its round opened.
+ * @param roundPages - The round's list.
+ * @returns One sentence when the file lists no pages or lacks some; none when it holds every page of the list.
+ *
+ * @example
+ * ```ts
+ * roundPageProblems({ file: 'reviews/v2.json', record }, ['/', '/atlas']) // => ['reviews/v2.json: its round opened 2 pages and lacks 1 of the 2 of the round (pnpm qa:release 2 --round lists them): /atlas.']
+ * ```
+ */
+export function roundPageProblems(
+  versionFile: VersionFile,
+  roundPages: readonly string[],
+): string[] {
+  const { file, record } = versionFile
+  const listing = `pnpm qa:release ${record.version} ${ROUND_OPTION} lists them`
+  // A file with no list cannot show that its round looked at the site
+  if (record.pages === undefined) {
+    return [
+      `${file} lists no pages: write the ${roundPages.length} pages its round opened as "pages" (${listing}).`,
+    ]
+  }
+  const opened = record.pages
+  const missing = roundPages.filter((page) => !opened.includes(page))
+  // Every page of the round's list was opened
+  if (missing.length === 0) {
+    return []
+  }
+  return [
+    `${file}: its round opened ${opened.length} pages and lacks ${missing.length} of the ${roundPages.length} of the round (${listing}): ${namedAndCounted(missing)}.`,
+  ]
+}
+
+/**
+ * Names the first {@link PAGES_NAMED} of a list and counts the rest, for a sentence of the gate.
+ *
+ * @param items - The pages or files.
+ * @returns `/a, /b` for a short list, `/a, /b, /c, /d, /e and 2 more` for a long one.
+ */
+function namedAndCounted(items: readonly string[]): string {
+  const named = items.slice(0, PAGES_NAMED).join(', ')
+  // The rest of a long list is counted, not named
+  return items.length > PAGES_NAMED
+    ? `${named} and ${items.length - PAGES_NAMED} more`
+    : named
+}
+
 /** A workflow, or one kind of its runs, that must be green on `main` before a version's tag. */
 interface RequiredWorkflow {
   /** Its file in `.github/workflows/`, which `gh run list --workflow` takes. */
@@ -90,6 +284,18 @@ interface RequiredWorkflow {
    * commit), not the newest runs on the branch `main`, where no push starts it.
    */
   readonly testedByTheQueue?: true
+}
+
+/**
+ * The whole run of Production QA: the whole sitemap in three engines and four windows, on its weekly schedule or
+ * started by hand. Before a version it is started by hand once the round's last fix has merged, so that it stands on the
+ * round's commit ({@link versionRoundProblems}).
+ */
+const PRODUCTION_QA_WHOLE_RUN: RequiredWorkflow = {
+  file: 'production-qa.yml',
+  name: 'Production QA, the weekly run of the whole sitemap',
+  events: ['schedule', 'workflow_dispatch'],
+  maxAgeDays: 7,
 }
 
 /**
@@ -118,12 +324,7 @@ export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
   { file: 'lint.yml', name: 'Lint', testedByTheQueue: true },
   { file: 'live.yml', name: 'Live' },
   { file: 'production-qa.yml', name: 'Production QA' },
-  {
-    file: 'production-qa.yml',
-    name: 'Production QA, the weekly run of the whole sitemap',
-    events: ['schedule', 'workflow_dispatch'],
-    maxAgeDays: 7,
-  },
+  PRODUCTION_QA_WHOLE_RUN,
   { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },
   { file: 'test.yml', name: 'Test', testedByTheQueue: true },
   { file: 'typecheck.yml', name: 'TypeCheck', testedByTheQueue: true },
@@ -176,6 +377,7 @@ const WORKFLOW_RUNS = z.array(
     conclusion: z.string(),
     createdAt: z.string(),
     url: z.string(),
+    headSha: COMMIT_SHA,
   }),
 )
 
@@ -234,7 +436,7 @@ export function workflowRunsOf(
             '--limit',
             String(RUNS_READ),
             '--json',
-            'status,conclusion,createdAt,url',
+            'status,conclusion,createdAt,url,headSha',
           ]),
         ),
       ),
@@ -341,6 +543,129 @@ export function requiredWorkflowProblems(
     )
     return problem === undefined ? [] : [problem]
   })
+}
+
+/** How a later commit stands to an earlier one, and the files between them, as {@link comparisonOf} asks GitHub. */
+const COMPARISON = z.object({
+  status: z.string(),
+  files: z.array(z.string()),
+})
+
+/**
+ * Asks GitHub how `main`'s head stands to an earlier commit (`identical`, `ahead`, `behind` or `diverged`) and which
+ * files differ between them.
+ *
+ * @param gh - The GitHub command line.
+ * @param base - The earlier commit.
+ * @param head - `main`'s head.
+ * @returns The status and the files' paths; GitHub lists 300 files at most, which is more than a record changes.
+ * @throws When GitHub does not answer, or answers in another shape.
+ */
+function comparisonOf(
+  gh: GitHubCli,
+  base: string,
+  head: string,
+): z.infer<typeof COMPARISON> {
+  return COMPARISON.parse(
+    JSON.parse(
+      gh([
+        'api',
+        `repos/{owner}/{repo}/compare/${base}...${head}`,
+        '--jq',
+        '{status: .status, files: [.files[]?.filename]}',
+      ]),
+    ),
+  )
+}
+
+/**
+ * Says what keeps a commit from standing for `main`'s head, the commit to be tagged: the head is the commit, or follows
+ * it with the version's own record alone between them (`CHANGELOG.md` and `reviews/v<N>.json`, which change the page
+ * `/changelog` by the version's row and no other page).
+ *
+ * @param gh - The GitHub command line.
+ * @param what - What the commit is, for the sentence: the round, or Production QA's whole run.
+ * @param commit - The commit.
+ * @param head - `main`'s head.
+ * @param version - The version, whose record's files may differ.
+ * @returns One sentence when the head does not follow the commit or differs from it by other files; nothing when it
+ * stands for the head.
+ */
+function standsForHeadProblem(
+  gh: GitHubCli,
+  what: string,
+  commit: string,
+  head: string,
+  version: number,
+): string | undefined {
+  const where = `${what} stands on ${commit.slice(0, SHORT_SHA_LENGTH)} and main's head is ${head.slice(0, SHORT_SHA_LENGTH)}`
+  const { status, files } = comparisonOf(gh, commit, head)
+  // The head is the commit, or a commit after it on main
+  if (status !== 'identical' && status !== 'ahead') {
+    return `${where}, which does not follow it (GitHub says "${status}").`
+  }
+  const recordFiles = ['CHANGELOG.md', `reviews/v${version}.json`]
+  const others = files.filter((path) => !recordFiles.includes(path))
+  // Only the version's own record may stand between: any other file changed pages that the round did not see
+  if (others.length > 0) {
+    return `${where}, with files beyond the version's record between them (${namedAndCounted(others)}): look again at the pages they changed, on main's head (PR_CYCLE.md, step 8).`
+  }
+  return undefined
+}
+
+/**
+ * Says what keeps a version's round from standing for the commit to be tagged: the pages of its file
+ * ({@link roundPageProblems}), the commit its round looked at, and the commit of Production QA's newest whole run (a
+ * run that was called off says nothing), each of which `main`'s head must be or follow with the version's record alone
+ * between them ({@link standsForHeadProblem}).
+ *
+ * `qa:release` calls it for the version it is asked about.
+ *
+ * @param gh - The GitHub command line.
+ * @param versionFile - The version file; `undefined` while it is not written, which the record's problems name.
+ * @param roundPages - The round's list ({@link versionRoundPages}).
+ * @returns One sentence for each problem; none when the round stands for `main`'s head.
+ * @throws When GitHub does not answer.
+ *
+ * @example
+ * ```ts
+ * versionRoundProblems(gh, { file: 'reviews/v2.json', record }, roundPages) // => []
+ * ```
+ */
+export function versionRoundProblems(
+  gh: GitHubCli,
+  versionFile: VersionFile | undefined,
+  roundPages: readonly string[],
+): string[] {
+  // A version file that is not written has nothing to hold to the head
+  if (versionFile === undefined) {
+    return []
+  }
+  const { file, record } = versionFile
+  const head = mainHead(gh)
+  const wholeRun = workflowRunsOf(gh, PRODUCTION_QA_WHOLE_RUN, {
+    branch: 'main',
+  }).find((run) => !SAYS_NOTHING.includes(run.conclusion))
+  return [
+    ...roundPageProblems(versionFile, roundPages),
+    standsForHeadProblem(
+      gh,
+      `The round of ${file}`,
+      record.commit,
+      head,
+      record.version,
+    ),
+    // A whole run that never ran is named by the workflows' problems
+    wholeRun === undefined
+      ? undefined
+      : standsForHeadProblem(
+          gh,
+          "Production QA's newest whole run",
+          wholeRun.headSha,
+          head,
+          record.version,
+        ),
+  ].filter((problem) => problem !== undefined)
 }
 
 /**
@@ -475,6 +800,8 @@ interface GateFindings {
   readonly pending: readonly GitHubItem[]
   /** What is wrong with the version files (from `lib/review-record.ts`). */
   readonly recordProblems: readonly string[]
+  /** What keeps the version's round from standing for the commit to be tagged ({@link versionRoundProblems}). */
+  readonly roundProblems: readonly string[]
   /** The fixes that name no merged pull request ({@link unmergedFixProblems}). */
   readonly fixProblems: readonly string[]
   /** The required workflows that are not green ({@link requiredWorkflowProblems}). */
@@ -485,15 +812,15 @@ interface GateFindings {
 
 /**
  * Lists what stops a version's tag: each merged pull request whose visual review is not recorded, each problem of the
- * version's file, each fix that names no merged pull request, each workflow of `main` that is not green, and each open
- * issue.
+ * version's file, each problem of its round, each fix that names no merged pull request, each workflow of `main` that
+ * is not green, and each open issue.
  *
  * @param findings - What the gate found.
  * @returns One sentence for each; none when the version may be tagged.
  *
  * @example
  * ```ts
- * releaseProblems({ pending: [], recordProblems: [], fixProblems: [], workflows: [], issues: [] }) // => []
+ * releaseProblems({ pending: [], recordProblems: [], roundProblems: [], fixProblems: [], workflows: [], issues: [] }) // => []
  * ```
  */
 export function releaseProblems(findings: GateFindings): string[] {
@@ -503,6 +830,7 @@ export function releaseProblems(findings: GateFindings): string[] {
         `#${pull.number} "${pull.title}" is merged and still carries "${VISUAL_PENDING_LABEL}": record its visual review (${pull.url}).`,
     ),
     ...findings.recordProblems,
+    ...findings.roundProblems,
     ...findings.fixProblems,
     ...findings.workflows,
     ...findings.issues.map(
@@ -514,7 +842,7 @@ export function releaseProblems(findings: GateFindings): string[] {
 
 /** The line the gate prints after its verdict: `pnpm verify` runs on a machine, and no workflow runs it whole. */
 export const VERIFY_UNSEEN =
-  'The gate cannot see pnpm verify (PRODUCT_GOAL.md, Proof): run it on the commit to be tagged and see it exit 0.'
+  "The gate cannot see pnpm verify (PRODUCT_GOAL.md, Proof): run it whole on main's head, the commit to be tagged, once the version's record has merged, see it exit 0 and keep its log."
 
 /**
  * Words what `pnpm qa:release` prints: each problem on a line of its own, or the line that says there is none, and
