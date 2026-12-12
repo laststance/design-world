@@ -361,7 +361,8 @@
   }
   /* The panels are popovers (#559): More and Menu open them, and Escape, a press outside them or their button again
      closes them, with no script of their own, and the focus goes back to the button. More's panel stands under More,
-     from its left edge, and Menu's under the box that holds Menu, as wide as it, inside the window (DESIGN.md, "A
+     to its right edge, as the picture draws it, so that it stays inside its cell (#877: from More's left edge it ran past
+     the cell into the next card), and Menu's under the box that holds Menu, as wide as it, inside the window (DESIGN.md, "A
      static specimen's popover stands at the control that opened it"); where the browser cannot place a box by its
      button, a panel stands in the middle of the window. Each fades in and out where it stands, as one box, so that no
      line of it is drawn past its border while it moves. */
@@ -394,7 +395,7 @@
     }
     .sp .panel[popover] {
       position-anchor: --nb-more;
-      position-area: bottom span-right;
+      position-area: bottom span-left;
       position-try-fallbacks:
         flip-inline,
         flip-block,
@@ -411,8 +412,7 @@
     }
   }
   /* The picture of the open dropdown: its bar, and under it a row that repeats the bar's links (unseen), so that the
-     panel hangs under More, to More's right edge, whatever the width of the links before it: the live panel stands so
-     where a window has no room on More's right */
+     panel hangs under More, to More's right edge, whatever the width of the links before it, as the live panel stands */
   .sp .pic {
     display: grid;
     gap: 4px;
