@@ -14,53 +14,102 @@ const VARIANT = '/specimens/feed--articles'
 /** The stage's window at 1280 px, where the reviews read the feed. */
 const STAGE_WINDOW = { width: 1024, height: 768 }
 
+/** What a reader sees of an article, read in the page. */
+interface ArticleSight {
+  /** The article's `aria-posinset`. */
+  readonly position: string | null
+  /** Whether the focus is on it. */
+  readonly isFocused: boolean
+  /** Whether it draws its ring. */
+  readonly hasRing: boolean
+  /** Whether its left edge takes another colour than its top: the bar. */
+  readonly hasBar: boolean
+  /** The page's y of the foot of its ring. */
+  readonly ringFoot: number
+}
+
+/** Where the box's foot fade lies, read in the page. */
+interface FadeSight {
+  /** The page's y of the fade's top while it sticks to the box's foot. */
+  readonly top: number
+  /** Whether the box is scrolled to its end, where the fade stands under the last article instead. */
+  readonly isAtEnd: boolean
+}
+
+/**
+ * Picks one of two words.
+ *
+ * @param isSo - Which word holds.
+ * @param yes - The word when it holds.
+ * @param no - The word when it does not.
+ * @returns The word.
+ */
+function wordFor(isSo: boolean, yes: string, no: string): string {
+  return isSo ? yes : no
+}
+
+/**
+ * Tells how the ring of an article stands to the box's foot fade.
+ *
+ * @param article - What the page drew of the article.
+ * @param fade - Where the fade lies.
+ * @returns `clear of the fade`, or by how many px the ring lies under it.
+ */
+function besideTheFade(article: ArticleSight, fade: FadeSight): string {
+  const under = Math.round(article.ringFoot - fade.top)
+  return wordFor(
+    fade.isAtEnd || under <= 0,
+    'clear of the fade',
+    `under the fade by ${String(under)} px`,
+  )
+}
+
 /**
  * Reads what a reader sees of the focused article once its transitions have ended: whether it is the one the focus is on,
  * whether it shows its ring and its bar, and whether its ring stands clear of the foot fade of the box it scrolls in.
  *
  * @param article - The article that should hold the focus.
- * @returns A line such as `article 2: focused, ringed, barred, clear of the fade`.
+ * @param box - The box the feed scrolls in, whose `::after` is the foot fade.
+ * @returns A line such as `article 2, focused, ringed, barred, clear of the fade`.
  */
-async function readFocusedArticle(article: Locator): Promise<string> {
+async function readFocusedArticle(
+  article: Locator,
+  box: Locator,
+): Promise<string> {
   // The bar comes in by a transition of its colour: the read waits for the article's own transitions to end
   await article.evaluate(async (element) => {
     await Promise.all(
       element.getAnimations().map(async (animation) => animation.finished),
     )
   })
-  return article.evaluate((element) => {
+  const sight = await article.evaluate((element): ArticleSight => {
     const style = getComputedStyle(element)
-    const box = element.parentElement?.parentElement
-    const ringReach =
-      Number.parseFloat(style.outlineOffset) +
-      Number.parseFloat(style.outlineWidth)
-    const articleBottom = element.getBoundingClientRect().bottom + ringReach
-    const fade =
-      box === null || box === undefined
-        ? null
-        : getComputedStyle(box, '::after')
-    const fadeTop =
-      box === null || box === undefined || fade === null
-        ? Number.NEGATIVE_INFINITY
-        : box.getBoundingClientRect().bottom -
-          box.clientTop -
-          Number.parseFloat(fade.height)
-    // The fade sticks to the box's foot only while more lies below; at the end it stands under the last article
-    const isScrolledToEnd =
-      box !== null &&
-      box !== undefined &&
-      box.scrollTop + box.clientHeight >= box.scrollHeight - 1
-    const parts = [
-      `article ${element.getAttribute('aria-posinset') ?? '?'}`,
-      element === document.activeElement ? 'focused' : 'not focused',
-      style.outlineStyle === 'none' ? 'no ring' : 'ringed',
-      style.borderLeftColor === style.borderTopColor ? 'no bar' : 'barred',
-      isScrolledToEnd || articleBottom <= fadeTop + 0.5
-        ? 'clear of the fade'
-        : `under the fade by ${String(Math.round(articleBottom - fadeTop))} px`,
-    ]
-    return parts.join(', ')
+    return {
+      position: element.getAttribute('aria-posinset'),
+      isFocused: element === document.activeElement,
+      hasRing: style.outlineStyle !== 'none',
+      hasBar: style.borderLeftColor !== style.borderTopColor,
+      ringFoot:
+        element.getBoundingClientRect().bottom +
+        Number.parseFloat(style.outlineOffset) +
+        Number.parseFloat(style.outlineWidth),
+    }
   })
+  const fade = await box.evaluate((element): FadeSight => ({
+    top:
+      element.getBoundingClientRect().bottom -
+      element.clientTop -
+      Number.parseFloat(getComputedStyle(element, '::after').height),
+    isAtEnd:
+      element.scrollTop + element.clientHeight >= element.scrollHeight - 1,
+  }))
+  return [
+    `article ${String(sight.position)}`,
+    wordFor(sight.isFocused, 'focused', 'not focused'),
+    wordFor(sight.hasRing, 'ringed', 'no ring'),
+    wordFor(sight.hasBar, 'barred', 'no bar'),
+    besideTheFade(sight, fade),
+  ].join(', ')
 }
 
 /**
@@ -81,7 +130,12 @@ async function walkThroughArticles(page: Page): Promise<string[]> {
   ] as const) {
     await page.keyboard.press(key)
     await expect(articles.nth(index)).toBeFocused()
-    readings.push(await readFocusedArticle(articles.nth(index)))
+    readings.push(
+      await readFocusedArticle(
+        articles.nth(index),
+        page.getByRole('feed').locator('xpath=..'),
+      ),
+    )
   }
   return readings
 }
