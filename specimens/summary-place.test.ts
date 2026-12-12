@@ -118,6 +118,45 @@ test('a header button that a folding panel above lifts is held under the pointer
   expect(endedScrolls).toEqual([])
 })
 
+test('a scroll that the hold did not make ends it, so that a hold the page’s top stops never pulls a later scroll back', () => {
+  // Arrange
+  vi.useFakeTimers()
+  const block = document.createElement('div')
+  block.innerHTML = '<button type="button">Sizing guide</button>'
+  document.body.replaceChildren(block)
+  const header = block.querySelector('button')
+  // A page without the header is a mistake the test must show
+  if (header === null) {
+    throw new Error('The block has no header.')
+  }
+  const scroller = document.scrollingElement ?? document.body
+  let scrollTop = 0
+  vi.spyOn(scroller, 'scrollTop', 'get').mockImplementation(() => scrollTop)
+  vi.spyOn(scroller, 'scrollBy').mockImplementation((options: unknown) => {
+    const top =
+      typeof options === 'object' && options !== null && 'top' in options
+        ? Number(options.top)
+        : 0
+    // At the page's top the page cannot go further up
+    scrollTop = Math.max(0, scrollTop + top)
+  })
+  // The header stands at 408px when it is pressed, and the section above lifts it 43px for good as it folds
+  const places = [408]
+  vi.spyOn(header, 'getBoundingClientRect').mockImplementation(
+    () => new DOMRect(0, (places.shift() ?? 365) - scrollTop, 200, 44),
+  )
+  holdInPlace(header)
+  vi.advanceTimersByTime(100)
+
+  // Act
+  // A scroll of the page's own, as when the next header is brought to the middle of the window (#850)
+  scrollTop = 70
+  vi.advanceTimersByTime(500)
+
+  // Assert
+  expect(scrollTop).toBe(70)
+})
+
 test('a press in a static specimen keeps its page as tall as it was, so that a page at its end does not pull the window up', () => {
   // Arrange
   const { block } = accordionOfTwo([300])

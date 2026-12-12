@@ -83,7 +83,9 @@ export default function TimeField(): ReactElement {
             Nothing is sent: the value is only written below.
           </p>
         </header>
-        <div className="min-h-24 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:min-h-20">
+        {/* The panel keeps the room of its longest lines on a phone: "Too early" writes a third line, and the panel grew
+            96 to 98px above the samples, which moved 2px under the finger in WebKit, which has no scroll anchoring (#850) */}
+        <div className="min-h-28 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:min-h-20">
           <p className="text-xs text-neutral-300">
             State:{' '}
             <strong

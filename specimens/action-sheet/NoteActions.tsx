@@ -3,6 +3,7 @@ import { useReducer } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocusWherePressed } from '../shared/hand-focus.ts'
 import { idForListKey } from '../shared/list-navigation.ts'
 import { BACKDROP_CLASS } from '../shared/modal-class-names.ts'
 import { OpenerList, StatusLine } from '../shared/OpenerList.tsx'
@@ -142,7 +143,15 @@ export default function NoteActions({
         <Dialog.Popup
           className={SHEET_POPUP_CLASS}
           data-specimen-overlay=""
-          initialFocus={() => document.getElementById(initialRowDomIdOf(sheet))}
+          initialFocus={(): boolean => {
+            // The sheet gives its first row the focus itself, scrolling only for a key: Base UI's own focus came while
+            // the sheet still stood below the window, and WebKit and Firefox scrolled the page around the stage 503 to
+            // 645px to reach it (#850)
+            handFocusWherePressed(
+              document.getElementById(initialRowDomIdOf(sheet)),
+            )
+            return false
+          }}
           onKeyDown={moveBetweenRows}
         >
           <div className={SHEET_GROUP_CLASS}>

@@ -917,7 +917,7 @@ index f82d4b4434b0c405de38a0fa8c196df787fd3340..6d9fe9c8a6c604391a8d54cb8a69e671
  </style>
  
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
-index a95c8951b0a961b6f23750ce7c8ef578298c499d..f9e8044a05bc287a139dec377a097e8d193a7103 100644
+index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea06f60fd4f 100644
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
 @@ -138,12 +138,40 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
@@ -1493,9 +1493,8 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..f9e8044a05bc287a139dec377a097e8d
          this.message.textContent = text;
 -        this.message.hidden = !text;
 +        this.message.classList.toggle("py-6", Boolean(text));
-       }
- 
--      async render() {
++      }
++
 +      // A search that found nothing: the site's `miss` slot in place of the
 +      // grid, with the query written into each element that echoes it; Blume's
 +      // one line when the site gave the slot nothing.
@@ -1535,8 +1534,9 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..f9e8044a05bc287a139dec377a097e8d
 +          return;
 +        }
 +        this.showPanel("[data-blume-search-failure]");
-+      }
-+
+       }
+ 
+-      async render() {
 +      // Shows the site's panel in the place of the grid with only its part that `selector` marks; a panel with no marked
 +      // parts is shown whole.
 +      showPanel(selector: string) {
@@ -1648,10 +1648,20 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..f9e8044a05bc287a139dec377a097e8d
            }
            return;
          }
-@@ -664,6 +1087,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -664,6 +1087,20 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            return;
          }
  
++        // A refine that the reader overtook while it answered keeps the list on screen: a press, a key or a pointer that
++        // moved in the list, or a focus that left the field, since it began. A row replaced under a press takes no
++        // click: the press came down on the old row and goes up on the new one (Firefox, issue #853).
++        if (
++          refine &&
++          (this.didMove || document.activeElement !== this.input)
++        ) {
++          return;
++        }
++
 +        if (refine) {
 +          clearList();
 +        }
@@ -1659,7 +1669,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..f9e8044a05bc287a139dec377a097e8d
          // A section picked for an earlier query can be missing from the new
          // pool — and when the pool has fewer than two sections the pills that
          // would clear it are hidden too, so the stale filter would silently
-@@ -686,19 +1113,55 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -686,19 +1123,55 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            this.selectables.push(ask);
          }
  
@@ -1723,7 +1733,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..f9e8044a05bc287a139dec377a097e8d
        }
  
        renderEmpty() {
-@@ -708,6 +1171,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -708,6 +1181,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            group.appendChild(ask.el);
            this.selectables.push(ask);
          }
@@ -1740,7 +1750,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..f9e8044a05bc287a139dec377a097e8d
          if (this.popular.length > 0) {
            const group = this.addGroup(this.popularMsg);
            for (const page of this.popular) {
-@@ -793,6 +1266,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -793,6 +1276,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          return item;
        }
  
@@ -1762,7 +1772,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..f9e8044a05bc287a139dec377a097e8d
        createHitRow(hit: SearchHit, query: string): Selectable {
          const el = document.createElement("a");
          // Index URLs are base-less logical routes; mount them under the
-@@ -845,12 +1333,35 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -845,12 +1343,35 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          // every row needs a stable id and an aria-selected to flip.
          item.el.setAttribute("role", "option");
          item.el.setAttribute("aria-selected", "false");
@@ -1800,7 +1810,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..f9e8044a05bc287a139dec377a097e8d
            item.el.addEventListener("click", (event) => {
              event.preventDefault();
              this.activate(item);
-@@ -891,12 +1402,14 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -891,12 +1412,14 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            current.el.classList.remove(...ROW_ON);
            current.el.classList.add(...ROW_OFF);
            current.el.setAttribute("aria-selected", "false");
@@ -1815,7 +1825,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..f9e8044a05bc287a139dec377a097e8d
          // Focus stays on the input; the selection is surfaced to assistive
          // tech through the active descendant.
          this.input.setAttribute("aria-activedescendant", next.el.id);
-@@ -914,7 +1427,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -914,7 +1437,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        }
  
        activate(item: Selectable) {
@@ -1829,7 +1839,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..f9e8044a05bc287a139dec377a097e8d
            const query = this.input.value.trim();
            this.dialog.close();
            window.dispatchEvent(
-@@ -932,6 +1450,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -932,6 +1460,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            // Close first so the dialog isn't left open over the transition;
            // navigate() rides the client router (and falls back to a normal
            // full load on pages without it).
@@ -1837,7 +1847,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..f9e8044a05bc287a139dec377a097e8d
            this.dialog.close();
            navigate(item.url);
          }
-@@ -946,14 +1465,26 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -946,14 +1475,26 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            return;
          }
          const item = this.selectables[this.selectedIndex];

@@ -6,8 +6,11 @@
  * behind `hover:`, which Tailwind answers only for a pointer that hovers.
  */
 
-/** The page: the stage and the key. */
-export const PAGE_CLASS = 'flex flex-col gap-4 p-3 md:p-4'
+/**
+ * The page: the stage and the key. It clips what reaches past its sides: WebKit kept a stale 3px of sideways overflow
+ * after the overrides panel closed, and the box under the pointer of "Close the overrides panel" moved 3px with it (#850).
+ */
+export const PAGE_CLASS = 'flex flex-col gap-4 overflow-x-clip p-3 md:p-4'
 
 /** The stage: the made-up product, whose right edge holds the pill and the panel's place. */
 export const STAGE_CLASS =

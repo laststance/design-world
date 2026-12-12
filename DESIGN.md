@@ -88,7 +88,10 @@ time out instead of taking its token.
   sections, the field and "GitHub" it fits from 84rem (1,344px) alone, so from 64rem to 84rem "GitHub" gives way to it,
   as it gives way to Menu below 360px: where the bar is short of room, the part that the site's purpose needs least
   leaves first, and the footer links GitHub at every width. Meanwhile the pill takes 12px of side, as the bar's pills do
-  below 400px. Below 64rem "Connect your agent" is a row of the menu, under the sections. The current section has
+  below 400px. Below 64rem "Connect your agent" is a link of the menu after the sections: on a phone held upright from
+  360px it stands at the end of their last row, in the room their one column leaves, so that it takes none of the tree's
+  height (as a row of its own it left a touch screen of 390 by 844 a tree that no longer held the first level whole with
+  an About page's row, #853), and elsewhere it is a row under them. The current section has
   heavier type and a 2px white bar at the bar's lower edge, under its words. **Every control of the bar is a pill** ("The pill"): the name and the sections are pills with no ground of
   their own (`pill pill-bare`: transparent, 12px of side that a negative margin gives back, so that the bar's words
   stand where plain links would), so that one shape is the focus mark of the whole bar, a capsule 40px high at 12px
@@ -1931,7 +1934,29 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   cards' answer line); a page whose
   parts a press opens below the window's top takes `overflow-anchor: none` (the avatar group, the outline view, the
   content chunks, the job log, the onboarding checklist); and a select whose list takes the focus as it opens keeps the page round
-  its button (`holdPageAroundPress` of `specimens/label-presses.ts`). Test: `tests/site/specimen-presses.spec.ts`, every
+  its button (`holdPageAroundPress` of `specimens/label-presses.ts`); the first focus of a popup that a press opens scrolls
+  only for a key (`handFocusWherePressed`, given by the specimen in place of Base UI's own, which focuses with no
+  `preventScroll`): the action sheet's first row stood below the window as the sheet slid in, and WebKit and Firefox
+  scrolled the page around the stage 503 to 645px to it, and Firefox 358px up to the cascader's first option (#850); and
+  a surface that an engine lays out again on a press keeps each row as tall at every width it may take (the HUD card's
+  Stop shortcut keeps its keys on a line of their own: WebKit laid the card out once more at a placement's width, where
+  they fitted beside the name, and the card scrolled to its end came back 8px under the finger, #851); and a panel above
+  the controls that a press writes into keeps the room of its longest lines on a phone, since WebKit has no scroll
+  anchoring to hold what stands below a part that grows (where Chromium raised the scroll 6px, WebKit moved the image
+  cropper's Rotate buttons 6px and the time field's samples 2px, #850); a box that holds a scrolling panel's room
+  against a fold keeps its floor in a flex column (`shrink-0`), since a flex item with a `min-height` of its own may
+  shrink to it and let its rows overflow it (the docs tree's held box did, and folding Importing at the tree's end still
+  took the tree's scroll and dropped the row 108px in Firefox and WebKit, #850); and a load's skeleton draws as many rows
+  as the page it brings back (the sortable table's five rows stood for ten, and the end of the load dropped the pager
+  240px in every engine, #850); a banner never offers what the state does not draw (the feed's new items could arrive
+  over a failed first load, which draws its error alone, and Show handed the focus to a row that was never drawn, so the
+  focus fell to the page body, #850); a focus that a press hands to an editable region puts back, in the same task,
+  every scroller the engine moved for it (WebKit on Linux scrolled the page to the trip note's region whatever
+  `preventScroll` said once a real click came first, and Clear note dropped 173px under a mouse and 241px under a
+  finger, #850); and a hold that keeps a pressed header under the pointer ends at a scroll it did not make, since at
+  the page's top, where it cannot take the fold back, it ran its 90 frames and pulled every later scroll back (the
+  accordion's next header stayed low, and its own press lifted it 43px in WebKit on Linux, #850). Test:
+  `tests/site/specimen-presses.spec.ts`, every
   specimen page by a mouse at 1280px and a finger at 390px in each state of `tests/site/specimen-press-states.ts`, with
   the proof of each state on a page built wrong in that one way.
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue
@@ -2089,7 +2114,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   stop of the menu bar extra's macro player (the pill, the ring, the disc) is one real button in every phase and is
   `aria-disabled` at Idle, so that Enter at Stopped, which takes the macro to Idle, leaves the focus on it (the review of
   round 3, `pr242-vl-102`). Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`
-  and `tests/site/menu-bar-extra.spec.ts`. A notice that is
+  and `tests/site/menu-bar-extra.spec.ts`. Only a focus that the pressed control held can fall: Safari gives a pressed
+  button no focus, so in WebKit the Fitts target and the feed's new items banner went with the focus on the page body
+  before the press as after it, while Enter on either hands it on in every engine (#850). The press sweep judges a fall
+  only where the control held the focus through its press (`noteFocusOfPress` of `tests/site/specimen-presses.ts`). A notice that is
   answered (a cookie notice's card, bar or dialog) hands the focus to the control that brings it back ("Cookie
   settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`, which `ConsentPage` calls
   once for all nine variants; a dialog gives the focus back to nothing where the notice ends, `finalFocus` false);
@@ -3390,7 +3418,8 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
   or more), as wide as its words or 40px, over no other target. A heading's own link takes `::before`, since Blume draws its "#"
   with the `::after`. The path above a title, the footer's links, a heading's link and the links of an entry's rows
   (`entry-report`, `entry-source-title`, the name of a variant) are such links. Blume's "Copy code" on a code block (an
-  icon chip of 30px) reaches 40px, and 44px with a finger, through a stretched `::after` round the chip. A tab of the stage is 32px in a track of
+  icon chip of 30px) reaches 40px, and 48px with a finger, through a stretched `::after` round the chip: a part of exactly
+  44px that stands between two pixels is pressed over 43 of them (Firefox, the page For agents, #853). A tab of the stage is 32px in a track of
   4px that holds it, and its `::after` reaches the track's edge: 40px. A step at the end of the track is as high as a
   tab and 32px wide at the least, and its `::after` reaches 40px each way as well.
 - A control inside a box of the site's own, a filter chip or the field of the search dialog, is a pill or a field of 40px

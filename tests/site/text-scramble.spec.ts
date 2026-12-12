@@ -40,6 +40,40 @@ function stateName(page: Page): Locator {
 }
 
 /**
+ * Starts keeping every name of a state that the page shows from now on, and gives a reader of what it kept: a run that
+ * the pointer's or the keyboard's arrival starts shows in the task after it (React renders what a hover changes a task
+ * later), and a read right after the hover came before it on a loaded runner (iPad, #853). What is kept stays, so a test
+ * reads it whenever its read comes.
+ *
+ * @param page - The page, with the specimen ready.
+ * @param key - The name of the window's property the names are kept in, one for each keeping.
+ * @returns A function that gives the names shown since the keeping began, in their order.
+ *
+ * @example
+ * ```ts
+ * const namesShown = await keepStateNames(page, 'namesAfterHover')
+ * await expect.poll(namesShown).toContain('Scrambling')
+ * ```
+ */
+async function keepStateNames(
+  page: Page,
+  key: string,
+): Promise<() => Promise<string[]>> {
+  await stateName(page).evaluate((element, recordKey) => {
+    const names: string[] = []
+    Reflect.set(window, recordKey, names)
+    new MutationObserver(() => {
+      names.push(element.textContent ?? '')
+    }).observe(element, { childList: true, characterData: true, subtree: true })
+  }, key)
+  return async () =>
+    page.evaluate((recordKey): string[] => {
+      const names: unknown = Reflect.get(window, recordKey)
+      return Array.isArray(names) ? names.map(String) : []
+    }, key)
+}
+
+/**
  * Reads the letters the line shows now, glyphs of the churn included.
  *
  * @param page - The page.
@@ -163,17 +197,19 @@ test('a mouse resting on Decode starts a run without a press, and the keyboard a
   await openScramble(page)
 
   // Act
+  const shownAfterHover = await keepStateNames(page, 'namesAfterHover')
   await decodeControl(page).hover()
-  const afterHover = await stateName(page).textContent()
+  await expect.poll(shownAfterHover).toContain('Scrambling')
   await expect(stateName(page)).toHaveText('Resolved', { timeout: RUN_MS })
   await page.mouse.move(5, 5)
+  const shownAfterTab = await keepStateNames(page, 'namesAfterTab')
   await pressTabToControl(page)
-  const afterTab = await stateName(page).textContent()
 
   // Assert
-  expect(afterHover).not.toBe('Resolved')
+  expect((await shownAfterHover())[0]).toBe('Scrambling')
   await expect(decodeControl(page)).toBeFocused()
-  expect(afterTab).not.toBe('Resolved')
+  await expect.poll(shownAfterTab).toContain('Scrambling')
+  expect((await shownAfterTab())[0]).toBe('Scrambling')
   await expect(page.getByRole('status')).toHaveText('Decoding.')
 })
 

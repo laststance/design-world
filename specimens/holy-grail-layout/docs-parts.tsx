@@ -1,5 +1,7 @@
+import { useEffect, useRef } from 'react'
 import type { Dispatch, KeyboardEvent, ReactElement } from 'react'
 
+import { holdHeight, releaseHeight } from '../shared/hold-height.ts'
 import { ScreenIcon } from '../shared/screen-icons.tsx'
 
 import {
@@ -147,17 +149,19 @@ export function DocsHeader({
  * One entry of the tree: a page as a link whose current one says `aria-current="page"`, or a group as a button that says
  * whether its pages show, with the pages on a rule under it. A page's tag ("Preview") is words after its name.
  *
- * @param props - The entry, the state and the dispatcher.
+ * @param props - The entry, the state, the dispatcher, and what keeps the tree's room before a group folds or opens.
  * @returns The entry's list item.
  */
 function TreeEntry({
   entry,
   state,
   dispatch,
+  holdRoom,
 }: {
   readonly entry: DocsEntry
   readonly state: DocsState
   readonly dispatch: Dispatch<DocsAction>
+  readonly holdRoom: () => void
 }): ReactElement {
   const isOpen = state.openGroupIds.includes(entry.id)
   // A group opens in place; a page is a link
@@ -169,6 +173,7 @@ function TreeEntry({
           aria-expanded={isOpen}
           className={TREE_ROW_CLASS}
           onClick={() => {
+            holdRoom()
             dispatch({ type: 'toggle-group', id: entry.id })
           }}
           type="button"
@@ -188,6 +193,7 @@ function TreeEntry({
             <TreeEntry
               dispatch={dispatch}
               entry={page}
+              holdRoom={holdRoom}
               key={page.id}
               state={state}
             />
@@ -225,6 +231,13 @@ function TreeEntry({
  * The tree at the start: the whole manual under small capital labels, its groups opening in place, the current page
  * coloured, heavier and marked by a bar. Below 896 px it is a panel over the article that the "Manual" button opens.
  *
+ * A group that folds keeps the tree's room as empty space at its foot ({@link holdHeight}): the tree scrolled to its end
+ * would otherwise lose its scroll, and the group's own row would drop from under the finger (108px in Firefox and
+ * WebKit, which no scroll anchoring of the page puts back; `DESIGN.md`, "A press holds in every state of its specimen").
+ * The room goes when the panel closes, so that the tree opens again on its own height. The box that keeps the room does
+ * not shrink: a flex item with a `min-height` of its own loses the floor of its content, and the scrolling panel squeezed
+ * it to the room it held and let the rows overflow it, so that a fold still took the scroll away.
+ *
  * The docs layout puts it in the screen's first column.
  *
  * @param props - The state, the dispatcher and the Escape handler.
@@ -241,6 +254,17 @@ export function DocsTree({
   onEscape,
 }: DocsPartProps): ReactElement {
   const isOpen = state.panel === 'tree'
+  const roomRef = useRef<HTMLDivElement>(null)
+  // A closed panel lets the room it kept go
+  useEffect(() => {
+    // Only a panel that closed gives its room back
+    if (!isOpen) {
+      releaseHeight(roomRef.current)
+    }
+  }, [isOpen])
+  const holdRoom = (): void => {
+    holdHeight(roomRef.current)
+  }
   return (
     <nav
       aria-label="Manual"
@@ -250,26 +274,29 @@ export function DocsTree({
       id="docs-tree"
       onKeyDown={onEscape}
     >
-      {DOCS_SECTIONS.map((section) => (
-        <div key={section.id}>
-          <p className={TREE_LABEL_CLASS} id={`docs-label-${section.id}`}>
-            {section.label}
-          </p>
-          <ul
-            aria-labelledby={`docs-label-${section.id}`}
-            className="flex flex-col gap-0.5"
-          >
-            {section.entries.map((entry) => (
-              <TreeEntry
-                dispatch={dispatch}
-                entry={entry}
-                key={entry.id}
-                state={state}
-              />
-            ))}
-          </ul>
-        </div>
-      ))}
+      <div className="flex shrink-0 flex-col gap-0.5" ref={roomRef}>
+        {DOCS_SECTIONS.map((section) => (
+          <div key={section.id}>
+            <p className={TREE_LABEL_CLASS} id={`docs-label-${section.id}`}>
+              {section.label}
+            </p>
+            <ul
+              aria-labelledby={`docs-label-${section.id}`}
+              className="flex flex-col gap-0.5"
+            >
+              {section.entries.map((entry) => (
+                <TreeEntry
+                  dispatch={dispatch}
+                  entry={entry}
+                  holdRoom={holdRoom}
+                  key={entry.id}
+                  state={state}
+                />
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </nav>
   )
 }

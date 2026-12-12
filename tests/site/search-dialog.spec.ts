@@ -362,6 +362,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     for (const query of ['drawer', LONG_QUESTION]) {
       // Act
       await dialog.getByRole('combobox').fill(query)
+      await answerOfTheWordsTyped(dialog)
 
       // Assert
       const last = dialog.getByRole('option').last()
@@ -377,6 +378,44 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await dialog.getByRole('option').last().click()
 
     // Assert
+    await expect(page).toHaveURL(/\/atlas$/u)
+  })
+
+  // A card: protects = a press that comes down while the meaning layer answers the list again keeps the row it came down
+  // on, so that its release opens it (#853: in Firefox the list was replaced between the press and its release, and the
+  // browse link took the reader nowhere); fails_when = the refine replaces the rows after a press; no_claim = the order
+  // the refine gives a list nobody has moved in, which the ranking's own tests read.
+  test('a press that comes down while the meaning layer answers the list again keeps its row, so that the row opens', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill(LONG_QUESTION)
+    const browse = dialog.getByRole('option').last()
+    await expect(browse).toHaveText('Browse the areas of the Atlas')
+
+    // Act
+    // The order of run 48918687329, forced: the refine starts as the layer's arrival starts it, the press comes down on
+    // the row, and the refine's answer comes in after it. The refine's own promise says when it has answered.
+    const isRowKept = await browse.evaluate(async (row) => {
+      const dialogHost = row.closest('blume-search')
+      const refineList: unknown =
+        dialogHost === null ? undefined : Reflect.get(dialogHost, 'search')
+      // The dialog answers a refine through its own search
+      if (typeof refineList !== 'function') {
+        throw new Error('The search dialog has no search to refine its list')
+      }
+      const refine: unknown = Reflect.apply(refineList, dialogHost, [true])
+      row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+      await refine
+      return row.isConnected
+    })
+    await browse.click()
+
+    // Assert
+    expect(isRowKept).toBe(true)
     await expect(page).toHaveURL(/\/atlas$/u)
   })
 
@@ -3474,6 +3513,33 @@ for (const [width, height] of [
       })
     },
   )
+}
+
+/**
+ * Waits until the search dialog has answered the words in its field: no typed query waits for the field to rest, and no
+ * answer is on its way (the dialog's own `settleTimer` and `answer`). Until then the list on screen answers the words
+ * before, and every list ends with the link to browse the Atlas, so a read of the last row passed on the list of
+ * "drawer", and the press on it came as the answer to the long question replaced the list 150ms after the field was
+ * filled: the press went to no row, and the page stayed where it was (Firefox on Linux, one run in ten, #850).
+ *
+ * The test of the link that ends every list calls it after each query it types.
+ *
+ * @param dialog - The search dialog.
+ * @returns Nothing, once the list on screen answers the words in the field.
+ */
+async function answerOfTheWordsTyped(dialog: Locator): Promise<void> {
+  await expect
+    .poll(async () =>
+      dialog.evaluate((element) => {
+        const dialogHost = element.closest('blume-search')
+        return (
+          dialogHost !== null &&
+          Reflect.get(dialogHost, 'settleTimer') === undefined &&
+          Reflect.get(dialogHost, 'answer') === undefined
+        )
+      }),
+    )
+    .toBe(true)
 }
 
 /**
