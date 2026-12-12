@@ -3144,10 +3144,13 @@ retold, and 76 entries at two, one of the three among them, so the rule is held 
 check reads (`READ_SOURCES_PER_ENTRY` of `lib/source-links.ts`): a source behind a bot wall is not read, so it vouches
 for nothing the run can see, and the run fails on an entry short of two, naming its file and each source with its
 verdict (#822). A source whose own host stops answering gives way to another page that names the thing, opened and read
-before it is cited. The Internet Archive's copy is no such page: `web.archive.org` answered GitHub's runner with 429 on
-every try (#849: Olia Lialina's essay on the vernacular web, whose host timed out from 2026-12-12, gave way to Tatjana
-Seitz's essay of the Institute of Network Cultures). A host that does not answer is no bot wall, and never goes into
-`BOT_WALL_HOSTS`.
+before it is cited. The Internet Archive's copy is no such page, under Read or under See, since the run reads both and
+fails on a link it cannot read: `web.archive.org` answered GitHub's runner with 429, a limit of its rate, on every try
+of run 48945554486 (#849: Olia Lialina's essay on the vernacular web, whose host timed out from 2026-12-12, gave way to
+Tatjana Seitz's essay of the Institute of Network Cultures). A host that does not answer, or answers 429, is no bot
+wall and never goes into `BOT_WALL_HOSTS`; a host whose challenge a run met goes in with that day (#867: Blender's
+manual), and `lib/source-links.test.ts` fails when the hosts of the list would leave a live entry with fewer than two
+pages under Read off them.
 
 And one of names: **a name leads to one thing**. An other name ("Also called") is never the name of another entry, in
 any letters, spaces or hyphens or as its plural (`DW1209`, `lib/catalog.test.ts`): the A to Z index lists every title and every other name,
