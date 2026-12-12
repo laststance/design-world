@@ -167,8 +167,8 @@ export function visibleItems(
 }
 
 /**
- * Sorts the filters into the order the chips keep: by group, then by the group's order of options. A chip never moves
- * under the pointer when a neighbour is removed, because the order does not depend on when a filter was set.
+ * Sorts the filters into the order the chips keep: by group, then by the group's order of options. Removing one chip never
+ * brings another into the pointer's place, because the order does not depend on when a filter was set.
  *
  * Every function that lists chips calls it.
  *
@@ -235,7 +235,7 @@ export function chipsOf(filters: readonly Filter[]): readonly Chip[] {
 
 /**
  * Says what the count line reads: how many of the items show, or that none do. A polite live region carries it, so that
- * a change of the list somewhere else on the page is told to a screen reader.
+ * a screen reader hears of a change to the list while its focus is elsewhere.
  *
  * The component draws it above the results.
  *

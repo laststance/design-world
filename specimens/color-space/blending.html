@@ -1,10 +1,10 @@
 <main class="sp" id="sp-top">
   <h1>Color space</h1>
   <p class="lead">
-    A coordinate system for colour. The axes decide whether arithmetic such as
-    mixing two colours or stepping a ramp matches what the eye sees. A browser
-    must pick a space to walk in whenever it blends, so pick the space and see
-    what changes.
+    A coordinate system for colour. Its axes decide whether a sum done on
+    colours, such as a mix of two or the steps of a ramp, looks right to the
+    eye. Every blend a browser draws happens in some space, so pick the space
+    and see what changes.
   </p>
   <fieldset class="choice">
     <legend>Blend blue into amber in</legend>
@@ -42,9 +42,9 @@
         </p>
       </div>
       <p class="note mode m-srgb">
-        sRGB averages the raw channels, so blue and amber meet in a flat grey
-        (about <code class="whole">#888a86</code>), because the two sit on
-        opposite sides.
+        sRGB takes the mean of red, green and blue one by one, so blue and amber
+        meet in a flat grey (about <code class="whole">#888a86</code>), because
+        the two sit on opposite sides.
       </p>
       <p class="note mode m-oklab">
         Oklab blends along a straight line through its lightness and colour
@@ -52,7 +52,8 @@
         grey (about <code class="whole">#8e949f</code>) for the same reason.
       </p>
       <p class="note mode m-oklch">
-        OKLCH travels around the hue circle, here through purple and pink (about
+        OKLCH turns the hue angle from one colour to the other, here passing
+        purple and pink (about
         <code class="whole">#db62a3</code> in the middle), so the middle stays
         colourful at a steady lightness.
       </p>

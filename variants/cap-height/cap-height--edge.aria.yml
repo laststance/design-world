@@ -11,7 +11,7 @@
     - text: 1cap
   - heading "Icon set to 1em" [level=3]
   - 'img "A flag icon one em tall beside the word Flagged: the icon stands higher than the capital F and the other letters, between a cap height line and a baseline"': Flagged
-  - paragraph: An icon sized to the em is drawn against the em box. It sits on the baseline and towers 0.3 em over the capital F next to it, so it reads as a thing beside the line, not part of it.
+  - paragraph: An icon sized to the em takes the full em as its height. It sits on the baseline and towers 0.3 em over the capital F next to it, so it reads as a thing beside the line, not part of it.
   - heading "Tops lined up by box or by cap height" [level=2]
   - group "A large number and a small caption aligned by the tops of their boxes": 24 Open items this week
   - paragraph: Both boxes start at the top, yet the caption's capitals stand about 10 px above the numeral's.

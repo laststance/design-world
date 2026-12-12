@@ -31,7 +31,7 @@ interface InlineEditRowProps {
 }
 
 /**
- * One value that reads as text and becomes an input in the same place. A click, Enter or Space on the read view, or F2
+ * One value shown as text that turns into an input where it stands. A click, Enter or Space on the read view, or F2
  * from the keyboard, opens the input with the value selected. Enter or the Save button keeps the change, Escape or the
  * Cancel button throws it away, and leaving the input keeps it too. A value that is empty where one is required, or too
  * long, stays open with an error line and is never saved. A kept change takes a moment to save, then the row shows a

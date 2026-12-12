@@ -13,7 +13,7 @@ interface SheetAction {
   readonly id: string
   /** The choice's words, which are a verb phrase. */
   readonly label: string
-  /** Whether the choice destroys something: it is set apart in red and stands at the top of the list. */
+  /** Whether the choice destroys something: it is set apart in red and comes first, above every other choice. */
   readonly isDestructive: boolean
   /** Why the choice cannot be used now; `null` for a choice that works. */
   readonly disabledReason: string | null

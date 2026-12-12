@@ -28,7 +28,7 @@
         - paragraph: Rows are arriving and the region is marked as mid-change, so the screen reader waits instead of reading each chunk.
       - listitem:
         - heading "Done" [level=3]
-        - paragraph: The flag came down in the same code path that finished the update, so the region is read once as one result.
+        - paragraph: The flag was taken off by the very step that finished the update, so the region is read once, as one result.
       - listitem:
         - heading "Stuck busy" [level=3]
-        - paragraph: The flag was never taken down, so the region went silent for good. No message put inside it will ever be spoken.
+        - paragraph: The flag was never taken down, so the region went silent for good. A screen reader will say nothing that is put in it from now on.

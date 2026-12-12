@@ -485,6 +485,23 @@ test('a second arrival while the banner waits changes nothing', () => {
   expect(next).toBe(waiting)
 })
 
+test('no new items arrive behind a failed first load, which draws no list to show them in or to take the focus', () => {
+  // Arrange
+  const failed = run([
+    { type: 'toggle-failure' },
+    { type: 'reload' },
+    { type: 'settle', requestId: 1 },
+  ])
+
+  // Act
+  const next = feedReducer(failed, { type: 'arrive' })
+
+  // Assert
+  expect(failed.error).toBe('reload')
+  expect(next).toBe(failed)
+  expect(next.incoming).toEqual([])
+})
+
 test('pressing the banner puts the new items at the top and sends focus to the first of them', () => {
   // Arrange
   const waiting = feedReducer(initialFeedState(), { type: 'arrive' })

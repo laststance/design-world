@@ -11,7 +11,7 @@
     - paragraph: notes.txt
   - group: Invoices
   - heading "Closed and open" [level=2]
-  - paragraph: Right means more is hidden. Down means you are looking at it.
+  - paragraph: Pointing right, the folder is shut and its contents hidden. Pointing down, it is open and they show below.
   - group: Closed folder
   - group:
     - text: Open folder

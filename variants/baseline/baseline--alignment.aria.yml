@@ -1,7 +1,7 @@
 - main:
   - heading "The line the letters stand on" [level=2]
   - 'img "The letters H, g and y drawn large, with a thick ruler line at the baseline: the H stands on it and the tails of g and y hang below it down to the descender line"': Hgy x-height baseline descender
-  - paragraph: Almost every letter stands on the amber line. The tails of g, p, y and j hang below it, and round letters such as o dip a hair under it so that they do not look as if they float.
+  - paragraph: Almost every letter stands on the amber line. The tails of g, p, y and j drop past it, and a round letter such as o sinks a hair under it so that it does not look as if it floats.
   - 'heading "Try it: line the boxes up" [level=2]'
   - group "Align the boxes":
     - text: Align the boxes

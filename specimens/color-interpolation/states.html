@@ -49,7 +49,7 @@
             <code>color-mix(in srgb, blue, yellow)</code>
           </p>
           <p class="code-line">
-            <code>linear-gradient(to right in srgb, blue, yellow)</code>
+            <code>linear-gradient(90deg in srgb, blue, yellow)</code>
           </p>
           <p class="note">
             In srgb the two colours are points in a box whose edges are red,
@@ -70,7 +70,7 @@
             <code>color-mix(in oklab, blue, yellow)</code>
           </p>
           <p class="code-line">
-            <code>linear-gradient(to right in oklab, blue, yellow)</code>
+            <code>linear-gradient(90deg in oklab, blue, yellow)</code>
           </p>
           <p class="note">
             Lightness gets its own axis, so the ramp climbs evenly from dark to
@@ -91,7 +91,7 @@
             <code>color-mix(in oklch, blue, yellow)</code>
           </p>
           <p class="code-line">
-            <code>linear-gradient(to right in oklch, blue, yellow)</code>
+            <code>linear-gradient(90deg in oklch, blue, yellow)</code>
           </p>
           <p class="note">
             Hue is an angle, so the walk turns instead of cutting across. The
@@ -112,7 +112,7 @@
           </p>
           <p class="code-line">
             <code
-              >linear-gradient(to right in oklch longer hue, blue, yellow)</code
+              >linear-gradient(90deg in oklch longer hue, blue, yellow)</code
             >
           </p>
           <p class="note">
@@ -269,16 +269,16 @@
     border-radius: 8px;
   }
   .sp .bar.srgb {
-    background: linear-gradient(to right in srgb, blue, yellow);
+    background: linear-gradient(90deg in srgb, blue, yellow);
   }
   .sp .bar.oklab {
-    background: linear-gradient(to right in oklab, blue, yellow);
+    background: linear-gradient(90deg in oklab, blue, yellow);
   }
   .sp .bar.oklch {
-    background: linear-gradient(to right in oklch, blue, yellow);
+    background: linear-gradient(90deg in oklch, blue, yellow);
   }
   .sp .bar.longer {
-    background: linear-gradient(to right in oklch longer hue, blue, yellow);
+    background: linear-gradient(90deg in oklch longer hue, blue, yellow);
   }
   .sp .mid {
     display: flex;

@@ -16,7 +16,7 @@
   - paragraph:
     - code: oklch
     - text: "wheel: hue 29 and hue 209, a teal"
-  - paragraph: Say which wheel you are on. A scheme taken off one wheel and rebuilt on another does not land in the same places.
+  - paragraph: "The three wheels put a different colour opposite red, so a scheme needs its wheel named: a pair chosen on the paint wheel is no pair on the light wheel."
   - heading "Equal steps of angle are not equal steps of look" [level=2]
   - paragraph: "Twelve steps of thirty degrees on an HSL wheel, one HSL lightness: yellow, green and cyan glare, blue and red sink"
   - paragraph:

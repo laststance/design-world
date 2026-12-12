@@ -654,7 +654,8 @@ test('a reload shows the skeleton while the files load and says so, then the fil
   // Act
   await page.getByRole('button', { name: 'Reload' }).click()
   await expect(table).toHaveAttribute('aria-busy', 'true')
-  await expect(page.locator('tr[data-skeleton]')).toHaveCount(5)
+  // As many rows as the page the load brings back, so that the pager stands where it will stand (#850)
+  await expect(page.locator('tr[data-skeleton]')).toHaveCount(10)
   await expect(liveRegion(page)).toHaveText('Loading files.')
   await expect(page.locator('[data-table-states]')).toHaveText('Loading')
   await expect(liveRegion(page)).toHaveText('Loaded 30 files.')

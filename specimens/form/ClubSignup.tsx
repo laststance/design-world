@@ -14,12 +14,12 @@ import { useSignup } from './use-signup.ts'
 import { Welcome } from './Welcome.tsx'
 
 /**
- * Form, Club signup: a made-up rowing club's signup, built from a Base UI Form with Field parts. Pressing Join with
- * a field wrong shows an error summary at the top and an error beside each field, and moves the focus to the first field
- * that is wrong. A correct signup goes to a made-up server: while it answers the fields and the button are off and the
- * button says it is sending; the server refuses a crew code it has already given out, which lands beside that field
- * as well; a signup it takes replaces the form with a welcome. A live status line says each step in words. Nothing is
- * saved or sent.
+ * Form, Club signup: a made-up rowing club's signup, built from a Base UI Form with Field parts. Pressing Join with a
+ * field wrong lists the errors in a box above the form, puts an error beside each field, and moves the focus to the
+ * first field that is wrong. A correct signup goes to a made-up server: while it answers the fields and the button are
+ * off and the button says it is sending; the server refuses a crew code it has already given out, which lands beside
+ * that field as well; a signup it takes replaces the form with a welcome. A live status line says each step in words.
+ * Nothing is saved or sent.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `form--club-signup`. The state a
  * specimen starts in makes no difference here, so it takes no props.

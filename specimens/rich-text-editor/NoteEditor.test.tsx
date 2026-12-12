@@ -458,6 +458,33 @@ test('Clear note empties the region, shows the placeholder, puts the caret in it
   expect(statusLine()).toBe('Last action: Note cleared. The placeholder shows.')
 })
 
+test('Clear note puts the caret in the region with the page where it stood, though the engine scrolls the page to the region as it focuses it', async () => {
+  // Arrange
+  await drawSpecimen()
+  const page = document.body.appendChild(document.createElement('div'))
+  page.style.overflowY = 'auto'
+  page.append(container)
+  page.scrollTop = 173
+  const engineFocus = HTMLElement.prototype.focus
+  // WebKit on Linux scrolls to an editable region that a real click focuses, whatever preventScroll says (#850)
+  vi.spyOn(region(), 'focus').mockImplementation(function (
+    this: HTMLElement,
+    options,
+  ) {
+    engineFocus.call(this, options)
+    page.scrollTop = 0
+  })
+
+  // Act
+  await act(async () => {
+    buttonNamed('Clear note').click()
+  })
+
+  // Assert
+  expect(document.activeElement).toBe(region())
+  expect(page.scrollTop).toBe(173)
+})
+
 test('Load sample puts the sample note back after the note was cleared', async () => {
   // Arrange
   await drawSpecimen()

@@ -22,6 +22,7 @@ import {
   pageSelectionOf,
   rangeSentenceOf,
   selectableOnPage,
+  skeletonRowsOf,
   summarySentenceOf,
 } from './table-model.ts'
 import type { TableState } from './table-model.ts'
@@ -29,9 +30,6 @@ import { TableHead } from './TableHead.tsx'
 import { MessageRow, RecordRows, SkeletonRows } from './TableRows.tsx'
 import { TableToolbar } from './TableToolbar.tsx'
 import { useDataTable } from './use-data-table.ts'
-
-/** How many rows of skeleton stand in the table while the files load. */
-const SKELETON_ROWS = 5
 
 /** What {@link TableBody} draws. */
 interface TableBodyProps {
@@ -58,7 +56,7 @@ function TableBody({
   if (state.load === 'loading') {
     return (
       <tbody>
-        <SkeletonRows count={SKELETON_ROWS} />
+        <SkeletonRows count={skeletonRowsOf(state)} />
       </tbody>
     )
   }

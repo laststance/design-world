@@ -384,8 +384,8 @@ export function completionReducer(
  * Works out what the field and its list show for a state: the text with the guess's remainder after what is typed, the
  * selection over exactly that remainder, and the rows.
  *
- * The field calls it on every render and sets the selection from it; the remainder is a real selected range, so the
- * next keystroke replaces it.
+ * The field calls it on every render and sets the selection from it; the remainder is a real selection, so a typed
+ * letter takes its place.
  *
  * @param state - The state.
  * @returns The view.

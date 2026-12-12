@@ -68,4 +68,4 @@
   - paragraph:
     - text: Roles divide the work with a palette and do not replace it. Underneath, something still says that
     - code: primary
-    - text: resolves to a value, and swapping that mapping is how a theme happens.
+    - text: resolves to a value, and a theme changes what each role resolves to, not the components.

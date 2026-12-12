@@ -47,15 +47,15 @@ const SKELETON_ROWS = 8
 const EMPTY_BODY_HEIGHT_PX = 176
 
 /**
- * Data grid, Editable records: a grid of 240 made-up stockroom records in a fake application. It follows the grid pattern
- * of the WAI-ARIA Authoring Practices: the whole grid is one Tab stop, the arrow keys, Home, End, Page Up and Page Down
- * move from cell to cell, and Enter or F2 opens the editor of a cell (a text field, a number field, a list or a check
- * box), Enter saves, Escape cancels, and a value that is not allowed shows an error on the cell. The columns sort from
- * their headers, resize by a dragged handle or by Shift and the side arrows, hide and show from a list, and the first
- * stays pinned while the rest scroll sideways. Rows are selected with check boxes, with Shift for a range. Only the rows
- * near the screen are drawn, so that the scroll stays smooth, and the header stays in place. The right edge fades while
- * columns lie past it. A finger taps a cell to focus it and double taps to edit it. A key under the grid names every
- * state.
+ * Data grid, Editable records: a grid of 240 made-up stockroom records in a fake application. It follows the grid
+ * pattern of the WAI-ARIA Authoring Practices: the whole grid is one Tab stop, the arrow keys, Home, End, Page Up and
+ * Page Down each take the focus from cell to cell, and Enter or F2 opens the editor of a cell (a text field, a number
+ * field, a list or a check box), Enter saves, Escape cancels, and a value that is not allowed shows an error on the
+ * cell. The columns sort from their headers, resize by a dragged handle or by Shift and the side arrows, hide and show
+ * from a list, and the first stays pinned while the rest scroll sideways. Rows are selected with check boxes, with
+ * Shift for a range. Only the rows near the screen are drawn, so that the scroll stays smooth, and the header stays in
+ * place. The right edge fades while columns lie past it. A finger taps a cell to focus it and double taps to edit it. A
+ * key under the grid names every state.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `data-grid--editable-records`. The
  * state a specimen starts in makes no difference to the grid, so it takes no props.

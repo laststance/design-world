@@ -1,7 +1,7 @@
 - main:
   - heading "Where the apertures are" [level=2]
   - 'img "The letters c, e and s drawn large, each with an amber line across its opening: one for c, one for e and two for s"'
-  - paragraph: A c is a ring with a piece removed, and the gap between the two ends it leaves is its aperture. An e has one under the crossbar and an s has two, one at each end of the spine.
+  - paragraph: Cut a piece out of a ring and you have a c; the gap between its two ends is the aperture. On an e the gap opens below the crossbar, and an s has two, one at each end of the spine.
   - heading "Aperture or counter" [level=2]
   - img "A letter o with its enclosed white space tinted green, beside a letter c with an amber line across its opening"
   - paragraph: counter, enclosed aperture, open

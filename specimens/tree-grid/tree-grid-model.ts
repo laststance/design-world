@@ -532,8 +532,8 @@ function openKey(cursor: Cursor): TreeGridState {
 /**
  * Works out the state after a key on the grid, following the keys of the WAI-ARIA treegrid pattern with the row able to
  * take the focus: on a row, Right opens a closed parent and otherwise steps into the first cell, and Left closes an open
- * parent; on a cell the arrows move to the next cell or row in the column, Home and End go to the ends of the row and
- * Control+Home and End to the ends of the column. Space chooses the row, Enter opens the task.
+ * parent; on a cell the arrows move to the next cell or row in the column, Home and End go to the row's first and last
+ * cell, and Control+Home and End to the top and bottom of the column. Space chooses the row, Enter opens the task.
  *
  * The specimen asks it for every key that is pressed in the grid.
  *

@@ -16,7 +16,7 @@
     - text: the anchor moved
   - code: "anchor-name: --save"
   - code: "position-anchor: --save; position-area: block-end"
-  - paragraph: The anchor declares a name and the tooltip claims it. From then on the browser keeps the two in register, so the tooltip follows when the anchor moves.
+  - paragraph: The anchor declares a name and the tooltip claims it. After that the browser ties the tooltip's place to the anchor, so it follows when the anchor moves.
   - 'heading "position-area: the tiles around the anchor" [level=2]'
   - figure "block-start":
     - img "The tooltip sits in the tile above the anchor": Save Tip
@@ -57,7 +57,7 @@
     - img "A list hangs from a wide field and is as wide as the field": Pier Harbour Pier Quay
     - text: wide field
   - code: "width: anchor-size(width)"
-  - paragraph: anchor() reads one edge of the anchor and anchor-size() one of its sizes. The list hangs from the bottom-left corner of the field and is exactly as wide as the field, whatever the width of the field.
+  - paragraph: anchor() gives the place of a side of the anchor and anchor-size() a width or a height of it. The list hangs from the bottom-left corner of the field and takes the field's width, however wide the field grows.
   - heading "A name that matches nothing" [level=2]
   - figure "the name exists":
     - img "The tooltip names an anchor that exists and sits under it": Save Tip
