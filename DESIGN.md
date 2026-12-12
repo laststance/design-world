@@ -1955,7 +1955,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `preventScroll` said once a real click came first, and Clear note dropped 173px under a mouse and 241px under a
   finger, #850); and a hold that keeps a pressed header under the pointer ends at a scroll it did not make, since at
   the page's top, where it cannot take the fold back, it ran its 90 frames and pulled every later scroll back (the
-  accordion's next header stayed low, and its own press lifted it 43px in WebKit on Linux, #850). Test:
+  accordion's next header stayed low, and its own press lifted it 43px in WebKit on Linux, #850); and a part that slides
+  out of sight goes out of sight with its slide's last frame, its `visibility` turning in the same transition, never on
+  a timer of the slide's length, which an engine may run after the slide has ended (the phone's off canvas panel stood
+  slid out but drawn, and its Close rested 256px to the side in Firefox, #869). Test:
   `tests/site/specimen-presses.spec.ts`, every
   specimen page by a mouse at 1280px and a finger at 390px in each state of `tests/site/specimen-press-states.ts`, with
   the proof of each state on a page built wrong in that one way.
