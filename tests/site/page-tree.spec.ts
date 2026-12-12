@@ -1410,8 +1410,8 @@ const LIGHT_PIXELS_OF_A_CUT_ROW = 6
  * Films the window while a scroll moves the tree, frame by frame as the browser paints them (Chromium's screencast,
  * which a recorded film is made of: the reviews of #610 found the cut rows in such films, `pr610-dr-102`), and reads in
  * each frame the two rows of pixels right under the stuck names' foot, from where the rows' words begin to the box's
- * right edge, measured once the box has stopped moving. A row drawn cut by the names puts its words there; a row drawn whole has its room above its words there,
- * and a row the names cut is under its cover. The browser scrolls under a wheel or a finger on a thread of its own and
+ * right edge, measured once the box has stopped moving. A row drawn cut by the names puts its words there; a row drawn
+ * whole has its room above its words there, and a row the names cut is under its cover. The browser scrolls under a wheel or a finger on a thread of its own and
  * paints frames there that no script of the page sees, so only a film can tell what such a frame showed.
  *
  * @param page - The page, with the tree in view.

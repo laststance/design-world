@@ -158,8 +158,6 @@ export function coverKeyframes(
   scrollLength: number,
   coverHeight: number,
 ): string {
-  const percentOf = (scroll: number): string =>
-    keyframePlaceOf(scroll, scrollLength)
   const ordered = stretches
     .filter((stretch) => stretch.to > 0)
     .toSorted((first, second) => first.from - second.from)
@@ -168,8 +166,8 @@ export function coverKeyframes(
   for (const { from, to, shownAtFrom } of ordered) {
     const start = Math.max(from, 0)
     const shownAtStart = shownAtFrom - (start - from)
-    frames += `${percentOf(start)}{transform:scaleY(${(shownAtStart / coverHeight).toFixed(OFFSET_DECIMALS)});animation-timing-function:linear}`
-    frames += `${percentOf(to)}{transform:scaleY(0);animation-timing-function:step-end}`
+    frames += `${keyframePlaceOf(start, scrollLength)}{transform:scaleY(${(shownAtStart / coverHeight).toFixed(OFFSET_DECIMALS)});animation-timing-function:linear}`
+    frames += `${keyframePlaceOf(to, scrollLength)}{transform:scaleY(0);animation-timing-function:step-end}`
   }
   return `${frames}100%{transform:scaleY(0)}`
 }
