@@ -1090,6 +1090,9 @@ no-preference`.
   time (`page.clock.pauseAt`, `runFor`); a press that must fall in a run that is going holds the run part way in the task of
   its first press; `tests/site/animation-end.ts` judges an animation by its own timing. A test of the layout for a mouse
   (a tooltip that a hover brings) carries `@desktop`, and what a touch screen must hold stays in a test of its own.
+  The film's look also gives the drawn box's edges, the background colour and the length of the transition on each
+  element (a slide by `translate`, as the meter's fill makes: a sampler of the iPad's frames saw one frame of its 200 ms
+  and called it a jump, #913).
 - What a loaded runner does to a test's own actions (#622, #637): a press aimed at a part that is still growing in waits
   for its own animations to end (`settled` of `menu-bar-extra.spec.ts`), since Playwright's stable box passes on a runner
   that stalls and the press lands beside the part; a drag is judged by where it is let go, never by its speed, since its
@@ -1126,9 +1129,11 @@ no-preference`.
   a page's work is a count of what the page holds (`page-change-work.spec.ts`: the page tree's animations against the
   covers it draws), never a time of the runner's processor, nor a time in units of another time: `main` read 70.2 to
   164.8 parses of its markup across GitHub's runners, and the faulty build 142.6 to 252.9 (#752).
-- What a loaded runner does to a read after a move (#881, #887): React writes a pointer's move in a task after the
-  move's event (a press, in the event itself), so a read after `page.mouse.move` waits for the value to change
-  (`editing-specimens.spec.ts`, the colour picker); a CSS transition is read on its own `CSSTransition` in the task that
+- What a loaded runner does to a read after a move (#881, #887, #913): React writes a pointer's move (a continuous event,
+  `pointermove`, `pointerenter`) in a task of its scheduler after the move's event (a press, in the event itself), so a
+  read after a move waits for the page's answer with an `expect` that retries, never one `evaluate`
+  (`editing-specimens.spec.ts`, the colour picker; `found-colour-misc.spec.ts`, the keepsake card, which read the lean
+  of a finger's first touch in WebKit); a CSS transition is read on its own `CSSTransition` in the task that
   starts it, never by counting the frames after it (`page-tree.spec.ts`, the chevron: twenty frames drew none of its
   150 ms); and a test that leaves the Variants index by a tile opens a short list (`SHORT_LIST` of
   `variants-index.spec.ts`): Firefox's work to leave the page grows with the tiles it shows (its Reader View check, the

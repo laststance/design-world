@@ -11,6 +11,14 @@ export interface TransitionLook {
   readonly widthPx: number
   /** The width as it is drawn, in whole pixels: a `scale` or another transform squeezes it, which the layout width does not tell. */
   readonly drawnWidthPx: number
+  /** Where the drawn box's left edge stands in the window, in CSS pixels: a `translate` or another transform moves it. */
+  readonly drawnLeftPx: number
+  /** Where the drawn box's right edge stands in the window, in CSS pixels: a `translate` or another transform moves it. */
+  readonly drawnRightPx: number
+  /** The computed `background-color`. */
+  readonly backgroundColor: string
+  /** The length of the longest CSS transition on the element at this picture, in milliseconds: 0 where none runs. */
+  readonly transitionMs: number
   /** The first number of the computed `scale` property: 1 where the element has none. */
   readonly scale: number
   /** The computed `filter`, `none` where the element has none. */
@@ -57,7 +65,8 @@ const SETTLE_FRAMES = 5
  * an instant change) has the two pictures that bound it: the page before the action and the page after it.
  *
  * Called by the specs of the moving specimens that count the pictures of a fade (`combobox.spec.ts`,
- * `hud-panel.spec.ts`, `menu-bar-extra.spec.ts`); `transition-film.spec.ts` holds what it must find.
+ * `hud-panel.spec.ts`, `menu-bar-extra.spec.ts`) or of a slide (the meter's fill, `accordion-meter-menu-bar.spec.ts`);
+ * `transition-film.spec.ts` holds what it must find.
  *
  * @param page - The page.
  * @param selector - Selects the elements to look at; each picture holds one look for each element the selector matches then.
@@ -90,13 +99,24 @@ export async function filmOfTransitionsWhile(
       const look = (): TransitionLook[] =>
         Array.from(document.querySelectorAll(watched)).map((element) => {
           const style = getComputedStyle(element)
+          const drawn = element.getBoundingClientRect()
+          const transitionLengths = element
+            .getAnimations()
+            .filter((animation) => animation instanceof CSSTransition)
+            .map((transition) =>
+              Number(transition.effect?.getTiming().duration),
+            )
           return {
             visibility: style.visibility,
             opacity: Number(style.opacity),
             transform: style.transform,
             heightPx: element instanceof HTMLElement ? element.offsetHeight : 0,
             widthPx: element instanceof HTMLElement ? element.offsetWidth : 0,
-            drawnWidthPx: Math.round(element.getBoundingClientRect().width),
+            drawnWidthPx: Math.round(drawn.width),
+            drawnLeftPx: drawn.left,
+            drawnRightPx: drawn.right,
+            backgroundColor: style.backgroundColor,
+            transitionMs: Math.max(0, ...transitionLengths),
             scale: Number.parseFloat(style.scale) || 1,
             filter: style.filter,
             active: element.getAttribute('data-active'),
