@@ -780,9 +780,12 @@ its heading has come up to the line a press on its link scrolls it to (the page'
 own `scroll-margin-top`: Read and Used for land 96px lower than the article's headings, so a line of 72px alone left
 the mark on the part before them); before any has, the first part is, and at the end of the page the last. A press on a
 link marks it at once and holds the mark while the page scrolls there, so that the mark does not run through the parts
-in between, until the heading arrives at its line, the scroll the press started ends, or the reader's own wheel,
-finger, key or Back takes over; the end of a scroll from before the press is not that end, nor is the end of the page
-when the part could not come up to its line (a short last part in a tall window). The wheel, a finger and the keyboard
+in between, until the heading arrives at its line or the reader's own wheel, finger, key or Back takes over. The end
+of a scroll (`scrollend`) ends no hold: WebKit on Linux sent the end of the scroll from before the press 300px short of
+the part while the press's own scroll went on, and the mark ran through the parts between; a page that stops at its end
+before a short last part comes up to its line still shows the part the reader asked for. An end only has the parts read
+again a frame later: in the task of a scroll's end WebKit drew Read's section 27px low, and the mark went to the part
+above for a frame (#881, `features/decision/decision-contents.test.ts`). The wheel, a finger and the keyboard
 move the mark as they scroll, and nothing of it moves but the mark itself. The page decision names its first layout "Scrollspy",
 and its contents were a column that marked nothing (#813, the review's `pr747-dr-101`): a page that is its own specimen
 shows the thing its switch names. `tests/site/decision-page.spec.ts` scrolls the page with a wheel, a finger and the
