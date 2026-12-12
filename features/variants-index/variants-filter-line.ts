@@ -141,7 +141,7 @@ export const VARIANTS_FILTER_LINE = headLineOf(
  * The attribute that carries, on each control of the Variants filters, the query of the address its filter asks for:
  * on each chip and on each option of the list of areas (`VariantFilters.tsx`).
  */
-export const FILTER_SEARCH_MARK = 'data-filter-search'
+const FILTER_SEARCH_MARK = 'data-filter-search'
 
 /**
  * Reads the query of the address that a press on a filter asks for: a click on a chip (or on its words), or a pick from

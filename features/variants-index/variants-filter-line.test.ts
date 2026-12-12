@@ -6,7 +6,6 @@ import { afterEach, expect, test } from 'vitest'
 import {
   EARLY_PRESS_LINE,
   FILTER_MARKS,
-  FILTER_SEARCH_MARK,
   FILTERS_LIVE_MARK,
   keepPressesUntilTheIslandComes,
   markFiltersFromAddress,
@@ -250,11 +249,11 @@ function serversControlsAboveTheTiles(): void {
   controls.setAttribute('data-variants-filters', '')
   controls.innerHTML = `
     <div class="variants-facets">
-      <button aria-pressed="true" ${FILTER_SEARCH_MARK}="" type="button"><span>All <span>3</span></span></button>
-      <button aria-pressed="false" ${FILTER_SEARCH_MARK}="?origin=trial" type="button"><span>Trial <span>1</span></span></button>
+      <button aria-pressed="true" data-filter-search="" type="button"><span>All <span>3</span></span></button>
+      <button aria-pressed="false" data-filter-search="?origin=trial" type="button"><span>Trial <span>1</span></span></button>
       <select>
-        <option ${FILTER_SEARCH_MARK}="" value="">All areas (3)</option>
-        <option ${FILTER_SEARCH_MARK}="?area=layout" value="layout">Layout (3)</option>
+        <option data-filter-search="" value="">All areas (3)</option>
+        <option data-filter-search="?area=layout" value="layout">Layout (3)</option>
       </select>
     </div>
     <div class="variants-status"><p class="variants-count">3 variants of 2 entries</p></div>`

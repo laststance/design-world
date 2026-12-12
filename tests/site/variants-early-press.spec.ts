@@ -29,7 +29,7 @@ async function holdTheIsland(page: Page): Promise<() => void> {
     await islandMayCome
     await route.continue()
   })
-  return () => {
+  return (): void => {
     letTheIslandCome()
   }
 }

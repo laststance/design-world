@@ -117,8 +117,8 @@ function sumOf(counts: ReadonlyMap<string, number>): number {
 
 /**
  * One value of a facet as a toggle: a pill that says how many variants it shows and whether it is the one chosen. It
- * carries the query of the address it asks for, which the page's inline line reads to keep a press made before the
- * island has come (`keepPressesUntilTheIslandComes`).
+ * carries the query of the address it asks for, which the inline line after the island reads to keep a press made
+ * before the island has come (#882).
  *
  * {@link FacetChips} renders one for "All" and one for each value.
  *
