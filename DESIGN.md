@@ -3003,18 +3003,41 @@ a single prominent colour`: a sentence is in one spelling, and a name is the sou
 Beside the three rules of form stands one of origin: **a sentence is the site's own, never a source's**. An entry's own
 words (the definition, Used for, the checks, the plain phrases, the differences, what to look for in a source, a
 variant's title and its reason) share no run of six words with the NameThatUI page of a name the entry is tied to: its
-row of the inventory, or a page it cites (`PRODUCT_GOAL.md`, "文は写さない"). `lib/namethatui-runs.test.ts` fails on one,
-naming the file, the field and the words; `pnpm namethatui:runs` hashes the pages again when they change, and the file it
-writes keeps hashes, never a sentence. Why: in version 1, 94 entries held a run of six or more words of those pages (up
-to 21), and 13 more held one of their sentences with words swapped. The same holds for vocab.design, the other dictionary
-of names the goal reads: an entry's own words share no run of six words with a vocab.design page the entry cites under
-Read or See. `lib/vocab-design-runs.test.ts` fails on one, naming the file, the field and the words, and fails when a
-cited page has no hashes; `pnpm vocab:runs` hashes the cited pages again (a new citation needs it), into
-`lib/vocab-design-runs.json`, hashes only. Why: after #551, four texts still retold vocab.design with words swapped
-(`pr551-mi-106`, `pr551-mi-107`, `pr561-mi-101`), and the check, once built, found 428 shared runs in 196 entries, 48
-of them Read lines that quoted the page's line of other names whole. A Read line says what to find there, quoting a
-name or two at most. Write from the facts of the thing (its other sources and its specimen), never from a source's
-sentence, and reword a run of common words that happens to match too.
+row of the inventory (every entry the row's names name, `entriesCalled`), or a page it cites (`PRODUCT_GOAL.md`,
+"文は写さない"). `lib/namethatui-runs.test.ts` fails on one, naming the file, the field and the words; `pnpm
+namethatui:runs` hashes the pages again when they change, and the file it writes keeps hashes, never a sentence. Why: in
+version 1, 94 entries held a run of six or more words of those pages (up to 21), and 13 more held one of their
+sentences with words swapped. Against the pages of names an entry is not tied to, six or seven words in a row are a
+common phrase ("in the middle of the screen"), and eight are a copy: the same test fails on a run of eight words or more
+shared with any NameThatUI page (`LONG_RUN_WORDS`; #547 found ten words of the Dock page in Dock badge's first phrase).
+The same holds for vocab.design, the other dictionary of names the goal reads: an entry's own words share no run of six
+words with a vocab.design page the entry is tied to, a page it cites under Read or See or the page of an inventory row
+that names it (`tiedVocabPagesOf`), so that an entry that drops its Read line is still held to the page of its term
+(#606: 117 entries were tied to 124 pages they did not cite, and 24 runs were found there). `lib/vocab-design-runs.test.ts`
+fails on one, naming the file, the field and the words, and fails when a tied page has no hashes; `pnpm vocab:runs`
+hashes the tied pages again (a new citation needs it), into `lib/vocab-design-runs.json`, hashes only. The weekly Source
+links workflow runs both scripts with `--check`, which fetches the same pages, writes nothing and fails on a page whose
+runs differ from the committed file, naming it; a page behind a bot wall that `BOT_WALL_HOSTS` names is named as not
+read (GitHub's runner meets Cloudflare on every NameThatUI page). Why: after #551, four texts still retold vocab.design
+with words swapped (`pr551-mi-106`, `pr551-mi-107`, `pr561-mi-101`), and the check, once built, found 428 shared runs in
+196 entries, 48 of them Read lines that quoted the page's line of other names whole.
+
+A Read line says what to find there, quoting a name or two of its thing at most: `lib/read-lines.test.ts` fails on a
+line under Read or See that holds three names or more of the entry's thing besides its title (its other names, its
+kinds and the names of the inventory row that leads to it, a plural counting as its singular), naming the file and
+the names (#660: 39 lines held three to five, which the run check could not see, since vocab.design tags each name with
+its source). Write from the facts of the thing (its other sources and its specimen), never from a source's sentence,
+and reword a run of common words that happens to match too. A text retold from a source is a source's text with its
+words swapped, sentence by sentence, in the source's order: Neobrutalism's Used for once made a source's three points
+in its order (the hard shadow, a look that takes few rules to build, every block equally loud so that size must lead)
+with each sentence reworded, and no run of six words matched. A text of the site's own picks its points from the facts
+and the specimen, in an order of its own (#661). No check measures it: matching each sentence of a Used for to the
+cited page's sentence with the most content words in common, and counting the sentences that follow the page's order,
+flagged 31 and 6 other entries at three and four words in common and none of the three texts the reviewers found
+retold, and 76 entries at two, one of the three among them, so the rule is held by the reviews of the deployed pages. Every live entry also names two sources or more under Read that the weekly link
+check reads (`READ_SOURCES_PER_ENTRY` of `lib/source-links.ts`): a source behind a bot wall is not read, so it vouches
+for nothing the run can see, and the run fails on an entry short of two, naming its file and each source with its
+verdict (#822).
 
 And one of names: **a name leads to one thing**. An other name ("Also called") is never the name of another entry, in
 any letters, spaces or hyphens or as its plural (`DW1209`, `lib/catalog.test.ts`): the A to Z index lists every title and every other name,

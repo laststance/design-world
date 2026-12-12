@@ -222,7 +222,7 @@ English interface-name taxonomy. A row is one thing: its `name`, its other `spel
 a source's id, the page there and, when the source writes the name otherwise, that name: names and addresses only, never
 a definition or a sentence of a source. The rows stand in the order of how many distinct sources hold the name, then by
 name. A row's destination is not stored: the live entries whose title or other name matches a name of the row are its
-destination (`destinationsOf` in `lib/inventory.ts`, the one reader of the file; an all-caps acronym such as `CART`
+destination (`entriesCalled` of the row's names in `lib/inventory.ts`, the one reader of the file; an all-caps acronym such as `CART`
 matches only an all-caps name). `lib/inventory.test.ts` counts the rows,
 the rows of each category and the rows with a destination, and fails on a row that names no page, on a name two rows
 share, on a NameThatUI name that is no row and on a live entry that no row names.

@@ -1,6 +1,6 @@
 ---
 title: 'Autoplay'
-description: 'Autoplay is a video or a sound that starts by itself as its page opens or as it scrolls into view; browsers let it run muted and usually refuse sound until the reader has clicked, tapped or typed.'
+description: 'Autoplay is playback of a video or sound that starts by itself as its page opens or scrolls into view; browsers let it run muted and usually refuse sound until the reader clicks, taps or types.'
 type: term
 mode: wide
 area: patterns
@@ -55,12 +55,12 @@ describedAsJa:
   - 動きや注意に困る人が止めてほしいと言う
 notTheSameAs:
   - entry: reduced-motion
-    difference: "reduced motion is the reader's setting that asks for less movement; autoplay is the behaviour that setting is checked against"
+    difference: "reduced motion is the reader's setting that asks for less movement; autoplay is the playback that setting is checked against"
   - entry: carousel
-    difference: 'a carousel is a component of slides, which may or may not advance by itself; autoplay is the starting of playback with no press, for any media'
+    difference: 'a carousel is a component of slides, which may or may not advance by itself; autoplay is playback that begins by itself, in any media'
   - entry: marquee
-    difference: 'a marquee is text that scrolls by itself; autoplay is media that starts without a press'
-usedFor: 'Landing pages run a muted loop behind their headline, shops play short product clips and feeds start videos as they scroll into view. It is welcome when the reader opened the media on purpose and intrusive when it greets them unasked. With no sound, the moving picture must make its point unaided, and anything that moves for over five seconds needs a way to stop it.'
+    difference: 'a marquee is text that scrolls by itself; autoplay is media playback that begins without a press'
+usedFor: 'Video feeds play the clip that scrolls into view, shops start short product films and landing pages loop a silent scene behind their headline. On the web it is a video element marked autoplay and muted, plus playsinline for phones, or a script that calls play() once the clip is on screen. It spends data and battery, and sound that runs past three seconds needs a control to stop it or turn it down.'
 checks:
   - 'Nothing with sound starts until the reader clicks, taps or presses a key, and the clip stays muted until the reader turns the sound on.'
   - 'A moving clip has a Pause control that is reachable by keyboard, with a name and a target of at least 44 by 44 px, so that anything moving over five seconds can be stopped.'

@@ -627,12 +627,16 @@ no-preference`.
   the page of each of its 115 names and writes `lib/namethatui-runs.json`: for each name, the first 16 hex digits of the
   SHA-256 of every run of six words of its page, never a sentence. `lib/namethatui-runs.test.ts` fails when an entry's
   own words (definition, Used for, checks, phrases, differences, what to look for in a source, its variants' titles and
-  reasons) hold a run of the page of a name it is tied to: its inventory row, or a page it cites (`PRODUCT_GOAL.md`,
-  "文は写さない"). Write an entry from the facts, never from NameThatUI's sentence.
+  reasons) hold a run of the page of a name it is tied to: its inventory row (`entriesCalled` of the row's names), or a
+  page it cites (`PRODUCT_GOAL.md`, "文は写さない"), or a run of eight words or more of any of the 115 pages (#547).
+  Write an entry from the facts, never from NameThatUI's sentence.
   `make-vocab-design-runs.ts` (`pnpm vocab:runs`, logic in `lib/vocab-design-runs.ts`, the fetch shared with the
-  NameThatUI script in `fetch-slowly.ts`) fetches every vocab.design page a live entry cites and writes
-  `lib/vocab-design-runs.json` the same way; `lib/vocab-design-runs.test.ts` fails when an entry's own words hold a run
-  of a vocab.design page the entry cites, and when a cited page has no hashes (run the script after citing a new page).
+  NameThatUI script in `fetch-slowly.ts`) fetches every vocab.design page a live entry is tied to (a page it cites, or
+  the page of an inventory row that names it: `tiedVocabPagesOf`, #606) and writes `lib/vocab-design-runs.json` the same
+  way; `lib/vocab-design-runs.test.ts` fails when an entry's own words hold a run of a vocab.design page the entry is
+  tied to, and when a tied page has no hashes (run the script after citing a new page). Both scripts take `--check`,
+  which fetches the same pages, writes nothing and fails on a page whose runs differ from the committed file, naming it
+  (a page behind a wall of `BOT_WALL_HOSTS` is named as not read): the weekly Source links workflow runs them so.
   `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
@@ -701,7 +705,9 @@ no-preference`.
     counting a bot wall's challenge (Cloudflare's `403` with `cf-mitigated: challenge`, AWS WAF's
     `x-amzn-waf-action: challenge`) as not read, which passes only on a host that `BOT_WALL_HOSTS` names with the day a
     run met its wall and which the log names one line each, and fails on any other host, as plain `403` responses do
-    (#468); the same workflow then runs
+    (#468), and it fails on a live entry with fewer than two sources under Read that the run read
+    (`entriesShortOfReadSources`, #822), naming the entry's file and each source with its verdict; the same workflow
+    then runs
     `pnpm names:check` (`scripts/check-japanese-names.ts`), which opens the page of every `namesJa`, one at a time with a
     pause (`scripts/fetch-slowly.ts`; `--cache <folder>` keeps the pages outside the repository for a run made again).
     `pnpm search:names:check` (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in
@@ -783,8 +789,8 @@ no-preference`.
     never the unit Em): a row that names a CSS property keeps only a thing of its kind or an entry that writes the
     property's name ("white-space" never leads to Whitespace), and of several entries the row leads to the one its own
     name names, its title first, or to none. `entriesCalled` lists every entry a spelling names, which the tests read for
-    "a live entry no row names" (`destinationsOf` is that relation for a row, kept for the NameThatUI copy check until
-    #829). A design system's names lead through the same join, except the pages read as another
+    "a live entry no row names", and so does the NameThatUI copy check (#829), which holds an entry to every page whose
+    row's names name it. A design system's names lead through the same join, except the pages read as another
     thing, or as a thing the join missed (#827), in `lib/system-page-readings.ts` (each with the entry of what the page
     shows, or none, and `alsoShows` for the other things it shows), and the system page, the entry page's "In design
     systems", the entry's Markdown copy and `pnpm search:dev --system-names` all read `systemNamesOf` of

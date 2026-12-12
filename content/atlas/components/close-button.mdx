@@ -60,10 +60,10 @@ notTheSameAs:
     difference: 'a pill that holds a value, whose X removes that value and is named after it; a close button puts a whole surface away'
   - entry: toast
     difference: 'the short message that disappears by itself; its close button lets the reader dismiss it sooner'
-usedFor: 'Dialogs, drawers, banners and toasts carry a close button in the corner furthest from their content, so a reader always knows where to put the surface away. It means one thing, close, and a control there that saves or discards would be a trap. Because the cross is small, its target is padded out to a finger, and Escape or a click outside gives a faster second way to leave.'
+usedFor: 'Dialogs, drawers, banners and toasts carry a close button in the top corner at the end of the reading direction, the top right for left-to-right text, so a reader always knows where to put the surface away. It means one thing, close, and a control there that saves or discards would be a trap. Its small cross gets a target padded out to a finger, and Escape or a click outside is a second way out.'
 checks:
   - 'The accessible name is "Close", or says what closes such as "Close filters", never "X", and the drawn cross is hidden from assistive technology.'
-  - 'The button takes the corner furthest away from the content and means only close: it never saves, cancels or discards.'
+  - 'The button stands in the top corner at the end of the reading direction (top right where text runs left to right), apart from the other actions, and means only close: it never saves, cancels or discards.'
   - 'The drawn cross is about 16 px but the hit area is at least 44 by 44 px, with room around it so that a neighbouring control does not take the press.'
   - 'After the surface closes, the focus goes back to what opened it, and a modal surface can also be left with Escape.'
   - 'Hover and focus each change what the button draws, and a close button that cannot work yet is dimmed and says why.'
