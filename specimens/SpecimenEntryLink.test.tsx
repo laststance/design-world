@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, onTestFinished, test } from 'vitest'
 
 import { SpecimenEntryLink } from './SpecimenEntryLink.tsx'
 
@@ -27,6 +27,11 @@ test("names the entry after an arrow, and opens the entry on the specimen's vari
   // Arrange
   const place = document.createElement('div')
   document.body.append(place)
+  // happy-dom lays nothing out: no layer stands at any point of the window
+  Reflect.set(document, 'elementsFromPoint', () => [document.body])
+  onTestFinished(() => {
+    Reflect.deleteProperty(document, 'elementsFromPoint')
+  })
 
   // Act
   act(() => {
