@@ -9,6 +9,14 @@ import { islandShowsItsList, showEveryVariant } from './variants-show-more.ts'
 /** Every variant as its file describes it: the build lists one tile for each. */
 const VARIANTS = recordedVariants()
 
+/**
+ * A short list of the Variants index, for a test that leaves the page by a tile: Firefox's work to leave the page grows
+ * with the tiles it shows (its Reader View check, the view transition's picture of the content that leaves, the swap),
+ * and leaving all 635 kept a loaded runner on the index past a read's 5 s (#881). The Effects area keeps nine, Elevation's
+ * two among them.
+ */
+const SHORT_LIST = '?area=effects'
+
 /** The area of each entry, by the entry's id (the last part of its address). */
 const AREA_OF_ENTRY = new Map(
   entryStates().map(({ address, area }) => [address.split('/').at(-1), area]),
@@ -122,31 +130,39 @@ test('a tile shows the variant’s still with its title and one meta line, and o
   page,
 }) => {
   // Arrange
-  await openVariants(page)
-  const tile = page.locator('[data-variant-id="drawer--push"]')
+  await openVariants(page, SHORT_LIST)
+  const tile = page.locator('[data-variant-id="elevation--levels"]')
 
   // Act
-  await expect(tile.getByText('Drawer', { exact: true })).toBeVisible()
-  await expect(tile.getByText('Push', { exact: true })).toBeVisible()
+  await expect(tile.getByText('Elevation', { exact: true })).toBeVisible()
+  await expect(
+    tile.getByText('Six named levels by shadow, by film and by tint', {
+      exact: true,
+    }),
+  ).toBeVisible()
   // The meta line is three parts, drawn apart by a separator that stands only between two parts on one line
-  await expect(tile.getByText('Components', { exact: true })).toBeVisible()
+  await expect(tile.getByText('Effects', { exact: true })).toBeVisible()
   await expect(tile.getByText('original', { exact: true })).toBeVisible()
   await expect(tile.getByText('web', { exact: true })).toBeVisible()
   await expect(tile.locator('img')).toHaveAttribute(
     'src',
-    '/stills/drawer--push.png',
+    '/stills/elevation--levels.png',
   )
   await tile.getByRole('link').click()
 
   // Assert
-  await expect(page).toHaveURL('/atlas/components/drawer?variant=drawer--push')
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Drawer' }),
-  ).toBeVisible()
-  await expect(page.getByRole('tab', { name: 'Push' })).toHaveAttribute(
-    'aria-selected',
-    'true',
+  await expect(page).toHaveURL(
+    '/atlas/effects/elevation?variant=elevation--levels',
   )
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Elevation' }),
+  ).toBeVisible()
+  // Elevation's second tab: the address chose it, not the order
+  await expect(
+    page.getByRole('tab', {
+      name: 'Six named levels by shadow, by film and by tint',
+    }),
+  ).toHaveAttribute('aria-selected', 'true')
 })
 
 // protects=a reader of /variants sees the order the page names, the newest first (the reviews' pr554-dr-101, pr554-wd-101,
@@ -202,18 +218,15 @@ test('the whole tile is the link’s target: a press on its picture opens the en
   page,
 }) => {
   // Arrange
-  // A tile of a short list: Firefox's work to leave the page grows with the tiles it shows (its Reader View check, the
-  // picture of the content that leaves, the swap), and a tile at the end of all 635 kept a loaded runner on the Variants
-  // index past the read's 5 s (#881)
-  await openVariants(page, '?area=interactions')
-  const tile = page.locator('[data-variant-id="drag-and-drop--states"]')
+  await openVariants(page, SHORT_LIST)
+  const tile = page.locator('[data-variant-id="elevation--levels"]')
 
   // Act
   await tile.locator('img').click()
 
   // Assert
   await expect(page).toHaveURL(
-    '/atlas/interactions/drag-and-drop?variant=drag-and-drop--states',
+    '/atlas/effects/elevation?variant=elevation--levels',
   )
 })
 
@@ -900,17 +913,17 @@ test.describe('on a touch screen', () => {
 
   test('a tap on a tile opens its entry on that variant', async ({ page }) => {
     // Arrange
-    await openVariants(page)
+    await openVariants(page, SHORT_LIST)
 
     // Act
     await page
-      .locator('[data-variant-id="drawer--push"]')
+      .locator('[data-variant-id="elevation--levels"]')
       .getByRole('link')
       .tap()
 
     // Assert
     await expect(page).toHaveURL(
-      '/atlas/components/drawer?variant=drawer--push',
+      '/atlas/effects/elevation?variant=elevation--levels',
     )
   })
 

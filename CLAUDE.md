@@ -1121,6 +1121,13 @@ no-preference`.
   a page's work is a count of what the page holds (`page-change-work.spec.ts`: the page tree's animations against the
   covers it draws), never a time of the runner's processor, nor a time in units of another time: `main` read 70.2 to
   164.8 parses of its markup across GitHub's runners, and the faulty build 142.6 to 252.9 (#752).
+- What a loaded runner does to a read after a move (#881, #887): React writes a pointer's move in a task after the
+  move's event (a press, in the event itself), so a read after `page.mouse.move` waits for the value to change
+  (`editing-specimens.spec.ts`, the colour picker); a CSS transition is read on its own `CSSTransition` in the task that
+  starts it, never by counting the frames after it (`page-tree.spec.ts`, the chevron: twenty frames drew none of its
+  150 ms); and a test that leaves the Variants index by a tile opens a short list (`SHORT_LIST` of
+  `variants-index.spec.ts`): Firefox's work to leave the page grows with the tiles it shows (its Reader View check, the
+  view transition's picture of the content, the swap), and leaving all 635 outlasted a read's 5 s.
 - A test that reads where the parts of a page stand, top to bottom, reads them once the page's arrival has ended
   (`waitForArrivalToEnd` of `tests/site/arrival-settled.ts`): each block rises 28 px over the first second after a load,
   and WebKit on Linux moved the pager by up to 1.2 px within one `page.evaluate`, so that a read right after the load
