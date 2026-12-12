@@ -8,6 +8,7 @@ import { FEED_CARD_CLASS } from './class-names.ts'
 import { focusAnchor, focusRow } from './feed-dom.ts'
 import {
   PHASE_NAMES,
+  canArrive,
   feedReducer,
   initialFeedState,
   phaseOf,
@@ -74,7 +75,7 @@ export default function ActivityFeed(): ReactElement {
             unreadCount={unreadCountOf(state)}
           />
           <DemoControls
-            hasIncoming={state.incoming.length > 0}
+            canArrive={canArrive(state)}
             isLoading={isLoading}
             onArrive={() => {
               dispatch({ type: 'arrive' })

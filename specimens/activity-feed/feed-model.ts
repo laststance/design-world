@@ -578,14 +578,38 @@ function failureToggled(state: FeedState): FeedState {
 }
 
 /**
- * Lets two new events arrive behind the banner, unless some already wait or a load is on its way.
+ * Says whether new events may arrive behind the banner now: none wait already, no load is on its way, and the first load
+ * did not fail. A failed first load draws its error alone and no list, so a banner over it would show nothing, and its
+ * Show would hand the focus to a row that is never drawn: in WebKit on Linux the pressed banner went and left the focus
+ * on the page body (#850).
+ *
+ * The reducer's arrival asks it, and the demo control "Simulate 2 new items" says by it whether it waits.
  *
  * @param state - The feed's state.
- * @returns The state with the pair waiting, or the same state when a second pair would only grow the banner.
+ * @returns Whether a pair of new events may arrive.
+ *
+ * @example
+ * ```ts
+ * canArrive(initialFeedState()) // => true
+ * ```
+ */
+export function canArrive(state: FeedState): boolean {
+  return (
+    state.incoming.length === 0 &&
+    state.pending === null &&
+    state.error !== 'reload'
+  )
+}
+
+/**
+ * Lets two new events arrive behind the banner, unless {@link canArrive} says they may not.
+ *
+ * @param state - The feed's state.
+ * @returns The state with the pair waiting, or the same state when a pair may not arrive now.
  */
 function arrived(state: FeedState): FeedState {
-  // New events already wait behind a banner, and a second pair would only grow it
-  if (state.incoming.length > 0 || state.pending !== null) {
+  // New events already wait, a load is on its way, or a failed first load has no list to show them in
+  if (!canArrive(state)) {
     return state
   }
   return {
