@@ -881,10 +881,38 @@ function isWordBroken(node: Text, word: RegExpExecArray): boolean {
 }
 
 /**
+ * Holds every fold of the page's disclosures still while a read opens them and puts them back: a rule that turns their
+ * transitions off, in place until the page is put back. A specimen folds a `<details>` over 200ms (`DESIGN.md`,
+ * "Motion and place in a specimen"), so a disclosure that the read opened stood at the first frame of its fold, folded,
+ * and the section that an exclusive group shut was put back opening over 200ms, where the next read found "Team name"
+ * cut by its body at the form's accordion (#854). The fold of `::details-content` is no animation that
+ * `document.getAnimations()` lists, in any engine, so it cannot be waited for or finished: it is not started.
+ *
+ * Called by {@link readInEachDisclosure} before it opens the first closed disclosure.
+ *
+ * @returns A function that lets the folds move again, once the page has taken the state it was put back in.
+ */
+function holdFoldsStill(): () => void {
+  const rule = document.createElement('style')
+  // A browser that has no `::details-content` drops that rule alone, so it stands apart from the others
+  rule.textContent = [
+    'details, details *, details *::before, details *::after { transition: none !important }',
+    'details::details-content { transition: none !important }',
+  ].join('\n')
+  document.head.append(rule)
+  return (): void => {
+    // The page takes the state it was put back in while the folds are held, so that no fold starts once they move again
+    document.documentElement.getBoundingClientRect()
+    rule.remove()
+  }
+}
+
+/**
  * Runs a read on the page as it arrives, and again with each closed disclosure open in turn (and the disclosures that
  * hold it), so that the words and the buttons inside a folded group are read as a reader meets them once they open it. The
  * disclosures are put back as they were, and a disclosure of an exclusive group (`name`) is opened alone, as the browser
- * would open it.
+ * would open it. Their folds are held still meanwhile ({@link holdFoldsStill}): an opened disclosure is read whole, not at
+ * the first frame of its fold, and the page is left as it arrived, with no fold running for the next read.
  *
  * @param read - A read that returns the lines of the faults it finds in the page's open state.
  * @returns The lines of every state, each once.
@@ -893,8 +921,14 @@ function readInEachDisclosure(read: () => string[]): string[] {
   const all = Array.from(document.body.querySelectorAll('details'))
   const wasOpen = all.map((details) => details.open)
   const lines = new Set(read())
+  const closedOnArrival = all.filter((details) => !details.open)
+  // A page with no closed disclosure is read as it arrives, and nothing is opened
+  if (closedOnArrival.length === 0) {
+    return Array.from(lines)
+  }
+  const letFoldsMove = holdFoldsStill()
   // Each disclosure that arrives closed is opened with those that hold it, read, and put back
-  for (const closed of all.filter((details) => !details.open)) {
+  for (const closed of closedOnArrival) {
     // Up the chain of disclosures that hold it
     for (
       let holder: HTMLDetailsElement | null = closed;
@@ -908,6 +942,7 @@ function readInEachDisclosure(read: () => string[]): string[] {
       details.open = wasOpen[index] ?? false
     })
   }
+  letFoldsMove()
   return Array.from(lines)
 }
 
@@ -2314,6 +2349,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   oneLineWidthOf,
   brokenCodeOf,
   readBrokenFigures,
+  holdFoldsStill,
   readInEachDisclosure,
   asksForBrokenWords,
   isWordBroken,
