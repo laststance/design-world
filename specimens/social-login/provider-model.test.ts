@@ -89,7 +89,7 @@ test('the live line names the provider while it is waited for and says nothing a
   expect(waiting).toBe('Waiting for Quillon…')
 })
 
-test('a refusal says in words that nothing was created and offers another way', () => {
+test('a refusal says in words that the provider did not confirm who you are and that nothing was created', () => {
   // Arrange
   const refused = {
     phase: 'refused',
