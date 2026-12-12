@@ -33,7 +33,8 @@ interface AppliedRowProps {
  *
  * A chip removed by a press (a mouse, a pen or a finger) leaves its room standing, empty and dashed, so that the chips
  * after it do not slide under the point that was pressed: a second press there lands on no other chip's remove button.
- * The room is let go when the pointer leaves the row, or 1.5 seconds after a finger's press. A removal by the keyboard
+ * The room is let go when a mouse leaves the row, or at a finger's next press outside it, and the row keeps its height
+ * until Clear all, so that the results under it stay where they are ({@link useHeldRooms}). A removal by the keyboard
  * leaves none: the focus has moved to the neighbour chip, and Enter there removes it, as the reader asked.
  *
  * The component renders it once.
