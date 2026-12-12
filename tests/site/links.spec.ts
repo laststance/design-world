@@ -98,7 +98,16 @@ interface Answer {
 }
 
 /**
- * Asks the server once for each path that the links lead to: whether it answers, and whether what it sends is a page.
+ * What the server has answered this worker, by path. The build does not change while the suite runs, and the pages of
+ * the site link to many of the same pages (their trees, the header, the footer), so each path is asked once in a worker
+ * and the parts after it read the answer. 30 parts asked the one server 6,397 times for 873 paths, while it served 16
+ * workers, and parts ran out of their time waiting for the answers (#904).
+ */
+const answersSoFar = new Map<string, Answer>()
+
+/**
+ * Asks the server for each path that the links lead to and that this worker has not asked yet: whether it answers, and
+ * whether what it sends is a page.
  *
  * A path is asked with HEAD, which carries the status and the type of what a GET sends and none of its body: an entry's
  * page is 288 kB, and the Variants index leads to 467 of them, so a GET of each took 2.9s here and over five seconds on
@@ -113,14 +122,16 @@ interface Answer {
  *
  * @param page - The browser's page, on a page of the site, whose `fetch` asks the server.
  * @param links - The links of a part of the build's pages.
- * @returns The answer for each path the links lead to.
+ * @returns The answer for each path the links lead to, among those of the parts before it in this worker.
  */
 async function answersTo(
   page: Page,
   links: readonly Link[],
-): Promise<Map<string, Answer>> {
-  // Each path once, however many pages lead to it
-  const paths = [...new Set(links.map(({ path }) => path))]
+): Promise<ReadonlyMap<string, Answer>> {
+  // Each path once, however many pages lead to it, and only a path that no part before this one asked
+  const paths = [...new Set(links.map(({ path }) => path))].filter(
+    (path) => !answersSoFar.has(path),
+  )
   const answers = await page.evaluate(
     async (asked) =>
       Promise.all(
@@ -142,7 +153,11 @@ async function answersTo(
       ),
     paths,
   )
-  return new Map(answers)
+  // Each answer is kept for the parts after this one
+  for (const [path, answer] of answers) {
+    answersSoFar.set(path, answer)
+  }
+  return answersSoFar
 }
 
 /**
