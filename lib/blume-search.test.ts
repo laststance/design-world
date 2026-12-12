@@ -608,6 +608,178 @@ test('does not show a citation or a credit while a sentence about the thing hold
   expect(shown.excerpt).toBe('The <mark>button</mark> is at least 44 by 44 px.')
 })
 
+test("shows the entry's own sentence under a result and not the line of what a design system calls it, though that line is where the word first stands (#843, pr836-wd-102)", () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/button',
+    title: 'Button',
+    description: 'A control that runs one action.',
+    content:
+      'A control that runs one action.\nAlso called: Push button, Command button.\nIn design systems:\nApple Human Interface Guidelines: Buttons\nPrimer: Button\nUsed for\nA button stands where a person commits to something.',
+  }
+
+  // Act
+  const shown = shownOf(document, 'button')
+
+  // Assert
+  expect(shown.excerpt).toBe(
+    'A <mark>button</mark> stands where a person commits to something.',
+  )
+})
+
+test("shows the line of a design system's name when it is the only line that holds the word, so that a row found by that name says why (#843)", () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/toast',
+    title: 'Toast',
+    description: 'A short-lived message.',
+    content:
+      'A toast is a short-lived message laid over the page.\nAlso called: Snackbar.\nIn design systems:\nAtlassian Design System: Flag\nPrimer: no equivalent\nUsed for\nForms show a toast after an action finishes.',
+  }
+
+  // Act
+  const shown = shownOf(document, 'flag')
+
+  // Assert
+  expect(shown.excerpt).toBe('Atlassian Design System: <mark>Flag</mark>')
+})
+
+test("puts the page a design system calls by the whole question first, ahead of the pages that only hold its word, many times or in their title's words (#842: Atlassian's Flag is a toast)", async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/trait',
+      'Trait',
+      ['flag'],
+      'A trait is a flag on a control.\nUsed for\nA flag, a flag and a flag again.',
+    ),
+    pageOf(
+      '/things/feature-switch',
+      'Feature switch',
+      ['flag'],
+      'A feature switch turns a flag on.',
+    ),
+    pageOf(
+      '/things/toast',
+      'Toast',
+      ['message'],
+      'A toast is a short message.\nIn design systems:\nAtlassian Design System: Flag\nPrimer: no equivalent\nUsed for\nForms show a toast.',
+    ),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['Flag'])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/toast')
+})
+
+test("keeps a page whose own name is the question above the page a design system calls by it: the system's name comes below the page's title and its other names (#842)", async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/tag',
+      'Tag',
+      ['chip'],
+      'A tag is a small word on a thing.\nIn design systems:\nPrimer: Label\nUsed for\nLists mark their rows with tags.',
+    ),
+    pageOf(
+      '/things/caption',
+      'Caption',
+      ['words'],
+      'A caption names a field.\nAlso called: Label.\nUsed for\nForms.',
+    ),
+    pageOf('/things/label', 'Label', ['words'], 'A label is a word.'),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['label'])
+
+  // Assert
+  expect(routes).toEqual(['/things/label', '/things/caption', '/things/tag'])
+})
+
+test('puts the page a design system calls by a name of several words first when that name is typed whole, a plural folded as the index folds it (#842)', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/drawer',
+      'Drawer',
+      ['panel'],
+      'A drawer slides in.\nNot the same as:\nBottom sheet: rises from the bottom, where a drawer slides from a side and the sheets of a phone stay.',
+    ),
+    pageOf(
+      '/things/bottom-sheet',
+      'Half panel',
+      ['rises'],
+      'A half panel rises.\nIn design systems:\nMaterial Design: Bottom sheets\nUsed for\nPhones.',
+    ),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['bottom sheet'])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/bottom-sheet')
+})
+
+test('lists both pages first where two design systems give one name to two pages, ahead of a page that only holds the word (#842)', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/notice',
+      'Notice',
+      ['words'],
+      'A notice says alerts, alerts and alerts.',
+    ),
+    pageOf(
+      '/things/alert',
+      'Inline note',
+      ['words'],
+      'An inline note stays.\nIn design systems:\nBootstrap: Alerts\nUsed for\nForms.',
+    ),
+    pageOf(
+      '/things/alert-window',
+      'Urgent window',
+      ['words'],
+      'An urgent window interrupts.\nIn design systems:\nApple Human Interface Guidelines: Alerts\nUsed for\nErrors.',
+    ),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['alerts'])
+
+  // Assert
+  expect(routes?.slice(0, 2).toSorted()).toEqual([
+    '/things/alert',
+    '/things/alert-window',
+  ])
+})
+
+test("names no page by a system's line that says it has no equivalent (#842)", async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/rating',
+      'Rating',
+      ['stars'],
+      'A rating is a row of stars.\nIn design systems:\nPrimer: no equivalent\nUsed for\nReviews.',
+    ),
+    pageOf(
+      '/things/equivalence',
+      'Equivalence',
+      ['same'],
+      'An equivalence says no equivalent exists, no equivalent at all.',
+    ),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['no equivalent'])
+
+  // Assert
+  expect(routes?.[0]).toBe('/things/equivalence')
+})
+
 test("shows a decision's row by its own words and never the address of its later layout, which only its copy for agents holds (#808, pr747-mi-101)", () => {
   // Arrange
   const document = {
@@ -1180,6 +1352,53 @@ test("cuts the preview's window at a whole word with an ellipsis only past what 
   expect(preview.endsWith('…')).toBe(true)
   expect(preview.at(-2)).toMatch(/[a-z]/u)
   expect(text).toContain(preview.slice(0, -1))
+})
+
+test('opens the preview on the definition and goes on at the label of the part that holds the match, leaving out the lines between, never in the middle of a list with its label cut off (#843, pr824-wd-101: Close button under "drawer")', () => {
+  // Arrange
+  const definition =
+    'A close button is a small X that sits at a corner of a dialog, panel or banner and dismisses that surface, doing nothing else.'
+  const usedFor =
+    'Dialogs, drawers, banners and toasts carry a close button in the corner furthest from their content.'
+  const text = `${definition}\nAlso called: Dismiss button, X button, Close icon.\nIn design systems:\nBootstrap: Close button\nNot the same as:\nModal: the dialog that the button closes; the close button is only one control in its corner\nChip: a pill that holds a value, whose X removes that value and is named after it; a close button puts a whole surface away\nToast: the short message that disappears by itself; its close button lets the reader dismiss it sooner\nUsed for\n${usedFor}\nVariants\nIn a dialog, a toast and a chip`
+
+  // Act
+  const preview = previewWindowOf(text, 'drawer')
+
+  // Assert
+  expect(preview).toBe(
+    `${definition}\nUsed for\n${usedFor}\nVariants\nIn a dialog, a toast and a chip`,
+  )
+})
+
+test('keeps the lines between the definition and the part that holds the match when they are few, so that the preview reads on from the definition as the page does (#843: Bottom sheet under "drawer")', () => {
+  // Arrange
+  const text =
+    'A bottom sheet is a surface that rises over the screen from its bottom edge.\nAlso called: Half sheet, Modal sheet.\nIn design systems:\nAstryx: Bottom Sheet\nMaterial Design: Bottom sheets\nNot the same as:\nAction sheet: a list of choices about an action just taken, with a Cancel row\nDrawer: slides in from a side edge; a bottom sheet comes up from the bottom\nUsed for\nPhone and tablet apps bring up a bottom sheet.'
+
+  // Act
+  const preview = previewWindowOf(text, 'drawer')
+
+  // Assert
+  expect(preview).toBe(text)
+})
+
+test('goes on from the label straight to the line of the match when many lines of its part stand between them, so that a long list keeps its label above the match (#843)', () => {
+  // Arrange
+  const sources = Array.from(
+    { length: 6 },
+    (_, index) =>
+      `Source number ${String(index + 1)} (A publisher, Reference). Look for: the heading and the text under it.`,
+  ).join('\n')
+  const text = `A thing is a made-up part.\nUsed for\nForms use the thing.\nRead\n${sources}\nThe drawer page (Another publisher, Glossary). Look for: the drawer and its edge.\nCheck\nIt works.`
+
+  // Act
+  const preview = previewWindowOf(text, 'drawer')
+
+  // Assert
+  expect(preview).toBe(
+    'A thing is a made-up part.\nUsed for\nForms use the thing.\nRead\nThe drawer page (Another publisher, Glossary). Look for: the drawer and its edge.\nCheck\nIt works.',
+  )
 })
 
 test('keeps the match in view when the line that holds the window is too long to open on: the window opens inside the line, with an ellipsis', () => {

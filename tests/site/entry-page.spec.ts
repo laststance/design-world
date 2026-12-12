@@ -15,7 +15,7 @@ test('the Drawer page shows its name and its one-sentence definition', async ({
   ).toBeVisible()
   await expect(
     page.getByText(
-      'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
+      'A drawer is a panel anchored to an edge of the screen; it slides in over or beside the page while the page behind it stays in view.',
       { exact: true },
     ),
   ).toBeVisible()

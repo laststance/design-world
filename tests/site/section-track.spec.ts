@@ -101,12 +101,13 @@ async function trackAtRest(page: Page): Promise<TrackAtRest> {
   })
 }
 
-// protects=a section track that holds pills past its end says so at rest with letters seen through its end fade, so a
-// reader of a phone knows the page has more sections (#811: at 390px Five ways to wait showed two pills and an empty band,
-// the third pill's words starting in the fade's solid 24px, in three engines); fails_when=the fade gets a solid part
-// again, or is so narrow that the 34px between two pills' words can fall where no letter is half seen;
-// no_claim=how the fade follows a scroll, which tests/site/frame-fit.spec.ts reads
-test('at rest every section track that holds more shows letters through its end fade, half seen and never hidden whole, at 342, 390, 768 and 1280px', async ({
+// protects=a section track that holds pills past its end says so at rest with a pill its end cuts through its words, so
+// a reader of a phone knows the page has more sections (#811: at 390px Five ways to wait showed two pills and an empty
+// band, the third pill's words starting in the fade's solid 24px; #844: at 342px it ended on a whole pill, "What each
+// one promises", and no letter of the four after it); fails_when=the fade gets a solid part again, or the track's end
+// falls between two pills' words, so that every pill in view is whole; no_claim=how the fade follows a scroll, which
+// tests/site/frame-fit.spec.ts reads
+test('at rest the end of every section track that holds more cuts a pill through its words, a fifth of the fade of them or more in view, at 342, 390, 768 and 1280px (#844)', async ({
   browser,
 }) => {
   // Arrange
@@ -134,19 +135,15 @@ test('at rest every section track that holds more shows letters through its end 
         continue
       }
       tracksThatHoldMore.push(`${address} at ${width}px`)
-      // Between a fifth and four fifths of the way in from the end, the fade covers its letters by that share
-      const halfSeen = track.words.filter(
-        ({ start, end }) =>
-          start > 0.2 * track.fadeWidth && end < 0.8 * track.fadeWidth,
+      // A pill the end cuts: its words start a fifth of the fade or more inside the end, where the fade covers them by
+      // four fifths at most, and run on past it
+      const cut = track.words.filter(
+        ({ start, end }) => start >= 0.2 * track.fadeWidth && end < 0,
       )
-      // A track that holds more and shows no letter half seen under its fade looks as if it ended
-      if (
-        track.fadeOpacity !== 1 ||
-        track.fadeWidth < 64 ||
-        halfSeen.length === 0
-      ) {
+      // A track that holds more and ends on whole pills looks as if it ended
+      if (track.fadeOpacity !== 1 || track.fadeWidth < 64 || cut.length === 0) {
         faults.push(
-          `${address} at ${width}px: fade ${track.fadeWidth}px at ${track.fadeOpacity}, no letters half seen (${JSON.stringify(track.words)})`,
+          `${address} at ${width}px: fade ${track.fadeWidth}px at ${track.fadeOpacity}, no pill cut by the end (${JSON.stringify(track.words)})`,
         )
       }
     }
@@ -160,4 +157,49 @@ test('at rest every section track that holds more shows letters through its end 
   )
   expect(tracksThatHoldMore.length).toBeGreaterThanOrEqual(22)
   expect(faults).toEqual([])
+})
+
+// protects=a phone of any width shows that Five ways to wait has more sections (#844: at 342px the track's end fell
+// between two pills' words, and every width from 320 to 389px is some phone's); fails_when=the track's pills keep one
+// padding whatever the window, or its script does not fit them again when the window changes size;
+// no_claim=the other pages with a track, which the test above reads at 342 and 390px
+test('at every width from 320 to 389px the end of the section track of Five ways to wait cuts a pill through its words, as the window changes size (#844)', async ({
+  browser,
+}) => {
+  // Arrange
+  const page = await pageAt(browser, 389)
+  await page.goto('/exhibitions/five-ways-to-wait')
+  const uncut: string[] = []
+
+  // Act
+  // Each width a phone has, narrowest first, in one page whose window changes size
+  for (let width = 320; width <= 389; width += 1) {
+    await page.setViewportSize({ width, height: 844 })
+    const words = await page
+      .locator('.section-track')
+      .evaluate(async (element) => {
+        // The track's script fits it in the frame after the window changes size: two frames later it stands
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        )
+        const innerEnd =
+          element.getBoundingClientRect().left +
+          element.clientLeft +
+          element.clientWidth
+        return [...element.querySelectorAll('a.pill')].map((pill) => {
+          const range = document.createRange()
+          range.selectNodeContents(pill)
+          const box = range.getBoundingClientRect()
+          return { start: innerEnd - box.left, end: innerEnd - box.right }
+        })
+      })
+    // The fade is 64px: a fifth of it is 12.8px
+    if (!words.some(({ start, end }) => start >= 12.8 && end < 0)) {
+      uncut.push(`${String(width)}px: ${JSON.stringify(words)}`)
+    }
+  }
+  await page.context().close()
+
+  // Assert
+  expect(uncut).toEqual([])
 })
