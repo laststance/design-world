@@ -22,6 +22,14 @@ const PAGER_STEPS: readonly PagerStep[] = [
   { id: 'share', caption: 'Share the plan with one press' },
 ]
 
+/**
+ * Every caption the tour can show, in the order of its steps: the card keeps the room of the longest at the width it
+ * has, so that Next and Previous stay under the finger when one caption takes a line more than the other (#908).
+ */
+export const PAGER_CAPTIONS: readonly string[] = PAGER_STEPS.map(
+  (step) => step.caption,
+)
+
 /** Which way the reader moved last, which decides the way the picture slides in. */
 type PagerDirection = 'forward' | 'back'
 

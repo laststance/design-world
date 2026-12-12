@@ -73,7 +73,7 @@ export const EXAMPLES_ROW_CLASS = 'flex flex-wrap gap-2 [&>*]:grow'
 /** The list of rows and groups of one group. */
 export const CHILDREN_CLASS = 'flex flex-col gap-2'
 
-/** The empty room a removed row or group keeps while the pointer rests over the editor, so the next Remove button never slides under it. */
+/** The empty room a removed row or group keeps until the pointer is done with the editor, so the next Remove button never slides under it. */
 export const HELD_ROW_CLASS = 'rounded-lg border border-dashed border-white/15'
 
 /**

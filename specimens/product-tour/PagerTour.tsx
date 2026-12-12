@@ -25,6 +25,7 @@ import {
 } from './pager-class-names.ts'
 import {
   initialPagerState,
+  PAGER_CAPTIONS,
   pagerCount,
   pagerReducer,
   stepAt,
@@ -174,9 +175,23 @@ export default function PagerTour({
                 <PagerScene scene={step.id} />
               </div>
             </div>
-            <p className={CAPTION_CLASS} role="status">
-              {step.caption}
-            </p>
+            <div className="grid">
+              {/* One invisible copy of each caption, breaking its lines as the caption's `p` does: the cell is as tall as the longest at the card's width, so that a caption of one line more moves no pager under the finger (#908) */}
+              {PAGER_CAPTIONS.map((caption) => (
+                <span
+                  aria-hidden="true"
+                  className={`${CAPTION_CLASS} invisible col-start-1 row-start-1 text-pretty before:content-[attr(data-caption)]`}
+                  data-caption={caption}
+                  key={caption}
+                />
+              ))}
+              <p
+                className={`${CAPTION_CLASS} col-start-1 row-start-1`}
+                role="status"
+              >
+                {step.caption}
+              </p>
+            </div>
           </div>
           <div className={PAGER_PILL_CLASS}>
             <button

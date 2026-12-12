@@ -1978,7 +1978,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   under the card went 20px down as it came, #880), and so does a row that a choice
   writes into (every triage lane row says its next step, every block of the focus frame keeps the room of Read); a row of
   removable items keeps a removed item's place, empty and dashed, so that Restore stays where it was (the pills, the
-  tags, the token field's recipients); a part whose rows a press reorders takes `overflow-anchor: none` (the CSS grid's
+  tags, the token field's recipients), and a list that lets the rooms of its removed items go does so only when the
+  reader is done with it, a mouse that pressed as it leaves the list and a finger at its next press outside it, never on
+  a timer and never on the leave of a mouse that WebKit sends when the page scrolls under a finger's point, and keeps the
+  height of its box under them, so that what stands below holds still when they go (`useHeldRooms` of
+  `specimens/shared/use-held-rooms.ts`: a timer of 1.5 seconds took the advanced search's next field 108px up under a tap,
+  #914, the rule editor's "Value of rule 7" 122px and the resource list's next Remove 66px, #920; a room goes by its
+  item's words, since a chip whose id is its place gave the room to the next word, which slid under the finger;
+  `tests/site/held-rooms.spec.ts`); a part whose rows a press reorders takes `overflow-anchor: none` (the CSS grid's
   tiles, the tea shelf); a control that folds a sidebar stands where the fold does not carry it (the collapsible
   sidebar's toggle at the header's start); a notice docked flush with the window's foot
   keeps the page still a moment after a focus on its controls that no press came before (a press, on the stage's
@@ -2076,6 +2083,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   (the review of #566, `pr566-dr-107`, `pr566-vl-101`, `pr566-wd-105`, `pr566-mi-101`, `pr566-mi-103`). Test:
   `tests/site/held-room.spec.ts` reads where the next row stands after each step of an edit (open, an empty name's
   error, cancel, saving, saved) at 342, 390, 768 and 1280px.
+  The reserve holds at the stage's 342px as at a page's widths, and a copy of a paragraph's words wraps as the paragraph
+  does (`text-pretty`: a specimen's document gives every `p` `text-wrap-style: pretty`). The character counter's error
+  went beside its count onto a second line, and the product tour's caption took a second line, so a finger's tap in
+  WebKit's stage found Overfill the boxes 80px and Next step 14px from where they stood (#908): the line under each
+  box keeps the room of its error and of its hint, and the caption the room of every step's caption
+  (`tests/site/press-held-lines.spec.ts`).
   A sentence built from a count and a name keeps a copy for each name at the widest count (figures of one width,
   `tabular-nums`, only narrow with fewer digits): one guessed sentence is no reserve. The catalogue's status kept "32
   connectors. Pressed Juniper Terminal; ...", and a press of Amber Counter wrote a second line at 768px and pushed the
@@ -4631,7 +4644,7 @@ more>"`, and the test leaves that file out: a rule has no list of exceptions kep
   is put back (the undo toast's list: no row slides, by a mouse, a finger or the keyboard, so the key and every Move to trash
   stay where they were), and the trash holds the room of four rows from the first frame; a list with one trash and an Undo in
   its foot (the resource list) leaves the **room** of a row that a press removed until the pointer leaves the list (a finger's:
-  1.5 seconds later), puts the focus on the next row's Remove button and scrolls nothing (`focus({ preventScroll: true })`),
+  until its next press outside the list, #920), puts the focus on the next row's Remove button and scrolls nothing (`focus({ preventScroll: true })`),
   and never on a control in the foot, which scrolled the window 365px; a toast comes and goes by `data-phase` (`entering`,
   `shown`, `leaving`, 200ms on `opacity` and `translate`), a toast that replaces another leaves under it so that the two
   cross-fade, a toast that is on the page when the specimen opens has no entrance, and a toast that leaves is `inert` and

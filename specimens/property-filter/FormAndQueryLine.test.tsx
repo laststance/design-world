@@ -409,6 +409,28 @@ test('removing a chip takes its filter out of the form and the line, and puts fo
   )
 })
 
+test("a finger's removal of the first word leaves the word's room, so that the next word's chip stays where it stood", async () => {
+  // Arrange
+  await drawSpecimen()
+  const remove = button('Remove design')
+
+  // Act
+  act(() => {
+    remove.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }),
+    )
+    remove.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+  })
+
+  // Assert
+  const items = [...container.querySelectorAll('ul > li')].slice(0, 2)
+  expect(items.map((item) => item.hasAttribute('data-room'))).toEqual([
+    true,
+    false,
+  ])
+  expect(items[1]?.textContent).toBe('system')
+})
+
 test('removing the chip of a day makes the search wider, and the results show the post that the day had left out', async () => {
   // Arrange
   await drawSpecimen()

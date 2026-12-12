@@ -32,7 +32,7 @@ interface RuleView {
   readonly groupNumbers: ReadonlyMap<string, number>
   /** Called with every change the reader makes. */
   readonly onAction: (action: EditorAction) => void
-  /** The rooms that removed rows and groups still hold while the pointer rests over the editor. */
+  /** The rooms that removed rows and groups still hold until the pointer is done with the editor. */
   readonly rooms: readonly HeldRoom[]
   /** Holds the room of a row or group that a pointer press removed. */
   readonly holdRoom: (room: HeldRoom) => void
@@ -88,7 +88,7 @@ export function GroupBlock({
     childId: string,
     event: MouseEvent<HTMLButtonElement>,
   ): void {
-    // A pointer press holds the item's room until the pointer leaves; a keyboard press moves focus directly
+    // A pointer press holds the item's room until the pointer is done with the editor; a keyboard press moves focus directly
     if (event.detail > 0) {
       const heightPx =
         event.currentTarget.closest('li')?.getBoundingClientRect().height ?? 0

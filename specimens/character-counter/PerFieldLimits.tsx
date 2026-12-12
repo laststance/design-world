@@ -22,12 +22,18 @@ import {
   CARD_HEADING_CLASS,
   EXAMPLE_CLASS,
   FIELD_GRID_CLASS,
+  HELD_COUNT_CLASS,
+  HELD_ERROR_CLASS,
+  HELD_HINT_CLASS,
+  HINT_CLASS,
   LABEL_LINE_CLASS,
   REQUIRED_BADGE_CLASS,
   UNDER_ROW_CLASS,
 } from './limits-class-names.ts'
 import {
+  heldWordsOf,
   initialLimitsState,
+  limitErrorWords,
   limitsReducer,
   limitStatusOf,
   limitWords,
@@ -74,6 +80,7 @@ export default function PerFieldLimits(): ReactElement {
               const count = countCharacters(text)
               const status = limitStatusOf(count, field.limit)
               const isOver = status === 'over'
+              const held = heldWordsOf(field)
               return (
                 <Field.Root
                   className="grid gap-2"
@@ -102,25 +109,45 @@ export default function PerFieldLimits(): ReactElement {
                     />
                   </div>
                   <div className={UNDER_ROW_CLASS}>
-                    {/* The error stands at the left, in a row whose room is kept whether or not it shows */}
-                    {isOver ? (
-                      <Field.Error className={FIELD_ERROR_CLASS} match>
-                        <ErrorIcon className={ERROR_ICON_CLASS} />
-                        <span>
-                          Error: {String(count - field.limit)} characters too
-                          long.
-                        </span>
-                      </Field.Error>
-                    ) : (
-                      <span />
-                    )}
-                    {/* The count describes the box: read when it takes focus, never announced on a key */}
-                    <Field.Description
-                      className={`${COUNT_CLASS[status]} ml-auto shrink-0 whitespace-nowrap`}
-                      data-counter={field.id}
-                    >
-                      {limitWords(count, field.limit)}
-                    </Field.Description>
+                    {/* The left column keeps the room of the hint and of the error that Overfill brings, whichever is taller: the hint stands in it at rest, and the error takes its place */}
+                    <div className="grid">
+                      <span
+                        aria-hidden="true"
+                        className={HELD_ERROR_CLASS}
+                        data-held={held.error}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={HELD_HINT_CLASS}
+                        data-held={field.hint}
+                      />
+                      {isOver ? (
+                        <Field.Error
+                          className={`${FIELD_ERROR_CLASS} col-start-1 row-start-1`}
+                          match
+                        >
+                          <ErrorIcon className={ERROR_ICON_CLASS} />
+                          <span>{limitErrorWords(count, field.limit)}</span>
+                        </Field.Error>
+                      ) : (
+                        <p className={HINT_CLASS}>{field.hint}</p>
+                      )}
+                    </div>
+                    {/* The count keeps the width of its overfilled words, so that the left column has one width in every state */}
+                    <div className="grid justify-items-end">
+                      <span
+                        aria-hidden="true"
+                        className={HELD_COUNT_CLASS}
+                        data-held={held.count}
+                      />
+                      {/* The count describes the box: read when it takes focus, never announced on a key */}
+                      <Field.Description
+                        className={`${COUNT_CLASS[status]} col-start-1 row-start-1 whitespace-nowrap`}
+                        data-counter={field.id}
+                      >
+                        {limitWords(count, field.limit)}
+                      </Field.Description>
+                    </div>
                   </div>
                 </Field.Root>
               )

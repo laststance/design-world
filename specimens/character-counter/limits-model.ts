@@ -17,23 +17,42 @@ interface NameField {
   readonly example: string
   /** The most characters this box holds: it differs from one box to the next. */
   readonly limit: number
+  /**
+   * What the line under the box says while the box holds no more than its limit: the hint whose place the error takes,
+   * longer than the error, so that the room the line keeps for the error is filled at rest (#908).
+   */
+  readonly hint: string
 }
 
 /** The boxes, in the order the page shows them: the written pair first, then the pair as it is said, which may be longer. */
 export const NAME_FIELDS: readonly NameField[] = [
-  { id: 'family', label: 'Family name', example: 'e.g. Brindle', limit: 20 },
-  { id: 'given', label: 'Given name', example: 'e.g. Alder', limit: 20 },
+  {
+    id: 'family',
+    label: 'Family name',
+    example: 'e.g. Brindle',
+    limit: 20,
+    hint: 'Printed in large letters across the top of the tag.',
+  },
+  {
+    id: 'given',
+    label: 'Given name',
+    example: 'e.g. Alder',
+    limit: 20,
+    hint: 'Printed under the family name, a little smaller.',
+  },
   {
     id: 'family-said',
     label: 'Family name, as it is said',
     example: 'e.g. Brin-dul',
     limit: 40,
+    hint: 'Read out when the tag is called at the front desk.',
   },
   {
     id: 'given-said',
     label: 'Given name, as it is said',
     example: 'e.g. Awl-der',
     limit: 40,
+    hint: 'Read out after the family name, just as it is spelt.',
   },
 ]
 
@@ -54,6 +73,54 @@ export const LONG_VALUES: NameValues = {
   given: 'Alder-Mirabelle-Thornfield',
   'family-said': 'Brin-dul sin-der-wik awl-der-man of the north hall',
   'given-said': 'Awl-der meer-uh-bel thorn-feeld of the east gate',
+}
+
+/**
+ * Writes the error under a box that holds more than its limit.
+ *
+ * @param count - How many characters the box holds.
+ * @param limit - The most characters this box holds.
+ * @returns The sentence, which names how many characters are too many.
+ *
+ * @example
+ * ```ts
+ * limitErrorWords(27, 20) // => 'Error: 7 characters too long.'
+ * ```
+ */
+export function limitErrorWords(count: number, limit: number): string {
+  return `Error: ${String(count - limit)} characters too long.`
+}
+
+/** The words of a box's two lines that the room under it keeps from the start. */
+interface HeldWords {
+  /** The error that "Overfill the boxes" brings, whose room the hint fills at rest. */
+  readonly error: string
+  /** The counter as "Overfill the boxes" leaves it, the widest it says: the room of the counter's column. */
+  readonly count: string
+}
+
+/**
+ * Gives the words whose room the line under a box keeps from the start: the error and the counter as "Overfill the
+ * boxes" leaves them. With that room kept, the press that brings the error moves nothing under it, above all not the
+ * button that was pressed: in the stage's 342px window the error took a second line beside the counter, and the
+ * buttons under the four boxes went 80px down (#908).
+ *
+ * {@link PerFieldLimits} reads it for each box.
+ *
+ * @param field - The box.
+ * @returns The error and the counter of its overfilled value.
+ *
+ * @example
+ * ```ts
+ * heldWordsOf(NAME_FIELDS[0]) // => { error: 'Error: 7 characters too long.', count: '27 / 20 · 7 over' }
+ * ```
+ */
+export function heldWordsOf(field: NameField): HeldWords {
+  const count = countCharacters(LONG_VALUES[field.id])
+  return {
+    error: limitErrorWords(count, field.limit),
+    count: limitWords(count, field.limit),
+  }
 }
 
 /** What the specimen remembers about the name tag. */

@@ -21,8 +21,11 @@ export const OPTION_CLASS =
 export const CHECKBOX_CLASS =
   'relative grid size-6 shrink-0 place-items-center rounded border border-white/40 after:absolute after:-inset-[11px] after:content-[""] bg-neutral-950 text-neutral-950 hover:border-white active:brightness-[0.82] data-checked:border-sky-300 data-checked:bg-sky-300 data-checked:hover:border-sky-200 data-checked:hover:bg-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,border-color,filter] motion-safe:duration-150'
 
-/** The row of applied filters: the chips, and under them the Clear all button in a row of its own. */
-export const APPLIED_ROW_CLASS = 'grid gap-2'
+/**
+ * The row of applied filters: the chips, and under them the Clear all button in a row of its own. Its rows stand at its
+ * top, so that the height it keeps after a press (#920) is room at its foot and never a taller row of chips.
+ */
+export const APPLIED_ROW_CLASS = 'grid content-start gap-2'
 
 /** The list of chips: as tall as a chip, also while it holds none of them. */
 export const CHIP_LIST_CLASS = 'flex min-h-11 flex-wrap items-center gap-2'
@@ -40,7 +43,7 @@ export const CHIP_CROSS_CLASS = 'text-base leading-none text-sky-200'
 /**
  * The room of a chip that a press has just removed: the same height and shape as a chip, drawn as a faint dashed
  * outline, with the chip's width as a style. It is no control, so the point that pressed the chip's cross holds nothing to
- * press until the pointer has left the row.
+ * press until the pointer is done with the row.
  */
 export const CHIP_ROOM_CLASS =
   'h-11 shrink-0 rounded-full border border-dashed border-white/15'

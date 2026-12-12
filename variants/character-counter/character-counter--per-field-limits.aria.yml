@@ -4,18 +4,22 @@
     - text: Required Family name
     - paragraph: e.g. Brindle
     - textbox "Required Family name" [required]
+    - paragraph: Printed in large letters across the top of the tag.
     - paragraph: 0 / 20
     - text: Required Given name
     - paragraph: e.g. Alder
     - textbox "Required Given name" [required]
+    - paragraph: Printed under the family name, a little smaller.
     - paragraph: 0 / 20
     - text: Required Family name, as it is said
     - paragraph: e.g. Brin-dul
     - textbox "Required Family name, as it is said" [required]
+    - paragraph: Read out when the tag is called at the front desk.
     - paragraph: 0 / 40
     - text: Required Given name, as it is said
     - paragraph: e.g. Awl-der
     - textbox "Required Given name, as it is said" [required]
+    - paragraph: Read out after the family name, just as it is spelt.
     - paragraph: 0 / 40
     - button "Fill the boxes"
     - button "Overfill the boxes"

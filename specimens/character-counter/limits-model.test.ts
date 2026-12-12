@@ -2,7 +2,9 @@ import { expect, test } from 'vitest'
 
 import {
   fieldOf,
+  heldWordsOf,
   initialLimitsState,
+  limitErrorWords,
   LONG_VALUES,
   limitAnnouncement,
   limitStatusOf,
@@ -157,4 +159,44 @@ test('fills all four boxes at once and says nothing aloud, with the short values
   expect(overfilled.announcement).toBe('')
   expect(shortStatuses).toEqual(['under', 'under', 'under', 'under'])
   expect(longStatuses).toEqual(['over', 'over', 'over', 'over'])
+})
+
+test('keeps under each box the room of the error and the counter that "Overfill the boxes" brings, so that its press moves nothing under it (#908)', () => {
+  // Arrange
+  const fields = NAME_FIELDS
+
+  // Act
+  const held = fields.map((field) => heldWordsOf(field))
+
+  // Assert
+  expect(held).toEqual([
+    { error: 'Error: 7 characters too long.', count: '27 / 20 · 7 over' },
+    { error: 'Error: 6 characters too long.', count: '26 / 20 · 6 over' },
+    { error: 'Error: 10 characters too long.', count: '50 / 40 · 10 over' },
+    { error: 'Error: 8 characters too long.', count: '48 / 40 · 8 over' },
+  ])
+})
+
+test('names how many characters are too many in the error under a box past its limit', () => {
+  // Arrange
+  const count = 23
+
+  // Act
+  const words = limitErrorWords(count, 20)
+
+  // Assert
+  expect(words).toBe('Error: 3 characters too long.')
+})
+
+test('gives each box a hint longer than the error that takes its place, so that the room kept for the error is filled at rest', () => {
+  // Arrange
+  const fields = NAME_FIELDS
+
+  // Act
+  const longer = fields.map(
+    (field) => field.hint.length > heldWordsOf(field).error.length + 10,
+  )
+
+  // Assert
+  expect(longer).toEqual([true, true, true, true])
 })

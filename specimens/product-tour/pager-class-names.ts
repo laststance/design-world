@@ -45,7 +45,7 @@ export const SLIDE_FORWARD_CLASS =
 export const SLIDE_BACK_CLASS =
   'h-full motion-safe:animate-[pager-in-back_240ms_ease-out]'
 
-/** The caption under the picture: one line, a live region. */
+/** The caption under the picture, a live region, in a cell that keeps the room of the longest caption (#908). */
 export const CAPTION_CLASS =
   'px-3 pt-4 pb-3 text-center text-lg font-semibold text-neutral-950'
 

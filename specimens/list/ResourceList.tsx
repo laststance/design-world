@@ -30,9 +30,9 @@ const TOAST_MS = 8000
  * reaching it with the keyboard, shows three icon buttons (send, edit, remove) whose tooltips name the list they act on;
  * on a phone and a touch screen they are always shown. Remove asks no question: the row goes at once and a message under
  * the list offers Undo for eight seconds, held while it is hovered or focused, and Undo puts the row back in its place. A
- * row that a press removes leaves its room standing, empty and dashed, until the pointer leaves the list (a finger's: 1.5
- * seconds later), so that the Remove button of the next row never slides under the point that was pressed; the focus goes
- * to the next row's Remove button and the window scrolls nowhere.
+ * row that a press removes leaves its room standing, empty and dashed, until the pointer leaves the list (a finger's: until
+ * its next press outside the list), so that the Remove button of the next row never slides under the point that was
+ * pressed; the focus goes to the next row's Remove button and the window scrolls nowhere.
  * Edit opens a small dialog with the focus in the note, each section has a menu of its own (add a note, delete the section,
  * which Undo brings back too), Add resource opens a popover with sources at its start and results at its end, and an empty
  * section is a dashed zone. Nothing is sent or saved.

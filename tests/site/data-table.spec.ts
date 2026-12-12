@@ -598,6 +598,78 @@ test('fewer rows on a page keep the table its room, so that the pager stays wher
   expect(atFiveRows).toBe(atTwentyFiveRows)
 })
 
+// A finger in a phone's window, in every project: the press sweep read the page size field 480px up there in WebKit
+test.describe('with a finger in a phone window', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+
+  // protects=a finger that taps Rows per page, picks fewer rows per page, or goes to a page of fewer rows finds the control it used where it stood in the window, as the press sweep reads it (#903: in WebKit on Linux the page size field was named 480px up once with the window still, which the distance below the table does not see); fails_when=a tap on a pager control, or the change of rows it brings, moves that control in the window by more than 1px; no_claim=a scroll the reader makes
+  test('a finger that changes how many rows show finds the pager control it used where it stood in the window', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto(TABLE_PAGE)
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+    const size = page.getByLabel('Rows per page')
+    const range = page.locator('[data-page-range]')
+    // The control's top in the window, once the page has drawn two frames since the tap: a scroll that a focus sets going has happened
+    const placeOf = async (control: Locator): Promise<number> =>
+      control.evaluate(
+        async (element) =>
+          new Promise<number>((resolve) => {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                resolve(element.getBoundingClientRect().top)
+              })
+            })
+          }),
+      )
+    const centred = async (control: Locator): Promise<number> => {
+      await control.evaluate((element) => {
+        element.scrollIntoView({ block: 'center', behavior: 'instant' })
+      })
+      return placeOf(control)
+    }
+    await size.selectOption('25')
+    await expect(range).toHaveText('Showing 1 to 25 of 30 files')
+
+    // Act
+    const sizeBeforeTap = await centred(size)
+    await size.tap()
+    const sizeAfterTap = await placeOf(size)
+    const sizeBeforeFive = await centred(size)
+    await size.selectOption('5')
+    await expect(range).toHaveText('Showing 1 to 5 of 30 files')
+    const sizeAfterFive = await placeOf(size)
+    await size.selectOption('25')
+    await expect(range).toHaveText('Showing 1 to 25 of 30 files')
+    const lastPage = page.getByRole('button', { name: 'Page 2' })
+    const lastPageBefore = await centred(lastPage)
+    await lastPage.tap()
+    await expect(range).toHaveText('Showing 26 to 30 of 30 files')
+    const lastPageAfter = await placeOf(lastPage)
+    const previous = page.getByRole('button', { name: 'Previous', exact: true })
+    const previousBefore = await centred(previous)
+    await previous.tap()
+    await expect(range).toHaveText('Showing 1 to 25 of 30 files')
+    const previousAfter = await placeOf(previous)
+    const next = page.getByRole('button', { name: 'Next', exact: true })
+    const nextBefore = await centred(next)
+    await next.tap()
+    await expect(range).toHaveText('Showing 26 to 30 of 30 files')
+    const nextAfter = await placeOf(next)
+
+    // Assert
+    expect(Math.abs(sizeAfterTap - sizeBeforeTap)).toBeLessThanOrEqual(1)
+    expect(Math.abs(sizeAfterFive - sizeBeforeFive)).toBeLessThanOrEqual(1)
+    expect(Math.abs(lastPageAfter - lastPageBefore)).toBeLessThanOrEqual(1)
+    expect(Math.abs(previousAfter - previousBefore)).toBeLessThanOrEqual(1)
+    expect(Math.abs(nextAfter - nextBefore)).toBeLessThanOrEqual(1)
+  })
+})
+
 test('Tab goes through the controls in the order they stand, from the search box over the chips and the headers to the rows, and past the locked row', async ({
   page,
 }) => {

@@ -607,23 +607,36 @@ test.describe('with a finger', () => {
     expect(areas.length).toBeGreaterThanOrEqual(3)
   })
 
-  // protects=a finger's room is let go after a pause, so that the chips close up once the reader has looked at the result;
-  // fails_when=the empty room stays for ever; no_claim=the 1.5 s itself
-  test('the room of a chip a finger removed closes up after a pause', async ({
+  // protects=a finger's room is let go at its next press outside the row, so that the chips close up once the reader has
+  // gone on, and the results under the row stay where they are (#920); fails_when=the empty room stays for ever, or the
+  // results move when it goes; no_claim=how long the finger waits, which `held-rooms.spec.ts` reads
+  test("the room of a chip a finger removed closes up at the finger's next press outside the row, and the results stay where they were", async ({
     page,
   }) => {
     // Arrange
     await openCatalogue(page, { width: 390, height: 844 }, true)
     const point = await crossOf(page, 'Oak')
-
-    // Act
+    const states = page.getByRole('heading', {
+      name: 'States',
+      exact: true,
+      level: 2,
+    })
     await page.touchscreen.tap(point.x, point.y)
     const rooms = page.locator('[data-room]')
     const justAfter = await rooms.count()
+    const statesBefore = await states.evaluate(
+      (heading) => heading.getBoundingClientRect().top,
+    )
+
+    // Act
+    await page.getByRole('heading', { name: 'Applied filters', level: 1 }).tap()
 
     // Assert
     expect(justAfter).toBe(1)
-    await expect(rooms).toHaveCount(0, { timeout: 4_000 })
+    await expect(rooms).toHaveCount(0)
+    expect(
+      await states.evaluate((heading) => heading.getBoundingClientRect().top),
+    ).toBe(statesBefore)
   })
 })
 

@@ -59,6 +59,11 @@ export function Cross(): ReactElement {
  * The applied filters: one chip for each term the form asks for, each with a Remove button named after it, and
  * Clear all. Clear all is disabled while there is nothing to clear.
  *
+ * A pointer's removal leaves the chip's room in the list until a mouse leaves the section or a finger presses outside
+ * it, and the section keeps the height it had for the press until Clear all ({@link useHeldRooms}), so that the list
+ * closing up moves nothing below it: the form's fields stand there, and a finger that tapped one as the rooms went
+ * found it 108px higher in WebKit (#914).
+ *
  * The specimen draws it under the query line.
  *
  * @param props - The chips, whether Clear all is enabled and the handlers.
@@ -76,7 +81,7 @@ export function AppliedFilters({
   onClear,
 }: AppliedFiltersProps): ReactElement {
   const { rooms, holdRoom, clearRooms, boxProps } = useHeldRooms()
-  const slots = listSlotsOf(chips, rooms)
+  const slots = listSlotsOf(heldChipsOf(chips), rooms)
   return (
     <section
       aria-labelledby="applied-heading"
@@ -112,22 +117,22 @@ export function AppliedFilters({
                 aria-hidden="true"
                 className={HELD_CHIP_CLASS}
                 data-room={slot.id}
-                key={slot.id}
+                key={`room:${slot.id}`}
                 style={{ height: slot.heightPx, width: slot.widthPx }}
               />
             ) : (
               <li
                 className={CHIP_CLASS}
-                data-chip={slot.item.id}
+                data-chip={slot.item.chip.id}
                 key={slot.item.id}
               >
-                <span className={CHIP_WORDS_CLASS}>{slot.item.label}</span>
+                <span className={CHIP_WORDS_CLASS}>{slot.item.chip.label}</span>
                 <Button
                   {...{ [CHIP_REMOVE_ATTRIBUTE]: '' }}
-                  aria-label={`Remove ${slot.item.label}`}
+                  aria-label={`Remove ${slot.item.chip.label}`}
                   className={CHIP_REMOVE_CLASS}
                   onClick={(event) => {
-                    // A pointer press holds the chip's room until the pointer leaves; a keyboard press moves focus directly
+                    // A pointer press holds the chip's room, and the section its height; a keyboard press moves focus directly
                     if (event.detail > 0) {
                       const rect = event.currentTarget
                         .closest('li')
@@ -140,7 +145,7 @@ export function AppliedFilters({
                         widthPx: rect?.width ?? 0,
                       })
                     }
-                    onRemove(slot.item, chips.indexOf(slot.item))
+                    onRemove(slot.item.chip, chips.indexOf(slot.item.chip))
                   }}
                 >
                   <Cross />
@@ -152,4 +157,33 @@ export function AppliedFilters({
       )}
     </section>
   )
+}
+
+/**
+ * Names each chip for the room it leaves and for its place in the list: its field and its words. The chip's own id is
+ * its place in its field (`all:0`), which the next term of the field takes when it goes, and a room whose id an item has
+ * again holds nothing: removing "design" left no room, and "system" slid left under the finger. A second chip of the
+ * same words in one field takes its count, so that no two ids are alike.
+ *
+ * {@link AppliedFilters} calls it for the chips it draws.
+ *
+ * @param chips - The applied filters.
+ * @returns Each chip with the id its room and its row in the list go by.
+ *
+ * @example
+ * ```ts
+ * heldChipsOf(chipsOf({ ...EMPTY_QUERY, all: ['design', 'system'] })).map((held) => held.id) // => ['all:design', 'all:system']
+ * ```
+ */
+function heldChipsOf(
+  chips: readonly Chip[],
+): { readonly id: string; readonly chip: Chip }[] {
+  return chips.map((chip, place) => {
+    const words = `${chip.field}:${chip.label}`
+    const before = chips
+      .slice(0, place)
+      .filter((other) => `${other.field}:${other.label}` === words).length
+    // The first chip of its words goes by them alone, and a later one adds its count
+    return { id: before === 0 ? words : `${words}:${String(before + 1)}`, chip }
+  })
 }
