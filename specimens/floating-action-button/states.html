@@ -244,6 +244,20 @@
     overflow: auto;
     padding: 0 0 96px;
   }
+  /* The screen fades the foot of its list to its ground, under the button: the list ended on a whole row with more below
+     and nothing to say so (DESIGN.md, "A scroll area shows that more lies beyond its edge"). The list's last 96px are room
+     for the button, so its last row stands clear of the fade once it is scrolled to its end. It is the screen's first box,
+     so that the button, placed after it, stands over it. */
+  .sp .screen::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 32px;
+    pointer-events: none;
+    background: linear-gradient(rgba(34, 34, 34, 0), #222);
+  }
   .sp .list:focus-visible {
     outline-offset: -3px;
   }

@@ -299,6 +299,45 @@ export function pinnedWidthOf(
 }
 
 /**
+ * Tells whether the scroller has room to pin the first column: beside the pinned columns it holds each column that
+ * scrolls whole, clear of the fade at its right edge ({@link EDGE_FADE_WIDTH_PX}), and the last one whole at the end of
+ * the grid, where no fade is. On a phone it has none (the stage's 342px window: 308px of scroller, 216px of it pinned,
+ * and 52px left beside the fade for columns of 110 to 240px), and a cell the keyboard brought in lay half under the
+ * pinned Item or half under the fade (#783): there the first column scrolls with the rest.
+ *
+ * The grid asks it at each change of the scroller's width, and so does the scroll that follows the focus.
+ *
+ * @param viewportWidth - The scroller's width inside its border, none before the page has measured it.
+ * @param shown - The shown data columns, left to right.
+ * @param widths - The width of each data column.
+ * @returns Whether a pinned first column leaves every other column whole on screen; `true` before the scroller is
+ * measured, so that the first frame draws the grid as a wide window does.
+ *
+ * @example
+ * ```ts
+ * hasRoomToPin(308, COLUMNS, DEFAULT_WIDTHS_PX) // => false
+ * hasRoomToPin(670, COLUMNS, DEFAULT_WIDTHS_PX) // => true
+ * ```
+ */
+export function hasRoomToPin(
+  viewportWidth: number | null,
+  shown: readonly ColumnDefinition[],
+  widths: Readonly<Record<ColumnId, number>>,
+): boolean {
+  // The width is known once the scroller is on the page
+  if (viewportWidth === null) {
+    return true
+  }
+  const room = viewportWidth - pinnedWidthOf(shown, widths, true)
+  const scrolling = shown.slice(1)
+  return scrolling.every((column, place) => {
+    // The last column stands at the end of the grid, where the fade is gone
+    const fade = place === scrolling.length - 1 ? 0 : EDGE_FADE_WIDTH_PX
+    return widths[column.id] <= room - fade
+  })
+}
+
+/**
  * Gives how wide the shown columns are together, the selection column included: the width of every row.
  *
  * @param shown - The shown data columns.

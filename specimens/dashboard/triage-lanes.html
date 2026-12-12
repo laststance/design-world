@@ -428,8 +428,11 @@
     cursor: pointer;
     border-left: 3px solid transparent;
   }
+  /* A service's name is one name: it stands whole on its line (DESIGN.md, "No word of a specimen breaks inside itself
+     at any width": "harbor-" over "api" in the stage's 342px window), and below 40rem the row gives it the room it takes
+     beside the tail, whose chip and age stand one over the other where they must. */
   .sp .row .nm {
-    overflow-wrap: anywhere;
+    white-space: nowrap;
     font-size: 0.9375rem;
   }
   .sp .row .why {
@@ -498,7 +501,10 @@
   }
   @media (max-width: 40rem) {
     .sp .row label {
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(min-content, 1fr) auto;
+    }
+    .sp .row .tail {
+      flex-wrap: wrap;
     }
     .sp .row .why {
       grid-column: 1 / -1;

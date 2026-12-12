@@ -52,7 +52,8 @@ function isOperatedArea(element: Element): boolean {
 }
 
 /**
- * Tells whether a box lets a reader move its content along an axis: its content is wider or taller than it and its
+ * Tells whether a box lets a reader move its content along an axis: its content is wider or taller than it by more than
+ * a sliver ({@link CUT_MARGIN_PX}: a box that scrolls 2px for the bar under a tab holds nothing more to show) and its
  * overflow is `auto` or `scroll`.
  *
  * @param element - An element of the page.
@@ -64,8 +65,8 @@ function scrollsAlong(element: Element, axis: 'x' | 'y'): boolean {
   const overflow = axis === 'x' ? style.overflowX : style.overflowY
   const isMore =
     axis === 'x'
-      ? element.scrollWidth > element.clientWidth + 1
-      : element.scrollHeight > element.clientHeight + 1
+      ? element.scrollWidth > element.clientWidth + CUT_MARGIN_PX
+      : element.scrollHeight > element.clientHeight + CUT_MARGIN_PX
   return /auto|scroll/u.test(overflow) && isMore
 }
 
@@ -159,10 +160,11 @@ function isProseBlock(item: Element, style: CSSStyleDeclaration): boolean {
   }
   const hasCardLook =
     isPaintedColour(style.backgroundColor) ||
+    style.backgroundImage !== 'none' ||
     parseFloat(style.borderTopWidth) > 0 ||
     parseFloat(style.borderBottomWidth) > 0 ||
     parseFloat(style.borderLeftWidth) > 0
-  // A plain wrapper with no ground or border that merely holds prose paragraphs is no distinct item
+  // A plain wrapper with no ground, picture or border that merely holds prose paragraphs is no distinct item
   return !hasCardLook && item.querySelector('p') !== null
 }
 
@@ -189,12 +191,149 @@ function isIgnoredCutCandidate(
 }
 
 /**
- * Tells whether one descendant box is a drawn item of its own that starts before the visible far edge and extends past
- * it, signalling more scrolled content beyond the edge.
+ * Tells whether a box is drawn as a box across the edge that cuts it: a ground or a picture of its own, or the two edges
+ * that run across the cut (a card's top and bottom edges where a sideways edge cuts it, its two sides where a foot cuts
+ * it), so that a reader sees a box that goes on past the edge. A rule along one side (a table's row line) says nothing:
+ * it runs to the edge whether more lies past it or not.
+ *
+ * @param style - The box's computed style.
+ * @param axis - The axis its area scrolls on.
+ * @returns Whether the box itself is drawn across the cut.
+ */
+function isDrawnAcrossCut(
+  style: CSSStyleDeclaration,
+  axis: 'x' | 'y',
+): boolean {
+  const sides = axis === 'x' ? ['top', 'bottom'] : ['left', 'right']
+  return (
+    isPaintedColour(style.backgroundColor) ||
+    style.backgroundImage !== 'none' ||
+    sides.every(
+      (side) =>
+        parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0 &&
+        !['none', 'hidden'].includes(
+          style.getPropertyValue(`border-${side}-style`),
+        ),
+    )
+  )
+}
+
+/**
+ * Tells whether a reader sees a text: it is shown, and no box clips it to nothing (the words kept for a screen reader,
+ * which a range still measures at their whole width: the comparison table's "Not included" under its marks).
+ *
+ * @param holder - The element that holds the text.
+ * @returns Whether the text is drawn for the eye.
+ */
+function isTextSeen(holder: Element): boolean {
+  // Up the chain of boxes: one clipped to nothing hides the text
+  for (
+    let box: Element | null = holder;
+    box !== null;
+    box = box.parentElement
+  ) {
+    const { clip, clipPath } = getComputedStyle(box)
+    // A box clipped to nothing is text kept for a screen reader
+    if (clip !== 'auto' || /inset\((?:50|100)%/u.test(clipPath)) {
+      return false
+    }
+  }
+  return holder.checkVisibility({
+    checkOpacity: true,
+    checkVisibilityCSS: true,
+  })
+}
+
+/**
+ * Measures how far along the axis what a box draws for the eye reaches: its words that are no code and that a reader
+ * sees ({@link isTextSeen}), and its pictures and controls. A line of code cut through its letters says nothing (the
+ * diff's "nextDela"). The edge cuts an item where these cross it, not where only its blank end does (the data grid's
+ * Shelf column, cut after its short values; the comparison table's Starter column, cut past its marks in the stage's
+ * 342px window, with the plans after it wholly hidden).
+ *
+ * @param item - A box of the area.
+ * @param axis - The axis its area scrolls on.
+ * @returns The first and the last coordinate its drawn content takes, none for a box with none.
+ */
+function drawnExtentOf(
+  item: Element,
+  axis: 'x' | 'y',
+): { readonly start: number; readonly finish: number } | null {
+  const shown = [...seenWordBoxesOf(item), ...pictureBoxesOf(item)].filter(
+    (box) => box.width > 0 && box.height > 0,
+  )
+  // A box with no words and no picture draws no content of its own
+  if (shown.length === 0) {
+    return null
+  }
+  const starts = shown.map((box) => (axis === 'x' ? box.left : box.top))
+  const finishes = shown.map((box) => (axis === 'x' ? box.right : box.bottom))
+  return { start: Math.min(...starts), finish: Math.max(...finishes) }
+}
+
+/**
+ * Tells whether a text of a box is words a reader sees: no code, not blank, and not kept for a screen reader.
+ *
+ * @param node - A text of the box.
+ * @returns Whether the text draws words for the eye.
+ */
+function isSeenWords(node: Node): boolean {
+  const holder = node.parentElement
+  return (
+    holder !== null &&
+    holder.closest('code, pre, kbd, samp') === null &&
+    !/mono/iu.test(getComputedStyle(holder).fontFamily) &&
+    (node.textContent ?? '').trim() !== '' &&
+    isTextSeen(holder)
+  )
+}
+
+/**
+ * Lists the boxes of the lines of a box's words that a reader sees ({@link isSeenWords}).
+ *
+ * @param item - A box of the area.
+ * @returns One box for each line of each such text.
+ */
+function seenWordBoxesOf(item: Element): DOMRect[] {
+  const boxes: DOMRect[] = []
+  const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT)
+  // Each text of the box that a reader sees as words
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    // A line of code, a blank text and a text kept for a screen reader draw nothing that tells an item cut
+    if (isSeenWords(node)) {
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      boxes.push(...Array.from(range.getClientRects()))
+    }
+  }
+  return boxes
+}
+
+/**
+ * Lists the boxes of a box's pictures and controls.
+ *
+ * @param item - A box of the area.
+ * @returns One box for each picture and control inside it.
+ */
+function pictureBoxesOf(item: Element): DOMRect[] {
+  return Array.from(
+    item.querySelectorAll(
+      'img, svg, video, canvas, input, select, textarea, button',
+    ),
+    (drawn) => drawn.getBoundingClientRect(),
+  )
+}
+
+/**
+ * Tells whether one descendant box is a drawn item of its own that the visible far edge cuts, signalling more scrolled
+ * content beyond the edge: the box is drawn across the cut ({@link isDrawnAcrossCut}) and is no band that runs to the far
+ * end of what a sideways area scrolls (a diff's line, a table's row), or its words or its picture cross the edge
+ * ({@link drawnExtentOf}).
  *
  * @param item - A descendant box inside the scroll area.
  * @param axis - The axis it scrolls on.
  * @param end - The visible far edge coordinate in viewport pixels.
+ * @param contentEnd - The far end of what the area scrolls, in viewport pixels.
  * @param content - Total scroll length along that axis.
  * @returns Whether the descendant is a half-seen item cut by the edge.
  */
@@ -202,45 +341,115 @@ function isItemCutByEdge(
   item: Element,
   axis: 'x' | 'y',
   end: number,
+  contentEnd: number,
   content: number,
 ): boolean {
   const style = getComputedStyle(item)
-  // Ignore wrappers, inline runs, sticky chrome and multi-line prose blocks
-  if (
-    style.display === 'inline' ||
-    style.display === 'contents' ||
-    isIgnoredCutCandidate(item, style, axis)
-  ) {
-    return false
-  }
   const box = item.getBoundingClientRect()
   const [start, finish] =
     axis === 'x' ? [box.left, box.right] : [box.top, box.bottom]
-  const isDrawn = box.width > 0 && box.height > 0
-  const isDistinctItem = finish - start < content * WHOLE_CONTENT_SHARE
+  const crosses = (from: number, to: number): boolean =>
+    from < end - CUT_MARGIN_PX && to > end + CUT_MARGIN_PX
+  // Only a box of its own that the edge crosses can be an item seen half
+  if (
+    !isItemBox(
+      item,
+      style,
+      axis,
+      finish - start < content * WHOLE_CONTENT_SHARE,
+    ) ||
+    !crosses(start, finish)
+  ) {
+    return false
+  }
+  const isBandToTheEnd = axis === 'x' && finish >= contentEnd - CUT_MARGIN_PX
+  const drawnExtent = drawnExtentOf(item, axis)
   return (
-    isDrawn &&
-    isDistinctItem &&
-    start < end - CUT_MARGIN_PX &&
-    finish > end + CUT_MARGIN_PX
+    (isDrawnAcrossCut(style, axis) && !isBandToTheEnd) ||
+    (drawnExtent !== null && crosses(drawnExtent.start, drawnExtent.finish))
   )
+}
+
+/**
+ * Tells whether a descendant of an area is a box of its own that could be an item: drawn with a size, smaller than what
+ * the area scrolls, and no wrapper, inline run, sticky chrome or multi-line block of prose.
+ *
+ * @param item - A descendant box inside the scroll area.
+ * @param style - Its computed style.
+ * @param axis - The axis its area scrolls on.
+ * @param isDistinct - Whether it is smaller than what the area scrolls.
+ * @returns Whether the box may be an item cut by the edge.
+ */
+function isItemBox(
+  item: Element,
+  style: CSSStyleDeclaration,
+  axis: 'x' | 'y',
+  isDistinct: boolean,
+): boolean {
+  const box = item.getBoundingClientRect()
+  return (
+    isDistinct &&
+    box.width > 0 &&
+    box.height > 0 &&
+    style.display !== 'inline' &&
+    style.display !== 'contents' &&
+    !isIgnoredCutCandidate(item, style, axis)
+  )
+}
+
+/**
+ * Tells whether an area, or a box that holds it, is placed by an anchor (`position-area`, or a script that names the
+ * room the window leaves it: Base UI's `--available-height`): its room is what the window leaves beside the anchor,
+ * wherever the reader has scrolled the page, so its height follows the page's scroll (the HUD's settings card, menu
+ * and panel, placed by their bar; the Edit menu, which ended through the words of its last row at the stage's foot,
+ * #845).
+ *
+ * @param area - A scroll area.
+ * @returns Whether the area's height follows where its anchor stands.
+ */
+function isPlacedByAnAnchor(area: Element): boolean {
+  // A popup that a script places by its anchor names the room the window leaves it (Base UI's `--available-height`)
+  if (getComputedStyle(area).getPropertyValue('--available-height') !== '') {
+    return true
+  }
+  // Up the chain of boxes, the area itself first
+  for (let box: Element | null = area; box !== null; box = box.parentElement) {
+    const placement = getComputedStyle(box).getPropertyValue('position-area')
+    // A box placed in a tile of its anchor's grid
+    if (placement !== '' && placement !== 'none') {
+      return true
+    }
+  }
+  return false
 }
 
 /**
  * Tells whether an item of the area lies across its far edge: it starts inside by a few pixels and ends outside by as
  * many, so that an item is seen half, and more lies beyond. An item is a box of its own (a column, a row, a card, a tab,
- * a single-line list row) and smaller than what the area scrolls: the wrapper that holds it all, a multi-line block of
- * text, a line of code or a word cut through its letter says nothing ("A code column cut through a letter says nothing").
+ * a single-line list row) and smaller than what the area scrolls, and the edge crosses what it draws: its ground, its
+ * edges, its words or its picture. The wrapper that holds it all, a multi-line block of text, a line of code cut through
+ * its letters, words kept for a screen reader and a box whose blank end alone the edge cuts say nothing. An item cut by
+ * the edge of an area placed by an anchor says nothing either ({@link isPlacedByAnAnchor}): at another scroll of the page
+ * the edge falls between two rows.
  *
  * @param area - A scroll area.
  * @param axis - The axis it scrolls on.
  * @returns Whether an item of the area is cut by the edge.
  */
 function hasItemCutByEdge(area: Element, axis: 'x' | 'y'): boolean {
+  // Where the area's room follows the page's scroll, the edge that cuts a row at one scroll falls between two at another
+  if (isPlacedByAnAnchor(area)) {
+    return false
+  }
   const end = visibleEndOf(area, axis)
+  const areaBox = area.getBoundingClientRect()
   const content = axis === 'x' ? area.scrollWidth : area.scrollHeight
+  const contentEnd =
+    axis === 'x'
+      ? areaBox.left + area.clientLeft - area.scrollLeft + content
+      : areaBox.top + area.clientTop - area.scrollTop + content
   return Array.from(area.querySelectorAll('*')).some((item) =>
-    isItemCutByEdge(item, axis, end, content),
+    isItemCutByEdge(item, axis, end, contentEnd, content),
   )
 }
 
@@ -320,19 +529,14 @@ function showsThereIsMore(area: Element, axis: 'x' | 'y'): boolean {
 }
 
 /**
- * Finds the scroll areas of a specimen page that give no sign of more beyond their edge: a table that ends flush at a
+ * Finds the scroll areas of the page as it stands that give no sign of more beyond their edge: a table that ends flush at a
  * column, a box that shows three whole rows, a code block that stops mid-line with no fade (the visual scan of production,
  * findings `v1-scan-S04-11` and #249: 24 regions at 390px, 23 of them with no sign of the kind the blame view gives).
  * A reader on a touch screen sees no scroll bar until they scroll, so the area itself says it holds more.
  *
  * @returns One line for each scroll area with no sign, none for a page whose areas all show that there is more.
- *
- * @example
- * ```ts
- * await fromPage(page) // => ['div.scroll scrolls sideways (544px in 306px) and shows no sign of more']
- * ```
  */
-export function readAreasWithNoCue(): string[] {
+function readAreasInOpenState(): string[] {
   return Array.from(document.body.querySelectorAll('*'))
     .map((area) => ({ area, axis: axisOfScrollArea(area) }))
     .filter(
@@ -347,6 +551,49 @@ export function readAreasWithNoCue(): string[] {
     )
 }
 
+/**
+ * Finds the scroll areas of a specimen page that give no sign of more beyond their edge, on the page as it arrives and
+ * in each popover that arrives closed, opened in turn: a HUD's settings card, menu and panel open over the page on a
+ * press and scroll inside themselves where the window is short, and a read of the page as it arrives never met them
+ * (#662). Each popover is closed again once it is read, and one open on arrival that it closed is opened again, so the
+ * page is left as it was.
+ *
+ * @returns One line for each scroll area with no sign, each once, none for a page whose areas all show that there is more.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page) // => ['div.scroll scrolls sideways and shows no sign of more']
+ * ```
+ */
+export function readAreasWithNoCue(): string[] {
+  const lines = new Set(readAreasInOpenState())
+  const popovers = Array.from(
+    document.body.querySelectorAll('[popover]'),
+  ).filter(
+    (popover): popover is HTMLElement =>
+      popover instanceof HTMLElement &&
+      popover.closest('[aria-hidden="true"], [inert]') === null,
+  )
+  const openOnArrival = popovers.filter((popover) =>
+    popover.matches(':popover-open'),
+  )
+  // Each popover that arrives closed is opened alone, read, and closed again
+  for (const popover of popovers.filter(
+    (one) => !openOnArrival.includes(one),
+  )) {
+    popover.showPopover()
+    readAreasInOpenState().forEach((line) => lines.add(line))
+    popover.hidePopover()
+    // A popover open on arrival that the one just opened closed (an automatic one) is opened again
+    for (const arrived of openOnArrival.filter(
+      (one) => !one.matches(':popover-open'),
+    )) {
+      arrived.showPopover()
+    }
+  }
+  return Array.from(lines)
+}
+
 /** Every function that the read needs in the page: {@link fromPage} sends the source of each. */
 const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   nameOf,
@@ -357,12 +604,21 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   visibleEndOf,
   isProseBlock,
   isIgnoredCutCandidate,
+  isDrawnAcrossCut,
+  isTextSeen,
+  isSeenWords,
+  seenWordBoxesOf,
+  pictureBoxesOf,
+  drawnExtentOf,
+  isItemBox,
   isItemCutByEdge,
+  isPlacedByAnAnchor,
   hasItemCutByEdge,
   hasFadeAtEdge,
   hasScrollShadow,
   saysItShowsNoCue,
   showsThereIsMore,
+  readAreasInOpenState,
   readAreasWithNoCue,
 ]
 

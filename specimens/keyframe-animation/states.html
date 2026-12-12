@@ -39,13 +39,14 @@
     <section class="cell">
       <h2 class="state">The keyframes</h2>
       <p class="val">
-        <span class="ln">@keyframes sp-glide {</span>
+        <span class="ln">@keyframes <span class="whole">sp-glide</span> {</span>
         <span class="ln in">0% { x: 0%; scale: 1; opacity: 1 }</span>
         <span class="ln in">50% { x: 50%; scale: 1.5; opacity: 0.6 }</span>
         <span class="ln in">100% { x: 100%; scale: 1; opacity: 1 }</span>
         <span class="ln">}</span>
         <span class="ln"
-          >animation: sp-glide 2s ease-in-out infinite alternate</span
+          >animation: <span class="whole">sp-glide</span> 2s
+          <span class="whole">ease-in-out</span> infinite alternate</span
         >
       </p>
     </section>
@@ -59,6 +60,11 @@
   </div>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sp .whole {
+    white-space: nowrap;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;

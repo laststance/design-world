@@ -346,10 +346,13 @@
     align-items: stretch;
     min-width: 0;
   }
+  /* The box ends through the words of its fourth row, so that a row seen half says the list goes on where no bar is
+     drawn (a phone, or a window with bars that show only while it scrolls): at 8.5rem it ended under the fourth row's
+     words, on what read as a whole row (DESIGN.md, "A scroll area shows that more lies beyond its edge"). */
   .sp .scroller {
     flex: 1 1 0;
     min-width: 0;
-    height: 8.5rem;
+    height: 8rem;
     overflow-y: auto;
     padding: 4px 8px;
     border: 1px solid #3a4152;

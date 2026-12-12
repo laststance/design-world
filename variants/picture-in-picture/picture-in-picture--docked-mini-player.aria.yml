@@ -50,11 +50,15 @@
   - heading "Three things with this name on the web" [level=2]
   - term: The browser's window
   - definition:
-    - code: video.requestPictureInPicture()
+    - text: A video's
+    - code: requestPictureInPicture()
     - text: asks for a floating window of the system with one video in it; the browser draws its chrome.
   - term: A window of your own
   - definition:
-    - code: documentPictureInPicture.requestWindow()
+    - text: The
+    - code: requestWindow()
+    - text: of
+    - code: documentPictureInPicture
     - text: gives an always-on-top window that can hold any markup, such as custom controls.
   - term: A mini player in the page
   - definition: "No API: a video element that shrinks into a corner of its own page. It cannot outlive the tab."

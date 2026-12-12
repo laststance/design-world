@@ -12,7 +12,18 @@ Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 let root: Root
 let container: HTMLElement
 
+/** The width of the grid's scroller in px: happy-dom lays nothing out, so the test says how wide a window it draws in. */
+let gridWidthPx = 800
+
 beforeEach(() => {
+  gridWidthPx = 800
+  // happy-dom lays nothing out: the grid's scroller is as wide as the test says, every other box 0px
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+    configurable: true,
+    get(this: HTMLElement): number {
+      return this.getAttribute('role') === 'grid' ? gridWidthPx : 0
+    },
+  })
   // happy-dom does not implement pointer capture
   Object.defineProperty(Element.prototype, 'setPointerCapture', {
     configurable: true,
@@ -689,6 +700,21 @@ test('the pin switch lets the first column scroll with the rest, and pins it aga
   expect(itemWhenUnpinned).toBe(false)
   expect(pin.getAttribute('aria-pressed')).toBe('true')
   expect(cell(null, 'item').className.includes('sticky')).toBe(true)
+})
+
+test("on a phone's scroller the first column scrolls with the rest, and the pin switch keeps the reader's choice and waits for a wider window", async () => {
+  // Arrange
+  gridWidthPx = 308
+
+  // Act
+  await drawGrid()
+
+  // Assert
+  const pin = button('Pin first column')
+  expect(pin.getAttribute('aria-pressed')).toBe('true')
+  expect(pin.hasAttribute('disabled')).toBe(true)
+  expect(cell(null, 'item').className.includes('sticky')).toBe(false)
+  expect(cell(null, 'select').className.includes('sticky')).toBe(true)
 })
 
 test('Reload shows the placeholders while the grid is busy, then the records come back', async () => {

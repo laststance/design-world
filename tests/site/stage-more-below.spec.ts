@@ -847,10 +847,42 @@ async function liesUnderTheFade(parts: Locator): Promise<boolean> {
       box.bottom > other.top &&
       box.left < other.right &&
       box.right > other.left
+    // What the window shows of a part: its box cut by each box around it that clips (a card that scrolls inside itself)
+    const shownBoxOf = (
+      element: Element,
+    ): { top: number; bottom: number; left: number; right: number } => {
+      const box = element.getBoundingClientRect()
+      const own = {
+        top: box.top,
+        bottom: box.bottom,
+        left: box.left,
+        right: box.right,
+      }
+      // Each box around the part, up to the frame's root
+      for (
+        let around = element.parentElement;
+        around !== null && around !== document.documentElement;
+        around = around.parentElement
+      ) {
+        // A box that clips what it holds hides what lies past its edges
+        if (
+          /hidden|clip|auto|scroll/u.test(getComputedStyle(around).overflowY)
+        ) {
+          const edge = around.getBoundingClientRect()
+          own.top = Math.max(own.top, edge.top)
+          own.bottom = Math.min(own.bottom, edge.bottom)
+        }
+      }
+      return own
+    }
     const isUnderAtThisFrame = (element: Element): boolean => {
       const frameBox = host.getBoundingClientRect()
       const scale = frameBox.height / window.innerHeight
-      const own = element.getBoundingClientRect()
+      const own = shownBoxOf(element)
+      // A part clipped away is under no fade
+      if (own.bottom <= own.top) {
+        return false
+      }
       const drawn = {
         top: frameBox.top + own.top * scale,
         bottom: frameBox.top + own.bottom * scale,
@@ -945,3 +977,50 @@ for (const screen of SCREENS) {
     }
   })
 }
+
+/** The HUD's surfaces that scroll inside themselves in a phone's stage and leave the window's foot to the specimen. */
+const HUD_SURFACES_IN_A_PHONE_STAGE = ['card', 'menu'] as const
+
+test.describe('the HUD settings surfaces on a phone', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+
+  // Each surface, a test of its own so that the surface that fails names itself
+  for (const surface of HUD_SURFACES_IN_A_PHONE_STAGE) {
+    // protects=the stage draws its foot fade over a specimen that goes on below while the HUD settings surface is open
+    // and ends well above the fade (#840); fails_when=the rows the surface's own scroll hides, whose boxes still lie in the
+    // window's lowest band, count as a pinned layer under the fade; no_claim=a row the surface shows in the band
+    test(`with the HUD settings ${surface} open in the stage the foot fade is drawn, since the rows its own scroll hides are not under it`, async ({
+      page,
+    }) => {
+      // Arrange
+      await openStage(
+        page,
+        `/atlas/components/hud-panel?variant=hud-panel--settings-${surface}`,
+      )
+      const view = page.locator('.stage-view')
+      const frame = page.frameLocator('iframe.stage-frame')
+      await page.getByRole('button', { name: WAY_IN }).click()
+      await expect(view).toHaveAttribute('data-entered', '')
+
+      // Act
+      await frame
+        .getByRole('button', { name: 'Settings', exact: true })
+        .first()
+        .tap()
+      await expect(frame.locator(`#settings-${surface}`)).toBeVisible()
+
+      // Assert
+      await expect
+        .poll(async () =>
+          view.evaluate((element) =>
+            Number.parseFloat(getComputedStyle(element, '::after').opacity),
+          ),
+        )
+        .toBeGreaterThan(0)
+    })
+  }
+})

@@ -12,8 +12,12 @@ import {
 /**
  * The popup of a menu that may be taller than the room it has: it scrolls instead of running off the window. Its corner
  * is 13px, the item's 8px corner plus the 5px (padding and border) between them, so that the item's corner is concentric.
+ * Where it scrolls, a fade sticks to its foot and says that more lies below: in the stage's 342px window it ended
+ * through the words of its last row, "Text size", with nothing to say so (`DESIGN.md`, "A scroll area shows that more
+ * lies beyond its edge", #845). The fade is a box of 1.5rem after the last row, which stands under that row once the
+ * menu is scrolled to its end.
  */
-export const EDIT_MENU_POPUP_CLASS = `${MENU_POPUP_CLASS} max-h-(--available-height) overflow-y-auto rounded-[13px]!`
+export const EDIT_MENU_POPUP_CLASS = `${MENU_POPUP_CLASS} max-h-(--available-height) overflow-y-auto rounded-[13px]! after:pointer-events-none after:sticky after:bottom-0 after:block after:h-6 after:bg-linear-to-b after:from-transparent after:to-neutral-900 after:content-['']`
 
 /** The item that opens a submenu: an item, which stays lit while its submenu is open. */
 export const SUBMENU_TRIGGER_CLASS = `${MENU_ITEM_CLASS} data-popup-open:bg-white/10`

@@ -62,12 +62,14 @@
     </section>
     <section class="cell wide">
       <h2 class="state">What the page reads</h2>
-      <p class="code">@media (prefers-color-scheme: dark)</p>
+      <p class="code">
+        @media <span class="whole">(prefers-color-scheme:</span> dark)
+      </p>
       <p class="note">
         True when the system is set to dark. The page then uses its dark
         colours.
       </p>
-      <p class="code">color-scheme: light dark</p>
+      <p class="code"><span class="whole">color-scheme:</span> light dark</p>
       <p class="note">
         Lets built-in parts, such as form controls, follow the same setting.
       </p>
@@ -75,6 +77,11 @@
   </div>
 </main>
 <style>
+  /* A token of code is one unit: a line breaks between tokens and never at a hyphen or a slash inside one (DESIGN.md,
+     "A code token stays whole on its line") */
+  .sp .whole {
+    white-space: nowrap;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;

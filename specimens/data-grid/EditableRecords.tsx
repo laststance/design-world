@@ -12,7 +12,12 @@ import {
   SCROLLER_CLASS,
 } from './class-names.ts'
 import { ARIA_COLUMN_COUNT, ROW_HEIGHT_PX } from './columns.ts'
-import { indexesToDraw, rowWindow, totalWidthOf } from './grid-geometry.ts'
+import {
+  hasRoomToPin,
+  indexesToDraw,
+  rowWindow,
+  totalWidthOf,
+} from './grid-geometry.ts'
 import { finishLoading } from './grid-layout.ts'
 import { selectAllStateOf, selectionSentence } from './grid-selection.ts'
 import {
@@ -69,6 +74,9 @@ export default function EditableRecords(): ReactElement {
   const { viewport, onScroll } = useGridScroll(state, columns, gridRef)
   const events = useGridEvents(state, update, gridRef)
 
+  // The reader's pin holds where the scroller has room for it; on a phone the first column scrolls with the rest
+  const canPin = hasRoomToPin(viewport.widthPx, columns, state.widths)
+  const isFirstPinned = state.isFirstPinned && canPin
   const totalWidthPx = totalWidthOf(columns, state.widths)
   const isEmpty = state.order.length === 0 && !state.isLoading
   const focusIndex = rowIndexOf(state, state.focus.rowId)
@@ -106,6 +114,7 @@ export default function EditableRecords(): ReactElement {
         />
         <GridToolbar
           filter={state.filter}
+          canPin={canPin}
           hidden={state.hidden}
           isFirstPinned={state.isFirstPinned}
           selectedCount={state.selected.size}
@@ -150,7 +159,7 @@ export default function EditableRecords(): ReactElement {
             </span>
             <HeaderRow
               columns={columns}
-              isFirstPinned={state.isFirstPinned}
+              isFirstPinned={isFirstPinned}
               resizing={state.resizing}
               selectAll={selectAllStateOf(state)}
               sort={state.sort}
@@ -202,7 +211,7 @@ export default function EditableRecords(): ReactElement {
                           ? state.editing
                           : null
                       }
-                      isFirstPinned={state.isFirstPinned}
+                      isFirstPinned={isFirstPinned}
                       isSelected={state.selected.has(record.id)}
                       key={record.id}
                       record={record}

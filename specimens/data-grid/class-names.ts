@@ -142,6 +142,15 @@ export const BOX_INPUT_CLASS =
 export const HANDLE_CLASS =
   'group/handle absolute inset-y-0 -right-[22px] z-10 flex w-11 cursor-col-resize touch-none justify-center'
 
+/**
+ * The handle of the last column: as wide, inside its header with its line at the grid's right edge, so that it adds no
+ * room past the last column. Half of it past the edge made the grid 21px wider than its columns, and on a phone, where
+ * the first column scrolls with the rest, Note stopped at the end with its first pixel under the pinned select box
+ * (#783).
+ */
+export const HANDLE_AT_END_CLASS =
+  'group/handle absolute inset-y-0 right-0 z-10 flex w-11 cursor-col-resize touch-none justify-end'
+
 /** The line drawn in a handle: dim at rest, brighter under the pointer, white while it is dragged. */
 export const HANDLE_LINE_CLASS =
   'pointer-events-none h-full w-0.5 bg-white/15 group-hover/handle:bg-white/60 group-data-resizing/handle:bg-white motion-safe:transition-colors motion-safe:duration-150'

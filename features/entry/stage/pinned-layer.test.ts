@@ -162,6 +162,33 @@ test('a fixed layer whose parts all stand above the band, or that the page hides
   expect(isHeld).toBe(false)
 })
 
+test('a card fixed to the window that scrolls inside itself holds nothing with the rows its scroll hides in the band, and holds a row it shows there', () => {
+  // Arrange
+  const card = document.createElement('div')
+  card.setAttribute('style', 'position: fixed; overflow-y: auto')
+  placeAt(card, 8, 216)
+  const hiddenRow = document.createElement('button')
+  hiddenRow.textContent = 'Reset position'
+  placeAt(hiddenRow, 521, 569)
+  card.append(hiddenRow)
+  document.body.append(card)
+  const tallCard = document.createElement('div')
+  tallCard.setAttribute('style', 'position: fixed; overflow-y: auto')
+  placeAt(tallCard, 300, 560)
+  const shownRow = document.createElement('button')
+  shownRow.textContent = 'Quit'
+  placeAt(shownRow, 530, 578)
+
+  // Act
+  const withTheHiddenRow = isFootHeldByPinnedLayer(document, window, 64)
+  tallCard.append(shownRow)
+  document.body.append(tallCard)
+  const withAShownRow = isFootHeldByPinnedLayer(document, window, 64)
+
+  // Assert
+  expect([withTheHiddenRow, withAShownRow]).toEqual([false, true])
+})
+
 test('the band is as high as the fade in the frame’s own pixels: a part 70px above the foot is under the fade of a frame drawn at 0.85', () => {
   // Arrange
   layerWithAButton('position: fixed; bottom: 0px', [470, 506])
