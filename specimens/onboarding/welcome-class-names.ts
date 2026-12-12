@@ -19,7 +19,7 @@ export const STEP_BLOCK_CLASS =
 
 /** The heading of a step: it takes focus by script when the step comes up, so it draws the keyboard's ring when it has it. */
 export const STEP_HEADING_CLASS =
-  'rounded-sm text-lg font-semibold text-neutral-50 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
+  'rounded-sm text-lg font-semibold text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
 
 /** The line that says which step it is: a live region, quiet. */
 export const STEP_COUNT_CLASS =

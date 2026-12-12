@@ -3003,6 +3003,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'feedback.spec.ts': ['@desktop', '@chromium', '@desktop', '@desktop'],
     'file-upload.spec.ts': ['@desktop'],
     'first-screen.spec.ts': ['@desktop', '@desktop'],
+    'floating-navbar.spec.ts': ['@desktop'],
+    'form-sections.spec.ts': ['@desktop'],
     'glass-scroll-chart-specimens.spec.ts': [
       '@chromium',
       '@chromium',

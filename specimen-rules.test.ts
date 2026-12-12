@@ -805,6 +805,27 @@ const GROUP_FOCUS_WITHIN = /(?<![\w-])group-focus-within:/u
 /** The files of the specimens that may carry a class: React code and static markup, never a test. */
 const SPECIMEN_CLASS_SOURCE = /^specimens\/.+\.(?:tsx?|html)$/u
 
+/** The specimens' files that may carry a class, each with its text, read once for the whole file. */
+let classSourcesOfTheFile: { file: string; text: string }[] | undefined
+
+/**
+ * Reads the specimens' files that may carry a class the first time a test of the file asks for them, and hands the same
+ * texts to every test after: three scans read them, and each read listed the project's files and read some 1,700 of them.
+ *
+ * @returns Each file's path and text.
+ *
+ * @example
+ * ```ts
+ * classSourcesOnce().length // => 1730
+ * ```
+ */
+function classSourcesOnce(): { file: string; text: string }[] {
+  classSourcesOfTheFile ??= projectFiles()
+    .filter((file) => SPECIMEN_CLASS_SOURCE.test(file) && !TEST_FILE.test(file))
+    .map((file) => ({ file, text: readFileSync(file, 'utf8') }))
+  return classSourcesOfTheFile
+}
+
 /**
  * Names the specimen text that writes the `group-focus-within:` utility.
  *
@@ -823,13 +844,11 @@ function groupFocusWithinIn(text: string, file: string): Findings {
 
 test('no specimen writes group-focus-within:, whose rule makes every Tab press on every page of the site slower in WebKit', () => {
   // Arrange
-  const sources = projectFiles().filter(
-    (file) => SPECIMEN_CLASS_SOURCE.test(file) && !TEST_FILE.test(file),
-  )
+  const sources = classSourcesOnce()
 
   // Act
-  const found = sources.flatMap((file) =>
-    groupFocusWithinIn(readFileSync(file, 'utf8'), file),
+  const found = sources.flatMap(({ file, text }) =>
+    groupFocusWithinIn(text, file),
   )
 
   // Assert
@@ -1702,13 +1721,11 @@ function focusWithinRingsIn(text: string, file: string): Findings {
 
 test('no specimen draws the ring of a label or a box for any focus inside it, so that a press that hands the focus to a control inside draws no keyboard ring there', () => {
   // Arrange
-  const sources = projectFiles().filter(
-    (file) => SPECIMEN_CLASS_SOURCE.test(file) && !TEST_FILE.test(file),
-  )
+  const sources = classSourcesOnce()
 
   // Act
-  const found = sources.flatMap((file) =>
-    focusWithinRingsIn(readFileSync(file, 'utf8'), file),
+  const found = sources.flatMap(({ file, text }) =>
+    focusWithinRingsIn(text, file),
   )
 
   // Assert
@@ -1755,4 +1772,118 @@ test("the scan of focus-within rings names the two selects' old label, a variant
     'specimens/wrong/addons.html: .sp .ig:focus-within',
   ])
   expect(foundInStaticRight).toEqual([])
+})
+
+/** The class that takes the outline away in every state: Tailwind 4's `outline-none` sets `--tw-outline-style: none`. */
+const OUTLINE_NONE = 'outline-none'
+
+/** A ring's width under the keyboard's focus, the bare `outline` among them, which takes its style from `--tw-outline-style`. */
+const FOCUS_RING_WIDTH = /^focus-visible:-?outline(?:-(?:\d+|\[[^\]]+\]))?$/u
+
+/** A ring's own style under the keyboard's focus, which stands whatever `outline-none` set. */
+const FOCUS_RING_STYLE =
+  /^focus-visible:outline-(?:solid|dashed|dotted|double)$/u
+
+/** The quotes, braces and marks that stand round a class in a line of code, which are no part of its name. */
+const AROUND_A_CLASS = /^[`'"{(]+|[`'",;)}]+$/gu
+
+/**
+ * Names the class lists of a specimen's text that hold `outline-none` beside a width of the keyboard's ring and no style
+ * of it: such a control draws no ring at all, since the width reads the style that `outline-none` set to none (issue
+ * #732; Load more's first new note, #627). A class list is read as the words of one line: Prettier keeps a string on
+ * one line, and a class may hold quotes itself (`after:content-[""]`) or stand beside an interpolation.
+ *
+ * @param text - One specimen file's text.
+ * @param file - The file's path, which the finding names.
+ * @returns One line for each line of the text that holds such a class list, with the ring's width it holds.
+ *
+ * @example
+ * ```ts
+ * ringsTakenAwayIn("'text-lg outline-none focus-visible:outline-2'", 'specimens/a/a.ts')
+ * // => ['specimens/a/a.ts: outline-none beside focus-visible:outline-2']
+ * ```
+ */
+function ringsTakenAwayIn(text: string, file: string): Findings {
+  return text.split('\n').flatMap((line) => {
+    const classes = line
+      .split(/\s+/u)
+      .map((word) => word.replace(AROUND_A_CLASS, ''))
+    const width = classes.find((name) => FOCUS_RING_WIDTH.test(name))
+    // Only a list with both, and no style of the ring's own, draws no ring
+    if (
+      !classes.includes(OUTLINE_NONE) ||
+      width === undefined ||
+      classes.some((name) => FOCUS_RING_STYLE.test(name))
+    ) {
+      return []
+    }
+    return [`${file}: ${OUTLINE_NONE} beside ${width}`]
+  })
+}
+
+test('no class list of a specimen holds outline-none beside the width of the keyboard ring, so that every control the keyboard reaches draws its ring', () => {
+  // Arrange
+  const sources = classSourcesOnce()
+
+  // Act
+  const found = sources.flatMap(({ file, text }) =>
+    ringsTakenAwayIn(text, file),
+  )
+
+  // Assert
+  // A scan that read no source would pass on nothing
+  expect(sources.length).toBeGreaterThan(1000)
+  expect(found).toEqual([])
+})
+
+test("the scan of rings taken away names the success title of the form's class names as it stood before #732, in a string, in a template, beside a class that holds quotes and beside an interpolation, and passes the same list without outline-none, a list that gives the ring its own style, and outline-none under the focus alone", () => {
+  // Arrange
+  const successTitleBefore = `/** The heading of the success panel: the focus lands on it, so it shows no ring of its own beyond the outline. */
+export const SUCCESS_TITLE_CLASS =
+  'text-base font-semibold text-emerald-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'`
+  const footerBefore =
+    'export const FOOTER_CLASS = `flex gap-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 ${FOCUS}`'
+  const stretched = `  'relative rounded outline-none after:absolute after:content-[""] focus-visible:outline-2'`
+  const withTernary =
+    "      className={`rounded outline-none ${isOn ? 'bg-white/10' : ''} focus-visible:outline`}"
+  const right = [
+    "'text-base font-semibold text-emerald-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'",
+    "'rounded-xl border outline-none focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-sky-300'",
+    "'cursor-pointer text-sm underline focus-visible:outline-none'",
+    '<button class="lk" type="button">Menu</button>',
+  ].join('\n')
+
+  // Act
+  const foundInSuccessTitle = ringsTakenAwayIn(
+    successTitleBefore,
+    'specimens/form/class-names.ts',
+  )
+  const foundInFooter = ringsTakenAwayIn(
+    footerBefore,
+    'specimens/infinite-scroll/class-names.ts',
+  )
+  const foundInStretched = ringsTakenAwayIn(
+    stretched,
+    'specimens/wrong/class-names.ts',
+  )
+  const foundInTernary = ringsTakenAwayIn(
+    withTernary,
+    'specimens/wrong/Wrong.tsx',
+  )
+  const foundInRight = ringsTakenAwayIn(right, 'specimens/right/class-names.ts')
+
+  // Assert
+  expect(foundInSuccessTitle).toEqual([
+    'specimens/form/class-names.ts: outline-none beside focus-visible:outline-2',
+  ])
+  expect(foundInFooter).toEqual([
+    'specimens/infinite-scroll/class-names.ts: outline-none beside focus-visible:outline-2',
+  ])
+  expect(foundInStretched).toEqual([
+    'specimens/wrong/class-names.ts: outline-none beside focus-visible:outline-2',
+  ])
+  expect(foundInTernary).toEqual([
+    'specimens/wrong/Wrong.tsx: outline-none beside focus-visible:outline',
+  ])
+  expect(foundInRight).toEqual([])
 })

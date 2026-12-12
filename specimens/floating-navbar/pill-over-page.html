@@ -412,22 +412,28 @@
     filter: brightness(0.82);
   }
 
+  /* The Menu's panel lies over the page's words, so its ground is solid, the bar's colour with nothing seen through it
+     (#817): WebKit draws no backdrop blur on a popover in the top layer, and the headline stood sharp behind the links
+     at the bar's 0.58 (and could still be read at 0.92) */
   .sp {
     --bar-bg: rgba(22, 22, 22, 0.58);
     --bar-blur: blur(14px) saturate(1.5);
     --bar-edge: rgba(255, 255, 255, 0.16);
+    --sheet-bg: #161616;
   }
   .sp .solid,
   .sp .demo:has(#fn-solid:checked) {
     --bar-bg: #1c1c1c;
     --bar-blur: none;
     --bar-edge: #3d3d3d;
+    --sheet-bg: #1c1c1c;
   }
   @media (prefers-reduced-transparency: reduce) {
     .sp {
       --bar-bg: #1c1c1c;
       --bar-blur: none;
       --bar-edge: #3d3d3d;
+      --sheet-bg: #1c1c1c;
     }
   }
 
@@ -809,7 +815,7 @@
     padding: 10px;
     border: 1px solid var(--bar-edge);
     border-radius: 10px;
-    background: var(--bar-bg);
+    background: var(--sheet-bg);
     -webkit-backdrop-filter: var(--bar-blur);
     backdrop-filter: var(--bar-blur);
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);

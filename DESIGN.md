@@ -1178,7 +1178,8 @@ which holds what the entry is used for and its checks. Under the first screen, i
 other names as plain text (each name one unit: a line breaks between names, and inside one only when the name is wider than the column), "Kinds" with the kinds or values its sources name, set the same way ("The site's words", a name leads to one thing), "In design systems" with
 what each design system the site introduces calls the thing, each name a row (the name, which leads with the arrow of an outside link to that system's
 own page for the thing, and the system's name in the second grey; the whole row is the target, as in "Not the same
-as"), "Not the same as" with
+as"; the entry's Markdown copy lists the same rows, each name linked to its page, so that the search and an agent hold
+them too, #828), "Not the same as" with
 one to three near entries, each a row (its title, which leads to the entry, and its difference in a few words; the
 whole row is the target), and the page's actions at the right ("Copy page", a dark grey pill, and a "Report a
 problem" link). The facts stand under the first screen because their length is not bounded (up to five names and
@@ -2069,9 +2070,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   area closes nothing); a link of a picture of a site that leads nowhere (the bar's "Get Cindermoth") calls off its jump
   and keeps the focus. The row that takes the focus draws the ring: a class list that
   holds `outline-none` beside `focus-visible:outline-2` draws none at all, since Tailwind 4's `outline-none` sets
-  `--tw-outline-style: none`, which `outline-2` reads for its style (Load more's first new note, issue #627; the same
-  pair stands in seven more class lists of six specimens, which a grep for `outline-none` beside
-  `focus-visible:outline-` finds). Measured
+  `--tw-outline-style: none`, which `outline-2` reads for its style (Load more's first new note, issue #627; seven more
+  class lists of six specimens held the pair, #732). No class list of a specimen holds `outline-none` beside a width of
+  the ring and no style of it (`specimen-rules.test.ts`). Measured
   on every specimen page, for every link and control shown on arrival that its press takes away (gone, hidden, `inert`),
   by a mouse at 1280px and a finger at 390px in Chromium, Firefox and WebKit: `tests/site/specimen-presses.spec.ts`
   (issue #574); the presses of a control that only a press or typing brings, and the keyboard's Enter on the controls of
@@ -2353,7 +2354,16 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   browser and the read does not press it. A summary of an exclusive accordion is no such case: its press folds the open
   section above it, and the host keeps it under the pointer by scrolling the page back by what the fold takes away, frame
   by frame, until it stands still or the reader moves the page by a wheel, a touch, a key or a press
-  (`keepPressedSummariesInPlace`, `specimens/summary-place.ts`; the form's sections moved 166px, #499). A mark on a box above a control exempts nothing: each control of a list of
+  (`keepPressedSummariesInPlace`, `specimens/summary-place.ts`; the form's sections moved 166px, #499). The page can
+  only scroll back as far as it has scrolled: at its top there is nothing to take back, and the sweep, which brings each
+  control to the window's middle first, never pressed there, while a reader who arrived at the form's sections pressed
+  Your project at the page's top and saw it go 166px up in three engines (#499). So an accordion that shows one section
+  at a time stands below its page's first window (the form's sections stand last), and its sections shut at once and
+  open over 200ms, so that a section closing above the one just opened goes in one frame, which the hold scrolls back
+  before the frame is drawn (WebKit drew the 200ms close in jumps that the hold chased a frame behind: 43 to 77px at the
+  sweep's 100ms read). Test:
+  `tests/site/form-sections.spec.ts` presses the summaries from the page's top with the least scroll that shows them,
+  in Chromium, Firefox and WebKit. A mark on a box above a control exempts nothing: each control of a list of
   such links carries its own (`tests/site/specimen-presses.spec.ts` proves a link under a marked box is pressed and
   named, and `specimens/fragment-links.test.ts` that the host holds its press). A press that
   its page already answered (`preventDefault`), one with a modifier key or another button, a link with a `target` and a
@@ -2469,7 +2479,9 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   (`min-height: 0; overflow: clip; overflow-clip-margin: 6px;` so focus rings inside it stay whole) in a
   `::details-content` that is a grid, and the track runs from `minmax(0, 0fr)` to `minmax(0, 1fr)` over 200ms with
   `content-visibility` allowed to change at the end (`transition-behavior: allow-discrete`), so that the content stays
-  drawn while it folds; the arrow turns over the same 200ms and the rows below move with the body. A bare `0fr` keeps the
+  drawn while it folds; the arrow turns over the same 200ms and the rows below move with the body. An accordion that
+  shows one section at a time opens its sections so and shuts them at once, so that a press holds its summary in WebKit
+  too (the form's sections, #499; "A press on a link that leads inside a specimen leaves the page where it is"). A bare `0fr` keeps the
   body's padding as the track's least height, and a body overflows a track of no height, so the closed
   `::details-content` clips (`overflow: clip`) and the open one lets go of the clip (`overflow: visible`) only once the
   open has ended (`overflow 200ms step-end allow-discrete` in the transition of `[open]::details-content`): the review of
@@ -3047,11 +3059,23 @@ alike. A row of the inventory leads to the one entry its own name names (`destin
 entry whose title is the row's name, then the one that goes by it, never two); a row that names a CSS property leads
 only to a thing of its kind or to an entry that writes the property's name (#738: "white-space" never leads to
 Whitespace, nor "rule" to Rule); and a system's page whose name its row's spelling joins to another thing is read and
-recorded in `features/system/system-page-readings.ts`, with the entry of what the page shows, or none (Material
+recorded in `lib/system-page-readings.ts`, with the entry of what the page shows, or none (Material
 Design's "Navigation bar" is Bottom navigation, Primer's "Label" is Tag, Primer's "PageHeader" has no entry). A name with
 no entry stands on the system's page without a link, with what its page shows. `features/system/system-page-readings.test.ts`
 fails on a name that stands under two entries of a system's page and on a reviewed name that leads elsewhere, and
 `lib/inventory.test.ts` on a row that leads to two entries or a CSS name that leads to another kind of thing.
+A system's name that leads nowhere though the Atlas has the thing, written as a plural of an entry's name or as
+another word for it (Apple's "Windows", Material Design's "Dialogs", Atlassian's "Flag"), is read the same way and
+leads where its page says (#827): the same test file fails on a system's name that leads nowhere while, but for a
+plural, it is the name of a live entry, unless its page was read, since a plural can hide another thing (Apple's
+"Materials" is Visual effect material and not Material Design; its "Notifications" have no entry and are no Alert). A
+page that shows several things leads to one and names the others under `alsoShows` (Bootstrap's "Checks and radios"
+leads to Checkbox and shows radio buttons and switches; Primer's "Dialog" leads to Modal and shows a side sheet). An
+entry says that a system has **no equivalent** only where it was looked for in the whole index of each system the
+inventory reads whole (`inventorySource`: Material Design, Apple's guidelines, Primer, Atlassian, Bootstrap), each page
+that could be it read (`ENTRIES_READ_IN_EVERY_SYSTEM` in `lib/system-page-readings.ts`), and only of a system with no
+name that leads to it and no page read to show it (`systemsWithNoEquivalentOf` of `lib/system-names.ts`); of any other
+entry it says nothing of the systems without a name, and the test fails on a claim that a reading contradicts.
 A Japanese name (`namesJa`) cites a page about the interface thing whose title, a heading, its lead or a row of its
 glossary holds the name (`CLAUDE.md`, "Content and builds"), written as that page writes it ("マウスポインタ", "オルファン"):
 never a page about another thing that shares the word (原色 for a design system's primary colour, ライトボックス for a
@@ -3812,7 +3836,10 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   corner at the button was tried and left out: CSS cannot tell a `transform-origin` which side a fallback flipped the
   popover to, so a menu flipped above its button grew from its far edge. A sheet that
   opens over words is solid: the hero's glass Menu sheet, whose blur did not take, let the headline under it read
-  through Extensions and Pro (`pr602-mi-102`). Proof: `tests/site/static-popovers.spec.ts` finds every live button of
+  through Extensions and Pro (`pr602-mi-102`), and WebKit draws no backdrop blur on a popover in the top layer, so the
+  floating navbar's pill Menu sheet, at the bar's see-through 0.58, showed the headline sharp behind Shop, Blog and About
+  in Safari (#817, `pr742-dr-103`; at 0.92 the words could still be read): its ground is the bar's colour, solid, the
+  same in every engine (`tests/site/floating-navbar.spec.ts` reads it at 390 and 1280px). Proof: `tests/site/static-popovers.spec.ts` finds every live button of
   a static specimen page that opens an `auto` popover, from the specimens' files and the build and from no list kept by
   hand, presses it with the button at the window's top, middle and foot in windows of 342, 390, 768 and 1280px and in
   the entry page's stage at 390 and 1280px, in Chromium, Firefox and WebKit, and wants each popover that draws a box

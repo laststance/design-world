@@ -1,8 +1,8 @@
 <main class="sp" id="sp-top">
   <h1>A form in numbered sections</h1>
   <p class="lead">
-    One request form laid out three ways: sections in a plain stack, as an
-    accordion where one is open at a time, and as steps. Numbers can be switched
+    One request form laid out three ways: sections in a plain stack, as steps,
+    and as an accordion where one is open at a time. Numbers can be switched
     off, and the error and sending states stand beside them.
   </p>
   <div class="grid">
@@ -83,63 +83,70 @@
     </section>
 
     <section class="cell">
-      <h2 class="state">Accordion, one open at a time</h2>
+      <h2 class="state">Errors, with a summary</h2>
       <p class="note">
-        Native details elements that share a name: opening one closes the
-        others.
+        The summary names every problem and each line leads to its field; each
+        field says what is wrong beside it.
       </p>
-      <form class="frm" aria-label="Accordion request form">
-        <details class="acc" name="sp-acc" open>
-          <summary>
-            <span class="num" aria-hidden="true">1</span>About you
-          </summary>
-          <div class="accbody">
-            <div class="f">
-              <label for="a-name">Name</label><input id="a-name" type="text" />
-            </div>
-            <div class="f">
-              <label for="a-team">Team name</label
-              ><input id="a-team" type="text" />
-            </div>
-          </div>
-        </details>
-        <details class="acc" name="sp-acc">
-          <summary>
-            <span class="num" aria-hidden="true">2</span>Your project
-          </summary>
-          <div class="accbody">
-            <div class="f">
-              <label for="a-title">Project title</label
-              ><input id="a-title" type="text" />
-            </div>
-            <div class="f">
-              <label for="a-budget">Budget range</label>
-              <span class="sel"
-                ><select id="a-budget">
-                  <option>Under 5 thousand</option>
-                  <option>5 to 20 thousand</option>
-                  <option>Over 20 thousand</option>
-                </select></span
+      <form class="frm" aria-label="Request form with errors">
+        <div class="summary" role="group" aria-labelledby="e-sum">
+          <p class="st" id="e-sum">2 things need fixing</p>
+          <ul>
+            <li>
+              <a
+                href="#e-name"
+                data-scrolls-by-design="an error summary takes the reader to the field it names"
+                >Enter your name</a
               >
-            </div>
+            </li>
+            <li>
+              <a
+                href="#e-budget"
+                data-scrolls-by-design="an error summary takes the reader to the field it names"
+                >Choose a budget range</a
+              >
+            </li>
+          </ul>
+        </div>
+        <fieldset class="sec">
+          <legend>
+            <span class="num" aria-hidden="true">1</span>About you
+          </legend>
+          <div class="f bad">
+            <label for="e-name">Name</label>
+            <input
+              id="e-name"
+              type="text"
+              aria-invalid="true"
+              aria-describedby="e-name-m"
+            />
+            <p class="msg" id="e-name-m">
+              <span aria-hidden="true">✕ </span>Enter your name.
+            </p>
           </div>
-        </details>
-        <details class="acc" name="sp-acc">
-          <summary>
-            <span class="num" aria-hidden="true">3</span>Review and send
-          </summary>
-          <div class="accbody">
-            <div class="f">
-              <label for="a-notes">Notes for us</label
-              ><textarea id="a-notes" rows="2"></textarea>
-            </div>
-            <label class="chk"
-              ><input id="a-ok" type="checkbox" />I agree to be contacted about
-              this request</label
+        </fieldset>
+        <fieldset class="sec">
+          <legend>
+            <span class="num" aria-hidden="true">2</span>Your project
+          </legend>
+          <div class="f bad">
+            <label for="e-budget">Budget range</label>
+            <span class="sel"
+              ><select
+                id="e-budget"
+                aria-invalid="true"
+                aria-describedby="e-budget-m"
+              >
+                <option>Choose one</option>
+                <option>Under 5 thousand</option>
+                <option>Over 5 thousand</option>
+              </select></span
             >
-            <button type="button" class="go">Send the request</button>
+            <p class="msg" id="e-budget-m">
+              <span aria-hidden="true">✕ </span>Choose a budget range.
+            </p>
           </div>
-        </details>
+        </fieldset>
       </form>
     </section>
 
@@ -221,74 +228,6 @@
     </section>
 
     <section class="cell">
-      <h2 class="state">Errors, with a summary</h2>
-      <p class="note">
-        The summary names every problem and each line leads to its field; each
-        field says what is wrong beside it.
-      </p>
-      <form class="frm" aria-label="Request form with errors">
-        <div class="summary" role="group" aria-labelledby="e-sum">
-          <p class="st" id="e-sum">2 things need fixing</p>
-          <ul>
-            <li>
-              <a
-                href="#e-name"
-                data-scrolls-by-design="an error summary takes the reader to the field it names"
-                >Enter your name</a
-              >
-            </li>
-            <li>
-              <a
-                href="#e-budget"
-                data-scrolls-by-design="an error summary takes the reader to the field it names"
-                >Choose a budget range</a
-              >
-            </li>
-          </ul>
-        </div>
-        <fieldset class="sec">
-          <legend>
-            <span class="num" aria-hidden="true">1</span>About you
-          </legend>
-          <div class="f bad">
-            <label for="e-name">Name</label>
-            <input
-              id="e-name"
-              type="text"
-              aria-invalid="true"
-              aria-describedby="e-name-m"
-            />
-            <p class="msg" id="e-name-m">
-              <span aria-hidden="true">✕ </span>Enter your name.
-            </p>
-          </div>
-        </fieldset>
-        <fieldset class="sec">
-          <legend>
-            <span class="num" aria-hidden="true">2</span>Your project
-          </legend>
-          <div class="f bad">
-            <label for="e-budget">Budget range</label>
-            <span class="sel"
-              ><select
-                id="e-budget"
-                aria-invalid="true"
-                aria-describedby="e-budget-m"
-              >
-                <option>Choose one</option>
-                <option>Under 5 thousand</option>
-                <option>Over 5 thousand</option>
-              </select></span
-            >
-            <p class="msg" id="e-budget-m">
-              <span aria-hidden="true">✕ </span>Choose a budget range.
-            </p>
-          </div>
-        </fieldset>
-      </form>
-    </section>
-
-    <section class="cell">
       <h2 class="state">Sending</h2>
       <p class="note">
         The fields lock, the button says what is happening and a status line
@@ -312,6 +251,67 @@
           <span class="spin" aria-hidden="true"></span>Sending…
         </button>
         <p class="sendnote" role="status">Sending your request. Please wait.</p>
+      </form>
+    </section>
+
+    <section class="cell">
+      <h2 class="state">Accordion, one open at a time</h2>
+      <p class="note">
+        Native details elements that share a name: opening one closes the
+        others.
+      </p>
+      <form class="frm" aria-label="Accordion request form">
+        <details class="acc" name="sp-acc" open>
+          <summary>
+            <span class="num" aria-hidden="true">1</span>About you
+          </summary>
+          <div class="accbody">
+            <div class="f">
+              <label for="a-name">Name</label><input id="a-name" type="text" />
+            </div>
+            <div class="f">
+              <label for="a-team">Team name</label
+              ><input id="a-team" type="text" />
+            </div>
+          </div>
+        </details>
+        <details class="acc" name="sp-acc">
+          <summary>
+            <span class="num" aria-hidden="true">2</span>Your project
+          </summary>
+          <div class="accbody">
+            <div class="f">
+              <label for="a-title">Project title</label
+              ><input id="a-title" type="text" />
+            </div>
+            <div class="f">
+              <label for="a-budget">Budget range</label>
+              <span class="sel"
+                ><select id="a-budget">
+                  <option>Under 5 thousand</option>
+                  <option>5 to 20 thousand</option>
+                  <option>Over 20 thousand</option>
+                </select></span
+              >
+            </div>
+          </div>
+        </details>
+        <details class="acc" name="sp-acc">
+          <summary>
+            <span class="num" aria-hidden="true">3</span>Review and send
+          </summary>
+          <div class="accbody">
+            <div class="f">
+              <label for="a-notes">Notes for us</label
+              ><textarea id="a-notes" rows="2"></textarea>
+            </div>
+            <label class="chk"
+              ><input id="a-ok" type="checkbox" />I agree to be contacted about
+              this request</label
+            >
+            <button type="button" class="go">Send the request</button>
+          </div>
+        </details>
       </form>
     </section>
   </div>
@@ -825,6 +825,13 @@
         grid-template-rows 200ms ease-out,
         content-visibility 200ms allow-discrete,
         overflow 200ms step-end allow-discrete;
+    }
+    /* A section of the accordion shuts at once and opens over 200ms (#499): a section that closes above the one just
+       opened takes its whole height away in one frame, which the host scrolls back before that frame is drawn, so the
+       summary just pressed stays under the pointer. WebKit drew a closing fold in jumps, which the hold chased a frame
+       behind. */
+    .sp details.acc:not([open])::details-content {
+      transition: none;
     }
   }
 </style>
