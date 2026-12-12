@@ -94,7 +94,7 @@ const CONFIRM_FILE: VariantFile = {
   },
 }
 
-test('builds a specimen page for each variant, titled with its entry and variant', () => {
+test('builds a specimen page for each variant, titled with its entry and variant, with a link to the entry on that variant (#492)', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
@@ -116,6 +116,10 @@ test('builds a specimen page for each variant, titled with its entry and variant
           still: null,
           withoutScriptsWords:
             'Scripts are off in this browser, and the specimen runs only as a script: this variant has no still to show in its place.',
+          entryLink: {
+            title: 'Modal',
+            address: '/atlas/components/modal?variant=modal--confirm',
+          },
         },
       },
     },

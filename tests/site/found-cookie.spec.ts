@@ -347,6 +347,8 @@ async function walkTabStops(
 /**
  * The Tab stops of each variant as it arrives with its notice, in the order Tab meets them. "Cookie settings" is none of
  * them: it has nothing to bring back while the notice shows, and a notice docked at the window's foot would cover it.
+ * A variant whose notice holds no dialog ends with the link to its entry that ends the page opened on its own (#492),
+ * under the docked notice and clear of it; a modal notice holds the focus, so Tab never reaches the link.
  */
 const STOPS_WITH_THE_NOTICE: Readonly<
   Record<(typeof SLUGS)[number], readonly string[]>
@@ -356,18 +358,21 @@ const STOPS_WITH_THE_NOTICE: Readonly<
     'button "Accept"',
     'button "Reject"',
     'button "Close and refuse optional cook"',
+    'a "← Cookie consent banner"',
   ],
   'three-button-card': [
     'a "Read the cookie policy"',
     'button "Customise"',
     'button "Reject all"',
     'button "Accept all"',
+    'a "← Cookie consent banner"',
   ],
   'illustrated-three-choice': [
     'a "Read the cookie policy"',
     'button "Accept all cookies"',
     'button "Necessary cookies only"',
     'button "Customise settings"',
+    'a "← Cookie consent banner"',
   ],
   'modal-decline-accept': [
     'button "Accept"',
@@ -382,6 +387,7 @@ const STOPS_WITH_THE_NOTICE: Readonly<
     'a "Read the cookie policy"',
     'button "Accept selection"',
     'button "Accept all"',
+    'a "← Cookie consent banner"',
   ],
   'preference-dialog': [
     'a "Read the cookie policy"',
@@ -402,13 +408,19 @@ const STOPS_WITH_THE_NOTICE: Readonly<
     'a "Read the cookie policy"',
     'button "Accept all"',
     'button "More options"',
+    'a "← Cookie consent banner"',
   ],
   'bottom-bar-manage': [
     'a "Read the cookie policy"',
     'button "Accept all cookies"',
     'button "Manage cookies"',
+    'a "← Cookie consent banner"',
   ],
-  'ok-only-notice': ['button "OK"', 'a "Read the cookie policy"'],
+  'ok-only-notice': [
+    'button "OK"',
+    'a "Read the cookie policy"',
+    'a "← Cookie consent banner"',
+  ],
 }
 
 // Each variant gets a walk in a laptop's window and in a phone's

@@ -13,7 +13,10 @@ import {
   subscribeToFilters,
   writeFilters,
 } from './variants-address.ts'
-import { unmarkFiltersFromAddress } from './variants-filter-line.ts'
+import {
+  markFiltersFromSearch,
+  unmarkFiltersFromAddress,
+} from './variants-filter-line.ts'
 import {
   countLine,
   facetCounts,
@@ -90,6 +93,15 @@ const readMorePlace = (): Element | null => document.querySelector(MORE_PLACE)
 
 /** What the server renders and the island hydrates with: no place yet, so no "Show more" in the server's HTML. */
 const readServerMorePlace = (): Element | null => null
+
+/** Subscribes to nothing: whether the island renders in the browser never changes once it does. */
+const subscribeToNothing = (): (() => void) => () => undefined
+
+/** Whether the island renders in the browser, with the address's filters: always, once it has hydrated. */
+const readIsLive = (): boolean => true
+
+/** What the server renders and the island hydrates with: the server's controls, which say "All". */
+const readServerIsLive = (): boolean => false
 
 /**
  * Adds up what a facet's values count: the number of variants the facet's "All" gives with the other facets as the
@@ -201,6 +213,48 @@ function FacetChips({
 }
 
 /**
+ * "Show more" under a long list, in the page's place for it (`[data-variants-more]`, under the tiles, which are the page's
+ * own HTML), once the parser has read past the tiles and while the window holds fewer tiles than the filters keep.
+ *
+ * {@link VariantFilters} renders it.
+ *
+ * @param props - `isWanted`: the filters keep more tiles than the window shows; `onPress`: shows the next window.
+ * @returns The pill in its place, or nothing.
+ *
+ * @example
+ * ```tsx
+ * <ShowMore isWanted={keptCount > shown} onPress={showMore} />
+ * ```
+ */
+function ShowMore({
+  isWanted,
+  onPress,
+}: {
+  readonly isWanted: boolean
+  readonly onPress: () => void
+}): ReactNode {
+  const morePlace = useSyncExternalStore(
+    subscribeToParse,
+    readMorePlace,
+    readServerMorePlace,
+  )
+  // No place yet, or no tile past the window: no pill
+  if (morePlace === null || !isWanted) {
+    return null
+  }
+  return createPortal(
+    <button
+      className="pill variants-more-button"
+      type="button"
+      onClick={onPress}
+    >
+      Show more
+    </button>,
+    morePlace,
+  )
+}
+
+/**
  * The Variants index's controls: where a variant came from and what it runs on as toggles, the area of its entry as a
  * list to pick from (a dozen values do not fit a row, and a phone's own picker does the picking), the number of
  * variants that show, and "Clear filters" while anything is chosen. It keeps what is chosen in the page's address
@@ -211,8 +265,10 @@ function FacetChips({
  *
  * The tiles are the page's own HTML, not this island's: with no script the page lists every variant, and the line
  * above the controls ({@link VariantFiltersProps}) says that they will not answer. The island takes the tiles over only
- * once the parser has read the whole list: until then the head line's marks hide the tiles the address rules out, also
- * those the parser has still to read.
+ * once the parser has read the whole list: until then the marks on `<html>` hide the tiles the address rules out, also
+ * those the parser has still to read, and the island writes each press into them ({@link markFiltersFromSearch}). Until
+ * it renders the address's filters its controls are the server's, and the page's style hides them where the address
+ * names a filter ({@link FILTERS_LIVE_MARK}).
  *
  * `VariantsIndex.astro` renders it with `client:load`.
  *
@@ -251,30 +307,16 @@ export function VariantFilters({
     readIsPageWhole,
     readServerIsPageWhole,
   )
-  const morePlace = useSyncExternalStore(
-    subscribeToParse,
-    readMorePlace,
-    readServerMorePlace,
+  // The search and this flip together, from the server's to the browser's, so live controls show the address's filters
+  const isLive = useSyncExternalStore(
+    subscribeToNothing,
+    readIsLive,
+    readServerIsLive,
   )
   const tileToFocus = useRef(-1)
-  // The tiles are the page's HTML, outside React: this keeps them in step with what the address asks for and the window
-  // holds, and takes away the marks the head line put on <html> for the first paint, which the island now does the work of
+  // The tiles are the page's HTML, outside React: after each render they follow what the address asks for
   useEffect(() => {
-    // Until the parser has read the whole list the marks go on hiding the tiles it reads: the island would hide only the
-    // tiles read so far, and the rest would come in after the marks were gone, every one of them on screen
-    if (!isPageWhole) {
-      return
-    }
-    showKeptTiles(document, onScreen)
-    unmarkFiltersFromAddress(document)
-    const tile = document.querySelectorAll('[data-variant-tile]')[
-      tileToFocus.current
-    ]
-    tileToFocus.current = -1
-    // After "Show more" the keyboard's focus goes to the first tile it brought, where the list goes on
-    if (tile !== undefined) {
-      tile.querySelector<HTMLElement>('a')?.focus()
-    }
+    keepTilesInStep(document, isPageWhole, onScreen, tileToFocus)
   }, [isPageWhole, onScreen])
   const showMore = (): void => {
     tileToFocus.current = firstTileAfterWindow(kept, shown)
@@ -285,7 +327,11 @@ export function VariantFilters({
   }
   const areaCounts = facetCounts(facets, filters, 'area')
   return (
-    <div className="variants-filters" data-variants-filters>
+    <div
+      className="variants-filters"
+      data-variants-filters
+      data-filters-live={isLive ? '' : undefined}
+    >
       <p className="island-failed" role="status">
         Part of this page did not load: the filters may not answer. Load the
         page again.
@@ -349,18 +395,46 @@ export function VariantFilters({
       {keptCount === 0 && (
         <p className="variants-none">No variant matches these filters.</p>
       )}
-      {morePlace !== null &&
-        keptCount > shown &&
-        createPortal(
-          <button
-            className="pill variants-more-button"
-            type="button"
-            onClick={showMore}
-          >
-            Show more
-          </button>,
-          morePlace,
-        )}
+      <ShowMore isWanted={keptCount > shown} onPress={showMore} />
     </div>
   )
+}
+
+/**
+ * Keeps the page's tiles in step with what the address asks for and the window holds, after each render of
+ * {@link VariantFilters}. Until the parser has read the whole list the marks on `<html>` hide the tiles: the island would
+ * hide only the tiles read so far, and the rest would come in after the marks were gone, every one of them on screen, so
+ * the island writes the address's filters into the marks instead, and a press shows at once on every tile, those still to
+ * come too (#730). Once the list is whole the island hides the tiles itself, takes the head line's marks away, and after
+ * "Show more" gives the keyboard's focus to the first tile it brought.
+ *
+ * @param page - The page's document.
+ * @param isPageWhole - Whether the parser has read the whole list.
+ * @param onScreen - For each tile in the page's order, whether it shows.
+ * @param tileToFocus - The place of the tile that takes the focus after "Show more", or -1; it is reset once used.
+ *
+ * @example
+ * ```ts
+ * keepTilesInStep(document, true, [true, false, true], { current: -1 })
+ * ```
+ */
+function keepTilesInStep(
+  page: Document,
+  isPageWhole: boolean,
+  onScreen: readonly boolean[],
+  tileToFocus: { current: number },
+): void {
+  // While the list is arriving the marks hide the tiles, and they follow each press
+  if (!isPageWhole) {
+    markFiltersFromSearch(page)
+    return
+  }
+  showKeptTiles(page, onScreen)
+  unmarkFiltersFromAddress(page)
+  const tile = page.querySelectorAll('[data-variant-tile]')[tileToFocus.current]
+  tileToFocus.current = -1
+  // After "Show more" the keyboard's focus goes to the first tile it brought, where the list goes on
+  if (tile !== undefined) {
+    tile.querySelector<HTMLElement>('a')?.focus()
+  }
 }

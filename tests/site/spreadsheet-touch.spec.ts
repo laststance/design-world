@@ -275,6 +275,8 @@ for (const { width, height, isPhone } of [
         'button',
         'input',
         'input',
+        // The page opened on its own ends with the link to its entry (#492)
+        'a',
       ])
       expect(areas.filter((area) => !area.isEnough)).toEqual([])
       expect(sizes.count).toBe(72 + 7 + 12)

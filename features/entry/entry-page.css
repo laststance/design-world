@@ -198,6 +198,12 @@
   font-weight: 500;
 }
 
+/* A system read to have no equivalent of the thing (#833): its row says so in the second grey, with no link, so that it
+   reads as an answer and not as a name to follow. */
+[data-entry-page] .entry-system-none {
+  color: var(--fg-2);
+}
+
 .entry-page[data-entry-page] .entry-systems a::after {
   position: absolute;
   inset: 0;

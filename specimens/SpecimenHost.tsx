@@ -11,8 +11,10 @@ import {
   returnFocusFromPopovers,
 } from './popover-focus.ts'
 import { scrollRegionsByKey } from './scroll-region-keys.ts'
+import type { SpecimenPage } from './specimen-pages.ts'
 import { readSpecimenAddress } from './specimen-state.ts'
 import { SpecimenBoundary } from './SpecimenBoundary.tsx'
+import { SpecimenEntryLink } from './SpecimenEntryLink.tsx'
 
 /**
  * The words that stand in for a specimen whose script has not come yet: the route's fallback holds them until the host
@@ -32,6 +34,8 @@ interface SpecimenHostProps {
   readonly variantId: string
   /** The variant's still state, which the specimen starts in unless the address forces another. */
   readonly stillState: string
+  /** The entry the specimen shows, which a page opened on its own links under the specimen. */
+  readonly entryLink: SpecimenPage['entryLink']
 }
 
 /**
@@ -39,7 +43,8 @@ interface SpecimenHostProps {
  * loads it as a chunk of its own, starts it in the state the address or the variant names, and connects the page to
  * the stage that frames it ({@link connectSpecimenFrame}) once the specimen has mounted. A framed page is held out
  * of the reader's reach from before its specimen exists ({@link holdFramedPage}), and a specimen that cannot load says
- * so on the page ({@link SpecimenBoundary}). The registry is a module the build
+ * so on the page ({@link SpecimenBoundary}). A page opened on its own ends with the link to its entry
+ * ({@link SpecimenEntryLink}, #492); a framed page, whose entry says the name above the stage, has none. The registry is a module the build
  * generates ({@link specimenRegistrySource}) from the variants' files, each specimen a chunk of its own, so a specimen
  * page loads its own specimen and no other. A React specimen and a static one (a fragment of markup) run alike.
  *
@@ -47,17 +52,18 @@ interface SpecimenHostProps {
  * nothing but its waiting words (after four seconds, the route's until the host is there and the host's until the
  * specimen's own script is) until its specimen runs, and the stage keeps showing the still until it does.
  *
- * @param props - The variant's id and its still state.
+ * @param props - The variant's id, its still state and its entry's link.
  * @returns The running specimen.
  *
  * @example
  * ```astro
- * <SpecimenHost client:only="react" variantId="drawer--overlay" stillState="open" />
+ * <SpecimenHost client:only="react" entryLink={page.entryLink} variantId="drawer--overlay" stillState="open" />
  * ```
  */
 export default function SpecimenHost({
   variantId,
   stillState,
+  entryLink,
 }: SpecimenHostProps): ReactElement {
   const Specimen = SPECIMENS[variantId]
   const address = readSpecimenAddress(window.location.search, stillState)
@@ -81,12 +87,16 @@ export default function SpecimenHost({
     return <p>No specimen runs this variant.</p>
   }
   return (
-    <SpecimenBoundary>
-      <Suspense fallback={<SpecimenWaiting />}>
-        <Specimen initialState={address.state} />
-        <FrameBridge token={address.token} variantId={variantId} />
-      </Suspense>
-    </SpecimenBoundary>
+    <>
+      <SpecimenBoundary>
+        <Suspense fallback={<SpecimenWaiting />}>
+          <Specimen initialState={address.state} />
+          <FrameBridge token={address.token} variantId={variantId} />
+        </Suspense>
+      </SpecimenBoundary>
+      {/* Only a page opened on its own: the stage says the entry's name above its frame */}
+      {!address.isFramed && <SpecimenEntryLink entryLink={entryLink} />}
+    </>
   )
 }
 

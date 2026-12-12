@@ -71,7 +71,9 @@ export function revealKeyboardFocus(element: Element): void {
  *
  * Only the Tab key counts. A focus that moves for another reason (the first control of a specimen at its start, a press,
  * the item of a menu that opens) is no stop of the keyboard's walk, and a popup takes the focus before its place is
- * worked out, so the page must not scroll to where it stands at that moment.
+ * worked out, so the page must not scroll to where it stands at that moment. Only the element that still holds the focus
+ * counts too: Base UI's focus guard, which the Tab key reaches at the edge of a popup, hands the focus on inside its own
+ * focus event, and is no stop.
  *
  * Called by the specimen host once the specimen has mounted, and undone when the host unmounts.
  *
@@ -93,8 +95,14 @@ export function revealFocusedElements(view: Window): () => void {
     isTabDown = false
   }
   const reveal = (event: FocusEvent): void => {
-    // Only an element can be brought into view, and only the Tab key's stops are the keyboard's walk
-    if (isTabDown && event.target instanceof Element) {
+    // Only an element can be brought into view, only the Tab key's stops are the keyboard's walk, and only the element
+    // that still holds the focus: a popup's focus guard that the Tab lands on hands the focus on inside its own focus
+    // event, and bringing the guard in afterwards scrolled the page away from the stop it handed the focus to (#492)
+    if (
+      isTabDown &&
+      event.target instanceof Element &&
+      event.target === view.document.activeElement
+    ) {
       revealFocusedElement(event.target, view)
     }
   }

@@ -398,7 +398,8 @@ for (const specimen of ['drawer--push', 'drawer--inline']) {
       await pressTab(page)
       await noteStop()
     }
-    // Shift+Tab from past the panel goes back through it into the list, the way Tab went
+    // Out of the panel, Tab reaches the link to the entry under the specimen (#492); Shift+Tab from it goes back through
+    // the panel into the list, the way Tab went
     for (let press = 0; press < 3; press += 1) {
       await pressTab(page, 'back')
       await noteStop()
@@ -414,7 +415,7 @@ for (const specimen of ['drawer--push', 'drawer--inline']) {
       'button Launch checklist',
       'button Close',
       'textarea',
-      'left',
+      'a ← Drawer',
       'textarea',
       'button Close',
       'button Launch checklist',
@@ -447,7 +448,8 @@ test('Push takes focus when it opens, leaves it in the list when another row is 
   await expect(otherRow).toBeFocused()
   await page.getByRole('button', { name: 'Launch checklist' }).focus()
   await pressTab(page)
-  await expect(page.locator(':focus')).toHaveCount(0)
+  // Past the list the focus leaves the specimen for the link to its entry (#492), and none of the closed drawer takes it
+  await expect(page.locator('.specimen-entry-link')).toBeFocused()
 })
 
 test("Push's drawer gives way in its own time when it closes, its content in view until it is narrow, and takes none of the list's room once it has", async ({
