@@ -124,11 +124,9 @@ test('Enter on a focused Show more opens the box with Show less in its place, an
 }) => {
   // Arrange
   await openSpecimen(page, 1280)
-  const card = page
-    .locator('section')
-    .filter({
-      has: page.getByRole('heading', { name: 'Truncated: two lines' }),
-    })
+  const card = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Truncated: two lines' }),
+  })
   const before = await placeOf(card.getByText('Show more', { exact: true }))
   await card.locator('summary').focus()
 
