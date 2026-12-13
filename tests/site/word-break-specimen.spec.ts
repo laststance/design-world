@@ -61,6 +61,7 @@ function lineStarts(lines: LinesOfBox): number[] {
   let lastTop = Number.NEGATIVE_INFINITY
   // Each character that is no space and stands below the line before begins a line
   for (const [index, top] of lines.tops.entries()) {
+    // A space, or a character on the line of the one before, begins nothing
     if (lines.text.charAt(index) === ' ' || top <= lastTop + 1) {
       continue
     }

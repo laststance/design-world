@@ -3,7 +3,8 @@
  * file, so a build that shows none of it holds no rule of these classes (`../shared/class-names.ts` says why).
  *
  * The state key draws Cancel with the live button's own classes and disabled mark, so that its pictures cannot drift
- * from the job (#985); the key's look of a pointer's or the keyboard's state is the shared `ControlStatesSample`.
+ * from the job (#985); the key's look of a pointer's or the keyboard's state is the shared
+ * {@link ControlStatesSample}.
  */
 
 /** The window the assistant works in: a column of the bar, the strip and the page, with its frame drawn by `data-tone`. */
