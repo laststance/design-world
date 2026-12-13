@@ -23,8 +23,8 @@
             Rare, about 10</label
           >
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-accent" id="acc-loud" /> On
-            half the screen</label
+            ><input class="vh" type="radio" name="sp-accent" id="acc-loud" />
+            Loud, about 70</label
           >
         </div>
       </fieldset>
@@ -414,7 +414,11 @@
     border-radius: 4px;
     background: #8fa3c9;
   }
+  /* The rare accent paints about a tenth of the screen, as its chip says, on the two parts it names: the current item, a
+     row as wide as the side column, and the Save button, a share of the body's width, so that the tenth holds at every
+     width (v1-vl-301; DESIGN.md, "A number in a specimen's words that names a measure of the specimen"). */
   .sp .ui .nav.on {
+    height: 1.5rem;
     background: var(--acc);
   }
   .sp .ui .top {
@@ -453,8 +457,9 @@
     width: 60%;
   }
   .sp .ui .btn {
+    min-width: 45%;
     margin-top: 6px;
-    padding: 4px 14px;
+    padding: 8px 14px;
     border: 2px solid var(--acc);
     border-radius: 6px;
     background: var(--acc);
@@ -462,9 +467,11 @@
     font-size: 0.8125rem;
     line-height: 1.3;
     font-weight: 600;
+    text-align: center;
   }
 
-  /* The loud version: the accent fills the header and the body. */
+  /* The loud version: the accent fills the header and the body, about 70 percent of the screen once the dark bars of
+     the body are left out, as its chip says. */
   .sp:has(#acc-loud:checked) .ui .top,
   .sp:has(#acc-loud:checked) .ui .main {
     background: var(--acc);
@@ -628,7 +635,7 @@
     justify-content: flex-start;
   }
   .sp .picks.spend {
-    --one-row: 309px;
+    --one-row: 288px;
   }
   .sp .picks.squint {
     --one-row: 233px;
