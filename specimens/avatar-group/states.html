@@ -519,8 +519,11 @@
     .sp .chip {
       transition: background-color 0.12s ease;
     }
+    /* The marker turns over the fold's 200ms, as every <details> arrow does (DESIGN.md, "A <details> folds as a
+       transition"): turned over 150ms, it ended while the names still moved the rows below, and a press made then saw
+       the next control rest 1 to 2px off in Firefox (#992) */
     .sp .chip::after {
-      transition: transform 150ms ease-out;
+      transition: transform 200ms ease-out;
     }
   }
 
