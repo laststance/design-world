@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { waitForArrivalToEnd } from './arrival-settled.ts'
+
 /** The exhibition that holds the piece "Five ways to wait". */
 const WAITING = '/exhibitions/five-ways-to-wait'
 
@@ -19,16 +21,26 @@ const TIMED_CARDS = [
 const WIDTHS = [342, 390, 768, 1280] as const
 
 /**
- * Opens the piece once its island has hydrated, with every wait set to its shortest, one second.
+ * Opens the piece once the page has arrived, and sets every wait to a length, read back from the piece's own output.
+ *
+ * The page's arrival, whose blocks rise 28px over its first second, ends before a press is aimed (#715): on CI's runner
+ * the first press of the piece left the spinner idle. The output that says the length is the piece's answer to its
+ * range: a press before the piece answers changes nothing (an `astro-island` without `ssr` says only that React has the
+ * work, `CLAUDE.md`, "Testing"; #710).
  *
  * @param page - The page.
+ * @param seconds - The wait length to set, from 1 to 8.
  * @returns The piece.
  */
-async function openFiveWays(page: Page): Promise<Locator> {
+async function openFiveWays(page: Page, seconds: number): Promise<Locator> {
   await page.goto(WAITING)
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await waitForArrivalToEnd(page)
   const piece = page.locator('[data-piece="five"]')
-  await piece.getByRole('slider').fill('1')
+  await piece.getByRole('slider').fill(String(seconds))
+  await expect(piece.locator('output')).toHaveText(
+    `${String(seconds)} ${seconds === 1 ? 'second' : 'seconds'}`,
+  )
   return piece
 }
 
@@ -98,7 +110,7 @@ for (const width of WIDTHS) {
     // Arrange
     const hasTouch = testInfo.project.use.hasTouch === true
     await page.setViewportSize({ width, height: 844 })
-    const piece = await openFiveWays(page)
+    const piece = await openFiveWays(page, 1)
     const moves: string[] = []
 
     // Act
@@ -143,7 +155,7 @@ for (const width of WIDTHS) {
     // Arrange
     const hasTouch = testInfo.project.use.hasTouch === true
     await page.setViewportSize({ width, height: 844 })
-    const piece = await openFiveWays(page)
+    const piece = await openFiveWays(page, 1)
     const card = piece.locator('[data-wait="optimistic-update"]')
     const add = card.getByRole('button', { name: 'Add a task' })
     const fail = card.getByRole('switch', { name: 'Make the save fail' })
@@ -191,10 +203,7 @@ for (const { reducedMotion, says } of [
     // Arrange
     await page.emulateMedia({ reducedMotion })
     await page.setViewportSize({ width: 1280, height: 900 })
-    await page.goto(WAITING)
-    await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
-    const piece = page.locator('[data-piece="five"]')
-    await piece.getByRole('slider').fill('8')
+    const piece = await openFiveWays(page, 8)
     const card = piece.locator('[data-wait="spinner"]')
 
     // Act
