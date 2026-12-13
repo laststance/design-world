@@ -141,10 +141,10 @@
     max-width: 46rem;
     min-width: 0;
     /* The sample page is taller than any window it runs in, so that it scrolls and the corner is seen to stay (#964):
-       the room over a window's height stands before the key, which ends the page */
+       the room over a window's height stands after the key, at the page's end */
     min-height: calc(100vh + 240px);
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: 16px;
     text-align: left;
     color: #f5f5f5;
@@ -270,7 +270,6 @@
   /* The key: each state held still, as a small page with its own corner, that takes no focus */
   .sp .cl-key {
     container-type: inline-size;
-    margin-top: auto;
   }
   .sp .cl-keyhead {
     margin-bottom: 8px;
