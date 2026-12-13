@@ -66,7 +66,8 @@ function middleOf(box: ScreenBox): { x: number; y: number } {
 }
 
 /**
- * Tells which side of the stage a box stands at: the side whose edge it lies nearer.
+ * Tells which side of the stage a box stands at: the side whose edge it lies nearer, the left for a box as wide as the
+ * stage's line (the third anchor, whose words fill a narrow line, starts at the left as a line of text does).
  *
  * @param box - The box of an anchor.
  * @param stage - The box of the stage.
@@ -75,7 +76,7 @@ function middleOf(box: ScreenBox): { x: number; y: number } {
 function sideOf(box: ScreenBox, stage: ScreenBox): 'left' | 'right' {
   const roomLeft = box.x - stage.x
   const roomRight = stage.x + stage.width - (box.x + box.width)
-  return roomLeft < roomRight ? 'left' : 'right'
+  return roomLeft <= roomRight + 1 ? 'left' : 'right'
 }
 
 // A phone's stage, a phone, a tablet and a laptop
@@ -125,28 +126,30 @@ test('the Z pattern\'s "Path off" takes the path away in a phone\'s stage, so th
   await expect(page.locator('.z-overlay')).toHaveCSS('opacity', '0')
 })
 
-test('the corner link mark stays in its corner while its sample page scrolls under it, in a window of 1280 by 800 (v1-wd-205)', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(page, CORNER_PAGE, { width: 1280, height: 800 })
-  const mark = page.locator('a.cl-corner')
-  const title = page.locator('.cl-title')
-  const markBefore = await mark.boundingBox()
-  const titleBefore = await title.boundingBox()
+test(
+  'the corner link mark stays in its corner while a mouse wheel scrolls its sample page under it, in a window of 1280 by 800 (v1-wd-205)',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await openSpecimen(page, CORNER_PAGE, { width: 1280, height: 800 })
+    const mark = page.locator('a.cl-corner')
+    const title = page.locator('.cl-title')
+    const markBefore = await mark.boundingBox()
+    const titleBefore = await title.boundingBox()
 
-  // Act
-  await page.mouse.move(640, 400)
-  await page.mouse.wheel(0, 200)
-  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBe(200)
-  const markAfter = await mark.boundingBox()
-  const titleAfter = await title.boundingBox()
+    // Act
+    await page.mouse.move(640, 400)
+    await page.mouse.wheel(0, 200)
+    await expect.poll(async () => page.evaluate(() => window.scrollY)).toBe(200)
+    const markAfter = await mark.boundingBox()
+    const titleAfter = await title.boundingBox()
 
-  // Assert
-  expect(markAfter?.y).toBe(markBefore?.y)
-  expect(markAfter?.x).toBe(markBefore?.x)
-  expect((titleBefore?.y ?? 0) - (titleAfter?.y ?? 0)).toBe(200)
-})
+    // Assert
+    expect(markAfter?.y).toBe(markBefore?.y)
+    expect(markAfter?.x).toBe(markBefore?.x)
+    expect((titleBefore?.y ?? 0) - (titleAfter?.y ?? 0)).toBe(200)
+  },
+)
 
 // The specimen page alone in a laptop's, a larger laptop's and a tablet's window
 for (const size of [

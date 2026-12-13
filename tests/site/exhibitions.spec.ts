@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { decodePng } from '../../lib/png-pixels.ts'
+import type { PngPixels } from '../../lib/png-pixels.ts'
+
 import { pressTab } from './tab-key.ts'
 
 /** The three exhibitions, by the address of each page. */
@@ -249,8 +252,8 @@ test.describe('an exhibition page', () => {
 })
 
 /**
- * Reads where each button of a piece stands on the page, by its words: its top in the page's pixels, so that a scroll of
- * the window between two reads changes nothing.
+ * Reads where each button of a piece stands on the page, by its place in the piece and its words: its top in the page's
+ * pixels, so that a scroll of the window between two reads changes nothing.
  *
  * @param piece - The piece's element.
  * @returns Each button's words and its top.
@@ -258,8 +261,8 @@ test.describe('an exhibition page', () => {
 async function buttonTopsOf(piece: Locator): Promise<Record<string, number>> {
   return piece.evaluate((element) =>
     Object.fromEntries(
-      Array.from(element.querySelectorAll('button')).map((button) => [
-        button.textContent?.trim() ?? '',
+      Array.from(element.querySelectorAll('button')).map((button, index) => [
+        `${String(index + 1)}. ${button.textContent?.trim() ?? ''}`,
         Math.round(button.getBoundingClientRect().top + window.scrollY),
       ]),
     ),
@@ -311,6 +314,46 @@ test.describe('Liquid Glass: turn each layer on and off, every switch where it s
                 `a press on ${name} moved ${words} from ${String(before[words])} to ${String(after[words])}`,
             ),
         )
+      }
+
+      // Assert
+      expect(moved).toEqual([])
+    })
+  }
+})
+
+test.describe('Easing: twelve curves, every Play button where it stood', () => {
+  // A phone's stage, a phone, a tablet and a laptop
+  for (const width of [342, 390, 768, 1280]) {
+    test(`a press on Play all and on one curve's Play moves no Play button, as the line beside Play all changes its sentence, in a window ${String(width)}px wide (v1-mi-300)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width, height: 844 })
+      const piece = await openPiece(page, EASING, 'curves')
+      const status = piece.getByRole('status')
+      const moved: string[] = []
+
+      // Act
+      // Play all, then one curve alone, each read once the line says what plays
+      for (const button of [
+        piece.getByRole('button', { name: 'Play all' }),
+        piece.getByRole('button', { name: 'Play ease-out' }),
+      ]) {
+        await expect(status).toHaveText(/^Ready/u)
+        const before = await buttonTopsOf(piece)
+        await button.click()
+        await expect(status).toHaveText(/^Playing/u)
+        const after = await buttonTopsOf(piece)
+        moved.push(
+          ...Object.keys(before)
+            .filter((words) => after[words] !== before[words])
+            .map(
+              (words) =>
+                `${words} moved from ${String(before[words])} to ${String(after[words])}`,
+            ),
+        )
+        await expect(status).toHaveText(/^Ready/u, { timeout: 10_000 })
       }
 
       // Assert
@@ -478,6 +521,101 @@ test.describe('Liquid Glass: pull the layers apart, inside the drawing', () => {
   }
 })
 
+/**
+ * Tells whether a row of a picture of the drawing holds something drawn: a pixel more than a little off the drawing's
+ * ground, which the middle of its top row shows.
+ *
+ * @param picture - The picture of the drawing.
+ * @param row - The row, from the top.
+ * @returns Whether a pane draws in it.
+ */
+function isRowDrawn(picture: PngPixels, row: number): boolean {
+  const groundAt = Math.floor(picture.width / 2) * picture.channels
+  // Each pixel of the row, against the ground's channels
+  for (let column = 0; column < picture.width; column += 1) {
+    const at = (row * picture.width + column) * picture.channels
+    const isOff = [0, 1, 2].some(
+      (channel) =>
+        Math.abs(
+          (picture.data[at + channel] ?? 0) -
+            (picture.data[groundAt + channel] ?? 0),
+        ) > 24,
+    )
+    // One pixel off the ground is a drawn row
+    if (isOff) {
+      return true
+    }
+  }
+  return false
+}
+
+/**
+ * Reads where one pane of the pull-apart piece is drawn: the middle of the rows a picture of the drawing holds with that
+ * pane alone shown, the other five hidden for the moment of the picture and shown again after it.
+ *
+ * @param drawing - The piece's drawing box.
+ * @param pane - The pane's `data-pane` mark.
+ * @returns The middle of its drawn rows, in CSS px from the drawing's top.
+ */
+async function drawnMiddleOf(drawing: Locator, pane: string): Promise<number> {
+  await drawing.evaluate((element, shown) => {
+    element.querySelectorAll<HTMLElement>('[data-pane]').forEach((each) => {
+      each.style.visibility = each.dataset.pane === shown ? '' : 'hidden'
+    })
+  }, pane)
+  const picture = decodePng(await drawing.screenshot({ scale: 'css' }))
+  await drawing.evaluate((element) => {
+    element.querySelectorAll<HTMLElement>('[data-pane]').forEach((each) => {
+      each.style.visibility = ''
+    })
+  })
+  const drawnRows = Array.from(
+    { length: picture.height },
+    (_, row) => row,
+  ).filter((row) => isRowDrawn(picture, row))
+  return ((drawnRows.at(0) ?? 0) + (drawnRows.at(-1) ?? 0)) / 2
+}
+
+test.describe('Liquid Glass: pull the layers apart, six panes drawn apart', () => {
+  // A phone and a laptop
+  for (const width of [390, 1280]) {
+    test(`at a pull of 60 and 100 the six panes are drawn at six heights, each above the one under it, in a window ${String(width)}px wide (v1-wd-300)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width, height: 900 })
+      const piece = await openPiece(page, GLASS, 'pull-apart')
+      const drawing = piece.locator('[aria-hidden="true"]').first()
+      const middles: Record<string, number[]> = {}
+
+      // Act
+      // Part way and fully pulled, each pane read alone from the bottom of the pile
+      for (const pull of ['60', '100']) {
+        await piece.getByRole('slider').fill(pull)
+        await expect(piece).toHaveAttribute('data-pull', pull)
+        middles[pull] = []
+        for (const pane of [
+          'backdrop',
+          'shadow',
+          'blur',
+          'tint',
+          'highlight',
+          'edge',
+        ]) {
+          middles[pull].push(await drawnMiddleOf(drawing, pane))
+        }
+      }
+
+      // Assert
+      const steps = Object.values(middles).flatMap((heights) =>
+        heights.slice(1).map((height, index) => (heights[index] ?? 0) - height),
+      )
+      expect(steps).toHaveLength(10)
+      expect(Math.min(...steps)).toBeGreaterThan(10)
+    })
+  }
+})
+
 test.describe('Liquid Glass: pull the layers apart', () => {
   test('a keyboard pulls the stack apart with End, closes it with Home and moves it by one with the arrows', async ({
     page,
@@ -516,8 +654,12 @@ test.describe('Liquid Glass: pull the layers apart', () => {
     const lifted = await edgePane.evaluate((pane) => pane.style.transform)
 
     // Assert
-    expect(flat).toBe('translateZ(0px)')
-    expect(lifted).toBe('translateZ(310px)')
+    expect(flat).toBe(
+      'perspective(1400px) rotateX(0deg) rotateZ(0deg) translateZ(0px)',
+    )
+    expect(lifted).toBe(
+      'perspective(1400px) rotateX(58deg) rotateZ(-24deg) translateZ(310px)',
+    )
     await expect(piece.locator('[data-pane]')).toHaveCount(6)
   })
 
