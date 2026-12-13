@@ -598,6 +598,146 @@ test('fewer rows on a page keep the table its room, so that the pager stays wher
   expect(atFiveRows).toBe(atTwentyFiveRows)
 })
 
+/**
+ * Reads where a control of the pager stands in the window, once the page has drawn two frames since the last change.
+ *
+ * @param control - A control of the pager.
+ * @returns The control's left and top edges in the window.
+ */
+async function placeInWindow(
+  control: Locator,
+): Promise<{ left: number; top: number }> {
+  return control.evaluate(
+    async (element) =>
+      new Promise<{ left: number; top: number }>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const box = element.getBoundingClientRect()
+            resolve({ left: box.left, top: box.top })
+          })
+        })
+      }),
+  )
+}
+
+/**
+ * Brings a control of the pager to the middle of the window, as a reader's scroll does before they press it, uses it,
+ * waits for the rows it changes, and says whether the control moved in the window by more than 1px either way.
+ *
+ * @param page - The specimen page.
+ * @param name - How a failure names the control.
+ * @param control - The control.
+ * @param use - What the reader does with it: a press, or a choice of the page size.
+ * @returns The move, named, or nothing when the control stayed where it stood.
+ */
+async function moveOfPagerControl(
+  page: Page,
+  name: string,
+  control: Locator,
+  use: () => Promise<void>,
+): Promise<string[]> {
+  const range = page.locator('[data-page-range]')
+  const rowsBefore = await range.innerText()
+  await control.evaluate((element) => {
+    element.scrollIntoView({ block: 'center', behavior: 'instant' })
+  })
+  const before = await placeInWindow(control)
+  await use()
+  await expect(range).not.toHaveText(rowsBefore)
+  const after = await placeInWindow(control)
+  const across = Math.round(after.left - before.left)
+  const down = Math.round(after.top - before.top)
+  return Math.abs(across) > 1 || Math.abs(down) > 1
+    ? [`${name}: ${String(across)}px across, ${String(down)}px down`]
+    : []
+}
+
+/**
+ * Presses each page button of the pager after the first, then Previous, Next and Page 1, and names each control that
+ * its press moved.
+ *
+ * @param page - The specimen page.
+ * @param size - The rows per page shown, which the names of the moves carry.
+ * @returns The moves, named.
+ */
+async function pageWalkMoves(page: Page, size: string): Promise<string[]> {
+  const pageCount = await page
+    .getByRole('button', { name: /^Page \d$/u })
+    .count()
+  const names = [
+    ...Array.from(
+      { length: pageCount - 1 },
+      (_, index) => `Page ${String(index + 2)}`,
+    ),
+    'Previous',
+    'Next',
+    'Page 1',
+  ]
+  const moves: string[] = []
+  // Each press in its turn, each one a change of the rows shown
+  for (const name of names) {
+    const control = page.getByRole('button', { name, exact: true })
+    moves.push(
+      ...(await moveOfPagerControl(
+        page,
+        `${size} rows, ${name}`,
+        control,
+        async () => control.click(),
+      )),
+    )
+  }
+  return moves
+}
+
+/**
+ * Opens the table in a window of a width and names every move of a pager control that a reader uses: each page size
+ * chosen from each other one, and each page button, Previous and Next pressed under each page size.
+ *
+ * @param page - The specimen page.
+ * @param width - The window's width.
+ * @returns The moves, named with the width.
+ */
+async function pagerMovesAt(page: Page, width: number): Promise<string[]> {
+  await openTable(page, { width, height: 900 })
+  const size = page.getByLabel('Rows per page')
+  const moves: string[] = []
+  // From the first 10 to 5, 25 and 10, each followed by a walk through the pages, then to 25, 5 and 10
+  for (const [index, choice] of ['5', '25', '10', '25', '5', '10'].entries()) {
+    moves.push(
+      ...(await moveOfPagerControl(
+        page,
+        `${choice} rows chosen`,
+        size,
+        async () => {
+          await size.selectOption(choice)
+        },
+      )),
+    )
+    // The pages are walked under each page size once
+    if (index < 3) {
+      moves.push(...(await pageWalkMoves(page, choice)))
+    }
+  }
+  return moves.map((move) => `${String(width)} px, ${move}`)
+}
+
+// protects=a reader in a wide window who picks how many rows show, or goes to a page, finds the control they used where it stood from side to side as well as up and down (#930, v1-dr-14: 5 rows per page made six page buttons and the page size field went 88px to the left at 1280px, and 272px to the right at 768px as the buttons wrapped); fails_when=a choice of rows or a press of a page button, Previous or Next moves that control in the window by more than 1px; no_claim=the controls the reader did not use, which a new count of page buttons may move
+test('in a wide window, choosing how many rows show and going to any page leave the pager control used where it stood, at 1280, 1024 and 768 px', async ({
+  page,
+}) => {
+  // Arrange
+  const moves: string[] = []
+
+  // Act
+  // A laptop's width, a small laptop's or a tablet's on its side, and a tablet's
+  for (const width of [1280, 1024, 768]) {
+    moves.push(...(await pagerMovesAt(page, width)))
+  }
+
+  // Assert
+  expect(moves).toEqual([])
+})
+
 // A finger in a phone's window, in every project: the press sweep read the page size field 480px up there in WebKit
 test.describe('with a finger in a phone window', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })

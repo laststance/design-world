@@ -33,7 +33,10 @@ function RowSample({
           </span>
           <span className="text-xs text-stone-400">Web page</span>
         </span>
-        <span className={`flex items-center ${hasActions ? '' : 'opacity-0'}`}>
+        {/* At rest the buttons follow the reader's pointer as the live row's do: drawn on a touch screen and a narrow one */}
+        <span
+          className={`flex items-center ${hasActions ? '' : 'opacity-0 max-sm:opacity-100 any-pointer-coarse:opacity-100'}`}
+        >
           <span className="grid size-9 place-items-center text-stone-300">
             <ScreenIcon className="size-5" name="send" />
           </span>
@@ -62,7 +65,7 @@ export const RESOURCE_STATES: readonly NamedState[] = [
     id: 'rest',
     name: 'Row at rest',
     description:
-      'A tile for its kind, the name and the kind in grey; the three buttons are not drawn until the row is reached.',
+      'A tile for its kind, the name and the kind in grey. With a mouse the three buttons come when the row is reached; on a touch screen or a narrow screen they stand on every row.',
     sample: <RowSample hasActions={false} look="" />,
   },
   {

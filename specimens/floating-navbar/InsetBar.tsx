@@ -12,6 +12,7 @@ import { PLAIN_LINKS, PRODUCT_DESTINATIONS } from './bar-content.ts'
 import { isScrolled } from './bar-menu-model.ts'
 import { BarDropdown } from './BarDropdown.tsx'
 import {
+  ARTICLE_SCROLLER_CLASS,
   BAR_FRAME_CLASS,
   BAR_GROUND_CLASS,
   BAR_ITEM_CLASS,
@@ -101,7 +102,7 @@ export default function InsetBar({
   }
 
   return (
-    <AppScreen>
+    <AppScreen mainClassName={ARTICLE_SCROLLER_CLASS}>
       <div className="min-h-full shrink-0 pb-20">
         <div
           className={`${BAR_FRAME_CLASS} group/bar`}

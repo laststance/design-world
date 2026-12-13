@@ -2971,7 +2971,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@desktop',
     ],
     'advanced-search.spec.ts': ['@desktop', '@desktop'],
-    'access-key.spec.ts': Array.from({ length: 8 }, () => '@desktop'),
+    'access-key.spec.ts': Array.from({ length: 9 }, () => '@desktop'),
     'activity-feed.spec.ts': Array.from({ length: 6 }, () => '@desktop'),
     'aesthetic-usability.spec.ts': ['@desktop', '@desktop'],
     'agents.spec.ts': ['@desktop', '@desktop'],
@@ -3012,7 +3012,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'file-upload.spec.ts': ['@desktop'],
     'first-screen.spec.ts': ['@desktop', '@desktop'],
     'feed.spec.ts': ['@desktop', '@desktop'],
-    'floating-navbar.spec.ts': ['@desktop', '@desktop', '@desktop'],
+    'floating-navbar.spec.ts': Array.from({ length: 5 }, () => '@desktop'),
     'form-sections.spec.ts': ['@desktop'],
     'glass-scroll-chart-specimens.spec.ts': [
       '@chromium',
@@ -3040,6 +3040,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'found-devtools.spec.ts': Array.from({ length: 3 }, () => '@chromium'),
     'found-landing.spec.ts': Array.from({ length: 3 }, () => '@chromium'),
     'found-progress.spec.ts': ['@desktop'],
+    'hamburger-menu.spec.ts': ['@desktop', '@desktop'],
     'header-clearance.spec.ts': ['@desktop', '@desktop', '@chromium'],
     'header.spec.ts': ['@desktop', '@chromium', '@desktop', '@desktop'],
     'held-room.spec.ts': ['@desktop', '@desktop', '@desktop'],
@@ -3118,6 +3119,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'specimen-fit.spec.ts': [
       '@desktop',
       '@desktop',
+      // The placeholder measure (#934)
+      '@chromium',
       '@chromium',
       '@chromium',
       '@chromium',
@@ -3137,6 +3140,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
       '@chromium',
       '@chromium',
+      // The window's titles shown whole (#933)
+      '@desktop',
       '@desktop',
       '@desktop',
     ],
@@ -3188,6 +3193,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     ],
     'specimen-text.spec.ts': ['@chromium', '@chromium'],
     'specimen-utilities.spec.ts': ['@chromium', '@chromium'],
+    'resize-handle.spec.ts': ['@desktop'],
     'rotating-words.spec.ts': ['@desktop'],
     'rule-editor.spec.ts': ['@desktop'],
     'search-dialog.spec.ts': ['@desktop', '@desktop', '@desktop', '@desktop'],
@@ -3216,6 +3222,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'typewriter.spec.ts': ['@desktop'],
     'visual-effect-material.spec.ts': ['@chromium'],
     'waffle-menu.spec.ts': ['@desktop', '@desktop'],
+    'window-states.spec.ts': ['@desktop'],
   })
 })
 

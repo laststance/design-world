@@ -10,21 +10,18 @@
       <p class="note">
         Only the button and the page title show. Press Menu to open the drawer.
       </p>
-      <div class="fr">
+      <div class="fr live">
         <div class="bar">
-          <label class="hb"
-            ><input class="vh" type="checkbox" /><span
-              class="ln"
-              aria-hidden="true"
-            ></span
-            ><span class="cr" aria-hidden="true"></span>Menu</label
+          <button class="hb" type="button" popovertarget="hb-drawer">
+            <span class="ln" aria-hidden="true"></span
+            ><span class="cr" aria-hidden="true"></span>Menu</button
           ><span class="ttl">Team hub</span>
         </div>
         <div class="pg" aria-hidden="true">
           <i></i><i class="m"></i><i class="s"></i>
         </div>
         <span class="sc" aria-hidden="true"></span>
-        <div class="dr">
+        <div class="dr" id="hb-drawer" popover>
           <nav aria-label="Main">
             <ul class="lst">
               <li>
@@ -44,14 +41,11 @@
         The icon becomes a cross, the page dims, and the current page is marked
         in the list.
       </p>
-      <div class="fr">
+      <div class="fr is-open" inert>
         <div class="bar">
-          <label class="hb"
-            ><input class="vh" type="checkbox" checked /><span
-              class="ln"
-              aria-hidden="true"
-            ></span
-            ><span class="cr" aria-hidden="true"></span>Menu</label
+          <button class="hb" type="button">
+            <span class="ln" aria-hidden="true"></span
+            ><span class="cr" aria-hidden="true"></span>Menu</button
           ><span class="ttl">Team hub</span>
         </div>
         <div class="pg" aria-hidden="true">
@@ -80,12 +74,9 @@
       <div class="it">
         <div class="fr s">
           <div class="bar">
-            <label class="hb"
-              ><input class="vh" type="checkbox" /><span
-                class="ln"
-                aria-hidden="true"
-              ></span
-              ><span class="cr" aria-hidden="true"></span>Menu</label
+            <button class="hb" type="button">
+              <span class="ln" aria-hidden="true"></span
+              ><span class="cr" aria-hidden="true"></span>Menu</button
             ><span class="ttl">Team hub</span>
           </div>
         </div>
@@ -94,12 +85,9 @@
       <div class="it">
         <div class="fr s">
           <div class="bar">
-            <label inert class="hb is-hover"
-              ><input class="vh" type="checkbox" /><span
-                class="ln"
-                aria-hidden="true"
-              ></span
-              ><span class="cr" aria-hidden="true"></span>Menu</label
+            <button inert class="hb is-hover" type="button">
+              <span class="ln" aria-hidden="true"></span
+              ><span class="cr" aria-hidden="true"></span>Menu</button
             ><span class="ttl">Team hub</span>
           </div>
         </div>
@@ -114,12 +102,9 @@
       <div class="it">
         <div class="fr s">
           <div class="bar">
-            <label class="hb"
-              ><input class="vh" type="checkbox" /><span
-                class="ln"
-                aria-hidden="true"
-              ></span
-              ><span class="cr" aria-hidden="true"></span>Menu</label
+            <button class="hb" type="button">
+              <span class="ln" aria-hidden="true"></span
+              ><span class="cr" aria-hidden="true"></span>Menu</button
             ><span class="ttl">Team hub</span>
           </div>
         </div>
@@ -128,12 +113,9 @@
       <div class="it">
         <div class="fr s">
           <div class="bar">
-            <label inert class="hb is-focus"
-              ><input class="vh" type="checkbox" /><span
-                class="ln"
-                aria-hidden="true"
-              ></span
-              ><span class="cr" aria-hidden="true"></span>Menu</label
+            <button inert class="hb is-focus" type="button">
+              <span class="ln" aria-hidden="true"></span
+              ><span class="cr" aria-hidden="true"></span>Menu</button
             ><span class="ttl">Team hub</span>
           </div>
         </div>
@@ -146,12 +128,9 @@
       <div class="it">
         <div class="fr s">
           <div class="bar">
-            <label inert class="hb is-pressed"
-              ><input class="vh" type="checkbox" /><span
-                class="ln"
-                aria-hidden="true"
-              ></span
-              ><span class="cr" aria-hidden="true"></span>Menu</label
+            <button inert class="hb is-pressed" type="button">
+              <span class="ln" aria-hidden="true"></span
+              ><span class="cr" aria-hidden="true"></span>Menu</button
             ><span class="ttl">Team hub</span>
           </div>
         </div>
@@ -434,7 +413,11 @@
     gap: 10px;
     min-height: 44px;
     padding: 0 12px;
+    border: 0;
     border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
     font-weight: 500;
     cursor: pointer;
   }
@@ -481,10 +464,11 @@
   .sp .cr::after {
     transform: rotate(-45deg);
   }
-  .sp .hb:has(input:checked) .ln {
+  /* The icon is a cross while the drawer is open: in the live frame while its popover is open, in the Open picture always */
+  .sp .fr:is(.is-open, :has(> .dr:popover-open)) .hb .ln {
     display: none;
   }
-  .sp .hb:has(input:checked) .cr {
+  .sp .fr:is(.is-open, :has(> .dr:popover-open)) .hb .cr {
     display: block;
   }
   .sp .pg {
@@ -525,8 +509,66 @@
     border-radius: 0 0 0 14px;
     background: #1f1f1f;
   }
-  .sp .fr:has(.hb input:checked) :is(.sc, .dr) {
+  .sp .fr.is-open :is(.sc, .dr),
+  .sp .fr:has(> .dr:popover-open) > .sc {
     display: block;
+  }
+  /* The live drawer is a popover (#931): Menu opens it on a press, Enter or Space, and Escape, a press outside it or Menu
+     again closes it, with no script of its own, the focus back on Menu. It hangs from the bar that holds Menu, as the
+     Open picture draws it: along the frame's left side, down to the frame's foot (DESIGN.md, "A static specimen's
+     popover stands at the control that opened it"). Where the window has no room under the bar, it stands above the
+     bar; where the browser cannot place a box by the bar, in the middle of the window. It fades in and out where it
+     stands, as one box. */
+  .sp .dr[popover] {
+    position: fixed;
+    inset: 0;
+    width: min(16rem, calc(100vw - 32px));
+    max-height: calc(100dvh - 16px);
+    margin: auto;
+    overflow: auto;
+    border: 1px solid #5a5a5a;
+    border-radius: 14px;
+    color: #f5f5f5;
+    opacity: 1;
+  }
+  .sp .dr[popover]:popover-open {
+    display: block;
+  }
+  .sp .dr[popover]:not(:popover-open) {
+    display: none;
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .dr[popover]:popover-open {
+      opacity: 0;
+    }
+  }
+  @position-try --hb-drawer-above {
+    top: auto;
+    bottom: anchor(top);
+    left: anchor(left);
+  }
+  @supports (anchor-name: --hb-bar) {
+    .sp .fr.live {
+      anchor-name: --hb-frame;
+    }
+    .sp .fr.live > .bar {
+      anchor-name: --hb-bar;
+    }
+    .sp .dr[popover] {
+      position-anchor: --hb-bar;
+      position-try-fallbacks: --hb-drawer-above;
+      inset: auto;
+      top: calc(anchor(bottom) + 1px);
+      bottom: calc(anchor(--hb-frame bottom) + 1px);
+      left: anchor(left);
+      width: min(16rem, calc(anchor-size(width) * 0.72));
+      height: auto;
+      max-height: none;
+      margin: 0;
+      border-width: 0 1px 0 0;
+      border-radius: 0 0 0 14px;
+    }
   }
   .sp .nl {
     display: flex;
@@ -585,9 +627,15 @@
   .sp a.nl:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
   }
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with an ease over 150ms where motion is welcome. */
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the Menu button answers a mouse with an ease over 150ms where motion is welcome, and the drawer fades in and out over 150ms. */
   @media (prefers-reduced-motion: no-preference) {
-    .sp label.hb {
+    .sp .dr[popover] {
+      transition:
+        opacity 150ms ease-out,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
+    }
+    .sp .hb {
       transition:
         filter 150ms ease-out,
         background-color 150ms ease-out,

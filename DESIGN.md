@@ -1786,7 +1786,7 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   title, which opens the entry's page on the same variant (`?variant=<id>`). The band takes none of the specimen's room:
   it stands after the specimen, so the specimen keeps its place, its first Tab stop and its window, and a short static
   sample ends 76px above the window's foot, so that the pill stands in the first window. The band is a `nav` named
-  "Design World", so that axe finds the page's content in landmarks.
+  "Design World".
   - **The pill lies over no layer of the specimen, and where both cannot be seen the layer wins** (#886). The band is
     drawn in the page's flow, under every layer of the specimen, so that no dialog, sheet or bar fixed to the window ever
     has the pill drawn or pressed over one of its controls. And it leaves the page (`hidden`, so no Tab stop and no
@@ -1955,7 +1955,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   whose subject is a sticky bar keeps its controls in it, and each focus that its own script moves inside the bar passes
   `preventScroll`, since WebKit scrolls such a control too: with the article scrolled, the ArrowUp that gave the inset
   bar's Product the focus back scrolled the article 322px and shut its dropdown, and Escape scrolled it as far (#875,
-  `tests/site/floating-navbar.spec.ts`). Chromium's
+  `tests/site/floating-navbar.spec.ts`). The box that such a bar is stuck over takes a top scroll padding no larger than
+  the bar's own top inset (12px for the floating navbars' `top-3` and `top: 12px`), and holds no stop under the bar: the
+  browser's own focus, by Tab, Shift+Tab, a press or a tap, scrolled the inset bar's article from 600 to 0 in Chromium
+  and to 238 in WebKit and the pill bar's page from 300 to 0 (#929, the same test file). A Tailwind class cannot lower
+  the document's 64px, which stands outside Tailwind's layers, without `!` (`scroll-pt-3!`). Chromium's
   scroll anchoring takes a row inside a screen of fixed height as the window's anchor and scrolls the page by the row's
   move (42px), so a part whose rows a press replaces takes `overflow-anchor: none`. A popup that follows its trigger out
   of a phone's window makes the page wider than the window (781px), and the phone's browser then pulls the page up at the
@@ -1998,7 +2002,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `specimens/shared/use-held-rooms.ts`: a timer of 1.5 seconds took the advanced search's next field 108px up under a tap,
   #914, the rule editor's "Value of rule 7" 122px and the resource list's next Remove 66px, #920; a room goes by its
   item's words, since a chip whose id is its place gave the room to the next word, which slid under the finger;
-  `tests/site/held-rooms.spec.ts`); a part whose rows a press reorders takes `overflow-anchor: none` (the CSS grid's
+  `tests/site/held-rooms.spec.ts`); a control that a choice of rows or items changes its row with stands at the row's
+  fixed side, never spread by `justify-between` among neighbours whose width the choice changes, and a choice that makes
+  the part above it taller holds it under the pointer (`holdInPlace`): the sortable table's page size field went 88px
+  left at 1280px as 5 rows per page made six page buttons, 272px right at 768px as they wrapped, and 720px down as 25
+  rows came after 10 (#930, `tests/site/data-table.spec.ts`; a choice in a native select's own list is no press the
+  sweep makes, so the specimen's own test reads it); a part whose rows a press reorders takes `overflow-anchor: none` (the CSS grid's
   tiles, the tea shelf); a control that folds a sidebar stands where the fold does not carry it (the collapsible
   sidebar's toggle at the header's start); a notice docked flush with the window's foot
   keeps the page still a moment after a focus on its controls that no press came before (a press, on the stage's
@@ -2289,6 +2298,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   the page body or stays in it, the focus goes to the button that opened it, unless the press chose another control,
   and a keyboard's focus on the button is brought into the window. Measured in `specimens/popover-focus.test.ts` and,
   by mouse, keyboard and touch, in `tests/site/focus-after-press.spec.ts`.
+- **A row of toggles that is one Tab stop is marked so.** A static specimen's row of check boxes drawn as toggles was a
+  Tab stop for each, and no arrow key moved along it, while its entry's check says the group takes one Tab stop that
+  the arrows walk (`v1-dr-105`, #943). A static specimen has no script of its own, so the element that holds such a row
+  carries `data-roving`, and the specimen host gives every marked row the rule (`walkRovingRows`,
+  `specimens/roving-rows.ts`, as Radix's and Base UI's toggle groups do): one Tab stop, the control that last held the
+  focus or else the first, the arrow keys move along the row and wrap at its ends, Home and End reach its ends, and Enter
+  turns a check box on and off as Space does. A row of radios keeps the browser's own walk and no mark. Measured in
+  `specimens/roving-rows.test.ts` and, in Chromium, Firefox and WebKit, in `tests/site/toggle-group.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
 - **A button that says it opens a panel opens one that is drawn.** The menu bar extra's Steps, Log and Settings buttons
@@ -3862,7 +3879,12 @@ no list of exceptions kept in a test.
   review found 135 static files with a live copy of a hover or a press while only `is-focus` was read
   (`pr218-wd-101`, `pr218-dr-101`, `pr242-wd-103`). Tests: `specimen-rules.test.ts` (every static specimen, every held
   class, proved on a copy of each kind), and the walk of `tests/site/specimen-keyboard.spec.ts`, which fails on a Tab stop
-  inside any held class and inside any `aria-hidden` box (a key's sample too).
+  inside any held class and inside any `aria-hidden` box (a key's sample too). **A held row is a picture whole:** a row
+  that copies a live row beside it to hold one option's state on ("Tab to the first row for the real ring; the second
+  row holds it on") is `inert` itself, its other options with it, since a press on one of them changes what the row
+  holds (Small stayed ringed while Medium was chosen; the review of version 1, `v1-vl-104`, #944). Test:
+  `specimen-rules.test.ts` names each live control of a row whose children have the shape of a sibling row's, proved on
+  a page built wrong for it.
 - **Every control answers a mouse.** With a mouse, each operable control of a specimen (a button, a summary, a link
   with an address, a tab, a menu item, an option, a switch, an interactive grid header, row, cell or tree item, and the
   label that draws a check box or a radio) shows
@@ -4205,7 +4227,12 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   and a rule keeps no list of such specimens in a test. The attribute stands on the element a fault names and a read
   honours it there and nowhere above: on the line or the control that reaches out, on the box that cuts a line (a
   marquee's window), on the card that fills its row. A box that carries it hides nothing that stands inside it (the
-  review of #356 found a column of a product page hiding its three size chips, which stood two and one). Test:
+  review of #356 found a column of a product page hiding its three size chips, which stood two and one). No field
+  cuts the placeholder it shows, at any width the spec reads (#934): the search field's "Invoice, client or number" lost
+  its last letters at 342px, and in Chromium at the tablet's 704px stage too, where the arrow of its suggestion list
+  took room; a hint is as short as the narrowest field ("Client or number"), and an ellipsis says that it goes on.
+  The read lays the placeholder out as the field's value for a moment, so it meets whatever the engine draws in the
+  field (`readCutPlaceholders`). Test:
   `tests/site/specimen-fit.spec.ts` opens every specimen page at the four widths and is proved on pages that are wrong
   in one way each, among them two lines that boxes of a fixed height cut at the foot and at the top
   (`tests/site/specimen-fit.ts`).
