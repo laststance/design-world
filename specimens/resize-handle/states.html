@@ -178,8 +178,10 @@ Sending to the team…</textarea>
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     align-items: start;
   }
+  /* One column as wide as the card and never wider: the Rest box's max-width of 100% stops at the card's inner edge, where an auto column grew with the drag and carried the box and the card past the window (#945). */
   .sp .cell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     align-content: start;
     min-width: 0;
