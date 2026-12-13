@@ -463,3 +463,19 @@ test('the made-up closed days and events are the ones the dots and strikes stand
     [],
   ])
 })
+
+test('a range that ends on the day it starts says its length in the singular, 1 day', () => {
+  // Arrange
+  const state = calendarReducer(initialCalendarState(), {
+    type: 'set-mode',
+    mode: 'range',
+  })
+
+  // Act
+  const finished = pressDays(state, ['2026-12-07', '2026-12-07'])
+
+  // Assert
+  expect(finished.message).toBe(
+    'Range Monday 7 December 2026 to Monday 7 December 2026, 1 day.',
+  )
+})

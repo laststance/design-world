@@ -574,8 +574,19 @@
     font-weight: 600;
     color: #d4d4d4;
   }
+  /* The count says "1 product" and "0 products", "2 products" (#957): a counter style gives the noun for the counter's
+     value, its one symbol standing for 1 and its fallback for every other number */
+  @counter-style sp-product-noun {
+    system: fixed 1;
+    symbols: 'product';
+    fallback: sp-products-noun;
+  }
+  @counter-style sp-products-noun {
+    system: cyclic;
+    symbols: 'products';
+  }
   .sp .count::before {
-    content: counter(shown) ' products on this page';
+    content: counter(shown) ' ' counter(shown, sp-product-noun) ' on this page';
   }
   .sp .items {
     display: flex;

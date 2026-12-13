@@ -56,7 +56,7 @@ function statusOf(view: CompletionView): string {
   }
   // A word with candidates names how many and what the arrows do
   if (view.candidates.length > 0) {
-    return `${String(view.candidates.length)} completions for ${view.word}. Down and Up change the guess.`
+    return `${String(view.candidates.length)} ${view.candidates.length === 1 ? 'completion' : 'completions'} for ${view.word}. Down and Up change the guess.`
   }
   // A word with no candidate says so, so that silence is never the answer
   if (view.word !== '') {

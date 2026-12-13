@@ -584,10 +584,12 @@ function pressDay(state: CalendarState, date: IsoDate): CalendarState {
         message: `The range would cross ${dayName(blocker)}, which is unavailable.`,
       }
     }
+    const days = rangeLength(selection.start, date)
     return {
       ...focused,
       selection: { kind: 'range', start: selection.start, end: date },
-      message: `Range ${dayName(selection.start)} to ${dayName(date)}, ${rangeLength(selection.start, date)} days.`,
+      // A range of one day says it in the singular (#957)
+      message: `Range ${dayName(selection.start)} to ${dayName(date)}, ${String(days)} ${days === 1 ? 'day' : 'days'}.`,
     }
   }
   // Any other press starts a range: the first press, a press after a finished range, or a press before the first day
