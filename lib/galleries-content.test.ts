@@ -112,6 +112,35 @@ test('every pick sends the reader to examples in at least two galleries, and to 
   expect(thinPicks).toEqual([])
 })
 
+test('every pick about a screen that a live entry names lists that entry first under "In the Atlas", so that the reader meets the name of the screen before its parts (#962)', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  // No live entry names a pricing page, or motion that explains where a thing went, so those two picks lead with a part
+  const picksOfNoEntry = [
+    'motion-that-explains-where-a-thing-went',
+    'pricing-pages',
+  ]
+
+  // Act
+  const firstEntries = Object.fromEntries(
+    catalog.picks
+      .filter((pick) => !picksOfNoEntry.includes(pick.id))
+      .map((pick) => [pick.id, partsOf(catalog, pick)[0]?.id]),
+  )
+
+  // Assert
+  expect(firstEntries).toEqual({
+    'bento-layouts-on-a-phone': 'bento-grid',
+    'command-palettes': 'command-palette',
+    'dark-themes-that-keep-their-hierarchy': 'dark-mode',
+    'dashboards-with-calm-density': 'dashboard',
+    'data-tables': 'data-table',
+    'empty-states-with-something-to-do': 'empty-state',
+    'onboarding-flows': 'onboarding',
+    'settings-screens': 'settings',
+  })
+})
+
 test('every link of the galleries and the picks is an https address, never a plain one', () => {
   // Arrange
   const catalog = catalogOnce()
