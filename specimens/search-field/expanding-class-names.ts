@@ -61,9 +61,9 @@ export const BAR_CLOSE_CLASS =
 export const RESULTS_CLASS =
   'absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-neutral-300 bg-neutral-100 text-neutral-950 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
 
-/** One result: a button over the panel's whole width, with its section at the right. */
+/** One result: a button over the panel's whole width, with its section at the right, shaded when the arrows made it current. */
 export const RESULT_CLASS =
-  'flex min-h-10 any-pointer-coarse:min-h-[46px] w-full items-center justify-between gap-3 px-4 text-left text-sm text-neutral-950 hover:bg-neutral-950/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-950 motion-safe:transition-[filter,background-color]'
+  'flex min-h-10 any-pointer-coarse:min-h-[46px] w-full items-center justify-between gap-3 px-4 text-left text-sm text-neutral-950 hover:bg-neutral-950/10 data-current:bg-neutral-950/15 active:brightness-[0.82] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-950 motion-safe:transition-[filter,background-color]'
 
 /** The section of a result. */
 export const RESULT_SECTION_CLASS = 'text-xs text-neutral-700'
