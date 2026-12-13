@@ -1994,7 +1994,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   a press near the window's foot (a browser scrolls an element it focuses out of the 64px of scroll padding: a chip went
   318 to 380px up) are not held: reading them took every pull request's Chromium run past its 18 minutes and would need
   six more jobs for ever, and no person looking for a name gains from them. The 129 pages fixed for them (82 near the
-  foot, 71 at the end) stay fixed, unguarded. The specimen host gives a
+  foot, 71 at the end) stay fixed, unguarded. Nor is a key the browser owns: End in a one-line field whose caret
+  already stands at the end of its text scrolls the box around the field to its end in Chromium and WebKit, a plain
+  `<input>` on any page too, and a specimen leaves the browser's keys to the browser. The save bar's jump of #994
+  (`v1-dr-500`) was that End, which the review's typing pressed first; a typed letter moves nothing
+  (`tests/site/save-bar-typing.spec.ts`). The specimen host gives a
   label's hidden choice the focus with no scroll, and puts the boxes around the label back for three frames where a
   component hands the focus on to the part it draws (`specimens/label-presses.ts`); a link to a place gives the focus
   back to itself once the browser has jumped (`keepFocusOnLink` of `specimens/fragment-links.ts`); a header that one at
