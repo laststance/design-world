@@ -356,3 +356,45 @@ test('the on-screen keys offer the menu letters when no menu is open and the ite
   expect(closed).toEqual(['f', 'e', 'v', 'h', 'q'])
   expect(edit).toEqual(['u', 't', 'c', 'p', 'q'])
 })
+
+test('ArrowDown and ArrowUp walk the open File menu from its name and wrap at its ends, and do nothing with no menu open (#948)', () => {
+  // Arrange
+  const fileOpen = mnemonicReducer(initialMnemonicState(false), {
+    type: 'key',
+    letter: 'f',
+    hasModifier: true,
+  })
+  const steps: (1 | -1)[] = [1, 1, -1, -1, -1]
+
+  // Act
+  const walk: (string | null)[] = []
+  steps.reduce((state, step) => {
+    const next = mnemonicReducer(state, { type: 'arrow', step })
+    walk.push(next.highlightedId)
+    return next
+  }, fileOpen)
+  const closed = mnemonicReducer(initialMnemonicState(false), {
+    type: 'arrow',
+    step: 1,
+  })
+
+  // Assert
+  expect(walk).toEqual(['new', 'open', 'new', 'print', 'save'])
+  expect(closed).toEqual(initialMnemonicState(false))
+})
+
+test('ArrowUp from the name of the open Edit menu reaches its last item and says so on the strip (#948)', () => {
+  // Arrange
+  const editOpen = initialMnemonicState(true)
+
+  // Act
+  const moved = mnemonicReducer(editOpen, { type: 'arrow', step: -1 })
+
+  // Assert
+  expect(moved.highlightedId).toBe('paste')
+  expect(moved.reached).toBe('Edit > Paste')
+  expect(moved.phase).toBe('menu-open')
+  expect(moved.message).toBe(
+    'The highlight is on Paste. Press Enter to run it.',
+  )
+})
