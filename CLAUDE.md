@@ -1068,7 +1068,13 @@ no-preference`.
   entry in Chromium, 179 against 29 µs in WebKit (#644). So the sweep deals the build's pages out to its parts one by
   one (`pagesDealtOut`), as the shard reporter deals tests to jobs, and a part never holds ten pages of the costliest
   kind; and a target that its own scroll area places (a row of the page tree) is measured with the page left where it
-  is, since WebKit pays a style and layout pass for each scroll of the page.
+  is, since WebKit pays a style and layout pass for each scroll of the page. The mouse's sweep
+  (`tests/site/pointer-targets.spec.ts`) cuts the Components index into six parts, each a test of its own
+  (`PARTS_OF_PAGE`, `dealPieces`: the page's pieces, a long list's rows each, dealt out in turn, and no control cut):
+  its 418 targets took 61,940 hit tests at about 200 µs in WebKit 27.2, 13.5 s on the release Mac (10.9 s in the WebKit
+  of Playwright 1.65.2) and 17 to 35 s on a runner, against the test's 30 s (#928). A piece is a call of its own, which
+  costs WebKit some 25 ms, so a part holds about 70 targets; a proof builds a page cut into four parts and wants each of
+  its 63 targets once.
 - Phone overflow: `tests/site/phone-overflow.spec.ts` opens every built page, the specimens' pages too, as a phone (390
   px, `isMobile`, `hasTouch`) and fails on any page wider than its window, naming the element that reaches furthest. A
   desktop window of that width has a fine pointer and hides what a coarse one shows (a link made a 44px target is a flex

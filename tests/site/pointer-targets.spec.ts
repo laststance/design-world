@@ -1,9 +1,112 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
 
 /** What a mouse's pointer needs each way, in CSS px (`--hit-mouse` in theme.css; DESIGN.md, "Hit areas"). */
 const MOUSE_TARGET_PX = 40
+
+/** How the mouse's sweep asks: each target about one window first, at a mouse's 40px. */
+const MOUSE_SWEEP = { stopWhenEnough: true, minimum: MOUSE_TARGET_PX }
+
+/** What the sweep measured of a page or a part of it. */
+type HitAreas = Awaited<ReturnType<typeof measureHitAreas>>
+
+/**
+ * The pages whose sweep is cut into parts, each a test of its own, with the number of parts. A hit test costs what the
+ * page's positioned boxes cost, and the Components index has the most: its 418 targets took 61,940 hit tests at about
+ * 200 µs each in WebKit, 14.3 s on the release Mac and 17 to 35 s on a GitHub runner, against the test's 30 s (#928).
+ * Every other page of {@link PAGES} took under 5 s there.
+ */
+const PARTS_OF_PAGE: Readonly<Record<string, number>> = {
+  '/atlas/components': 6,
+}
+
+/**
+ * The most elements a piece of a page holds before it is cut into its children: few enough that a list's rows are
+ * pieces of their own, so that the rows of a long list are dealt out among the parts.
+ */
+const PIECE_ELEMENTS = 40
+
+/**
+ * Cuts a page into pieces and deals them out to its parts in turn, marking each piece with the part it goes to
+ * (`data-sweep-part`, from 1). A piece is an element that holds at most `most` elements, a control (or what may be one,
+ * a wider set than the targets of `hit-area.ts`), or an element the page does not draw; anything else is cut into its
+ * children. So every target lies in exactly one piece: what is cut is never a target, and its children hold all it
+ * held. Runs inside the page, so it takes no closure; {@link areasOfPart} calls it.
+ *
+ * @param body - The page's body.
+ * @param options - `parts`: how many parts the page is cut into. `most`: the most elements a piece holds.
+ *
+ * @example
+ * ```ts
+ * dealPieces(document.body, { parts: 4, most: 40 }) // the header, each row of a long list, … marked 1, 2, 3, 4, 1, …
+ * ```
+ */
+function dealPieces(
+  body: Element,
+  { parts, most }: { parts: number; most: number },
+): void {
+  /** Whether an element is a piece of its own: small, a control, or not drawn (nothing in it takes a press). */
+  const isWhole = (element: Element): boolean =>
+    element.getElementsByTagName('*').length <= most ||
+    element.matches('a, button, input, select, textarea, summary, [role]') ||
+    !element.checkVisibility()
+  const pieces: Element[] = []
+  /** Keeps an element whole as a piece, or cuts it into its children. */
+  const cut = (element: Element): void => {
+    // A piece is kept whole
+    if (isWhole(element)) {
+      pieces.push(element)
+      return
+    }
+    // Each child of what is cut, in the page's order
+    for (const child of element.children) {
+      cut(child)
+    }
+  }
+  cut(body)
+  // Each piece goes to the next part in turn, so that each part holds a share of every long list
+  pieces.forEach((piece, index) => {
+    piece.setAttribute('data-sweep-part', String((index % parts) + 1))
+  })
+}
+
+/**
+ * Sweeps one part of the page in view with a mouse's measure: the whole page from its root when it is one part, or
+ * the pieces that {@link dealPieces} deals to the part. The tests of every page call it, and the proof that the parts
+ * of a page hold every target.
+ *
+ * @param page - The page, loaded and at rest.
+ * @param part - Which part, from 1.
+ * @param parts - How many parts the page is cut into.
+ * @returns The measure of each target of the part.
+ *
+ * @example
+ * ```ts
+ * const areas = await areasOfPart(page, 2, 4) // the second quarter of the Components index's targets
+ * ```
+ */
+async function areasOfPart(
+  page: Page,
+  part: number,
+  parts: number,
+): Promise<HitAreas> {
+  // A page in one part is swept whole, from its root
+  if (parts === 1) {
+    return measureHitAreas(page.locator('html'), MOUSE_SWEEP)
+  }
+  await page
+    .locator('body')
+    .evaluate(dealPieces, { parts, most: PIECE_ELEMENTS })
+  const areas: HitAreas = []
+  // Each piece of the part, in the page's order
+  for (const piece of await page
+    .locator(`[data-sweep-part="${String(part)}"]`)
+    .all()) {
+    areas.push(...(await measureHitAreas(piece, MOUSE_SWEEP)))
+  }
+  return areas
+}
 
 /**
  * A page of each kind the site has: the home page, the Atlas index, an area's index, an entry, a decision, the Decisions,
@@ -33,40 +136,94 @@ const PAGES = [
   '/no-such-page',
 ]
 
-// A page of each kind, a test of its own so that the page that fails names itself. Chromium's desktop window has a fine
-// pointer and no touch screen, which is where the 40px rule stands (a touch screen has the 44px of `touch.spec.ts`).
+// A page of each kind, a test of its own so that the page that fails names itself, and a page of PARTS_OF_PAGE a test
+// for each part, so that each ends well inside the test's time. Chromium's desktop window has a fine pointer and no touch
+// screen, which is where the 40px rule stands (a touch screen has the 44px of `touch.spec.ts`).
 for (const address of PAGES) {
-  test(
-    `with a mouse, every link and control of ${address} takes a press over 40 by 40 px at 1280 by 800`,
-    { tag: '@desktop' },
-    async ({ page }) => {
-      // Arrange
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.setViewportSize({ width: 1280, height: 800 })
-      await page.goto(address)
-      // A scan made before the page's islands have started would pass on a page that is not there yet
-      await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  const parts = PARTS_OF_PAGE[address] ?? 1
+  // Each part of the page, a test of its own
+  for (let part = 1; part <= parts; part += 1) {
+    test(
+      `with a mouse, every link and control of ${address}${parts === 1 ? '' : ` (part ${String(part)} of ${String(parts)})`} takes a press over 40 by 40 px at 1280 by 800`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.setViewportSize({ width: 1280, height: 800 })
+        await page.goto(address)
+        // A scan made before the page's islands have started would pass on a page that is not there yet
+        await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
 
-      // Act
-      // Where a press lands on every target, a link's stretched ::after counted and what covers a target taken away
-      const areas = await measureHitAreas(page.locator('html'), {
-        stopWhenEnough: true,
-        minimum: MOUSE_TARGET_PX,
-      })
-      const smallTargets = areas
-        .filter((area) => !area.isEnough)
-        .map(
-          (area) =>
-            `${area.target}: box ${String(area.box.width)}x${String(area.box.height)}, hit ${String(area.hit.width)}x${String(area.hit.height)}`,
-        )
+        // Act
+        // Where a press lands on every target, a link's stretched ::after counted and what covers a target taken away
+        const areas = await areasOfPart(page, part, parts)
+        const smallTargets = areas
+          .filter((area) => !area.isEnough)
+          .map(
+            (area) =>
+              `${area.target}: box ${String(area.box.width)}x${String(area.box.height)}, hit ${String(area.hit.width)}x${String(area.hit.height)}`,
+          )
 
-      // Assert
-      // A scan that found no target would pass on nothing
-      expect(areas.length).toBeGreaterThan(10)
-      expect(smallTargets).toEqual([])
-    },
-  )
+        // Assert
+        // A scan that found no target would pass on nothing
+        expect(areas.length).toBeGreaterThan(10)
+        expect(smallTargets).toEqual([])
+      },
+    )
+  }
 }
+
+// A card: protects = the cut of a page into parts (PARTS_OF_PAGE), which must leave no target out and name a small one
+// wherever it stands; fails_when = a target lies in no part (a control holding many elements cut into its children) or in
+// two, or a small target goes unnamed; no_claim = how the parts share the work, which the tests' times show.
+test(
+  'with a mouse, a page cut into four parts is swept whole: its parts name a link 30 px high among the rows of a long list and a button 30 px wide beside the list, and hold each of its 63 targets once',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    const rows = Array.from(
+      { length: 60 },
+      (_, index) =>
+        `<li><a href="#row-${String(index + 1)}" style="height: ${index === 39 ? 30 : 44}px">Row ${String(index + 1)}</a></li>`,
+    ).join('')
+    const spans = Array.from(
+      { length: 50 },
+      (_, index) => `<span>${index === 0 ? 'Many parts' : ''}</span>`,
+    ).join('')
+    await page.setContent(`
+      <style>
+        body { margin: 0; }
+        a, button { display: block; box-sizing: border-box; width: 200px; height: 44px; }
+        ul { margin: 0; padding: 0; list-style: none; }
+      </style>
+      <body>
+        <header><a href="#home">Home</a><button style="width: 30px">Go</button></header>
+        <nav><ul>${rows}</ul></nav>
+        <button>${spans}</button>
+      </body>`)
+
+    // Act
+    const whole = await measureHitAreas(page.locator('html'), MOUSE_SWEEP)
+    const inParts: HitAreas = []
+    // Each of the four parts, swept as the tests of a page in parts sweep it
+    for (let part = 1; part <= 4; part += 1) {
+      inParts.push(...(await areasOfPart(page, part, 4)))
+    }
+
+    // Assert
+    expect(inParts).toHaveLength(63)
+    expect(inParts.map((area) => area.target).sort()).toEqual(
+      whole.map((area) => area.target).sort(),
+    )
+    expect(
+      inParts
+        .filter((area) => !area.isEnough)
+        .map((area) => area.target)
+        .sort(),
+    ).toEqual(['a "Row 40"', 'button "Go"'])
+  },
+)
 
 /**
  * The windows where the page's rail (its contents and its actions) changes place: the disclosure "On this page" above
