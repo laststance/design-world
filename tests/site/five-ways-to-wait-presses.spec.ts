@@ -23,10 +23,12 @@ const WIDTHS = [342, 390, 768, 1280] as const
 /**
  * Opens the piece once the page has arrived, and sets every wait to a length, read back from the piece's own output.
  *
- * The page's arrival, whose blocks rise 28px over its first second, ends before a press is aimed (#715): on CI's runner
- * the first press of the piece left the spinner idle. The output that says the length is the piece's answer to its
- * range: a press before the piece answers changes nothing (an `astro-island` without `ssr` says only that React has the
- * work, `CLAUDE.md`, "Testing"; #710).
+ * The page's arrival, whose blocks rise 28px over its first second, ends before a press is aimed (#715). The output that
+ * says the length is the piece's answer to its range: a press before the piece answers changes nothing (an
+ * `astro-island` without `ssr` says only that React has the work, `CLAUDE.md`, "Testing"; #710). The window rests
+ * before the piece is pressed: setting the range scrolls the page to it, and on CI's runner at 342px the page went on
+ * scrolling 15 to 108px after the first press was aimed, so the press met the card under the Start it aimed at (a
+ * Linux job of 30 runs: 8 presses on the card, `document.elementFromPoint` at the point).
  *
  * @param page - The page.
  * @param seconds - The wait length to set, from 1 to 8.
@@ -41,7 +43,28 @@ async function openFiveWays(page: Page, seconds: number): Promise<Locator> {
   await expect(piece.locator('output')).toHaveText(
     `${String(seconds)} ${seconds === 1 ? 'second' : 'seconds'}`,
   )
+  await expect.poll(async () => isTheWindowAtRest(page)).toBe(true)
   return piece
+}
+
+/**
+ * Says whether the window has stopped scrolling: its scroll is the same two frames apart.
+ *
+ * @param page - The page.
+ * @returns Whether the window's scroll held still over two frames.
+ */
+async function isTheWindowAtRest(page: Page): Promise<boolean> {
+  return page.evaluate(
+    async () =>
+      new Promise<boolean>((resolve) => {
+        const before = scrollY
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve(scrollY === before)
+          })
+        })
+      }),
+  )
 }
 
 /**
@@ -65,9 +88,10 @@ async function topInTheWindow(control: Locator): Promise<number> {
 }
 
 /**
- * Presses a control as the project's reader does, a finger on a touch screen and a mouse otherwise, after bringing it to
- * the window's middle, and says how far it moved in the window from just before the press to once the press's change is
- * drawn.
+ * Presses a control as the project's reader does, a finger on a touch screen and a mouse otherwise: it brings the
+ * control to the window's middle (from 40rem the section track sticks under the top bar, where a control brought only
+ * as far as the window's top lies under it), waits for the window to rest, reads the control's middle and presses there
+ * at once, and says how far the control moved in the window from that read to once the press's change is drawn.
  *
  * @param page - The page.
  * @param control - The control to press.
@@ -81,16 +105,22 @@ async function moveOfThePress(
   hasTouch: boolean,
   isChanged: () => Promise<void>,
 ): Promise<number> {
-  const { x, y } = await control.evaluate((element) => {
+  await control.evaluate((element) => {
     element.scrollIntoView({ block: 'center', behavior: 'instant' })
+  })
+  await expect.poll(async () => isTheWindowAtRest(page)).toBe(true)
+  const { x, y, before } = await control.evaluate((element) => {
     const box = element.getBoundingClientRect()
-    return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+    return {
+      x: box.left + box.width / 2,
+      y: box.top + box.height / 2,
+      before: box.top,
+    }
   })
   // A mouse rests on the control first, as a reader's does
   if (!hasTouch) {
     await page.mouse.move(x, y)
   }
-  const before = await topInTheWindow(control)
   // A finger taps; a mouse clicks where it rests
   await (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
   await isChanged()
