@@ -1946,7 +1946,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   whose subject is a sticky bar keeps its controls in it, and each focus that its own script moves inside the bar passes
   `preventScroll`, since WebKit scrolls such a control too: with the article scrolled, the ArrowUp that gave the inset
   bar's Product the focus back scrolled the article 322px and shut its dropdown, and Escape scrolled it as far (#875,
-  `tests/site/floating-navbar.spec.ts`). Chromium's
+  `tests/site/floating-navbar.spec.ts`). The box that such a bar is stuck over takes a top scroll padding no larger than
+  the bar's own top inset (12px for the floating navbars' `top-3` and `top: 12px`), and holds no stop under the bar: the
+  browser's own focus, by Tab, Shift+Tab, a press or a tap, scrolled the inset bar's article from 600 to 0 in Chromium
+  and to 238 in WebKit and the pill bar's page from 300 to 0 (#929, the same test file). A Tailwind class cannot lower
+  the document's 64px, which stands outside Tailwind's layers, without `!` (`scroll-pt-3!`). Chromium's
   scroll anchoring takes a row inside a screen of fixed height as the window's anchor and scrolls the page by the row's
   move (42px), so a part whose rows a press replaces takes `overflow-anchor: none`. A popup that follows its trigger out
   of a phone's window makes the page wider than the window (781px), and the phone's browser then pulls the page up at the
@@ -1989,7 +1993,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `specimens/shared/use-held-rooms.ts`: a timer of 1.5 seconds took the advanced search's next field 108px up under a tap,
   #914, the rule editor's "Value of rule 7" 122px and the resource list's next Remove 66px, #920; a room goes by its
   item's words, since a chip whose id is its place gave the room to the next word, which slid under the finger;
-  `tests/site/held-rooms.spec.ts`); a part whose rows a press reorders takes `overflow-anchor: none` (the CSS grid's
+  `tests/site/held-rooms.spec.ts`); a control that a choice of rows or items changes its row with stands at the row's
+  fixed side, never spread by `justify-between` among neighbours whose width the choice changes, and a choice that makes
+  the part above it taller holds it under the pointer (`holdInPlace`): the sortable table's page size field went 88px
+  left at 1280px as 5 rows per page made six page buttons, 272px right at 768px as they wrapped, and 720px down as 25
+  rows came after 10 (#930, `tests/site/data-table.spec.ts`; a choice in a native select's own list is no press the
+  sweep makes, so the specimen's own test reads it); a part whose rows a press reorders takes `overflow-anchor: none` (the CSS grid's
   tiles, the tea shelf); a control that folds a sidebar stands where the fold does not carry it (the collapsible
   sidebar's toggle at the header's start); a notice docked flush with the window's foot
   keeps the page still a moment after a focus on its controls that no press came before (a press, on the stage's

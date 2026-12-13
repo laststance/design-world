@@ -15,6 +15,16 @@ const FOCUS_RING =
 export const BAR_FRAME_CLASS = 'sticky top-3 z-30 mx-3 mt-3'
 
 /**
+ * The screen's main area, which the article scrolls in under the bar: its top scroll padding is the bar's own 12px
+ * (`top-3`), not the document's 64px. Chromium and WebKit scroll a focused control out of a scroller's top padding, and a
+ * control of the stuck bar stands 18px under the area's top: a Tab or Shift+Tab into the bar took the scrolled article
+ * back to its top (issue #929). The area holds no stop under the bar, so no focus can land behind it. The `!` is needed:
+ * the document's 64px (`:where(*)` of `SpecimenDocument.astro`) stands outside Tailwind's layers, and a rule outside the
+ * layers wins over every utility of the `utilities` layer that is not `!important`.
+ */
+export const ARTICLE_SCROLLER_CLASS = 'scroll-pt-3!'
+
+/**
  * The bar itself: a landmark whose ground is a layer of its own, behind its row, so that the panel can blur the page itself.
  * It is the container (`bar`) that the bar's own parts ask how wide they may be: the window is wider than the bar, since
  * the screen's rail and the frame's sides come off it, so a window's breakpoint would fold the bar too late. The links,

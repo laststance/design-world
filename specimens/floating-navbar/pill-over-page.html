@@ -470,12 +470,16 @@
     transform: rotate(45deg);
   }
 
-  /* The sample page: a scroller that the bar floats over */
+  /* The sample page: a scroller that the bar floats over. Its top scroll padding is the bar's own 12px, not the
+     document's 64px: Chromium and WebKit scroll a focused control out of a scroller's top padding, and a link of the
+     stuck bar stands 18px under the stage's top, so a Tab into the bar took the scrolled page back up (#929). The page
+     under the bar holds no stop that the bar could cover. */
   .sp .stage {
     container: fnbox / inline-size;
     position: relative;
     height: 24rem;
     overflow: auto;
+    scroll-padding-top: 12px;
     border: 1px solid #2e2e2e;
     border-radius: 14px;
     background: #101010;
