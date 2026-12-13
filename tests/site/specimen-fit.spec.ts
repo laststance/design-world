@@ -1227,14 +1227,12 @@ test(
     // Each width the page is read at, the phone's stage first
     for (const width of [342, 390, 704, 1280]) {
       await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
-      const titles = await page
-        .locator('.win .title')
-        .evaluateAll((elements) =>
-          elements.map((element) => ({
-            words: element.textContent,
-            hiddenPx: element.scrollWidth - element.clientWidth,
-          })),
-        )
+      const titles = await page.locator('.win .title').evaluateAll((elements) =>
+        elements.map((element) => ({
+          words: element.textContent,
+          hiddenPx: element.scrollWidth - element.clientWidth,
+        })),
+      )
       expect(titles).toHaveLength(5)
       // Each title whose box hides part of its words
       for (const title of titles.filter(({ hiddenPx }) => hiddenPx > 0)) {
