@@ -495,11 +495,14 @@ test("the scan of held-on copies in its worker thread names the copies of each s
   const focusHeld = '<button class="btn is-focus">Focus held</button>'
   const madeInert = '<button inert class="btn is-focus">Inert focus</button>'
   const dragHeld = '<div class="knob is-drag"><button>Drag held</button></div>'
+  const heldRow =
+    '<p class="row"><button>A</button><button>B</button></p><p class="row"><button inert class="is-focus">A</button><button>B</button></p>'
 
   const specimens = [
     { file: 'one.html', markup: focusHeld },
     { file: 'two.html', markup: madeInert },
     { file: 'three.html', markup: dragHeld },
+    { file: 'four.html', markup: heldRow },
   ]
 
   // Act
@@ -512,6 +515,7 @@ test("the scan of held-on copies in its worker thread names the copies of each s
   expect(found).toEqual([
     'one.html: <button class="btn is-focus"> holds <button>',
     'three.html: <div class="knob is-drag"> holds <button>',
+    'four.html: the held row <p class="row"> holds a live <button>',
   ])
   expect(foundInTheTestsThread).toEqual(found)
 })
@@ -615,6 +619,68 @@ test('the scan of held-on copies names a button, a link, a field and a label tha
     'h.html: <p class="is-focus"> holds <button>',
   ])
   expect(foundInAFragmentWithNoCopy).toEqual([])
+})
+
+test('the scan of held-on copies names each live option of a held row, the copy of a live row that holds one option on, and passes a held row made inert whole and a live button beside its held copy (#944)', () => {
+  // Arrange
+  const heldRowWithLiveOptions = `
+    <section class="cell">
+      <div class="row">
+        <label class="tg"><input type="checkbox"> Bold</label>
+        <label class="tg"><input type="checkbox"> Italic</label>
+      </div>
+      <div class="row">
+        <label inert class="tg is-focus"><input type="checkbox"> Bold</label>
+        <label class="tg"><input type="checkbox"> Italic</label>
+      </div>
+    </section>
+    <div class="tb" aria-label="Live">
+      <button class="tbi" aria-label="Undo"></button>
+      <button class="tbi" aria-label="Redo"></button>
+    </div>
+    <div class="tb" aria-label="Hover, held on">
+      <button class="tbi" aria-label="Undo"></button>
+      <button inert class="tbi is-hover" aria-label="Redo"></button>
+    </div>
+  `
+  const heldRowMadeInertWhole = `
+    <div class="segs">
+      <label class="seg"><input type="radio" name="a"> Small</label>
+      <label class="seg"><input type="radio" name="a"> Medium</label>
+    </div>
+    <div inert class="segs">
+      <label class="seg is-focus"><input type="radio" name="b"> Small</label>
+      <label class="seg"><input type="radio" name="b"> Medium</label>
+    </div>
+  `
+  const liveButtonBesideItsHeldCopy = `
+    <div class="stage">
+      <button class="btn">Save</button>
+      <button inert class="btn is-hover">Save, hover held on</button>
+    </div>
+  `
+
+  // Act
+  const found = focusableHeldCopies(
+    heldRowWithLiveOptions,
+    'specimens/wrong/rows.html',
+  )
+  const foundInARowMadeInert = focusableHeldCopies(
+    heldRowMadeInertWhole,
+    'i.html',
+  )
+  const foundBesideALiveButton = focusableHeldCopies(
+    liveButtonBesideItsHeldCopy,
+    'j.html',
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'specimens/wrong/rows.html: the held row <div class="row"> holds a live <input>',
+    'specimens/wrong/rows.html: the held row <div class="tb"> holds a live <button>',
+  ])
+  expect(foundInARowMadeInert).toEqual([])
+  expect(foundBesideALiveButton).toEqual([])
 })
 
 test('no specimen animates a layout property unless it says that property is its subject, so that a movement is drawn by the graphics processor and never lays the page out on every frame', () => {
