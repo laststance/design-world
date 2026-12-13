@@ -1622,3 +1622,66 @@ for (const { width, height, isPhone } of [
     })
   })
 }
+
+/**
+ * Scrolls the specimen's own scroll area (the main area of its screen, which holds the results stuck beside the form)
+ * to a place, and says where it stands.
+ *
+ * @param page - The page, with the specimen on it.
+ * @param top - Where to scroll the area to, in px; nothing moves when it is `null`.
+ * @returns The area's scroll, in px.
+ */
+async function resultsScrollerAt(
+  page: Page,
+  top: number | null,
+): Promise<number> {
+  return page
+    .locator('section[aria-labelledby="results-heading"]')
+    .evaluate((results, scrollTo) => {
+      const scroller = results.closest('main')
+      // A scroll to make, or only a read
+      if (scroller !== null && scrollTo !== null) {
+        scroller.scrollTop = scrollTo
+      }
+      return scroller?.scrollTop ?? -1
+    }, top)
+}
+
+// protects=a reader who comes to the results stuck beside the form, by Shift+Tab or a press, finds the scrolled form
+// where it was (#959, `property-filter--form-and-query-line`: the area went from 600 to 556 on the focus, since the
+// document's scroll padding of 64px stood under the results' top inset of 20px); fails_when=Chromium or WebKit scroll the
+// area to bring the stuck results out of the scroll padding; no_claim=a phone, where the results do not stick
+test.describe('in a laptop window with a mouse and the keyboard', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('a Shift+Tab and a press into the results stuck beside the scrolled form leave the form where it was', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSearch(page)
+    const results = page.locator('section[aria-labelledby="results-heading"]')
+    const entryLink = page.locator('a.specimen-entry-link')
+    await resultsScrollerAt(page, 600)
+    await entryLink.evaluate((link) => {
+      link.focus({ preventScroll: true })
+    })
+    const beforeKey = await resultsScrollerAt(page, null)
+
+    // Act
+    await page.keyboard.press('Shift+Tab')
+    await expect(results).toBeFocused()
+    const afterKey = await resultsScrollerAt(page, null)
+    await entryLink.evaluate((link) => {
+      link.focus({ preventScroll: true })
+    })
+    await resultsScrollerAt(page, 600)
+    await results.getByRole('heading', { name: 'Results' }).click()
+    await expect(results).toBeFocused()
+    const afterPress = await resultsScrollerAt(page, null)
+
+    // Assert
+    expect(beforeKey).toBe(600)
+    expect(afterKey).toBe(600)
+    expect(afterPress).toBe(600)
+  })
+})
