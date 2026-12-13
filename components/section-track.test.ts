@@ -124,7 +124,7 @@ test('scrolls by whole pixels past the fade when a focused pill’s edge lies be
   expect(back).toBe(74)
 })
 
-test('scrolls a section track when focus lands on a pill tucked under the end fade, and no more once it is removed', () => {
+test('scrolls a section track when the keyboard’s focus lands on a pill tucked under the end fade, and no more once it is removed', () => {
   // Arrange
   const track = document.createElement('ul')
   track.className = 'section-track'
@@ -155,15 +155,59 @@ test('scrolls a section track when focus lands on a pill tucked under the end fa
   onTestFinished(stop)
 
   // Act
-  pill.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+  // happy-dom draws every focus as the keyboard's (`:focus-visible`)
+  pill.focus()
   const afterTheFocus = scrollLeft
   stop()
   scrollLeft = 0
-  pill.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+  pill.blur()
+  pill.focus()
 
   // Assert
   // The end fade is 64px: it starts at 364 - 64 = 300, so the pill's end at 360 needs 60px
   expect([afterTheFocus, scrollLeft]).toEqual([60, 0])
+})
+
+// protects=a press on a pill under the end fade ends on that pill and goes to its part (#989: in Chromium and Firefox the
+// pill took the focus at the press, the track slid it from under the pointer, and the click went to the list);
+// fails_when=a focus that is no keyboard's (no `:focus-visible`) moves the track; no_claim=the browser's own scroll of a
+// focused pill, which section-track-press.spec.ts reads in three engines
+test('leaves a section track where it is when a pill under the end fade takes a focus that is no keyboard’s, as a press gives it', () => {
+  // Arrange
+  const track = document.createElement('ul')
+  track.className = 'section-track'
+  let scrollLeft = 0
+  Object.defineProperty(track, 'scrollLeft', {
+    configurable: true,
+    get: () => scrollLeft,
+    set: (value: number) => {
+      scrollLeft = value
+    },
+  })
+  Object.defineProperty(track, 'clientWidth', { value: 340 })
+  Object.defineProperty(track, 'scrollWidth', { value: 500 })
+  Object.defineProperty(track, 'clientLeft', { value: 1 })
+  track.getBoundingClientRect = () => new DOMRect(23, 100, 342, 54)
+  const item = document.createElement('li')
+  const pill = document.createElement('a')
+  pill.href = '#read'
+  pill.textContent = 'Read'
+  pill.getBoundingClientRect = () => new DOMRect(290, 106, 70, 40)
+  item.append(pill)
+  track.append(item)
+  document.body.append(track)
+  onTestFinished(() => {
+    track.remove()
+  })
+  const stop = installSectionTracks(window)
+  onTestFinished(stop)
+
+  // Act
+  // A focus event on a pill that does not match `:focus-visible`, as a press's focus in Chromium and Firefox
+  pill.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+
+  // Assert
+  expect(scrollLeft).toBe(0)
 })
 
 test('takes every section track out of the Tab order, the page’s own and one the router brings in later, so that Firefox stops on the first pill and never on the list', () => {
