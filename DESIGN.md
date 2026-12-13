@@ -776,14 +776,16 @@ and, in WebKit, deaf to a tap (#883, the reviews' `pr848-wd-102`, `pr848-mi-101`
 the part's end pushes it up, the band is gone (`data-gone`, set by `decision-contents.ts` on each frame the page
 scrolls; it fades out over `--dur-leave` and back over `--dur-answer` under `no-preference`, at once under `reduce`),
 and the foot takes the presses. `tests/site/scrollspy-row-at-the-end.spec.ts` reads the band against the bar at the
-page's end at 342, 390 and 768px, with motion and without, and presses each pill where the band last stands whole. A
-box that sticks under the top bar inside a container that ends before the page does takes the same rule, and the
-column "On this page" from 64rem is one: it sticks 24px under the bar inside the reading part, the page's foot is taller
-than the window below it, and at the page's end it stood at -93px under a bar of 0..64px at 1280px in the three engines,
-its title and first links under the glass (#981, the reviews' `v1-mi-403`). It carries the same mark and is gone whole
-while the part's end pushes it up from its place, and whole again once the reader goes back into the article;
+page's end at 342, 390 and 768px, with motion and without, and presses each pill where the band last stands whole. The
+rule holds for a list of the page's own parts that says where the reader is and sticks under the top bar inside a
+container that ends before the page does: the decision page's row and its column "On this page" from 64rem. The column
+sticks 24px under the bar inside the reading part, the page's foot is taller than the window below it, and at the
+page's end it stood at -93px under a bar of 0..64px at 1280px in the three engines, its title and first links under the
+glass (#981, the reviews' `v1-mi-403`). It carries the same mark and is gone whole while the part's end pushes it up
+from its place, and whole again once the reader goes back into the article;
 `tests/site/contents-column-at-the-end.spec.ts` reads it at the end of each decision page at 1024 by 768, 1280 by 720
-and 1280 by 900px. The contents are a scrollspy, as Blume's own "On this page" is: the link of the
+and 1280 by 900px. The page tree, the site's navigation, is no such list: at the page's end it leaves with its page as
+the content does, which is no fault (#991). The contents are a scrollspy, as Blume's own "On this page" is: the link of the
 part on screen is `aria-current="location"`, white, weight 600 and with the page tree's white bar of 2px beside it, 12px
 left of the column, never told by its colour alone (`features/decision/decision-contents.ts`). A part is on screen once
 its heading has come up to the line a press on its link scrolls it to (the page's `scroll-padding-top` and the heading's
