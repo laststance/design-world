@@ -61,12 +61,10 @@ async function partOfShownDrawing(page: Page, part: string): Promise<Box> {
  * @returns The `viewBox`.
  */
 async function viewOfShownDrawing(page: Page): Promise<Box> {
-  return page
-    .locator('svg.pic:visible')
-    .evaluate((drawing: SVGSVGElement) => {
-      const view = drawing.viewBox.baseVal
-      return { x: view.x, y: view.y, width: view.width, height: view.height }
-    })
+  return page.locator('svg.pic:visible').evaluate((drawing: SVGSVGElement) => {
+    const view = drawing.viewBox.baseVal
+    return { x: view.x, y: view.y, width: view.width, height: view.height }
+  })
 }
 
 /**
