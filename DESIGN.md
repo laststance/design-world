@@ -1973,7 +1973,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   press's animations are over and no layer that the press faded to nothing lies under the point (Base UI takes a closed
   dialog out in the frame that finishes its transitions, and a read made after their end and before that frame, on a
   loaded runner, named the dialog's own Keep project 12px down and the name and phrase dialog's row of buttons 22px:
-  #902), with the pointer resting on the control first as a reader's does: the pressed control
+  #902), the pressed control stands in no part that carries Base UI's `data-ending-style` (a drawer's slide left its
+  Close 360px to the side, #984), and a focus that the document hands on from a control that left has had the frames to
+  arrive (the token field's Remove, whose focus the static specimen's document gives on a frame after the press, #984),
+  all inside the read's 600ms, with the pointer resting on the control first as a reader's does: the pressed control
   stands within 1px of where it stood (the move its two edges share: a control that scales round its middle as it takes
   the focus has moved nothing), a control that its press takes away leaves what the pointer is on now where it was (a
   bar that goes leaves the page under it still), the page around an entry's stage holds still, and a link to a place

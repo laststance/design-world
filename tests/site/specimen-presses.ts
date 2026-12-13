@@ -1323,22 +1323,69 @@ function isFadedUnderPoint(pointLeftPx: number, pointTopPx: number): boolean {
 }
 
 /**
- * Waits, a frame at a time, until the page takes out a layer that a press faded to nothing under its point
- * ({@link isFadedUnderPoint}), or until `restBy`. A read at rest that came after a dialog's 200ms close had ended and
- * before the frame in which Base UI takes the dialog out found no animation to wait for, read the dialog in its ending
- * style (opacity 0, 12px down) and named its own button as moved under the pointer (#902). A faded layer that the page
- * never takes out is read once `restBy` has come, and its move is named. Where the point hit something not drawn before
- * the press already ({@link settleBefore} notes it: a radio at no opacity over the chip that draws it, on the chroma
- * ladder), that is no layer the press faded, and the read does not wait: it reached its bound on 22 of 1,636 presses so.
+ * Tells whether a press is still taking a layer out of the page: the point hits a layer that the press faded to nothing
+ * ({@link isFadedUnderPoint}; one that stood faded before the press is no sign), or the pressed control lies in a part
+ * that carries Base UI's `data-ending-style`, which Base UI takes off only when it takes the part out. A drawer leaves by
+ * a slide, drawn whole off the window: its Close, read after the 150ms slide and before Base UI took the drawer out, was
+ * named 360px to the side (#984).
+ *
+ * Called by {@link untilTakenOut}.
+ *
+ * @param pressed - The control that was pressed, or none when it was gone before the read.
+ * @param pointLeftPx - Where the press was made, in px from the window's left.
+ * @param pointTopPx - Where the press was made, in px from the window's top.
+ * @param wasFadedBefore - Whether the point hit something not drawn before the press already.
+ * @returns Whether the page has yet to take out what the press is taking away.
+ */
+function isBeingTakenOut(
+  pressed: Element | null,
+  pointLeftPx: number,
+  pointTopPx: number,
+  wasFadedBefore: boolean,
+): boolean {
+  return (
+    (!wasFadedBefore && isFadedUnderPoint(pointLeftPx, pointTopPx)) ||
+    isInEndingPart(pressed)
+  )
+}
+
+/**
+ * Tells whether a control stands in the page inside a part that carries Base UI's `data-ending-style`: a part on its way
+ * out, which Base UI takes out of the page once its leaving has ended. A control that Base UI took out already keeps its
+ * detached part's mark, so it must still be in the page.
+ *
+ * Called by {@link isBeingTakenOut}.
+ *
+ * @param control - The control that was pressed, or none.
+ * @returns Whether the control is in a part on its way out.
+ */
+function isInEndingPart(control: Element | null): boolean {
+  return (
+    control !== null &&
+    control.isConnected &&
+    control.closest('[data-ending-style]') !== null
+  )
+}
+
+/**
+ * Waits, a frame at a time, until the page takes out a layer that a press is taking away ({@link isBeingTakenOut}), or
+ * until `restBy`. A read at rest that came after a dialog's 200ms close had ended and before the frame in which Base UI
+ * takes the dialog out found no animation to wait for, read the dialog in its ending style (opacity 0, 12px down) and
+ * named its own button as moved under the pointer (#902); a drawer's slide left its Close 360px to the side (#984). A
+ * layer that the page never takes out is read once `restBy` has come, and its move is named. Where the point hit
+ * something not drawn before the press already ({@link settleBefore} notes it: a radio at no opacity over the chip that
+ * draws it, on the chroma ladder), that is no layer the press faded: it reached its bound on 22 of 1,636 presses so.
  *
  * Called by {@link readRested} once the press's animations have ended.
  *
+ * @param pressed - The control that was pressed, or none when it was gone before the read.
  * @param pointLeftPx - Where the press was made, in px from the window's left.
  * @param pointTopPx - Where the press was made, in px from the window's top.
  * @param restBy - The time of `performance.now()` after which the read waits no longer.
- * @returns Nothing, once nothing faded lies under the point or the time is over.
+ * @returns Nothing, once the page has taken the layer out or the time is over.
  */
 async function untilTakenOut(
+  pressed: Element | null,
   pointLeftPx: number,
   pointTopPx: number,
   restBy: number,
@@ -1346,14 +1393,54 @@ async function untilTakenOut(
   const wasFadedBefore = document.documentElement.hasAttribute(
     'data-press-faded-before',
   )
-  // Each frame is the page's chance to take out a layer that the press faded; one that stood faded before is no sign
+  // Each frame is the page's chance to take out what the press is taking away
   while (
-    !wasFadedBefore &&
-    isFadedUnderPoint(pointLeftPx, pointTopPx) &&
+    isBeingTakenOut(pressed, pointLeftPx, pointTopPx, wasFadedBefore) &&
     performance.now() < restBy
   ) {
     await frames(1)
   }
+}
+
+/**
+ * Waits, a frame at a time, while a focus that the pressed control held stands on the page body ({@link hasFocusFallen})
+ * and the control has left ({@link isTakenAway}), or until `restBy`: a document may hand the focus on in a later task. A
+ * static specimen's document gives it to the next control a frame after the press, once the press's animations have
+ * ended (the hand-over of `specimens/press-focus.ts`), and the token field's Remove, read before that frame
+ * on a loaded runner, was named for a focus on the body (#984). A focus that nobody hands on is read once `restBy` has
+ * come, and named.
+ *
+ * Called by {@link readRested} once the page has taken out what the press took away.
+ *
+ * @param pressed - The control that was pressed, or none when it was gone before the read.
+ * @param restBy - The time of `performance.now()` after which the read waits no longer.
+ * @returns Nothing, once the focus stands on a control or the time is over.
+ */
+async function untilFocusHandedOn(
+  pressed: Element | null,
+  restBy: number,
+): Promise<void> {
+  // Each frame is the document's chance to hand the focus on from a control that left
+  while (
+    hasFocusFallen() &&
+    isTakenAway(pressed) &&
+    performance.now() < restBy
+  ) {
+    await frames(1)
+  }
+}
+
+/**
+ * Tells whether a control has left the page or is no longer drawn: the controls whose press the read of a fallen focus
+ * judges ({@link focusFaultsOf} names a fallen focus for those alone).
+ *
+ * Called by {@link untilFocusHandedOn}.
+ *
+ * @param control - The control that was pressed, or none when it was gone before the read.
+ * @returns Whether a press can no longer land on it.
+ */
+function isTakenAway(control: Element | null): boolean {
+  return control === null || !isShownForPress(control)
 }
 
 /**
@@ -1380,7 +1467,8 @@ async function readRested(
   }
   const restBy = performance.now() + 600
   await animationsEnd(600, true)
-  await untilTakenOut(pointLeftPx, pointTopPx, restBy)
+  await untilTakenOut(pressed, pointLeftPx, pointTopPx, restBy)
+  await untilFocusHandedOn(pressed, restBy)
   // A press that loaded another document took the mark of the first with it
   if (!document.documentElement.hasAttribute('data-press-read-page')) {
     return {
@@ -1500,7 +1588,11 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   answerAfterPress,
   isAnswered,
   isFadedUnderPoint,
+  isBeingTakenOut,
+  isInEndingPart,
   untilTakenOut,
+  untilFocusHandedOn,
+  isTakenAway,
   readRested,
   isFocusOnBody,
   noteFocusOfPress,
