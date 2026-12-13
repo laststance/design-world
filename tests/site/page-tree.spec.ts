@@ -1091,6 +1091,129 @@ test('at 844 by 390 all seven sections are in the window when the menu opens, wi
   }
 })
 
+/** What the menu's sections column shows of more beyond its edges: whether it holds more than it shows, and its fades. */
+interface SectionsColumnCue {
+  /** Whether the column's rows reach past its foot. */
+  readonly holdsMore: boolean
+  /** Whether the fade at the column's top is drawn: a gradient, seen, that takes no press. */
+  readonly topFade: boolean
+  /** Whether the fade at the column's foot is drawn. */
+  readonly footFade: boolean
+  /** The words of each row that stand in the band of the foot's fade, wholly or in part. */
+  readonly wordsUnderFootFade: readonly string[]
+}
+
+/**
+ * Reads the menu's sections column (`components/MobileNav.astro`): whether it holds more than it shows, and which of its
+ * two fades are drawn. A fade is its `::before` (top) or `::after` (foot), drawn when it is a gradient at an opacity above
+ * nothing that no press reaches.
+ *
+ * @param page - The page, with the menu open.
+ * @returns What the column shows of more beyond its edges.
+ */
+async function sectionsColumnCue(page: Page): Promise<SectionsColumnCue> {
+  return page.locator('#blume-nav-drawer .menu-top').evaluate((column) => {
+    const drawn = (pseudo: '::before' | '::after'): boolean => {
+      const fade = getComputedStyle(column, pseudo)
+      return (
+        fade.content !== 'none' &&
+        /gradient/u.test(fade.backgroundImage) &&
+        Number(fade.opacity) > 0 &&
+        fade.pointerEvents === 'none'
+      )
+    }
+    const foot = column.getBoundingClientRect().bottom
+    const fadeTop =
+      foot - Number.parseFloat(getComputedStyle(column, '::after').height)
+    const wordsUnderFootFade = [...column.querySelectorAll('a')]
+      .filter((link) => {
+        const range = document.createRange()
+        range.selectNodeContents(link)
+        const words = range.getBoundingClientRect()
+        return words.bottom > fadeTop && words.top < foot
+      })
+      .map((link) => link.textContent.trim())
+    return {
+      holdsMore: column.scrollHeight - column.clientHeight > 1,
+      topFade: drawn('::before'),
+      footFade: drawn('::after'),
+      wordsUnderFootFade,
+    }
+  })
+}
+
+// protects=a reader of a phone on its side sees that the menu's sections column holds more below its foot, where "Connect
+// your agent" waits wholly out of the window (#952, `v1-vl-103`, `v1-wd-104`), and once the column is at its end the fade
+// leaves its foot for its top, over the rows that went up; fails_when=the column ends flush on a whole row with nothing to
+// say it scrolls, or a fade stands at an edge that holds nothing more; no_claim=the fade's colour
+test('at 844 by 390 the menu’s sections column fades out at its foot over the words of its last row in view, and at its end fades at its top instead, with "Connect your agent" in the window', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('/atlas/components/tooltip')
+  await page.getByRole('button', { name: 'Menu' }).click()
+  const column = page.locator('#blume-nav-drawer .menu-top')
+  const agent = column.getByRole('link', { name: 'Connect your agent' })
+  // The fades follow the column's own scroll once the menu has laid it out
+  await expect
+    .poll(async () => (await sectionsColumnCue(page)).footFade)
+    .toBe(true)
+  const atRest = await sectionsColumnCue(page)
+
+  // Act
+  await column.evaluate((element) => {
+    element.scrollTo({ top: element.scrollHeight, behavior: 'instant' })
+  })
+  await expect
+    .poll(async () => (await sectionsColumnCue(page)).topFade)
+    .toBe(true)
+  const atEnd = await sectionsColumnCue(page)
+
+  // Assert
+  expect(atRest.holdsMore).toBe(true)
+  expect(atRest.topFade).toBe(false)
+  expect(atRest.wordsUnderFootFade.length).toBeGreaterThan(0)
+  expect(atEnd.footFade).toBe(false)
+  await expect(agent).toBeInViewport({ ratio: 1 })
+})
+
+// protects=the menu draws its sections column's fades only where the column scrolls: upright on a phone and on a phone on
+// its side whose window holds every row, the sections stand as they did before #952; fails_when=a fade stands over a column
+// that holds nothing more; no_claim=the windows in which the column scrolls, which the test above reads
+for (const { width, height } of [
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1000, height: 440 },
+]) {
+  test(`at ${String(width)} by ${String(height)} the menu’s sections column holds nothing more than it shows and draws no fade`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width, height })
+    await page.goto('/atlas/components/tooltip')
+
+    // Act
+    await page.getByRole('button', { name: 'Menu' }).click()
+    await expect(
+      page
+        .locator('#blume-nav-drawer')
+        .getByRole('navigation', { name: 'Sections' }),
+    ).toBeVisible()
+    const cue = await sectionsColumnCue(page)
+
+    // Assert
+    expect(cue).toEqual({
+      holdsMore: false,
+      topFade: false,
+      footFade: false,
+      wordsUnderFootFade: [],
+    })
+  })
+}
+
 test('in a window that is short and too narrow for two columns (390 by 420) the whole menu scrolls, and nothing of a row shows between its top and the first stuck name', async ({
   page,
 }) => {
