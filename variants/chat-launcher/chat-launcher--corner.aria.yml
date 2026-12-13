@@ -25,8 +25,7 @@
       - listitem: Hello! How can we help today?
       - listitem: My export will not start.
     - text: Message
-    - textbox "Message":
-      - /placeholder: Write a message
+    - textbox "Message"
     - button "Send"
   - button "Close chat"
   - paragraph: The launcher becomes the close button, and its name changes with it. Escape closes the window and puts the focus back on the launcher.

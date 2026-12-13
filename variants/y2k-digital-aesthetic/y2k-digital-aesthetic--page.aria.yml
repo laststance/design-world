@@ -40,4 +40,4 @@
   - paragraph: "The colour drains to flat grey metal: no gloss, no glow, no shadow. It also leaves the Tab order."
   - button "Tune in" [disabled]
   - textbox "Handle, guest book closed" [disabled]:
-    - /placeholder: Guest book closed
+    - /placeholder: Book closed
