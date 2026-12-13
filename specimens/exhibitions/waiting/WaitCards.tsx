@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react'
 
 import { CheckMark } from '../shared/CheckMark.tsx'
 import { PANEL, PILL, SENTENCE } from '../shared/class-names.ts'
+import { useReducedMotion } from '../shared/use-reduced-motion.ts'
 
 import { useWaitRun } from './use-wait-run.ts'
 import type { WaitPhase } from './use-wait-run.ts'
@@ -76,8 +77,9 @@ interface WaitCardProps {
 }
 
 /**
- * The frame of one card: the name, the picture of the wait, where the wait is in words, what starts it, and when this
- * way to wait fits.
+ * The frame of one card: the name, what starts the wait, the picture of the wait, where the wait is in words, and when
+ * this way to wait fits. What starts the wait stands above all that the wait brings, so that a press moves nothing under
+ * the finger: the words and the picture of a run change their height, and a new task lengthens the list (#975).
  *
  * @param props - The card's words and its picture.
  * @returns The card.
@@ -105,11 +107,11 @@ function WaitCard({
       <p className="text-[18px] font-medium leading-snug text-[var(--fg)]">
         {name}
       </p>
+      <div>{action}</div>
       <div className="min-h-[132px]">{children}</div>
       <p className={SENTENCE} role="status">
         {status}
       </p>
-      <div>{action}</div>
       <p className={SENTENCE}>
         <span className="font-medium text-[var(--fg)]">Fits when:</span> {fits}
       </p>
@@ -173,7 +175,8 @@ interface TimedCardProps {
 }
 
 /**
- * The spinner: a ring that turns while the wait lasts. It says the system is working, and nothing about for how long.
+ * The spinner: a ring that turns while the wait lasts, and stands still for a reader who asked for less motion, as its
+ * words then say. It says the system is working, and nothing about for how long.
  *
  * @param props - The wait length.
  * @returns The card.
@@ -185,6 +188,8 @@ interface TimedCardProps {
  */
 export function SpinnerCard({ durationMs }: TimedCardProps): ReactElement {
   const { phase, start } = useWaitRun(durationMs)
+  // For a reader who asked for less motion the ring stands still, and the card's words say so (#975)
+  const ringDoes = useReducedMotion() ? 'stands still' : 'turns'
   return (
     <WaitCard
       action={<StartButton name="the spinner" onStart={start} phase={phase} />}
@@ -194,7 +199,7 @@ export function SpinnerCard({ durationMs }: TimedCardProps): ReactElement {
       phase={phase}
       status={byPhase(phase, {
         idle: 'Not started.',
-        waiting: 'Waiting. The ring turns until the report is ready.',
+        waiting: `Waiting. The ring ${ringDoes} until the report is ready.`,
         done: 'Done. The report is ready.',
       })}
     >

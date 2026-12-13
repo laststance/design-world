@@ -42,7 +42,9 @@ time out instead of taking its token.
   `prefers-reduced-motion: no-preference`, on one easing (`--ease-out`, fast away from the start, then a long
   settle); a single movement takes 150 to 620ms and a page has arrived within a second. Under reduced motion nothing
   of it animates, but a press still shows: its shade is a state, not a movement ("Feedback: hover, press and focus").
-  A specimen keeps its own motion: it is the thing shown.
+  A specimen keeps its own motion: it is the thing shown. A part that stands still under reduced motion is said in
+  words as still: the spinner card of Five ways to wait said "The ring turns" over a ring that stood (#975, the reviews'
+  `v1-dr-502`; `tests/site/five-ways-to-wait-presses.spec.ts` reads its line both ways).
 - Text to read is 17px (16px in Geist Mono), and no label is under 13px.
 - A run of text to read stands at most 75 characters to a line: its measure is `--measure` ("Measure", below). Rules,
   rows and blocks go to the column's right edge; the words inside them stop at the measure.
@@ -1921,7 +1923,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   items, a form) leaves in place what the reader is on and what lies below it: the room is reserved (a slot of its own
   height that holds a quiet dashed line while nothing is there, a document as tall as the tallest menu) or the new thing
   lies over what is under it (a menu over a document). A press that starts a run puts what the run brings under the
-  control, never above it, so that the button just pressed is still in its window. A form whose press shows an error
+  control, never above it, so that the button just pressed is still in its window: each card of Five ways to wait has
+  its Start, and the optimistic card its Add a task, under its name and above the picture, the words and the list that a
+  press changes, where the words and the picture of a run took the Start 12 to 61px from under the finger and a new task
+  took Add a task 43 to 68px (#975, `tests/site/five-ways-to-wait-presses.spec.ts`). A form whose press shows an error
   for a box (the providers dialog's Log in) reserves each box's error line before it comes: one line of 20px (`DIALOG_ERROR_ROOM_CLASS`; the two sentences are
   short enough for one line at 320px, and the room takes the place of the boxes' margin so that the dialog still fits a
   576px window); a single answer's message (the OK of `one-thing-per-page`) stands under the button's row, never between
