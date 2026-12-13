@@ -4178,7 +4178,12 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   and a rule keeps no list of such specimens in a test. The attribute stands on the element a fault names and a read
   honours it there and nowhere above: on the line or the control that reaches out, on the box that cuts a line (a
   marquee's window), on the card that fills its row. A box that carries it hides nothing that stands inside it (the
-  review of #356 found a column of a product page hiding its three size chips, which stood two and one). Test:
+  review of #356 found a column of a product page hiding its three size chips, which stood two and one). No field
+  cuts the placeholder it shows, at any width the spec reads (#934): the search field's "Invoice, client or number" lost
+  its last letters at 342px, and in Chromium at the tablet's 704px stage too, where the arrow of its suggestion list
+  took room; a hint is as short as the narrowest field ("Client or number"), and an ellipsis says that it goes on.
+  The read lays the placeholder out as the field's value for a moment, so it meets whatever the engine draws in the
+  field (`readCutPlaceholders`). Test:
   `tests/site/specimen-fit.spec.ts` opens every specimen page at the four widths and is proved on pages that are wrong
   in one way each, among them two lines that boxes of a fixed height cut at the foot and at the top
   (`tests/site/specimen-fit.ts`).
