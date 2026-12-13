@@ -274,11 +274,14 @@
      keep-all has to break at a space (#982): 4.9em between the paddings, where four syllables and a space need 4.4em at
      most and six and a space 5.5em at least, in the Korean faces of the three engines (a syllable 0.87 to 1em, a space
      0.28 to 0.39em). A box of 8rem held "새로운 기능을 지금" whole on a phone's stage, and broke both boxes at the same space.
-     It is tall enough for the five lines that keep-all may take. */
+     It is tall enough for the five lines that keep-all may take. Its lines wrap as they fill (`text-wrap: wrap`), since
+     where a line can end is the subject: the page's `pretty` had WebKit break the normal box into seven lines of two
+     syllables, cut off at the box's foot. */
   .sp .ko {
     width: calc(4.9em + 14px);
     max-width: 100%;
     height: 7.25rem;
+    text-wrap: wrap;
     padding: 6px;
     overflow: hidden;
     border: 1px dashed #5b8def;
