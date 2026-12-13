@@ -21,17 +21,26 @@ test(
       'data-specimen-ready',
       '',
     )
-    const dotBox = await page.locator('.win .zoom').first().boundingBox()
-    const titleBox = await page.locator('.win .title').first().boundingBox()
-    const barBox = await page.locator('.win .tb').first().boundingBox()
-    expect(dotBox).not.toBeNull()
-    expect(titleBox).not.toBeNull()
-    expect(barBox).not.toBeNull()
-    const dotCentre = {
-      x: (dotBox?.x ?? 0) + (dotBox?.width ?? 0) / 2,
-      y: (dotBox?.y ?? 0) + (dotBox?.height ?? 0) / 2,
-    }
-    const barMiddle = (barBox?.y ?? 0) + (barBox?.height ?? 0) / 2
+    const dotCentre = await page
+      .locator('.win .zoom')
+      .first()
+      .evaluate((dot) => {
+        const box = dot.getBoundingClientRect()
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+      })
+    // A drag from the title's first letter to the far end of its bar, past the badge
+    const drag = await page
+      .locator('.win .tb')
+      .first()
+      .evaluate((bar) => {
+        const box = bar.getBoundingClientRect()
+        const title = bar.querySelector('.title')?.getBoundingClientRect()
+        return {
+          fromX: (title?.left ?? box.left) + 1,
+          toX: box.right - 4,
+          y: box.top + box.height / 2,
+        }
+      })
 
     // Act
     const controlsInWindows = await page
@@ -47,13 +56,9 @@ test(
       dotCentre,
     )
     await page.mouse.click(dotCentre.x, dotCentre.y)
-    await page.mouse.move((titleBox?.x ?? 0) + 1, barMiddle)
+    await page.mouse.move(drag.fromX, drag.y)
     await page.mouse.down()
-    await page.mouse.move(
-      (barBox?.x ?? 0) + (barBox?.width ?? 0) - 4,
-      barMiddle,
-      { steps: 8 },
-    )
+    await page.mouse.move(drag.toX, drag.y, { steps: 8 })
     await page.mouse.up()
     const selected = await page.evaluate(
       () => window.getSelection()?.toString() ?? '',
