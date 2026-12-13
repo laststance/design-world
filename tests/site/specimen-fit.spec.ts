@@ -8,6 +8,7 @@ import {
   fromPage,
   readBrokenCodeTokens,
   readBrokenFigures,
+  readBrokenFunctionNames,
   readBrokenLabels,
   readBrokenWords,
   readFitFaults,
@@ -139,6 +140,7 @@ async function faultsOfSpecimen(
       ...(await fromPage(page, readBrokenFigures)),
       ...(await fromPage(page, readBrokenWords)),
       ...(await fromPage(page, readBrokenCodeTokens)),
+      ...(await fromPage(page, readBrokenFunctionNames)),
       ...(await fromPage(page, readBrokenLabels)),
       ...(await fromPage(page, readLoneChoices)),
       ...(await fromPage(page, readStackedChoices)),
@@ -605,6 +607,39 @@ test(
       expect.stringMatching(
         /^"--include-open" in pre breaks inside the token \(\d+px, its line \d+px\)$/u,
       ),
+    ])
+    // The disclosure is put back as it was
+    expect(isStillClosed).toBe(true)
+  },
+)
+
+test(
+  'the CSS function measure names the name of a function that a heading or a sentence breaks at its hyphen, also inside a folded disclosure, and passes a name kept whole, a name in code, a hyphenated word of a sentence and a name on one line',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`<body style="margin: 0; font: 16px sans-serif">
+      <h2 style="width: 9ch; margin: 0; font: inherit">anchor() and anchor-size(): as wide</h2>
+      <p style="width: 6ch">A sentence on color-mix() here</p>
+      <p style="width: 9ch">anchor() and <span style="white-space: nowrap">anchor-size():</span> as wide</p>
+      <p style="width: 9ch">Type <code style="font: inherit">anchor-size()</code> now</p>
+      <p style="width: 9ch">A long-awaited bottom-left corner</p>
+      <p style="width: 40ch">anchor() and anchor-size(): as wide as the field</p>
+      <details><summary>Open</summary><p style="width: 9ch">Then cubic-bezier() eases</p></details>
+    </body>`)
+
+    // Act
+    const faults = await fromPage(page, readBrokenFunctionNames)
+    const isStillClosed = await page.evaluate(
+      () => !document.querySelector('details')?.open,
+    )
+
+    // Assert
+    expect(faults).toEqual([
+      '"anchor-size()" in h2 breaks inside the name of a CSS function',
+      '"color-mix()" in p breaks inside the name of a CSS function',
+      '"cubic-bezier()" in p breaks inside the name of a CSS function',
     ])
     // The disclosure is put back as it was
     expect(isStillClosed).toBe(true)
