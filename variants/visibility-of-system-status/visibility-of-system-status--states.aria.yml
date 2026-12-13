@@ -21,14 +21,10 @@
   - heading "No feedback (avoid)" [level=2]
   - paragraph: report.pdf, 2.4 MB
   - button "Upload file"
-  - paragraph: After the press nothing changes. The person cannot tell if it worked, and presses again.
-  - 'heading "Try it: pick the state of the upload" [level=2]'
-  - group "State":
-    - text: State
-    - radio "Idle" [checked]
-    - text: Idle
-    - radio "Working"
-    - text: Working
-    - radio "Done"
-    - text: Done
-  - paragraph: Ready. Press Upload.
+  - paragraph: "A picture of the fault: after the press nothing changes. The person cannot tell if it worked, and presses again."
+  - 'heading "Try it: upload the file" [level=2]'
+  - paragraph: report.pdf, 2.4 MB
+  - paragraph: Ready. Press Upload file.
+  - checkbox "Upload file Cancel Upload another file"
+  - text: Upload file
+  - paragraph: A press starts the upload. The page says it is working and offers Cancel until the file is saved.
