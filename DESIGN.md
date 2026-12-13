@@ -2844,6 +2844,14 @@ takes no press where the track is not) and `section-track` (`theme.css`).
   page arrives, the router's pages too (`astro:page-load`). `tests/site/section-track-keyboard.spec.ts` tabs from the
   stop before the track through every pill of the system page and of an exhibition at 390, 768 and 1280px, and
   `components/section-track.test.ts` holds the attribute.
+- A press ends on the pill it began on. Chromium and Firefox focus a link at the press (`mousedown`, or a tap's), and the
+  track brought every focused pill clear of its fades: a pill under the end fade slid 35 to 196px from under the finger
+  or the mouse before the press ended, and the click went to the list, so the page stayed where it was (#989, the
+  reviews' `v1-wd-400`: "Sections folded" at x 318 at 390px). So only the keyboard's focus (`:focus-visible`) moves the
+  track; a press leaves it where it found it. `tests/site/section-track-press.spec.ts` presses the pill under the end
+  fade of every page that draws a track, by a finger at 390px and a mouse at 768 and 1024px, and reads the part's place,
+  the address's fragment and the track's scroll at the press's `pointerdown` and at its `click`. A row of a site's
+  control that scrolls sideways and moves a control on its focus takes the same rule.
 - Every page that uses `.section-nav` (systems and exhibitions alike) keeps the track static below 40rem and sticks it
   (`position: sticky; top: calc(var(--header-height) + var(--space-12))`) only from `@media (min-width: 40rem)`, so the
   capsule never floats over phone content or clips behind the fixed header (`tests/site/frame-fit.spec.ts`). The track
