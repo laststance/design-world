@@ -39,6 +39,86 @@ test('pressing a collapsed accordion header opens its panel and closes the one t
   await expect(page.getByRole('status')).toHaveText('Open now: Returns.')
 })
 
+/**
+ * Reads the top of a header once the panel above it has folded: Base UI takes a closed panel out of the page when its
+ * fold has ended, so the read waits for that and not for a time.
+ *
+ * @param page - The page, with the accordion's Delivery times just pressed shut.
+ * @param header - The pressed header.
+ * @returns The header's top in the window, in px.
+ */
+async function topOnceFolded(page: Page, header: Locator): Promise<number> {
+  await expect(
+    page.getByRole('region', { name: 'Delivery times' }),
+  ).toHaveCount(0)
+  return (await header.boundingBox())?.y ?? 0
+}
+
+// protects=a press on a header under the open panel leaves the header where it stood, at the page's start too
+// (`v1-wd-21`); fails_when=the panel above folds and takes the header up with it, where no scroll can take it back;
+// no_claim=several panels at once, where nothing folds
+test("from the page's start, a mouse press on Returns under the open Delivery times leaves Returns where it stood at 1280 px", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, ACCORDION_PAGE)
+  const returns = page.getByRole('button', { name: 'Returns' })
+  const scrollAtStart = await page.evaluate(() => window.scrollY)
+  const topBefore = (await returns.boundingBox())?.y ?? 0
+
+  // Act
+  await returns.click()
+  const topAfter = await topOnceFolded(page, returns)
+
+  // Assert
+  expect(scrollAtStart).toBe(0)
+  await expect(returns).toHaveAttribute('aria-expanded', 'true')
+  expect(Math.abs(topAfter - topBefore)).toBeLessThanOrEqual(1)
+})
+
+test("from the page's start, Enter on Returns under the open Delivery times leaves Returns where it stood at 1280 px", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSpecimen(page, ACCORDION_PAGE)
+  const returns = page.getByRole('button', { name: 'Returns' })
+  await returns.focus()
+  const topBefore = (await returns.boundingBox())?.y ?? 0
+
+  // Act
+  await page.keyboard.press('Enter')
+  const topAfter = await topOnceFolded(page, returns)
+
+  // Assert
+  await expect(returns).toHaveAttribute('aria-expanded', 'true')
+  expect(Math.abs(topAfter - topBefore)).toBeLessThanOrEqual(1)
+})
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+
+  test("from the page's start, a tap on Returns under the open Delivery times leaves Returns where it stood at 390 px", async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, ACCORDION_PAGE)
+    const returns = page.getByRole('button', { name: 'Returns' })
+    const scrollAtStart = await page.evaluate(() => window.scrollY)
+    const topBefore = (await returns.boundingBox())?.y ?? 0
+
+    // Act
+    await returns.tap()
+    const topAfter = await topOnceFolded(page, returns)
+
+    // Assert
+    expect(scrollAtStart).toBe(0)
+    await expect(returns).toHaveAttribute('aria-expanded', 'true')
+    expect(Math.abs(topAfter - topBefore)).toBeLessThanOrEqual(1)
+  })
+})
+
 /** What the read of a help list says about one of its lines. */
 interface HelpListRow {
   /** How far the value's box starts after the end of the longest name's words, in whole px. */

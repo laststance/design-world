@@ -166,7 +166,7 @@ test('the keyboard reaches Refresh first, and Enter and then Space refresh the b
   await expect(refresh).toBeFocused()
 })
 
-test('a refresh asked to fail keeps the notices and offers Try again, and Try again refreshes once the switch is off', async ({
+test('Make the next refresh fail fails the next refresh alone: the failure unticks it, and Try again refreshes', async ({
   page,
 }) => {
   // Arrange
@@ -182,7 +182,7 @@ test('a refresh asked to fail keeps the notices and offers Try again, and Try ag
   await expect(page.getByRole('status')).toHaveText(
     'The refresh failed. The notices below are as they were. Try again.',
   )
-  await failSwitch.uncheck()
+  await expect(failSwitch).not.toBeChecked()
   await page.getByRole('button', { name: 'Try again' }).click()
 
   // Assert

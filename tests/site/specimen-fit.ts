@@ -2376,6 +2376,78 @@ export function readLoneCards(): string[] {
 }
 
 /**
+ * Tells the kind of a box of a key of states: its tag and its class list, the classes that hold a state on left out, so
+ * that `btn` and `btn is-hover` are one kind.
+ *
+ * @param box - A box that holds, or is, a held copy of a state.
+ * @returns A key that two boxes of one kind share.
+ */
+function kindOfStateBox(box: Element): string {
+  const held = /^is-(?:hover|hovered|focus|active|pressed|press|drag)$/u
+  const names = Array.from(box.classList).filter((name) => !held.test(name))
+  return `${box.localName}.${names.toSorted().join('.')}`
+}
+
+/**
+ * Lists a box with the boxes of its kind ({@link kindOfStateBox}) that stand beside it in a row of their parent.
+ *
+ * @param box - The copy of a state, or one of the boxes that hold it.
+ * @returns The box's parent and the boxes of its kind there, the box among them.
+ */
+function boxesOfItsKind(box: Element): EqualSet {
+  const parent = box.parentElement ?? box
+  const kind = kindOfStateBox(box)
+  const members = Array.from(parent.children).filter(
+    (sibling) => kindOfStateBox(sibling) === kind && isInARow(sibling),
+  )
+  return { parent, members }
+}
+
+/**
+ * Finds the set of states a held copy stands in: the copy itself or one of its two nearest boxes, the nearest whose
+ * parent holds three or more boxes of its kind in a row.
+ *
+ * @param copy - A copy of a state held on by a class.
+ * @returns The set, or none for a copy that stands in no row of three states.
+ */
+function stateSetOf(copy: Element): EqualSet | null {
+  const boxes = [
+    copy,
+    copy.parentElement,
+    copy.parentElement?.parentElement,
+  ].filter((box) => box instanceof Element)
+  return (
+    boxes.map(boxesOfItsKind).find((set) => set.members.length >= 3) ?? null
+  )
+}
+
+/**
+ * Finds the keys of states that leave one state alone on a row while another row holds more: the boxes of one kind that
+ * stand beside a copy of a state held on by a class (`is-hover`, `is-focus`, `is-active`), whatever their widths. Each
+ * box of a key is as wide as its own note ("Rest", "Hover held", "Press held"), so the sets of equal cards
+ * ({@link readLoneCards}), which count cards of one width, never held the four states of the activity rings' Pressable
+ * card, which stood three and one at 342 and 390px (`v1-vl-12`; `DESIGN.md`, "State key").
+ *
+ * @returns One line for each key, none for a page whose states never stand one alone.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page, readLoneStates) // => ['4 states in div.row.four stand 3 and 1 on 2 rows']
+ * ```
+ */
+export function readLoneStates(): string[] {
+  const selector =
+    '.is-hover, .is-hovered, .is-focus, .is-active, .is-pressed, .is-press, .is-drag'
+  const lines = Array.from(document.body.querySelectorAll(selector))
+    .map(stateSetOf)
+    .filter((set) => set !== null)
+    .map((set) => loneMemberOf(set, 'states'))
+    .filter((fault) => fault !== null)
+  // A key that several of its copies find is one fault
+  return Array.from(new Set(lines))
+}
+
+/**
  * Words the fault of a field that cuts its own placeholder. The engine lays the placeholder's words out as a value in the
  * field's real box for a moment, beside whatever else the field draws inside it (the arrow of a suggestion list takes
  * room at the end in Chromium), and puts the value back with no event fired.
@@ -2512,6 +2584,10 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   groupsOfEqualWidth,
   cardSets,
   readLoneCards,
+  kindOfStateBox,
+  boxesOfItsKind,
+  stateSetOf,
+  readLoneStates,
   cutPlaceholderOf,
   readCutPlaceholders,
 ]

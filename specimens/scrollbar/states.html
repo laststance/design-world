@@ -131,6 +131,7 @@
       </p>
       <div
         class="area none"
+        data-no-scroll-cue="this box shows a hidden bar, so it draws no sign of more rows"
         role="region"
         tabindex="0"
         aria-label="Hidden bar, invoice list"
@@ -575,5 +576,10 @@
       linear-gradient(to top, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0)) 0
         100% / 100% 14px no-repeat scroll,
       #0a0a0a;
+  }
+  /* The hidden bar's subject is that nothing shows more rows wait below: no shadow either (DESIGN.md, "A scroll area shows
+     that more lies beyond its edge") */
+  .sp .area.none {
+    background: #0a0a0a;
   }
 </style>

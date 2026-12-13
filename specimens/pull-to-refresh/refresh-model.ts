@@ -278,18 +278,20 @@ function startRefresh(state: RefreshState): RefreshState {
 }
 
 /**
- * Ends a refresh: it failed (the demo switch asked for it), brought the next batch, or found nothing new.
+ * Ends a refresh: it failed (the demo switch asked for it), brought the next batch, or found nothing new. The switch asks
+ * for the next refresh alone to fail, so the failure turns it off and Try again succeeds (`v1-vl-107`).
  *
  * @param state - The refreshing state.
  * @returns The state at rest with its outcome.
  */
 function settleRefresh(state: RefreshState): RefreshState {
-  // A refresh asked to fail keeps the notices as they were and says so
+  // A refresh asked to fail keeps the notices as they were, says so and turns the switch off
   if (state.failNext) {
     return {
       ...state,
       phase: 'failed',
       pull: 0,
+      failNext: false,
       newIds: [],
       announcement:
         'The refresh failed. The notices below are as they were. Try again.',

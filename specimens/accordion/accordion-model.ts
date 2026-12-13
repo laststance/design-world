@@ -135,3 +135,47 @@ export function summaryOf(openValues: readonly string[]): string {
   }
   return `Open now: ${titles.join(', ')}.`
 }
+
+/**
+ * Says which open panels a press on a header folds above it: one at a time, a press that opens a closed header closes
+ * the open panel, and where that panel stands above the header the header would rise by its height. The specimen holds
+ * the room of each one until the pointer is done with the list (`v1-wd-21`), so that the pressed header stays where it
+ * stood even at the page's start, where no scroll can take the fold back.
+ *
+ * The specimen calls it from each header's press, before the accordion changes its open panels.
+ *
+ * @param openValues - The values of the panels that stand open.
+ * @param mode - How many panels may stand open at once.
+ * @param pressedValue - The value of the pressed header's section.
+ * @returns The values of the open sections above the pressed header that its press closes, none for a press that folds
+ * nothing above it.
+ *
+ * @example
+ * ```ts
+ * foldedAbove(['delivery'], 'one', 'returns') // => ['delivery']
+ * foldedAbove(['delivery'], 'several', 'returns') // => []
+ * foldedAbove(['returns'], 'one', 'delivery') // => []
+ * ```
+ */
+export function foldedAbove(
+  openValues: readonly string[],
+  mode: AccordionMode,
+  pressedValue: string,
+): string[] {
+  const index = HELP_SECTIONS.findIndex(
+    (section) => section.value === pressedValue,
+  )
+  const pressed = HELP_SECTIONS[index]
+  // Several at once fold nothing, and neither does a header that is open already or switched off
+  if (
+    mode === 'several' ||
+    pressed === undefined ||
+    pressed.isDisabled ||
+    openValues.includes(pressedValue)
+  ) {
+    return []
+  }
+  return HELP_SECTIONS.slice(0, index)
+    .map((section) => section.value)
+    .filter((value) => openValues.includes(value))
+}
