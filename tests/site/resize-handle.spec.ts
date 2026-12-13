@@ -18,11 +18,12 @@ const WINDOWS = [
   { width: 390, height: 844 },
 ] as const
 
-/** How far the drag carries the grip, right and down, in CSS pixels: further than any window leaves room for. */
+/** How far the drag carries the grip, right and down, in CSS pixels, at most to the window's edge. */
 const DRAG = { right: 600, down: 200 } as const
 
 /**
- * Drags the Rest box's grip, its bottom right corner, by {@link DRAG} with a mouse.
+ * Drags the Rest box's grip, its bottom right corner, by {@link DRAG} with a mouse, or as far as the window lets the
+ * pointer go.
  *
  * @param page - The specimen page.
  */
@@ -40,9 +41,14 @@ async function dragTheGrip(page: Page): Promise<void> {
   }
   await page.mouse.move(grip.x, grip.y)
   await page.mouse.down()
-  await page.mouse.move(grip.x + DRAG.right, grip.y + DRAG.down, {
-    steps: 12,
-  })
+  // The pointer stops at the window's last pixel: past it, Playwright's Firefox makes any text box's resizer collapse the
+  // box to 15 px, a bare text area too, while Chromium and WebKit go on growing it
+  const viewport = page.viewportSize()
+  await page.mouse.move(
+    Math.min(grip.x + DRAG.right, (viewport?.width ?? 0) - 1),
+    Math.min(grip.y + DRAG.down, (viewport?.height ?? 0) - 1),
+    { steps: 12 },
+  )
   await page.mouse.up()
 }
 
