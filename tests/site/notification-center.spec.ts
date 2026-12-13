@@ -12,24 +12,29 @@ const SPECIMEN_PAGE = '/specimens/notification-center--bell-rail-panel'
 
 /** The ways the settings dialog closes, each with the key or the press that closes it. */
 const DIALOG_CLOSINGS = [
-  { name: 'Escape', close: (page: Page) => page.keyboard.press('Escape') },
+  {
+    name: 'Escape',
+    close: async (page: Page): Promise<void> => page.keyboard.press('Escape'),
+  },
   {
     name: 'Cancel by the keyboard',
-    close: (page: Page) =>
+    close: async (page: Page): Promise<void> =>
       page.getByRole('button', { name: 'Cancel' }).press('Enter'),
   },
   {
     name: 'Cancel by a press',
-    close: (page: Page) => page.getByRole('button', { name: 'Cancel' }).click(),
+    close: async (page: Page): Promise<void> =>
+      page.getByRole('button', { name: 'Cancel' }).click(),
   },
   {
     name: 'Save by the keyboard',
-    close: (page: Page) =>
+    close: async (page: Page): Promise<void> =>
       page.getByRole('button', { name: 'Save' }).press('Enter'),
   },
   {
     name: 'Save by a press',
-    close: (page: Page) => page.getByRole('button', { name: 'Save' }).click(),
+    close: async (page: Page): Promise<void> =>
+      page.getByRole('button', { name: 'Save' }).click(),
   },
 ] as const
 
@@ -37,14 +42,14 @@ const DIALOG_CLOSINGS = [
 const DIALOG_OPENINGS = [
   {
     name: 'the keyboard',
-    open: (page: Page) =>
+    open: async (page: Page): Promise<void> =>
       page
         .getByRole('button', { name: 'Notification settings' })
         .press('Enter'),
   },
   {
     name: 'a press',
-    open: (page: Page) =>
+    open: async (page: Page): Promise<void> =>
       page.getByRole('button', { name: 'Notification settings' }).click(),
   },
 ] as const
