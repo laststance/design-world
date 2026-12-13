@@ -5,6 +5,7 @@ import {
   initialClipState,
   loadState,
   playPromiseOf,
+  posterOf,
 } from './autoplay-model.ts'
 
 test('a muted request is granted, so the loop starts by itself with the sound off', () => {
@@ -126,4 +127,18 @@ test('choosing another request starts the page over', () => {
 
   // Assert
   expect(phase).toBe('blocked')
+})
+
+// protects=a clip whose sound the browser refused keeps its poster frame and shows the reader no error message, as the
+// entry's check 5 says (#993, the reviews' v1-mi-501); fails_when=the refused clip draws words over itself, or a paused
+// or held clip stops saying why it waits; no_claim=the readout under the controls, which names what play() returned
+test('a clip whose sound was refused draws no words over itself, while a paused and a held clip say why they wait', () => {
+  // Arrange
+  const phases = ['blocked', 'paused', 'held', 'playing'] as const
+
+  // Act
+  const posters = phases.map((phase) => posterOf(phase))
+
+  // Assert
+  expect(posters).toEqual(['', 'Paused.', 'Waiting: reduced motion is on.', ''])
 })

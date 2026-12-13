@@ -4346,6 +4346,12 @@ minmax(min(100%, 16rem), 1fr))`, an item of the page's own grid), and the read t
 - **The tour's entry holds its modal form.** A product tour may be a card with a picture and a pager as well as a bubble
   on a lit control; the entry's checks name both ("Exactly one control is the subject of each step", "the words of the
   step stand with that control"), so that a variant of either form passes them (pr245-wd-3).
+- **A specimen shows its entry's checks kept, and tells the learner beside the thing.** Where a check rules a message out
+  of the thing, the thing shows none, and what the demonstration says about the state stands in its own readout under the
+  controls, which is no part of the thing: Autoplay's clip drew "Waiting for a press: the browser refused sound." across
+  its foot where check 5 says the reader sees no error message once `play()` is refused (#993, the reviews'
+  `v1-mi-501`); the refused clip keeps its poster frame and its Play button, and the State line says Blocked. Test:
+  `tests/site/autoplay-refusal.spec.ts`.
 - **The document sets its type as the site does.** The specimen's document draws letters in grey (`-webkit-font-smoothing:
 antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance (`text-wrap-style: balance` on `h1`,
   `h2` and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `blockquote`, `td`), at no specificity, so that a

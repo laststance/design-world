@@ -470,7 +470,7 @@ test('the well key read names a wide well with a chip in a variant that has a th
   expect(wellKeyFaultsOf(thumbnailRead, 'thumbnail')).toEqual([])
 })
 
-test('the autoplay key draws the clip and the control of each state, with the poster words the live clip says', async ({
+test('the autoplay key draws the clip and the control of each state, with the poster words the live clip says, and no message over the clip whose sound was refused (#993)', async ({
   page,
 }) => {
   // Arrange
@@ -486,9 +486,10 @@ test('the autoplay key draws the clip and the control of each state, with the po
   expect(playing).toContain('Pause the loop')
   expect(playing).not.toContain('Waiting')
   expect(paused).toContain('Paused. Play the loop')
-  expect(blocked).toContain(
-    'Waiting for a press: the browser refused sound. Play the loop',
-  )
+  expect(blocked).toContain('Play the loop')
+  expect(blocked).toContain('play() rejected')
+  expect(blocked).not.toContain('Waiting')
+  expect(blocked).not.toContain('refused')
   expect(held).toContain('Waiting: reduced motion is on. Play the loop')
 })
 
