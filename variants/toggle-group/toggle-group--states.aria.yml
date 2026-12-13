@@ -1,6 +1,6 @@
 - main:
   - heading "Unpressed and pressed, pick any" [level=2]
-  - paragraph: Press Bold, Italic or Underline in any mix. Each stays on until you press it again, and the sample follows.
+  - paragraph: Press Bold, Italic or Underline in any mix. Each stays on until you press it again, and the sample follows. Arrow keys move along the row.
   - group "Text style":
     - text: Text style
     - checkbox "Bold" [checked]
