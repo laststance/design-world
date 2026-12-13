@@ -1406,7 +1406,7 @@ async function untilTakenOut(
  * Waits, a frame at a time, while a focus that the pressed control held stands on the page body ({@link hasFocusFallen})
  * and the control has left ({@link isTakenAway}), or until `restBy`: a document may hand the focus on in a later task. A
  * static specimen's document gives it to the next control a frame after the press, once the press's animations have
- * ended (`passFocusFromGoneControls` of `specimens/press-focus.ts`), and the token field's Remove, read before that frame
+ * ended (the hand-over of `specimens/press-focus.ts`), and the token field's Remove, read before that frame
  * on a loaded runner, was named for a focus on the body (#984). A focus that nobody hands on is read once `restBy` has
  * come, and named.
  *
