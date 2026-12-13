@@ -9,11 +9,11 @@
       <h2 class="state">Unpressed and pressed, pick any</h2>
       <p class="note">
         Press Bold, Italic or Underline in any mix. Each stays on until you
-        press it again, and the sample follows.
+        press it again, and the sample follows. Arrow keys move along the row.
       </p>
       <fieldset class="tgs">
         <legend>Text style</legend>
-        <div class="row">
+        <div class="row" data-roving>
           <label class="tg"
             ><input
               class="vh"
@@ -85,7 +85,7 @@
           ><span class="gl gi" aria-hidden="true">I</span></label
         >
       </div>
-      <div class="row">
+      <div inert class="row">
         <label inert class="tg is-hover"
           ><input class="vh" type="checkbox" name="th2b" /><span class="vh"
             >Bold</span
@@ -114,7 +114,7 @@
           ><span class="gl gi" aria-hidden="true">I</span></label
         >
       </div>
-      <div class="row">
+      <div inert class="row">
         <label inert class="tg is-focus"
           ><input class="vh" type="checkbox" name="tf2b" /><span class="vh"
             >Bold</span
@@ -130,7 +130,7 @@
     <section class="cell">
       <h2 class="state">Held down</h2>
       <p class="note">The button sinks and darkens while the press is down.</p>
-      <div class="row">
+      <div inert class="row">
         <label inert class="tg is-pressed"
           ><input class="vh" type="checkbox" name="tpb" /><span class="vh"
             >Bold</span

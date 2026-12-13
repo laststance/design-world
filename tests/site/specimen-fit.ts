@@ -5,7 +5,8 @@ import type { Page } from '@playwright/test'
  * specimen fits its card at every width a reader gives it"). Each read runs in the browser's page and returns the lines
  * of the faults it finds: {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
  * {@link readBrokenWords}, {@link readBrokenCodeTokens}, {@link readBrokenLabels}, {@link readLoneChoices},
- * {@link readStackedChoices}, {@link readStackPointFaults}, {@link readStackedLooks} and {@link readLoneCards}.
+ * {@link readStackedChoices}, {@link readStackPointFaults}, {@link readStackedLooks}, {@link readLoneCards} and
+ * {@link readCutPlaceholders}.
  *
  * A read is a set of small function declarations that use nothing outside themselves but one another: {@link fromPage}
  * sends the source of every one of them to the page and calls the read there, so that each function is as small as a
@@ -2396,6 +2397,48 @@ export function readLoneStates(): string[] {
   return Array.from(new Set(lines))
 }
 
+/**
+ * Words the fault of a field that cuts its own placeholder. The engine lays the placeholder's words out as a value in the
+ * field's real box for a moment, beside whatever else the field draws inside it (the arrow of a suggestion list takes
+ * room at the end in Chromium), and puts the value back with no event fired.
+ *
+ * @param field - A field that shows its placeholder.
+ * @returns The line of the fault, none when the placeholder shows whole or an ellipsis says that it goes on.
+ */
+function cutPlaceholderOf(field: HTMLInputElement): string | null {
+  const { value } = field
+  field.value = field.placeholder
+  const hidden = field.scrollWidth - field.clientWidth
+  field.value = value
+  return hidden > 1 && getComputedStyle(field).textOverflow !== 'ellipsis'
+    ? `the placeholder "${field.placeholder.slice(0, 32)}" of ${nameOf(field)} is cut by its field: ${String(hidden)}px of it is hidden`
+    : null
+}
+
+/**
+ * Finds the fields that cut their placeholder in the middle of a word: the search field's "Invoice, client or number"
+ * lost its last letters in the phone's 342px stage, and in Chromium in the 704px stage of a tablet, where the arrow of
+ * its suggestion list took room (#934). The lines of the page do not hold a placeholder, so {@link readFitFaults} never
+ * reads one.
+ *
+ * @returns One line for each field that cuts its placeholder, none for a page whose hints show whole.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page, readCutPlaceholders) // => ['the placeholder "Invoice, client or number" of input is cut by its field: 12px of it is hidden']
+ * ```
+ */
+export function readCutPlaceholders(): string[] {
+  const fields = document.body.querySelectorAll('input:placeholder-shown')
+  return Array.from(fields)
+    .filter(
+      (field): field is HTMLInputElement =>
+        field instanceof HTMLInputElement && !isLeftOutOfFit(field),
+    )
+    .map(cutPlaceholderOf)
+    .filter((fault) => fault !== null)
+}
+
 /** Every function that a read needs in the page: {@link fromPage} sends the source of each. */
 const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   nameOf,
@@ -2492,6 +2535,8 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   boxesOfItsKind,
   stateSetOf,
   readLoneStates,
+  cutPlaceholderOf,
+  readCutPlaceholders,
 ]
 
 /**
@@ -2503,7 +2548,8 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
  * @param page - The browser's page, with a specimen on it.
  * @param read - One of {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
  * {@link readBrokenWords}, {@link readBrokenCodeTokens}, {@link readBrokenLabels}, {@link readLoneChoices},
- * {@link readStackedChoices}, {@link readStackPointFaults}, {@link readStackedLooks} and {@link readLoneCards}.
+ * {@link readStackedChoices}, {@link readStackPointFaults}, {@link readStackedLooks}, {@link readLoneCards} and
+ * {@link readCutPlaceholders}.
  * @returns What the read returns in the page: one line for each fault.
  *
  * @example

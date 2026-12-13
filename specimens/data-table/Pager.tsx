@@ -1,6 +1,8 @@
 import { Button } from '@base-ui/react/button'
 import type { ReactElement } from 'react'
 
+import { holdInPlace } from '../summary-place.ts'
+
 import {
   NEXT_BUTTON_WIDTH_CLASS,
   PAGE_BUTTON_CLASS,
@@ -33,7 +35,9 @@ interface PagerProps {
  * `aria-disabled` and stays a stop of the keyboard, so that the focus is not lost when the reader presses Next on the
  * last page.
  *
- * The specimen draws it under the table.
+ * The specimen draws it under the table. A choice of more rows per page makes the table above it taller, and the page
+ * follows the page size field back under the pointer ({@link holdInPlace}): 25 rows after 10 took it 720px down
+ * (issue #930).
  *
  * @param props - The range, the page, the page size and the handlers.
  * @returns The pager.
@@ -63,6 +67,7 @@ export function Pager({
           className={SELECT_CLASS}
           id="table-page-size"
           onChange={(event) => {
+            holdInPlace(event.currentTarget)
             onPageSize(Number(event.target.value))
           }}
           value={pageSize}

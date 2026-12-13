@@ -4,6 +4,7 @@ import {
   bellName,
   canPanelTakeEscape,
   INITIAL_NOTICE_STATE,
+  isOpeningOnHandedBackFocus,
   noticeReducer,
   unreadCount,
   visibleNotices,
@@ -105,6 +106,27 @@ test('Escape closes the panel only when no tooltip is showing and the settings d
 
   // Act
   const answers = cases.map((press) => canPanelTakeEscape(press))
+
+  // Assert
+  expect(answers).toEqual([true, false, false, false])
+})
+
+test('the focus the settings dialog hands back opens no tooltip, while a Tab and a hover still do (#946)', () => {
+  // Arrange
+  const handedBack = Object.assign(new Event('focus'), { relatedTarget: null })
+  const tabbed = Object.assign(new Event('focus'), {
+    relatedTarget: new EventTarget(),
+  })
+  const hovered = new Event('pointerenter')
+  const cases = [
+    { isOpening: true, reason: 'trigger-focus', event: handedBack },
+    { isOpening: true, reason: 'trigger-focus', event: tabbed },
+    { isOpening: true, reason: 'trigger-hover', event: hovered },
+    { isOpening: false, reason: 'trigger-focus', event: handedBack },
+  ]
+
+  // Act
+  const answers = cases.map((opening) => isOpeningOnHandedBackFocus(opening))
 
   // Assert
   expect(answers).toEqual([true, false, false, false])

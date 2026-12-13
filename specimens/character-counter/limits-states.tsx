@@ -16,7 +16,7 @@ import {
   SAMPLE_PAIR_CLASS,
   UNDER_ROW_CLASS,
 } from './limits-class-names.ts'
-import { limitStatusOf, limitWords } from './limits-model.ts'
+import { limitErrorWords, limitStatusOf, limitWords } from './limits-model.ts'
 
 /** What {@link LimitSample} draws. */
 interface LimitSampleProps {
@@ -57,7 +57,7 @@ function LimitSample({ example, text, limit }: LimitSampleProps): ReactElement {
         {status === 'over' ? (
           <p className={FIELD_ERROR_CLASS}>
             <ErrorIcon className={ERROR_ICON_CLASS} />
-            <span>Error: {String(count - limit)} characters too long.</span>
+            <span>{limitErrorWords(count, limit)}</span>
           </p>
         ) : (
           <span />
