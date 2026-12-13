@@ -33,6 +33,17 @@ const FULL_PULL_GAP_PX = 62
 const FULL_PULL_TILT_DEG = 58
 const FULL_PULL_TURN_DEG = -24
 
+/**
+ * How much smaller the stack is drawn at full pull, and how far it drops, as a share of how far its top pane rises: the
+ * six panes and their numbers stay inside the 400px box at every pull and width, where the top two left its top at full
+ * pull (#969).
+ */
+const FULL_PULL_SHRINK = 0.3
+const DROP_SHARE_OF_RISE = 0.45
+
+/** How far the eye stands from the pile, in pixels: each pane's own perspective. */
+const PERSPECTIVE_PX = 1400
+
 /** The pull the piece starts at, in percent. */
 const FIRST_PULL = 60
 
@@ -158,14 +169,10 @@ export default function PullApart(): ReactElement {
         <div
           aria-hidden="true"
           className="relative h-[400px] overflow-hidden rounded-[14px] bg-[var(--s1)]"
-          style={{ perspective: '1400px' }}
         >
           <div
             className="absolute left-1/2 top-1/2 h-[220px] w-[min(78%,420px)]"
-            style={{
-              transform: `translate(-50%, -50%) rotateX(${share * FULL_PULL_TILT_DEG}deg) rotateZ(${share * FULL_PULL_TURN_DEG}deg)`,
-              transformStyle: 'preserve-3d',
-            }}
+            style={{ transform: stackPlaceOf(share) }}
           >
             {PANE_ORDER.map((id, index) => (
               <div
@@ -173,7 +180,7 @@ export default function PullApart(): ReactElement {
                 data-pane={id}
                 key={id}
                 style={{
-                  transform: `translateZ(${index * share * FULL_PULL_GAP_PX}px)`,
+                  transform: paneTransformOf(index, share),
                   outline:
                     pull > 0 ? '1px dashed rgb(255 255 255 / 40%)' : 'none',
                 }}
@@ -232,4 +239,46 @@ export default function PullApart(): ReactElement {
       </ol>
     </div>
   )
+}
+
+/**
+ * Places the stack in its box for a pull: drawn smaller as it opens, and dropped by part of the height its top pane
+ * rises, so that the pile stays centred in the box and no pane leaves it (#969). Called by {@link PullApart} at each
+ * render; the lean and the turn are each pane's own ({@link paneTransformOf}).
+ *
+ * @param share - The pull, from 0 (flat) to 1 (full).
+ * @returns The CSS transform of the stack, a flat one.
+ *
+ * @example
+ * ```ts
+ * stackPlaceOf(0) // => 'translate(-50%, calc(-50% + 0px)) scale(1)'
+ * ```
+ */
+function stackPlaceOf(share: number): string {
+  const scale = 1 - FULL_PULL_SHRINK * share
+  const rise =
+    (PANE_ORDER.length - 1) *
+    share *
+    FULL_PULL_GAP_PX *
+    Math.sin((share * FULL_PULL_TILT_DEG * Math.PI) / 180)
+  return `translate(-50%, calc(-50% + ${String(DROP_SHARE_OF_RISE * scale * rise)}px)) scale(${String(scale)})`
+}
+
+/**
+ * Leans, turns and lifts one pane for a pull, each pane in a perspective of its own. The stack is no `preserve-3d`
+ * context: WebKit drew one, as Playwright runs it, as one flat plane, so that the six panes never stood apart (#969,
+ * `v1-wd-300`); six panes that each carry the whole transform stand apart in every engine, and the later pane, the higher
+ * one, is painted over the one under it. Called by {@link PullApart} for each pane at each render.
+ *
+ * @param index - The pane's place in the pile, 0 for the backdrop at the bottom.
+ * @param share - The pull, from 0 (flat) to 1 (full).
+ * @returns The pane's CSS transform.
+ *
+ * @example
+ * ```ts
+ * paneTransformOf(5, 1) // => 'perspective(1400px) rotateX(58deg) rotateZ(-24deg) translateZ(310px)'
+ * ```
+ */
+function paneTransformOf(index: number, share: number): string {
+  return `perspective(${String(PERSPECTIVE_PX)}px) rotateX(${String(share * FULL_PULL_TILT_DEG)}deg) rotateZ(${String(share * FULL_PULL_TURN_DEG)}deg) translateZ(${String(index * share * FULL_PULL_GAP_PX)}px)`
 }

@@ -186,7 +186,10 @@ export function useEditorCommands(
       }
       event.preventDefault()
       runCommand('insertText', text)
-      readRegion(`Pasted as plain text, ${text.length} characters.`)
+      // One character pasted says it in the singular (#957)
+      readRegion(
+        `Pasted as plain text, ${text.length} ${text.length === 1 ? 'character' : 'characters'}.`,
+      )
     },
     clear: (): void => {
       const region = regionRef.current

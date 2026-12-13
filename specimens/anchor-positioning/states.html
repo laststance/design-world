@@ -129,7 +129,9 @@
       </div>
     </section>
     <section class="cell wide">
-      <h2 class="state">position-area: the tiles around the anchor</h2>
+      <h2 class="state">
+        <span class="whole">position-area:</span> the tiles around the anchor
+      </h2>
       <div class="pair four">
         <figure class="mini">
           <div
@@ -268,8 +270,8 @@
       >
       <p class="note">
         The terms are logical, not physical. In a right to left layout the same
-        inline-end puts the tooltip on the other side, and no second rule is
-        written.
+        <span class="whole">inline-end</span> puts the tooltip on the other
+        side, and no second rule is written.
       </p>
     </section>
     <section class="cell">
@@ -324,13 +326,16 @@
       >
       <p class="note">
         The first choice stays the intention: below the anchor, from its
-        bottom-left corner. With no room there, the tooltip on the left
-        overflows and is cut off. The one on the right lists a fallback and
-        moves above, the first place that fits.
+        bottom-left corner. With no room there, the tooltip with no fallback
+        overflows and is cut off. The one with a fallback moves above, the first
+        place that fits.
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">anchor() and anchor-size(): as wide as the field</h2>
+      <h2 class="state">
+        anchor() and <span class="whole">anchor-size():</span> as wide as the
+        field
+      </h2>
       <div class="pair">
         <figure class="mini">
           <div
@@ -383,9 +388,10 @@
         >width: <span class="whole">anchor-size(width)</span></code
       >
       <p class="note">
-        anchor() gives the place of a side of the anchor and anchor-size() a
-        width or a height of it. The list hangs from the bottom-left corner of
-        the field and takes the field's width, however wide the field grows.
+        anchor() gives the place of a side of the anchor and
+        <span class="whole">anchor-size()</span> a width or a height of it. The
+        list hangs from the bottom-left corner of the field and takes the
+        field's width, however wide the field grows.
       </p>
     </section>
     <section class="cell">
@@ -431,7 +437,7 @@
       <p class="note">
         A name that no anchor holds resolves to nothing, whether it is misspelt
         or declared in a part of the tree that the tooltip cannot see. The
-        browser says nothing and the tooltip on the right is simply not
+        browser says nothing and the tooltip of the misspelt name is simply not
         tethered.
       </p>
     </section>

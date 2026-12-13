@@ -65,6 +65,13 @@ function statusOf(
   return 'Ready. Play one curve, play all, or drag Time.'
 }
 
+/** Every sentence the line can say while the Play buttons are offered: at rest, playing all, and playing each curve. */
+const PLAYING_SENTENCES = [
+  statusOf(false, false, null),
+  statusOf(false, true, null),
+  ...EASING_CURVES.map((curve) => statusOf(false, true, [curve.name])),
+]
+
 /** What a card of the grid is given. */
 interface CurveCardProps {
   readonly curve: EasingCurve
@@ -170,9 +177,20 @@ export default function Curves(): ReactElement {
             Play all
           </button>
         )}
-        <p className={SENTENCE} role="status">
-          {statusOf(isReduced, clock.isPlaying, clock.active)}
-        </p>
+        <div className="grid">
+          {/* An invisible copy of each sentence the line says while the Play buttons are offered, each a paragraph as the line is: the cell keeps the room of the longest at every width, so that a press on Play all or on a curve's Play moves no button under the finger (#958) */}
+          {(isReduced ? [] : PLAYING_SENTENCES).map((sentence) => (
+            <p
+              aria-hidden="true"
+              className={`${SENTENCE} invisible col-start-1 row-start-1 before:content-[attr(data-sentence)]`}
+              data-sentence={sentence}
+              key={sentence}
+            />
+          ))}
+          <p className={`${SENTENCE} col-start-1 row-start-1`} role="status">
+            {statusOf(isReduced, clock.isPlaying, clock.active)}
+          </p>
+        </div>
       </div>
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {EASING_CURVES.map((curve) => {

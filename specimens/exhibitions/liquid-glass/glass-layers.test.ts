@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import {
   ALL_LAYERS_OFF,
   ALL_LAYERS_ON,
+  codeTokensOf,
   GLASS_LAYERS,
   glassDeclarations,
   glassStyle,
@@ -101,4 +102,22 @@ test('names the layers that are on in the order of the layers, and says none whe
 
   // Assert
   expect(words).toEqual(['Blur, Shadow', 'none'])
+})
+
+test("cuts each declaration of the readout between its words, never inside a gradient's name or one rgb() value, and its tokens joined by spaces give the declaration back", () => {
+  // Arrange
+  const declarations = glassDeclarations(ALL_LAYERS_ON)
+
+  // Act
+  const tokens = declarations.map(codeTokensOf)
+
+  // Assert
+  expect(tokens[2]).toEqual([
+    'background-image:',
+    'linear-gradient(180deg,',
+    'rgb(255 255 255 / 34%),',
+    'rgb(255 255 255 / 0%)',
+    '55%);',
+  ])
+  expect(tokens.map((line) => line.join(' '))).toEqual(declarations)
 })

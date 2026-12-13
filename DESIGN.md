@@ -1688,7 +1688,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   390px in a phone's window and at 768 and 1280px in a desktop's, in Chromium, Firefox and WebKit, and is proved on a
   page that is wrong in one way each: the first run over every page found tokens broken on 23 specimens (#592: CSS values
   at a hyphen, `cubic-bezier(0,`, `aria-setsize="`, `initial-scale=1">`, a comment's `-->`, a service's name), each now
-  whole.
+  whole. A CSS name that a heading or a sentence writes in words is a token too, and takes `span.whole`: anchor
+  positioning's heading "anchor() and anchor-size(): as wide as the field" stood "anchor-" over "size()" in the stage's
+  342px (`v1-mi-202`, #955), where no `code` held it. `readBrokenFunctionNames` (`tests/site/specimen-fit.ts`) reads, at
+  the same widths, every name of a CSS function written in words outside code (words joined by hyphens and a pair of
+  brackets) that breaks inside itself.
 - **A name of several words keeps them on one line** (the review of round 3: "CSS Color" over "4 method" in the colour
   gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
   them with no-break spaces (`&nbsp;`), in every sentence of the specimen that holds it, so that the line breaks before
@@ -2117,6 +2121,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   WebKit's stage found Overfill the boxes 80px and Next step 14px from where they stood (#908): the line under each
   box keeps the room of its error and of its hint, and the caption the room of every step's caption
   (`tests/site/press-held-lines.spec.ts`).
+  A piece of an exhibition holds the same. The liquid glass piece's line "Layers on: ..." stands over its switches and
+  went from two lines to one when Blur was turned off, so the Blur switch rose 24px from under a phone's finger
+  (`v1-mi-300`, #958): the line keeps the room of its longest list, every layer on
+  (`specimens/exhibitions/liquid-glass/Layers.tsx`; every switch turned off and on, then All off and All on, at 342,
+  390, 768 and 1280px in `tests/site/exhibitions.spec.ts`).
   A sentence built from a count and a name keeps a copy for each name at the widest count (figures of one width,
   `tabular-nums`, only narrow with fewer digits): one guessed sentence is no reserve. The catalogue's status kept "32
   connectors. Pressed Juniper Terminal; ...", and a press of Amber Counter wrote a second line at 768px and pushed the
@@ -2212,7 +2221,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   (`specimens/copy-button/copy-icons.tsx`).
 - **A count in a sentence takes its noun in the singular at one.** "1 character", never "1 characters", in the status
   line, the error line and the note of a paste alike: the sentences of one specimen take their count through one
-  function (`charactersWords` in `specimens/character-counter/counter-model.ts`).
+  function (`charactersWords` in `specimens/character-counter/counter-model.ts`). A count that a static specimen's CSS
+  writes takes its noun from a counter style: the product listing's line said "1 products on this page" (`v1-dr-202`,
+  #957), and `counter(shown, sp-product-noun)` writes "product" for 1, its one fixed symbol, and "products" for every
+  other number, its fallback (`specimens/product-listing-page/catalog.html`; the line at 0, 1 and 2 in
+  `specimens/product-listing-page/catalog.test.ts`).
 - **A column of figures is set in a face with tabular digits, in cells of one fixed width.** The sort menu's sizes and
   ages (`pr245-mi-4`) were Albert Sans in cells that took the width of their own words, so that the digits of one row
   stood a character off those of the next (a spread of 19.5px at 342). They are Geist Mono at 12px (`font-mono`, which a

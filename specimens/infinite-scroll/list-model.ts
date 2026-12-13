@@ -175,7 +175,8 @@ export function stateNameOf(
  * @returns The sentence.
  */
 function countSentence(shown: number, total: number): string {
-  return `${shown} of ${total} items shown.`
+  // One match says its noun in the singular (#957)
+  return `${shown} of ${total} ${total === 1 ? 'item' : 'items'} shown.`
 }
 
 /**
@@ -263,7 +264,7 @@ export function listReducer(state: ListState, action: ListAction): ListState {
         announcement:
           total === 0
             ? 'No items match.'
-            : `${total} items match. ${countSentence(shown, total)}`,
+            : `${total === 1 ? '1 item matches' : `${total} items match`}. ${countSentence(shown, total)}`,
       }
     }
     case 'load':
