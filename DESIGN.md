@@ -3918,7 +3918,12 @@ no list of exceptions kept in a test.
   `popovertarget`) or is plainly a picture: inside an `aria-hidden` box or a `role="img"` drawing, with nothing in it
   that takes the focus, no hover, no press and no button's fill (Product page's wireframe draws its "Add to cart" region
   with the dashed edge of every region; Picture in picture's cross is part of the drawn player, and the switch's "Closed
-  with its cross" is its press). The models are `ascender--lines` (a typographic concept: the height of a
+  with its cross" is its press). A static view's one main button works with no script as the summary of an empty
+  `details`: open, the view shows what the action brings in the room of what it showed, which it keeps (one grid cell,
+  the face not shown `visibility: hidden`, read by `:has(details[open])`), the summary's words for both states share
+  one cell, and a second press brings the first state back; a field whose word a script would change is `readonly`
+  (the empty state's four views, whose buttons and search field answered nothing: #988, the reviews' `v1-vl-500`,
+  `tests/site/empty-state-views.spec.ts`). The models are `ascender--lines` (a typographic concept: the height of a
   box round the ink, shorter than the ink or as tall) and `additive-colour--states` (a colour concept: three emitters,
   added by the screen blend in the swatch beside them). Test: `specimens/operable-specimens.test.ts` counts the entries
   with no specimen whose recorded tree lists a control, whose static markup holds an element that takes the focus, or
