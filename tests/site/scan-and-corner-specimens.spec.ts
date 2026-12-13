@@ -90,9 +90,10 @@ for (const width of [342, 390, 768, 1280]) {
     // Act
     const stage = await boxOf(page.locator('.z-stage'))
     const anchors = page.locator('.z-stage .anchor')
-    const [first, second, third, fourth] = await Promise.all(
-      [0, 1, 2, 3].map(async (index) => boxOf(anchors.nth(index))),
-    )
+    const first = await boxOf(anchors.nth(0))
+    const second = await boxOf(anchors.nth(1))
+    const third = await boxOf(anchors.nth(2))
+    const fourth = await boxOf(anchors.nth(3))
     const path = await boxOf(page.locator('.z-overlay'))
 
     // Assert

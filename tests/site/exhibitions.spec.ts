@@ -651,6 +651,7 @@ test.describe('Liquid Glass: pull the layers apart, six panes drawn apart', () =
         await piece.getByRole('slider').fill(pull)
         await expect(piece).toHaveAttribute('data-pull', pull)
         middles[pull] = []
+        // Each pane alone, from the bottom of the pile to the top
         for (const pane of [
           'backdrop',
           'shadow',
