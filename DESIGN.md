@@ -2276,6 +2276,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   the page body or stays in it, the focus goes to the button that opened it, unless the press chose another control,
   and a keyboard's focus on the button is brought into the window. Measured in `specimens/popover-focus.test.ts` and,
   by mouse, keyboard and touch, in `tests/site/focus-after-press.spec.ts`.
+- **A row of toggles that is one Tab stop is marked so.** A static specimen's row of check boxes drawn as toggles was a
+  Tab stop for each, and no arrow key moved along it, while its entry's check says the group takes one Tab stop that
+  the arrows walk (`v1-dr-105`, #943). A static specimen has no script of its own, so the element that holds such a row
+  carries `data-roving`, and the specimen host gives every marked row the rule (`walkRovingRows`,
+  `specimens/roving-rows.ts`, as Radix's and Base UI's toggle groups do): one Tab stop, the control that last held the
+  focus or else the first, the arrow keys move along the row and wrap at its ends, Home and End reach its ends, and Enter
+  turns a check box on and off as Space does. A row of radios keeps the browser's own walk and no mark. Measured in
+  `specimens/roving-rows.test.ts` and, in Chromium, Firefox and WebKit, in `tests/site/toggle-group.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
 - **A button that says it opens a panel opens one that is drawn.** The menu bar extra's Steps, Log and Settings buttons
