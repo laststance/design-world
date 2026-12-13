@@ -204,7 +204,7 @@ test('a pull the browser takes back ends at rest, and a move with no pull under 
   expect(phaseShown()).toBe('Resting')
 })
 
-test('a refresh asked to fail keeps the notices and offers Try again, which refreshes once the switch is off', async () => {
+test('a refresh asked to fail keeps the notices, unticks Make the next refresh fail and offers Try again, which refreshes', async () => {
   // Arrange
   await drawSpecimen()
   const failSwitch = container.querySelector<HTMLInputElement>(
@@ -217,10 +217,7 @@ test('a refresh asked to fail keeps the notices and offers Try again, which refr
   })
   press('Refresh')
   waitForTheRefresh()
-  const failed = [phaseShown(), liveWords()]
-  act(() => {
-    failSwitch?.click()
-  })
+  const failed = [phaseShown(), liveWords(), failSwitch?.checked]
   press('Try again')
   waitForTheRefresh()
 
@@ -228,6 +225,7 @@ test('a refresh asked to fail keeps the notices and offers Try again, which refr
   expect(failed).toEqual([
     'Failed',
     'The refresh failed. The notices below are as they were. Try again.',
+    false,
   ])
   expect(phaseShown()).toBe('Refreshed')
 })

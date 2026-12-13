@@ -3136,6 +3136,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
       '@chromium',
       '@chromium',
+      // The lone-state measure: a key of held states of different widths (v1-vl-12)
+      '@chromium',
       '@chromium',
       '@desktop',
       '@desktop',

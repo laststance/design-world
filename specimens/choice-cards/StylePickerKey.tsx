@@ -6,61 +6,13 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
   MARKER_CLASS,
-  NAME_CLASS,
-  NAME_TILE_CLASS,
   SAMPLE_CARD_CHOSEN_CLASS,
   SAMPLE_CARD_CLASS,
   SAMPLE_CARD_FOCUS_CLASS,
   SAMPLE_CARD_HOVER_CLASS,
-  SWATCHES_CLASS,
-  SWATCH_CLASS,
-  VARIANT_CLASS,
 } from './style-class-names.ts'
-import { styleOf, swatchesOf } from './style-model.ts'
-import { PhoneThumb, WideThumb } from './StyleThumbs.tsx'
-
-/** What {@link SampleBody} draws. */
-interface SampleBodyProps {
-  /** The id of the style the sample shows. */
-  readonly id: string
-}
-
-/**
- * Draws the inside of one card held still for the key: the name tile, the swatches and the two thumbnails. It is a
- * picture, so it holds nothing that takes focus.
- *
- * @param props - The id of the style.
- * @returns The sample's parts.
- *
- * @example
- * ```tsx
- * <SampleBody id="marsh-sage" />
- * ```
- */
-function SampleBody({ id }: SampleBodyProps): ReactElement {
-  const style = styleOf(id)
-  return (
-    <>
-      <span className={NAME_TILE_CLASS}>
-        <span className={NAME_CLASS}>{style.name}</span>
-        <span className={VARIANT_CLASS}>{style.variant}</span>
-      </span>
-      <span className={SWATCHES_CLASS}>
-        {swatchesOf(style).map((colour) => (
-          <span
-            className={SWATCH_CLASS}
-            key={colour}
-            style={{ backgroundColor: colour }}
-          />
-        ))}
-      </span>
-      <span className="flex items-start gap-1.5">
-        <WideThumb colours={style.colours} />
-        <PhoneThumb colours={style.colours} />
-      </span>
-    </>
-  )
-}
+import { styleOf } from './style-model.ts'
+import { StyleCardFace } from './StyleCard.tsx'
 
 /** The states of the picker that a reader reaches only by acting, each held still and named. */
 const NAMED_STATES: readonly NamedState[] = [
@@ -71,7 +23,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'A name tile, six swatches and two thumbnails of the same sample content, a page and a phone.',
     sample: (
       <div className={SAMPLE_CARD_CLASS}>
-        <SampleBody id="marsh-sage" />
+        <StyleCardFace style={styleOf('marsh-sage')} />
       </div>
     ),
   },
@@ -82,7 +34,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'The card lifts to a lighter panel. The whole card is the target, not its name.',
     sample: (
       <div className={SAMPLE_CARD_HOVER_CLASS}>
-        <SampleBody id="orchard-warm" />
+        <StyleCardFace style={styleOf('orchard-warm')} />
       </div>
     ),
   },
@@ -93,7 +45,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'The white ring stands round the whole card. The arrow keys move between cards and choose as they go.',
     sample: (
       <div className={SAMPLE_CARD_FOCUS_CLASS}>
-        <SampleBody id="slate-mist" />
+        <StyleCardFace style={styleOf('slate-mist')} />
       </div>
     ),
   },
@@ -104,7 +56,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'A sky border, a tint and a drawn check at the corner, so that the choice is never colour alone.',
     sample: (
       <div className={SAMPLE_CARD_CHOSEN_CLASS}>
-        <SampleBody id="harbour-dusk" />
+        <StyleCardFace style={styleOf('harbour-dusk')} />
         <span className={MARKER_CLASS}>
           <CheckIcon className="size-4" />
         </span>

@@ -737,6 +737,83 @@ test('Escape shuts the style dialog and forgets the choice, and the grid scrolls
   )
 })
 
+/** Where the parts of a style card stand, and how wide it is. */
+interface CardLayout {
+  /** The card's width, in whole px. */
+  readonly widthPx: number
+  /** The left and top of the style's name, each round mark (the swatches) and each thumbnail, from the card's corner. */
+  readonly places: readonly string[]
+}
+
+/**
+ * Reads where the parts of a style card stand from its top left corner: the words of its name, its round marks (the six
+ * swatches and the dot a thumbnail draws) and its two thumbnails.
+ *
+ * @param card - A card of the dialog, or a card of the key.
+ * @returns The card's width and its parts' places, `x,y` in whole px.
+ */
+async function layoutOf(card: Locator): Promise<CardLayout> {
+  return card.evaluate((element) => {
+    const corner = element.getBoundingClientRect()
+    const name = Array.from(element.querySelectorAll('span')).filter(
+      (span) => span.textContent === 'Marsh',
+    )
+    const parts = [
+      ...name,
+      ...element.querySelectorAll('.rounded-full'),
+      ...element.querySelectorAll('.h-20'),
+    ]
+    return {
+      widthPx: Math.round(corner.width),
+      places: parts.map((part) => {
+        const box = part.getBoundingClientRect()
+        return `${String(Math.round(box.left - corner.left))},${String(Math.round(box.top - corner.top))}`
+      }),
+    }
+  })
+}
+
+// Each window the review read the key in: the stage's narrowest, a phone, the stage's tablet, a tablet, a laptop's stage
+// and a laptop
+for (const width of [342, 390, 704, 768, 1024, 1280]) {
+  // protects=a card of the style picker's key is the card of the dialog (`v1-vl-16`); fails_when=the key lays its card out
+  // otherwise (its swatches spread across a card wider than the dialog's, its thumbnails under them), or the two widths drift
+  test(`at ${String(width)} px the key's card at rest stands as the dialog's card of the same style: its name, swatches and thumbnails in the same places, in a card of the same width where its column holds it`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 844 })
+    await openSpecimen(page, STYLE_PAGE)
+    // A classic scroll bar of the dialog's body takes its width from the live cards alone; the layout is what is compared
+    await page.addStyleTag({
+      content:
+        '* { scrollbar-width: none } *::-webkit-scrollbar { display: none }',
+    })
+    const keyCard = page
+      .locator('[aria-labelledby="states-heading"] li')
+      .first()
+      .locator('[inert] > div')
+    const columnPx = Math.round(
+      (
+        await boxOf(
+          page.locator('[aria-labelledby="states-heading"] li').first(),
+        )
+      ).width,
+    )
+
+    // Act
+    const key = await layoutOf(keyCard)
+    await page.getByRole('button', { name: 'Choose a style' }).click()
+    const live = await layoutOf(
+      page.getByRole('dialog').getByRole('radio', { name: 'Marsh Sage' }),
+    )
+
+    // Assert
+    expect(key.places).toEqual(live.places)
+    expect(key.widthPx).toBe(Math.min(live.widthPx, columnPx))
+  })
+}
+
 test('a tap on a style card and on Use this style recolours the preview on a phone @chromium', async ({
   baseURL,
 }) => {

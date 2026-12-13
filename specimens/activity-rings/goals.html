@@ -541,13 +541,13 @@
         </div>
       </div>
     </section>
-    <section class="cell wide">
+    <section class="cell wide keyed">
       <h2 class="state">Pressable</h2>
       <p class="note">
         When the rings open the day in the app, the whole drawing is the target.
         Hover lightens its backdrop, Tab draws a ring, a press darkens it.
       </p>
-      <div class="row">
+      <div class="row four">
         <div class="held">
           <a class="rl" href="#sp-top"
             ><svg
@@ -870,6 +870,21 @@
     align-items: flex-start;
     gap: 16px;
     min-width: 0;
+  }
+  /* The Pressable card measures its own width, so that its key stands four in a row only where four fit */
+  .sp .keyed {
+    container: states / inline-size;
+  }
+  /* A key of four states stands two and two where four do not fit, never three and one (DESIGN.md, "State key") */
+  .sp .row.four {
+    display: grid;
+    align-items: start;
+    grid-template-columns: repeat(2, max-content);
+  }
+  @container states (min-width: 20rem) {
+    .sp .row.four {
+      grid-template-columns: repeat(4, max-content);
+    }
   }
   .sp .ic {
     width: 24px;

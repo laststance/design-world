@@ -60,10 +60,12 @@ export const CLOSE_CLASS =
 export const DIALOG_BODY_CLASS = 'min-h-0 flex-1 overflow-y-auto p-3 sm:p-4'
 
 /**
- * The grid of cards: nine equal cards stand in one column on a phone and in three columns from 768 px, never two by two
- * and one alone (the visual scan of production, finding `v1-scan-P01-1`: two columns left the ninth card alone).
+ * The grid of cards: nine equal cards stand in one column below 1024 px and in three columns from it, never two by two
+ * and one alone (the visual scan of production, finding `v1-scan-P01-1`: two columns left the ninth card alone). Three
+ * columns come only where a card holds its 6 rem column and both thumbnails (301 px): from 768 px they cut the page
+ * thumbnail at the card's edge and hid the phone under the next card (`v1-vl-16`).
  */
-export const GRID_CLASS = 'grid items-start gap-3 md:grid-cols-3'
+export const GRID_CLASS = 'grid items-start gap-3 lg:grid-cols-3'
 
 /** The dialog's foot: Cancel and Use this style. */
 export const DIALOG_FOOT_CLASS =
@@ -74,12 +76,18 @@ export const USE_BUTTON_CLASS =
   'inline-flex h-10 any-pointer-coarse:h-11 min-w-36 items-center justify-center rounded-md bg-neutral-50 px-4 text-sm font-medium text-neutral-950 hover:bg-neutral-200 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /**
- * One card: the whole card is the target. A phone stacks its parts; from 640 px the name and swatches stand in a
- * column of 6 rem beside the thumbnails. The chosen card has a sky border, a tint and a marker, so that choice is
+ * The layout of a card, the live one and the key's alike: a phone stacks its parts; from 640 px the name and swatches
+ * stand in a column of 6 rem beside the thumbnails. The key takes it from here, so that its cards are laid out as the
+ * dialog's are (`v1-vl-16`).
+ */
+const CARD_LAYOUT_CLASS =
+  'relative flex flex-col gap-2 rounded-xl border p-2 text-left text-neutral-100 sm:grid sm:grid-cols-[6rem_minmax(0,1fr)]'
+
+/**
+ * One card: the whole card is the target. The chosen card has a sky border, a tint and a marker, so that choice is
  * never colour alone.
  */
-export const CARD_CLASS =
-  'relative flex cursor-pointer flex-col gap-2 rounded-xl border border-white/15 bg-neutral-900 p-2 text-left text-neutral-100 hover:bg-neutral-800 active:brightness-[0.82] data-checked:border-sky-300 data-checked:bg-sky-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:grid sm:grid-cols-[6rem_minmax(0,1fr)] motion-safe:transition-[filter,background-color]'
+export const CARD_CLASS = `${CARD_LAYOUT_CLASS} cursor-pointer border-white/15 bg-neutral-900 hover:bg-neutral-800 active:brightness-[0.82] data-checked:border-sky-300 data-checked:bg-sky-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]`
 
 /** The name and the swatches of a card. */
 export const CARD_INFO_CLASS = 'flex min-w-0 flex-col gap-2'
@@ -117,19 +125,26 @@ export const PHONE_THUMB_CLASS =
 /** A shape drawn in a thumbnail: it is placed with pixel boxes, never with shares of the frame. */
 export const SHAPE_CLASS = 'absolute'
 
-/** The shared shape of a sample card of the key, without its background colour. */
-const SAMPLE_CARD_BASE_CLASS =
-  'relative flex flex-col gap-2 rounded-xl border border-white/15 p-2 text-neutral-100'
+/**
+ * The width of a card of the key: the live card's at each window width, as the dialog (64 rem at most, 1 rem from each
+ * side of the window, a 1 px border: {@link DIALOG_CLASS}), its body (12 px of padding, 16 from 640 px:
+ * {@link DIALOG_BODY_CLASS}) and its grid (three columns 12 px apart from 1024 px: {@link GRID_CLASS}) make it, and never
+ * wider than the key's column. `tests/site/found-search.spec.ts` holds the two widths together.
+ */
+const SAMPLE_CARD_WIDTH_CLASS =
+  'w-[calc(min(64rem,100vw-2rem)-2px-1.5rem)] max-w-full sm:w-[calc(min(64rem,100vw-2rem)-2px-2rem)] lg:w-[calc((min(64rem,100vw-2rem)-2px-3.5rem)/3)]'
 
-/** A sample card of the key: one card's look, held still, in the width of its sample's column. */
-export const SAMPLE_CARD_CLASS = `${SAMPLE_CARD_BASE_CLASS} bg-neutral-900`
+/** The shared shape of a sample card of the key: the live card's layout in the live card's width, without its colours. */
+const SAMPLE_CARD_BASE_CLASS = `${CARD_LAYOUT_CLASS} ${SAMPLE_CARD_WIDTH_CLASS}`
+
+/** A sample card of the key: one card's look, held still. */
+export const SAMPLE_CARD_CLASS = `${SAMPLE_CARD_BASE_CLASS} border-white/15 bg-neutral-900`
 
 /** A sample card under the pointer: a lighter ground. */
-export const SAMPLE_CARD_HOVER_CLASS = `${SAMPLE_CARD_BASE_CLASS} bg-neutral-800`
+export const SAMPLE_CARD_HOVER_CLASS = `${SAMPLE_CARD_BASE_CLASS} border-white/15 bg-neutral-800`
 
 /** A sample card that the keyboard is on: the white ring. */
 export const SAMPLE_CARD_FOCUS_CLASS = `${SAMPLE_CARD_CLASS} outline-2 outline-offset-2 outline-white`
 
 /** A sample card that is chosen. */
-export const SAMPLE_CARD_CHOSEN_CLASS =
-  'relative flex flex-col gap-2 rounded-xl border border-sky-300 bg-sky-300/10 p-2 text-neutral-100'
+export const SAMPLE_CARD_CHOSEN_CLASS = `${SAMPLE_CARD_BASE_CLASS} border-sky-300 bg-sky-300/10`

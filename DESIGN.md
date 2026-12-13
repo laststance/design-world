@@ -1972,7 +1972,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   component hands the focus on to the part it draws (`specimens/label-presses.ts`); a link to a place gives the focus
   back to itself once the browser has jumped (`keepFocusOnLink` of `specimens/fragment-links.ts`); a header that one at
   a time opens below an open one is held in place while the section above folds (`holdInPlace` of
-  `specimens/summary-place.ts`); a line that a press writes keeps its longest sentence's room (the off canvas State box,
+  `specimens/summary-place.ts`), and where that scroll has nothing to take back, at the page's start where every reader
+  begins, the folded section keeps its room as the removed items below do (the help list's Returns went 88px up on a
+  phone as Delivery times folded, `v1-wd-21`: `foldedAbove` of `specimens/accordion/accordion-model.ts` names the
+  sections a press folds above it, `useHeldRooms` keeps them; `tests/site/accordion-meter-menu-bar.spec.ts` presses,
+  taps and keys from the page's start, which the press sweep never does, since it brings each control to the middle of
+  the window first); a line that a press writes keeps its longest sentence's room (the off canvas State box,
   the cookie answer line, the parcel list's message, the check answers' send box), a mark that stands beside the words
   counted (the one card's refusal took three lines beside its cross where the card kept two, and the Provider choice
   under the card went 20px down as it came, #880), and so does a row that a choice
@@ -2958,6 +2963,12 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
 - A key of four states stands two and two (or four in a row), never three and one: where the shared list's three columns
   from 1024px would leave one card alone, the specimen sets two columns in its own `StateKey.tsx`
   (`lg:[&_ul]:grid-cols-2`). Proof: `tests/site/status-specimens.spec.ts` and `tests/site/applied-filters.spec.ts`.
+  A static key, a row of held states, measures its card (`container: states / inline-size` on the card) and stands all
+  in a row only where they fit: four two and two below it (`.row.four`), five three and two (`.row.five`), three one
+  under another (`.row.three`). Each held box is as wide as its own note ("Rest", "Hover held"), so the read of equal
+  cards, which counts cards of one width, never held such a key: the activity rings' Pressable card stood three and one
+  at 342 and 390px (`v1-vl-12`), as four other keys did. Proof: `readLoneStates` of `tests/site/specimen-fit.ts` reads
+  the boxes of one kind beside every held copy on every specimen page (`tests/site/specimen-fit.spec.ts`).
 - A specimen that has states (hover, focus, press, off, open, a chosen item) carries a key that names each of them, and
   only them: a state it does not have is not in the key (a page with no check box names no check-box state), and the key
   stands under the stage, not in a sentence (`tests/site/reading-progress.spec.ts`, `bulk-action-bar.spec.ts`,
@@ -2969,7 +2980,12 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   and a Tile layout that showed one picture. A shared key is a function of the variant's part (`wellStatesOf` of
   `specimens/image-well/well-states.tsx`), and a card, a picture or a layout in a sample is the live one: the thumbnail
   of Dusk is the harbour that the live card draws, and a Tile swatch repeats its picture. Proof:
-  `tests/site/key-samples.spec.ts`.
+  `tests/site/key-samples.spec.ts`. A sample of a card takes the live card's layout class and draws its face with the
+  live card's own component, in the live card's width where its column holds it: the style picker's key drew its cards
+  in a column 588px wide with the swatches spread across it and the thumbnails under them, where the dialog's card packs
+  its name and swatches in a column of 6rem beside the thumbnails (`v1-vl-16`: `CARD_LAYOUT_CLASS` and
+  `SAMPLE_CARD_WIDTH_CLASS` of `specimens/choice-cards/style-class-names.ts`, `StyleCardFace`; proof:
+  `tests/site/found-search.spec.ts` compares the places of a key card's parts with the dialog's at six widths).
 
 ### Check cards
 
