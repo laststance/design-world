@@ -3000,6 +3000,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'buttons-specimens.spec.ts': Array.from({ length: 2 }, () => '@chromium'),
     'chart-reading.spec.ts': Array.from({ length: 2 }, () => '@chromium'),
     'context-menu.spec.ts': ['@chromium'],
+    'cookie-choices-hold-the-page.spec.ts': ['@desktop'],
     'data-grid.spec.ts': ['@desktop'],
     'data-table.spec.ts': ['@desktop'],
     // The page decision's scrollspy: a wheel and the keyboard are a desktop's, a finger's swipe is Chromium's DevTools
