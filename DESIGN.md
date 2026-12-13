@@ -1776,7 +1776,7 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   title, which opens the entry's page on the same variant (`?variant=<id>`). The band takes none of the specimen's room:
   it stands after the specimen, so the specimen keeps its place, its first Tab stop and its window, and a short static
   sample ends 76px above the window's foot, so that the pill stands in the first window. The band is a `nav` named
-  "Design World", so that axe finds the page's content in landmarks.
+  "Design World".
   - **The pill lies over no layer of the specimen, and where both cannot be seen the layer wins** (#886). The band is
     drawn in the page's flow, under every layer of the specimen, so that no dialog, sheet or bar fixed to the window ever
     has the pill drawn or pressed over one of its controls. And it leaves the page (`hidden`, so no Tab stop and no
