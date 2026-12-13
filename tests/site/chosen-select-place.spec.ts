@@ -25,7 +25,7 @@ const LANGUAGE_NAMES = ['English', 'Japanese', 'Spanish'] as const
  */
 async function topAfterNextFrame(element: Locator): Promise<number> {
   return element.evaluate(
-    (node) =>
+    async (node) =>
       new Promise<number>((resolve) => {
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {

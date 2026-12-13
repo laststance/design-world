@@ -1122,9 +1122,12 @@ async function sectionsColumnCue(page: Page): Promise<SectionsColumnCue> {
         fade.pointerEvents === 'none'
       )
     }
+    const footFade = drawn('::after')
     const foot = column.getBoundingClientRect().bottom
-    const fadeTop =
-      foot - Number.parseFloat(getComputedStyle(column, '::after').height)
+    // A fade that is not drawn covers nothing
+    const fadeTop = footFade
+      ? foot - Number.parseFloat(getComputedStyle(column, '::after').height)
+      : foot
     const wordsUnderFootFade = [...column.querySelectorAll('a')]
       .filter((link) => {
         const range = document.createRange()
@@ -1136,7 +1139,7 @@ async function sectionsColumnCue(page: Page): Promise<SectionsColumnCue> {
     return {
       holdsMore: column.scrollHeight - column.clientHeight > 1,
       topFade: drawn('::before'),
-      footFade: drawn('::after'),
+      footFade,
       wordsUnderFootFade,
     }
   })
