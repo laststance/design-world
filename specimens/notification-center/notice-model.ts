@@ -276,6 +276,42 @@ export function canPanelTakeEscape({
   return isEscape && !isSettingsOpen && !isTooltipShowing
 }
 
+/** The reason Base UI gives when a tooltip opens because its control took the keyboard's focus. */
+const FOCUS_OPENING = 'trigger-focus'
+
+/**
+ * Tells whether a header control's tooltip is opening on a focus that the reader did not move. The settings dialog hands
+ * the focus back to its control once its own elements have left the page, so that focus comes from no element; a tooltip
+ * opened then would take the reader's next Escape, and the panel would need two more to close (#946). A focus the reader
+ * moves with Tab comes from the control before it, and a hover is no focus: both still open the tooltip.
+ *
+ * Each header control asks it when its tooltip is about to open, and cancels the opening when it says yes.
+ *
+ * @param opening - Whether the tooltip is opening, Base UI's reason and the event that moved it.
+ * @returns Whether the opening comes from a handed-back focus, which the control cancels.
+ *
+ * @example
+ * ```ts
+ * isOpeningOnHandedBackFocus({ isOpening: true, reason: 'trigger-focus', event: new FocusEvent('focus') }) // => true
+ * ```
+ */
+export function isOpeningOnHandedBackFocus({
+  isOpening,
+  reason,
+  event,
+}: {
+  readonly isOpening: boolean
+  readonly reason: string
+  readonly event: Event
+}): boolean {
+  return (
+    isOpening &&
+    reason === FOCUS_OPENING &&
+    'relatedTarget' in event &&
+    event.relatedTarget === null
+  )
+}
+
 /** What a row tells the panel when its removal control is pressed: whether a pointer pressed it, and how tall the row was. */
 export interface RowRemoval {
   /** Whether a mouse, a pen or a finger pressed the control (a click with a detail above 0); the keyboard's press is none. */

@@ -352,6 +352,50 @@ test.describe('with a keyboard in a laptop window', () => {
       expect(Math.abs((await keysTop(page)) - before)).toBeLessThanOrEqual(1)
     },
   )
+
+  test(
+    'after Edit is closed by Escape, Alt and F give File the focus, and the arrows walk its items without scrolling the page (#948)',
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await openSpecimen(page)
+      const edit = page.getByRole('button', { name: 'Edit', exact: true })
+      const file = page.getByRole('button', { name: 'File', exact: true })
+      await edit.focus()
+      await page.keyboard.press('Enter')
+      await expect(edit).toHaveAttribute('aria-expanded', 'true')
+      await page.keyboard.press('Escape')
+      await expect(edit).toHaveAttribute('aria-expanded', 'false')
+      const scrollBefore = await page.evaluate(() => window.scrollY)
+      const walk: string[] = []
+      const noteFocus = async (): Promise<void> => {
+        walk.push(
+          await page.evaluate(
+            () =>
+              document.activeElement?.getAttribute('data-item-id') ??
+              document.activeElement?.getAttribute('data-menu') ??
+              'none',
+          ),
+        )
+      }
+
+      // Act
+      await page.keyboard.press('Alt+KeyF')
+      await expect(file).toHaveAttribute('aria-expanded', 'true')
+      await noteFocus()
+      // Each arrow of the walk, then where the focus stands
+      for (const key of ['ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp']) {
+        await page.keyboard.press(key)
+        await noteFocus()
+      }
+
+      // Assert
+      expect(walk).toEqual(['file', 'new', 'open', 'new', 'print'])
+      await expect(page.locator('[aria-expanded="true"]')).toHaveCount(1)
+      await expect(page.locator('[data-highlighted="true"]')).toHaveCount(1)
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore)
+    },
+  )
 })
 
 test.describe('on a touch phone', () => {
