@@ -197,26 +197,28 @@
       var(--header-height) + var(--space-8) + var(--space-64) + var(--space-16)
     );
   }
-
-  /* The band sticks inside the reading part, and on a phone the page's foot under that part is taller than the window
-     below the band: the part's end pushed the band up behind the top bar, its pills faint through the glass and deaf to
-     a tap there (#883). While it is pushed up it is gone whole (`data-band-gone`, `decision-contents.ts`), and the
-     foot takes the presses. */
-  [data-decision-page] .decision-contents-row[data-band-gone] {
-    visibility: hidden;
-    opacity: 0;
-  }
 }
 
-@media (width < 64rem) and (prefers-reduced-motion: no-preference) {
-  /* Going, the band fades and stays in reach until its fade is over; coming back, it is in reach at once. */
-  [data-decision-page] .decision-contents-row[data-band-gone] {
+/* The column and the band each stick inside the reading part, and where the page's foot under that part is taller than
+   the window below the box, the part's end pushed the box up behind the top bar: on a phone the band's pills faint
+   through the glass and deaf to a tap there (#883), at 1280px the column's title and first links (#981). While a box is
+   pushed up it is gone whole (`data-gone`, `decision-contents.ts`), and the foot takes the presses. */
+[data-decision-page]
+  :is(.decision-contents, .decision-contents-row)[data-gone] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Going, the box fades and stays in reach until its fade is over; coming back, it is in reach at once. */
+  [data-decision-page]
+    :is(.decision-contents, .decision-contents-row)[data-gone] {
     transition:
       opacity var(--dur-leave) ease-out,
       visibility 0s linear var(--dur-leave);
   }
 
-  [data-decision-page] .decision-contents-row {
+  [data-decision-page] :is(.decision-contents, .decision-contents-row) {
     transition:
       opacity var(--dur-answer) ease-out,
       visibility 0s;
