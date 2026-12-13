@@ -197,6 +197,7 @@ export function isPushedUp(boxTop: number, stuckTop: number): boolean {
  * @param browserWindow - The window that scrolls.
  */
 function showStuckContentsWholeOrNone(browserWindow: Window): void {
+  // The column and the band each, of which a width draws one
   for (const box of browserWindow.document.querySelectorAll(STUCK_CONTENTS)) {
     // A box that is not drawn at this width stands nowhere
     if (box.getClientRects().length === 0) {

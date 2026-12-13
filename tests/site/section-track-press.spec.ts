@@ -142,6 +142,7 @@ for (const { width, by } of PRESSES) {
     ...DECISION_ADDRESSES.filter(() => width <= WIDEST_DECISION_TRACK_PX),
     ...PAGES_WITH_A_TRACK,
   ]
+  // Each page that draws a track at this width
   for (const address of addresses) {
     // protects=a press on a pill of a section track goes to that pill's part wherever on the pill it lands (#989, the
     // reviews' v1-wd-400: at 390px in Chromium and Firefox a tap on "Sections folded" at x 318 gave its click to the list,

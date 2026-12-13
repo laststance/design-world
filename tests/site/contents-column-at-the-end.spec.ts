@@ -63,6 +63,7 @@ async function isAtThePageEnd(page: Page): Promise<boolean> {
 
 // Each decision page and each window is a test of its own
 for (const address of DECISION_ADDRESSES) {
+  // Each window at which the column stands beside the article
   for (const { width, height } of WINDOWS) {
     // protects=the column that says where the reader is never hangs part behind the top bar at the page's end (#981,
     // the reviews' v1-mi-403: at 1280px its top stood at -93px under a bar of 0..64px in the three engines, its title and

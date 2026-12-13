@@ -110,6 +110,7 @@ for (const width of WIDTHS) {
       })
       moves.push(`${wait} Start ${String(move)}`)
     }
+    // Each card again, once its run is over: its button says Run again
     for (const { wait, button } of TIMED_CARDS) {
       const card = piece.locator(`[data-wait="${wait}"]`)
       await expect(card).toHaveAttribute('data-phase', 'done')
