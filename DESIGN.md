@@ -3841,7 +3841,12 @@ no list of exceptions kept in a test.
   review found 135 static files with a live copy of a hover or a press while only `is-focus` was read
   (`pr218-wd-101`, `pr218-dr-101`, `pr242-wd-103`). Tests: `specimen-rules.test.ts` (every static specimen, every held
   class, proved on a copy of each kind), and the walk of `tests/site/specimen-keyboard.spec.ts`, which fails on a Tab stop
-  inside any held class and inside any `aria-hidden` box (a key's sample too).
+  inside any held class and inside any `aria-hidden` box (a key's sample too). **A held row is a picture whole:** a row
+  that copies a live row beside it to hold one option's state on ("Tab to the first row for the real ring; the second
+  row holds it on") is `inert` itself, its other options with it, since a press on one of them changes what the row
+  holds (Small stayed ringed while Medium was chosen; the review of version 1, `v1-vl-104`, #944). Test:
+  `specimen-rules.test.ts` names each live control of a row whose children have the shape of a sibling row's, proved on
+  a page built wrong for it.
 - **Every control answers a mouse.** With a mouse, each operable control of a specimen (a button, a summary, a link
   with an address, a tab, a menu item, an option, a switch, an interactive grid header, row, cell or tree item, and the
   label that draws a check box or a radio) shows
