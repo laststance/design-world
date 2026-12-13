@@ -2097,6 +2097,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   What a reader types into the line is the one thing that cannot be reserved. The States key, and the
   button that was pressed, are measured against the page's heading before and after every press, at 342, 390, 768 and
   1280px: `tests/site/press-keeps-place.spec.ts`.
+- **A control whose words change with its state stands first in its box** (`v1-mi-401`, #979). A summary that holds
+  "Show more" after a cut text put "Show less" 24 to 48px higher, where the cut text had stood, once the text opened
+  under it: the press sweep reads the summary's box, whose top held, and not the words inside it. The words stand on the
+  box's first row in both states, and the summary's stretched `::after` makes the open text its own to press, so that a
+  second press at the same point closes it. Proof: `tests/site/text-truncation-specimen.spec.ts` presses twice at one
+  point at 342, 390 and 1280px.
 - **A part that arrives and a part that leaves cross-fade.** A strip that a press closes and the slot that takes its
   place (`banner--legal-strip-dismiss`) fade over 200ms on `opacity` and `visibility` under `no-preference` (the
   strip stays drawn while it fades and is `inert` from the first frame) and swap in one frame under `reduce`; the
@@ -2954,7 +2960,11 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   selected, drew no selection (`pr608-dr-105`: the live input's `::selection` and the sample's selected words take one
   pair of colours, `SELECTED_TEXT_CLASS`); the social login's pinned Email box set its word at the top of its 48px box
   where the live input centres it (`pr608-vl-106`). Proof: `tests/site/states-match-their-words.spec.ts` sets the live
-  part in the state and reads the sample beside it.
+  part in the state and reads the sample beside it. The take-over key drew Cancel from a bright copy in Agent finished,
+  Took control and Stopped, where the live job dims it (`v1-dr-401`, #985: the sample takes `CANCEL_CLASS` and the job's
+  own `data-disabled`), and the Fitts's law key's Target shown drew no dashed line where its words name one (`v1-vl-404`,
+  #980: the board's own `GuideLine` draws it). Proof: `tests/site/visibility-of-system-status-specimens.spec.ts` sets
+  the live job in each state and reads its Cancel beside the sample's, and `tests/site/fitts-law-specimens.spec.ts`.
 - A key of four states stands two and two (or four in a row), never three and one: where the shared list's three columns
   from 1024px would leave one card alone, the specimen sets two columns in its own `StateKey.tsx`
   (`lg:[&_ul]:grid-cols-2`). Proof: `tests/site/status-specimens.spec.ts` and `tests/site/applied-filters.spec.ts`.
@@ -4377,6 +4387,16 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   text for a screen reader) on every specimen page, its computed size times the scale of its drawing (the screen matrix of an
   SVG, the `transform` and `scale` above an HTML element), at the four widths, and is proved on a page that is wrong in
   each way.
+- **A label of a drawing ends inside the drawing, clear of the part it names** (`v1-mi-402`, #980). An SVG label set by
+  where it starts runs past the `viewBox` or over a target once its words are longer than the room left ("the edge stops
+  the po"). A label near a drawing's edge ends at a place given inside it (`text-anchor: end`), before the edge and the
+  part it names. Proof: `tests/site/fitts-law-specimens.spec.ts` reads each label's box against the `viewBox` and the
+  target at 342, 390, 768 and 1280px.
+- **A sample of where a line can break breaks there at every width of the stage** (`v1-mi-404`, #982). A box of Korean
+  text 8rem wide held "새로운 기능을 지금" whole on a phone's stage, so `keep-all` showed no difference. The box is as
+  wide as a few words in `em`, so that a line runs out inside a word at every width, and its lines wrap as they fill
+  (`text-wrap: wrap`): the page's `pretty` had WebKit break it into seven lines of two syllables. Proof:
+  `tests/site/word-break-specimen.spec.ts` reads the lines of both boxes at 342, 390, 704 and 1280px.
 - **A press on a control that only a hover opened holds what the hover opened** (the E2E failure of
   `specimen-feedback.spec.ts` on `floating-navbar--inset-blurred-bar`: "its press looks like its hover or like rest"). The
   link "Build" had a press (`active:brightness-[.82]`), but the panel it stands in was gone by then: a mouse that
