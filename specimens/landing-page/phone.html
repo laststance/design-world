@@ -209,6 +209,16 @@
   .sp .w {
     display: none;
   }
+  /* The screen's bottom scroll padding is the dock's own inset (0), not the document's 64px: Chromium and WebKit scroll
+     a focused control out of a scroller's bottom padding, and Start free in the dock stuck at the screen's foot stands
+     inside it, so a Tab or a press on it scrolled the page on (#959). A stop of the page over the dock comes in 64px
+     up, as it did, by its own scroll margin. */
+  .sp .phone {
+    scroll-padding-bottom: 0;
+  }
+  .sp .phone :is(a, button, summary, input, select, textarea):not(.dock *) {
+    scroll-margin-bottom: 64px;
+  }
   .sp .phone {
     position: relative;
     justify-self: center;

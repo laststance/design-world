@@ -331,9 +331,14 @@
     outline-offset: 2px;
   }
 
+  /* The article's top scroll padding is the rail's own inset (0), not the document's 64px: Chromium and WebKit scroll a
+     focused control out of a scroller's top padding, and the links of the stuck rail stand 11 to 13px under the
+     article's top, so a Tab or a press on one took the scrolled article back up (#959). A section a link leads to still
+     lands 64px down, under the rail, by its own scroll margin. */
   .sp .doc {
     height: 22rem;
     overflow: auto;
+    scroll-padding-top: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
@@ -373,6 +378,7 @@
   .sp .sec {
     min-height: 11rem;
     padding: 12px 0;
+    scroll-margin-top: 64px;
   }
   .sp .s4 {
     min-height: 15rem;

@@ -3209,6 +3209,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       ...Array.from({ length: 4 }, () => '@desktop'),
       '@firefox',
     ],
+    'stuck-bars.spec.ts': ['@desktop', '@desktop'],
     'systems.spec.ts': ['@desktop'],
     'ten-foot-ui.spec.ts': [
       '@desktop',
