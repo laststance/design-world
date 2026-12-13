@@ -53,9 +53,10 @@ function countLineFor(count: number): string {
   return Array.from(
     content.matchAll(/counter\(shown(?:, ([\w-]+))?\)|'([^']*)'/gu),
   )
-    .map(([, style, text]) =>
-      // A plain counter writes the number, a counter with a style its word, and a string itself
-      text ?? (style === undefined ? String(count) : wordOf(style, count)),
+    .map(
+      ([, style, text]) =>
+        // A plain counter writes the number, a counter with a style its word, and a string itself
+        text ?? (style === undefined ? String(count) : wordOf(style, count)),
     )
     .join('')
 }
