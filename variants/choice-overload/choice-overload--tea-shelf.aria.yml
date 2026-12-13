@@ -48,8 +48,8 @@
     - text: Peach
     - radio "Lapsang"
     - text: Lapsang
-    - radio "Nettle"
-    - text: Nettle
+    - radio "Mint green"
+    - text: Mint green
     - radio "Darjeeling"
     - text: Darjeeling
     - radio "Genmaicha"
@@ -62,8 +62,8 @@
     - text: Ceylon
     - radio "Hojicha"
     - text: Hojicha
-    - radio "Rosehip"
-    - text: Rosehip
+    - radio "Smoked"
+    - text: Smoked
     - radio "Pu-erh"
     - text: Pu-erh
   - paragraph: Every blend asks to be compared with twenty-three others. The reader scans, doubts and may leave without choosing.

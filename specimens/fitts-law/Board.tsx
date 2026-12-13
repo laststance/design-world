@@ -18,6 +18,55 @@ import {
 } from './fitts-model.ts'
 import type { FittsAction, FittsState } from './fitts-model.ts'
 
+/** A point of a board, in hundredths of its side from its top left corner. */
+interface BoardPoint {
+  readonly x: number
+  readonly y: number
+}
+
+/**
+ * The dashed line from Start to the target, which shows the distance the law is about. It lies under Start and the
+ * target, across the whole board, in the board's own hundredths.
+ *
+ * The board draws it while a target shows, and the state key's Target shown sample draws the same line, so that the
+ * picture of the state cannot drift from the board (#980).
+ *
+ * @param props - Where the line starts (Start's centre) and where it ends (the target's centre).
+ * @returns The line, in a drawing that takes no press.
+ *
+ * @example
+ * ```tsx
+ * <GuideLine from={START_CENTRE} to={trial.placement} />
+ * ```
+ */
+export function GuideLine({
+  from,
+  to,
+}: {
+  readonly from: BoardPoint
+  readonly to: BoardPoint
+}): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 size-full"
+      preserveAspectRatio="none"
+      viewBox="0 0 100 100"
+    >
+      <line
+        className={GUIDE_LINE_CLASS}
+        stroke="currentColor"
+        strokeDasharray="5 5"
+        vectorEffect="non-scaling-stroke"
+        x1={from.x}
+        x2={to.x}
+        y1={from.y}
+        y2={to.y}
+      />
+    </svg>
+  )
+}
+
 /** What {@link Board} draws and what it reports. */
 interface BoardProps {
   /** The state: which target is on show, and where. */
@@ -80,23 +129,7 @@ export function Board({ state, dispatch, startRef }: BoardProps): ReactElement {
         Parcel desk
       </p>
       {trial === null ? null : (
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 size-full"
-          preserveAspectRatio="none"
-          viewBox="0 0 100 100"
-        >
-          <line
-            className={GUIDE_LINE_CLASS}
-            stroke="currentColor"
-            strokeDasharray="5 5"
-            vectorEffect="non-scaling-stroke"
-            x1={START_CENTRE.x}
-            x2={trial.placement.x}
-            y1={START_CENTRE.y}
-            y2={trial.placement.y}
-          />
-        </svg>
+        <GuideLine from={START_CENTRE} to={trial.placement} />
       )}
       <button
         aria-disabled={isRunning}
