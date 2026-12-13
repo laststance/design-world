@@ -145,8 +145,63 @@ const agentLink = connectYourAgentLink(catalog)
       padding-inline-end: var(--space-12);
       overflow-y: auto;
       overscroll-behavior: contain;
+      /* A row that the keyboard brings into view stops clear of the fade at that edge */
+      scroll-padding-block: var(--space-40);
       border-block-end: 0;
       border-inline-end: 1px solid var(--line);
+    }
+
+    /* The sign that more rows lie beyond an edge of the column (DESIGN.md, "A scroll area shows that more lies beyond its
+       edge"): at 844 by 390 the column ended flush on About, with "Connect your agent" wholly under the window's foot
+       (#952). Each fade is the column's own first or last item, stuck to its edge and pulled out by its padding, and
+       takes back its height with a negative margin, so that no row moves for it. It is drawn on the menu's ground, has
+       no solid part and is 40px, about twice the 20px between the words of two rows, so that wherever the column stands
+       the words of a row are in it, faded and still seen. The column's own scroll draws them (a scroll timeline, as the
+       section track's fades in theme.css): the foot's goes over the last 16px the column moves and the top's comes in
+       over the first 16px, and a column whose rows all fit scrolls nowhere and draws neither. Longhands, not the
+       `animation` shorthand: the build's minifier folds a shorthand and its `animation-timeline` into one that no
+       browser reads. */
+    .menu-top::before,
+    .menu-top::after {
+      display: block;
+      position: sticky;
+      z-index: 1;
+      height: var(--space-40);
+      content: '';
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Each fade's animation is written in its own rule, beside its timeline. */
+
+    .menu-top::before {
+      top: calc(-1 * var(--space-8));
+      margin-block-end: calc(-1 * var(--space-40));
+      background: linear-gradient(to bottom, var(--bg), transparent);
+      animation-name: row-start-fade;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0 var(--space-16);
+    }
+
+    .menu-top::after {
+      bottom: calc(-1 * var(--space-8));
+      margin-block-start: calc(-1 * var(--space-40));
+      background: linear-gradient(to top, var(--bg), transparent);
+      animation-name: row-end-fade;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(nearest block);
+      animation-range: calc(100% - var(--space-16)) 100%;
+    }
+  }
+
+  /* A browser that cannot tie an animation to a scroll runs the fades' animations at once and holds their ends: the
+     top's would stand over Decisions at rest. There neither is drawn (the foot's ends at nothing), as the section track's. */
+  @supports not (animation-timeline: scroll()) {
+    .menu-top::before {
+      visibility: hidden;
     }
   }
 

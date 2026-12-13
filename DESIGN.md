@@ -2058,8 +2058,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `preventScroll` said once a real click came first, and Clear note dropped 173px under a mouse and 241px under a
   finger, #850); and a hold that keeps a pressed header under the pointer ends at a scroll it did not make, since at
   the page's top, where it cannot take the fold back, it ran its 90 frames and pulled every later scroll back (the
-  accordion's next header stayed low, and its own press lifted it 43px in WebKit on Linux, #850); and a part that slides
-  out of sight goes out of sight with its slide's last frame, its `visibility` turning in the same transition, never on
+  accordion's next header stayed low, and its own press lifted it 43px in WebKit on Linux, #850); and a choice that
+  writes into a part above its control holds the control where it stood (`holdInPlace` of `specimens/summary-place.ts`,
+  called from the control's change), as Chromium's and Firefox's scroll anchoring hold it and WebKit, which has none, did
+  not: the chip a language writes wrapped the advanced search's applied filters onto one more row at 390px in every
+  engine, and the Language select went 54px down in WebKit alone (#951, `tests/site/chosen-select-place.spec.ts`); and a
+  part that slides out of sight goes out of sight with its slide's last frame, its `visibility` turning in the same transition, never on
   a timer of the slide's length, which an engine may run after the slide has ended (the phone's off canvas panel stood
   slid out but drawn, and its Close rested 256px to the side in Firefox, #869). Test:
   `tests/site/specimen-presses.spec.ts`, every
@@ -3955,7 +3959,11 @@ no list of exceptions kept in a test.
   `popovertarget`) or is plainly a picture: inside an `aria-hidden` box or a `role="img"` drawing, with nothing in it
   that takes the focus, no hover, no press and no button's fill (Product page's wireframe draws its "Add to cart" region
   with the dashed edge of every region; Picture in picture's cross is part of the drawn player, and the switch's "Closed
-  with its cross" is its press). The models are `ascender--lines` (a typographic concept: the height of a
+  with its cross" is its press). A drawn button beside one that works works too, and an answer does what its words say:
+  the scrim's sample dialog drew a red Delete that took no press beside a Cancel that closed it (#950: Delete is a label
+  of the dialog's box now, as Cancel is), and Modal's Confirmation said the file moves to the bin while its Delete only
+  closed the dialog, six files still listed (#949: the file leaves the list, its room kept, the count follows and a line
+  under the list offers Undo; `tests/site/scrim-dialog.spec.ts`, `tests/site/specimens.spec.ts`). The models are `ascender--lines` (a typographic concept: the height of a
   box round the ink, shorter than the ink or as tall) and `additive-colour--states` (a colour concept: three emitters,
   added by the screen blend in the swatch beside them). Test: `specimens/operable-specimens.test.ts` counts the entries
   with no specimen whose recorded tree lists a control, whose static markup holds an element that takes the focus, or
@@ -4551,7 +4559,10 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   The site's own pages hold to it as well, and a fade there is judged by what it covers, not by being drawn: a fade of the
   box's own ground shows only through the letters under it, so it is about twice the gap between the letters of two
   items and has no solid part, so that wherever the box stands an item's letters are in it, faded and still seen (the
-  section track, 64px: "Section track", #811; the search dialog's lists, 64px: "Search"). A code block whose line is
+  section track, 64px: "Section track", #811; the search dialog's lists, 64px: "Search"; the menu's sections column on a
+  phone on its side, 40px, about twice the 20px between the words of two of its rows, at its foot and, once it has
+  moved, at its top: at 844 by 390 it ended flush on About with "Connect your agent" wholly under the window's foot,
+  #952, `components/MobileNav.astro`, `tests/site/page-tree.spec.ts`). A code block whose line is
   longer than its box fades its text over 64px at each edge that holds more, by a mask on the box tied to its own scroll
   (`pre.astro-code > code`, `theme.css`); the copy button still copies the whole line. A mask cuts what the box paints,
   its focus ring too, so the focused box keeps the 2px band of the ring's white out of the fade (four strips of the mask

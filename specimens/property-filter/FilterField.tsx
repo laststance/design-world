@@ -1,6 +1,8 @@
 import { Field } from '@base-ui/react/field'
 import type { ReactElement } from 'react'
 
+import { holdInPlace } from '../summary-place.ts'
+
 import {
   DATE_FIELD_CLASS,
   DATE_HINT_CLASS,
@@ -75,7 +77,8 @@ function DateControl({
 /**
  * The control of one field: a native select for the language, and an input of the right type for the others. A number
  * takes whole numbers with a stepper, a date opens the browser's own calendar, a text field turns off the browser's
- * guesses.
+ * guesses. A choice in the select holds the select under the reader's pointer while the applied filters above it grow
+ * ({@link holdInPlace}).
  *
  * @param props - The field and its value.
  * @returns The control, inside the field that {@link FilterField} draws.
@@ -93,6 +96,9 @@ function FieldControl(props: FilterFieldProps): ReactElement {
       <Field.Control
         className={className}
         onChange={(event) => {
+          // The chip the choice writes may wrap the applied filters above onto one more row: the select stays where it
+          // stood, as Chromium's and Firefox's scroll anchoring keep it and WebKit, which has none, did not (#951)
+          holdInPlace(event.currentTarget)
           onChange(spec.name, event.currentTarget.value)
         }}
         render={

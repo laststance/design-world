@@ -8,9 +8,9 @@
     <section class="cell wide">
       <h2 class="state">Rest, behind a dialog</h2>
       <p class="note">
-        The scrim dims the page and blocks the pointer. Click the dark area or
-        Cancel to close, or untick the box. It dims and blocks; it does not trap
-        the keyboard.
+        The scrim dims the page and blocks the pointer. Click the dark area,
+        Cancel or Delete to close, or untick the box. It dims and blocks; it
+        does not trap the keyboard.
       </p>
       <label class="opt"
         ><input id="sc-open" type="checkbox" checked />Dialog open</label
@@ -34,7 +34,7 @@
           <b>Delete invoice 1041?</b><span>It leaves every report.</span
           ><span class="acts"
             ><label class="fake" for="sc-open">Cancel</label
-            ><span class="fake hot">Delete</span></span
+            ><label class="fake hot" for="sc-open">Delete</label></span
           >
         </div>
       </div>
@@ -450,7 +450,6 @@
   .sp .hot {
     border-color: #ff9b9b;
     color: #ff9b9b;
-    cursor: default;
   }
   .sp .mini2 {
     min-height: 176px;
