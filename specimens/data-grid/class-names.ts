@@ -37,10 +37,13 @@ export const COLUMN_CHOICE_CLASS =
 /**
  * The scroller that is the grid: it scrolls inside itself, down and sideways, so that the page does not. Its corners are
  * square: a round corner clips the select-all box and the last handle, which stand in the corners, and takes pixels from
- * their 44 by 44 px targets.
+ * their 44 by 44 px targets. Its top scroll padding is the header's own inset (0), not the document's 64px: Chromium and
+ * WebKit scroll a focused control out of a scroller's top padding, and the select-all box of the stuck header stands 1px
+ * under the grid's top, so a Tab or a press on it took the scrolled rows back up (#959). The `!` is needed: the
+ * document's rule stands outside Tailwind's layers.
  */
 export const SCROLLER_CLASS =
-  'relative h-[26rem] max-w-full touch-manipulation overflow-auto border border-white/15 bg-neutral-950'
+  'relative h-[26rem] max-w-full touch-manipulation overflow-auto scroll-pt-0! border border-white/15 bg-neutral-950'
 
 /**
  * The anchor of the fade at the scroller's right edge: a box of no size at the far end of the header, which sticks to the
@@ -81,8 +84,13 @@ export const HEADER_PLAIN_CLASS = 'cursor-default'
 /** The edge of the last pinned column: a brighter line shows that the rest scrolls under it. */
 export const PINNED_EDGE_CLASS = 'border-r-2 border-r-white/40'
 
-/** The area of the grid under the header: as tall as all the rows, with each row placed in it. */
-export const BODY_CLASS = 'relative'
+/**
+ * The area of the grid under the header: as tall as all the rows, with each row placed in it. A focus that the browser
+ * scrolls to (the Tab into the grid's current cell, a script's focus) brings a cell in 64px down, under the 45px header
+ * and never behind it, as the document's 64px brought it before the grid's own top padding went to 0: the same room, so
+ * a cell lands where it did.
+ */
+export const BODY_CLASS = 'relative [&_*]:scroll-mt-16'
 
 /** Where a row of a record stands in the body: at its place from the top, from the left edge. */
 export const ROW_PLACE_CLASS = 'absolute left-0'

@@ -79,6 +79,21 @@ export const PACK_STICKY_HEADER_CLASS =
 export const PACK_STICKY_TOOLBAR_CLASS =
   'sticky top-0 z-20 flex h-14 items-center gap-2 bg-neutral-950'
 
+/**
+ * The scroll area under the sticky toolbar: its top scroll padding is the toolbar's own inset (0), not the document's
+ * 64px. Chromium and WebKit scroll a focused control out of a scroller's top padding, and the search field of the stuck
+ * toolbar stands 8px under the area's top: a Tab, a press or a tap on it took the scrolled list back to its top (#959).
+ * The `!` is needed: the document's rule stands outside Tailwind's layers.
+ */
+export const PACK_STICKY_SCROLLER_CLASS = 'scroll-pt-0!'
+
+/**
+ * The rows under the sticky toolbar and header: a focus brings a row in 64px down, the room the document's 64px gave it
+ * before the area's own top padding went to 0 ({@link PACK_STICKY_SCROLLER_CLASS}), so a row lands where it did. It
+ * holds the rows in a box of no layout of its own (`contents`).
+ */
+export const PACK_STICKY_ROWS_CLASS = 'contents [&_*]:scroll-mt-16'
+
 /** The sort button of a header: the word "Name" and an arrow, which takes 2px less room on its side than the word does. */
 export const PACK_SORT_CLASS =
   'inline-flex h-10 any-pointer-coarse:h-11 items-center gap-1 rounded-md pl-2 pr-1.5 text-xs font-semibold tracking-wide text-neutral-200 uppercase hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'

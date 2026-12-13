@@ -1818,7 +1818,16 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   took out the one Firefox alone had). Two specimens whose stop is taller than a laptop's window (a table's scrolling
   region of 553px, a phone's screen of 544px: `comparison-table/plans.html`, `landing-page/phone.html`) set
   `html { scroll-padding-block: 64px }` in their own style, the same 64px. `tests/site/specimen-keyboard.spec.ts` holds
-  it: every stop lies inside the window.
+  it: every stop lies inside the window. A box with a bar stuck at its top or its foot is the one exception (#929,
+  #959): its scroll padding on that side is the bar's own inset, since a browser scrolled a stuck bar's control out of
+  the 64px and the page went back under the bar, and a stop the bar could cover takes the rest of the 64px on that
+  side as its scroll margin (`scroll-margin-top` under a top bar, `scroll-margin-bottom` over a foot bar: 64px less the
+  bar's inset), so that it comes in where it did. A larger margin is a larger band, and a band over 64px scrolls the
+  page for a stop in view (the next rule). Two boxes keep the 64px for now (#959): with the padding changed at all,
+  WebKit's Tab scrolled a stop that stood at the band's edge, the confirmation page's Roadmap 44px and the docs' code
+  block 52px.
+  `tests/site/stuck-bars.spec.ts` reads the box's `scrollTop` before and after a Tab and a Shift+Tab on each control of
+  each stuck bar, and a press and a tap on one of them.
 - **A box of a specimen that scrolls is no Tab stop of its own, and a row that a key brings into it stands whole** (#885).
   Firefox makes a box that scrolls a Tab stop: the feed's box (`tabIndex={-1}` now, as `AppScreen`'s `main`) took the
   Tab that the specimen's words send to the first article, and Page Down then scrolled the box past every article.

@@ -457,10 +457,13 @@
     border-radius: 0 0 10px 10px;
     background: #262626;
   }
+  /* The page's top scroll padding is the bar's own inset (0): Chromium and WebKit scroll a focused control out of a
+     scroller's top padding, and the links of the stuck bar stand 7px under the page's top, so a Tab or a press on one
+     took the scrolled page back up with the 60px that stood here (#959). The page holds no stop under the bar. */
   .sp .page {
     height: 12rem;
     overflow: auto;
-    scroll-padding-top: 60px;
+    scroll-padding-top: 0;
     border: 1px solid #8a8a8a;
     border-radius: 10px;
     background:
