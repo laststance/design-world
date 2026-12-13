@@ -155,8 +155,9 @@ test("each sample of the take-over key draws Cancel as the live job draws it in 
   const lives: Record<string, CancelLook> = {}
 
   // Act
-  lives['Agent working'] = await liveCancel(page)
   await page.getByRole('button', { name: 'Play' }).click()
+  await expect(window).toHaveAttribute('data-tone', 'agent')
+  lives['Agent working'] = await liveCancel(page)
   await page.getByRole('button', { name: 'Pause' }).click()
   await expect(window).toHaveAttribute('data-tone', 'held')
   lives['Paused'] = await liveCancel(page)
@@ -181,6 +182,36 @@ test("each sample of the take-over key draws Cancel as the live job draws it in 
   expect(samples).toEqual(lives)
   expect(lives['Agent finished']?.isDisabled).toBe(true)
   expect(lives['Agent working']?.isDisabled).toBe(false)
+})
+
+test('under reduced motion the take-over job that waits for Play says in its bar that it is ready to start, in the held frame, and says it is working only once Play is pressed', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.clock.install()
+  await openSpecimen(page, 'visibility-of-system-status--agent-takeover-cues')
+  const window = page.getByRole('region', {
+    name: 'Browser window the assistant is working in',
+  })
+
+  // Act
+  await page.clock.runFor(9000)
+  const waiting = [
+    await window.getAttribute('data-tone'),
+    await window.locator('p').first().innerText(),
+  ]
+  await page.getByRole('button', { name: 'Play' }).click()
+
+  // Assert
+  expect(waiting).toEqual([
+    'held',
+    'Brindle is ready to start. Press Play, or take control.',
+  ])
+  await expect(window).toHaveAttribute('data-tone', 'agent')
+  await expect(window.locator('p').first()).toHaveText(
+    'Brindle is working in this window.',
+  )
 })
 
 test('a press on Upload file goes from Idle to Working, with Cancel, and on to Done, with Upload another file, which brings Idle back', async ({
