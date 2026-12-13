@@ -27,10 +27,11 @@ function catalogOnce(): Catalog {
 
 /**
  * A "Look for" that names a heading of the source and nothing to find under it (`DESIGN.md`, "The entry page"): the
- * reader learns the page's title and no fact to check there. "below" and a closing stop are the same line.
+ * reader learns the page's title and no fact to check there. "below" and a closing stop are the same line, and so is the
+ * bare heading with nothing after it (#967: Frutiger Aero's Wikipedia line said only the heading "Frutiger Aero").
  */
 const ONLY_A_HEADING =
-  /^the heading "[^"]*" and the text (?:under|below) it\.?$/iu
+  /^the heading "[^"]*"(?: and the text (?:under|below) it)?\.?$/iu
 
 /**
  * Lists every source of the catalog whose "Look for" names only a heading, with the page that cites it.
@@ -75,7 +76,7 @@ test('every "Look for" under Read and See names what to find on the source, not 
   expect(lines).toEqual([])
 })
 
-test('a "Look for" that names only a heading is found in an entry, under See as under Read, in either wording', () => {
+test('a "Look for" that names only a heading is found in an entry, under See as under Read, in either wording and bare, with or without a stop', () => {
   // Arrange
   const source = {
     title: 'Button Pattern',
@@ -97,11 +98,19 @@ test('a "Look for" that names only a heading is found in an entry, under See as 
             lookFor:
               'the heading "Button Pattern" and its keyboard section for Space and Enter',
           },
+          {
+            ...source,
+            lookFor: 'the heading "Button Pattern"',
+          },
         ],
         see: [
           {
             ...source,
             lookFor: 'The heading "Button Pattern" and the text below it.',
+          },
+          {
+            ...source,
+            lookFor: 'The heading "Button Pattern".',
           },
         ],
       },
@@ -117,7 +126,9 @@ test('a "Look for" that names only a heading is found in an entry, under See as 
   // Assert
   expect(lines).toEqual([
     'content/atlas/components/made-up.mdx read: Button Pattern: the heading "Button Pattern" and the text under it',
+    'content/atlas/components/made-up.mdx read: Button Pattern: the heading "Button Pattern"',
     'content/atlas/components/made-up.mdx see: Button Pattern: The heading "Button Pattern" and the text below it.',
+    'content/atlas/components/made-up.mdx see: Button Pattern: The heading "Button Pattern".',
   ])
 })
 

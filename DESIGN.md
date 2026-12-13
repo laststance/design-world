@@ -1278,9 +1278,10 @@ characters (`DW1112`).
   near thing is, then what this one is.
 - A source's line under Read or See ("Look for") names what the reader finds on that page: a section, a rule, a figure,
   a list, a table or an example, in the site's own words, with a heading or a name or two in quotes at most. A line
-  that names only a heading ("the heading "Button Pattern" and the text under it") gives the reader the page's title
-  and no fact to check there: 157 lines on 65 entry pages had that form in version 1 (#595, from the findings
-  `pr561-wd-101` and `pr561-mi-103`). `lib/read-lines.test.ts` fails on one in an entry, a decision, an exhibition or a
+  that names only a heading ("the heading "Button Pattern" and the text under it", or the bare "the heading "Frutiger
+  Aero"") gives the reader the page's title and no fact to check there: 157 lines on 65 entry pages had that form in
+  version 1 (#595, from the findings `pr561-wd-101` and `pr561-mi-103`), and 16 lines on 14 more had the bare form (#967,
+  `v1-vl-300`). `lib/read-lines.test.ts` fails on one in an entry, a decision, an exhibition or a
   system. The line is written with the source open and shares no run of six words with it ("The site's words").
 - An entry whose variants a decision compares has a section Decisions below its Variants and above Read
   (`features/entry/EntryDecisions.astro`), so that a reader of the entry finds the page that helps them choose
@@ -1576,7 +1577,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   (`min()` against it), and the bars keep their proportions, which the words say where a narrow window shrinks the scale.
 - **A control and the state the page names agree.** A frame never draws another count than the checked choice; a box that
   cannot hold the choice scrolls, as a labelled Tab stop. What a card tells the reader to do names the control that is
-  there: a check box is pressed or ticked, a button is pressed.
+  there: a check box is pressed or ticked, a button is pressed. A word that the page says has help behind it opens
+  that help when pressed, as a static popover at the word (the underline style's dotted "What is net 30?" opened nothing:
+  #970, `v1-vl-304`, `tests/site/specimen-shares-and-hints.spec.ts`).
 - **A button's label stands on one line wherever the page lays its buttons out, and a sample of a state is drawn as the
   page draws the part** (the review of #229, `pr229-vl-3`, `pr229-wd-4`, `pr229-vl-4`). A layout that puts cards side by
   side starts its columns at the width where the narrowest button holds its longest label with room to spare: the
@@ -1603,7 +1606,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `specimens/property-filter/search-state.test.ts` (each hint follows "e.g." and holds no word of the example line) and
   `tests/site/advanced-search.spec.ts` (the hints of the fields the query line empties, and of the empty line).
 - **A number in a specimen's words that names a measure of the specimen** (a width, a count) equals the measured one;
-  where the window changes the measure, the words change with it, in real text and never a character.
+  where the window changes the measure, the words change with it, in real text and never a character. A share of an area
+  is the part drawn in that colour as a reader sees it, the dark bars on it left out, within 3 points at every width:
+  the 60-30-10 specimen's "Rare, about 10" painted 3 to 5 percent of its small screen and "On half the screen" 68 (#968,
+  `v1-vl-301`), so the rare accent's two parts grew to a tenth, each a share of its column's width, and the loud chip
+  says "about 70". `tests/site/specimen-shares-and-hints.spec.ts` measures each choice at 342, 390, 768 and 1280px.
 - **A set of N equal items stands in a count of columns that divides N** (four contrast pairs: one row, two by two, or one
   column, never three and one).
 - **A disclosure shows whether it is open or closed by a drawn marker** (an inline SVG or a CSS-drawn chevron, never a

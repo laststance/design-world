@@ -13,7 +13,12 @@
     </section>
     <section class="cell">
       <h2 class="state">Dotted</h2>
-      <button type="button" class="hint">What is net 30?</button>
+      <button type="button" class="hint" popovertarget="us-net-30">
+        What is net 30?
+      </button>
+      <div class="tip" id="us-net-30" popover="auto">
+        Net 30: the bill is due 30 days after the invoice date.
+      </div>
       <p class="val">text-decoration-style: dotted</p>
       <p class="note">A hint. The word has help behind it.</p>
     </section>
@@ -300,6 +305,51 @@
     text-underline-offset: 4px;
     cursor: pointer;
   }
+  /* The help behind the hint (v1-vl-304): the word opens it, and Escape, a press outside it or the word again closes
+     it, with no script. It stands under the word, from its left edge, inside the window (DESIGN.md, "A static specimen's
+     popover stands at the control that opened it"); where the browser cannot place a box by the word, it stands in the
+     middle of the window. It fades in and out where it stands, as one box. */
+  .sp .tip[popover] {
+    position: fixed;
+    inset: 0;
+    width: min(16rem, calc(100vw - 32px));
+    max-height: calc(100dvh - 16px);
+    margin: auto;
+    overflow: auto;
+    padding: 12px 14px;
+    border: 1px solid #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    opacity: 1;
+  }
+  .sp .tip[popover]:not(:popover-open) {
+    display: none;
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .tip[popover]:popover-open {
+      opacity: 0;
+    }
+  }
+  @supports (anchor-name: --us-hint) {
+    .sp .hint {
+      anchor-name: --us-hint;
+    }
+    .sp .tip[popover] {
+      position-anchor: --us-hint;
+      position-area: bottom span-right;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+      inset: auto;
+      margin: 8px 0;
+    }
+  }
   .sp .err-line {
     display: flex;
     align-items: center;
@@ -380,6 +430,13 @@
       transition:
         text-decoration-thickness 0.15s ease,
         text-underline-offset 0.15s ease;
+    }
+    /* The help fades in where it stands over 150ms, and fades out the same way */
+    .sp .tip[popover] {
+      transition:
+        opacity 150ms ease-out,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
     }
   }
 
