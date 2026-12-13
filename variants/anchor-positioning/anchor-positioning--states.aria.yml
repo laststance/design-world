@@ -48,7 +48,7 @@
     - 'img "The same anchor with a fallback: the tooltip flipped above it and fits"': Save Tip
     - text: with a fallback
   - code: "position-try-fallbacks: flip-block"
-  - paragraph: "The first choice stays the intention: below the anchor, from its bottom-left corner. With no room there, the tooltip on the left overflows and is cut off. The one on the right lists a fallback and moves above, the first place that fits."
+  - paragraph: "The first choice stays the intention: below the anchor, from its bottom-left corner. With no room there, the tooltip with no fallback overflows and is cut off. The one with a fallback moves above, the first place that fits."
   - 'heading "anchor() and anchor-size(): as wide as the field" [level=2]'
   - figure "narrow field":
     - img "A list hangs from a narrow field and is as wide as the field": Pier Harbour Pier Quay
@@ -66,4 +66,4 @@
     - img "The tooltip names an anchor that does not exist, so it is not tethered and sits in the top corner": Save Tip
     - text: a misspelt name
   - code: "position-anchor: --c7typo"
-  - paragraph: A name that no anchor holds resolves to nothing, whether it is misspelt or declared in a part of the tree that the tooltip cannot see. The browser says nothing and the tooltip on the right is simply not tethered.
+  - paragraph: A name that no anchor holds resolves to nothing, whether it is misspelt or declared in a part of the tree that the tooltip cannot see. The browser says nothing and the tooltip of the misspelt name is simply not tethered.
