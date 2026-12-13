@@ -24,23 +24,23 @@
           class="chart"
           viewBox="0 0 160 64"
           role="img"
-          aria-label="Two lines on a chart, both solid, one green and one red"
+          aria-label="Two lines on a chart, both solid, one blue and one green"
         >
           <path
             d="M4 50L40 40L80 31L120 20L156 10"
             fill="none"
-            stroke="#3fc87a"
+            stroke="#6ba4ff"
             stroke-width="3"
           />
           <path
             d="M4 58L40 53L80 47L120 42L156 33"
             fill="none"
-            stroke="#ff7b7b"
+            stroke="#3cbf75"
             stroke-width="3"
           />
         </svg>
         <div class="leg" aria-hidden="true">
-          <span class="sw g"></span><span class="sw r"></span>
+          <span class="sw b"></span><span class="sw g"></span>
         </div>
       </div>
       <p class="verdict no">
@@ -162,34 +162,34 @@
           <path
             d="M4 50L40 40L80 31L120 20L156 10"
             fill="none"
-            stroke="#3fc87a"
+            stroke="#6ba4ff"
             stroke-width="3"
           />
-          <circle cx="40" cy="40" r="3.5" fill="#3fc87a" />
-          <circle cx="80" cy="31" r="3.5" fill="#3fc87a" />
-          <circle cx="120" cy="20" r="3.5" fill="#3fc87a" />
+          <circle cx="40" cy="40" r="3.5" fill="#6ba4ff" />
+          <circle cx="80" cy="31" r="3.5" fill="#6ba4ff" />
+          <circle cx="120" cy="20" r="3.5" fill="#6ba4ff" />
           <path
             d="M4 58L40 53L80 47L120 42L156 33"
             fill="none"
-            stroke="#ff7b7b"
+            stroke="#3fc87a"
             stroke-width="3"
             stroke-dasharray="6 5"
           />
-          <rect x="36.5" y="49.5" width="7" height="7" fill="#ff7b7b" />
-          <rect x="76.5" y="43.5" width="7" height="7" fill="#ff7b7b" />
-          <rect x="116.5" y="38.5" width="7" height="7" fill="#ff7b7b" />
+          <rect x="36.5" y="49.5" width="7" height="7" fill="#3fc87a" />
+          <rect x="76.5" y="43.5" width="7" height="7" fill="#3fc87a" />
+          <rect x="116.5" y="38.5" width="7" height="7" fill="#3fc87a" />
         </svg>
         <ul class="leg">
           <li>
             <svg viewBox="0 0 28 8" width="28" height="8" aria-hidden="true">
-              <path d="M0 4H28" stroke="#3fc87a" stroke-width="3" /></svg
+              <path d="M0 4H28" stroke="#6ba4ff" stroke-width="3" /></svg
             >Billed, solid
           </li>
           <li>
             <svg viewBox="0 0 28 8" width="28" height="8" aria-hidden="true">
               <path
                 d="M0 4H28"
-                stroke="#ff7b7b"
+                stroke="#3fc87a"
                 stroke-width="3"
                 stroke-dasharray="6 4"
               /></svg
@@ -406,7 +406,7 @@
     align-items: center;
     min-height: 44px;
     padding: 0 12px;
-    border: 2px solid #ff7b7b;
+    border: 2px solid #ff8484;
     border-radius: 8px;
     background: #0a0a0a;
   }
@@ -424,14 +424,20 @@
     height: 14px;
     border-radius: 3px;
   }
+  /* The Colour only card's colours are one grey under the greyscale filter (157.8 to 158.5 of 255), so that ticking
+     greyscale leaves nothing to tell them apart, as the card says: the amber of #fbbf24 stayed plainly lighter (193
+     against 165 and 151, #982) */
   .sp .g {
-    background: #3fc87a;
+    background: #3cbf75;
   }
   .sp .r {
-    background: #ff7b7b;
+    background: #ff8484;
   }
   .sp .a {
-    background: #fbbf24;
+    background: #d89a18;
+  }
+  .sp .b {
+    background: #6ba4ff;
   }
   .sp .chips,
   .sp .leg {
