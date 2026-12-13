@@ -8,7 +8,6 @@ import {
   CANCEL_CLASS,
   CANCEL_INSIDE_CLASS,
   CHIP_CLASS,
-  SAMPLE_CANCEL_CLASS,
   STRIP_CLASS,
 } from './takeover-class-names.ts'
 import type { CueWords } from './takeover-model.ts'
@@ -24,7 +23,8 @@ interface AgentBannerProps {
 /**
  * The bar at the top of the window, which the browser owns and the page cannot style: one sentence that says who is in
  * charge, and Cancel. Cancel is dimmed once the assistant is not working, and it still takes the keyboard. On the state
- * key it is a picture of a button.
+ * key it is a picture of a button, drawn by the same classes and the same disabled mark as the live one, so that a
+ * picture of a state cannot drift from the job in that state (the key's Agent finished drew Cancel bright, #985).
  *
  * The take-over specimen draws it with a live Cancel and its state key with a pinned one.
  *
@@ -45,7 +45,12 @@ export function AgentBanner({
       <p className={BANNER_WORDS_CLASS}>{words.banner}</p>
       {/* A picture of the button stands on the state key, where nothing may take focus */}
       {onCancel === undefined ? (
-        <span className={SAMPLE_CANCEL_CLASS}>Cancel</span>
+        <span
+          className={CANCEL_CLASS}
+          data-disabled={words.isAgentWorking ? undefined : ''}
+        >
+          <span className={CANCEL_INSIDE_CLASS}>Cancel</span>
+        </span>
       ) : (
         <Button
           className={CANCEL_CLASS}
