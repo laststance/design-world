@@ -362,6 +362,63 @@ test.describe('Easing: twelve curves, every Play button where it stood', () => {
   }
 })
 
+/**
+ * Names the tokens of the CSS readout that stand on two lines: its words, with a colour function and the mark after it
+ * one token. It reads each token's own boxes in the page, whatever spans the readout is written in, and so it uses nothing
+ * outside itself.
+ *
+ * @param readout - The readout's element.
+ * @returns One line for each broken token.
+ */
+function brokenTokensIn(readout: Element): string[] {
+  const walker = document.createTreeWalker(readout, NodeFilter.SHOW_TEXT)
+  const broken: string[] = []
+  // Each text of the readout, token by token
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const text = node
+    broken.push(
+      ...Array.from(
+        (text.textContent ?? '').matchAll(/rgba?\([^)]*\)\S*|\S+/gu),
+      )
+        .filter((token) => {
+          const range = document.createRange()
+          range.setStart(text, token.index)
+          range.setEnd(text, token.index + token[0].length)
+          const tops = new Set(
+            Array.from(range.getClientRects())
+              .filter((box) => box.width > 0)
+              .map((box) => Math.round(box.top)),
+          )
+          return tops.size > 1
+        })
+        .map(([token]) => token),
+    )
+  }
+  return broken
+}
+
+test.describe('Liquid Glass: the CSS readout keeps each token whole', () => {
+  // A phone's stage, a phone and a tablet, where the declarations take more than one line
+  for (const width of [342, 390, 768]) {
+    test(`no token of the readout (a function's name, one rgb() value) stands on two lines, in a window ${String(width)}px wide (v1-vl-302)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width, height: 844 })
+      const piece = await openPiece(page, GLASS, 'layers')
+
+      // Act
+      const broken = await piece.locator('[data-css]').evaluate(brokenTokensIn)
+
+      // Assert
+      await expect(piece.locator('[data-css]')).toContainText(
+        'linear-gradient(180deg, rgb(255 255 255 / 34%),',
+      )
+      expect(broken).toEqual([])
+    })
+  }
+})
+
 test.describe('Liquid Glass: turn each layer on and off', () => {
   test('a mouse turns a layer off and the glass loses its CSS line: the switch says off, the preview drops the property and the code block no longer holds it', async ({
     page,
