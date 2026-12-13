@@ -55,6 +55,7 @@ async function currentRow(page: Page): Promise<string> {
   })
 }
 
+// The same walk in each window of the check
 for (const size of WINDOWS) {
   test.describe(`the growing search field at ${String(size.width)} px`, () => {
     test('ArrowDown and ArrowUp move a current row through the matches while the focus stays in the field, and Enter opens it', async ({

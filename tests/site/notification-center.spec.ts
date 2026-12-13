@@ -61,7 +61,9 @@ async function openSpecimen(page: Page): Promise<void> {
 }
 
 test.describe('the notification centre after its settings dialog', () => {
+  // Each way the dialog opens
   for (const opening of DIALOG_OPENINGS) {
+    // Each way it closes
     for (const closing of DIALOG_CLOSINGS) {
       test(`one Escape closes the panel and focuses the bell once the dialog, opened by ${opening.name}, closed by ${closing.name}`, async ({
         page,

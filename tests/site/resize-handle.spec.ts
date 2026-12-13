@@ -52,6 +52,7 @@ async function dragTheGrip(page: Page): Promise<void> {
   await page.mouse.up()
 }
 
+// The same drag in each window of the check
 for (const size of WINDOWS) {
   test(
     `at ${String(size.width)} px a drag of the Rest box's grip stops at the card's width and 240 px tall, and the page stays as wide as its window`,

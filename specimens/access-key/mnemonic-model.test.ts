@@ -380,7 +380,11 @@ test('ArrowDown and ArrowUp walk the open File menu from its name and wrap at it
 
   // Assert
   expect(walk).toEqual(['new', 'open', 'new', 'print', 'save'])
-  expect(closed).toEqual(initialMnemonicState(false))
+  expect(closed.openMenu).toBeNull()
+  expect(closed.highlightedId).toBeNull()
+  expect(closed.message).toBe(
+    'Hold Alt and press F, E, V or H to reach a menu.',
+  )
 })
 
 test('ArrowUp from the name of the open Edit menu reaches its last item and says so on the strip (#948)', () => {

@@ -383,6 +383,7 @@ test.describe('with a keyboard in a laptop window', () => {
       await page.keyboard.press('Alt+KeyF')
       await expect(file).toHaveAttribute('aria-expanded', 'true')
       await noteFocus()
+      // Each arrow of the walk, then where the focus stands
       for (const key of ['ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp']) {
         await page.keyboard.press(key)
         await noteFocus()
