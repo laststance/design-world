@@ -188,6 +188,71 @@ test('names how many characters are too many in the error under a box past its l
   expect(words).toBe('Error: 3 characters too long.')
 })
 
+test('says "1 character" in the singular and "2 characters" in the plural in the error under a box one or two past its limit (#932)', () => {
+  // Arrange
+  const limit = 20
+
+  // Act
+  const words = [limitErrorWords(21, limit), limitErrorWords(22, limit)]
+
+  // Assert
+  expect(words).toEqual([
+    'Error: 1 character too long.',
+    'Error: 2 characters too long.',
+  ])
+})
+
+test('says "1 character" in the singular and "2 characters" in the plural in the line said aloud when a box goes one or two over its limit (#932)', () => {
+  // Arrange
+  const label = 'Family name'
+
+  // Act
+  const spoken = [
+    limitAnnouncement(label, 'at', 'over', 21, 20),
+    limitAnnouncement(label, 'at', 'over', 22, 20),
+  ]
+
+  // Assert
+  expect(spoken).toEqual([
+    'Family name: 1 character over the limit of 20.',
+    'Family name: 2 characters over the limit of 20.',
+  ])
+})
+
+test('says "1 character" in the singular and "2 characters" in the plural in the line said aloud when a box comes near its limit (#932)', () => {
+  // Arrange
+  const label = 'Given name'
+
+  // Act
+  const spoken = [
+    limitAnnouncement(label, 'under', 'near', 19, 20),
+    limitAnnouncement(label, 'under', 'near', 18, 20),
+  ]
+
+  // Assert
+  expect(spoken).toEqual([
+    'Given name: 1 character left.',
+    'Given name: 2 characters left.',
+  ])
+})
+
+test('says "1 character" in the singular and "2 characters" in the plural in the line said aloud when a box comes back within its limit (#932)', () => {
+  // Arrange
+  const label = 'Given name'
+
+  // Act
+  const spoken = [
+    limitAnnouncement(label, 'over', 'near', 19, 20),
+    limitAnnouncement(label, 'over', 'near', 18, 20),
+  ]
+
+  // Assert
+  expect(spoken).toEqual([
+    'Given name: back within the limit. 1 character left.',
+    'Given name: back within the limit. 2 characters left.',
+  ])
+})
+
 test('gives each box a hint longer than the error that takes its place, so that the room kept for the error is filled at rest', () => {
   // Arrange
   const fields = NAME_FIELDS

@@ -65,7 +65,7 @@
   - list:
     - listitem:
       - heading "Row at rest" [level=3]
-      - paragraph: A tile for its kind, the name and the kind in grey; the three buttons are not drawn until the row is reached.
+      - paragraph: A tile for its kind, the name and the kind in grey. With a mouse the three buttons come when the row is reached; on a touch screen or a narrow screen they stand on every row.
     - listitem:
       - heading "Row under the pointer" [level=3]
       - paragraph: A faint ground, the three buttons, and a tooltip on the one pointed at that names the list it acts on.

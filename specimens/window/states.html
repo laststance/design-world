@@ -28,20 +28,10 @@
       <div class="duo">
         <section class="win wa" aria-labelledby="sp-w1">
           <div class="tb">
-            <div class="lights" role="group" aria-label="Window controls">
-              <button type="button" class="dot close" aria-label="Close window">
-                <span class="disc"></span>
-              </button>
-              <button
-                type="button"
-                class="dot mini"
-                aria-label="Minimise window"
-              >
-                <span class="disc"></span>
-              </button>
-              <button type="button" class="dot zoom" aria-label="Zoom window">
-                <span class="disc"></span>
-              </button>
+            <div class="lights" aria-hidden="true">
+              <span class="dot close"></span>
+              <span class="dot mini"></span>
+              <span class="dot zoom"></span>
             </div>
             <span class="title" id="sp-w1">Invoices</span>
             <span class="badge"
@@ -56,20 +46,10 @@
         </section>
         <section class="win wb" aria-labelledby="sp-w2">
           <div class="tb">
-            <div class="lights" role="group" aria-label="Window controls">
-              <button type="button" class="dot close" aria-label="Close window">
-                <span class="disc"></span>
-              </button>
-              <button
-                type="button"
-                class="dot mini"
-                aria-label="Minimise window"
-              >
-                <span class="disc"></span>
-              </button>
-              <button type="button" class="dot zoom" aria-label="Zoom window">
-                <span class="disc"></span>
-              </button>
+            <div class="lights" aria-hidden="true">
+              <span class="dot close"></span>
+              <span class="dot mini"></span>
+              <span class="dot zoom"></span>
             </div>
             <span class="title" id="sp-w2">Tasks</span>
             <span class="badge"
@@ -97,16 +77,10 @@
       </p>
       <section class="win is-front" aria-labelledby="sp-w3">
         <div class="tb">
-          <div class="lights" role="group" aria-label="Window controls">
-            <button type="button" class="dot close" aria-label="Close window">
-              <span class="disc"></span>
-            </button>
-            <button type="button" class="dot mini" aria-label="Minimise window">
-              <span class="disc"></span>
-            </button>
-            <button type="button" class="dot zoom" aria-label="Zoom window">
-              <span class="disc"></span>
-            </button>
+          <div class="lights" aria-hidden="true">
+            <span class="dot close"></span>
+            <span class="dot mini"></span>
+            <span class="dot zoom"></span>
           </div>
           <span class="title" id="sp-w3">Reports</span>
           <span class="badge"><span class="b-on">Active</span></span>
@@ -120,8 +94,8 @@
     <section class="cell">
       <h2 class="state">Full screen</h2>
       <p class="note">
-        No frame, no shadow, no rounded corners. The dots appear at the top
-        edge.
+        The window fills the screen: no frame, no shadow, no rounded corners.
+        The dots appear at the top edge.
       </p>
       <label class="opt"
         ><input type="checkbox" id="sp-edge" />Pointer at the top edge</label
@@ -129,20 +103,10 @@
       <div class="stage">
         <section class="win is-front full" aria-labelledby="sp-w4">
           <div class="tb">
-            <div class="lights" role="group" aria-label="Window controls">
-              <button type="button" class="dot close" aria-label="Close window">
-                <span class="disc"></span>
-              </button>
-              <button
-                type="button"
-                class="dot mini"
-                aria-label="Minimise window"
-              >
-                <span class="disc"></span>
-              </button>
-              <button type="button" class="dot zoom" aria-label="Zoom window">
-                <span class="disc"></span>
-              </button>
+            <div class="lights" aria-hidden="true">
+              <span class="dot close"></span>
+              <span class="dot mini"></span>
+              <span class="dot zoom"></span>
             </div>
             <span class="title" id="sp-w4">Files</span>
             <span class="badge">Full screen</span>
@@ -162,16 +126,10 @@
       </p>
       <section class="win is-front is-resizing sizable" aria-labelledby="sp-w5">
         <div class="tb">
-          <div class="lights" role="group" aria-label="Window controls">
-            <button type="button" class="dot close" aria-label="Close window">
-              <span class="disc"></span>
-            </button>
-            <button type="button" class="dot mini" aria-label="Minimise window">
-              <span class="disc"></span>
-            </button>
-            <button type="button" class="dot zoom" aria-label="Zoom window">
-              <span class="disc"></span>
-            </button>
+          <div class="lights" aria-hidden="true">
+            <span class="dot close"></span>
+            <span class="dot mini"></span>
+            <span class="dot zoom"></span>
           </div>
           <span class="title" id="sp-w5">Projects</span>
           <span class="badge">Resizing</span>
@@ -278,85 +236,25 @@
   }
   .sp .lights {
     display: flex;
+    flex: none;
+    gap: 8px;
+    padding: 0 4px;
   }
   .sp .dot {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    cursor: pointer;
-  }
-  .sp .dot:focus-visible {
-    outline: none;
-  }
-  .sp .disc {
-    position: relative;
     display: block;
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
   }
-  .sp .close .disc {
+  .sp .close {
     background: var(--a);
   }
-  .sp .mini .disc {
+  .sp .mini {
     background: var(--b);
   }
-  .sp .zoom .disc {
+  .sp .zoom {
     background: var(--c);
-  }
-  .sp .disc::before,
-  .sp .disc::after {
-    content: '';
-    position: absolute;
-    top: 7px;
-    left: 4px;
-    width: 8px;
-    height: 2px;
-    border-radius: 1px;
-    background: #1f1f1f;
-    opacity: 0;
-  }
-  .sp .close .disc::before {
-    transform: rotate(45deg);
-  }
-  .sp .close .disc::after {
-    transform: rotate(-45deg);
-  }
-  .sp .mini .disc::after {
-    display: none;
-  }
-  .sp .zoom .disc::after {
-    transform: rotate(90deg);
-  }
-  .sp .lights:focus-within .disc::before,
-  .sp .lights:focus-within .disc::after {
-    opacity: 1;
-  }
-  @media (hover: hover) {
-    .sp .lights:hover .disc::before,
-    .sp .lights:hover .disc::after {
-      opacity: 1;
-    }
-  }
-  .sp .dot:focus-visible .disc {
-    outline: 3px solid #7cb7ff;
-    outline-offset: 3px;
-  }
-  .sp .dot:active .disc {
-    filter: brightness(0.65);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .sp .disc::before,
-    .sp .disc::after {
-      transition: opacity 0.12s ease;
-    }
   }
   .sp .win {
     --a: #7a7a7a;
@@ -394,6 +292,8 @@
     padding: 0 8px;
     border-bottom: 1px solid #3a3a3a;
     background: #1c1c1c;
+    -webkit-user-select: none;
+    user-select: none;
   }
   .sp
     .win:is(.is-front, .sp:has(#sp-fa:checked) .wa, .sp:has(#sp-fb:checked) .wb)
@@ -485,9 +385,10 @@
   .sp .mincell:has(#sp-restore:checked) .chip {
     display: none;
   }
+  /* The screen: a black edge with square corners, which the window fills edge to edge (#933) */
   .sp .stage {
-    border: 2px solid #7a7a7a;
-    border-radius: 6px;
+    border: 8px solid #000;
+    box-shadow: 0 0 0 1px #5c5c5c;
     overflow: hidden;
   }
   .sp .full {
@@ -498,7 +399,6 @@
   .sp .full .lights {
     opacity: 0;
   }
-  .sp .full:focus-within .lights,
   .sp:has(#sp-edge:checked) .full .lights {
     opacity: 1;
   }
@@ -543,18 +443,9 @@
     }
   }
 
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-  @media (hover: hover) {
-    .sp button.dot.mini:hover:not(:disabled, [aria-disabled='true']),
-    .sp button.dot.zoom:hover:not(:disabled, [aria-disabled='true']) {
-      filter: brightness(1.12);
-    }
-  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): eased over 150ms where motion is welcome. The windows are pictures of their states: their dots and title bars take no press (#939). */
   @media (prefers-reduced-motion: no-preference) {
-    .sp label.opt,
-    .sp button.dot.close,
-    .sp button.dot.mini,
-    .sp button.dot.zoom {
+    .sp label.opt {
       transition:
         filter 150ms ease-out,
         background-color 150ms ease-out,
