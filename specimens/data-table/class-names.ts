@@ -193,9 +193,14 @@ export const PAGER_CLASS =
  */
 export const PAGER_RANGE_CLASS = `${SUMMARY_CLASS} min-w-52`
 
-/** The page size control and its label. */
+/**
+ * The page size control and its label. It stands right after the range sentence and the free room of the row follows it
+ * (`mr-auto`), so that its place from side to side holds when a choice of rows changes how many page buttons the row
+ * holds: spread out by the row's `justify-between`, it went 88px to the left at 1280px as 5 rows per page made six page
+ * buttons, and 272px to the right at 768px as the buttons wrapped to a row of their own (issue #930).
+ */
 export const PAGE_SIZE_FIELD_CLASS =
-  'flex items-center gap-2 text-sm text-neutral-200'
+  'mr-auto flex items-center gap-2 text-sm text-neutral-200'
 
 /** The page size's select: 40 px tall, 44 px on a device with a touch screen. */
 export const SELECT_CLASS = `h-10 any-pointer-coarse:h-11 rounded-md border border-white/15 bg-neutral-900 px-2 text-sm text-neutral-100 hover:border-white/30 ${FOCUS_RING_CLASS}`
