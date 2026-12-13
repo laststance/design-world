@@ -3118,6 +3118,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'specimen-fit.spec.ts': [
       '@desktop',
       '@desktop',
+      // The placeholder measure (#934)
+      '@chromium',
       '@chromium',
       '@chromium',
       '@chromium',
@@ -3137,6 +3139,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
       '@chromium',
       '@chromium',
+      // The window's titles shown whole (#933)
+      '@desktop',
       '@desktop',
       '@desktop',
     ],
@@ -3216,6 +3220,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'typewriter.spec.ts': ['@desktop'],
     'visual-effect-material.spec.ts': ['@chromium'],
     'waffle-menu.spec.ts': ['@desktop', '@desktop'],
+    'window-states.spec.ts': ['@desktop'],
   })
 })
 

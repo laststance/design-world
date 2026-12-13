@@ -10,6 +10,7 @@ import {
   readBrokenFigures,
   readBrokenLabels,
   readBrokenWords,
+  readCutPlaceholders,
   readFitFaults,
   readLoneCards,
   readLoneChoices,
@@ -28,7 +29,7 @@ import { STAGE_FRAMES, STAGE_FRAME_WIDTHS_PX } from './stage-frames.ts'
  * file opens every specimen page at 342, 390, 768 and 1280px, and at the widths of the stage's frame in a tablet's and a
  * laptop's window (680, 704 and 1024px from `stage-frames.ts`, held to a real entry page's stage first), and fails on a line of text that a box cuts or that lies
  * past its card, on a line whose letters a box cuts at its top or its bottom, on a control that leaves its card, on a
- * page that scrolls sideways, on a number cut from its unit, on a short piece of code that breaks in the middle, on a
+ * page that scrolls sideways, on a placeholder that its field cuts (read at every width), on a number cut from its unit, on a short piece of code that breaks in the middle, on a
  * token of code that breaks inside itself, on a word of any text that breaks inside itself (a name alone in its box at
  * a hyphen too, and a word a pseudo-element draws), on a button whose
  * label of five words or fewer stands on two lines, on one of a set of equal choices or equal cards that stands alone
@@ -115,6 +116,13 @@ async function faultsOfSpecimen(
         stackPointFaults.add(`${address}: ${fault}`)
       }
     }
+    // A placeholder its field cuts is read at every width: in Chromium the arrow of a suggestion list cut one at the
+    // tablet's 704px stage alone (#934)
+    faults.push(
+      ...(await fromPage(page, readCutPlaceholders)).map(
+        (fault) => `${address} at ${String(width)}px: ${fault}`,
+      ),
+    )
     const isSetsOnly = setsOnlyWidths.includes(width)
     // The stage's frame widths and a narrow window with a mouse read the sets of choices and cards alone
     if (isSetsOnly) {
@@ -311,6 +319,40 @@ test(
         /^"Inside a box that carries the ma" lies \d+px past section$/u,
       ),
       expect.stringMatching(/^button lies \d+px past section$/u),
+    ])
+  },
+)
+
+test(
+  'the placeholder measure names a placeholder that its field cuts, also one that the arrow of a suggestion list cuts, and passes a placeholder that fits, one cut with an ellipsis, a field that holds a value and a hidden field',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(
+      cardAround(`
+        <input style="width: 120px" placeholder="Words of a hint that run past the field" />
+        <input style="width: 260px" placeholder="A hint that fits" />
+        <input style="width: 120px; text-overflow: ellipsis" placeholder="An ellipsis says the hint goes on" />
+        <input style="width: 120px" value="A value" placeholder="A hint behind a value, longer than the field" />
+        <input hidden style="width: 120px" placeholder="A hidden field's hint, longer than the field" />
+        <input style="box-sizing: content-box; width: 21ch; padding: 0 4px; font: 16px monospace" placeholder="Twenty letters fit.." />
+        <input list="hints" style="box-sizing: content-box; width: 21ch; padding: 0 4px; font: 16px monospace" placeholder="Twenty letters cut.." />
+        <datalist id="hints"><option value="one"></option></datalist>
+      `),
+    )
+
+    // Act
+    const faults = await fromPage(page, readCutPlaceholders)
+
+    // Assert
+    expect(faults).toEqual([
+      expect.stringMatching(
+        /^the placeholder "Words of a hint that run past th" of input is cut by its field: \d+px of it is hidden$/u,
+      ),
+      expect.stringMatching(
+        /^the placeholder "Twenty letters cut\.\." of input is cut by its field: \d+px of it is hidden$/u,
+      ),
     ])
   },
 )
@@ -1165,6 +1207,47 @@ test("the expanded window's drawing gives the note pane the larger share and sta
   // Assert
   expect(faults).toEqual([])
 })
+
+test(
+  "the window's states show every window's title whole, the restored and the full-screen window's too, in a phone's stage and at every width the page is read at (#933)",
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    const cut: string[] = []
+    await page.goto('/specimens/window--states')
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+      { timeout: SPECIMEN_READY_MS },
+    )
+    await page.getByLabel('Restore the window').check()
+    await page.getByLabel('Pointer at the top edge').check()
+
+    // Act
+    // Each width the page is read at, the phone's stage first
+    for (const width of [342, 390, 704, 1280]) {
+      await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+      const titles = await page
+        .locator('.win .title')
+        .evaluateAll((elements) =>
+          elements.map((element) => ({
+            words: element.textContent,
+            hiddenPx: element.scrollWidth - element.clientWidth,
+          })),
+        )
+      expect(titles).toHaveLength(5)
+      // Each title whose box hides part of its words
+      for (const title of titles.filter(({ hiddenPx }) => hiddenPx > 0)) {
+        cut.push(
+          `${String(width)}px: "${title.words}" shows ${String(title.hiddenPx)}px less than its words`,
+        )
+      }
+    }
+
+    // Assert
+    expect(cut).toEqual([])
+  },
+)
 
 /** The pages whose chips draw a dot on the chosen one: a choice must move no chip on them (`pr264-vl-102`). */
 const CHIP_PAGES: readonly {
