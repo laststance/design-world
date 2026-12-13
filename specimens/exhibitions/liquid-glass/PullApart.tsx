@@ -33,6 +33,14 @@ const FULL_PULL_GAP_PX = 62
 const FULL_PULL_TILT_DEG = 58
 const FULL_PULL_TURN_DEG = -24
 
+/**
+ * How much smaller the stack is drawn at full pull, and how far it drops, as a share of how far its top pane rises: the
+ * six panes and their numbers stay inside the 400px box at every pull and width, where the top two left its top at full
+ * pull (#969).
+ */
+const FULL_PULL_SHRINK = 0.3
+const DROP_SHARE_OF_RISE = 0.45
+
 /** The pull the piece starts at, in percent. */
 const FIRST_PULL = 60
 
@@ -163,7 +171,7 @@ export default function PullApart(): ReactElement {
           <div
             className="absolute left-1/2 top-1/2 h-[220px] w-[min(78%,420px)]"
             style={{
-              transform: `translate(-50%, -50%) rotateX(${share * FULL_PULL_TILT_DEG}deg) rotateZ(${share * FULL_PULL_TURN_DEG}deg)`,
+              transform: stackTransformOf(share),
               transformStyle: 'preserve-3d',
             }}
           >
@@ -232,4 +240,29 @@ export default function PullApart(): ReactElement {
       </ol>
     </div>
   )
+}
+
+/**
+ * Places the stack in its box for a pull: it leans and turns as before, is drawn smaller as it opens, and drops by part
+ * of the height its top pane rises, so that the pile stays centred in the box and no pane leaves it (#969). Called by
+ * {@link PullApart} at each render.
+ *
+ * @param share - The pull, from 0 (flat) to 1 (full).
+ * @returns The CSS transform of the stack.
+ *
+ * @example
+ * ```ts
+ * stackTransformOf(0) // => 'translate(-50%, calc(-50% + 0px)) scale(1) rotateX(0deg) rotateZ(0deg)'
+ * ```
+ */
+function stackTransformOf(share: number): string {
+  const tilt = share * FULL_PULL_TILT_DEG
+  const scale = 1 - FULL_PULL_SHRINK * share
+  const rise =
+    (PANE_ORDER.length - 1) *
+    share *
+    FULL_PULL_GAP_PX *
+    Math.sin((tilt * Math.PI) / 180)
+  const drop = DROP_SHARE_OF_RISE * scale * rise
+  return `translate(-50%, calc(-50% + ${String(drop)}px)) scale(${String(scale)}) rotateX(${String(tilt)}deg) rotateZ(${String(share * FULL_PULL_TURN_DEG)}deg)`
 }
