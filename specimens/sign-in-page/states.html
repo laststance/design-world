@@ -33,7 +33,13 @@
     <section class="cell">
       <h2 class="state">Hover and focus</h2>
       <p class="note">Email holds focus on. The button holds hover on.</p>
-      <form class="f" aria-label="Sign in, held on" novalidate inert>
+      <form
+        class="f"
+        aria-label="Sign in, held on"
+        novalidate
+        inert
+        aria-hidden="true"
+      >
         <div class="fl">
           <label for="si-b-em">Email</label
           ><input
@@ -64,7 +70,13 @@
         The message uses an icon, words and a red edge, and the fields point to
         it.
       </p>
-      <form class="f" aria-label="Sign in, error" novalidate inert>
+      <form
+        class="f"
+        aria-label="Sign in, error"
+        novalidate
+        inert
+        aria-hidden="true"
+      >
         <div class="fl">
           <label for="si-c-em">Email</label
           ><input
@@ -122,6 +134,7 @@
         aria-busy="true"
         novalidate
         inert
+        aria-hidden="true"
       >
         <div class="fl">
           <label for="si-d-em">Email</label
