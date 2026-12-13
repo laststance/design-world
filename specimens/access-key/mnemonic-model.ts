@@ -129,6 +129,7 @@ export type MnemonicAction =
       readonly via: 'key' | 'pointer'
     }
   | { readonly type: 'escape' }
+  | { readonly type: 'arrow'; readonly step: 1 | -1 }
   | { readonly type: 'reset' }
 
 /**
@@ -504,6 +505,39 @@ function closeMenu(state: MnemonicState): MnemonicState {
 }
 
 /**
+ * Handles ArrowDown and ArrowUp: the highlight moves to the next or the previous item of the open menu and wraps at its
+ * ends; from the menu's name, with no item highlighted, ArrowDown reaches the first item and ArrowUp the last. With no
+ * menu open nothing changes.
+ *
+ * @param state - The editor.
+ * @param step - 1 for ArrowDown, -1 for ArrowUp.
+ * @returns The editor after the arrow.
+ */
+function moveHighlight(state: MnemonicState, step: 1 | -1): MnemonicState {
+  // An arrow moves within the open menu only
+  if (state.openMenu === null) {
+    return state
+  }
+  const menu = menuOf(state.openMenu)
+  const at = menu.items.findIndex((item) => item.id === state.highlightedId)
+  // No item holds the highlight yet: the arrow enters the menu at its first or its last item
+  const start = step === 1 ? -1 : 0
+  const count = menu.items.length
+  const next = menu.items[((at === -1 ? start : at) + step + count) % count]
+  // A menu always has items; the guard only answers the type of an index
+  if (next === undefined) {
+    return state
+  }
+  return {
+    ...state,
+    highlightedId: next.id,
+    reached: `${menu.label} > ${next.label}`,
+    phase: 'menu-open',
+    message: `The highlight is on ${next.label}. Press Enter to run it.`,
+  }
+}
+
+/**
  * Handles the on-screen Alt: it is held for the next letter, or let go.
  *
  * @param state - The editor.
@@ -520,8 +554,8 @@ function toggleAlt(state: MnemonicState): MnemonicState {
 }
 
 /**
- * The reducer of the editor: a letter (with or without Alt), a click on a menu or an item, Escape, the on-screen Alt and
- * a reset.
+ * The reducer of the editor: a letter (with or without Alt), a click on a menu or an item, Escape, an arrow, the
+ * on-screen Alt and a reset.
  *
  * `useReducer` in the specimen calls it for every key and click.
  *
@@ -550,6 +584,8 @@ export function mnemonicReducer(
       return activateItem(state, action)
     case 'escape':
       return closeMenu(state)
+    case 'arrow':
+      return moveHighlight(state, action.step)
     case 'reset':
       return initialMnemonicState(false)
   }

@@ -30,6 +30,7 @@ import {
 import {
   SECTIONS,
   expandingReducer,
+  fieldKeyEvent,
   initialExpanding,
 } from './expanding-model.ts'
 import { ExpandingStateKey } from './ExpandingStateKey.tsx'
@@ -38,7 +39,8 @@ import { matchPages, resultsSentence } from './search-model.ts'
 /**
  * Search field, Field that grows across the header: the field rests as a small pill at the header's right end and, on a
  * press, grows leftwards over the tabs to the header's whole width, turning white and raised, with the matches hanging
- * under it. The grow is a change of width over 200 ms where motion is welcome, and at once otherwise. Escape, the Close
+ * under it; ArrowDown and ArrowUp move a current row through them while the focus stays in the field, and Enter opens
+ * it. The grow is a change of width over 200 ms where motion is welcome, and at once otherwise. Escape, the Close
  * button, a chosen result, or the focus leaving an empty bar shrinks it back and puts the focus on the pill. The tabs are
  * inert while the bar covers them.
  *
@@ -133,6 +135,23 @@ export default function ExpandingField({
                     onChange={(event) => {
                       dispatch({ type: 'type', query: event.target.value })
                     }}
+                    onKeyDown={(event) => {
+                      const next = fieldKeyEvent(
+                        event.key,
+                        results,
+                        state.current,
+                      )
+                      // A key the field does not take stays the field's own
+                      if (next === null) {
+                        return
+                      }
+                      event.preventDefault()
+                      // A chosen result shrinks the bar, and the focus goes back to the pill
+                      if (next.type === 'choose') {
+                        focusWhenShown.current = 'pill'
+                      }
+                      dispatch(next)
+                    }}
                     placeholder="Search"
                     ref={(node) => {
                       // A press on the pill asked for the field's focus: it takes it as it appears
@@ -164,10 +183,13 @@ export default function ExpandingField({
                       </p>
                     ) : (
                       <ul aria-label="Results">
-                        {results.map((page) => (
+                        {results.map((page, place) => (
                           <li key={page.id}>
                             <button
                               className={RESULT_CLASS}
+                              data-current={
+                                place === state.current ? '' : undefined
+                              }
                               onClick={() => {
                                 focusWhenShown.current = 'pill'
                                 dispatch({ type: 'choose', title: page.title })

@@ -4,6 +4,7 @@ import type { ReactElement, RefObject } from 'react'
 import { GHOST_ICON_BUTTON_CLASS } from '../shared/overlay-class-names.ts'
 
 import { TOOLTIP_CLASS } from './class-names.ts'
+import { isOpeningOnHandedBackFocus } from './notice-model.ts'
 import { NoticeIcon } from './NoticeIcons.tsx'
 import type { NoticeIconName } from './NoticeIcons.tsx'
 
@@ -28,8 +29,9 @@ interface HeaderActionProps {
 }
 
 /**
- * An icon control of the panel's header with a tooltip that names it after a short wait, on hover and on keyboard focus.
- * The tooltip is drawn inside the app window, so that no part of the page lies outside a landmark while it is open.
+ * An icon control of the panel's header with a tooltip that names it after a short wait, on hover and on keyboard focus,
+ * but not on the focus the settings dialog hands back as it closes. The tooltip is drawn inside the app window, so that
+ * no part of the page lies outside a landmark while it is open.
  *
  * The notification panel draws two: Mark all as read and Notification settings.
  *
@@ -52,7 +54,20 @@ export function HeaderAction({
   triggerRef,
 }: HeaderActionProps): ReactElement {
   return (
-    <Tooltip.Root>
+    <Tooltip.Root
+      onOpenChange={(isOpening, eventDetails) => {
+        // The focus the settings dialog hands back opens no tooltip, which would take the Escape that closes the panel
+        if (
+          isOpeningOnHandedBackFocus({
+            isOpening,
+            reason: eventDetails.reason,
+            event: eventDetails.event,
+          })
+        ) {
+          eventDetails.cancel()
+        }
+      }}
+    >
       <Tooltip.Trigger
         aria-disabled={isIdle ? true : undefined}
         aria-label={name}
