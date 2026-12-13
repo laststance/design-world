@@ -33,12 +33,11 @@
             <li>Untitled project<span>Created just now</span></li>
           </ul>
         </div>
-        <details class="act">
-          <summary class="btn btn-primary">
-            <span class="before">Create a project</span>
-            <span class="after">Delete the project</span>
-          </summary>
-        </details>
+        <label class="btn btn-primary act">
+          <input class="vh" type="checkbox" />
+          <span class="before">Create a project</span>
+          <span class="after">Delete the project</span>
+        </label>
       </div>
     </section>
     <section class="cell">
@@ -99,12 +98,11 @@
             <li>Bike repair<span>3 tasks</span></li>
           </ul>
         </div>
-        <details class="act">
-          <summary class="btn btn-primary">
-            <span class="before">Clear the search</span>
-            <span class="after">Search "roadmap" again</span>
-          </summary>
-        </details>
+        <label class="btn btn-primary act">
+          <input class="vh" type="checkbox" />
+          <span class="before">Clear the search</span>
+          <span class="after">Search "roadmap" again</span>
+        </label>
       </div>
     </section>
     <section class="cell">
@@ -137,12 +135,11 @@
             <li>New task<span>Added just now</span></li>
           </ul>
         </div>
-        <details class="act">
-          <summary class="btn btn-primary">
-            <span class="before">Add a task</span>
-            <span class="after">Mark the task done</span>
-          </summary>
-        </details>
+        <label class="btn btn-primary act">
+          <input class="vh" type="checkbox" />
+          <span class="before">Add a task</span>
+          <span class="after">Mark the task done</span>
+        </label>
       </div>
     </section>
     <section class="cell">
@@ -179,12 +176,11 @@
             <li>Back up the notes<span>Tomorrow</span></li>
           </ul>
         </div>
-        <details class="act">
-          <summary class="btn btn-primary">
-            <span class="before">Try again</span>
-            <span class="after">Show the error again</span>
-          </summary>
-        </details>
+        <label class="btn btn-primary act">
+          <input class="vh" type="checkbox" />
+          <span class="before">Try again</span>
+          <span class="after">Show the error again</span>
+        </label>
       </div>
     </section>
     <section class="cell">
@@ -409,9 +405,9 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  /* Each view's main action works with no script: its summary opens the view's details, and the view shows what comes
-     after the action (a project, all projects, a task, the loaded tasks) in the room of the empty view, which it keeps,
-     so that the button stays where it was pressed. A second press brings the empty view back. */
+  /* Each view's main action works with no script: its button is a label that draws a hidden check box, and the view
+     shows what comes after the action (a project, all projects, a task, the loaded tasks) in the room of the empty view,
+     which it keeps, so that the button stays where it was pressed. A second press brings the empty view back. */
   .sp .faces {
     display: grid;
     justify-items: center;
@@ -426,12 +422,12 @@
     justify-items: center;
     gap: 8px;
   }
-  .sp .cell:has(details[open]) .before,
-  .sp .cell:not(:has(details[open])) .after {
+  .sp .cell:has(.act input:checked) .before,
+  .sp .cell:not(:has(.act input:checked)) .after {
     visibility: hidden;
   }
   /* A view that holds items again is no empty area: its dashed edge goes solid, at the same width */
-  .sp .cell:has(details[open]) .well {
+  .sp .cell:has(.act input:checked) .well {
     border-style: solid;
     border-color: #2e2e2e;
   }
@@ -460,17 +456,37 @@
     color: #b3b3b3;
   }
   .sp .act {
+    position: relative;
+    display: inline-grid;
     margin-top: 8px;
   }
-  .sp .act > summary {
-    display: inline-grid;
-    list-style: none;
-  }
-  .sp .act > summary::-webkit-details-marker {
-    display: none;
-  }
-  .sp .act > summary > span {
+  .sp .act > span {
     grid-area: 1 / 1;
+  }
+  .sp .act:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
   }
   .sp .field .faces {
     justify-items: stretch;

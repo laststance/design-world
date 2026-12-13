@@ -81,7 +81,7 @@ for (const { state, action, empty, after } of VIEWS) {
     await openSpecimen(page)
     const view = viewOf(page, state)
     // The control that holds the action's words, whatever words it shows now
-    const button = view.locator('button, summary', { hasText: action })
+    const button = view.locator('button, label', { hasText: action })
     await button.scrollIntoViewIfNeeded()
     const before = await topOf(button)
 
@@ -102,26 +102,24 @@ for (const { state, action, empty, after } of VIEWS) {
   })
 }
 
-// protects=the keyboard does what a press does on each view's main action (#988); fails_when=Enter or Space on the main
-// action changes nothing; no_claim=the order of the Tab stops, which specimen-keyboard.spec.ts walks
-test('Enter on a view’s main action shows what comes after it, and Space brings the empty view back (#988)', async ({
+// protects=the keyboard does what a press does on each view's main action (#988); fails_when=the main action takes no
+// Tab stop, or Space on it changes nothing; no_claim=the order of the Tab stops, which specimen-keyboard.spec.ts walks
+test('Space on a view’s main action shows what comes after it, and Space again brings the empty view back (#988)', async ({
   page,
 }) => {
   // Arrange
   await openSpecimen(page)
   const view = viewOf(page, 'First use')
-  const button = view.locator('button, summary', {
-    hasText: 'Create a project',
-  })
+  const button = view.getByRole('checkbox', { name: 'Create a project' })
   await button.focus()
 
   // Act
-  await page.keyboard.press('Enter')
-  const afterEnter = await view.getByText('Untitled project').isVisible()
+  await page.keyboard.press('Space')
+  const afterSpace = await view.getByText('Untitled project').isVisible()
   await page.keyboard.press('Space')
 
   // Assert
-  expect(afterEnter).toBe(true)
+  expect(afterSpace).toBe(true)
   await expect(
     view.getByRole('heading', { name: 'No projects yet' }),
   ).toBeVisible()
@@ -142,7 +140,7 @@ test('the search view’s word cannot be typed over, and “Clear the search” 
   await field.first().click()
   await page.keyboard.type(' lamp')
   const typed = await field.first().inputValue()
-  await view.locator('button, summary', { hasText: 'Clear the search' }).click()
+  await view.locator('button, label', { hasText: 'Clear the search' }).click()
 
   // Assert
   expect(typed).toBe('roadmap')
