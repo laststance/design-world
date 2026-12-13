@@ -247,6 +247,8 @@ test('Cancel takes a running upload back to Idle, where Upload file stands in it
   // Arrange
   await openSpecimen(page, 'visibility-of-system-status--states')
   const live = liveUpload(page)
+  // The press would bring the button into the window: it is brought there first, so that both places are read in one
+  await live.getByText('Upload file', { exact: true }).scrollIntoViewIfNeeded()
   const before = await live
     .getByText('Upload file', { exact: true })
     .boundingBox()
