@@ -248,6 +248,77 @@ test.describe('an exhibition page', () => {
   })
 })
 
+/**
+ * Reads where each button of a piece stands on the page, by its words: its top in the page's pixels, so that a scroll of
+ * the window between two reads changes nothing.
+ *
+ * @param piece - The piece's element.
+ * @returns Each button's words and its top.
+ */
+async function buttonTopsOf(piece: Locator): Promise<Record<string, number>> {
+  return piece.evaluate((element) =>
+    Object.fromEntries(
+      Array.from(element.querySelectorAll('button')).map((button) => [
+        button.textContent?.trim() ?? '',
+        Math.round(button.getBoundingClientRect().top + window.scrollY),
+      ]),
+    ),
+  )
+}
+
+test.describe('Liquid Glass: turn each layer on and off, every switch where it stood', () => {
+  // A phone's stage and a phone, a tablet and a laptop
+  for (const width of [342, 390, 768, 1280]) {
+    test(`a press on each switch, on All off and on All on moves no switch, as the line above them shortens and grows again, in a window ${String(width)}px wide (v1-mi-300)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width, height: 844 })
+      const piece = await openPiece(page, GLASS, 'layers')
+      const moved: string[] = []
+
+      // Act
+      // Each switch is turned off and on again, then every layer at once
+      for (const name of [
+        'Blur',
+        'Blur',
+        'Tint',
+        'Tint',
+        'Highlight',
+        'Highlight',
+        'Edge',
+        'Edge',
+        'Shadow',
+        'Shadow',
+        'All off',
+        'All on',
+      ]) {
+        const before = await buttonTopsOf(piece)
+        const layersBefore = await piece.getAttribute('data-layers-on')
+        await piece
+          .getByRole(name.startsWith('All') ? 'button' : 'switch', { name })
+          .click()
+        await expect(piece).not.toHaveAttribute(
+          'data-layers-on',
+          layersBefore ?? '',
+        )
+        const after = await buttonTopsOf(piece)
+        moved.push(
+          ...Object.keys(before)
+            .filter((words) => after[words] !== before[words])
+            .map(
+              (words) =>
+                `a press on ${name} moved ${words} from ${String(before[words])} to ${String(after[words])}`,
+            ),
+        )
+      }
+
+      // Assert
+      expect(moved).toEqual([])
+    })
+  }
+})
+
 test.describe('Liquid Glass: turn each layer on and off', () => {
   test('a mouse turns a layer off and the glass loses its CSS line: the switch says off, the preview drops the property and the code block no longer holds it', async ({
     page,
@@ -344,6 +415,67 @@ test.describe('Liquid Glass: turn each layer on and off', () => {
     // Assert
     expect(outline).toBe('solid')
   })
+})
+
+/**
+ * Names the panes of the pull-apart piece, and their numbers, that lie past an edge of its drawing box. It runs in the
+ * browser's page, and so it uses nothing outside itself.
+ *
+ * @param piece - The piece's element.
+ * @returns One line for each pane or number outside the box, none when all six lie inside.
+ */
+function partsOutsideTheDrawing(piece: Element): string[] {
+  const drawing = piece
+    .querySelector('[aria-hidden="true"]')
+    ?.getBoundingClientRect()
+  // A piece with no drawing has nothing to hold
+  if (drawing === undefined) {
+    return ['the piece has no drawing']
+  }
+  return Array.from(piece.querySelectorAll('[data-pane], [data-pane] > span'))
+    .filter((part) => {
+      const box = part.getBoundingClientRect()
+      return (
+        box.top < drawing.top ||
+        box.bottom > drawing.bottom ||
+        box.left < drawing.left ||
+        box.right > drawing.right
+      )
+    })
+    .map(
+      (part) =>
+        `${String(part.closest('[data-pane]')?.getAttribute('data-pane'))}${part.matches('span') ? "'s number" : ''}`,
+    )
+}
+
+test.describe('Liquid Glass: pull the layers apart, inside the drawing', () => {
+  // A phone's stage, a phone, a tablet and a laptop
+  for (const width of [342, 390, 768, 1280]) {
+    test(`at a pull of 0, 60 and 100 all six panes and their numbers lie inside the drawing box, in a window ${String(width)}px wide (v1-vl-303)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width, height: 900 })
+      const piece = await openPiece(page, GLASS, 'pull-apart')
+      const range = piece.getByRole('slider')
+      const outside: string[] = []
+
+      // Act
+      // Flat, as the piece starts, and fully pulled
+      for (const pull of ['0', '60', '100']) {
+        await range.fill(pull)
+        await expect(piece).toHaveAttribute('data-pull', pull)
+        outside.push(
+          ...(await piece.evaluate(partsOutsideTheDrawing)).map(
+            (part) => `at ${pull}: ${part}`,
+          ),
+        )
+      }
+
+      // Assert
+      expect(outside).toEqual([])
+    })
+  }
 })
 
 test.describe('Liquid Glass: pull the layers apart', () => {
