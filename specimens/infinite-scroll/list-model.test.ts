@@ -159,3 +159,13 @@ test('Start over returns to the first batch and keeps the two switches', () => {
   expect(restarted.isAutoLoad).toBe(false)
   expect(restarted.failNext).toBe(true)
 })
+
+test('a search that matches one note says it in the singular: 1 item matches, 1 of 1 item shown', () => {
+  // Arrange
+  // Act
+  const one = run([{ type: 'query', query: 'map 40' }])
+
+  // Assert
+  expect(matchesOf('map 40')).toHaveLength(1)
+  expect(one.announcement).toBe('1 item matches. 1 of 1 item shown.')
+})

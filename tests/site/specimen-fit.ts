@@ -1271,6 +1271,56 @@ export function readBrokenCodeTokens(): string[] {
 }
 
 /**
+ * Finds the names of CSS functions written in words, outside a text of code, that break inside themselves: words joined
+ * by hyphens and a pair of brackets (`anchor-size()`, `color-mix()`), which a reader copies whole as a token of code.
+ *
+ * @param node - A text node that a reader sees.
+ * @returns One line for each broken name, named by the element that holds it.
+ */
+function brokenFunctionNamesOf(node: Text): string[] {
+  const holder = node.parentElement
+  // A text of code is read by readBrokenCodeTokens, token by token
+  if (holder === null || isCodeText(holder)) {
+    return []
+  }
+  return Array.from(
+    (node.textContent ?? '').matchAll(/[a-z]+(?:-[a-z]+)+\([^\s)]*\)/gu),
+  )
+    .filter((name) => isWordBroken(node, name))
+    .map(
+      (name) =>
+        `"${name[0]}" in ${nameOf(holder)} breaks inside the name of a CSS function`,
+    )
+}
+
+/**
+ * Finds the names of CSS functions written in words in the page in its open state that break inside themselves.
+ *
+ * @returns One line for each broken name.
+ */
+function readFunctionNameFaults(): string[] {
+  return shownTextNodes().flatMap(brokenFunctionNamesOf)
+}
+
+/**
+ * Finds the names of CSS functions that a heading or a sentence writes in words and breaks inside themselves (`DESIGN.md`,
+ * "A code token stays whole on its line"): anchor positioning's heading "anchor() and anchor-size(): as wide as the
+ * field" stood "anchor-" over "size()" in the stage's 342px (finding `v1-mi-202`, #955), where
+ * {@link readBrokenCodeTokens}, which reads a `code`, a `pre`, a `kbd`, a `samp` and a fixed-width face, did not look. A
+ * name of the kind is marked whole (`span.whole`).
+ *
+ * @returns One line for each broken name, none for a page whose names stay whole.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page, readBrokenFunctionNames) // => ['"anchor-size()" in h2.state breaks inside the name of a CSS function']
+ * ```
+ */
+export function readBrokenFunctionNames(): string[] {
+  return readInEachDisclosure(readFunctionNameFaults)
+}
+
+/**
  * Tells whether a link is drawn as a button: a box of its own (a link in a line of text is inline) that has a ground, a
  * picture, an edge or a ring of shadow.
  *
@@ -2424,6 +2474,9 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   brokenCodeTokensOf,
   readCodeTokenFaults,
   readBrokenCodeTokens,
+  brokenFunctionNamesOf,
+  readFunctionNameFaults,
+  readBrokenFunctionNames,
   isShownControl,
   isButtonLink,
   shownButtons,

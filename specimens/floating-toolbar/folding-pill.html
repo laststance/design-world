@@ -966,11 +966,15 @@
     filter: brightness(0.82);
   }
 
-  /* The note: a scroller that the pill floats over */
+  /* The note: a scroller that the pill floats over. Its bottom scroll padding is the dock's own 14px, not the
+     document's 64px: Chromium and WebKit scroll a focused control out of a scroller's bottom padding, and the tools of
+     the dock stuck 14px over the note's foot stand inside it, so a Tab or a press on one scrolled the note on (#959).
+     The note holds no stop that the dock could cover. */
   .sp .stage {
     position: relative;
     height: 24rem;
     overflow: auto;
+    scroll-padding-bottom: 14px;
     border: 1px solid #2e2e2e;
     border-radius: 14px;
     background: #101010;

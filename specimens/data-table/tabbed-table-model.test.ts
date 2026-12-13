@@ -170,3 +170,17 @@ test('keeps the rows and the ticks when a fake link only says what it would open
   expect(next.selectedIds).toEqual(['cover'])
   expect(next.tasks).toBe(ticked.tasks)
 })
+
+test('a tab left with one row says it in the singular, 1 row in this tab', () => {
+  // Arrange
+  const twoDone = tableReducer(
+    tableReducer(initialTableState(), { type: 'mark-done', id: 'budget' }),
+    { type: 'mark-done', id: 'risks' },
+  )
+
+  // Act
+  const blocked = tableReducer(twoDone, { type: 'tab', id: 'blocked' })
+
+  // Assert
+  expect(blocked.message).toBe('1 row in this tab.')
+})

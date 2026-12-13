@@ -1288,9 +1288,10 @@ characters (`DW1112`).
   near thing is, then what this one is.
 - A source's line under Read or See ("Look for") names what the reader finds on that page: a section, a rule, a figure,
   a list, a table or an example, in the site's own words, with a heading or a name or two in quotes at most. A line
-  that names only a heading ("the heading "Button Pattern" and the text under it") gives the reader the page's title
-  and no fact to check there: 157 lines on 65 entry pages had that form in version 1 (#595, from the findings
-  `pr561-wd-101` and `pr561-mi-103`). `lib/read-lines.test.ts` fails on one in an entry, a decision, an exhibition or a
+  that names only a heading ("the heading "Button Pattern" and the text under it", or the bare "the heading "Frutiger
+  Aero"") gives the reader the page's title and no fact to check there: 157 lines on 65 entry pages had that form in
+  version 1 (#595, from the findings `pr561-wd-101` and `pr561-mi-103`), and 16 lines on 14 more had the bare form (#967,
+  `v1-vl-300`). `lib/read-lines.test.ts` fails on one in an entry, a decision, an exhibition or a
   system. The line is written with the source open and shares no run of six words with it ("The site's words").
 - An entry whose variants a decision compares has a section Decisions below its Variants and above Read
   (`features/entry/EntryDecisions.astro`), so that a reader of the entry finds the page that helps them choose
@@ -1586,7 +1587,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   (`min()` against it), and the bars keep their proportions, which the words say where a narrow window shrinks the scale.
 - **A control and the state the page names agree.** A frame never draws another count than the checked choice; a box that
   cannot hold the choice scrolls, as a labelled Tab stop. What a card tells the reader to do names the control that is
-  there: a check box is pressed or ticked, a button is pressed.
+  there: a check box is pressed or ticked, a button is pressed. A word that the page says has help behind it opens
+  that help when pressed, as a static popover at the word (the underline style's dotted "What is net 30?" opened nothing:
+  #970, `v1-vl-304`, `tests/site/specimen-shares-and-hints.spec.ts`).
 - **A button's label stands on one line wherever the page lays its buttons out, and a sample of a state is drawn as the
   page draws the part** (the review of #229, `pr229-vl-3`, `pr229-wd-4`, `pr229-vl-4`). A layout that puts cards side by
   side starts its columns at the width where the narrowest button holds its longest label with room to spare: the
@@ -1613,7 +1616,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `specimens/property-filter/search-state.test.ts` (each hint follows "e.g." and holds no word of the example line) and
   `tests/site/advanced-search.spec.ts` (the hints of the fields the query line empties, and of the empty line).
 - **A number in a specimen's words that names a measure of the specimen** (a width, a count) equals the measured one;
-  where the window changes the measure, the words change with it, in real text and never a character.
+  where the window changes the measure, the words change with it, in real text and never a character. A share of an area
+  is the part drawn in that colour as a reader sees it, the dark bars on it left out, within 3 points at every width:
+  the 60-30-10 specimen's "Rare, about 10" painted 3 to 5 percent of its small screen and "On half the screen" 68 (#968,
+  `v1-vl-301`), so the rare accent's two parts grew to a tenth, each a share of its column's width, and the loud chip
+  says "about 70". `tests/site/specimen-shares-and-hints.spec.ts` measures each choice at 342, 390, 768 and 1280px.
 - **A set of N equal items stands in a count of columns that divides N** (four contrast pairs: one row, two by two, or one
   column, never three and one).
 - **A disclosure shows whether it is open or closed by a drawn marker** (an inline SVG or a CSS-drawn chevron, never a
@@ -1691,7 +1698,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   390px in a phone's window and at 768 and 1280px in a desktop's, in Chromium, Firefox and WebKit, and is proved on a
   page that is wrong in one way each: the first run over every page found tokens broken on 23 specimens (#592: CSS values
   at a hyphen, `cubic-bezier(0,`, `aria-setsize="`, `initial-scale=1">`, a comment's `-->`, a service's name), each now
-  whole.
+  whole. A CSS name that a heading or a sentence writes in words is a token too, and takes `span.whole`: anchor
+  positioning's heading "anchor() and anchor-size(): as wide as the field" stood "anchor-" over "size()" in the stage's
+  342px (`v1-mi-202`, #955), where no `code` held it. `readBrokenFunctionNames` (`tests/site/specimen-fit.ts`) reads, at
+  the same widths, every name of a CSS function written in words outside code (words joined by hyphens and a pair of
+  brackets) that breaks inside itself.
 - **A name of several words keeps them on one line** (the review of round 3: "CSS Color" over "4 method" in the colour
   gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
   them with no-break spaces (`&nbsp;`), in every sentence of the specimen that holds it, so that the line breaks before
@@ -1828,7 +1839,16 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   took out the one Firefox alone had). Two specimens whose stop is taller than a laptop's window (a table's scrolling
   region of 553px, a phone's screen of 544px: `comparison-table/plans.html`, `landing-page/phone.html`) set
   `html { scroll-padding-block: 64px }` in their own style, the same 64px. `tests/site/specimen-keyboard.spec.ts` holds
-  it: every stop lies inside the window.
+  it: every stop lies inside the window. A box with a bar stuck at its top or its foot is the one exception (#929,
+  #959): its scroll padding on that side is the bar's own inset, since a browser scrolled a stuck bar's control out of
+  the 64px and the page went back under the bar, and a stop the bar could cover takes the rest of the 64px on that
+  side as its scroll margin (`scroll-margin-top` under a top bar, `scroll-margin-bottom` over a foot bar: 64px less the
+  bar's inset), so that it comes in where it did. A larger margin is a larger band, and a band over 64px scrolls the
+  page for a stop in view (the next rule). Two boxes keep the 64px for now (#959): with the padding changed at all,
+  WebKit's Tab scrolled a stop that stood at the band's edge, the confirmation page's Roadmap 44px and the docs' code
+  block 52px.
+  `tests/site/stuck-bars.spec.ts` reads the box's `scrollTop` before and after a Tab and a Shift+Tab on each control of
+  each stuck bar, and a press and a tap on one of them.
 - **A box of a specimen that scrolls is no Tab stop of its own, and a row that a key brings into it stands whole** (#885).
   Firefox makes a box that scrolls a Tab stop: the feed's box (`tabIndex={-1}` now, as `AppScreen`'s `main`) took the
   Tab that the specimen's words send to the first article, and Page Down then scrolled the box past every article.
@@ -1970,7 +1990,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   press's animations are over and no layer that the press faded to nothing lies under the point (Base UI takes a closed
   dialog out in the frame that finishes its transitions, and a read made after their end and before that frame, on a
   loaded runner, named the dialog's own Keep project 12px down and the name and phrase dialog's row of buttons 22px:
-  #902), with the pointer resting on the control first as a reader's does: the pressed control
+  #902), the pressed control stands in no part that carries Base UI's `data-ending-style` (a drawer's slide left its
+  Close 360px to the side, #984), and a focus that the document hands on from a control that left has had the frames to
+  arrive (the token field's Remove, whose focus the static specimen's document gives on a frame after the press, #984),
+  all inside the read's 600ms, with the pointer resting on the control first as a reader's does: the pressed control
   stands within 1px of where it stood (the move its two edges share: a control that scales round its middle as it takes
   the focus has moved nothing), a control that its press takes away leaves what the pointer is on now where it was (a
   bar that goes leaves the page under it still), the page around an entry's stage holds still, and a link to a place
@@ -2111,6 +2134,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   WebKit's stage found Overfill the boxes 80px and Next step 14px from where they stood (#908): the line under each
   box keeps the room of its error and of its hint, and the caption the room of every step's caption
   (`tests/site/press-held-lines.spec.ts`).
+  A piece of an exhibition holds the same. The liquid glass piece's line "Layers on: ..." stands over its switches and
+  went from two lines to one when Blur was turned off, so the Blur switch rose 24px from under a phone's finger
+  (`v1-mi-300`, #958): the line keeps the room of its longest list, every layer on
+  (`specimens/exhibitions/liquid-glass/Layers.tsx`; every switch turned off and on, then All off and All on, at 342,
+  390, 768 and 1280px in `tests/site/exhibitions.spec.ts`).
   A sentence built from a count and a name keeps a copy for each name at the widest count (figures of one width,
   `tabular-nums`, only narrow with fewer digits): one guessed sentence is no reserve. The catalogue's status kept "32
   connectors. Pressed Juniper Terminal; ...", and a press of Amber Counter wrote a second line at 768px and pushed the
@@ -2206,7 +2234,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   (`specimens/copy-button/copy-icons.tsx`).
 - **A count in a sentence takes its noun in the singular at one.** "1 character", never "1 characters", in the status
   line, the error line and the note of a paste alike: the sentences of one specimen take their count through one
-  function (`charactersWords` in `specimens/character-counter/counter-model.ts`).
+  function (`charactersWords` in `specimens/character-counter/counter-model.ts`). A count that a static specimen's CSS
+  writes takes its noun from a counter style: the product listing's line said "1 products on this page" (`v1-dr-202`,
+  #957), and `counter(shown, sp-product-noun)` writes "product" for 1, its one fixed symbol, and "products" for every
+  other number, its fallback (`specimens/product-listing-page/catalog.html`; the line at 0, 1 and 2 in
+  `specimens/product-listing-page/catalog.test.ts`).
 - **A column of figures is set in a face with tabular digits, in cells of one fixed width.** The sort menu's sizes and
   ages (`pr245-mi-4`) were Albert Sans in cells that took the width of their own words, so that the digits of one row
   stood a character off those of the next (a spread of 19.5px at 342). They are Geist Mono at 12px (`font-mono`, which a

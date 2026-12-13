@@ -14,10 +14,14 @@ export const TOOL_BUTTON_CLASS =
 
 /**
  * The scroll container: the made-up page the header belongs to. It scrolls on its own and takes the keyboard (it has a
- * name and a tab stop), and keeps a focused control below the header with `scroll-pt-16`, the header's height.
+ * name and a tab stop). Its top scroll padding is the header's own inset (0), not the document's 64px: Chromium and
+ * WebKit scroll a focused control out of a scroller's top padding, and the search field of the stuck header stands 11px
+ * under the page's top, so a Tab or a press on it took the scrolled page back to its top (#959). The page holds no stop
+ * under the header. The `!` is needed: the document's rule stands outside Tailwind's layers, and the `scroll-pt-16` that
+ * stood here never applied.
  */
 export const SCROLLER_CLASS =
-  'relative h-[min(30rem,62dvh)] overflow-y-auto scroll-pt-16 rounded-[10px] border border-white/15 bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'relative h-[min(30rem,62dvh)] overflow-y-auto scroll-pt-0! rounded-[10px] border border-white/15 bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /**
  * The header: sticky at the top of the scroller, and moved out of it by its own height when the page says it is not

@@ -153,3 +153,23 @@ export function layersOnWords(layers: LayersOn): string {
   )
   return names.length > 0 ? names.join(', ') : 'none'
 }
+
+/**
+ * Cuts a declaration of the glass into the tokens a line may break between: its words, with a colour function and the
+ * comma or the stop after it kept whole (`rgb(255 255 255 / 40%),`), so that the readout never breaks inside a
+ * function's name or inside one value (#969). Called by the "Turn each layer on and off" piece for each line of its CSS.
+ *
+ * @param declaration - One declaration, as {@link glassDeclarations} writes it.
+ * @returns Its tokens, in order; joined by spaces they give the declaration back.
+ *
+ * @example
+ * ```ts
+ * codeTokensOf('border: 1px solid rgb(255 255 255 / 55%);') // => ['border:', '1px', 'solid', 'rgb(255 255 255 / 55%);']
+ * ```
+ */
+export function codeTokensOf(declaration: string): string[] {
+  return Array.from(
+    declaration.matchAll(/rgba?\([^)]*\)\S*|\S+/gu),
+    ([token]) => token,
+  )
+}

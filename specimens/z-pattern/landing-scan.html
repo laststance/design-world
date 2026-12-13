@@ -52,8 +52,9 @@
       at top left to the closing action at bottom right.
     </p>
     <p class="note summary-zigzag">
-      Showing: <b>Zigzag scanning</b> — alternating image and copy rows repeat
-      the left-to-right diagonal sweep down a short landing page.
+      Showing: <b>Zigzag scanning</b> — under the Z of the top block, rows 5 and
+      6 swap image and copy, so the eye crosses from side to side again on its
+      way down a short landing page.
     </p>
     <div class="frame">
       <div class="z-stage">
@@ -64,7 +65,7 @@
           aria-hidden="true"
         >
           <polyline
-            points="6,14 94,14 6,86 94,86"
+            points="6,0 94,0 6,100 94,100"
             fill="none"
             stroke="#f5a524"
             stroke-width="2"
@@ -155,12 +156,14 @@
     <section class="cell">
       <h2 class="state">At 390&nbsp;px</h2>
       <div class="mini s" aria-hidden="true">
-        <span class="m-stack"></span>
-        <span class="m-stack"></span>
-        <span class="m-stack m-end"></span>
+        <span class="m-bar"></span>
+        <span class="m-diag"></span>
+        <span class="m-bar m-half"></span>
+        <span class="m-bar m-half m-end"></span>
       </div>
       <p class="note">
-        Narrow screens collapse the Z into one vertical column in order 1 to 4.
+        A narrow frame keeps the four corners: the closing action takes a line
+        of its own at the bottom right.
       </p>
     </section>
   </div>
@@ -368,11 +371,16 @@
     border-radius: 6px;
     background: #171717;
   }
+  /* The path runs from the middle of the top row (the stage's padding and half the row's 26px) to the middle of the
+     closing action, the last line of the bottom row (half its 37px), at every width (#954) */
   .sp .z-overlay {
+    --z-pad: 14px;
     position: absolute;
-    inset: 0;
+    top: calc(var(--z-pad) + 13px);
+    left: 0;
     width: 100%;
-    height: 100%;
+    height: calc(100% - 2 * var(--z-pad) - 13px - 18px);
+    overflow: visible;
     pointer-events: none;
     opacity: 0.72;
   }
@@ -401,6 +409,11 @@
     background: #171717;
     font-size: 0.875rem;
     color: #e5e5e5;
+  }
+  /* A sign-in or a closing action that a narrow frame puts on a line of its own stays at the right, at the Z's corner */
+  .sp .a2,
+  .sp .a4 {
+    margin-left: auto;
   }
   .sp .anchor strong {
     font-size: 0.9375rem;
@@ -472,8 +485,11 @@
     }
   }
   @container (max-width: 33.99rem) {
+    .sp .z-stage {
+      padding: 10px;
+    }
     .sp .z-overlay {
-      display: none;
+      --z-pad: 10px;
     }
   }
   .sp .zig-copy {
@@ -561,9 +577,20 @@
       transparent 56%
     );
   }
-  .sp .m-stack {
-    height: 16px;
-    background: #4a6b94;
+  .sp .mini.s {
+    gap: 4px;
+  }
+  .sp .mini.s .m-bar {
+    height: 10px;
+  }
+  .sp .mini.s .m-diag {
+    height: 18px;
+  }
+  .sp .m-half {
+    width: 60%;
+  }
+  .sp .m-half.m-end {
+    justify-self: end;
   }
   .sp .m-end {
     background: #ffd166;

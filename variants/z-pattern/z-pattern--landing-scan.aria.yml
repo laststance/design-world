@@ -24,4 +24,4 @@
   - heading "At 768 px" [level=2]
   - paragraph: Tighter diagonal, same four-point sweep from mark to closing action.
   - heading "At 390 px" [level=2]
-  - paragraph: Narrow screens collapse the Z into one vertical column in order 1 to 4.
+  - paragraph: "A narrow frame keeps the four corners: the closing action takes a line of its own at the bottom right."

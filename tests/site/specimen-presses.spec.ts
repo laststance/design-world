@@ -441,6 +441,64 @@ test(
   },
 )
 
+// protects=the read at rest waits for a layer that its press slides away, marked by Base UI's `data-ending-style`, to be taken out of the page before it reads where the pressed control rests (#984: a drawer's Close read after its 150ms slide and before Base UI took the drawer out was named 360px to the side), while a layer that slides and stays is still named; fails_when=the read takes a page whose slide has ended for one at rest while the sliding part still carries its ending style, or a layer left slid out for good passes; no_claim=a layer that leaves with no ending style of Base UI's, which stays where it is drawn and is read so
+test(
+  'the control read waits for a drawer that its press slides away to be taken out before it reads where its Close rests, and still names a drawer that slides and stays',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const drawer = (leaving: string): string =>
+      `<body style="margin: 0; font: 16px/22px sans-serif"><h2 id="title" tabindex="-1">Files</h2><div id="panel" style="position: fixed; top: 0; right: 0; width: 360px; height: 100%; background: rgb(40 40 40); transition: transform 150ms ease-in"><button type="button" onclick="${leaving}" style="position: absolute; top: 300px; left: 60px; width: 240px; height: 40px">Close</button></div></body>`
+    const slideOut =
+      "const panel = document.getElementById('panel'); panel.setAttribute('data-ending-style', ''); panel.style.transform = 'translateX(100%)'"
+    // The drawer slides out over 150ms, and the page takes it out 150ms after the slide, as a frame of a loaded machine comes late
+    const takenOutLate = drawer(
+      `${slideOut}; panel.addEventListener('transitionend', () => { setTimeout(() => { panel.remove(); document.getElementById('title').focus({ preventScroll: true }) }, 150) }, { once: true })`,
+    )
+    // The drawer slides out and stays, its Close drawn off the window for good
+    const leftSlid = drawer(slideOut)
+
+    // Act
+    const late = await faultsOfBuiltPage(page, takenOutLate, 'controls')
+    const left = await faultsOfBuiltPage(page, leftSlid, 'controls')
+
+    // Assert
+    expect(late).toEqual([])
+    expect(left).toEqual([
+      'button "Close" was pressed and rests 360px to the side, off the pointer',
+    ])
+  },
+)
+
+// protects=the read of a focus that fell to the page body waits, inside the read at rest's bound, for the document to hand the focus on in a later task, as a static specimen's document does once the press's animations end (#984: the token field's Remove was named for a focus on the body that the document gave the next token a moment later), while a focus that does fall is still named; fails_when=a focus handed on a moment after the read is named as fallen, or a focus that nobody hands on passes; no_claim=a hand-over later than the read's 600ms
+test(
+  'the control read waits for a focus that the document hands on a moment after a removal, and still names a removal that leaves the focus on the page body',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const tokens = (removal: string): string =>
+      tallPageAround(
+        `<button type="button" id="next" style="height: 40px">Product</button><button type="button" onclick="${removal}" style="height: 40px">Remove design</button>`,
+      )
+    // The removal hides its own button, and the document gives the other token the focus 250ms later
+    const handedOnLate = tokens(
+      "this.hidden = true; setTimeout(() => { document.getElementById('next').focus({ preventScroll: true }) }, 250)",
+    )
+    // The removal hides its own button, and nobody hands the focus on
+    const dropped = tokens('this.hidden = true')
+
+    // Act
+    const late = await faultsOfBuiltPage(page, handedOnLate, 'controls')
+    const fallen = await faultsOfBuiltPage(page, dropped, 'controls')
+
+    // Assert
+    expect(late).toEqual([])
+    expect(fallen).toEqual([
+      'pressing button "Remove design" takes it away and leaves the focus on the page body',
+    ])
+  },
+)
+
 // protects=the control read names a removal that slides the next row's destructive control under the pointer, and passes a removal that leaves the row's room; and a walk in turn presses the Restore that the clearing of a list brings, and names it when the rows it brings back move it (#657, the pills' Restore 98px); fails_when=pressing Remove on a list that closes up passes, or a control that only a press shows is never pressed; no_claim=a list that removes by the keyboard (which hands the focus to the next row)
 test(
   'the control read names a Remove whose row closes up so that the next Remove lies under the pointer, passes a Remove that leaves its row as an empty room, and in turn names the Restore that a cleared list brings and its rows move',

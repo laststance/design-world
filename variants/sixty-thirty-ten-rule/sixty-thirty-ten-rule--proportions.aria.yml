@@ -4,8 +4,8 @@
     - text: Accent
     - radio "Rare, about 10" [checked]
     - text: Rare, about 10
-    - radio "On half the screen"
-    - text: On half the screen
+    - radio "Loud, about 70"
+    - text: Loud, about 70
   - group "Squint test":
     - text: Squint test
     - radio "In colour" [checked]

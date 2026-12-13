@@ -3133,6 +3133,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
       // The code token measure, from the file of the three specimens that once held the read alone (#592)
       '@desktop',
+      // The CSS function measure, a name a heading writes in words (#955)
+      '@desktop',
       '@chromium',
       '@chromium',
       '@chromium',
@@ -3158,6 +3160,9 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       // The first read on the page's own clock, for a test process held up (#874)
       '@chromium',
       // A dialog that its press faded out is read once the page has taken it out (#902)
+      '@chromium',
+      // A drawer that its press slides away, and a focus that the document hands on late (#984)
+      '@chromium',
       '@chromium',
       '@chromium',
       '@chromium',
@@ -3196,6 +3201,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'resize-handle.spec.ts': ['@desktop'],
     'rotating-words.spec.ts': ['@desktop'],
     'rule-editor.spec.ts': ['@desktop'],
+    'scan-and-corner-specimens.spec.ts': ['@desktop'],
     'search-dialog.spec.ts': ['@desktop', '@desktop', '@desktop', '@desktop'],
     'search-meaning.spec.ts': ['@desktop'],
     'set-g-specimens.spec.ts': Array.from({ length: 8 }, () => '@chromium'),
@@ -3209,6 +3215,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       ...Array.from({ length: 4 }, () => '@desktop'),
       '@firefox',
     ],
+    'stuck-bars.spec.ts': ['@desktop', '@desktop'],
     'systems.spec.ts': ['@desktop'],
     'ten-foot-ui.spec.ts': [
       '@desktop',

@@ -200,10 +200,13 @@ test.describe('on a touch screen', () => {
     await expect(
       baseline.getByRole('link', { name: 'Drawer', exact: true }),
     ).toBeVisible()
+    // The layout's height, which no transform scales: the tapped pill eases back from its press's scale(0.96) a while (#983)
     const heights = await page
       .locator('[data-changelog-filters] button, [data-changelog-query]')
       .evaluateAll((controls) =>
-        controls.map((control) => control.getBoundingClientRect().height),
+        controls.map((control) =>
+          control instanceof HTMLElement ? control.offsetHeight : 0,
+        ),
       )
     expect(heights.every((height) => height >= 44)).toBe(true)
   })

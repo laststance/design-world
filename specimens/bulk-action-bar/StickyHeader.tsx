@@ -7,6 +7,8 @@ import {
   PACK_COUNT_RIGHT_CLASS,
   PACK_SORT_CLASS,
   PACK_STICKY_HEADER_CLASS,
+  PACK_STICKY_ROWS_CLASS,
+  PACK_STICKY_SCROLLER_CLASS,
   PACK_STICKY_TOOLBAR_CLASS,
 } from './pack-class-names.ts'
 import { packsIn, visiblePacks } from './pack-model.ts'
@@ -50,7 +52,7 @@ export default function StickyHeader(): ReactElement {
   const { state, dispatch, count, returnFocusRef, onKeyDown } = usePackList()
   const shown = visiblePacks(state).length
   return (
-    <AppScreen>
+    <AppScreen mainClassName={PACK_STICKY_SCROLLER_CLASS}>
       <PackPage
         lead="Scroll the list: the header stays. Tick a pack and the header turns into the count and the actions in the same line, while the search above it keeps working."
         states={STICKY_HEADER_STATES}
@@ -113,11 +115,13 @@ export default function StickyHeader(): ReactElement {
               </>
             )}
           </div>
-          <PackRows
-            dispatch={dispatch}
-            isCheckShown={count > 0}
-            state={state}
-          />
+          <div className={PACK_STICKY_ROWS_CLASS}>
+            <PackRows
+              dispatch={dispatch}
+              isCheckShown={count > 0}
+              state={state}
+            />
+          </div>
         </PackSection>
       </PackPage>
     </AppScreen>

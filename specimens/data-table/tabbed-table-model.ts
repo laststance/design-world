@@ -341,7 +341,11 @@ export function tableReducer(
         ...state,
         tabId: action.id,
         selectedIds: state.selectedIds.filter((id) => visibleIds.includes(id)),
-        message: `${String(visibleIds.length)} rows in this tab.`,
+        // A tab of one row says it in the singular (#957)
+        message:
+          visibleIds.length === 1
+            ? '1 row in this tab.'
+            : `${String(visibleIds.length)} rows in this tab.`,
       }
     }
     case 'toggle-row':

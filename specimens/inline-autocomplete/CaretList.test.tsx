@@ -276,3 +276,17 @@ test('typing past the initial guess keeps the inline guess within maxLength and 
     'Line limit of 30 characters reached. Erase to type more.',
   )
 })
+
+test('a word with one candidate says it in the singular, 1 completion', async () => {
+  // Arrange
+  await drawPage('open')
+
+  // Act
+  await typeInto('Bring the cards, alm')
+
+  // Assert
+  expect(rows()).toEqual(['almost'])
+  expect(container.textContent).toContain(
+    '1 completion for alm. Down and Up change the guess.',
+  )
+})
