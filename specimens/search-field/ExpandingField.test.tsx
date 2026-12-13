@@ -167,6 +167,39 @@ test('choosing a result shrinks the bar and says which page was opened', async (
   )
 })
 
+test('ArrowDown marks the first match as current with the focus kept in the field, and Enter opens it (#947)', async () => {
+  // Arrange
+  await drawPage('closed')
+  await press(button('Search'))
+  await typeInto('se')
+  const field = container.querySelector('input')
+  const keyDown = (key: string): KeyboardEvent =>
+    new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key })
+  const arrow = keyDown('ArrowDown')
+  const letter = keyDown('a')
+
+  // Act
+  await act(async () => {
+    field?.dispatchEvent(arrow)
+    field?.dispatchEvent(letter)
+  })
+  const current = container.querySelector('[data-current]')?.textContent
+  const focusAfterArrow = document.activeElement
+  await act(async () => {
+    field?.dispatchEvent(keyDown('Enter'))
+  })
+
+  // Assert
+  expect(current).toBe('Seed storageGuides')
+  expect(focusAfterArrow).toBe(field)
+  expect(arrow.defaultPrevented).toBe(true)
+  expect(letter.defaultPrevented).toBe(false)
+  expect(container.querySelector('[role="status"]')?.textContent).toBe(
+    'Opened Seed storage. A specimen has no pages.',
+  )
+  expect(document.activeElement).toBe(button('Search'))
+})
+
 test('the Close button shrinks the bar for a phone, which has no Escape key', async () => {
   // Arrange
   await drawPage('open')

@@ -345,6 +345,58 @@ test('a letter that runs an item from inside the open Edit menu closes it and gi
   expect(document.activeElement).toBe(buttonNamed('Edit'))
 })
 
+test('Alt and F after Edit was closed give File the focus, and ArrowDown takes it into the File menu without scrolling (#948)', async () => {
+  // Arrange
+  await drawSpecimen()
+  buttonNamed('Edit').focus()
+  await pressKey('e', true)
+  await act(async () => {
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+  })
+
+  // Act
+  await pressKey('f', true)
+  const focusAfterAlt = document.activeElement
+  const arrow = new KeyboardEvent('keydown', {
+    key: 'ArrowDown',
+    bubbles: true,
+    cancelable: true,
+  })
+  await act(async () => {
+    window.dispatchEvent(arrow)
+  })
+
+  // Assert
+  expect(focusAfterAlt).toBe(buttonNamed('File'))
+  expect(arrow.defaultPrevented).toBe(true)
+  expect(document.activeElement?.getAttribute('data-item-id')).toBe('new')
+  expect(strip('message')).toBe(
+    'The highlight is on New. Press Enter to run it.',
+  )
+})
+
+test('with no menu open an arrow is left to the page and moves no focus (#948)', async () => {
+  // Arrange
+  await drawSpecimen()
+  buttonNamed('View').focus()
+  const arrow = new KeyboardEvent('keydown', {
+    key: 'ArrowDown',
+    bubbles: true,
+    cancelable: true,
+  })
+
+  // Act
+  await act(async () => {
+    window.dispatchEvent(arrow)
+  })
+
+  // Assert
+  expect(arrow.defaultPrevented).toBe(false)
+  expect(document.activeElement).toBe(buttonNamed('View'))
+})
+
 test('Control with a letter is left to the browser and changes nothing', async () => {
   // Arrange
   await drawSpecimen()

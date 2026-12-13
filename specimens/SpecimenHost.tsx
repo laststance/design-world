@@ -10,6 +10,7 @@ import {
   keepTabInOpenDialogs,
   returnFocusFromPopovers,
 } from './popover-focus.ts'
+import { walkRovingRows } from './roving-rows.ts'
 import { scrollRegionsByKey } from './scroll-region-keys.ts'
 import type { SpecimenPage } from './specimen-pages.ts'
 import { readSpecimenAddress } from './specimen-state.ts'
@@ -155,6 +156,8 @@ function FrameBridge({
   useEffect(() => holdLabelPresses(window), [])
   // Every engine scrolls a focused horizontal region with the arrow, Home and End keys
   useEffect(() => scrollRegionsByKey(window), [])
+  // A row of toggles that a static specimen marks is one Tab stop that the arrow keys walk
+  useEffect(() => walkRovingRows(window), [])
   // A popover that closes gives the focus back to its button, in every engine
   useEffect(() => returnFocusFromPopovers(window), [])
   // A popover that is a dialog keeps Tab inside it while it is open, in every engine
