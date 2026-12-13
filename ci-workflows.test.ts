@@ -3159,6 +3159,9 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
       // A dialog that its press faded out is read once the page has taken it out (#902)
       '@chromium',
+      // A drawer that its press slides away, and a focus that the document hands on late (#984)
+      '@chromium',
+      '@chromium',
       '@chromium',
       '@chromium',
       // An overlay that a press opened, put away with Escape (#868)
