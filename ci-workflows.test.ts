@@ -3072,7 +3072,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       ...Array.from({ length: 4 }, () => '@chromium'),
     ],
     'palette-banding-specimens.spec.ts': ['@desktop'],
-    'pointer-targets.spec.ts': ['@desktop', '@desktop'],
+    'pointer-targets.spec.ts': ['@desktop', '@desktop', '@desktop'],
     'reading-progress.spec.ts': [
       '@chromium',
       '@desktop',
