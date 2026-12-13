@@ -1966,7 +1966,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   the bar's own top inset (12px for the floating navbars' `top-3` and `top: 12px`), and holds no stop under the bar: the
   browser's own focus, by Tab, Shift+Tab, a press or a tap, scrolled the inset bar's article from 600 to 0 in Chromium
   and to 238 in WebKit and the pill bar's page from 300 to 0 (#929, the same test file). A Tailwind class cannot lower
-  the document's 64px, which stands outside Tailwind's layers, without `!` (`scroll-pt-3!`). Chromium's
+  the document's 64px, which stands outside Tailwind's layers, without `!` (`scroll-pt-3!`). A read of a press made with
+  Playwright's `click` or `tap` scrolls the control into view first, and WebKit reveals a control of a box stuck at its
+  scroller's foot at the place it would stand unstuck, the content's end: the cookie notice's More options read a scroll
+  of 365px that no reader's press makes (#1000), so a test of a press on a stuck control presses its middle with
+  `page.mouse` or `page.touchscreen` (`tests/site/cookie-choices-hold-the-page.spec.ts`). Chromium's
   scroll anchoring takes a row inside a screen of fixed height as the window's anchor and scrolls the page by the row's
   move (42px), so a part whose rows a press replaces takes `overflow-anchor: none`. A popup that follows its trigger out
   of a phone's window makes the page wider than the window (781px), and the phone's browser then pulls the page up at the
