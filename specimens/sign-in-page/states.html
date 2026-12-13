@@ -33,7 +33,7 @@
     <section class="cell">
       <h2 class="state">Hover and focus</h2>
       <p class="note">Email holds focus on. The button holds hover on.</p>
-      <form class="f" aria-label="Sign in, held on" novalidate>
+      <form class="f" aria-label="Sign in, held on" novalidate inert>
         <div class="fl">
           <label for="si-b-em">Email</label
           ><input
@@ -64,7 +64,7 @@
         The message uses an icon, words and a red edge, and the fields point to
         it.
       </p>
-      <form class="f" aria-label="Sign in, error" novalidate>
+      <form class="f" aria-label="Sign in, error" novalidate inert>
         <div class="fl">
           <label for="si-c-em">Email</label
           ><input
@@ -116,7 +116,13 @@
         Signing in. The ring turns only while Play is ticked and motion is
         allowed.
       </p>
-      <form class="f" aria-label="Sign in, loading" aria-busy="true" novalidate>
+      <form
+        class="f"
+        aria-label="Sign in, loading"
+        aria-busy="true"
+        novalidate
+        inert
+      >
         <div class="fl">
           <label for="si-d-em">Email</label
           ><input
