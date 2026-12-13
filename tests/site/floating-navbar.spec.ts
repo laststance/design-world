@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { openSpecimen } from './specimen-feedback.ts'
-import { pressTab } from './tab-key.ts'
+import { restingTop, scrollUnderBar, walkFaultsOf } from './stuck-bars.ts'
+import type { StuckBar } from './stuck-bars.ts'
 
 /**
  * The floating navbar's two specimens, where the reviews of 2026-12-11 found a keyboard reader and a Safari reader losing
@@ -260,24 +261,14 @@ test("the pill bar's open Menu sheet stands on a solid ground, so that the page'
   expect(grounds).toEqual(['rgb(22, 22, 22)', 'rgb(22, 22, 22)'])
 })
 
-/** A floating bar of the entry, the page it stands on, and the box that scrolls under it while it stays stuck. */
-interface StuckBar {
-  /** How a failure names the bar. */
-  readonly name: string
-  /** The specimen page. */
-  readonly address: string
-  /** The bar. */
-  readonly bar: string
-  /** The box the bar is stuck over. */
-  readonly scroller: string
-}
-
 /** The inset bar, stuck over the screen's article. */
 const INSET_BAR: StuckBar = {
   name: 'inset bar',
   address: '/specimens/floating-navbar--inset-blurred-bar',
   bar: 'main nav[aria-label="Main"]',
   scroller: 'main',
+  keys: ['on', 'back'],
+  press: null,
 }
 
 /** The pill bar, stuck over its sample page. */
@@ -286,6 +277,8 @@ const PILL_BAR: StuckBar = {
   address: '/specimens/floating-navbar--pill-over-page',
   bar: '.stage:not(.small) > .fn',
   scroller: '.stage:not(.small)',
+  keys: ['on', 'back'],
+  press: null,
 }
 
 /** The pill bar of a narrow screen, stuck over its own, smaller sample page. */
@@ -294,141 +287,12 @@ const NARROW_PILL_BAR: StuckBar = {
   address: '/specimens/floating-navbar--pill-over-page',
   bar: '.stage.small > .fn',
   scroller: '.stage.small',
+  keys: ['on', 'back'],
+  press: null,
 }
 
 /** Every bar of the entry that is stuck over a box of its own. */
 const STUCK_BARS: readonly StuckBar[] = [INSET_BAR, PILL_BAR, NARROW_PILL_BAR]
-
-/**
- * Scrolls the box under a stuck bar 300px down, or to its end where it is shorter, as a reader's wheel does, and reads
- * where it rests once the bar has settled: the pill bar tightens over 180ms once it is stuck, and a press aimed at it
- * while it moves had Playwright scroll the box 3px to reach it, which no reader's finger does.
- *
- * @param scroller - The box the bar is stuck over.
- * @returns The box's `scrollTop`.
- */
-async function scrollUnderBar(scroller: Locator): Promise<number> {
-  return scroller.evaluate(async (element) => {
-    element.scrollTop = Math.min(
-      300,
-      element.scrollHeight - element.clientHeight,
-    )
-    // Two frames: the bar learns that it is stuck, and its transitions start
-    await new Promise((resolve) => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(resolve)
-      })
-    })
-    await Promise.all(
-      element
-        .getAnimations({ subtree: true })
-        .filter(
-          (animation) => animation.effect?.getTiming().iterations !== Infinity,
-        )
-        .map(async (animation) => animation.finished),
-    )
-    return element.scrollTop
-  })
-}
-
-/**
- * Reads where a box rests once the page has drawn two frames since the last key or press: a scroll that a focus sets
- * going has begun by then.
- *
- * @param scroller - The box the bar is stuck over.
- * @returns The box's `scrollTop`.
- */
-async function restingTop(scroller: Locator): Promise<number> {
-  return scroller.evaluate(
-    async (element) =>
-      new Promise<number>((resolve) => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            resolve(element.scrollTop)
-          })
-        })
-      }),
-  )
-}
-
-/**
- * Presses Tab, or Shift+Tab, from where the focus stands until it has gone through every stop of a bar, and reads the
- * box under the bar at each stop of the bar.
- *
- * @param page - The specimen page.
- * @param bar - The bar.
- * @param scroller - The box the bar is stuck over.
- * @param direction - `'back'` for Shift+Tab.
- * @returns The box's `scrollTop` at each stop of the bar, in the order the keys reached them.
- */
-async function topsAtStopsOfBar(
-  page: Page,
-  bar: Locator,
-  scroller: Locator,
-  direction: 'on' | 'back',
-): Promise<number[]> {
-  const tops: number[] = []
-  // Thirty keys reach the bar from either end of the page and go through it
-  for (let press = 0; press < 30; press += 1) {
-    await pressTab(page, direction)
-    const isInBar = await bar.evaluate((element) =>
-      element.contains(document.activeElement),
-    )
-    // A stop of the bar is read
-    if (isInBar) {
-      tops.push(await restingTop(scroller))
-      continue
-    }
-    // The walk ends where the focus leaves the bar it went into
-    if (tops.length > 0) {
-      return tops
-    }
-  }
-  return tops
-}
-
-/** The name a failure gives each direction of a walk through a bar. */
-const KEY_NAMES = { on: 'Tab', back: 'Shift+Tab' } as const
-
-/**
- * Opens a stuck bar's page in a window of a width, scrolls the box under the bar, and goes through the bar's stops with
- * Tab from the page's top and with Shift+Tab from its end, each time from the box scrolled anew.
- *
- * @param page - The browser's page.
- * @param stuck - The bar and its box.
- * @param width - The window's width.
- * @returns Each walk that met no stop of the bar or moved the box, named with the box's place before and at each stop.
- */
-async function walkFaultsOf(
-  page: Page,
-  stuck: StuckBar,
-  width: number,
-): Promise<string[]> {
-  await page.setViewportSize({ width, height: 800 })
-  await openSpecimen(page, stuck.address)
-  const bar = page.locator(stuck.bar)
-  const scroller = page.locator(stuck.scroller)
-  const faults: string[] = []
-  // From the page's top with Tab, and from its end with Shift+Tab, the focus first given back to the page
-  for (const direction of ['on', 'back'] as const) {
-    await page.evaluate(() => {
-      const focused = document.activeElement
-      // A control that has the focus gives it back to the page
-      if (focused instanceof HTMLElement) {
-        focused.blur()
-      }
-    })
-    const scrolled = await scrollUnderBar(scroller)
-    const tops = await topsAtStopsOfBar(page, bar, scroller, direction)
-    // A walk that met no stop of the bar, or one that moved the box, is a fault
-    if (tops.length === 0 || tops.some((top) => top !== scrolled)) {
-      faults.push(
-        `${stuck.name} at ${String(width)}, ${KEY_NAMES[direction]}: ${String(scrolled)} to ${tops.join(', ')}`,
-      )
-    }
-  }
-  return faults
-}
 
 // protects=a keyboard reader who has scrolled the page under a floating bar reaches the bar's controls and still sees the page where they left it, the bar over it (#929, v1-dr-13); fails_when=a Tab or Shift+Tab into a stuck bar scrolls the box under it (Chromium and WebKit scrolled a control of the stuck bar out of the box's 64px top padding: the inset bar's article went from 600 to 238 and 0); no_claim=a stop under the bar, which neither page holds
 test(
