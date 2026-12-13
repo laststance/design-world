@@ -54,7 +54,10 @@ export function FileList({
         >
           Files
         </h1>
-        <p className="text-sm text-neutral-400">{countOf(files.length)}</p>
+        {/* A count that a press changes in place (Confirmation's) keeps one width for each digit */}
+        <p className="text-sm text-neutral-400 tabular-nums">
+          {countOf(files.length)}
+        </p>
       </div>
       <ul className="mt-4 divide-y divide-white/10 border-y border-white/10">
         {listSlotsOf(files, rooms).map((slot) =>
