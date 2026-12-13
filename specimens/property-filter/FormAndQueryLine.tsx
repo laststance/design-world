@@ -59,7 +59,10 @@ export default function FormAndQueryLine(): ReactElement {
   useLineStill(state.line, state.lineError !== state.lineErrorSaid, dispatch)
 
   return (
-    <AppScreen>
+    // Beside the form the results stick 20px under the main area's top (`lg:top-5`), so its top scroll padding is no more
+    // than that: under the document's 64px Chromium and WebKit scrolled the form back to bring the focused results out of
+    // the padding (#959). The class needs `!`, since the document's rule stands outside Tailwind's layers.
+    <AppScreen mainClassName="lg:scroll-pt-5!">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-5 md:px-6">
         <header className="flex flex-col gap-1">
           <h1 className="text-xl font-semibold text-neutral-50">

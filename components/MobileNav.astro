@@ -170,16 +170,18 @@ const agentLink = connectYourAgentLink(catalog)
       content: '';
       opacity: 0;
       pointer-events: none;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: scroll(nearest block);
     }
+
+    /* Each fade's animation is written in its own rule, beside its timeline. */
 
     .menu-top::before {
       top: calc(-1 * var(--space-8));
       margin-block-end: calc(-1 * var(--space-40));
       background: linear-gradient(to bottom, var(--bg), transparent);
       animation-name: row-start-fade;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(nearest block);
       animation-range: 0 var(--space-16);
     }
 
@@ -188,6 +190,9 @@ const agentLink = connectYourAgentLink(catalog)
       margin-block-start: calc(-1 * var(--space-40));
       background: linear-gradient(to top, var(--bg), transparent);
       animation-name: row-end-fade;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(nearest block);
       animation-range: calc(100% - var(--space-16)) 100%;
     }
   }

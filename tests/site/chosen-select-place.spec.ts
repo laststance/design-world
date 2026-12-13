@@ -6,7 +6,7 @@ import type { Locator, Page } from '@playwright/test'
  * one more row where the new one does not fit the last: at 390 px the list grows by 54 px. Chromium and Firefox keep the
  * select where it stood by scroll anchoring (`overflow-anchor`) of the specimen's scroll area, and WebKit has none, so the
  * select went 54 px down under the finger that chose (#951, `v1-wd-105`). The select holds its place in every engine
- * (`holdInPlace` of `specimens/summary-place.ts`, as a browser's scroll anchoring would). Beside
+ * (the hold of `specimens/summary-place.ts`, as a browser's scroll anchoring would). Beside
  * `tests/site/held-rooms.spec.ts`, which holds the field under the chips when the chips go.
  */
 
