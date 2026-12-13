@@ -289,18 +289,29 @@ export function cueWordsOf(state: TakeoverState): CueWords {
       }
     case 'agent':
       // A held job says so in the bar and the strip, and still offers the take-over
-      return state.isHeld
-        ? {
-            banner: 'Brindle is paused. Resume it or take control.',
-            chip: `Paused: ${step}`,
-            tone: 'held',
-            isAgentWorking: true,
-          }
-        : {
-            banner: 'Brindle is working in this window.',
-            chip: step,
-            tone: 'agent',
-            isAgentWorking: true,
-          }
+      if (state.isHeld) {
+        return {
+          banner: 'Brindle is paused. Resume it or take control.',
+          chip: `Paused: ${step}`,
+          tone: 'held',
+          isAgentWorking: true,
+        }
+      }
+      // A job that waits for Play, as it arrives under reduced motion, has not begun: it is ready to start, in the held
+      // frame, and never says it is working while it stands still (#985, v1-wd-405)
+      if (!state.isPlaying) {
+        return {
+          banner: 'Brindle is ready to start. Press Play, or take control.',
+          chip: 'Ready to start',
+          tone: 'held',
+          isAgentWorking: true,
+        }
+      }
+      return {
+        banner: 'Brindle is working in this window.',
+        chip: step,
+        tone: 'agent',
+        isAgentWorking: true,
+      }
   }
 }
