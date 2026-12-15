@@ -107,6 +107,10 @@ for (const width of [390, 768, 1280]) {
         .evaluate((button) => {
           button.focus()
         })
+      await expect(leading.locator('.orn.side .lab').nth(1)).toHaveCSS(
+        'opacity',
+        '1',
+      )
       const focused = await stripBeside(leading)
       const heldCopy = await heldAndAtRest(held)
 

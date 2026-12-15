@@ -954,7 +954,7 @@ test.describe('the sticky header with a finger', { tag: '@chromium' }, () => {
 // A laptop and a phone, where the key's column is narrowest
 for (const width of [1280, 390]) {
   // protects=the key's picture of the ticked header matches the live header's one line with Clear (slice-dr-2); fails_when=the sample wraps to two rows or leaves Clear out; no_claim=the live header's own height, which the phone describe reads
-  test(`the sticky header's key draws its ticked header in one line of the live header's height, with Copy to…, Delete and Clear, at ${String(width)} px (slice-dr-2)`, async ({
+  test(`the sticky header's key draws its ticked header in one line of 58 px at most, its box and its three actions (Copy to…, Delete and Clear) as icons, at ${String(width)} px (slice-dr-2)`, async ({
     page,
   }) => {
     // Arrange

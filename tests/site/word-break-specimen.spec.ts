@@ -166,7 +166,20 @@ for (const width of NAME_WIDTHS) {
     const cutWords = await cutWordsOf(page.locator('.box.ba'))
 
     // Assert
-    expect(names.map(({ name }) => name)).toContain('break-all')
+    expect(names.map(({ name }) => name)).toEqual([
+      'overflow-wrap:',
+      'break-word',
+      'overflow-wrap:',
+      'break-word',
+      'break-word',
+      'break-word',
+      'anywhere',
+      'word-break:',
+      'break-all',
+      'word-break:',
+      'keep-all,',
+      'keep-all',
+    ])
     expect(names.filter(({ lines }) => lines !== 1)).toEqual([])
     expect(cutWords).toBeGreaterThan(0)
   })
