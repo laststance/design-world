@@ -318,24 +318,33 @@ test('under reduced motion the take-over job that waits for Play says in its bar
   expect(moments.at(-1)?.step).toBe('Finished')
 })
 
-// protects=with motion the take-over's words follow what its page draws at every step (#1019 asks the words against
-// the picture both ways); fails_when=the strip names a step that the page does not draw; no_claim=the shimmer of the
-// words
-test('with motion the take-over job runs through its steps and its strip names, at every step, what its page draws', async ({
+// protects=with motion the take-over's words follow what its page draws at every step, from its first (#1019 asks the
+// words against the picture both ways); fails_when=the strip names a step that the page does not draw; no_claim=the
+// shimmer of the words
+test('with motion the take-over job runs through its steps from its first and its strip names, at every step, what its page draws', async ({
   page,
 }) => {
   // Arrange
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1280, height: 900 })
+  // The page's clock is held from its first moment, so that a slow load runs no step of the job before the walk
   await page.clock.install()
-  await openSpecimen(page, 'visibility-of-system-status--agent-takeover-cues')
-  await holdClock(page)
+  await page.clock.pauseAt(Date.now() + 1_000)
+  await page.goto('/specimens/visibility-of-system-status--agent-takeover-cues')
+  const window = page.getByRole('region', {
+    name: 'Browser window the assistant is working in',
+  })
+  // React reveals the specimen on a timer of the held clock (304 ms), turned a frame at a time until the window shows
+  for (let frame = 0; frame < 60 && !(await window.isVisible()); frame += 1) {
+    await page.clock.runFor(16)
+  }
 
   // Act
   const moments = [await takeoverMoment(page), ...(await momentsOfTheJob(page))]
 
   // Assert
   expect(moments.flatMap(disagreementOf)).toEqual([])
-  // The walk saw every step after the first, which the page may have passed while it loaded
+  expect(moments[0]?.step).toBe('Opening the rename dialog')
   expect(moments.map((moment) => moment.step)).toEqual(
     expect.arrayContaining([
       'Entering the new name',
