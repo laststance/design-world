@@ -1,11 +1,12 @@
 import { Window } from 'happy-dom'
-import type { Element } from 'happy-dom'
+import type { Document, Element } from 'happy-dom'
 
 import { HELD_STATE_CLASSES, HELD_STATE_SELECTOR } from './held-states.ts'
 
 /**
  * The scan of the held-on copies of `specimen-rules.test.ts`: it reads a static specimen's markup with happy-dom's
- * parser and names each copy of a state that a reader's Tab can still reach, and each live option of a held row. It is a module of its own so that the test
+ * parser and names each copy of a state that a reader's Tab can still reach, and each live control of a held frame (a
+ * held row, a held strip, the card of a held field). It is a module of its own so that the test
  * can run it in a worker thread, where V8's coverage does not run (`findings-without-coverage.ts`): under the coverage of
  * CI the parser took 75 % of the test's time, up to 1.8 s (#567).
  */
@@ -70,23 +71,115 @@ function shapeOf(row: Element): string {
     .join('|')
 }
 
+/** The fields that a reader types into or chooses with: a held copy of one pictures the field's state. */
+const FIELD = 'input:not([type="hidden"]), select, textarea'
+
 /**
- * Tells whether the row that holds a held-on copy is a held row: a copy of a live row beside it (the same tag, and
- * children of the same shape, {@link shapeOf}) that holds one option's state on, as a cell that says "Tab to the first
- * row for the real ring; the second row holds it on" does. The whole of such a row is a picture, its other options with
- * it: a press on one of them would change what the row holds (#944).
+ * Tells whether an element is a live original that a held frame can copy: it holds a live control and no held-on copy.
+ * Two frames that each hold a copy (the Hover cell's button beside its held hover, the Press cell's beside its held
+ * press) copy no live original of each other, and nor does a row whose every option is disabled.
  *
- * @param row - The element that holds a held-on copy.
- * @returns Whether a sibling of the row has its shape.
+ * @param element - An element of the page.
+ * @returns Whether the element holds a live control and no held-on copy.
  */
-function isHeldRow(row: Element): boolean {
-  const shape = shapeOf(row)
-  return [...(row.parentElement?.children ?? [])].some(
-    (other) =>
-      other !== row &&
-      other.localName === row.localName &&
-      shapeOf(other) === shape,
+function isLiveOriginal(element: Element): boolean {
+  return (
+    !element.matches(HELD_STATE_SELECTOR) &&
+    element.querySelector(HELD_STATE_SELECTOR) === null &&
+    reachableIn(element).length > 0
   )
+}
+
+/**
+ * Lists, for each tag of a page, its elements by their shape ({@link shapeOf}), so that a held copy's ancestor finds the
+ * elements it may copy. The lists are made once for each tag that a held copy's ancestors have, the first time one asks
+ * for it: the shapes, and not the parse, are the cost of a page with many elements of a tag.
+ */
+class ShapesOfAPage {
+  private readonly elementsByTag = new Map<string, Map<string, Element[]>>()
+
+  private readonly document: Document
+
+  /**
+   * Builds the lists of one page.
+   *
+   * @param document - The page.
+   */
+  constructor(document: Document) {
+    this.document = document
+  }
+
+  /**
+   * Tells whether a live original of the page ({@link isLiveOriginal}) has an element's tag and shape: the element
+   * copies it.
+   *
+   * @param element - The element, which holds a held-on copy.
+   * @returns Whether another element of its tag and shape is a live original.
+   */
+  copiesALiveOriginal(element: Element): boolean {
+    const sameShape = this.shapesOf(element.localName).get(shapeOf(element))
+    return (sameShape ?? []).some(
+      (other) => other !== element && isLiveOriginal(other),
+    )
+  }
+
+  /**
+   * Lists the elements of one tag by their shape, the first time they are asked for.
+   *
+   * @param tag - The tag.
+   * @returns The elements of the tag, by shape.
+   */
+  private shapesOf(tag: string): Map<string, Element[]> {
+    const known = this.elementsByTag.get(tag)
+    // A tag already read is not read again
+    if (known !== undefined) {
+      return known
+    }
+    const byShape = new Map<string, Element[]>()
+    // Each element of the tag joins the list of its shape
+    for (const element of this.document.getElementsByTagName(tag)) {
+      const shape = shapeOf(element)
+      const sameShape = byShape.get(shape) ?? []
+      sameShape.push(element)
+      byShape.set(shape, sameShape)
+    }
+    this.elementsByTag.set(tag, byShape)
+    return byShape
+  }
+}
+
+/**
+ * Finds the held frames of one held-on copy: each element round the copy that copies another element of the page (the
+ * same tag, and children of the same shape, {@link shapeOf}) to hold one part's state on, and the form of a copy that
+ * is or holds a field. A held row is such a frame: "Tab to the first row for the real ring; the second row holds it on"
+ * (#944). So is a strip that copies the live strip of another cell to hold one link's focus on (the site header's,
+ * #1031), a row of tabs that copies the live row of another cell to hold one tab's press on (#1033), and the card of a
+ * field held in its focus, whose list of recent searches or suggestions is part of the state the card pictures (#1014).
+ * The whole of a held frame is a picture: a press on one of its other parts would change what the frame holds, or do
+ * nothing at all.
+ *
+ * @param copy - The held-on copy.
+ * @param shapes - The shapes of the copy's page.
+ * @returns The frames round the copy, the innermost first.
+ */
+function heldFramesOf(copy: Element, shapes: ShapesOfAPage): Element[] {
+  const fieldForm =
+    copy.matches(FIELD) || copy.querySelector(FIELD) !== null
+      ? copy.closest('form')
+      : null
+  const frames: Element[] = []
+  // Every element round the copy, up to the page's root, may copy another element of the page
+  for (
+    let ancestor = copy.parentElement;
+    ancestor !== null;
+    ancestor = ancestor.parentElement
+  ) {
+    // The form of a held field pictures the field's state whole, and a copy of another element holds one part's state
+    if (ancestor === fieldForm || shapes.copiesALiveOriginal(ancestor)) {
+      frames.push(ancestor)
+    }
+  }
+  return frames
 }
 
 /**
@@ -94,8 +187,9 @@ function isHeldRow(row: Element): boolean {
  * drag) that a reader's Tab or press can still reach: the copy is, or holds, a focusable control that nothing made
  * inert. A held-on state is a picture, whichever state it is; a copy that can take the focus is a Tab stop that does
  * nothing (the review of round 3, `pr218-wd-101`: 138 files held a live hover or press, and only `is-focus` was read).
- * It also names each live option of a held row ({@link isHeldRow}), the copy of a live row whose one option holds a
- * state on: the row is a picture whole (the review of version 1, `v1-vl-104`, #944).
+ * It also names each live control of a held frame ({@link heldFramesOf}): the copy of a live row or strip, anywhere on
+ * the page, whose one part holds a state on, and the card of a held field, are pictures whole (the review of version 1,
+ * `v1-vl-104`, #944; its second look, #1014, #1031, #1033). Each control is named once, by the innermost frame round it.
  *
  * @param markup - The specimen's markup, with its style blocks taken out.
  * @param file - The specimen's path, which each finding names.
@@ -124,19 +218,25 @@ export function focusableHeldCopies(markup: string, file: string): string[] {
         `${file}: <${copy.localName} class="${copy.getAttribute('class') ?? ''}"> holds <${control.localName}>`,
     ),
   )
-  const heldRows = new Set(
-    copies.flatMap((copy) => copy.parentElement ?? []).filter(isHeldRow),
+  const shapes = new ShapesOfAPage(document)
+  // Each live control is named once, by the innermost held frame that holds it
+  const frameOfControl = new Map<Element, Element>()
+  for (const frame of copies.flatMap((copy) => heldFramesOf(copy, shapes))) {
+    // A control inside a copy itself is named above
+    for (const control of reachableIn(frame).filter(
+      (reachable) => reachable.closest(HELD_STATE_SELECTOR) === null,
+    )) {
+      // A control that a frame nearer to it named keeps that frame
+      if (!frameOfControl.has(control)) {
+        frameOfControl.set(control, frame)
+      }
+    }
+  }
+  const framesHoldingControls = [...frameOfControl].map(
+    ([control, frame]) =>
+      `${file}: the held ${frame.localName === 'form' ? 'form' : 'row'} <${frame.localName} class="${frame.getAttribute('class') ?? ''}"> holds a live <${control.localName}>`,
   )
-  const heldRowsHoldingControls = [...heldRows].flatMap((row) =>
-    reachableIn(row)
-      // A control inside the copy itself is named above
-      .filter((control) => control.closest(HELD_STATE_SELECTOR) === null)
-      .map(
-        (control) =>
-          `${file}: the held row <${row.localName} class="${row.getAttribute('class') ?? ''}"> holds a live <${control.localName}>`,
-      ),
-  )
-  return [...copiesHoldingControls, ...heldRowsHoldingControls]
+  return [...copiesHoldingControls, ...framesHoldingControls]
 }
 
 /**
