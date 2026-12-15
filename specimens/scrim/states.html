@@ -493,11 +493,16 @@
     font: inherit;
     cursor: pointer;
   }
-  /* A 44px hit area round the 36px button (DESIGN.md, "Hit areas") */
+  /* A 44px hit area round the 36px button (DESIGN.md, "Hit areas"), centred on it: an inset from its padding box
+     left the border's pixel out and gave 43px */
   .sp .fake::after {
     content: '';
     position: absolute;
-    inset: -4px 0;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 44px;
+    transform: translateY(-50%);
   }
   .sp .hot {
     border-color: #ff9b9b;
