@@ -53,7 +53,7 @@ export interface GridState {
   readonly filter: string
   /**
    * The widths in CSS pixels that the reader has given columns by a drag or a key; a column that is absent was not
-   * resized, so that the grid may narrow it to fit a narrow scroller (`columnLayoutOf` of `grid-geometry.ts`).
+   * resized, so that the grid may narrow it to fit a narrow scroller (the layout of `grid-geometry.ts`).
    */
   readonly readerWidths: Readonly<Partial<Record<ColumnId, number>>>
   /** The data columns that are hidden. */

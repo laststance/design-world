@@ -338,9 +338,27 @@ test('a scroller that holds every column at its width draws the widths as they a
   const notMeasured = columnLayoutOf(null, shown, {}, true)
 
   // Assert
-  expect(tabletFrame.widths).toEqual(DEFAULT_WIDTHS_PX)
+  expect(tabletFrame.widths).toEqual({
+    item: 168,
+    sku: 120,
+    category: 150,
+    quantity: 120,
+    price: 130,
+    inStock: 120,
+    shelf: 110,
+    note: 240,
+  })
   expect(tabletFrame.isFirstPinned).toBe(true)
-  expect(notMeasured.widths).toEqual(DEFAULT_WIDTHS_PX)
+  expect(notMeasured.widths).toEqual({
+    item: 168,
+    sku: 120,
+    category: 150,
+    quantity: 120,
+    price: 130,
+    inStock: 120,
+    shelf: 110,
+    note: 240,
+  })
   expect(notMeasured.isFirstPinned).toBe(true)
 })
 
@@ -413,7 +431,16 @@ test('a scroller too narrow to hold the narrowest column beside a pinned first c
   const tooNarrow = columnLayoutOf(279, shown, {}, true)
 
   // Assert
-  expect(tooNarrow.widths).toEqual(DEFAULT_WIDTHS_PX)
+  expect(tooNarrow.widths).toEqual({
+    item: 168,
+    sku: 120,
+    category: 150,
+    quantity: 120,
+    price: 130,
+    inStock: 120,
+    shelf: 110,
+    note: 240,
+  })
   expect(tooNarrow.canPin).toBe(false)
   expect(tooNarrow.isFirstPinned).toBe(false)
 })
