@@ -505,7 +505,12 @@
   .sp .tl {
     --one-row: 256px;
   }
+  /* The disabled row's tabs take 2px less on each side, so that its row of three (255px) stands in one row in the 260px
+     of a phone's 342px stage, as every other row does, and never as a column that reads as vertical tabs (#1033) */
   .sp .tl:has(> label > input[name='td']) {
-    --one-row: 268px;
+    --one-row: 257px;
+  }
+  .sp .tl:has(> label > input[name='td']) > label.tb {
+    padding: 0 10px;
   }
 </style>
