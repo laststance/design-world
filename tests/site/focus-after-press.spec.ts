@@ -633,6 +633,91 @@ for (const { page: variant, pressed, successor } of STATIC_HAND_OVERS) {
 }
 
 /**
+ * Finds a static specimen's control drawn as a button by its name, whichever element draws it: a button, or the check
+ * box of a label.
+ *
+ * @param page - The specimen's page.
+ * @param name - The control's whole name.
+ * @returns The first control of that name.
+ */
+function drawnButton(page: Page, name: string): Locator {
+  return page
+    .getByRole('button', { name, exact: true })
+    .or(page.getByRole('checkbox', { name, exact: true }))
+    .first()
+}
+
+test("Enter on a removable tag's cross takes the tag away and hands the focus to the next cross, with the keyboard's ring (#1039)", async ({
+  browser,
+}) => {
+  // Arrange
+  const { context, page } = await windowFor(browser, 'keyboard', 1280)
+  await openSpecimen(page, '/specimens/tag--states')
+  const removableDesign = page.locator('form').getByText('Design', {
+    exact: true,
+  })
+  await expect(removableDesign).toBeVisible()
+  await drawnButton(page, 'Remove design').focus()
+
+  // Act
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expect(removableDesign).toBeHidden()
+  await expectFocusSaysWhose(drawnButton(page, 'Remove urgent'), 'keyboard')
+  await context.close()
+})
+
+test("Enter on a toast's Dismiss takes the toast away and hands the focus to Show again, with the keyboard's ring (#1039)", async ({
+  browser,
+}) => {
+  // Arrange
+  const { context, page } = await windowFor(browser, 'keyboard', 1280)
+  await openSpecimen(page, '/specimens/toast--states')
+  const restToast = page
+    .getByRole('status')
+    .filter({ hasText: 'Draft saved' })
+    .first()
+  await expect(restToast).toBeVisible()
+  await drawnButton(page, 'Dismiss').focus()
+
+  // Act
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expect(restToast).toBeHidden()
+  await expectFocusSaysWhose(
+    page.getByRole('button', { name: 'Show again', exact: true }).first(),
+    'keyboard',
+  )
+  await context.close()
+})
+
+test("Enter on the profile's Follow turns it to Following and keeps the focus on it with the keyboard's ring, and a second Enter turns it back (#1039)", async ({
+  browser,
+}) => {
+  // Arrange
+  const { context, page } = await windowFor(browser, 'keyboard', 1280)
+  await openSpecimen(page, '/specimens/profile-page--states')
+  await drawnButton(page, 'Follow').focus()
+
+  // Act
+  await page.keyboard.press('Enter')
+  const following = drawnButton(page, 'Following')
+  await expect(following).toBeVisible()
+  await expectFocusSaysWhose(following, 'keyboard')
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expectFocusSaysWhose(drawnButton(page, 'Follow'), 'keyboard')
+  await expect(page.getByText('Following', { exact: true })).toHaveCount(3)
+  await expect(
+    page.getByText('Following', { exact: true }).first(),
+  ).toBeHidden()
+  await context.close()
+})
+
+/**
  * Enters an entry's stage the way the reader does: a click or a tap on the stage ("Operate the specimen" lies over the
  * whole of it), or Enter on it.
  *
