@@ -209,3 +209,29 @@ test('while the page is not whole, a press writes the new filters into the marks
       ?.hasAttribute(FILTERS_LIVE_MARK),
   ).toBe(true)
 })
+
+// protects=a pill keeps the width of its widest count while a filter lowers its count, so that a press moves no pill on
+// its line (#1037: the Origin pills lost a digit at a press on Platform and slid Web 55px off the pointer);
+// fails_when=the room holds the pill's current count, or no room is there; no_claim=the widths, which
+// tests/site/variants-index.spec.ts measures in the browsers
+test('a filtered address writes each pill its own count and keeps in its room the count it shows with no filter', () => {
+  // Arrange
+  const search = '?platform=mobile'
+
+  // Act
+  openIndex(search)
+
+  // Assert
+  const original = [...document.querySelectorAll('.variants-chip')].find(
+    (chip) =>
+      chip.getAttribute('data-filter-search') ===
+      '?origin=original&platform=mobile',
+  )
+  const counts = [...(original?.querySelectorAll('.variants-chip-count') ?? [])]
+  expect(counts.map((count) => count.textContent)).toEqual(['60', '300'])
+  expect(
+    original
+      ?.querySelector('.variants-chip-widest')
+      ?.getAttribute('aria-hidden'),
+  ).toBe('true')
+})
