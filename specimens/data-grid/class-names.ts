@@ -155,9 +155,8 @@ export const HANDLE_CLASS =
 
 /**
  * The handle of the last column: as wide, inside its header with its line at the grid's right edge, so that it adds no
- * room past the last column. Half of it past the edge made the grid 21px wider than its columns, and on a phone, where
- * the first column scrolls with the rest, Note stopped at the end with its first pixel under the pinned select box
- * (#783).
+ * room past the last column. Half of it past the edge made the grid 21px wider than its columns, and on a phone Note
+ * stopped at the end with its first pixel under the pinned select box (#783).
  */
 export const HANDLE_AT_END_CLASS =
   'group/handle absolute inset-y-0 right-0 z-10 flex w-11 cursor-col-resize touch-none justify-end'

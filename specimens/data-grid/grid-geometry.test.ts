@@ -379,11 +379,59 @@ test('a column the reader resized keeps the width the reader gave it and moves n
   expect(widened.widths.category).toBe(160)
   expect(widened.canPin).toBe(false)
   expect(widened.isFirstPinned).toBe(false)
-  expect(widened.tooWide?.title).toBe('Category')
+  expect(widened.pinWait?.kind).toBe('column')
+  expect(
+    widened.pinWait?.kind === 'column' ? widened.pinWait.column.title : '',
+  ).toBe('Category')
   expect(firstResized.widths.item).toBe(100)
   expect(firstResized.widths.category).toBe(150)
   expect(firstResized.widths.note).toBe(208)
-  expect(firstResized.tooWide).toBeUndefined()
+  expect(firstResized.pinWait).toBeUndefined()
+})
+
+test('a first column the reader widened until it leaves no room for the narrowest column lets the pin wait and names itself, not a column that could never fit', () => {
+  // protects=the code review of #1021: at 342 px an Item of 128 px left 92 px, and the sentence named Code
+  // Arrange
+  const shown = COLUMNS
+
+  // Act
+  const widened = columnLayoutOf(308, shown, { item: 128 }, true)
+  const justEnough = columnLayoutOf(308, shown, { item: 124 }, true)
+
+  // Assert
+  expect(widened.pinWait?.kind).toBe('first')
+  expect(
+    widened.pinWait?.kind === 'first' ? widened.pinWait.column.title : '',
+  ).toBe('Item')
+  expect(widened.isFirstPinned).toBe(false)
+  expect(justEnough.pinWait).toBeUndefined()
+  expect(justEnough.widths.category).toBe(96)
+  expect(justEnough.widths.note).toBe(136)
+})
+
+test('with only Item and one more column shown, Item narrows to leave the narrowest column its room, and the pin holds in the stage', () => {
+  // protects=the code review of #1021: with Item and Category alone at 342 px Item stayed 168 px and the pin waited
+  // Arrange
+  const shown = COLUMNS.filter(
+    (column) => column.id === 'item' || column.id === 'category',
+  )
+
+  // Act
+  const stage = columnLayoutOf(308, shown, {}, true)
+
+  // Assert
+  expect(stage.widths.item).toBe(124)
+  expect(stage.widths.category).toBe(136)
+  expect(stage.isFirstPinned).toBe(true)
+})
+
+test('a scroller too narrow for any column beside the narrowest first column says that the pin waits for a wider window', () => {
+  // Arrange
+  // Act
+  const tooNarrow = columnLayoutOf(279, COLUMNS, {}, true)
+
+  // Assert
+  expect(tooNarrow.pinWait).toEqual({ kind: 'window' })
 })
 
 test('with Item hidden the next shown column is the one that stays pinned and narrows, and a single shown column needs no room', () => {

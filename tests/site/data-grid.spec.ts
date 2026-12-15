@@ -1775,6 +1775,10 @@ test.describe('with a touch screen', () => {
     expect(before).toBe(118)
     await expect(statusOf(page)).toHaveText('Item column is 178 px wide.')
     expect((await boxOf(headerOf(page, 'item'))).width).toBe(178)
+    // 178 px of Item leave 90 px beside it, under the narrowest column: the pin waits and says that Item is the cause
+    await expect(
+      page.getByText('Pin first column waits until Item is narrower.'),
+    ).toBeVisible()
   })
 })
 

@@ -19,6 +19,7 @@ import {
   rowWindow,
   totalWidthOf,
 } from './grid-geometry.ts'
+import type { PinWait } from './grid-geometry.ts'
 import { finishLoading } from './grid-layout.ts'
 import { selectAllStateOf, selectionSentence } from './grid-selection.ts'
 import {
@@ -77,7 +78,7 @@ export default function EditableRecords(): ReactElement {
   const events = useGridEvents(state, update, gridRef)
 
   // On a phone the columns narrow so that the pinned first column leaves each other one whole beside it
-  const { widths, canPin, isFirstPinned, tooWide } = columnLayoutOf(
+  const { widths, canPin, isFirstPinned, pinWait } = columnLayoutOf(
     viewport.widthPx,
     columns,
     state.readerWidths,
@@ -116,7 +117,7 @@ export default function EditableRecords(): ReactElement {
           isRefusal={state.message.startsWith('Not saved.')}
           message={state.message}
           phaseName={PHASE_NAMES[phaseOf(state)]}
-          pinReason={pinReasonOf(tooWide, columns[0])}
+          pinReason={pinReasonOf(pinWait, columns[0])}
           selection={selectionSentence(state)}
         />
         <GridToolbar
@@ -264,19 +265,28 @@ function bodyHeightOf(
 }
 
 /**
- * Gives the sentence that says why the pin waits: the column too wide to stand whole beside the first one.
+ * Gives the sentence that says why the pin waits: the column too wide to stand whole beside the first one, the first
+ * column the reader widened past the room it may take, or a window too narrow for any column beside it.
  *
- * @param tooWide - The column too wide for the pin, or `undefined` where the pin holds.
+ * @param pinWait - Why the pin waits, or `undefined` where it holds.
  * @param first - The first shown column, which the pin holds in place.
  * @returns The sentence, or `null` where nothing waits.
  */
 function pinReasonOf(
-  tooWide: ColumnDefinition | undefined,
+  pinWait: PinWait | undefined,
   first: ColumnDefinition | undefined,
 ): string | null {
   // Only a pin that waits has a reason to say
-  if (tooWide === undefined || first === undefined) {
+  if (pinWait === undefined || first === undefined) {
     return null
   }
-  return `Pin first column waits until ${tooWide.title} fits beside ${first.title}.`
+  // Each kind of wait says what would bring the pin back
+  switch (pinWait.kind) {
+    case 'column':
+      return `Pin first column waits until ${pinWait.column.title} fits beside ${first.title}.`
+    case 'first':
+      return `Pin first column waits until ${pinWait.column.title} is narrower.`
+    case 'window':
+      return 'Pin first column waits for a wider window.'
+  }
 }

@@ -4659,9 +4659,10 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   `specimens/data-grid/grid-geometry.ts`): the pinned first column gives up what the widest column between it and the
   last needs at its own width, down to the narrowest a column may be (96px), and each column that scrolls narrows to the
   room left beside the pinned ones and the fade (the last to that room and the fade's). The state holds only the widths
-  the reader set (`readerWidths`), so a column the reader resized keeps the reader's width, a resize of one column moves
-  no other (a dragged edge keeps up with the pointer), and a resize starts from the width drawn. Only a column the reader
-  widened past that room makes the pin wait, which keeps the reader's choice and comes back, pressed, once the column is
+  the reader set (`readerWidths`), so a column the reader resized keeps the reader's width, a resize of a column that
+  scrolls moves no other (a dragged edge keeps up with the pointer; the pinned first column the reader widens narrows
+  the columns to its right to the room it leaves), and a resize starts from the width drawn. Only a column the reader
+  widened past that room, or a first column widened until it leaves no room for the narrowest column, makes the pin wait, which keeps the reader's choice and comes back, pressed, once the column is
   narrowed into the room again; the status panel says why beside the selection count ("Pin first column waits until
   Category fits beside Item."), in room the panel already holds, so the grid does not move under a dragging finger. A
   control that cannot be pressed says why in words, before or as it turns off: the Columns list says "One column always
