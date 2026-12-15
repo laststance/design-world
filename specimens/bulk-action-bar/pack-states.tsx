@@ -391,7 +391,7 @@ const HIDDEN_CHECK_BOX_STATES: readonly NamedState[] = [
  */
 function SampleTickedHeader(): ReactElement {
   return (
-    <div className="flex min-h-14 items-center gap-2 rounded-md border border-white/10 bg-neutral-950 px-2 py-1">
+    <div className="flex min-h-14 items-center gap-2 rounded-lg border border-white/10 bg-neutral-950 px-2 py-1">
       <SampleCheckbox mark="dash" pinned="checked" />
       <p className={COUNT_CLASS}>3 selected</p>
       <span className={`${ACTION_CLASS} w-11 px-0`}>
@@ -448,7 +448,7 @@ export const STICKY_HEADER_STATES: readonly NamedState[] = [
     description:
       'A row of the table stays at the top of the list: the master box, the sort button and the count of packs. The search above it never changes.',
     sample: (
-      <div className="flex items-center gap-2 rounded-md border border-white/10 bg-neutral-950 px-2 py-2">
+      <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-neutral-950 px-2 py-2">
         <SampleCheckbox pinned="rest" />
         <span className="inline-flex items-center gap-1 text-xs font-semibold tracking-wide text-neutral-200 uppercase">
           Name
