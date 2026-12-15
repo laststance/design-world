@@ -18,7 +18,7 @@ import { swatchesOf } from './style-model.ts'
 import type { StyleOption } from './style-model.ts'
 import { PhoneThumb, WideThumb } from './StyleThumbs.tsx'
 
-/** What {@link StyleCard} draws. */
+/** What {@link StyleCard} and {@link StyleCardFace} draw. */
 interface StyleCardProps {
   /** The style the card stands for. */
   readonly style: StyleOption
@@ -43,6 +43,36 @@ interface StyleCardProps {
 export function StyleCard({ style }: StyleCardProps): ReactElement {
   return (
     <Radio.Root className={CARD_CLASS} value={style.id}>
+      <StyleCardFace style={style} />
+      <Radio.Indicator
+        className={MARKER_CLASS}
+        render={(props) => (
+          <span {...props}>
+            <CheckIcon className="size-4" />
+          </span>
+        )}
+      />
+    </Radio.Root>
+  )
+}
+
+/**
+ * The face of a card: the name tile and the swatches in one column, and the two thumbnails beside them. The live card and
+ * the key's cards draw it alike, so that a card held still in the key is the card of the dialog (`v1-vl-16`).
+ *
+ * Called by {@link StyleCard} and by the key's samples in `StylePickerKey.tsx`.
+ *
+ * @param props - The style.
+ * @returns The card's parts.
+ *
+ * @example
+ * ```tsx
+ * <StyleCardFace style={styleOf('marsh-sage')} />
+ * ```
+ */
+export function StyleCardFace({ style }: StyleCardProps): ReactElement {
+  return (
+    <>
       <span className={CARD_INFO_CLASS}>
         <span className={NAME_TILE_CLASS}>
           <span className={NAME_CLASS}>{style.name}</span>
@@ -62,14 +92,6 @@ export function StyleCard({ style }: StyleCardProps): ReactElement {
         <WideThumb colours={style.colours} />
         <PhoneThumb colours={style.colours} />
       </span>
-      <Radio.Indicator
-        className={MARKER_CLASS}
-        render={(props) => (
-          <span {...props}>
-            <CheckIcon className="size-4" />
-          </span>
-        )}
-      />
-    </Radio.Root>
+    </>
   )
 }

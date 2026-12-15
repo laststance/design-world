@@ -39,11 +39,12 @@
       <p class="val"><code>text-overflow: ellipsis</code></p>
       <details class="tbox">
         <summary class="tsum">
-          <span class="pre one" aria-hidden="true"
+          <span class="lab lab-more">Show more</span
+          ><span class="lab lab-less">Show less</span
+          ><span class="pre one" aria-hidden="true"
             >Invoice 214 for the design team covers three projects, nine tasks
             and two late files from March.</span
-          ><span class="lab lab-more">Show more</span
-          ><span class="lab lab-less">Show less</span>
+          >
         </summary>
         <p class="full">
           Invoice 214 for the design team covers three projects, nine tasks and
@@ -56,12 +57,13 @@
       <p class="val"><code>line-clamp: 2</code></p>
       <details class="tbox">
         <summary class="tsum">
-          <span class="pre two" aria-hidden="true"
+          <span class="lab lab-more">Show more</span
+          ><span class="lab lab-less">Show less</span
+          ><span class="pre two" aria-hidden="true"
             >The March review lists every open task, each owner and each due
             date, and it notes which files are still late so that the team can
             plan the week before the next invoice goes out.</span
-          ><span class="lab lab-more">Show more</span
-          ><span class="lab lab-less">Show less</span>
+          >
         </summary>
         <p class="full">
           The March review lists every open task, each owner and each due date,
@@ -75,11 +77,12 @@
       <p class="val"><code>cut in the middle, end kept</code></p>
       <details class="tbox">
         <summary class="tsum">
-          <span class="pre mid" aria-hidden="true"
+          <span class="lab lab-more">Show more</span
+          ><span class="lab lab-less">Show less</span
+          ><span class="pre mid" aria-hidden="true"
             ><span class="mid-a">quarterly-invoice-summary-march</span
             ><span class="mid-b">-2026-final.pdf</span></span
-          ><span class="lab lab-more">Show more</span
-          ><span class="lab lab-less">Show less</span>
+          >
         </summary>
         <p class="full">quarterly-invoice-summary-march-2026-final.pdf</p>
       </details>
@@ -273,6 +276,7 @@
     font-size: 1rem;
   }
   .sp .tbox {
+    position: relative;
     min-width: 0;
     max-width: 100%;
   }
@@ -282,12 +286,19 @@
   .sp:has(#bw-m:checked) .tbox {
     max-width: 16rem;
   }
+  /* Show more and Show less stand first, on the box's first row, so that the control stands where it stood when its press
+     opens or closes the text under it, and the whole box is the summary's to press, its open text too: Show less came up
+     24 to 48px into the place of the cut text, and a second press on the open text there did not close it (#979) */
   .sp .tsum {
     display: block;
     list-style: none;
     min-height: 44px;
-    padding: 4px 0;
     cursor: pointer;
+  }
+  .sp .tsum::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
   .sp .tsum::-webkit-details-marker {
     display: none;
@@ -330,8 +341,9 @@
     white-space: nowrap;
   }
   .sp .lab {
-    display: inline-block;
-    padding-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-size: 0.875rem;
     color: #7cb7ff;
     text-decoration: underline;
@@ -357,14 +369,13 @@
     display: none;
   }
   .sp details[open] .lab-less {
-    display: inline-block;
+    display: inline-flex;
   }
   .sp details[open] .lab-more,
   .sp details[open] .pre {
     display: none;
   }
   .sp .full {
-    padding-top: 4px;
     overflow-wrap: anywhere;
   }
   .sp .peek {
@@ -417,14 +428,16 @@
   }
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  /* The summary's feedback is the colour of its words: a filter on the summary would make it the box of its stretched
+     layer, which would shrink to the summary under the pointer */
   @media (hover: hover) {
-    .sp summary.tsum:hover:not(:disabled, [aria-disabled='true']) {
-      filter: brightness(1.12);
+    .sp summary.tsum:hover .lab {
+      color: #a3cdff;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp label.opt,
-    .sp summary.tsum,
+    .sp summary.tsum .lab,
     .sp button.peek {
       transition:
         filter 150ms ease-out,
@@ -435,7 +448,9 @@
     }
   }
 
-  .sp summary.tsum:active:not(:disabled, [aria-disabled='true']),
+  .sp summary.tsum:active .lab {
+    color: #5a9be6;
+  }
   .sp button.peek:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
   }

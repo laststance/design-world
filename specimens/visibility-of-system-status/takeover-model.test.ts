@@ -144,3 +144,22 @@ test('Start again begins from the first step with the assistant in charge', () =
   expect(again.mode).toBe('agent')
   expect(cueWordsOf(again).tone).toBe('agent')
 })
+
+test('a job that waits for Play, as it arrives for a reader who asked for less motion, says it is ready to start in the held frame and never that it is working', () => {
+  // Arrange
+  const waiting = initialTakeoverState(true)
+
+  // Act
+  const words = cueWordsOf(waiting)
+  const played = cueWordsOf(takeoverReducer(waiting, { type: 'toggle' }))
+
+  // Assert
+  expect(words).toEqual({
+    banner: 'Brindle is ready to start. Press Play, or take control.',
+    chip: 'Ready to start',
+    tone: 'held',
+    isAgentWorking: true,
+  })
+  expect(played.banner).toBe('Brindle is working in this window.')
+  expect(played.tone).toBe('agent')
+})

@@ -2,17 +2,17 @@
   <h1>Visibility of system status</h1>
   <p class="lead">
     The page says what it is doing, right after a press. The same upload in four
-    states.
+    states, each held still as a picture. The last card runs it.
   </p>
   <label class="opt"><input type="checkbox" id="sp-play" />Play</label>
   <div class="grid">
-    <section class="cell">
+    <section class="cell" inert>
       <h2 class="state">Idle</h2>
       <p class="cap">report.pdf, 2.4 MB</p>
       <button type="button" class="btn primary">Upload file</button>
       <p class="note">Nothing is running. The button says what it will do.</p>
     </section>
-    <section class="cell">
+    <section class="cell" inert>
       <h2 class="state">Working</h2>
       <p class="cap">report.pdf, 2.4 MB</p>
       <label class="prog" for="vs-p">Uploading, 60&nbsp;percent</label>
@@ -26,7 +26,7 @@
       </div>
       <p class="note">The ring turns only while Play is ticked.</p>
     </section>
-    <section class="cell">
+    <section class="cell" inert>
       <h2 class="state">Done</h2>
       <p class="cap">report.pdf, 2.4 MB</p>
       <p class="msg good" role="status">
@@ -47,38 +47,26 @@
       <button type="button" class="btn">Upload another file</button>
       <p class="note">The result is stated in words, with the time.</p>
     </section>
-    <section class="cell">
+    <section class="cell" inert>
       <h2 class="state">No feedback (avoid)</h2>
       <p class="cap">report.pdf, 2.4 MB</p>
       <button type="button" class="btn primary">Upload file</button>
       <p class="note">
-        After the press nothing changes. The person cannot tell if it worked,
-        and presses again.
+        A picture of the fault: after the press nothing changes. The person
+        cannot tell if it worked, and presses again.
       </p>
     </section>
-    <section class="cell wide">
-      <h2 class="state">Try it: pick the state of the upload</h2>
-      <fieldset class="seg">
-        <legend>State</legend>
-        <div class="row">
-          <label class="pick"
-            ><input type="radio" name="vs" id="vs-i" checked />Idle</label
-          >
-          <label class="pick"
-            ><input type="radio" name="vs" id="vs-w" />Working</label
-          >
-          <label class="pick"
-            ><input type="radio" name="vs" id="vs-d" />Done</label
-          >
-        </div>
-      </fieldset>
-      <p class="bar">
-        <span class="v v-i">Ready. Press Upload.</span
-        ><span class="v v-w"
-          ><span class="spin-ring" aria-hidden="true"></span>Uploading, 3 files
-          left…</span
-        ><span class="v v-d"
-          ><svg
+    <section class="cell wide live">
+      <h2 class="state">Try it: upload the file</h2>
+      <p class="cap">report.pdf, 2.4 MB</p>
+      <div class="run">
+        <p class="bar up-i">Ready. Press Upload file.</p>
+        <p class="bar up-w">
+          <span class="spin-ring" aria-hidden="true"></span>Uploading
+          report.pdf…
+        </p>
+        <p class="bar up-d">
+          <svg
             class="ic"
             viewBox="0 0 16 16"
             fill="none"
@@ -90,8 +78,20 @@
             focusable="false"
           >
             <path d="M3 8.5l3.5 3.5L13 4.5" /></svg
-          >All 3 files saved.</span
-        >
+          >report.pdf is saved.
+        </p>
+      </div>
+      <div class="act">
+        <input type="checkbox" id="up-go" class="vh" /><label
+          for="up-go"
+          class="btn primary up-i"
+          >Upload file</label
+        ><label for="up-go" class="btn up-w">Cancel</label
+        ><label for="up-go" class="btn up-d">Upload another file</label>
+      </div>
+      <p class="note">
+        A press starts the upload. The page says it is working and offers Cancel
+        until the file is saved.
       </p>
     </section>
   </div>
@@ -206,8 +206,7 @@
     gap: 8px;
     min-width: 0;
   }
-  .sp .opt,
-  .sp .pick {
+  .sp .opt {
     display: inline-flex;
     align-items: center;
     gap: 12px;
@@ -219,31 +218,12 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .opt input,
-  .sp .pick input {
+  .sp .opt input {
     flex: none;
     width: 20px;
     height: 20px;
     margin: 0;
     accent-color: #7cb7ff;
-  }
-  .sp .pick:has(input:checked) {
-    border-color: #7cb7ff;
-    background: #1d2b3d;
-  }
-  .sp .seg {
-    display: grid;
-    gap: 8px;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-  }
-  .sp .seg legend {
-    padding: 0;
-    margin-bottom: 8px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #d4d4d4;
   }
 
   .sp .btn {
@@ -340,24 +320,71 @@
     background: #7cb7ff;
   }
   .sp .bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
     padding: 12px;
     border: 1px solid #4a4a4a;
     border-radius: 8px;
     background: #0a0a0a;
     min-height: 48px;
   }
-  .sp .v {
-    display: none;
-    gap: 8px;
-    align-items: center;
+  /* The live upload (#978): one check box, pressed through its three labels (Upload file, Cancel and Upload another
+     file). Ticked, the upload is Working for three seconds and then Done, on a timer of its own that runs for every
+     reader. The three states share one place, the unseen ones hidden, and the labels are one width, so that nothing
+     moves under a press. */
+  .sp .run,
+  .sp .act {
+    display: grid;
   }
-  .sp:has(#vs-i:checked) .v-i,
-  .sp:has(#vs-w:checked) .v-w,
-  .sp:has(#vs-d:checked) .v-d {
-    display: flex;
+  .sp .run > *,
+  .sp .act > label {
+    grid-area: 1 / 1;
   }
-  .sp .v-d {
+  .sp .act {
+    position: relative;
+    justify-self: start;
+  }
+  .sp .act > .btn {
+    justify-self: stretch;
+  }
+  .sp input.vh {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp .act:has(> input:focus-visible) > label {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .up-d {
     color: #7ee2a8;
+  }
+  .sp .up-w,
+  .sp .up-d,
+  .sp .live:has(#up-go:checked) .up-i {
+    visibility: hidden;
+  }
+  .sp .live:has(#up-go:checked) .up-w {
+    visibility: visible;
+    animation: sp-up-leave 0s 3s forwards;
+  }
+  .sp .live:has(#up-go:checked) .up-d {
+    animation: sp-up-arrive 0s 3s forwards;
+  }
+  @keyframes sp-up-leave {
+    to {
+      visibility: hidden;
+    }
+  }
+  @keyframes sp-up-arrive {
+    to {
+      visibility: visible;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     @keyframes sp-turn {
@@ -375,7 +402,7 @@
     .sp label.opt,
     .sp button.btn.primary,
     .sp button.btn,
-    .sp label.pick {
+    .sp label.btn {
       transition:
         filter 150ms ease-out,
         background-color 150ms ease-out,
@@ -386,14 +413,8 @@
   }
 
   .sp button.btn.primary:active:not(:disabled, [aria-disabled='true']),
-  .sp button.btn:active:not(:disabled, [aria-disabled='true']) {
+  .sp button.btn:active:not(:disabled, [aria-disabled='true']),
+  .sp label.btn:active {
     filter: brightness(0.82);
-  }
-
-  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
-  .sp .row > label.pick {
-    flex: 0 1 calc((331px - 100%) * 999);
-    min-width: max-content;
   }
 </style>

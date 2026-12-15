@@ -147,18 +147,15 @@ test('the second refresh brings two more, and the third finds nothing new and ma
   expect(thrice.announcement).toBe('No new notices since the last refresh.')
 })
 
-test('a refresh asked to fail keeps the notices as they were, says so, and Try again then brings the batch', () => {
+test('a refresh asked to fail keeps the notices as they were, says so, unticks Make the next refresh fail, and Try again then brings the batch', () => {
   // Arrange
   const failing = after({ type: 'toggle-failure' }, { type: 'refresh' })
 
   // Act
   const failed = refreshReducer(failing, { type: 'settle' })
-  const retried = refreshReducer(
-    refreshReducer(refreshReducer(failed, { type: 'toggle-failure' }), {
-      type: 'refresh',
-    }),
-    { type: 'settle' },
-  )
+  const retried = refreshReducer(refreshReducer(failed, { type: 'refresh' }), {
+    type: 'settle',
+  })
 
   // Assert
   expect(failed.phase).toBe('failed')
@@ -175,6 +172,8 @@ test('a refresh asked to fail keeps the notices as they were, says so, and Try a
   expect(failed.announcement).toBe(
     'The refresh failed. The notices below are as they were. Try again.',
   )
+  expect(failing.failNext).toBe(true)
+  expect(failed.failNext).toBe(false)
   expect(retried.phase).toBe('refreshed')
   expect(retried.newIds).toEqual(['n11', 'n10', 'n9'])
 })

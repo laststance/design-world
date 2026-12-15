@@ -1,9 +1,9 @@
 - main:
   - heading "Agent at work, person can take over" [level=1]
   - region "Browser window the assistant is working in":
-    - paragraph: Brindle is working in this window.
+    - paragraph: Brindle is ready to start. Press Play, or take control.
     - button "Cancel"
-    - status: Entering the new name
+    - status: Ready to start
   - button "Play"
   - button "Take control"
   - button "Start again"

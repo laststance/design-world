@@ -1979,7 +1979,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   the bar's own top inset (12px for the floating navbars' `top-3` and `top: 12px`), and holds no stop under the bar: the
   browser's own focus, by Tab, Shift+Tab, a press or a tap, scrolled the inset bar's article from 600 to 0 in Chromium
   and to 238 in WebKit and the pill bar's page from 300 to 0 (#929, the same test file). A Tailwind class cannot lower
-  the document's 64px, which stands outside Tailwind's layers, without `!` (`scroll-pt-3!`). Chromium's
+  the document's 64px, which stands outside Tailwind's layers, without `!` (`scroll-pt-3!`). A read of a press made with
+  Playwright's `click` or `tap` scrolls the control into view first, and WebKit reveals a control of a box stuck at its
+  scroller's foot at the place it would stand unstuck, the content's end: the cookie notice's More options read a scroll
+  of 365px that no reader's press makes (#1000), so a test of a press on a stuck control presses its middle with
+  `page.mouse` or `page.touchscreen` (`tests/site/cookie-choices-hold-the-page.spec.ts`). Chromium's
   scroll anchoring takes a row inside a screen of fixed height as the window's anchor and scrolls the page by the row's
   move (42px), so a part whose rows a press replaces takes `overflow-anchor: none`. A popup that follows its trigger out
   of a phone's window makes the page wider than the window (781px), and the phone's browser then pulls the page up at the
@@ -2007,12 +2011,21 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   a press near the window's foot (a browser scrolls an element it focuses out of the 64px of scroll padding: a chip went
   318 to 380px up) are not held: reading them took every pull request's Chromium run past its 18 minutes and would need
   six more jobs for ever, and no person looking for a name gains from them. The 129 pages fixed for them (82 near the
-  foot, 71 at the end) stay fixed, unguarded. The specimen host gives a
+  foot, 71 at the end) stay fixed, unguarded. Nor is a key the browser owns: End in a one-line field whose caret
+  already stands at the end of its text scrolls the box around the field to its end in Chromium and WebKit, a plain
+  `<input>` on any page too, and a specimen leaves the browser's keys to the browser. The save bar's jump of #994
+  (`v1-dr-500`) was that End, which the review's typing pressed first; a typed letter moves nothing
+  (`tests/site/save-bar-typing.spec.ts`). The specimen host gives a
   label's hidden choice the focus with no scroll, and puts the boxes around the label back for three frames where a
   component hands the focus on to the part it draws (`specimens/label-presses.ts`); a link to a place gives the focus
   back to itself once the browser has jumped (`keepFocusOnLink` of `specimens/fragment-links.ts`); a header that one at
   a time opens below an open one is held in place while the section above folds (`holdInPlace` of
-  `specimens/summary-place.ts`); a line that a press writes keeps its longest sentence's room (the off canvas State box,
+  `specimens/summary-place.ts`), and where that scroll has nothing to take back, at the page's start where every reader
+  begins, the folded section keeps its room as the removed items below do (the help list's Returns went 88px up on a
+  phone as Delivery times folded, `v1-wd-21`: `foldedAbove` of `specimens/accordion/accordion-model.ts` names the
+  sections a press folds above it, `useHeldRooms` keeps them; `tests/site/accordion-meter-menu-bar.spec.ts` presses,
+  taps and keys from the page's start, which the press sweep never does, since it brings each control to the middle of
+  the window first); a line that a press writes keeps its longest sentence's room (the off canvas State box,
   the cookie answer line, the parcel list's message, the check answers' send box), a mark that stands beside the words
   counted (the one card's refusal took three lines beside its cross where the card kept two, and the Provider choice
   under the card went 20px down as it came, #880), and so does a row that a choice
@@ -2067,8 +2080,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `preventScroll` said once a real click came first, and Clear note dropped 173px under a mouse and 241px under a
   finger, #850); and a hold that keeps a pressed header under the pointer ends at a scroll it did not make, since at
   the page's top, where it cannot take the fold back, it ran its 90 frames and pulled every later scroll back (the
-  accordion's next header stayed low, and its own press lifted it 43px in WebKit on Linux, #850); and a part that slides
-  out of sight goes out of sight with its slide's last frame, its `visibility` turning in the same transition, never on
+  accordion's next header stayed low, and its own press lifted it 43px in WebKit on Linux, #850); and a choice that
+  writes into a part above its control holds the control where it stood (`holdInPlace` of `specimens/summary-place.ts`,
+  called from the control's change), as Chromium's and Firefox's scroll anchoring hold it and WebKit, which has none, did
+  not: the chip a language writes wrapped the advanced search's applied filters onto one more row at 390px in every
+  engine, and the Language select went 54px down in WebKit alone (#951, `tests/site/chosen-select-place.spec.ts`); and a
+  part that slides out of sight goes out of sight with its slide's last frame, its `visibility` turning in the same transition, never on
   a timer of the slide's length, which an engine may run after the slide has ended (the phone's off canvas panel stood
   slid out but drawn, and its Close rested 256px to the side in Firefox, #869). Test:
   `tests/site/specimen-presses.spec.ts`, every
@@ -2147,6 +2164,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   What a reader types into the line is the one thing that cannot be reserved. The States key, and the
   button that was pressed, are measured against the page's heading before and after every press, at 342, 390, 768 and
   1280px: `tests/site/press-keeps-place.spec.ts`.
+- **A control whose words change with its state stands first in its box** (`v1-mi-401`, #979). A summary that holds
+  "Show more" after a cut text put "Show less" 24 to 48px higher, where the cut text had stood, once the text opened
+  under it: the press sweep reads the summary's box, whose top held, and not the words inside it. The words stand on the
+  box's first row in both states, and the summary's stretched `::after` makes the open text its own to press, so that a
+  second press at the same point closes it. Proof: `tests/site/text-truncation-specimen.spec.ts` presses twice at one
+  point at 342, 390 and 1280px.
 - **A part that arrives and a part that leaves cross-fade.** A strip that a press closes and the slot that takes its
   place (`banner--legal-strip-dismiss`) fade over 200ms on `opacity` and `visibility` under `no-preference` (the
   strip stays drawn while it fades and is `inert` from the first frame) and swap in one frame under `reduce`; the
@@ -3024,10 +3047,20 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   selected, drew no selection (`pr608-dr-105`: the live input's `::selection` and the sample's selected words take one
   pair of colours, `SELECTED_TEXT_CLASS`); the social login's pinned Email box set its word at the top of its 48px box
   where the live input centres it (`pr608-vl-106`). Proof: `tests/site/states-match-their-words.spec.ts` sets the live
-  part in the state and reads the sample beside it.
+  part in the state and reads the sample beside it. The take-over key drew Cancel from a bright copy in Agent finished,
+  Took control and Stopped, where the live job dims it (`v1-dr-401`, #985: the sample takes `CANCEL_CLASS` and the job's
+  own `data-disabled`), and the Fitts's law key's Target shown drew no dashed line where its words name one (`v1-vl-404`,
+  #980: the board's own `GuideLine` draws it). Proof: `tests/site/visibility-of-system-status-specimens.spec.ts` sets
+  the live job in each state and reads its Cancel beside the sample's, and `tests/site/fitts-law-specimens.spec.ts`.
 - A key of four states stands two and two (or four in a row), never three and one: where the shared list's three columns
   from 1024px would leave one card alone, the specimen sets two columns in its own `StateKey.tsx`
   (`lg:[&_ul]:grid-cols-2`). Proof: `tests/site/status-specimens.spec.ts` and `tests/site/applied-filters.spec.ts`.
+  A static key, a row of held states, measures its card (`container: states / inline-size` on the card) and stands all
+  in a row only where they fit: four two and two below it (`.row.four`), five three and two (`.row.five`), three one
+  under another (`.row.three`). Each held box is as wide as its own note ("Rest", "Hover held"), so the read of equal
+  cards, which counts cards of one width, never held such a key: the activity rings' Pressable card stood three and one
+  at 342 and 390px (`v1-vl-12`), as four other keys did. Proof: `readLoneStates` of `tests/site/specimen-fit.ts` reads
+  the boxes of one kind beside every held copy on every specimen page (`tests/site/specimen-fit.spec.ts`).
 - A specimen that has states (hover, focus, press, off, open, a chosen item) carries a key that names each of them, and
   only them: a state it does not have is not in the key (a page with no check box names no check-box state), and the key
   stands under the stage, not in a sentence (`tests/site/reading-progress.spec.ts`, `bulk-action-bar.spec.ts`,
@@ -3039,7 +3072,12 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   and a Tile layout that showed one picture. A shared key is a function of the variant's part (`wellStatesOf` of
   `specimens/image-well/well-states.tsx`), and a card, a picture or a layout in a sample is the live one: the thumbnail
   of Dusk is the harbour that the live card draws, and a Tile swatch repeats its picture. Proof:
-  `tests/site/key-samples.spec.ts`.
+  `tests/site/key-samples.spec.ts`. A sample of a card takes the live card's layout class and draws its face with the
+  live card's own component, in the live card's width where its column holds it: the style picker's key drew its cards
+  in a column 588px wide with the swatches spread across it and the thumbnails under them, where the dialog's card packs
+  its name and swatches in a column of 6rem beside the thumbnails (`v1-vl-16`: `CARD_LAYOUT_CLASS` and
+  `SAMPLE_CARD_WIDTH_CLASS` of `specimens/choice-cards/style-class-names.ts`, `StyleCardFace`; proof:
+  `tests/site/found-search.spec.ts` compares the places of a key card's parts with the dialog's at six widths).
 
 ### Check cards
 
@@ -3972,13 +4010,18 @@ no list of exceptions kept in a test.
   `popovertarget`) or is plainly a picture: inside an `aria-hidden` box or a `role="img"` drawing, with nothing in it
   that takes the focus, no hover, no press and no button's fill (Product page's wireframe draws its "Add to cart" region
   with the dashed edge of every region; Picture in picture's cross is part of the drawn player, and the switch's "Closed
-  with its cross" is its press). A static view's one main button works with no script as a label that draws a hidden
-  check box (`label.btn` round `input.vh`, never a `<details>`: "A static specimen never uses `<details>` for a popup"):
-  checked, the view shows what the action brings in the room of what it showed, which it keeps (one grid cell, the
-  face not shown `visibility: hidden`, read by `:has(input:checked)`), the button's words for both states share one
-  cell, and a second press brings the first state back; a field whose word a script would change is `readonly` (the
-  empty state's four views, whose buttons and search field answered nothing: #988, the reviews' `v1-vl-500`,
-  `tests/site/empty-state-views.spec.ts`). The models are `ascender--lines` (a typographic concept: the height of a
+  with its cross" is its press). A drawn button beside one that works works too, and an answer does what its words say:
+  the scrim's sample dialog drew a red Delete that took no press beside a Cancel that closed it (#950: Delete is a label
+  of the dialog's box now, as Cancel is), and Modal's Confirmation said the file moves to the bin while its Delete only
+  closed the dialog, six files still listed (#949: the file leaves the list, its room kept, the count follows and a line
+  under the list offers Undo; `tests/site/scrim-dialog.spec.ts`, `tests/site/specimens.spec.ts`). A static view's one
+  main button works with no script as a label that draws a hidden check box (`label.btn` round `input.vh`, never a
+  `<details>`: "A static specimen never uses `<details>` for a popup"): checked, the view shows what the action brings
+  in the room of what it showed, which it keeps (one grid cell, the face not shown `visibility: hidden`, read by
+  `:has(input:checked)`), the button's words for both states share one cell, and a second press brings the first state
+  back; a field whose word a script would change is `readonly` (the empty state's four views, whose buttons and search
+  field answered nothing: #988, the reviews' `v1-vl-500`, `tests/site/empty-state-views.spec.ts`). The models are
+  `ascender--lines` (a typographic concept: the height of a
   box round the ink, shorter than the ink or as tall) and `additive-colour--states` (a colour concept: three emitters,
   added by the screen blend in the swatch beside them). Test: `specimens/operable-specimens.test.ts` counts the entries
   with no specimen whose recorded tree lists a control, whose static markup holds an element that takes the focus, or
@@ -4469,6 +4512,16 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   text for a screen reader) on every specimen page, its computed size times the scale of its drawing (the screen matrix of an
   SVG, the `transform` and `scale` above an HTML element), at the four widths, and is proved on a page that is wrong in
   each way.
+- **A label of a drawing ends inside the drawing, clear of the part it names** (`v1-mi-402`, #980). An SVG label set by
+  where it starts runs past the `viewBox` or over a target once its words are longer than the room left ("the edge stops
+  the po"). A label near a drawing's edge ends at a place given inside it (`text-anchor: end`), before the edge and the
+  part it names. Proof: `tests/site/fitts-law-specimens.spec.ts` reads each label's box against the `viewBox` and the
+  target at 342, 390, 768 and 1280px.
+- **A sample of where a line can break breaks there at every width of the stage** (`v1-mi-404`, #982). A box of Korean
+  text 8rem wide held "새로운 기능을 지금" whole on a phone's stage, so `keep-all` showed no difference. The box is as
+  wide as a few words in `em`, so that a line runs out inside a word at every width, and its lines wrap as they fill
+  (`text-wrap: wrap`): the page's `pretty` had WebKit break it into seven lines of two syllables. Proof:
+  `tests/site/word-break-specimen.spec.ts` reads the lines of both boxes at 342, 390, 704 and 1280px.
 - **A press on a control that only a hover opened holds what the hover opened** (the E2E failure of
   `specimen-feedback.spec.ts` on `floating-navbar--inset-blurred-bar`: "its press looks like its hover or like rest"). The
   link "Build" had a press (`active:brightness-[.82]`), but the panel it stands in was gone by then: a mouse that
@@ -4580,7 +4633,10 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   The site's own pages hold to it as well, and a fade there is judged by what it covers, not by being drawn: a fade of the
   box's own ground shows only through the letters under it, so it is about twice the gap between the letters of two
   items and has no solid part, so that wherever the box stands an item's letters are in it, faded and still seen (the
-  section track, 64px: "Section track", #811; the search dialog's lists, 64px: "Search"). A code block whose line is
+  section track, 64px: "Section track", #811; the search dialog's lists, 64px: "Search"; the menu's sections column on a
+  phone on its side, 40px, about twice the 20px between the words of two of its rows, at its foot and, once it has
+  moved, at its top: at 844 by 390 it ended flush on About with "Connect your agent" wholly under the window's foot,
+  #952, `components/MobileNav.astro`, `tests/site/page-tree.spec.ts`). A code block whose line is
   longer than its box fades its text over 64px at each edge that holds more, by a mask on the box tied to its own scroll
   (`pre.astro-code > code`, `theme.css`); the copy button still copies the whole line. A mask cuts what the box paints,
   its focus ring too, so the focused box keeps the 2px band of the ring's white out of the fade (four strips of the mask

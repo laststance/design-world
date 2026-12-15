@@ -4,6 +4,7 @@ import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
+import { GuideLine } from './Board.tsx'
 import {
   MISS_MARK_CLASS,
   PINNED_BUTTON_CLASS,
@@ -37,13 +38,22 @@ function SampleBoard({ id, children }: SampleBoardProps): ReactElement {
   )
 }
 
+/** The centre of the Start disc on a sample board, in hundredths of its side. */
+const SAMPLE_START = { x: 50, y: 86 } as const
+
+/** The centre of the target on a sample board, in hundredths of its side. */
+const SAMPLE_TARGET = { x: 68, y: 32 } as const
+
 /** Where the Start disc stands on a sample board. */
-const SAMPLE_START_STYLE: CSSProperties = { left: '50%', top: '86%' }
+const SAMPLE_START_STYLE: CSSProperties = {
+  left: `${String(SAMPLE_START.x)}%`,
+  top: `${String(SAMPLE_START.y)}%`,
+}
 
 /** Where the target stands on a sample board, and how wide it is. */
 const SAMPLE_TARGET_STYLE: CSSProperties = {
-  left: '68%',
-  top: '32%',
+  left: `${String(SAMPLE_TARGET.x)}%`,
+  top: `${String(SAMPLE_TARGET.y)}%`,
   width: '22%',
   height: '22%',
 }
@@ -95,6 +105,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'The amber target is on the board and the clock runs from this moment. A dashed line shows the distance from Start.',
     sample: (
       <SampleBoard id="target-shown">
+        <GuideLine from={SAMPLE_START} to={SAMPLE_TARGET} />
         <span className={SAMPLE_DISC_CLASS} style={SAMPLE_START_STYLE} />
         <span className={SAMPLE_TARGET_CLASS} style={SAMPLE_TARGET_STYLE} />
       </SampleBoard>

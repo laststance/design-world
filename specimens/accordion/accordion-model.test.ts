@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  foldedAbove,
   headerReportOf,
   openValuesAfterSwitch,
   summaryOf,
@@ -110,4 +111,31 @@ test('the summary says every panel is closed when nothing is open', () => {
 
   // Assert
   expect(summary).toBe('Every panel is closed.')
+})
+
+test('one at a time, a press on Returns under the open Delivery times folds Delivery times above it, so its room is held', () => {
+  // Arrange
+  const openValues = ['delivery']
+
+  // Act
+  const folded = foldedAbove(openValues, 'one', 'returns')
+
+  // Assert
+  expect(folded).toEqual(['delivery'])
+})
+
+test('a press folds nothing above its header with several at once, on an open header, on a header above the open one or on the switched-off one', () => {
+  // Arrange
+  const openValues = ['returns']
+
+  // Act
+  const folded = [
+    foldedAbove(['delivery'], 'several', 'returns'),
+    foldedAbove(openValues, 'one', 'returns'),
+    foldedAbove(openValues, 'one', 'delivery'),
+    foldedAbove(openValues, 'one', 'wrapping'),
+  ]
+
+  // Assert
+  expect(folded).toEqual([[], [], [], []])
 })

@@ -2,8 +2,9 @@
  * The Tailwind classes of the take-over specimen (Agent at work, person can take over). Only that specimen loads this
  * file, so a build that shows none of it holds no rule of these classes (`../shared/class-names.ts` says why).
  *
- * A look that only the pointer or the keyboard makes (`hover:`, `active:`, `focus-visible:`) is written twice on
- * purpose: once on the real button and once pinned as plain classes on a sample of the state key.
+ * The state key draws Cancel with the live button's own classes and disabled mark, so that its pictures cannot drift
+ * from the job (#985); the key's look of a pointer's or the keyboard's state is the shared
+ * {@link ControlStatesSample}.
  */
 
 /** The window the assistant works in: a column of the bar, the strip and the page, with its frame drawn by `data-tone`. */
@@ -27,10 +28,6 @@ export const CANCEL_CLASS =
 /** What is inside Cancel: its words, which give a little under the press where motion is welcome. */
 export const CANCEL_INSIDE_CLASS =
   'inline-flex items-center justify-center motion-safe:transition-transform motion-safe:duration-150 motion-safe:[.group:active:not([data-disabled])_&]:scale-[.96]'
-
-/** The pinned look of Cancel on a sample of the state key. */
-export const SAMPLE_CANCEL_CLASS =
-  'inline-flex h-10 min-w-24 shrink-0 select-none items-center justify-center rounded-full bg-sky-300 px-5 text-sm font-semibold text-slate-900'
 
 /** The tab strip: a row of its own above the page, so that the label never covers the page. */
 export const STRIP_CLASS = 'flex min-w-0 items-center bg-slate-900 px-3 py-2'

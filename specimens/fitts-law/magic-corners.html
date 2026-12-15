@@ -36,7 +36,7 @@
       <circle cx="24" cy="78" r="3.5" class="dot" />
       <line x1="24" y1="78" x2="96" y2="44" class="way" />
       <line x1="96" y1="44" x2="142" y2="22" class="over" />
-      <text x="116" y="17" class="bad">runs past it</text>
+      <text x="154" y="17" class="bad">runs past it</text>
     </svg>
     <svg
       class="pic edge"
@@ -49,7 +49,7 @@
       <line x1="159" y1="1" x2="159" y2="99" class="wall" />
       <circle cx="24" cy="78" r="3.5" class="dot" />
       <line x1="24" y1="78" x2="150" y2="41" class="way" />
-      <text x="78" y="17" class="good">the edge stops the pointer</text>
+      <text x="154" y="17" class="good">the edge stops the pointer</text>
     </svg>
     <svg
       class="pic corner"
@@ -63,7 +63,7 @@
       <line x1="1" y1="1" x2="159" y2="1" class="wall" />
       <circle cx="24" cy="78" r="3.5" class="dot" />
       <line x1="24" y1="78" x2="150" y2="11" class="way" />
-      <text x="46" y="17" class="good">two edges stop the pointer</text>
+      <text x="128" y="17" class="good">two edges stop the pointer</text>
     </svg>
     <p class="note read">
       <span class="m"
@@ -234,9 +234,12 @@
     stroke: #ffd166;
     stroke-width: 2.4;
   }
+  /* A label ends at the place it is given, before the screen's edge or the target it names (#980): a label that
+     started there ran past the drawing's right edge, or over the corner's target */
   .sp .pic text {
     font-size: 8px;
     font-weight: 600;
+    text-anchor: end;
   }
   .sp .pic .bad {
     fill: #ff6b61;

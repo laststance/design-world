@@ -57,13 +57,13 @@
         </div>
       </div>
     </section>
-    <section class="cell">
+    <section class="cell keyed">
       <h2 class="state">Hover</h2>
       <p class="note">
         A faint pill shows on hover and a dark one while the icon is pressed.
         The second and the third hold them on.
       </p>
-      <div class="row">
+      <div class="row three">
         <div class="it">
           <div class="mb m">
             <label class="xi"
@@ -292,6 +292,21 @@
     flex-wrap: wrap;
     align-items: flex-start;
     gap: 12px 16px;
+  }
+  /* The card measures its own width, so that its key stands three in a row only where three fit */
+  .sp .keyed {
+    container: states / inline-size;
+  }
+  /* A key of three states stands one under another where three do not fit, never with one alone (DESIGN.md, "State key") */
+  .sp .row.three {
+    display: grid;
+    align-items: start;
+    grid-template-columns: max-content;
+  }
+  @container states (min-width: 17.5rem) {
+    .sp .row.three {
+      grid-template-columns: repeat(3, max-content);
+    }
   }
   .sp .vh {
     position: absolute;

@@ -423,14 +423,14 @@
         </div>
       </div>
     </section>
-    <section class="cell wide">
+    <section class="cell wide keyed">
       <h2 class="state">Control states</h2>
       <p class="note">
         A control in an ornament sits on glass with no border of its own: hover
         lightens it, Tab draws a ring, a press sinks it, and the first track has
         no Previous.
       </p>
-      <div class="row">
+      <div class="row five">
         <div class="held">
           <div class="orn bottom">
             <button type="button" class="ob">
@@ -685,6 +685,22 @@
     align-items: flex-start;
     gap: 16px;
     min-width: 0;
+  }
+  /* The card measures its own width, so that its key stands five in a row only where five fit */
+  .sp .keyed {
+    container: states / inline-size;
+  }
+  /* A key of five states stands three and two where five do not fit, never with one alone (DESIGN.md, "State key") */
+  .sp .row.five {
+    display: grid;
+    align-items: start;
+    /* Three columns of one width, so that the two rows are one set of equal states, three and two */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @container states (min-width: 24.5rem) {
+    .sp .row.five {
+      grid-template-columns: repeat(5, max-content);
+    }
   }
   .sp .ic {
     width: 24px;

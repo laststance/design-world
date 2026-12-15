@@ -38,13 +38,13 @@
         shows next to the time when the text changed.
       </p>
     </section>
-    <section class="cell">
+    <section class="cell keyed">
       <h2 class="state">Action states</h2>
       <p class="note">
         Each action held in one state. The real states are on the buttons of the
         resting comment.
       </p>
-      <div class="row">
+      <div class="row four">
         <div class="held">
           <button
             inert
@@ -490,6 +490,21 @@
     display: flex;
     flex-wrap: wrap;
     gap: 16px;
+  }
+  /* The card measures its own width, so that its key stands four in a row only where four fit */
+  .sp .keyed {
+    container: states / inline-size;
+  }
+  /* A key of four states stands two and two where four do not fit, never with one alone (DESIGN.md, "State key") */
+  .sp .row.four {
+    display: grid;
+    align-items: start;
+    grid-template-columns: repeat(2, max-content);
+  }
+  @container states (min-width: 21rem) {
+    .sp .row.four {
+      grid-template-columns: repeat(4, max-content);
+    }
   }
   .sp .held {
     display: grid;

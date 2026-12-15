@@ -3,7 +3,7 @@
   - text: View in greyscale
   - heading "Colour only" [level=2]
   - paragraph: A red edge, three dots and two lines differ by hue alone. Tick greyscale and the difference is gone.
-  - img "Two lines on a chart, both solid, one green and one red"
+  - img "Two lines on a chart, both solid, one blue and one green"
   - paragraph: "Fails: grey leaves nothing to tell them apart"
   - heading "Colour and icon" [level=2]
   - paragraph: The same parts again, each with an icon, words or a line pattern as well as colour.

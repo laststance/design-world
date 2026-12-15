@@ -485,14 +485,14 @@
         </ul>
       </div>
     </section>
-    <section class="cell">
+    <section class="cell keyed">
       <h2 class="state">Action states</h2>
       <p class="note">
         An action is a round 44&nbsp;px target: hover lightens it, Tab draws a
         ring, a press darkens it, and an action with nothing to act on is off
         and takes no focus.
       </p>
-      <div class="row">
+      <div class="row five">
         <div class="held">
           <div class="strip">
             <button type="button" class="ib" aria-label="Share">
@@ -801,6 +801,22 @@
     align-items: flex-start;
     gap: 16px;
     min-width: 0;
+  }
+  /* The card measures its own width, so that its key stands five in a row only where five fit */
+  .sp .keyed {
+    container: states / inline-size;
+  }
+  /* A key of five states stands three and two where five do not fit, never with one alone (DESIGN.md, "State key") */
+  .sp .row.five {
+    display: grid;
+    align-items: start;
+    /* Three columns of one width, so that the two rows are one set of equal states, three and two */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @container states (min-width: 24.5rem) {
+    .sp .row.five {
+      grid-template-columns: repeat(5, max-content);
+    }
   }
   .sp .ic {
     width: 24px;

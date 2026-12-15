@@ -3000,6 +3000,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'buttons-specimens.spec.ts': Array.from({ length: 2 }, () => '@chromium'),
     'chart-reading.spec.ts': Array.from({ length: 2 }, () => '@chromium'),
     'context-menu.spec.ts': ['@chromium'],
+    'cookie-choices-hold-the-page.spec.ts': ['@desktop'],
     'data-grid.spec.ts': ['@desktop'],
     'data-table.spec.ts': ['@desktop'],
     // The page decision's scrollspy: a wheel and the keyboard are a desktop's, a finger's swipe is Chromium's DevTools
@@ -3140,6 +3141,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
       '@chromium',
       '@chromium',
+      '@chromium',
+      // The lone-state measure: a key of held states of different widths (v1-vl-12)
       '@chromium',
       '@chromium',
       // The window's titles shown whole (#933)

@@ -15,6 +15,7 @@ import {
   readFitFaults,
   readLoneCards,
   readLoneChoices,
+  readLoneStates,
   readStackedChoices,
   readStackedLooks,
   readStackPointFaults,
@@ -133,6 +134,7 @@ async function faultsOfSpecimen(
           ...(await fromPage(page, readStackedChoices)),
           ...(await fromPage(page, readStackedLooks)),
           ...(await fromPage(page, readLoneCards)),
+          ...(await fromPage(page, readLoneStates)),
         ].map((fault) => `${address} at ${String(width)}px: ${fault}`),
       )
       continue
@@ -154,6 +156,7 @@ async function faultsOfSpecimen(
       ...(await fromPage(page, readStackedChoices)),
       ...(await fromPage(page, readStackedLooks)),
       ...(await fromPage(page, readLoneCards)),
+      ...(await fromPage(page, readLoneStates)),
       // Cards stand side by side from a tablet's width
       ...(width >= 768 ? await fromPage(page, readStretchedCells) : []),
     ]
@@ -1061,6 +1064,55 @@ test(
     expect(unequal).toEqual([])
     expect(placedByHand).toEqual([])
     expect(markAbove).toEqual(['3 cards in div stand 2 and 1 on 2 rows'])
+  },
+)
+
+test(
+  'the lone-state measure names a key of four held states of different widths that stands three and one, and passes the key two and two, four in a row, and a row of four boxes with no held state',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    const states = (classes: readonly string[]): string =>
+      classes
+        .map(
+          (name, index) =>
+            `<div class="held"><a inert class="${name}" href="#" style="display: block; width: ${String(56 + index * 6)}px; height: 56px; background: #333"></a></div>`,
+        )
+        .join('')
+    const held = ['rl', 'rl is-hover', 'rl is-focus', 'rl is-active']
+    const rowOf = (inner: string, style: string): string =>
+      `<div class="row" style="${style}; gap: 16px; align-items: flex-start">${inner}</div>`
+
+    // Act
+    await page.setContent(
+      rowOf(states(held), 'display: flex; flex-wrap: wrap; width: 260px'),
+    )
+    const threeAndOne = await fromPage(page, readLoneStates)
+    await page.setContent(
+      rowOf(
+        states(held),
+        'display: grid; grid-template-columns: repeat(2, max-content); width: 260px',
+      ),
+    )
+    const twoAndTwo = await fromPage(page, readLoneStates)
+    await page.setContent(
+      rowOf(states(held), 'display: flex; flex-wrap: wrap; width: 400px'),
+    )
+    const fourInARow = await fromPage(page, readLoneStates)
+    await page.setContent(
+      rowOf(
+        states(['rl', 'rl', 'rl', 'rl']),
+        'display: flex; flex-wrap: wrap; width: 260px',
+      ),
+    )
+    const noHeldState = await fromPage(page, readLoneStates)
+
+    // Assert
+    expect(threeAndOne).toEqual(['4 states in div.row stand 3 and 1 on 2 rows'])
+    expect(twoAndTwo).toEqual([])
+    expect(fourInARow).toEqual([])
+    expect(noHeldState).toEqual([])
   },
 )
 

@@ -245,6 +245,125 @@ test('Confirmation keeps Tab inside the dialog, going round its answers, and Esc
   await expect(deleteBudget).toBeFocused()
 })
 
+// protects=Confirmation's Delete does what its dialog says (#949, `v1-dr-101`, `v1-vl-101`): the file leaves the list, the
+// count follows, a line says where the file went and Undo brings it back, while the next row's Delete stays under the
+// pointer and takes the focus; fails_when=the dialog closes with the list still holding six files, the rows close up
+// under the pointer, or the focus falls to the page; no_claim=the keyboard, which the next test reads
+test('Confirmation’s Delete moves the file to the bin: it leaves the list, the count says 5 files, a line offers Undo, and the next row’s Delete stays where it stood with the focus', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1024, height: 576 })
+  await page.goto('/specimens/modal--confirm?state=closed')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  const deleteNext = page.getByRole('button', { name: 'Delete Design review' })
+  const nextBefore = await deleteNext.boundingBox()
+  await page.getByRole('button', { name: 'Delete Budget sheet' }).click()
+  const dialog = page.getByRole('alertdialog', { name: 'Delete Budget sheet?' })
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused()
+
+  // Act
+  await dialog.getByRole('button', { name: 'Delete' }).click()
+  await expect(dialog).toBeHidden()
+  const nextAfter = await deleteNext.boundingBox()
+
+  // Assert
+  await expect(
+    page.getByRole('button', { name: 'Delete Budget sheet' }),
+  ).toHaveCount(0)
+  await expect(page.getByText('5 files', { exact: true })).toBeVisible()
+  await expect(
+    page.getByText('Budget sheet moved to the bin.', { exact: true }),
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
+  await expect(deleteNext).toBeFocused()
+  expect(nextAfter?.y).toBe(nextBefore?.y)
+})
+
+// protects=Undo brings the file back to its own place and the count to six, and Cancel changes nothing (#949);
+// fails_when=Undo leaves the file out or puts it at the list's end, or Cancel deletes; no_claim=the rooms a press holds
+test('Confirmation’s Undo brings the file back to its place and the count to 6 files, and Cancel deletes nothing', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1024, height: 576 })
+  await page.goto('/specimens/modal--confirm?state=closed')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  const rowDeletes = page.getByRole('button', { name: /^Delete / })
+  await page.getByRole('button', { name: 'Delete Quarterly plan' }).click()
+  const quarterly = page.getByRole('alertdialog', {
+    name: 'Delete Quarterly plan?',
+  })
+  await quarterly.getByRole('button', { name: 'Cancel' }).click()
+  await expect(quarterly).toBeHidden()
+  const namesAfterCancel = await rowDeletes.evaluateAll((buttons) =>
+    buttons.map((button) => button.getAttribute('aria-label')),
+  )
+  await page.getByRole('button', { name: 'Delete Team handbook' }).click()
+  await page
+    .getByRole('alertdialog', { name: 'Delete Team handbook?' })
+    .getByRole('button', { name: 'Delete' })
+    .click()
+  await expect(page.getByText('5 files', { exact: true })).toBeVisible()
+
+  // Act
+  await page.getByRole('button', { name: 'Undo' }).click()
+
+  // Assert
+  expect(namesAfterCancel).toEqual([
+    'Delete Quarterly plan',
+    'Delete Release notes',
+    'Delete Team handbook',
+    'Delete Budget sheet',
+    'Delete Design review',
+    'Delete Launch checklist',
+  ])
+  await expect(page.getByText('6 files', { exact: true })).toBeVisible()
+  await expect(rowDeletes).toHaveText(Array.from({ length: 6 }, () => 'Delete'))
+  expect(
+    await rowDeletes.evaluateAll((buttons) =>
+      buttons.map((button) => button.getAttribute('aria-label')),
+    ),
+  ).toEqual(namesAfterCancel)
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'Delete Team handbook' }),
+  ).toBeFocused()
+})
+
+// protects=a reader with the keyboard who deletes the last file of the list lands on a control that is still there, the
+// row above's Delete, and Enter on it opens that row's dialog (#949); fails_when=the focus goes back to the Delete of a
+// row that has left the page; no_claim=a pointer's press, which the tests above read
+test('Confirmation’s Delete pressed with the keyboard on the last file takes the file out and gives the focus to the Delete of the row above', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1024, height: 576 })
+  await page.goto('/specimens/modal--confirm?state=closed')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  await page.getByRole('button', { name: 'Delete Launch checklist' }).focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('alertdialog', {
+    name: 'Delete Launch checklist?',
+  })
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused()
+  await pressTab(page)
+  await expect(dialog.getByRole('button', { name: 'Delete' })).toBeFocused()
+
+  // Act
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expect(dialog).toBeHidden()
+  await expect(
+    page.getByRole('button', { name: 'Delete Launch checklist' }),
+  ).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'Delete Design review' }),
+  ).toBeFocused()
+  await expect(page.getByText('5 files', { exact: true })).toBeVisible()
+})
+
 // Both let the reader go from file to file with the details open
 for (const specimen of ['drawer--push', 'drawer--inline']) {
   test(`${specimen}: a note stays with the file it was written on when the reader chooses another file`, async ({
