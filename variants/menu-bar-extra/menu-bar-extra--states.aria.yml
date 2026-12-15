@@ -7,16 +7,16 @@
   - paragraph: "A picture: while the panel is up, the icon keeps a pale rounded background. Press the icon in Rest to open the real panel."
   - heading "Hover" [level=2]
   - paragraph: A faint pill shows on hover and a dark one while the icon is pressed. The second and the third hold them on.
-  - checkbox "Time tracker"
-  - text: Time tracker Real hover
+  - button "Time tracker"
+  - text: Real hover
   - checkbox "Time tracker"
   - text: Time tracker Hover, held on
   - checkbox "Time tracker"
   - text: Time tracker Press, held on
   - heading "Focus" [level=2]
   - paragraph: Tab to the first for the real ring. The second holds the focus on.
-  - checkbox "Time tracker"
-  - text: Time tracker Real focus
+  - button "Time tracker"
+  - text: Real focus
   - checkbox "Time tracker"
   - text: Time tracker Focus, held on
   - heading "Empty panel" [level=2]

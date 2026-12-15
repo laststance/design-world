@@ -40,7 +40,7 @@
   - text: Billing
   - paragraph: "Second row: focus held on, Activity."
   - heading "Pressed" [level=2]
-  - paragraph: The fill darkens while the press is down. Press and hold a tab to see it, or read the held row.
+  - paragraph: The fill darkens while the press is down. Press and hold a tab of the first row, Rest and selected, to see it; this row holds it on.
   - radio "Overview" [checked]
   - text: Overview
   - radio "Activity"
