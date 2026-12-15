@@ -1,6 +1,6 @@
 - main:
   - heading "Rest" [level=2]
-  - paragraph: The icon sits among the system icons, next to the clock. Press it, or Enter or Space on it, to open its panel; Escape, a press elsewhere or the icon again closes it.
+  - paragraph: The icon sits among the system icons, next to the clock. Press it, or Enter or Space on it, to open its panel. Escape, a press elsewhere, the icon again or Open app closes it (the app's own window is not on this page), and Pause holds the timer.
   - button "Time tracker"
   - text: Tue 9:41
   - heading "Open" [level=2]
