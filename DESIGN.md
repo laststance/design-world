@@ -4015,13 +4015,12 @@ no list of exceptions kept in a test.
   of the dialog's box now, as Cancel is), and Modal's Confirmation said the file moves to the bin while its Delete only
   closed the dialog, six files still listed (#949: the file leaves the list, its room kept, the count follows and a line
   under the list offers Undo; `tests/site/scrim-dialog.spec.ts`, `tests/site/specimens.spec.ts`). A static view's one
-  main button works with no script as a label that draws a hidden check box (`label.btn` round `input.vh`, never a
-  `<details>`: "A static specimen never uses `<details>` for a popup"): checked, the view shows what the action brings
-  in the room of what it showed, which it keeps (one grid cell, the face not shown `visibility: hidden`, read by
-  `:has(input:checked)`), the button's words for both states share one cell, and a second press brings the first state
-  back; the keyboard presses it with Space, as it presses any check box, and Enter, which a check box does not take,
-  does nothing there; a field whose word a script would change is `readonly` (the empty state's four views, whose buttons and search
-  field answered nothing: #988, the reviews' `v1-vl-500`, `tests/site/empty-state-views.spec.ts`). The models are
+  main button works with no script as "A static specimen that must answer a press with no script" says, a `<button popovertarget>` that toggles a hidden `popover="manual"` element (a hidden check box, tried first,
+  took no Enter: CodeRabbit's review of #1001): open, the view shows what the action brings in the room of what it
+  showed, which it keeps (one grid cell, the face not shown `visibility: hidden`, read by `:has([popover]:popover-open)`),
+  the button's words for both states share one cell, and a second press brings the first state back; a field whose
+  word a script would change is `readonly` (the empty state's four views, whose buttons and search field answered
+  nothing: #988, the reviews' `v1-vl-500`, `tests/site/empty-state-views.spec.ts`). The models are
   `ascender--lines` (a typographic concept: the height of a
   box round the ink, shorter than the ink or as tall) and `additive-colour--states` (a colour concept: three emitters,
   added by the screen blend in the swatch beside them). Test: `specimens/operable-specimens.test.ts` counts the entries
