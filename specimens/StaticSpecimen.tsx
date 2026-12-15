@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { ComponentType, ReactElement } from 'react'
 
 import { passFocusFromGoneControls } from './press-focus.ts'
+import { closeStatesOnReset } from './reset-states.ts'
 import type { SpecimenProps } from './specimen-state.ts'
 import { keepPressedSummariesInPlace } from './summary-place.ts'
 
@@ -11,7 +12,8 @@ import { keepPressedSummariesInPlace } from './summary-place.ts'
  * the browser runs no script of a fragment put on a page this way, and the guard of the specimens' files refuses one
  * that holds a script element or an event-handler attribute. The rules the component adds are the host's, since the
  * markup cannot keep them: a press that takes its own control away hands the focus on ({@link passFocusFromGoneControls}),
- * and a summary whose press folds an open section above it stays under the pointer ({@link keepPressedSummariesInPlace}).
+ * a summary whose press folds an open section above it stays under the pointer ({@link keepPressedSummariesInPlace}),
+ * and a form's reset closes the states its buttons opened in popovers ({@link closeStatesOnReset}).
  *
  * The registry of the specimen host calls it for each variant whose specimen is an `.html` file
  * ({@link specimenRegistrySource}), with the file's text, so that the host runs it as it runs a React specimen: in the
@@ -44,9 +46,12 @@ export function staticSpecimen(fragment: string): ComponentType<SpecimenProps> {
       const releaseFocus = passFocusFromGoneControls(block)
       // A summary whose press folds an open section above it stays under the pointer
       const releaseSummaries = keepPressedSummariesInPlace(block)
+      // A Restore brings back every item that its form's buttons took away
+      const releaseResets = closeStatesOnReset(block)
       return (): void => {
         releaseFocus()
         releaseSummaries()
+        releaseResets()
       }
     }, [])
     return (
