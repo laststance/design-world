@@ -122,6 +122,17 @@ async function standsInside(inner: Locator, outer: Locator): Promise<boolean> {
   )
 }
 
+/**
+ * Tells whether a popover is open, as the browser holds it: a popover that fades out is still drawn for 150ms after it
+ * closed, so the picture would say open where the state says closed.
+ *
+ * @param popover - The popover.
+ * @returns Whether it matches `:popover-open`.
+ */
+async function isOpen(popover: Locator): Promise<boolean> {
+  return popover.evaluate((element) => element.matches(':popover-open'))
+}
+
 /** The Rest card of the menu bar extra's states, the first thing its entry's stage shows. */
 function restCard(page: Page): Locator {
   return page.locator('section.cell', {
@@ -318,7 +329,7 @@ test.describe("the corner chat launcher in Rest opens its window, as its note an
 
     // Act
     await page.keyboard.press('Enter')
-    const isOpenAfterEnter = await chatWindow.isVisible()
+    const isOpenAfterEnter = await isOpen(chatWindow)
     await page.keyboard.press('Escape')
 
     // Assert
@@ -362,14 +373,14 @@ test.describe('the Rest icon of the menu bar extra opens its panel in the room i
 
     // Act
     await page.keyboard.press('Enter')
-    const isOpenAfterEnter = await panel.isVisible()
+    const isOpenAfterEnter = await isOpen(panel)
     await page.keyboard.press('Escape')
-    const isOpenAfterEscape = await panel.isVisible()
+    const isOpenAfterEscape = await isOpen(panel)
     const isIconFocusedAfterEscape = await icon.evaluate(
       (element) => element === document.activeElement,
     )
     await page.keyboard.press('Space')
-    const isOpenAfterSpace = await panel.isVisible()
+    const isOpenAfterSpace = await isOpen(panel)
     await icon.click()
 
     // Assert
@@ -392,7 +403,7 @@ test.describe('the Rest icon of the menu bar extra opens its panel in the room i
     // Act
     await icon.click()
     await page.mouse.click(8, 8)
-    const isOpenAfterAPressElsewhere = await panel.isVisible()
+    const isOpenAfterAPressElsewhere = await isOpen(panel)
     await icon.click()
     await panel.getByRole('button', { name: 'Pause' }).click()
 
@@ -433,47 +444,52 @@ test.describe('the overflow fold and the notch island open on a press and on Ent
     await page.setViewportSize(LAPTOP)
   })
 
-  test('a Tab onto the more button fans nothing out, Enter fans the buttons out, and Escape folds them with the focus back on it', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page, 'menu-bar-extra--overflow-fold')
-    const more = page.getByRole('button', { name: /^More controls/u })
-    await more.focus()
+  // The two pages, each with its trigger, whose words now name Enter and Space and not the focus
+  for (const layout of [
+    {
+      variant: 'menu-bar-extra--overflow-fold',
+      trigger: /^More controls/u,
+      what: 'the more button',
+    },
+    {
+      variant: 'menu-bar-extra--notch-island',
+      trigger: /Open the controls$/u,
+      what: 'the island capsule',
+    },
+  ]) {
+    test(`a Tab onto ${layout.what} opens nothing, Enter and Space open it, and Escape closes it each time with the focus back on it`, async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, layout.variant)
+      const trigger = page.getByRole('button', { name: layout.trigger })
+      await trigger.focus()
+      await pressTab(page, 'back')
 
-    // Act
-    const expandedOnFocus = await more.getAttribute('aria-expanded')
-    await page.keyboard.press('Enter')
-    const expandedOnEnter = await more.getAttribute('aria-expanded')
-    await page.keyboard.press('Escape')
+      // Act
+      await pressTab(page)
+      const isTriggerFocusedByTab = await trigger.evaluate(
+        (element) => element === document.activeElement,
+      )
+      const expandedOnTab = await trigger.getAttribute('aria-expanded')
+      await page.keyboard.press('Enter')
+      const expandedOnEnter = await trigger.getAttribute('aria-expanded')
+      await page.keyboard.press('Escape')
+      const expandedOnEscape = await trigger.getAttribute('aria-expanded')
+      await page.keyboard.press('Space')
+      const expandedOnSpace = await trigger.getAttribute('aria-expanded')
+      await page.keyboard.press('Escape')
 
-    // Assert
-    expect(expandedOnFocus).toBe('false')
-    expect(expandedOnEnter).toBe('true')
-    await expect(more).toHaveAttribute('aria-expanded', 'false')
-    await expect(more).toBeFocused()
-  })
-
-  test('a Tab onto the island capsule opens nothing, Space opens it, and Escape closes it with the focus back on it', async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(page, 'menu-bar-extra--notch-island')
-    const capsule = page.getByRole('button', { name: /Open the controls$/u })
-    await capsule.focus()
-
-    // Act
-    const expandedOnFocus = await capsule.getAttribute('aria-expanded')
-    await page.keyboard.press('Space')
-    const expandedOnSpace = await capsule.getAttribute('aria-expanded')
-    await page.keyboard.press('Escape')
-
-    // Assert
-    expect(expandedOnFocus).toBe('false')
-    expect(expandedOnSpace).toBe('true')
-    await expect(capsule).toHaveAttribute('aria-expanded', 'false')
-    await expect(capsule).toBeFocused()
-  })
+      // Assert
+      expect(isTriggerFocusedByTab).toBe(true)
+      expect(expandedOnTab).toBe('false')
+      expect(expandedOnEnter).toBe('true')
+      expect(expandedOnEscape).toBe('false')
+      expect(expandedOnSpace).toBe('true')
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+      await expect(trigger).toBeFocused()
+    })
+  }
 })
 
 // The stage's document on a phone, and the phone's own window
