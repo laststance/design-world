@@ -794,6 +794,35 @@ test("Enter on the profile's Follow turns it to Following and keeps the focus on
   await context.close()
 })
 
+// Each row of the hidden affordance in turn: the one with no sign and the one with its chevron
+for (const { row, details } of [
+  { row: 'Order #4821', details: 'Delivered 3 May. 2 items.' },
+  { row: 'Order #4822', details: 'Delivered 5 May. 1 item.' },
+]) {
+  test(`Enter on the affordance's row ${row} opens its details and keeps the focus on the row with the keyboard's ring, and a second Enter folds them (#1039)`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const { context, page } = await windowFor(browser, 'keyboard', 1280)
+    await openSpecimen(page, '/specimens/affordance--signs')
+    const orderRow = page.getByRole('button', { name: row, exact: true })
+    const orderDetails = page.getByText(details, { exact: true })
+    await expect(orderDetails).toBeHidden()
+    await orderRow.focus()
+
+    // Act
+    await page.keyboard.press('Enter')
+    await expect(orderDetails).toBeVisible()
+    await expectFocusSaysWhose(orderRow, 'keyboard')
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(orderDetails).toBeHidden()
+    await expectFocusSaysWhose(orderRow, 'keyboard')
+    await context.close()
+  })
+}
+
 test('Show again under the stacked toasts brings back all three once each was dismissed, and hands the focus to the last Dismiss (#1039)', async ({
   browser,
 }) => {
