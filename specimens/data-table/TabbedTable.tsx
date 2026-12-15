@@ -2,6 +2,7 @@ import { Tabs } from '@base-ui/react/tabs'
 import { useReducer, useState } from 'react'
 import type { ReactElement } from 'react'
 
+import { countWords } from '../../lib/count-words.ts'
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { ScreenIcon } from '../shared/screen-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
@@ -266,7 +267,8 @@ export default function TabbedTable(): ReactElement {
               className="min-h-5 text-sm text-neutral-300 tabular-nums"
               role="status"
             >
-              {state.selectedIds.length} of {visible.length} rows ticked.{' '}
+              {state.selectedIds.length} of{' '}
+              {countWords(visible.length, 'row', 'rows')} ticked.{' '}
               {state.message}
             </p>
           </div>

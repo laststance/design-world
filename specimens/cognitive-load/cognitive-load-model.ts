@@ -412,9 +412,11 @@ function resultSentence(result: RunResult): string {
 /** Says what the reader sees and does in a run: that it started, or which screen it is on now. */
 function workingLine(run: Run): string {
   const screen = screenAt(run.version, run.screenIndex)
+  const fields = onScreenNow(run).fields
+  // The form on one screen counts its fields, a field and its verb in the singular at one; a step says where it is
   const where =
     screen.stepLine === null
-      ? `All ${onScreenNow(run).fields} fields are on one screen. Press Place order when you are done.`
+      ? `All ${counted(fields, 'field')} ${fields === 1 ? 'is' : 'are'} on one screen. Press Place order when you are done.`
       : `${screen.stepLine}: ${screen.title}.`
   // The first line of a run says it started; a later one says only where the reader is
   return run.moves === 0
@@ -663,6 +665,6 @@ export function compareRuns(results: ComparedResults): string {
     timeSentence(results),
     looksSentence(results),
     missesSentence(results),
-    `Both versions hold the same ${totals.fields} fields and ${totals.choices} choices: the staged flow spreads them over five screens, and it costs steps.`,
+    `Both versions hold the same ${counted(totals.fields, 'field')} and ${counted(totals.choices, 'choice')}: the staged flow spreads them over five screens, and it costs steps.`,
   ].join(' ')
 }

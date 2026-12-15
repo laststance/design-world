@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  endOfListSentence,
   hasMore,
   initialListState,
   listReducer,
@@ -168,4 +169,17 @@ test('a search that matches one note says it in the singular: 1 item matches, 1 
   // Assert
   expect(matchesOf('map 40')).toHaveLength(1)
   expect(one.announcement).toBe('1 item matches. 1 of 1 item shown.')
+})
+
+test('the end of the list counts its notes with the noun in the singular at one: 0 items, 1 item, 2 items', () => {
+  // Arrange
+  // Act
+  const sentences = [0, 1, 2].map(endOfListSentence)
+
+  // Assert
+  expect(sentences).toEqual([
+    'You have reached the end: 0 items.',
+    'You have reached the end: 1 item.',
+    'You have reached the end: 2 items.',
+  ])
 })

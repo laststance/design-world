@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
 
+import { countWords } from '../../lib/count-words.ts'
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { RadioRow } from '../shared/RadioRow.tsx'
 import { useReducedMotion } from '../shared/use-reduced-motion.ts'
@@ -51,7 +52,7 @@ function wheelLine(isOpen: boolean, arc: WheelArc, count: number): string {
   if (!isOpen) {
     return 'closed'
   }
-  return `open, ${arc} circle, ${count} items`
+  return `open, ${arc} circle, ${countWords(count, 'item', 'items')}`
 }
 
 /**

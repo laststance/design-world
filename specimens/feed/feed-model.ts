@@ -1,3 +1,5 @@
+import { countWords } from '../../lib/count-words.ts'
+
 /**
  * The rules of a feed, with no DOM in them: which articles are loaded, what `aria-setsize` says while more can load and
  * once the feed has ended, what each key does inside the feed, which of the five named states the feed is in and what a
@@ -370,7 +372,7 @@ function finishLoad(state: FeedState): FeedState {
     hasFailed: false,
     focusRequest: state.isFocusFollowing ? state.loaded : state.focusRequest,
     isFocusFollowing: false,
-    message: `${String(added)} more articles loaded. ${isEnd ? `The feed has ended, so aria-setsize is now ${String(loaded)}.` : 'aria-busy is false again.'}`,
+    message: `${String(added)} more ${added === 1 ? 'article' : 'articles'} loaded. ${isEnd ? `The feed has ended, so aria-setsize is now ${String(loaded)}.` : 'aria-busy is false again.'}`,
   }
 }
 
@@ -481,5 +483,5 @@ function announcementOf(
       : `${title}. Article ${String(place)} of ${String(setSize)}.`
   }
   const ended = setSize === -1 ? 'More can load.' : 'The feed has ended.'
-  return `${FEED_NAME}. Feed. ${String(state.loaded)} articles loaded. ${ended}`
+  return `${FEED_NAME}. Feed. ${countWords(state.loaded, 'article', 'articles')} loaded. ${ended}`
 }

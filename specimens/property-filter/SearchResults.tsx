@@ -13,7 +13,7 @@ import {
 } from './class-names.ts'
 import { LANGUAGES } from './filter-fields.ts'
 import type { Query } from './filter-form.ts'
-import { highlightText, matchCountOf } from './match-posts.ts'
+import { highlightText, matchCountOf, resultCountsLine } from './match-posts.ts'
 import { POSTS } from './posts.ts'
 import type { Post } from './posts.ts'
 import type { SearchPhase } from './search-state.ts'
@@ -137,10 +137,7 @@ function ResultItem({ post, query }: ResultItemProps): ReactElement {
         )}
       </p>
       <p className={`mt-2 ${RESULT_META_CLASS}`}>
-        {post.replies} replies · {post.likes} likes · {post.shares} shares
-        {matches === 0
-          ? null
-          : ` · ${String(matches)} ${matches === 1 ? 'word' : 'words'} marked`}
+        {resultCountsLine(post, matches)}
       </p>
     </li>
   )

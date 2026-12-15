@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
 
+import { countWords } from '../../lib/count-words.ts'
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { handFocus } from '../shared/hand-focus.ts'
 
@@ -208,7 +209,8 @@ export default function Feed(): ReactElement {
               ) : null}
               {hasMore(state) ? null : (
                 <p className={END_NOTE_CLASS}>
-                  End of the bulletin: {state.loaded} articles.
+                  End of the bulletin:{' '}
+                  {countWords(state.loaded, 'article', 'articles')}.
                 </p>
               )}
             </div>

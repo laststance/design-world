@@ -1,3 +1,5 @@
+import { countWords } from '../../lib/count-words.ts'
+
 /** The three credentials of the made-up bank's sign-in, each in a ruled block of its own. */
 export type CredentialField = 'branch' | 'account' | 'password'
 
@@ -124,7 +126,7 @@ const FILLED = 'The boxes hold sample details.'
  */
 function keySentenceOf(field: CredentialField, length: number): string {
   const { label, maxLength } = BLOCKS[field]
-  return `${label}: ${String(length)} of ${String(maxLength)} characters.`
+  return `${label}: ${String(length)} of ${countWords(maxLength, 'character', 'characters')}.`
 }
 
 /**
