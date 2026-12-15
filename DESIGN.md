@@ -1633,9 +1633,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   to show its labels took 53px from its window, at rest 208px and widened 155px at 1280px (`v1-dr-850`). The strip
   stands at the end of a column as wide as the strip with its labels (each label one width, 3.5rem), against its window,
   and widens away from it into room the column keeps; the strip that travels with a moving window keeps to its icons, as
-  no room of its card holds its labels beside the window. Proof: `tests/site/ornament-window.spec.ts` reads the window's
-  width and the strip's overlap at rest, under the pointer, with the focus and after a tap, and the held copy against
-  its own strip at rest.
+  no room of its card holds its labels beside the window, and the window it travels with stays inside its room at
+  every place (in a phone's stage it ran 16px past the room at Right: the assembly is 90% wide there and travels a
+  twentieth of its card). Proof: `tests/site/ornament-window.spec.ts` reads the window's width and the strip's overlap
+  at rest, under the pointer, with the focus and after a tap, the held copy against its own strip at rest, and the
+  travelling window 13px or more inside its room at Left, Centre and Right at 342 and 390px.
 - **A short title stands whole in a drawn bar, and only a sample whose subject is a long title ends in an ellipsis**
   (#1029). In a phone's stage of 342px the drawn phone left the app bar's title 64px and cut "Inbox" to "Inb…", so the
   base form looked like the Long title case (`v1-vl-750`). A drawn bar too narrow for a short title folds an action into
@@ -3103,10 +3105,13 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   "Check box under the pointer" from the floating bar's own states (`HIDDEN_CHECK_BOX_STATES` of
   `specimens/bulk-action-bar/pack-states.tsx`). The folding pill's held pills, whose words say "The whole pill", drew one
   tool fewer than the live pill (`v1-vl-801`, `v1-dr-803`), and in a phone's stage the live pill's fold lay over Undo
-  (`v1-dr-800`): the pill holds five tools, which a phone's stage holds whole, and every held pill draws them. Proof:
+  (`v1-dr-800`): the pill holds five tools, which a phone's stage holds whole, and every held pill draws them. The
+  sticky header's "Header while ticked" drew the shared swapped row, on two lines with no Clear, where the live header
+  holds one line with Clear: it draws the header's one line as a phone shows it, its actions as icons. Proof:
   `specimens/bulk-action-bar/pack-states.test.tsx` and `tests/site/bulk-action-bar.spec.ts` (the boxes with a mouse,
-  the keyboard and a finger); `tests/site/floating-toolbar.spec.ts` reads every held pill's icons against the live
-  pill's, and each live tool under its own centre at 342 and 390px before and after a tap.
+  the keyboard and a finger, and the ticked sample's one line at 390 and 1280px); `tests/site/floating-toolbar.spec.ts`
+  reads every held pill's icons against the live pill's, and each live tool under its own centre at 342 and 390px
+  before and after a tap.
 - **A key shared by sibling variants draws each variant's own part, whole** (the review of #268, `pr268-dr-101`,
   `pr268-wd-101` and `pr268-wd-102`). The five image-well variants shared one list of samples, drawn for the two that
   have a well as wide as the page (the gallery and the quick change); the compact, preview and presets variants have a
