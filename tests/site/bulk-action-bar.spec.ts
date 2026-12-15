@@ -950,3 +950,40 @@ test.describe('the sticky header with a finger', { tag: '@chromium' }, () => {
     expect(new Set(opacities)).toEqual(new Set(['1']))
   })
 })
+
+// A laptop and a phone, where the key's column is narrowest
+for (const width of [1280, 390]) {
+  // protects=the key's picture of the ticked header matches the live header's one line with Clear (slice-dr-2); fails_when=the sample wraps to two rows or leaves Clear out; no_claim=the live header's own height, which the phone describe reads
+  test(`the sticky header's key draws its ticked header in one line of the live header's height, with Copy to…, Delete and Clear, at ${String(width)} px (slice-dr-2)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 900 })
+    await openSpecimen(page, 'sticky-header')
+    const sample = page
+      .locator('section[aria-labelledby="states-heading"] li')
+      .filter({
+        has: page.getByRole('heading', { name: 'Header while ticked' }),
+      })
+      .locator('[aria-hidden="true"] > div')
+
+    // Act
+    const parts = await sample.evaluate((row) =>
+      [...row.children].map((part) => {
+        const box = part.getBoundingClientRect()
+        return {
+          middle: Math.round(box.top + box.height / 2),
+          isIcon: part.querySelector('svg') !== null,
+        }
+      }),
+    )
+    const height = await sample.evaluate(
+      (row) => row.getBoundingClientRect().height,
+    )
+
+    // Assert
+    expect(new Set(parts.map(({ middle }) => middle)).size).toBe(1)
+    expect(parts.filter(({ isIcon }) => isIcon)).toHaveLength(4)
+    expect(height).toBeLessThanOrEqual(58)
+  })
+}
