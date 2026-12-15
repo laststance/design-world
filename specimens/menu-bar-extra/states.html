@@ -8,37 +8,65 @@
     <section class="cell">
       <h2 class="state">Rest</h2>
       <p class="note">
-        The icon sits among the system icons, next to the clock. Press it to
-        open its panel.
+        The icon sits among the system icons, next to the clock. Press it, or
+        Enter or Space on it, to open its panel; Escape, a press elsewhere or
+        the icon again closes it.
       </p>
-      <div class="stg">
+      <div class="stg rest">
         <div class="mb">
           <span class="sig" aria-hidden="true"></span
           ><span class="bat" aria-hidden="true"></span
-          ><label class="xi"
-            ><input class="vh" type="checkbox" /><span
-              class="gl"
-              aria-hidden="true"
-            ></span
-            ><span class="vh">Time tracker</span></label
+          ><button type="button" class="xi" popovertarget="mbe-panel">
+            <span class="gl t run" aria-hidden="true"></span
+            ><span class="gl p paused" aria-hidden="true"></span
+            ><span class="vh">Time tracker</span></button
           ><span class="clk">Tue 9:41</span>
         </div>
         <span class="gh" aria-hidden="true">The panel opens here</span>
+        <div class="pn" id="mbe-panel" popover>
+          <p class="pt">Time tracker</p>
+          <p class="ps">
+            <span class="sw"
+              ><span class="gl t run" aria-hidden="true"></span
+              ><span class="gl p paused" aria-hidden="true"></span></span
+            ><span class="sw"
+              ><span class="run">Tracking Invoice work</span
+              ><span class="paused">Paused</span></span
+            >
+          </p>
+          <p class="pe">00:42:10</p>
+          <div class="row">
+            <button type="button" class="btn" popovertarget="mbe-paused">
+              <span class="sw"
+                ><span class="run">Pause</span
+                ><span class="paused">Resume</span></span
+              ></button
+            ><button
+              type="button"
+              class="btn"
+              popovertarget="mbe-panel"
+              popovertargetaction="hide"
+            >
+              Open app
+            </button>
+          </div>
+        </div>
+        <div id="mbe-paused" popover="manual" aria-hidden="true"></div>
       </div>
     </section>
     <section class="cell">
       <h2 class="state">Open</h2>
       <p class="note">
-        While the panel is up, the icon keeps a pale rounded background. Press
-        the icon again to close it.
+        A picture: while the panel is up, the icon keeps a pale rounded
+        background. Press the icon in Rest to open the real panel.
       </p>
-      <div class="stg">
+      <div class="stg" inert aria-hidden="true">
         <div class="mb">
           <span class="sig" aria-hidden="true"></span
           ><span class="bat" aria-hidden="true"></span
           ><label class="xi"
             ><input class="vh" type="checkbox" checked /><span
-              class="gl"
+              class="gl t"
               aria-hidden="true"
             ></span
             ><span class="vh">Time tracker</span></label
@@ -137,10 +165,10 @@
     <section class="cell">
       <h2 class="state">Empty panel</h2>
       <p class="note">
-        Nothing is running yet, so the panel offers the one action that starts
-        something.
+        A picture: nothing is running yet, so the panel offers the one action
+        that starts something.
       </p>
-      <div class="stg on">
+      <div class="stg on" inert aria-hidden="true">
         <div class="mb">
           <span class="sig" aria-hidden="true"></span
           ><span class="bat" aria-hidden="true"></span
@@ -159,10 +187,10 @@
     <section class="cell">
       <h2 class="state">Error panel</h2>
       <p class="note">
-        When the app cannot reach its server, the panel says so in words and
-        offers a retry.
+        A picture: when the app cannot reach its server, the panel says so in
+        words and offers a retry.
       </p>
-      <div class="stg on">
+      <div class="stg on" inert aria-hidden="true">
         <div class="mb">
           <span class="sig" aria-hidden="true"></span
           ><span class="bat" aria-hidden="true"></span
@@ -596,6 +624,70 @@
   .sp .stg:has(.xi input:checked) .pn,
   .sp .stg.on .pn {
     display: grid;
+  }
+  /* The Rest card's icon is a button that opens its panel, a popover (#1023): Escape, a press elsewhere and the icon
+     again close it with no script, and the specimen host gives the focus back to the icon. The panel stands in the
+     room the dashed placeholder holds, which keeps its height, so that opening it moves nothing under the card. */
+  .sp button.xi {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+  }
+  .sp .xi > .gl {
+    grid-area: 1 / 1;
+  }
+  .sp .rest .gh {
+    anchor-name: --mbe-room;
+  }
+  .sp .pn[popover] {
+    margin: auto;
+    color: #f5f5f5;
+  }
+  .sp .pn[popover]:popover-open {
+    display: grid;
+  }
+  @supports (anchor-name: --mbe-room) {
+    .sp .pn[popover] {
+      position-anchor: --mbe-room;
+      inset: auto;
+      top: anchor(top);
+      right: anchor(right);
+      width: anchor-size(width);
+      margin: 0;
+    }
+  }
+  .sp .stg:has(.pn:popover-open) .gh {
+    visibility: hidden;
+  }
+  .sp .stg:has(.pn:popover-open) .xi {
+    background: rgba(255, 255, 255, 0.28);
+  }
+  @media (hover: hover) {
+    .sp .stg:has(.pn:popover-open) .xi:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+  }
+  .sp .stg:has(.pn:popover-open) .xi:active {
+    filter: brightness(0.82);
+  }
+  /* Pause holds the timer: a hidden popover keeps the state, and the icon, the status and the button's word turn to
+     the paused ones, each pair in one cell so that nothing moves */
+  .sp #mbe-paused {
+    display: none;
+  }
+  .sp .sw {
+    display: inline-grid;
+  }
+  .sp .sw > * {
+    grid-area: 1 / 1;
+  }
+  .sp .rest .paused,
+  .sp .rest:has(#mbe-paused:popover-open) .run {
+    visibility: hidden;
+  }
+  .sp .rest:has(#mbe-paused:popover-open) .paused {
+    visibility: visible;
   }
   .sp .pt {
     font-weight: 600;
