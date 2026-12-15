@@ -34,11 +34,43 @@ const FOCUSABLE =
 /** The classes of the held states, in lower case, which a held row's options leave out of their shape. */
 const HELD_CLASS_NAMES: ReadonlySet<string> = new Set(HELD_STATE_CLASSES)
 
+/** The form controls that a disabled `fieldset` round them disables too. */
+const FIELDSET_CONTROL = 'button, input, select, textarea'
+
+/**
+ * Tells whether a disabled `fieldset` round a form control disables it: every one does, but for a control inside the
+ * fieldset's first `legend`, which stays live (HTML, "the fieldset element").
+ *
+ * @param control - A control of the page.
+ * @returns Whether a disabled fieldset round it takes it out of reach.
+ */
+function isDisabledByAFieldset(control: Element): boolean {
+  // A link, a summary or an element with a tabindex takes no state from a fieldset
+  if (!control.matches(FIELDSET_CONTROL)) {
+    return false
+  }
+  // Each disabled fieldset round the control, the nearest first, disables it unless it stands in that one's first legend
+  for (
+    let fieldset = control.parentElement?.closest('fieldset[disabled]') ?? null;
+    fieldset !== null;
+    fieldset = fieldset.parentElement?.closest('fieldset[disabled]') ?? null
+  ) {
+    // A control outside the first legend of a disabled fieldset is disabled
+    if (!(
+      fieldset.querySelector(':scope > legend')?.contains(control) ?? false
+    )) {
+      return true
+    }
+  }
+  return false
+}
+
 /**
  * Lists the controls inside an element (the element itself among them) that a reader's Tab or press can reach.
  *
  * @param element - The element.
- * @returns The focusable controls that nothing made inert or disabled.
+ * @returns The focusable controls that nothing made inert or disabled, by their own attribute or by a disabled
+ * `fieldset` round them.
  */
 function reachableIn(element: Element): Element[] {
   return [
@@ -46,7 +78,9 @@ function reachableIn(element: Element): Element[] {
     ...element.querySelectorAll(FOCUSABLE),
   ].filter(
     (control) =>
-      control.closest('[inert]') === null && !control.hasAttribute('disabled'),
+      control.closest('[inert]') === null &&
+      !control.hasAttribute('disabled') &&
+      !isDisabledByAFieldset(control),
   )
 }
 

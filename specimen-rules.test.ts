@@ -778,6 +778,39 @@ test('the scan of held-on copies names each live control of a held strip, a held
   expect(foundCopyingADisabledRow).toEqual([])
 })
 
+test("the scan of held-on copies takes a row in a disabled fieldset for no live original, and a control in that fieldset's first legend for a live one (CodeRabbit CLI review of #1048)", () => {
+  // Arrange
+  const rowCopyingARowOfADisabledFieldset = `
+    <fieldset disabled>
+      <legend>Off</legend>
+      <div class="row"><button>A</button><button>B</button></div>
+    </fieldset>
+    <div class="row"><button inert class="is-focus">A</button><button>B</button></div>
+  `
+  const rowCopyingALegendsRow = `
+    <fieldset disabled>
+      <legend><span class="row"><button>A</button><button>B</button></span></legend>
+    </fieldset>
+    <span class="row"><button inert class="is-focus">A</button><button>B</button></span>
+  `
+
+  // Act
+  const foundCopyingADisabledFieldset = focusableHeldCopies(
+    rowCopyingARowOfADisabledFieldset,
+    'm.html',
+  )
+  const foundCopyingALegend = focusableHeldCopies(
+    rowCopyingALegendsRow,
+    'specimens/wrong/legend.html',
+  )
+
+  // Assert
+  expect(foundCopyingADisabledFieldset).toEqual([])
+  expect(foundCopyingALegend).toEqual([
+    'specimens/wrong/legend.html: the held row <span class="row"> holds a live <button>',
+  ])
+})
+
 test('no specimen animates a layout property unless it says that property is its subject, so that a movement is drawn by the graphics processor and never lays the page out on every frame', () => {
   // Arrange
   const staticFindings = staticSpecimensOnce().flatMap(
