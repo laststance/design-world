@@ -1571,36 +1571,80 @@ for (const width of [342, 390]) {
   })
 }
 
-test('at 390 px the grid scrolls sideways inside itself with its header and its pinned select column in place, the first column scrolling with the rest where the grid has no room to pin it, and the page does not move', async ({
+// The stage's phone window and a phone, each as a touch screen: check 5 of the entry says the first column stays there
+for (const { width, height } of [
+  { width: 342, height: 576 },
+  { width: 390, height: 844 },
+]) {
+  test(`at ${String(width)} px a sideways scroll of the grid leaves its header and its first column in place, the pin pressed and pressable, and the page does not move`, async ({
+    browser,
+  }) => {
+    // protects=#1021: on a phone Item scrolled from x 77 to x -183 with the rest and "Pin first column" stood disabled with no word, against the entry's check 5; fails_when=the first column or the header moves with a sideways scroll at 342 or 390 px, or the switch is disabled; no_claim=a column the reader widened past the room, where the pin waits and says why
+    // Arrange
+    const context = await browser.newContext({
+      viewport: { width, height },
+      hasTouch: true,
+    })
+    const page = await context.newPage()
+    await openGrid(page)
+    const grid = gridOf(page)
+    const selectBefore = await boxOf(headerOf(page, 'select'))
+    const itemBefore = await boxOf(headerOf(page, 'item'))
+    const itemCellBefore = await boxOf(cellOf(page, 'PT-0001', 'item'))
+    const skuBefore = await boxOf(headerOf(page, 'sku'))
+
+    // Act
+    await grid.evaluate((element) => {
+      element.scrollLeft = 260
+    })
+    const scrollLeft = await grid.evaluate((element) => element.scrollLeft)
+    const selectAfter = await boxOf(headerOf(page, 'select'))
+    const itemAfter = await boxOf(headerOf(page, 'item'))
+    const itemCellAfter = await boxOf(cellOf(page, 'PT-0001', 'item'))
+    const skuAfter = await boxOf(headerOf(page, 'sku'))
+    const pageOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    )
+
+    // Assert
+    expect(scrollLeft).toBe(260)
+    expect(selectAfter).toEqual(selectBefore)
+    expect(itemAfter).toEqual(itemBefore)
+    expect(itemCellAfter.x).toBe(itemCellBefore.x)
+    expect(skuAfter.x).toBe(skuBefore.x - 260)
+    expect(pageOverflow).toBeLessThanOrEqual(0)
+    const pin = page.getByRole('button', { name: 'Pin first column' })
+    await expect(pin).toBeEnabled()
+    await expect(pin).toHaveAttribute('aria-pressed', 'true')
+    await context.close()
+  })
+}
+
+test('at 390 px a column widened past the room beside the pinned first column lets the pin wait, and a sentence under the toolbar says why', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 390, height: 844 })
   await openGrid(page)
-  const grid = gridOf(page)
-  const selectBefore = await boxOf(headerOf(page, 'select'))
-  const itemBefore = await boxOf(headerOf(page, 'item'))
+  const category = headerOf(page, 'category')
+  await category.focus()
 
   // Act
-  await grid.evaluate((element) => {
-    element.scrollLeft = 300
-    element.scrollTop = 500
-  })
-  const selectAfter = await boxOf(headerOf(page, 'select'))
-  const itemAfter = await boxOf(headerOf(page, 'item'))
-  const scrollLeft = await grid.evaluate((element) => element.scrollLeft)
-  const pageOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - innerWidth,
-  )
+  // Category is drawn at its 150 px beside the pinned Item at 390 px: the first step of 16 px narrows Item to 102 px, and
+  // the second leaves 172 px of room for 182 px
+  await page.keyboard.press('Shift+ArrowRight')
+  await page.keyboard.press('Shift+ArrowRight')
 
   // Assert
-  expect(scrollLeft).toBe(300)
-  expect(selectAfter).toEqual(selectBefore)
-  expect(itemAfter.x).toBe(itemBefore.x - 300)
-  expect(pageOverflow).toBeLessThanOrEqual(0)
+  await expect(statusOf(page)).toHaveText('Category column is 182 px wide.')
   await expect(
     page.getByRole('button', { name: 'Pin first column' }),
   ).toBeDisabled()
+  await expect(
+    page.getByText(
+      'The first column scrolls with the rest here: a column is too wide to stand whole beside it.',
+    ),
+  ).toBeVisible()
 })
 
 test.describe('with a touch screen', () => {
