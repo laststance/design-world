@@ -169,8 +169,8 @@ async function playedOf(page: Page, selector: string): Promise<number> {
 /**
  * Waits, frame by frame, until an element's animation has played past a time on its own clock. The wall's clock is no
  * measure of it: a loaded runner starts an animation a frame or more after the press that asks for it, and draws no
- * frame while it stalls, so 900 ms of the wall's clock had played 773 ms of the bounce in WebKit (#1004). Called before
- * a Replay, so that the press is seen to bring the time back.
+ * frame while it stalls, so 921 ms of the wall's clock after Drop had played 773 ms of the bounce in WebKit (#1004).
+ * Called by the Replay tests before each press, so that the press is seen to bring the time back.
  *
  * @param page - The page.
  * @param selector - The element that is animated.
