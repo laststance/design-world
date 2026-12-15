@@ -353,9 +353,9 @@ export const TOOLBAR_SWAP_STATES: readonly NamedState[] = [
 ]
 
 /**
- * The states of a row's check box in the variants whose rows hide it at rest (`PACK_CHECK_HIDDEN_CLASS`): the floating
- * bar, and the sticky header while nothing is ticked. A key that drew the box at rest beside a list that hides it told a
- * reader with a mouse the opposite of what the list showed (#1028).
+ * The states of a row's check box in the variants whose rows hide it at rest, until the pointer or the keyboard is on the
+ * row: the floating bar, and the sticky header while nothing is ticked. A key that drew the box at rest beside a list that
+ * hides it told a reader with a mouse the opposite of what the list showed (#1028).
  */
 const HIDDEN_CHECK_BOX_STATES: readonly NamedState[] = [
   {

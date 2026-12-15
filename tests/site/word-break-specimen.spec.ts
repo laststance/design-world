@@ -153,6 +153,7 @@ async function cutWordsOf(box: Locator): Promise<number> {
   })
 }
 
+// The phone's stage, a phone, a tablet and a laptop
 for (const width of NAME_WIDTHS) {
   test(`the word break page holds each CSS name of its headings and notes on one line, "break-all" among them, while its break-all box still cuts words, at ${String(width)} px (v1-mi-700)`, async ({
     page,
