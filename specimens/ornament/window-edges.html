@@ -902,7 +902,7 @@
     }
   }
   /* The strip that travels with the window keeps the footprint of its icons beside it (two borders, two paddings, a
-     button's two paddings, its icon and the gap before the label it does not show) and keeps to its icons: no room of
+     button's two paddings and its icon, with no gap for a label it does not show) and keeps to its icons: no room of
      its card holds its labels beside a window that moves from side to side, and a strip that widened in front of the
      window covered its edge (#1030). A strip that took its labels' room from the window moved the window, and the
      playback strip centred under it, 26 to 53px to the side when the focus left the strip for Previous (DESIGN.md, "A
@@ -918,6 +918,9 @@
       opacity: 0;
     }
   }
+  .sp .moves .orn.side .ob {
+    gap: 0;
+  }
   .sp .moves .orn.side:focus-within .ob {
     justify-content: center;
   }
@@ -929,7 +932,7 @@
   .sp .moves .assembly {
     display: grid;
     grid-template-columns:
-      calc(2 * 1px + 2 * 4px + 2 * 10px + 24px + 8px)
+      calc(2 * 1px + 2 * 4px + 2 * 10px + 24px)
       minmax(0, 1fr);
     align-items: start;
     gap: 14px;
@@ -956,6 +959,21 @@
   }
   .sp .moves:has(#sp-or-right:checked) .assembly {
     translate: 12.5% 0;
+  }
+  /* In a card under 17rem the strip, the gap and the window with its bar need 208px, more than 80% of the room: the
+     assembly is 90% wide and 5% in, and travels a twentieth of its container, an eighteenth of itself, so that the
+     window stays inside the room at Left and Right (the review of the slice, slice-dr-1) */
+  @container (max-width: 17rem) {
+    .sp .moves .assembly {
+      width: 90%;
+      margin-left: 5%;
+    }
+    .sp .moves:has(#sp-or-left:checked) .assembly {
+      translate: calc(-100% / 18) 0;
+    }
+    .sp .moves:has(#sp-or-right:checked) .assembly {
+      translate: calc(100% / 18) 0;
+    }
   }
   .sp .hider:has(#sp-or-hide:checked) .orn {
     opacity: 0;
