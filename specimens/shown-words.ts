@@ -540,10 +540,36 @@ const COMPARISONS = new Set<ts.SyntaxKind>([
 ])
 
 /**
- * Lists the values that a condition compares with the number 1, anywhere inside it (`total === 1`, `1 !== count`).
+ * Tells whether one side of a comparison tells one from many: the number 1 with any comparison (`total === 1`), or the
+ * number 2 with "under" or "at least" (`count < 2`, `count >= 2`, `2 > count`), which part one or none from more.
+ *
+ * @param comparison - A comparison of two values.
+ * @param side - The side that may be the number.
+ * @returns Whether that side is such a number.
+ */
+function partsOneFromMany(
+  comparison: ts.BinaryExpression,
+  side: ts.Expression,
+): boolean {
+  // Only a number on that side can part one from many
+  if (!ts.isNumericLiteral(side)) {
+    return false
+  }
+  const kind = comparison.operatorToken.kind
+  const numberOnTheRight = side === comparison.right
+  const isUnderOrAtLeast = numberOnTheRight
+    ? kind === ts.SyntaxKind.LessThanToken ||
+      kind === ts.SyntaxKind.GreaterThanEqualsToken
+    : kind === ts.SyntaxKind.GreaterThanToken ||
+      kind === ts.SyntaxKind.LessThanEqualsToken
+  return side.text === '1' || (side.text === '2' && isUnderOrAtLeast)
+}
+
+/**
+ * Lists the values that a condition compares with one, anywhere inside it (`total === 1`, `1 !== count`, `count < 2`).
  *
  * @param condition - The condition's code.
- * @returns The code of each value compared with 1, as written.
+ * @returns The code of each value compared with one, as written.
  */
 function valuesComparedWithOne(condition: ts.Node): string[] {
   const compared: string[] = []
@@ -559,9 +585,7 @@ function valuesComparedWithOne(condition: ts.Node): string[] {
       COMPARISONS.has(node.operatorToken.kind)
     ) {
       const sides = [node.left, node.right]
-      const one = sides.findIndex(
-        (side) => ts.isNumericLiteral(side) && side.text === '1',
-      )
+      const one = sides.findIndex((side) => partsOneFromMany(node, side))
       // Only a comparison with the number 1 tells one from the other counts
       if (one !== -1) {
         compared.push(sides[1 - one]?.getText() ?? '')
