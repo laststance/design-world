@@ -366,11 +366,15 @@ async function runOn(options: QaOptions, origin: string): Promise<QaResult> {
   const specimens = new Set<string>(
     shownVariants(catalog).map(({ variant }) => specimenAddress(variant.id)),
   )
-  const addresses = shardOf(
-    qaAddresses(sitemap.paths, [...specimens]),
-    options.shard.index,
-    options.shard.count,
-  )
+  // A build with no sitemap, or one older than the checkout, is opened not at all: the run fails on that alone
+  const addresses =
+    sitemap.problems.length > 0
+      ? []
+      : shardOf(
+          qaAddresses(sitemap.paths, [...specimens]),
+          options.shard.index,
+          options.shard.count,
+        )
   const targets = addresses.map((address) => ({
     address,
     isSpecimen: specimens.has(address),
