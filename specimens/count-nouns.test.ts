@@ -53,7 +53,7 @@ test('keeps every word of the list of non-count words, each still met after a va
   expect(unmet).toEqual([])
 })
 
-test('names a count that a module writes before a plural noun: in a template, after "more", among JSX children, on the line after a space in braces or after "more" at the end of a line, after an `if` on it that does not return, and under a guard that leaves one with many (over 2, at least 1, under 1)', () => {
+test('names a count that a module writes before a plural noun: in a template, after "more", among JSX children, on the line after a space in braces or after "more" at the end of a line, after an `if` on it that does not return, and under a guard that leaves one with many (over 2, at least 1, under 1) or in the branch where it is one, and a sum of numbers alone', () => {
   // Arrange
   const module = [
     'export const loaded = (added: number) => `${String(added)} more items loaded.`',
@@ -77,6 +77,14 @@ test('names a count that a module writes before a plural noun: in a template, af
     "export const many = (count: number) => count > 2 ? 'many' : `${String(count)} items`",
     'export const some = (count: number) => count >= 1 ? `${String(count)} items` : ""',
     'export const none = (count: number) => count < 1 ? "" : `${String(count)} items`',
+    "export const one = (count: number) => count === 1 ? `${String(count)} items` : 'many'",
+    'export const lone = (count: number) => count === 1 && `${String(count)} items`',
+    'export function only(count: number): string {',
+    '  if (count === 1) { return `${String(count)} items` }',
+    "  return 'many'",
+    '}',
+    'export const sum = `${2 - 1} items`',
+    'export const wrapped = `${(1)} items`',
   ].join('\n')
 
   // Act
@@ -94,6 +102,11 @@ test('names a count that a module writes before a plural noun: in a template, af
     'specimens/x/List.tsx:19 {String(count)} items',
     'specimens/x/List.tsx:20 {String(count)} items',
     'specimens/x/List.tsx:21 {String(count)} items',
+    'specimens/x/List.tsx:22 {String(count)} items',
+    'specimens/x/List.tsx:23 {String(count)} items',
+    'specimens/x/List.tsx:25 {String(count)} items',
+    'specimens/x/List.tsx:28 {2 - 1} items',
+    'specimens/x/List.tsx:29 {(1)} items',
   ])
 })
 
@@ -116,6 +129,9 @@ test('leaves a count alone under a guard that parts one from many (equal to 1, o
     "export const tries = (count: number) => 2 > count ? 'one try' : `${String(count)} tries`",
     "export const lines = (count: number) => count > 1 ? `${String(count)} lines` : 'one line'",
     "export const rows = (count: number) => 1 >= count ? 'one row' : `${String(count)} rows`",
+    'export const notOne = (count: number) => count !== 1 && `${String(count)} notes`',
+    "export const either = (cell?: { count: number }) => cell === undefined || cell.count < 2 ? '' : `${String(cell.count)} presses`",
+    "export const turned = (count: number) => !(count === 1) ? `${String(count)} tasks` : 'one task'",
   ].join('\n')
 
   // Act

@@ -500,11 +500,11 @@ export interface ValueBeforeWords {
    */
   readonly words: readonly string[]
   /**
-   * The code of each value that a condition above the place compares with 1 (`total` in `total === 1 ? … : …`): the
-   * condition of a branch the place stands in, the left side of an `&&` or `||` whose right side holds it, or the
-   * condition of an `if` before it whose branch returns or throws.
+   * The code of each value that a condition above the place rules out being one where the place runs (`total` in the
+   * false branch of `total === 1 ? … : …`): the condition of a branch the place stands in, the left side of an `&&` or
+   * `||` whose right side holds it, or the condition of an `if` before it whose branch returns or throws.
    */
-  readonly comparedWithOne: readonly string[]
+  readonly ruledOutAsOne: readonly string[]
 }
 
 /**
@@ -527,61 +527,6 @@ function wordsAtStart(text: string): string[] {
 const COUNTER_BEFORE_STRING =
   /counter\(\s*([\w-]+)\s*\)\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')/gu
 
-/** The operators that compare two values. */
-const COMPARISONS = new Set<ts.SyntaxKind>([
-  ts.SyntaxKind.EqualsEqualsEqualsToken,
-  ts.SyntaxKind.ExclamationEqualsEqualsToken,
-  ts.SyntaxKind.EqualsEqualsToken,
-  ts.SyntaxKind.ExclamationEqualsToken,
-  ts.SyntaxKind.LessThanToken,
-  ts.SyntaxKind.LessThanEqualsToken,
-  ts.SyntaxKind.GreaterThanToken,
-  ts.SyntaxKind.GreaterThanEqualsToken,
-])
-
-/**
- * Tells whether one side of a comparison parts one from many: the number 1 compared as equal or not equal
- * (`total === 1`), "over one" or "one at most" (`count > 1`, `count <= 1`), or the number 2 as "under" or "at least"
- * (`count < 2`, `count >= 2`), each also with the number on the left (`1 < count`). "At least one" and "under one"
- * (`count >= 1`, `count < 1`) leave one with many, so they part nothing.
- *
- * @param comparison - A comparison of two values.
- * @param side - The side that may be the number.
- * @returns Whether that side is such a number.
- */
-function partsOneFromMany(
-  comparison: ts.BinaryExpression,
-  side: ts.Expression,
-): boolean {
-  // Only a number on that side can part one from many
-  if (!ts.isNumericLiteral(side)) {
-    return false
-  }
-  const kind = comparison.operatorToken.kind
-  const isEquality = !ORDERINGS.has(kind)
-  // Read the comparison as "count <op> number", turning it round when the number stands on the left
-  const asCountFirst =
-    side === comparison.right ? kind : (TURNED_ROUND.get(kind) ?? kind)
-  const isOverOrAtMost =
-    asCountFirst === ts.SyntaxKind.GreaterThanToken ||
-    asCountFirst === ts.SyntaxKind.LessThanEqualsToken
-  const isUnderOrAtLeast =
-    asCountFirst === ts.SyntaxKind.LessThanToken ||
-    asCountFirst === ts.SyntaxKind.GreaterThanEqualsToken
-  return (
-    (side.text === '1' && (isEquality || isOverOrAtMost)) ||
-    (side.text === '2' && isUnderOrAtLeast)
-  )
-}
-
-/** The comparisons that order two values, as against the ones that say they are equal or not. */
-const ORDERINGS = new Set<ts.SyntaxKind>([
-  ts.SyntaxKind.LessThanToken,
-  ts.SyntaxKind.LessThanEqualsToken,
-  ts.SyntaxKind.GreaterThanToken,
-  ts.SyntaxKind.GreaterThanEqualsToken,
-])
-
 /** Each ordering turned round, for a comparison whose number stands on the left (`1 < count` is `count > 1`). */
 const TURNED_ROUND = new Map<ts.SyntaxKind, ts.SyntaxKind>([
   [ts.SyntaxKind.LessThanToken, ts.SyntaxKind.GreaterThanToken],
@@ -591,35 +536,100 @@ const TURNED_ROUND = new Map<ts.SyntaxKind, ts.SyntaxKind>([
 ])
 
 /**
- * Lists the values that a condition compares with one, anywhere inside it (`total === 1`, `1 !== count`, `count < 2`).
- *
- * @param condition - The condition's code.
- * @returns The code of each value compared with one, as written.
+ * The comparisons of a count with a number that part one from many, read as "count <operator> number", each with whether
+ * it holds when the count is one: equal or not to 1, over 1 or 1 at most, under 2 or 2 at least. Where such a comparison
+ * takes the other value, the count is no one (`count === 1` false, `count > 1` true, `count < 2` false). "At least 1" and
+ * "under 1" leave one with many, so they are not here.
  */
-function valuesComparedWithOne(condition: ts.Node): string[] {
-  const compared: string[] = []
-  /**
-   * Collects the comparisons with 1 of a node and of what it holds.
-   *
-   * @param node - A node of the condition.
-   */
-  const visit = (node: ts.Node): void => {
-    // A comparison names the value on the side that is not the 1
-    if (
-      ts.isBinaryExpression(node) &&
-      COMPARISONS.has(node.operatorToken.kind)
-    ) {
-      const sides = [node.left, node.right]
-      const one = sides.findIndex((side) => partsOneFromMany(node, side))
-      // Only a comparison with the number 1 tells one from the other counts
-      if (one !== -1) {
-        compared.push(sides[1 - one]?.getText() ?? '')
-      }
-    }
-    ts.forEachChild(node, visit)
+const HOLDS_AT_ONE = new Map<string, boolean>([
+  [`${String(ts.SyntaxKind.EqualsEqualsEqualsToken)} 1`, true],
+  [`${String(ts.SyntaxKind.EqualsEqualsToken)} 1`, true],
+  [`${String(ts.SyntaxKind.ExclamationEqualsEqualsToken)} 1`, false],
+  [`${String(ts.SyntaxKind.ExclamationEqualsToken)} 1`, false],
+  [`${String(ts.SyntaxKind.GreaterThanToken)} 1`, false],
+  [`${String(ts.SyntaxKind.LessThanEqualsToken)} 1`, true],
+  [`${String(ts.SyntaxKind.LessThanToken)} 2`, true],
+  [`${String(ts.SyntaxKind.GreaterThanEqualsToken)} 2`, false],
+])
+
+/**
+ * Reads a comparison of a value with a number that parts one from many (`HOLDS_AT_ONE`), the number on either side.
+ *
+ * @param node - An expression of a condition.
+ * @returns The value's code and whether the comparison holds when the value is one; none for any other expression.
+ */
+function comparisonWithOne(
+  node: ts.Expression,
+): { readonly value: string; readonly holdsAtOne: boolean } | undefined {
+  // Only a comparison of two values can part one from many
+  if (!ts.isBinaryExpression(node)) {
+    return undefined
   }
-  visit(condition)
-  return compared
+  const isNumberRight = ts.isNumericLiteral(node.right)
+  const number = isNumberRight ? node.right : node.left
+  const kind = node.operatorToken.kind
+  const asCountFirst = isNumberRight ? kind : (TURNED_ROUND.get(kind) ?? kind)
+  const holdsAtOne = ts.isNumericLiteral(number)
+    ? HOLDS_AT_ONE.get(`${String(asCountFirst)} ${number.text}`)
+    : undefined
+  return holdsAtOne === undefined
+    ? undefined
+    : { value: (isNumberRight ? node.left : node.right).getText(), holdsAtOne }
+}
+
+/**
+ * Lists the values that a condition rules out being one where the code it guards runs: a comparison that parts one from
+ * many, where it takes the value it does not take at one; both sides of an `||` where it is false and of an `&&` where it
+ * is true; and a `!`, turned round. `count === 1 ? '1 item' : \`${count} items\`` rules out one in its false branch
+ * alone, so a plural in its true branch is still read.
+ *
+ * @param condition - The condition.
+ * @param runsWhen - Whether the guarded code runs where the condition is true (`true`) or false (`false`).
+ * @returns The code of each value that cannot be one there.
+ */
+function valuesRuledOutAsOne(
+  condition: ts.Expression,
+  runsWhen: boolean,
+): string[] {
+  const inner = ts.isParenthesizedExpression(condition)
+    ? condition.expression
+    : condition
+  // A `!` turns its condition round
+  if (
+    ts.isPrefixUnaryExpression(inner) &&
+    inner.operator === ts.SyntaxKind.ExclamationToken
+  ) {
+    return valuesRuledOutAsOne(inner.operand, !runsWhen)
+  }
+  // Both sides of an `||` are false where it is false, and both sides of an `&&` true where it is true
+  if (ts.isBinaryExpression(inner) && joinsWhereBothHold(inner, runsWhen)) {
+    return [
+      ...valuesRuledOutAsOne(inner.left, runsWhen),
+      ...valuesRuledOutAsOne(inner.right, runsWhen),
+    ]
+  }
+  const comparison = comparisonWithOne(inner)
+  return comparison !== undefined && comparison.holdsAtOne !== runsWhen
+    ? [comparison.value]
+    : []
+}
+
+/**
+ * Tells whether a join of two conditions holds each of them where the guarded code runs: an `||` that is false, or an
+ * `&&` that is true.
+ *
+ * @param join - A binary expression of a condition.
+ * @param runsWhen - Whether the guarded code runs where the join is true.
+ * @returns Whether both sides take that same value there.
+ */
+function joinsWhereBothHold(
+  join: ts.BinaryExpression,
+  runsWhen: boolean,
+): boolean {
+  const kind = join.operatorToken.kind
+  return runsWhen
+    ? kind === ts.SyntaxKind.AmpersandAmpersandToken
+    : kind === ts.SyntaxKind.BarBarToken
 }
 
 /**
@@ -637,59 +647,98 @@ function leavesEarly(branch: ts.Statement): boolean {
 }
 
 /**
- * Lists the values that the conditions above a place compare with 1: the condition of each `a ? b : c` and `if` whose
- * branch holds the place, the left side of each `&&` or `||` whose right side holds it, and the condition of each `if`
- * before it in a list of statements whose branch returns or throws (`if (days === 1) { return … }`).
+ * Lists the values that the conditions above a place rule out being one: the condition of each `a ? b : c` and `if`
+ * whose branch holds the place, read for that branch; the left side of each `&&` (true) or `||` (false) whose right
+ * side holds it; and the condition of each `if` before it in a list of statements whose branch returns or throws, read
+ * false (`if (days === 1) { return … }`).
  *
  * @param place - The node of the value.
- * @returns The code of each value compared with 1.
+ * @returns The code of each value that cannot be one where the place runs.
  */
 function guardsAbove(place: ts.Node): string[] {
-  const compared: string[] = []
+  const ruledOut: string[] = []
   // Up the tree, each step from a node to the node that holds it
   for (
     let child: ts.Node = place, parent = place.parent;
     parent !== undefined;
     child = parent, parent = parent.parent
   ) {
-    // A branch of `a ? b : c`, which its condition chooses
-    if (ts.isConditionalExpression(parent) && child !== parent.condition) {
-      compared.push(...valuesComparedWithOne(parent.condition))
-    }
-    // A branch of an `if`, which its condition chooses
-    if (ts.isIfStatement(parent) && child !== parent.expression) {
-      compared.push(...valuesComparedWithOne(parent.expression))
-    }
-    // The right side of `a && b` or `a || b`, which runs only as its left side allows
-    if (
-      ts.isBinaryExpression(parent) &&
-      child === parent.right &&
-      (parent.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ||
-        parent.operatorToken.kind === ts.SyntaxKind.BarBarToken)
-    ) {
-      compared.push(...valuesComparedWithOne(parent.left))
-    }
-    // A statement after an `if` that returns or throws, which runs only when that `if`'s condition is false
-    if (
-      ts.isBlock(parent) ||
-      ts.isSourceFile(parent) ||
-      ts.isCaseOrDefaultClause(parent)
-    ) {
-      const index = parent.statements.findIndex(
-        (statement) => statement === child,
-      )
-      compared.push(
-        ...parent.statements
-          .slice(0, Math.max(index, 0))
-          .flatMap((statement) =>
-            ts.isIfStatement(statement) && leavesEarly(statement.thenStatement)
-              ? valuesComparedWithOne(statement.expression)
-              : [],
-          ),
-      )
-    }
+    ruledOut.push(...guardsOfStep(child, parent))
   }
-  return compared
+  return ruledOut
+}
+
+/**
+ * Lists the values that one node rules out being one for a node it holds, by the kind of the holder.
+ *
+ * @param child - The node that holds the place, or the place itself.
+ * @param parent - The node that holds it.
+ * @returns The code of each value that cannot be one where the child runs.
+ */
+function guardsOfStep(child: ts.Node, parent: ts.Node): string[] {
+  // A branch of `a ? b : c` runs where its condition is true or false
+  if (ts.isConditionalExpression(parent) && child !== parent.condition) {
+    return valuesRuledOutAsOne(parent.condition, child === parent.whenTrue)
+  }
+  // A branch of an `if` runs where its condition is true or false
+  if (ts.isIfStatement(parent) && child !== parent.expression) {
+    return valuesRuledOutAsOne(
+      parent.expression,
+      child === parent.thenStatement,
+    )
+  }
+  // The right side of `a && b` runs where `a` is true, of `a || b` where it is false
+  if (ts.isBinaryExpression(parent) && child === parent.right) {
+    return logicalGuardOf(parent)
+  }
+  // A statement after an `if` that returns or throws runs only where that `if`'s condition is false
+  return ts.isBlock(parent) ||
+    ts.isSourceFile(parent) ||
+    ts.isCaseOrDefaultClause(parent)
+    ? earlyExitsBefore(child, parent.statements)
+    : []
+}
+
+/**
+ * Lists the values that the left side of an `&&` or an `||` rules out being one for its right side.
+ *
+ * @param join - The binary expression whose right side holds the place.
+ * @returns The code of each value that cannot be one there; none for another operator.
+ */
+function logicalGuardOf(join: ts.BinaryExpression): string[] {
+  const kind = join.operatorToken.kind
+  // Only `&&` and `||` run their right side as their left side allows
+  if (
+    kind !== ts.SyntaxKind.AmpersandAmpersandToken &&
+    kind !== ts.SyntaxKind.BarBarToken
+  ) {
+    return []
+  }
+  return valuesRuledOutAsOne(
+    join.left,
+    kind === ts.SyntaxKind.AmpersandAmpersandToken,
+  )
+}
+
+/**
+ * Lists the values that the `if` statements before a statement rule out being one when their branch returns or throws.
+ *
+ * @param child - The statement that holds the place.
+ * @param statements - The list of statements it stands in.
+ * @returns The code of each value that cannot be one where the statement runs.
+ */
+function earlyExitsBefore(
+  child: ts.Node,
+  statements: ts.NodeArray<ts.Statement>,
+): string[] {
+  const index = statements.findIndex((statement) => statement === child)
+  return statements
+    .slice(0, Math.max(index, 0))
+    .flatMap((statement) =>
+      ts.isIfStatement(statement) && leavesEarly(statement.thenStatement)
+        ? valuesRuledOutAsOne(statement.expression, false)
+        : [],
+    )
 }
 
 /**
@@ -768,7 +817,7 @@ function valuesBeforeWordsInModule(
         line: code.getLineAndCharacterOfPosition(value.getStart()).line + 1,
         value: value.getText(),
         words,
-        comparedWithOne: guardsAbove(value),
+        ruledOutAsOne: guardsAbove(value),
       })
     }
   }
@@ -820,7 +869,7 @@ function valuesBeforeWordsInMarkup(text: string): ValueBeforeWords[] {
         line: text.slice(0, found.index).split('\n').length,
         value: `counter(${found[1] ?? ''})`,
         words,
-        comparedWithOne: [],
+        ruledOutAsOne: [],
       },
     ]
   })
@@ -841,9 +890,9 @@ function valuesBeforeWordsInMarkup(text: string): ValueBeforeWords[] {
  * @example
  * ```ts
  * valuesBeforeWords('specimens/x/List.tsx', 'export const End = ({ total }: { total: number }) => <p>{total} items</p>')
- * // => [{ line: 1, value: 'total', words: ['items'], comparedWithOne: [] }]
+ * // => [{ line: 1, value: 'total', words: ['items'], ruledOutAsOne: [] }]
  * valuesBeforeWords('specimens/x/list.html', "<style>.n::after { content: counter(shown) ' items'; }</style>")
- * // => [{ line: 1, value: 'counter(shown)', words: ['items'], comparedWithOne: [] }]
+ * // => [{ line: 1, value: 'counter(shown)', words: ['items'], ruledOutAsOne: [] }]
  * ```
  */
 export function valuesBeforeWords(

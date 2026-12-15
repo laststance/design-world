@@ -13,7 +13,7 @@ import type { ValueBeforeWords } from './shown-words.ts'
  * noun follow the count.
  *
  * A place is no fault when the value is fixed ({@link isFixed}: a constant or a number other than 1, which never reads
- * one), when a condition above it compares the same value with 1 (`total === 1 ? '1 item' : \`${total} items\``), or
+ * one), when a condition above it rules out that the same value is one (`total === 1 ? '1 item' : \`${total} items\``), or
  * when the word after it is no count noun ({@link isPluralCountNoun}). Every other place takes its noun from the code:
  * the function of `lib/count-words.ts`, the specimen's own noun function, or a counter style in a style sheet.
  *
@@ -76,9 +76,10 @@ function bareValue(value: string): string {
 }
 
 /**
- * Tells whether a value is fixed, so that it never reads one: a number other than 1, a `SCREAMING_SNAKE` constant or its
- * `.length` or `.size`, sums and quotients of these (`HOLD_MS / 1000`), and a decimal (`x.toFixed(1)`: "1.0 bits" is
- * plural English).
+ * Tells whether a value is fixed, so that it never reads one: a number other than 1 (in brackets or not), a
+ * `SCREAMING_SNAKE` constant or its `.length` or `.size`, sums and quotients that name such a constant
+ * (`HOLD_MS / 1000`), and a decimal (`x.toFixed(1)`: "1.0 bits" is plural English). Numbers alone in a sum
+ * (`2 - 1`) are read as a count, since they may make one.
  *
  * @param value - The value's code.
  * @returns Whether the value is fixed.
@@ -90,10 +91,15 @@ function isFixed(value: string): boolean {
     return true
   }
   const constantsAndNumbers = bare.replaceAll(/\.(?:length|size)\b/gu, '')
+  const unwrapped = constantsAndNumbers.replaceAll(/[()\s]/gu, '')
+  // A number on its own, in brackets or not, is fixed unless it is one
+  if (/^\d+$/u.test(unwrapped)) {
+    return Number(unwrapped) !== 1
+  }
+  // Sums and quotients are fixed when they name a constant; numbers alone (`2 - 1`) may make one
   return (
-    bare !== '1' &&
     /^[\sA-Z0-9_.()+\-*/]+$/u.test(constantsAndNumbers) &&
-    /[A-Z0-9]/u.test(constantsAndNumbers)
+    /[A-Z]/u.test(constantsAndNumbers)
   )
 }
 
@@ -122,7 +128,7 @@ function keepsThePluralAtOne(place: ValueBeforeWords): boolean {
   return (
     isPluralCountNoun(nounOf(place)) &&
     !isFixed(place.value) &&
-    !place.comparedWithOne.some((compared) => bareValue(compared) === value)
+    !place.ruledOutAsOne.some((ruledOut) => bareValue(ruledOut) === value)
   )
 }
 
