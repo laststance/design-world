@@ -83,38 +83,40 @@ async function heldAndAtRest(
 
 // A phone, a tablet and a laptop
 for (const width of [390, 768, 1280]) {
-  test(`the leading strip widens under the pointer and the keyboard and its window keeps its width, clear of the strip, as the held copy draws it, at ${String(width)} px (v1-dr-850)`, async ({
-    page,
-  }) => {
-    // Arrange
-    await openOrnament(page, width)
-    const leading = page.locator('.cell').nth(1).locator('.room > div')
-    const held = page.locator('.cell').nth(2).locator('.room > div')
-    const atRest = await stripBeside(leading)
+  test(
+    `the leading strip widens under the pointer and the keyboard and its window keeps its width, clear of the strip, as the held copy draws it, at ${String(width)} px (v1-dr-850)`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await openOrnament(page, width)
+      const leading = page.locator('.cell').nth(1).locator('.room > div')
+      const held = page.locator('.cell').nth(2).locator('.room > div')
+      const atRest = await stripBeside(leading)
 
-    // Act
-    await leading.locator('.orn.side .ob').first().hover()
-    await expect(leading.locator('.orn.side .lab').first()).toHaveCSS(
-      'opacity',
-      '1',
-    )
-    const hovered = await stripBeside(leading)
-    await page.mouse.move(0, 0)
-    await leading
-      .locator('.orn.side .ob')
-      .nth(1)
-      .evaluate((button) => {
-        button.focus()
-      })
-    const focused = await stripBeside(leading)
-    const heldCopy = await heldAndAtRest(held)
+      // Act
+      await leading.locator('.orn.side .ob').first().hover()
+      await expect(leading.locator('.orn.side .lab').first()).toHaveCSS(
+        'opacity',
+        '1',
+      )
+      const hovered = await stripBeside(leading)
+      await page.mouse.move(0, 0)
+      await leading
+        .locator('.orn.side .ob')
+        .nth(1)
+        .evaluate((button) => {
+          button.focus()
+        })
+      const focused = await stripBeside(leading)
+      const heldCopy = await heldAndAtRest(held)
 
-    // Assert
-    expect(atRest.overlap).toBeLessThanOrEqual(0)
-    expect([hovered, focused]).toEqual([atRest, atRest])
-    expect(heldCopy.atRest.overlap).toBeLessThanOrEqual(0)
-    expect(heldCopy.held).toEqual(heldCopy.atRest)
-  })
+      // Assert
+      expect(atRest.overlap).toBeLessThanOrEqual(0)
+      expect([hovered, focused]).toEqual([atRest, atRest])
+      expect(heldCopy.atRest.overlap).toBeLessThanOrEqual(0)
+      expect(heldCopy.held).toEqual(heldCopy.atRest)
+    },
+  )
 }
 
 test.describe('with a finger', () => {
@@ -146,19 +148,21 @@ test.describe('with a finger', () => {
   })
 })
 
-test('the strip that travels with the window lies over no part of its window under the pointer, at 1280 px (v1-dr-850)', async ({
-  page,
-}) => {
-  // Arrange
-  await openOrnament(page, 1280)
-  const travelling = page.locator('.moves .assembly')
-  const atRest = await stripBeside(travelling)
+test(
+  'the strip that travels with the window lies over no part of its window under the pointer, at 1280 px (v1-dr-850)',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await openOrnament(page, 1280)
+    const travelling = page.locator('.moves .assembly')
+    const atRest = await stripBeside(travelling)
 
-  // Act
-  await travelling.locator('.orn.side .ob').first().hover()
-  const hovered = await stripBeside(travelling)
+    // Act
+    await travelling.locator('.orn.side .ob').first().hover()
+    const hovered = await stripBeside(travelling)
 
-  // Assert
-  expect(atRest.overlap).toBeLessThanOrEqual(0)
-  expect(hovered).toEqual(atRest)
-})
+    // Assert
+    expect(atRest.overlap).toBeLessThanOrEqual(0)
+    expect(hovered).toEqual(atRest)
+  },
+)
