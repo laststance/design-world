@@ -121,7 +121,9 @@ for (const width of WIDTHS) {
     // Arrange
     const hasTouch = testInfo.project.use.hasTouch === true
     await page.setViewportSize({ width, height: 844 })
-    const piece = await openFiveWays(page, 1)
+    // Runs of three seconds, so that no run ends while the loop presses the cards (an ended skeleton changes the room
+    // of the cards under it)
+    const piece = await openFiveWays(page, 3)
     const moves: string[] = []
 
     // Act

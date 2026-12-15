@@ -70,7 +70,7 @@ for (const address of DECISION_ADDRESSES) {
     // first links under the glass while the reader was at Read and Used for); fails_when=the column's sticky box rides
     // up with the end of the reading part and stops part behind the bar; no_claim=the phone's row, which
     // scrollspy-row-at-the-end.spec.ts reads
-    test(`at the page’s end the column “On this page” stands whole under the top bar or is gone whole, never part behind it: ${address} at ${String(width)}x${String(height)} (#981)`, async ({
+    test(`at the page’s end the column “On this page” is gone whole, never part behind the top bar: ${address} at ${String(width)}x${String(height)} (#981)`, async ({
       page,
     }) => {
       // Arrange

@@ -202,9 +202,16 @@ test('leaves a section track where it is when a pill under the end fade takes a 
   const stop = installSectionTracks(window)
   onTestFinished(stop)
 
+  // A press's focus in Chromium and Firefox: the pill takes the focus and does not match `:focus-visible`
+  Object.defineProperty(pill, 'matches', {
+    value: (selector: string): boolean =>
+      selector === ':focus-visible'
+        ? false
+        : Element.prototype.matches.call(pill, selector),
+  })
+
   // Act
-  // A focus event on a pill that does not match `:focus-visible`, as a press's focus in Chromium and Firefox
-  pill.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+  pill.focus()
 
   // Assert
   expect(scrollLeft).toBe(0)

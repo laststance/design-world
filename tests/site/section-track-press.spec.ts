@@ -41,7 +41,7 @@ const WIDEST_DECISION_TRACK_PX = 1023
  * @param browser - The project's browser.
  * @param width - The window's width.
  * @param by - What presses: a finger on a touch screen, or a mouse.
- * @returns A page in a new context, which closes with the test.
+ * @returns A page in a new context, which the test closes when it ends.
  */
 async function pageAt(
   browser: Browser,
@@ -152,25 +152,31 @@ for (const { width, by } of PRESSES) {
     test(`a ${by}'s press on the pill under the end fade of the section track goes to its part, and the track holds still until the click: ${address} at ${String(width)}px (#989)`, async ({
       browser,
     }) => {
-      // Arrange
       const page = await pageAt(browser, width, by)
-      await page.goto(address)
-      await page.evaluate(async () => document.fonts.ready)
-      await waitForArrivalToEnd(page)
-      const pill = await aimAtThePillByTheEnd(page)
+      // The page's context closes with the test, passed or failed
+      try {
+        // Arrange
+        await page.goto(address)
+        await page.evaluate(async () => document.fonts.ready)
+        await waitForArrivalToEnd(page)
+        const pill = await aimAtThePillByTheEnd(page)
 
-      // Act
-      // A finger taps on a touch screen; a mouse clicks
-      await (by === 'finger'
-        ? page.touchscreen.tap(pill.x, pill.y)
-        : page.mouse.click(pill.x, pill.y))
-      await expect.poll(() => new URL(page.url()).hash).toBe(pill.href)
-      await expect.poll(async () => isThePartInView(page, pill.href)).toBe(true)
-      const [atThePointerDown, atTheClick] = await rowMovesOfThePress(page)
-      await page.context().close()
+        // Act
+        // A finger taps on a touch screen; a mouse clicks
+        await (by === 'finger'
+          ? page.touchscreen.tap(pill.x, pill.y)
+          : page.mouse.click(pill.x, pill.y))
+        await expect.poll(() => new URL(page.url()).hash).toBe(pill.href)
+        await expect
+          .poll(async () => isThePartInView(page, pill.href))
+          .toBe(true)
+        const [atThePointerDown, atTheClick] = await rowMovesOfThePress(page)
 
-      // Assert
-      expect(atTheClick).toBe(atThePointerDown)
+        // Assert
+        expect(atTheClick).toBe(atThePointerDown)
+      } finally {
+        await page.context().close()
+      }
     })
   }
 }

@@ -69,6 +69,11 @@ interface WaitCardProps {
   readonly fits: string
   /** Where the wait is, in words: the card's live region says it to a screen reader. */
   readonly status: string
+  /**
+   * Every sentence the status line can say: the line keeps the room of the longest at the width it has, so that the end
+   * of a run, which shortens the line, moves no card under it (#975).
+   */
+  readonly sentences: readonly string[]
   /** The card's phase: `idle`, `waiting` or `done`. */
   readonly phase: WaitPhase
   readonly children: ReactNode
@@ -86,7 +91,7 @@ interface WaitCardProps {
  *
  * @example
  * ```tsx
- * <WaitCard action={<button />} fits="…" id="spinner" name="Spinner" phase="idle" status="Not started." />
+ * <WaitCard action={<button />} fits="…" id="spinner" name="Spinner" phase="idle" sentences={['Not started.']} status="Not started." />
  * ```
  */
 function WaitCard({
@@ -94,6 +99,7 @@ function WaitCard({
   name,
   fits,
   status,
+  sentences,
   phase,
   children,
   action,
@@ -109,9 +115,21 @@ function WaitCard({
       </p>
       <div>{action}</div>
       <div className="min-h-[132px]">{children}</div>
-      <p className={SENTENCE} role="status">
-        {status}
-      </p>
+      <div className="grid">
+        <p className={`${SENTENCE} [grid-area:1/1]`} role="status">
+          {status}
+        </p>
+        {/* Each sentence the line can say holds its room, unseen, in the line's one cell */}
+        {sentences.map((sentence) => (
+          <p
+            aria-hidden="true"
+            className={`${SENTENCE} invisible [grid-area:1/1]`}
+            key={sentence}
+          >
+            {sentence}
+          </p>
+        ))}
+      </div>
       <p className={SENTENCE}>
         <span className="font-medium text-[var(--fg)]">Fits when:</span> {fits}
       </p>
@@ -197,6 +215,11 @@ export function SpinnerCard({ durationMs }: TimedCardProps): ReactElement {
       id="spinner"
       name="Spinner"
       phase={phase}
+      sentences={[
+        'Not started.',
+        `Waiting. The ring ${ringDoes} until the report is ready.`,
+        'Done. The report is ready.',
+      ]}
       status={byPhase(phase, {
         idle: 'Not started.',
         waiting: `Waiting. The ring ${ringDoes} until the report is ready.`,
@@ -248,6 +271,11 @@ export function ProgressBarCard({ durationMs }: TimedCardProps): ReactElement {
       id="progress-bar"
       name="Progress bar"
       phase={phase}
+      sentences={[
+        'Not started.',
+        'Waiting. 100 percent done.',
+        'Done. The export is finished.',
+      ]}
       status={byPhase(phase, {
         idle: 'Not started.',
         waiting: `Waiting. ${percent} percent done.`,
@@ -355,6 +383,11 @@ export function SkeletonCard({ durationMs }: TimedCardProps): ReactElement {
       id="skeleton-screen"
       name="Skeleton screen"
       phase={phase}
+      sentences={[
+        'Not started.',
+        'Waiting. Grey placeholders hold the places of the rows.',
+        'Done. The rows have replaced the placeholders.',
+      ]}
       status={byPhase(phase, {
         idle: 'Not started.',
         waiting: 'Waiting. Grey placeholders hold the places of the rows.',
@@ -480,6 +513,12 @@ export function OptimisticCard({ durationMs }: TimedCardProps): ReactElement {
       id="optimistic-update"
       name="Optimistic update"
       phase={isSaving ? 'waiting' : 'idle'}
+      sentences={[
+        'Ready. Add a task and watch the list.',
+        `Saving Task ${nextNumber}. The list already shows it.`,
+        `Saved Task ${nextNumber}.`,
+        `Could not save Task ${nextNumber}. The list shows what it showed before.`,
+      ]}
       status={
         pendingTask === undefined
           ? note
@@ -610,6 +649,11 @@ export function RevealCard({ durationMs }: TimedCardProps): ReactElement {
       id="revealing-nested-content"
       name="Revealing nested content"
       phase={phase}
+      sentences={[
+        'Not started.',
+        'Waiting. 3 of 3 parts are ready.',
+        'Done. All 3 parts are ready.',
+      ]}
       status={byPhase(phase, {
         idle: 'Not started.',
         waiting: `Waiting. ${readyParts.length} of 3 parts are ready.`,

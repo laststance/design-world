@@ -4019,7 +4019,8 @@ no list of exceptions kept in a test.
   `<details>`: "A static specimen never uses `<details>` for a popup"): checked, the view shows what the action brings
   in the room of what it showed, which it keeps (one grid cell, the face not shown `visibility: hidden`, read by
   `:has(input:checked)`), the button's words for both states share one cell, and a second press brings the first state
-  back; a field whose word a script would change is `readonly` (the empty state's four views, whose buttons and search
+  back; the keyboard presses it with Space, as it presses any check box, and Enter, which a check box does not take,
+  does nothing there; a field whose word a script would change is `readonly` (the empty state's four views, whose buttons and search
   field answered nothing: #988, the reviews' `v1-vl-500`, `tests/site/empty-state-views.spec.ts`). The models are
   `ascender--lines` (a typographic concept: the height of a
   box round the ink, shorter than the ink or as tall) and `additive-colour--states` (a colour concept: three emitters,
