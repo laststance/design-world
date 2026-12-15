@@ -1,13 +1,15 @@
 - main:
   - heading "Rest, behind a dialog" [level=2]
-  - paragraph: The scrim dims the page and blocks the pointer. Click the dark area, Cancel or Delete to close, or untick the box. It dims and blocks; it does not trap the keyboard.
-  - checkbox "Dialog open Close the dialog Cancel Delete" [checked]
-  - text: Dialog open
+  - paragraph: The scrim dims the page and blocks the pointer. Press the dark area, Cancel or Delete to close the dialog, and the button below the page to open it again. It dims and blocks; it does not trap the keyboard.
   - paragraph: Invoice 1041 Design review, due 14 Dec
   - paragraph: Invoice 1042 Hosting, paid
   - paragraph: Invoice 1043 Workshop, draft
-  - text: Close the dialog
-  - group "Delete invoice dialog": Delete invoice 1041? It leaves every report. Cancel Delete
+  - button "Close by the dark area"
+  - group "Delete invoice dialog":
+    - text: Delete invoice 1041? It leaves every report.
+    - button "Cancel"
+    - button "Delete"
+  - button "Close the dialog"
   - heading "Strength and blur" [level=2]
   - paragraph: One dim value, reused everywhere. A blur can sit under it. Choose a strength.
   - radiogroup "Strength":
@@ -33,7 +35,7 @@
     - text: Gradient
   - paragraph: Harbour at noon 12 photos
   - heading "Hover" [level=2]
-  - paragraph: The box that opens the dialog lights up under the pointer. The second one is held on.
+  - paragraph: The box that dims the page lights up under the pointer. The second one is held on.
   - checkbox "Dim the page"
   - text: Dim the page
   - checkbox "Dim the page (held on)"

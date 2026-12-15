@@ -136,6 +136,10 @@ test(
       await dialog.getByRole('button', { name: word }).focus()
       await page.keyboard.press(key)
       await expect(dialog).toBeHidden()
+      // The page hands the focus on once the press has done what it does, a frame later
+      await expect
+        .poll(async () => focusedControl(page))
+        .not.toMatch(/^(Cancel|Delete|none)$/u)
       closes.push(`${word} ${key}: ${await focusedControl(page)}`)
       await page.keyboard.press('Enter')
       await expect(dialog).toBeVisible()
@@ -143,15 +147,9 @@ test(
     await page.getByRole('button', { name: 'Close the dialog' }).focus()
     await page.keyboard.press('Space')
     await expect(dialog).toBeHidden()
-    // The reader's walk starts again from the top of the page, with the dialog closed
-    await page.evaluate(() => {
-      // The focus leaves the button for the page itself
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur()
-      }
-    })
-    await pressTab(page)
-    const firstStopWhenClosed = await focusedControl(page)
+    // The reader's Shift+Tab from the button, the first stop of the page while the dialog is closed
+    await pressTab(page, 'back')
+    const stopBeforeOpener = await focusedControl(page)
 
     // Assert
     expect(walk).toEqual(['Cancel', 'Delete', 'Close the dialog', 'sc-m'])
@@ -162,6 +160,6 @@ test(
       'Cancel Space: Open the dialog',
       'Delete Enter: Open the dialog',
     ])
-    expect(firstStopWhenClosed).toBe('Open the dialog')
+    expect(stopBeforeOpener).toBe('none')
   },
 )

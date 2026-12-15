@@ -8,23 +8,24 @@
     <section class="cell wide">
       <h2 class="state">Rest, behind a dialog</h2>
       <p class="note">
-        The scrim dims the page and blocks the pointer. Click the dark area,
-        Cancel or Delete to close, or untick the box. It dims and blocks; it
-        does not trap the keyboard.
+        The scrim dims the page and blocks the pointer. Press the dark area,
+        Cancel or Delete to close the dialog, and the button below the page to
+        open it again. It dims and blocks; it does not trap the keyboard.
       </p>
-      <label class="opt"
-        ><input id="sc-open" type="checkbox" checked />Dialog open</label
-      >
       <div class="pg">
         <p class="row"><b>Invoice 1041</b> Design review, due 14 Dec</p>
         <p class="row"><b>Invoice 1042</b> Hosting, paid</p>
         <p class="row"><b>Invoice 1043</b> Workshop, draft</p>
-        <label
+        <button
+          type="button"
           class="sc"
-          for="sc-open"
+          tabindex="-1"
+          popovertarget="sc-shut"
+          popovertargetaction="show"
           data-covers-by-design="a scrim dims and covers the page rows behind an open dialog"
-          ><span class="vh">Close the dialog</span></label
         >
+          <span class="vh">Close by the dark area</span>
+        </button>
         <div
           class="dlg"
           role="group"
@@ -33,11 +34,29 @@
         >
           <b>Delete invoice 1041?</b><span>It leaves every report.</span
           ><span class="acts"
-            ><label class="fake" for="sc-open">Cancel</label
-            ><label class="fake hot" for="sc-open">Delete</label></span
+            ><button
+              type="button"
+              class="fake"
+              popovertarget="sc-shut"
+              popovertargetaction="show"
+            >
+              Cancel</button
+            ><button
+              type="button"
+              class="fake hot"
+              popovertarget="sc-shut"
+              popovertargetaction="show"
+            >
+              Delete
+            </button></span
           >
         </div>
       </div>
+      <button type="button" class="btn toggle" popovertarget="sc-shut">
+        <span class="open-face">Close the dialog</span
+        ><span class="shut-face">Open the dialog</span>
+      </button>
+      <div id="sc-shut" popover="manual" aria-hidden="true"></div>
     </section>
     <section class="cell">
       <h2 class="state">Strength and blur</h2>
@@ -111,8 +130,8 @@
     <section class="cell">
       <h2 class="state">Hover</h2>
       <p class="note">
-        The box that opens the dialog lights up under the pointer. The second
-        one is held on.
+        The box that dims the page lights up under the pointer. The second one
+        is held on.
       </p>
       <label class="opt"><input type="checkbox" />Dim the page</label>
       <label inert class="opt is-hover"
@@ -410,6 +429,9 @@
   }
   .sp .sc {
     inset: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
     background: rgba(0, 0, 0, 0.6);
     cursor: pointer;
   }
@@ -426,11 +448,31 @@
     line-height: 1.4;
     transform: translate(-50%, -50%);
   }
-  .sp .cell:has(#sc-open:checked) .sc {
+  /* The dialog answers a press with no script (DESIGN.md, "A static specimen that must answer a press with no script"):
+     a hidden manual popover holds the closed state, so the dialog stands open at rest. The dark area, Cancel and Delete
+     show the popover, and the button under the page toggles it; Tab, Enter and Space reach each button, where the
+     labels of a check box they once were took no key (#1016). */
+  .sp [popover] {
+    display: none;
+  }
+  .sp .cell:has(> #sc-shut:not(:popover-open)) .sc {
     display: block;
   }
-  .sp .cell:has(#sc-open:checked) .dlg {
+  .sp .cell:has(> #sc-shut:not(:popover-open)) .dlg {
     display: grid;
+  }
+  /* The toggle's two words share one cell, so that it keeps its width and its place when they change */
+  .sp .toggle {
+    display: inline-grid;
+    justify-items: stretch;
+    text-align: center;
+  }
+  .sp .toggle > span {
+    grid-area: 1 / 1;
+  }
+  .sp .cell:has(> #sc-shut:popover-open) .open-face,
+  .sp .cell:has(> #sc-shut:not(:popover-open)) .shut-face {
+    visibility: hidden;
   }
   .sp .acts {
     display: flex;
@@ -438,18 +480,41 @@
     justify-content: flex-end;
   }
   .sp .fake {
+    position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 36px;
+    margin: 0;
     padding: 0 12px;
     border: 1px solid #9a9a9a;
     border-radius: 6px;
     background: #1f1f1f;
+    color: inherit;
+    font: inherit;
     cursor: pointer;
+  }
+  /* A 44px hit area round the 36px button (DESIGN.md, "Hit areas") */
+  .sp .fake::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
   }
   .sp .hot {
     border-color: #ff9b9b;
     color: #ff9b9b;
+  }
+  @media (hover: hover) {
+    .sp .fake:hover {
+      border-color: #d4d4d4;
+      background: #2c2c2c;
+    }
+    .sp .fake.hot:hover {
+      border-color: #ffc2c2;
+    }
+  }
+  .sp .fake:active,
+  .sp .btn:active {
+    filter: brightness(0.82);
   }
   .sp .mini2 {
     min-height: 176px;
@@ -535,7 +600,9 @@
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
   @media (prefers-reduced-motion: no-preference) {
-    .sp label.opt {
+    .sp label.opt,
+    .sp button.btn,
+    .sp button.fake {
       transition:
         filter 150ms ease-out,
         background-color 150ms ease-out,

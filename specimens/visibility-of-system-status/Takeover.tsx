@@ -40,8 +40,8 @@ import { useFollowingHint } from './use-following-hint.ts'
  *
  * Pause, Take control and Start again, and Cancel in the bar, work by mouse, keyboard and touch; a click or a tap on the
  * page takes control too. The strip's label is a polite live region that says each step once. For a reader who asked
- * for less motion the job arrives standing still at the half-typed name, with a steady frame, and moves when they
- * press Play.
+ * for less motion the job arrives standing still before its first step, ready to start, with a steady frame, and runs
+ * from that step when they press Play.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of
  * `visibility-of-system-status--agent-takeover-cues`. The state a specimen starts in makes no difference to a job that
