@@ -54,16 +54,19 @@ test('Save dims and says it is saving, the dialog closes and the page behind it 
   expect(words).toEqual([true, false, 'Spring seed list', 'list'])
 })
 
-test('a reader who asked for less motion gets the job standing at its half-typed name, with no step coming', () => {
+test('a reader who asked for less motion gets the job standing before its first step, the dialog closed and nothing typed, ready to start with no step coming (#1019)', () => {
   // Arrange
   const state = initialTakeoverState(true)
 
   // Act
   const delay = delayOf(state)
+  const frame = frameOf(state.tick)
 
   // Assert
-  expect(state.tick).toBe(16)
-  expect(frameOf(state.tick).typed).toBe('Spring see')
+  expect(state.tick).toBe(0)
+  expect(frame.isDialogOpen).toBe(false)
+  expect(frame.typed).toBe('')
+  expect(cueWordsOf(state).chip).toBe('Ready to start')
   expect(delay).toBeNull()
 })
 

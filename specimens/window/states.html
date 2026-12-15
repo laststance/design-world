@@ -294,6 +294,13 @@
     background: #1c1c1c;
     -webkit-user-select: none;
     user-select: none;
+    /* WebKit starts a selection inside user-select: none and carried a drag of the title bar on into the rows' words,
+       but never inside an element that drags (#1012): the bar drags, and its drag image is drawn clear below, so a
+       drag of a title bar shows nothing and selects nothing in every engine */
+    -webkit-user-drag: element;
+  }
+  .sp .tb:-webkit-drag {
+    opacity: 0;
   }
   .sp
     .win:is(.is-front, .sp:has(#sp-fa:checked) .wa, .sp:has(#sp-fb:checked) .wb)

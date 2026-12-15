@@ -81,14 +81,11 @@
           >report.pdf is saved.
         </p>
       </div>
-      <div class="act">
-        <input type="checkbox" id="up-go" class="vh" /><label
-          for="up-go"
-          class="btn primary up-i"
-          >Upload file</label
-        ><label for="up-go" class="btn up-w">Cancel</label
-        ><label for="up-go" class="btn up-d">Upload another file</label>
-      </div>
+      <button type="button" class="btn go" popovertarget="up-run">
+        <span class="up-i">Upload file</span><span class="up-w">Cancel</span
+        ><span class="up-d">Upload another file</span>
+      </button>
+      <div id="up-run" popover="manual" aria-hidden="true"></div>
       <p class="note">
         A press starts the upload. The page says it is working and offers Cancel
         until the file is saved.
@@ -329,51 +326,52 @@
     background: #0a0a0a;
     min-height: 48px;
   }
-  /* The live upload (#978): one check box, pressed through its three labels (Upload file, Cancel and Upload another
-     file). Ticked, the upload is Working for three seconds and then Done, on a timer of its own that runs for every
-     reader. The three states share one place, the unseen ones hidden, and the labels are one width, so that nothing
-     moves under a press. */
-  .sp .run,
-  .sp .act {
+  /* The live upload (#978): one button, which toggles a hidden manual popover (DESIGN.md, "A static specimen that must
+     answer a press with no script"): a mouse, a finger, Enter and Space start the run, where the hidden check box it
+     replaced took no Enter (#1018). Open, the upload is Working for three seconds and then Done, on a timer of its own
+     that runs for every reader, and the button says Cancel and then Upload another file; a second press brings Idle
+     back. The three states of the bar share one place, and the button's three words share one cell, the unseen ones
+     hidden, so that nothing moves under a press. */
+  .sp .run {
     display: grid;
   }
   .sp .run > *,
-  .sp .act > label {
+  .sp .go > span {
     grid-area: 1 / 1;
   }
-  .sp .act {
-    position: relative;
-    justify-self: start;
+  .sp .go {
+    display: inline-grid;
+    justify-items: stretch;
+    text-align: center;
   }
-  .sp .act > .btn {
-    justify-self: stretch;
+  .sp [popover] {
+    display: none;
   }
-  .sp input.vh {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    pointer-events: none;
+  /* The button is the page's main action while the upload is idle, and a plain one while it offers Cancel */
+  .sp .live:not(:has(#up-run:popover-open)) .go {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
+    color: #0a0a0a;
   }
-  .sp .act:has(> input:focus-visible) > label {
-    outline: 3px solid #7cb7ff;
-    outline-offset: 2px;
+  @media (hover: hover) {
+    .sp .live:not(:has(#up-run:popover-open)) .go:hover {
+      border-color: #a3cdff;
+      background: #a3cdff;
+    }
   }
   .sp .up-d {
     color: #7ee2a8;
   }
   .sp .up-w,
   .sp .up-d,
-  .sp .live:has(#up-go:checked) .up-i {
+  .sp .live:has(#up-run:popover-open) .up-i {
     visibility: hidden;
   }
-  .sp .live:has(#up-go:checked) .up-w {
+  .sp .live:has(#up-run:popover-open) .up-w {
     visibility: visible;
     animation: sp-up-leave 0s 3s forwards;
   }
-  .sp .live:has(#up-go:checked) .up-d {
+  .sp .live:has(#up-run:popover-open) .up-d {
     animation: sp-up-arrive 0s 3s forwards;
   }
   @keyframes sp-up-leave {
@@ -401,8 +399,7 @@
   @media (prefers-reduced-motion: no-preference) {
     .sp label.opt,
     .sp button.btn.primary,
-    .sp button.btn,
-    .sp label.btn {
+    .sp button.btn {
       transition:
         filter 150ms ease-out,
         background-color 150ms ease-out,
@@ -413,8 +410,7 @@
   }
 
   .sp button.btn.primary:active:not(:disabled, [aria-disabled='true']),
-  .sp button.btn:active:not(:disabled, [aria-disabled='true']),
-  .sp label.btn:active {
+  .sp button.btn:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
   }
 </style>

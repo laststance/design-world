@@ -81,6 +81,17 @@ const STUCK_BARS: readonly StuckBar[] = [
     keys: ['on', 'back'],
     press: 'a',
   },
+  {
+    name: 'billing period bar',
+    address: '/specimens/choice-cards--billing-period-bar',
+    bar: 'main .sticky.bottom-0',
+    scroller: 'main',
+    keys: ['on', 'back'],
+    // The pay button: a Tab or a press on it moved the plan list 8px in Chromium and WebKit (#1010)
+    press: 'button[aria-busy]',
+    // The bar sticks over its sheet alone, whose end a laptop's window shows from 272px down
+    place: 200,
+  },
 ]
 
 /** The bars a mouse presses and a finger taps: each but the scrollspy's rail, whose links lead to their sections. */
@@ -136,6 +147,7 @@ test(
       'site header bar: 0px',
       'floating toolbar dock: 0px',
       'landing page dock: 0px',
+      'billing period bar: 0px',
     ])
   },
 )
@@ -168,6 +180,7 @@ test.describe('with a finger in a phone window', () => {
       'site header bar: 0px',
       'floating toolbar dock: 0px',
       'landing page dock: 0px',
+      'billing period bar: 0px',
     ])
   })
 })
