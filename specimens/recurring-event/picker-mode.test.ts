@@ -65,6 +65,8 @@ for (const [count, sentence] of [
     const written = `${String(count)} ${counterWord('sp-task-noun', count)} will be added every day from tomorrow.`
 
     // Assert
+    expect(descriptorOf('sp-task-noun', 'system')).toBe('fixed 1')
+    expect(descriptorOf('sp-tasks-noun', 'system')).toBe('cyclic')
     expect(line?.replaceAll(/\s+/gu, ' ').trim()).toBe(
       "counter(n) ' ' counter(n, sp-task-noun) ' will be added every day from tomorrow.'",
     )

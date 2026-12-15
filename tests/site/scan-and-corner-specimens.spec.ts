@@ -137,9 +137,11 @@ for (const width of [342, 390, 768, 1280]) {
     // Row 5 stands its copy at the left of its picture, in one line
     expect(fifthCopy.x + fifthCopy.width).toBeLessThanOrEqual(fifthArt.x)
     expect(fifthArt.y).toBeLessThan(fifthCopy.y + fifthCopy.height)
+    expect(fifthCopy.y).toBeLessThan(fifthArt.y + fifthArt.height)
     // Row 6 swaps them: the picture at the left of the copy, in one line
     expect(sixthArt.x + sixthArt.width).toBeLessThanOrEqual(sixthCopy.x)
     expect(sixthArt.y).toBeLessThan(sixthCopy.y + sixthCopy.height)
+    expect(sixthCopy.y).toBeLessThan(sixthArt.y + sixthArt.height)
   })
 }
 

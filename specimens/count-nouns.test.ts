@@ -85,6 +85,7 @@ test('names a count that a module writes before a plural noun: in a template, af
     '}',
     'export const sum = `${2 - 1} items`',
     'export const wrapped = `${(1)} items`',
+    "export const Rows = ({ count }: { count: number }) => <p>{count}{' '}{/* the rows */}rows</p>",
   ].join('\n')
 
   // Act
@@ -107,6 +108,7 @@ test('names a count that a module writes before a plural noun: in a template, af
     'specimens/x/List.tsx:25 {String(count)} items',
     'specimens/x/List.tsx:28 {2 - 1} items',
     'specimens/x/List.tsx:29 {(1)} items',
+    'specimens/x/List.tsx:30 {count} rows',
   ])
 })
 
@@ -143,11 +145,13 @@ test('leaves a count alone under a guard that parts one from many (equal to 1, o
   expect(found).toEqual([])
 })
 
-test('names a counter that a static specimen\'s style sheet writes before a plural noun, and not one in a counter style or before "of 5 blocks"', () => {
+test('names a counter that a static specimen\'s style sheet writes as digits before a plural noun (with `decimal`, and across a run of strings), and not one in a counter style or before "of 5 blocks"', () => {
   // Arrange
   const markup = [
     '<style>',
     "  .sp .count::after { content: counter(shown) ' items'; }",
+    "  .sp .decimal::after { content: counter(shown, decimal) ' items'; }",
+    "  .sp .split::after { content: counter(shown) ' ' 'items'; }",
     "  .sp .noun::after { content: counter(shown) ' ' counter(shown, sp-noun) ' on this page'; }",
     "  .sp .read::after { content: counter(read) ' of 5 blocks read.'; }",
     "  .sp .step::before { content: counter(step) '. '; }",
@@ -161,7 +165,11 @@ test('names a counter that a static specimen\'s style sheet writes before a plur
   ])
 
   // Assert
-  expect(found).toEqual(['specimens/x/list.html:2 {counter(shown)} items'])
+  expect(found).toEqual([
+    'specimens/x/list.html:2 {counter(shown)} items',
+    'specimens/x/list.html:3 {counter(shown)} items',
+    'specimens/x/list.html:4 {counter(shown)} items',
+  ])
 })
 
 test('writes every count of a specimen with its noun in the singular at one, so that no specimen says "1 items"', async () => {

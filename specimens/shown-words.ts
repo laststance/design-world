@@ -523,9 +523,15 @@ function wordsAtStart(text: string): string[] {
   return (WORDS_AT_START.exec(text)?.[0] ?? '').split(/\s+/u).filter(Boolean)
 }
 
-/** A counter that a style sheet writes as text, and the string straight after it (`counter(shown) ' items'`). */
+/**
+ * A counter that a style sheet writes as digits (no counter style, or `decimal`), and the run of strings straight after
+ * it (`counter(shown) ' items'`, `counter(shown, decimal) ' ' 'items'`).
+ */
 const COUNTER_BEFORE_STRING =
-  /counter\(\s*([\w-]+)\s*\)\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')/gu
+  /counter\(\s*([\w-]+)\s*(?:,\s*decimal\s*)?\)((?:\s*(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'))+)/gu
+
+/** One string of a run of CSS strings, its words inside its quotes. */
+const CSS_STRING = /"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'/gu
 
 /** Each ordering turned round, for a comparison whose number stands on the left (`1 < count` is `count > 1`). */
 const TURNED_ROUND = new Map<ts.SyntaxKind, ts.SyntaxKind>([
@@ -767,6 +773,10 @@ function jsxTextAfter(expression: ts.JsxExpression): string {
         .replaceAll(/\s*\n\s*/gu, ' ')
       continue
     }
+    // A comment in braces draws nothing, and the text after it follows the value
+    if (ts.isJsxExpression(child) && child.expression === undefined) {
+      continue
+    }
     // A string in braces is text too
     if (
       ts.isJsxExpression(child) &&
@@ -859,7 +869,10 @@ function valuesBeforeWordsInModule(
  */
 function valuesBeforeWordsInMarkup(text: string): ValueBeforeWords[] {
   return [...text.matchAll(COUNTER_BEFORE_STRING)].flatMap((found) => {
-    const words = wordsAtStart(found[2] ?? found[3] ?? '')
+    const strings = [...(found[2] ?? '').matchAll(CSS_STRING)]
+    const words = wordsAtStart(
+      strings.map((string) => string[1] ?? string[2] ?? '').join(''),
+    )
     // A counter followed by a mark or glued to its string writes no phrase
     if (words.length === 0) {
       return []
