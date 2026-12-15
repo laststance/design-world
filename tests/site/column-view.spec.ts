@@ -295,6 +295,25 @@ test('a press on the locked Payroll takes neither the focus nor the choice: the 
   await expect(rowOf(page, 'projects')).toHaveAttribute('data-chosen', 'path')
 })
 
+test('a folder whose rows come slowly shows Loading with its spinner in its column, then its rows', async ({
+  page,
+}) => {
+  // protects=the CLI review of #1047: the component tests read the words of the states and not what is on screen
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openColumnView(page)
+  await rowOf(page, 'invoices').click()
+
+  // Act
+  await rowOf(page, 'year-2026').click()
+  const loading = stripOf(page).getByText('Loading…')
+
+  // Assert
+  await expect(loading).toBeVisible()
+  await expect(rowOf(page, 'march-2026')).toBeVisible()
+  await expect(loading).toHaveCount(0)
+})
+
 // The four widths the reviews open
 for (const { width, isPhone } of [
   { width: 342, isPhone: true },

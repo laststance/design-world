@@ -425,6 +425,39 @@ test('with only Item and one more column shown, Item narrows to leave the narrow
   expect(stage.isFirstPinned).toBe(true)
 })
 
+test('a column the reader narrows past the room it needs moves no other column: Item keeps its narrowed width while Note shrinks from 141 to 140 px', () => {
+  // protects=the CLI review of #1047: with Item, Category at 96 px and Note shown at 356 px, Item went back from 118 to 168 px when Note reached 140 px, and Note's dragged edge jumped 49 px
+  // Arrange
+  const shown = COLUMNS.filter((column) =>
+    ['item', 'category', 'note'].includes(column.id),
+  )
+
+  // Act
+  const wider = columnLayoutOf(356, shown, { category: 96, note: 141 }, true)
+  const narrower = columnLayoutOf(356, shown, { category: 96, note: 140 }, true)
+
+  // Assert
+  expect(wider.widths.item).toBe(118)
+  expect(narrower.widths.item).toBe(118)
+  expect(narrower.isFirstPinned).toBe(true)
+})
+
+test("a lone column that scrolls has the fade's room too, so Item and Category hold their pin at 279 px", () => {
+  // protects=the CLI review of #1047: at 279 px Item and Category alone waited though Category, the last column, has no fade beside it
+  // Arrange
+  const shown = COLUMNS.filter(
+    (column) => column.id === 'item' || column.id === 'category',
+  )
+
+  // Act
+  const narrow = columnLayoutOf(279, shown, {}, true)
+
+  // Assert
+  expect(narrow.widths.item).toBe(96)
+  expect(narrow.widths.category).toBe(135)
+  expect(narrow.isFirstPinned).toBe(true)
+})
+
 test('a scroller too narrow for any column beside the narrowest first column says that the pin waits for a wider window', () => {
   // Arrange
   // Act

@@ -479,32 +479,18 @@ function widthsThatFit(
 ): FittedWidths {
   const set = { ...DEFAULT_WIDTHS_PX, ...readerWidths }
   const [first, ...scrolling] = shown
-  // A scroller that holds every column at its width, or one not measured yet, draws the widths as they are set
-  if (
-    viewportWidth === null ||
-    first === undefined ||
-    hasRoomToPin(viewportWidth, shown, set)
-  ) {
+  // A scroller not measured yet, and a grid of one column with nothing beside it, draw the widths as they are set
+  if (viewportWidth === null || first === undefined || scrolling.length === 0) {
     return { widths: set, leavesNoRoom: false }
   }
-  // The first column gives up what the widest column between it and the last needs at its own width, and at least what
-  // the narrowest column needs, never more, so that a resize of another column never moves it
-  const roomToLeave = Math.max(
-    MIN_COLUMN_WIDTH_PX,
-    ...scrolling.slice(0, -1).map((column) => DEFAULT_WIDTHS_PX[column.id]),
-  )
   const firstWidth =
     readerWidths[first.id] ??
-    Math.min(
-      Math.max(
-        viewportWidth - SELECT_WIDTH_PX - EDGE_FADE_WIDTH_PX - roomToLeave,
-        MIN_COLUMN_WIDTH_PX,
-      ),
-      DEFAULT_WIDTHS_PX[first.id],
-    )
+    firstWidthThatFits(viewportWidth, first, scrolling)
   const room = viewportWidth - SELECT_WIDTH_PX - firstWidth - EDGE_FADE_WIDTH_PX
+  // The room of the narrowest place: beside the fade, or, for a lone column that scrolls, the last, where none is drawn
+  const smallestRoom = scrolling.length > 1 ? room : room + EDGE_FADE_WIDTH_PX
   // Narrower than the narrowest column, the room holds no column whole: the widths stay, and the pin waits
-  if (room < MIN_COLUMN_WIDTH_PX) {
+  if (smallestRoom < MIN_COLUMN_WIDTH_PX) {
     return { widths: set, leavesNoRoom: true }
   }
   const fitted: Record<ColumnId, number> = { ...set, [first.id]: firstWidth }
@@ -517,6 +503,39 @@ function widthsThatFit(
       Math.min(DEFAULT_WIDTHS_PX[column.id], roomOfColumn)
   }
   return { widths: fitted, leavesNoRoom: false }
+}
+
+/**
+ * Gives the width a first column the reader has not resized is drawn at: its own, where the scroller holds every shown
+ * column at its own width beside it; else what is left once the widest column between it and the last has its own
+ * width beside it and the fade, and at least the narrowest column has its room, down to {@link MIN_COLUMN_WIDTH_PX}. It
+ * reads the columns' own widths and never the reader's, so that a resize of another column never moves it.
+ *
+ * @param viewportWidth - The scroller's width inside its border.
+ * @param first - The first shown data column.
+ * @param scrolling - The shown data columns after it.
+ * @returns The width in CSS pixels.
+ */
+function firstWidthThatFits(
+  viewportWidth: number,
+  first: ColumnDefinition,
+  scrolling: readonly ColumnDefinition[],
+): number {
+  // A scroller that holds every column at its own width leaves the first one at its own
+  if (hasRoomToPin(viewportWidth, [first, ...scrolling], DEFAULT_WIDTHS_PX)) {
+    return DEFAULT_WIDTHS_PX[first.id]
+  }
+  const roomToLeave = Math.max(
+    MIN_COLUMN_WIDTH_PX,
+    ...scrolling.slice(0, -1).map((column) => DEFAULT_WIDTHS_PX[column.id]),
+  )
+  return Math.min(
+    Math.max(
+      viewportWidth - SELECT_WIDTH_PX - EDGE_FADE_WIDTH_PX - roomToLeave,
+      MIN_COLUMN_WIDTH_PX,
+    ),
+    DEFAULT_WIDTHS_PX[first.id],
+  )
 }
 
 /**
