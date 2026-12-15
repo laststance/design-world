@@ -73,7 +73,11 @@ for (const width of WIDTHS) {
       { name: 'reading-flow:', lines: 1 },
       { name: 'grid-rows', lines: 1 },
     ])
-    expect(everyName.filter(({ lines }) => lines !== 1)).toEqual([])
+    // A name the page shows stands on one line; one in a note this browser does not show stands on none
+    expect(everyName.filter(({ lines }) => lines > 1)).toEqual([])
+    expect(everyName.filter(({ lines }) => lines === 1).length).toBeGreaterThan(
+      10,
+    )
   })
 }
 

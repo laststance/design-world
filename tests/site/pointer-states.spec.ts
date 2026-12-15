@@ -89,16 +89,18 @@ for (const width of [390, 1280]) {
       }
       await note.scrollIntoViewIfNeeded()
       const noteBox = await note.boundingBox()
+      // The drag runs along the note's first line, at the middle of its line height
+      const firstLine = await note.evaluate(
+        (element) =>
+          Number.parseFloat(getComputedStyle(element).lineHeight) / 2,
+      )
       const noteWords =
         noteBox === null
           ? ''
           : await wordsSelectedByDrag(
               page,
-              { x: noteBox.x + 2, y: noteBox.y + noteBox.height / 2 },
-              {
-                x: noteBox.x + noteBox.width - 2,
-                y: noteBox.y + noteBox.height / 2,
-              },
+              { x: noteBox.x + 2, y: noteBox.y + firstLine },
+              { x: noteBox.x + noteBox.width - 2, y: noteBox.y + firstLine },
             )
 
       // Assert
