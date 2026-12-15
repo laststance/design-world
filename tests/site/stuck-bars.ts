@@ -27,25 +27,38 @@ export interface StuckBar {
    * control of the bar is a link to a place, whose press scrolls by design (the scrollspy's rail): keys alone walk it.
    */
   readonly press: string | null
+  /**
+   * How far the box is scrolled before a key or a press, in px, where the 300px of {@link scrollUnderBar} would pass
+   * the end of what the bar sticks over and read a bar that is no longer stuck (the billing bar sticks over its sheet
+   * alone, which a laptop's window has scrolled past at 272px, #1010); 300 when it is not given.
+   */
+  readonly place?: number
 }
 
+/** How far {@link scrollUnderBar} scrolls a box whose bar names no place of its own, in px. */
+const USUAL_PLACE_PX = 300
+
 /**
- * Scrolls the box under a stuck bar 300px down, or half its height where it is shorter, so that a bar stuck at its foot
- * is stuck too, as a reader's wheel does: 40px past the place, then back to it, since a bar that hides while the page
+ * Scrolls the box under a stuck bar 300px down (or the place its bar names), or half its height where it is shorter, so
+ * that a bar stuck at its foot is stuck too, as a reader's wheel does: 40px past the place, then back to it, since a bar that hides while the page
  * goes down (the hide-on-scroll header) comes back at the first move up. It reads where the box rests once the bar has
  * settled (the transitions on the clock; a part driven by the scroll, the scrollspy's marks, never ends): the pill bar
  * tightens over 180ms once it is stuck, and a press aimed at it while it moved had Playwright scroll the box 3px to
  * reach it, which no reader's finger does.
  *
  * @param scroller - The box the bar is stuck over.
+ * @param farthest - How far down to scroll at most, in px.
  * @returns The box's `scrollTop`.
  * @example
  * ```ts
  * const scrolled = await scrollUnderBar(page.locator('main')) // => 300
  * ```
  */
-export async function scrollUnderBar(scroller: Locator): Promise<number> {
-  return scroller.evaluate(async (element) => {
+export async function scrollUnderBar(
+  scroller: Locator,
+  farthest: number = USUAL_PLACE_PX,
+): Promise<number> {
+  return scroller.evaluate(async (element, most) => {
     const twoFrames = async (): Promise<void> =>
       new Promise((resolve) => {
         requestAnimationFrame(() => {
@@ -55,7 +68,7 @@ export async function scrollUnderBar(scroller: Locator): Promise<number> {
         })
       })
     const place = Math.min(
-      300,
+      most,
       Math.round((element.scrollHeight - element.clientHeight) / 2),
     )
     element.scrollTop = place + 40
@@ -74,7 +87,7 @@ export async function scrollUnderBar(scroller: Locator): Promise<number> {
         .map(async (animation) => animation.finished),
     )
     return element.scrollTop
-  })
+  }, farthest)
 }
 
 /**
@@ -204,7 +217,7 @@ export async function walkFaultsOf(
   const faults: string[] = []
   // With Tab from the stop before the bar, and with Shift+Tab from the stop after it
   for (const direction of stuck.keys) {
-    const scrolled = await scrollUnderBar(scroller)
+    const scrolled = await scrollUnderBar(scroller, stuck.place)
     await focusBesideBar(bar, direction)
     const tops = await topsAtStopsOfBar(page, bar, scroller, direction)
     // A walk that met no stop of the bar, or one that moved the box, is a fault
@@ -237,7 +250,7 @@ export async function pressMoveOf(
 ): Promise<string> {
   await openSpecimen(page, stuck.address)
   const scroller = page.locator(stuck.scroller)
-  const scrolled = await scrollUnderBar(scroller)
+  const scrolled = await scrollUnderBar(scroller, stuck.place)
   await use(
     page
       .locator(stuck.bar)

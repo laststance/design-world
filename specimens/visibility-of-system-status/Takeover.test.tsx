@@ -126,7 +126,7 @@ test('as the job runs the strip names each step in turn and the new name is type
   expect(cues().chip).toBe('Saving the new name')
 })
 
-test('a reader who asked for less motion gets the job standing at the half-typed name until they press Play', async () => {
+test('a reader who asked for less motion gets the job standing before its first step, ready to start, until they press Play, which runs it from that step', async () => {
   // Arrange
   await render(true)
 
@@ -136,12 +136,14 @@ test('a reader who asked for less motion gets the job standing at the half-typed
   await act(async () => {
     control('Play').click()
   })
-  await pass(300)
+  await pass(1000)
 
   // Assert
-  expect(standing).toContain('Spring see')
-  expect(container.querySelector('section')?.textContent).toContain(
-    'Spring seed',
+  expect(standing).toContain('Ready to start')
+  expect(standing).not.toContain('Rename note')
+  expect(container.querySelector('section')?.textContent).toContain('Spri')
+  expect(container.querySelector('section')?.textContent).not.toContain(
+    'Spring',
   )
 })
 
