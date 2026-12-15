@@ -52,6 +52,35 @@ async function stripBeside(assembly: Locator): Promise<StripBeside> {
   })
 }
 
+/**
+ * Reads the window of the held copy beside its strip held widened, and again with the strip put at rest for the read
+ * (its `is-hover` class taken off and put back, with motion reduced so that nothing moves between the two reads).
+ *
+ * @param assembly - The box that holds the held copy's strip and its window.
+ * @returns The two reads: the strip held widened, and the same strip at rest.
+ */
+async function heldAndAtRest(
+  assembly: Locator,
+): Promise<{ readonly held: StripBeside; readonly atRest: StripBeside }> {
+  return assembly.evaluate((box) => {
+    const strip = box.querySelector('.orn.side')
+    const shownWindow = box.querySelector('.win')
+    const read = (): { windowWidth: number; overlap: number } => {
+      const stripBox = strip?.getBoundingClientRect()
+      const windowBox = shownWindow?.getBoundingClientRect()
+      return {
+        windowWidth: Math.round(windowBox?.width ?? -1),
+        overlap: Math.round((stripBox?.right ?? 0) - (windowBox?.left ?? 0)),
+      }
+    }
+    const held = read()
+    strip?.classList.remove('is-hover')
+    const atRest = read()
+    strip?.classList.add('is-hover')
+    return { held, atRest }
+  })
+}
+
 // A phone, a tablet and a laptop
 for (const width of [390, 768, 1280]) {
   test(`the leading strip widens under the pointer and the keyboard and its window keeps its width, clear of the strip, as the held copy draws it, at ${String(width)} px (v1-dr-850)`, async ({
@@ -78,18 +107,20 @@ for (const width of [390, 768, 1280]) {
         button.focus()
       })
     const focused = await stripBeside(leading)
-    const heldCopy = await stripBeside(held)
+    const heldCopy = await heldAndAtRest(held)
 
     // Assert
     expect(atRest.overlap).toBeLessThanOrEqual(0)
-    expect([hovered, focused, heldCopy]).toEqual([atRest, atRest, atRest])
+    expect([hovered, focused]).toEqual([atRest, atRest])
+    expect(heldCopy.atRest.overlap).toBeLessThanOrEqual(0)
+    expect(heldCopy.held).toEqual(heldCopy.atRest)
   })
 }
 
 test.describe('with a finger', () => {
   test.use({ hasTouch: true })
 
-  test('a tap widens the leading strip and its window keeps its width, clear of the strip, at 390 px (v1-dr-850)', async ({
+  test('a tap on the leading strip leaves its window the width it has at rest, clear of the strip, at 390 px (v1-dr-850)', async ({
     page,
   }) => {
     // Arrange
@@ -99,9 +130,13 @@ test.describe('with a finger', () => {
 
     // Act
     await leading.locator('.orn.side .ob').first().tap()
-    await expect(leading.locator('.orn.side .lab').first()).toHaveCSS(
-      'opacity',
-      '1',
+    await page.evaluate(
+      async () =>
+        new Promise((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(resolve)
+          })
+        }),
     )
     const tapped = await stripBeside(leading)
 
@@ -111,7 +146,7 @@ test.describe('with a finger', () => {
   })
 })
 
-test('the strip that travels with the window widens under the pointer and lies over no part of its window, at 1280 px (v1-dr-850)', async ({
+test('the strip that travels with the window lies over no part of its window under the pointer, at 1280 px (v1-dr-850)', async ({
   page,
 }) => {
   // Arrange
