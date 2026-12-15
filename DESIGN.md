@@ -3953,9 +3953,28 @@ no list of exceptions kept in a test.
   inside any held class and inside any `aria-hidden` box (a key's sample too). **A held row is a picture whole:** a row
   that copies a live row beside it to hold one option's state on ("Tab to the first row for the real ring; the second
   row holds it on") is `inert` itself, its other options with it, since a press on one of them changes what the row
-  holds (Small stayed ringed while Medium was chosen; the review of version 1, `v1-vl-104`, #944). Test:
-  `specimen-rules.test.ts` names each live control of a row whose children have the shape of a sibling row's, proved on
-  a page built wrong for it.
+  holds (Small stayed ringed while Medium was chosen; the review of version 1, `v1-vl-104`, #944). **So is a held frame
+  whose live original stands in another cell, and the card of a held field:** a strip or a row that copies a live one
+  anywhere on the page holds no live part either (the site header's two held strips kept every link but the held one
+  live, so a Tab drew a second ring beside the held one, #1031; the tabs' Pressed row chose Billing while Activity stayed
+  pressed, #1033; six more pages, #1035), and a field held in its focus pictures its card whole, the list of recent
+  searches or suggestions the focus brings with it (seven live rows answered nothing, #1014). `inert` stands on the
+  strip, the row or the form. A live sample that a cell sends the reader to ("the first card for the real ring") stands
+  in a row of its own, which copies no held state. Test: `specimen-rules.test.ts` names each live control of a held
+  frame, every element round a held copy that has the tag and the children's shape of an element that holds a live
+  control and no held copy, anywhere on the page, and of the form of a held field, proved on a held strip, a held row
+  and a held field's card built wrong, and on two cells that each hold a live button beside its held copy, which pass.
+  **A frame that pictures a state is a picture whole, or its controls act** (#1024): a frame that draws a state the
+  reader cannot reach there (an open window, an open panel, a failed comment, a reply box) is `inert`, and
+  `aria-hidden` where it draws an open surface, and its note says it is a picture and where the live one is; a control
+  that stays live does what its words say, and no note names a key or a press that does nothing. The corner chat
+  launcher's frames, the comment thread's and the menu bar extra's panels held live buttons that answered nothing, and
+  a note said Escape closed a window that no key closed. The live one is a popover where the thing opens something: the
+  menu bar extra's Rest icon opens its panel in the room its dashed placeholder keeps, so nothing under the card moves
+  (#1023), and the corner launcher opens its window in its frame. Words that name a way in name the keys that work: the
+  overflow fold and the notch island open on a hover, a press, Enter and Space, never on the focus alone, and say so
+  (#1025). Test: `tests/site/held-pictures.spec.ts` holds the whole Tab walk of each page and presses each live control
+  that took a dead one's place.
 - **Every control answers a mouse.** With a mouse, each operable control of a specimen (a button, a summary, a link
   with an address, a tab, a menu item, an option, a switch, an interactive grid header, row, cell or tree item, and the
   label that draws a check box or a radio) shows
