@@ -16,7 +16,7 @@ test("the key's Dropdown open sample draws Product with its chevron turned up an
 
   // Act
   await act(async () => {
-    root.render(<StateKey />)
+    root.render(<StateKey isBarFolded={false} />)
   })
   const item = Array.from(container.querySelectorAll('li')).find(
     (candidate) =>
@@ -37,3 +37,30 @@ test("the key's Dropdown open sample draws Product with its chevron turned up an
   })
   container.remove()
 })
+
+// The bar of a laptop, which shows Product, and the bar of a phone, which has folded its links into Menu
+for (const { isBarFolded, named, absent } of [
+  { isBarFolded: false, named: 'Product', absent: 'Menu' },
+  { isBarFolded: true, named: 'Menu', absent: 'Product' },
+]) {
+  test(`the key's line sends the reader to ${named}, which the bar ${isBarFolded ? 'folded into Menu' : 'with its links in a row'} shows, and never to ${absent} (#1026)`, async () => {
+    // Arrange
+    const container = document.createElement('div')
+    document.body.append(container)
+    const root = createRoot(container)
+
+    // Act
+    await act(async () => {
+      root.render(<StateKey isBarFolded={isBarFolded} />)
+    })
+    const line = container.querySelector('#states-heading + p')?.textContent
+
+    // Assert
+    expect(line).toContain(named)
+    expect(line).not.toContain(absent)
+    await act(async () => {
+      root.unmount()
+    })
+    container.remove()
+  })
+}
