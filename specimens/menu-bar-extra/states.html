@@ -637,7 +637,9 @@
   .sp .xi > .gl {
     grid-area: 1 / 1;
   }
+  /* The room is as tall as the panel at its tallest in the three engines (232px), and the panel takes the room's box */
   .sp .rest .gh {
+    height: 15rem;
     anchor-name: --mbe-room;
   }
   .sp .pn[popover] {
@@ -654,11 +656,16 @@
       top: anchor(top);
       right: anchor(right);
       width: anchor-size(width);
+      height: anchor-size(height);
+      align-content: start;
       margin: 0;
     }
   }
+  /* The placeholder stays in view under the panel, only its words and edge go: a browser hides a box placed by an
+     anchor that is not in view itself (Chromium's position-visibility), so a hidden placeholder hid the panel too */
   .sp .stg:has(.pn:popover-open) .gh {
-    visibility: hidden;
+    border-color: transparent;
+    color: transparent;
   }
   .sp .stg:has(.pn:popover-open) .xi {
     background: rgba(255, 255, 255, 0.28);
