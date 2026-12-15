@@ -832,6 +832,31 @@ body > a[href='#blume-content']:focus {
   max-height: calc(100dvh - var(--header-height));
 }
 
+/* A list of the page's own parts that sticks under the bar (Blume's column "On this page", the decision page's column
+   and the band of its row) sticks inside a container that ends above the footer, and where the footer is taller than the
+   window below the list, the container's end pushed it up behind the bar: its title and first links faint through the
+   glass and deaf to a press there (#883, #981, #1011). While the end pushes it up it is gone whole: `stuck-contents.ts`
+   marks it `data-stuck-contents="gone"`, and `"whole"` once it stands in its place (DESIGN.md, "The frame"). */
+[data-stuck-contents='gone'] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Going, the list fades and stays in reach until its fade is over; coming back, it is in reach at once. */
+  [data-stuck-contents='gone'] {
+    transition:
+      opacity var(--dur-leave) ease-out,
+      visibility 0s linear var(--dur-leave);
+  }
+
+  [data-stuck-contents='whole'] {
+    transition:
+      opacity var(--dur-answer) ease-out,
+      visibility 0s;
+  }
+}
+
 /* A page is at least the window high with its footer at the foot, whatever the footer's height, and it scrolls only when
    its own words are longer: the page is a column of the bar, the grid of the sidebar, the article and the contents, and
    the footer, and the grid takes what the window leaves. The grid keeps the full width that a block gives it (Blume sets
