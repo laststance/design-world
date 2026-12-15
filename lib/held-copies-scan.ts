@@ -219,8 +219,8 @@ export function focusableHeldCopies(markup: string, file: string): string[] {
     ),
   )
   const shapes = new ShapesOfAPage(document)
-  // Each live control is named once, by the innermost held frame that holds it
   const frameOfControl = new Map<Element, Element>()
+  // Each live control is named once, by the innermost held frame that holds it
   for (const frame of copies.flatMap((copy) => heldFramesOf(copy, shapes))) {
     // A control inside a copy itself is named above
     for (const control of reachableIn(frame).filter(
