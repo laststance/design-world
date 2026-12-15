@@ -10,7 +10,13 @@ import {
   SKELETON_ROW_CLASS,
   TAIL_CLASS,
 } from './class-names.ts'
-import { BATCH_SIZE, hasMore, matchesOf, visibleItems } from './list-model.ts'
+import {
+  BATCH_SIZE,
+  endOfListSentence,
+  hasMore,
+  matchesOf,
+  visibleItems,
+} from './list-model.ts'
 import type { ListState } from './list-model.ts'
 
 /** What {@link ListBody} draws and calls. */
@@ -138,7 +144,7 @@ function ListTail({
   }
   return (
     <p className={TAIL_CLASS} data-state="end">
-      You have reached the end: {total} items.
+      {endOfListSentence(total)}
     </p>
   )
 }

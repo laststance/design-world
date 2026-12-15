@@ -1,3 +1,5 @@
+import { countWords } from '../../lib/count-words.ts'
+
 /** How many items one load adds to the list. */
 export const BATCH_SIZE = 8
 
@@ -180,6 +182,25 @@ function countSentence(shown: number, total: number): string {
 }
 
 /**
+ * Says that the list has reached its end and how many notes it holds, a note in the singular at one (#1032): the row
+ * that stands where Load more stood once every match is on the page.
+ *
+ * The tail of `ListBody.tsx` calls it while it draws the end.
+ *
+ * @param total - How many notes match.
+ * @returns The sentence.
+ *
+ * @example
+ * ```ts
+ * endOfListSentence(1) // => 'You have reached the end: 1 item.'
+ * endOfListSentence(40) // => 'You have reached the end: 40 items.'
+ * ```
+ */
+export function endOfListSentence(total: number): string {
+  return `You have reached the end: ${countWords(total, 'item', 'items')}.`
+}
+
+/**
  * Makes the list's first state: the first batch on the page, nothing loading, loading by view switched on.
  *
  * @returns The state.
@@ -232,7 +253,7 @@ function settled(state: ListState): ListState {
     // Only a load the reader asked for by button moves focus: a load by view must not take it
     focusId:
       state.source === 'button' ? (matches[state.shown]?.id ?? null) : null,
-    announcement: `${added} more items loaded. ${countSentence(shown, total)}${tail}`,
+    announcement: `${added} more ${added === 1 ? 'item' : 'items'} loaded. ${countSentence(shown, total)}${tail}`,
   }
 }
 

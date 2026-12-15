@@ -1,6 +1,7 @@
 import { useEffect, useReducer } from 'react'
 import type { ReactElement } from 'react'
 
+import { countWords } from '../../lib/count-words.ts'
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { PickerPage } from '../shared/PickerPage.tsx'
 import { RadioRow } from '../shared/RadioRow.tsx'
@@ -231,7 +232,7 @@ function statusOf(phase: LoadPhase, arrived: number): string {
     case 'loading':
       return `Loading results, ${String(arrived)} of ${String(ROWS.length)} so far.`
     case 'done':
-      return `Loaded ${String(arrived)} results.`
+      return `Loaded ${countWords(arrived, 'result', 'results')}.`
     case 'failed':
       return 'Loading stopped. The results below are partial.'
   }

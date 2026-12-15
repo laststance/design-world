@@ -1,3 +1,5 @@
+import { countWords } from '../../lib/count-words.ts'
+
 /**
  * What changes the shape of the grid rather than a value in it: sorting a column, resizing it, hiding and showing the
  * columns, pinning the first, filtering the records and loading them. Each function is one change of the grid's state,
@@ -290,8 +292,8 @@ export function setFilter(state: GridState, filter: string): GridState {
     ...filtered,
     message:
       filter.trim() === ''
-        ? `All ${String(total)} records shown.`
-        : `${String(filtered.order.length)} of ${String(total)} records match.`,
+        ? `All ${countWords(total, 'record', 'records')} shown.`
+        : `${String(filtered.order.length)} of ${countWords(total, 'record', 'records')} match.`,
   }
 }
 
@@ -336,6 +338,6 @@ export function finishLoading(state: GridState): GridState {
   return {
     ...state,
     isLoading: false,
-    message: `Loaded ${String(state.allIds.length)} records.`,
+    message: `Loaded ${countWords(state.allIds.length, 'record', 'records')}.`,
   }
 }

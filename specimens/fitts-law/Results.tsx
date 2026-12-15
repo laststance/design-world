@@ -148,7 +148,8 @@ function KindTable({ presses, input }: KindTableProps): ReactElement {
                     )}
                     <span className={TABLE_META_CLASS}>
                       {formatBits(difficultyOf({ size, distance }))}
-                      {cell === undefined || cell.count < 2
+                      {/* One press or none says no count */}
+                      {cell === undefined || cell.count <= 1
                         ? ''
                         : ` · ${cell.count} presses`}
                     </span>

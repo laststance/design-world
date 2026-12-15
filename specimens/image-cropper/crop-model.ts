@@ -461,12 +461,11 @@ export function phaseOf(state: CropState): CropPhase {
  */
 export function edgeWordsOf(edges: readonly Edge[]): string {
   const names = orderedEdges(edges)
-  const last = names.at(-1)
-  // One edge has no "and"
-  if (names.length === 1 && last !== undefined) {
-    return `the ${last} edge of the image`
-  }
-  return `the ${names.slice(0, -1).join(', ')} and ${last ?? ''} edges of the image`
+  const last = names.at(-1) ?? ''
+  // One edge has no "and", and its noun takes the singular
+  const listed =
+    names.length === 1 ? last : `${names.slice(0, -1).join(', ')} and ${last}`
+  return `the ${listed} ${names.length === 1 ? 'edge' : 'edges'} of the image`
 }
 
 /**

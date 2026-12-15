@@ -198,6 +198,7 @@ function FillFields({
   // A fill bound to a token says the token's name and not its colour
   if (layer.fill.kind === 'token') {
     const { token } = layer.fill
+    const users = tokenUsers(state, token)
     return (
       <>
         <div className={FILL_ROW_CLASS}>
@@ -224,7 +225,8 @@ function FillFields({
         <p className={FINE_PRINT_CLASS}>
           Token value {colour}, shade {String(state.shades[token] + 1)} of{' '}
           {String(TOKEN_SHADES[token].length)}.{' '}
-          {String(tokenUsers(state, token))} layers use it.
+          {/* One layer reads in the singular, and its verb with it */}
+          {users === 1 ? '1 layer uses it.' : `${String(users)} layers use it.`}
         </p>
         <Button
           className={`${BUTTON_CLASS} col-span-2`}

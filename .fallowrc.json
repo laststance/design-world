@@ -266,6 +266,8 @@
         "name": "specimen-guards",
         "patterns": [
           "specimens/code-samples.test.ts",
+          "specimens/count-nouns-scan.ts",
+          "specimens/count-nouns.test.ts",
           "specimens/machine-measures.test.ts",
           "specimens/real-names.test.ts",
           "specimens/shown-words.ts",
