@@ -18,8 +18,7 @@
             - cell "12"
             - cell "Unchanged Comment on line 12":
               - text: Unchanged
-              - checkbox "Comment on line 12"
-              - text: Comment on line 12
+              - button "Comment on line 12"
             - 'cell "export function nextDelay(attempt: number): number {"':
               - code: "export function nextDelay(attempt: number): number {"
           - row "13 13 Unchanged Comment on line 13 const base = 250":
@@ -27,8 +26,7 @@
             - cell "13"
             - cell "Unchanged Comment on line 13":
               - text: Unchanged
-              - checkbox "Comment on line 13"
-              - text: Comment on line 13
+              - button "Comment on line 13"
             - cell "const base = 250":
               - code: const base = 250
           - row "14 No new line Removed Comment on removed line 14 const grown = base * attempt":
@@ -36,8 +34,7 @@
             - cell "No new line"
             - cell "Removed Comment on removed line 14":
               - text: Removed
-              - checkbox "Comment on removed line 14"
-              - text: Comment on removed line 14
+              - button "Comment on removed line 14"
             - cell "const grown = base * attempt":
               - code: const grown = base * attempt
           - row "15 No new line Removed Comment on removed line 15 return grown":
@@ -45,8 +42,7 @@
             - cell "No new line"
             - cell "Removed Comment on removed line 15":
               - text: Removed
-              - checkbox "Comment on removed line 15"
-              - text: Comment on removed line 15
+              - button "Comment on removed line 15"
             - cell "return grown":
               - code: return grown
           - row "No old line 14 Added Comment on added line 14 const jitter = Math.random() * base":
@@ -54,8 +50,7 @@
             - cell "14"
             - cell "Added Comment on added line 14":
               - text: Added
-              - checkbox "Comment on added line 14"
-              - text: Comment on added line 14
+              - button "Comment on added line 14"
             - cell "const jitter = Math.random() * base":
               - code: const jitter = Math.random() * base
           - row "No old line 15 Added Comment on added line 15 const grown = base * 2 ** attempt":
@@ -63,8 +58,7 @@
             - cell "15"
             - cell "Added Comment on added line 15":
               - text: Added
-              - checkbox "Comment on added line 15"
-              - text: Comment on added line 15
+              - button "Comment on added line 15"
             - cell "const grown = base * 2 ** attempt":
               - code: const grown = base * 2 ** attempt
           - row "No old line 16 Added Comment on added line 16 return Math.min(grown + jitter, 30_000)":
@@ -72,8 +66,7 @@
             - cell "16"
             - cell "Added Comment on added line 16":
               - text: Added
-              - checkbox "Comment on added line 16"
-              - text: Comment on added line 16
+              - button "Comment on added line 16"
             - cell "return Math.min(grown + jitter, 30_000)":
               - code: return Math.min(grown + jitter, 30_000)
           - 'row "16 17 Unchanged Comment on line 17 }"':
@@ -81,8 +74,7 @@
             - cell "17"
             - cell "Unchanged Comment on line 17":
               - text: Unchanged
-              - checkbox "Comment on line 17"
-              - text: Comment on line 17
+              - button "Comment on line 17"
             - 'cell "}"':
               - code: "}"
   - heading "Removed line" [level=2]

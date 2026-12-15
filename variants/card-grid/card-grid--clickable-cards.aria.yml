@@ -40,15 +40,13 @@
         - link "Mooring rules":
           - /url: "#o-rules"
       - paragraph: How long a boat may stay at each berth.
-      - checkbox "Save Mooring rules"
-      - text: Save Mooring rules
+      - button "Save Mooring rules": Save
     - listitem:
       - heading "Fuel dock" [level=3]:
         - link "Fuel dock":
           - /url: "#o-fuel"
       - paragraph: Opening hours and the price board.
-      - checkbox "Save Fuel dock" [checked]
-      - text: Save Fuel dock
+      - button "Save Fuel dock": Save
   - heading "Hover" [level=2]
   - paragraph: The card lifts its edge and the title is underlined. Point at the first; the second holds hover on.
   - list:

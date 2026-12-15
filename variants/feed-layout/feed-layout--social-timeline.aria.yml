@@ -19,22 +19,19 @@
       - paragraph: Finally repotted the fern. It has opinions about its new window.
       - link "Reply 3":
         - /url: "#sp-top"
-      - checkbox "Like 12"
-      - text: Like 12
+      - button "Like 12"
     - article "Tidal Notes @tidalnotes · 3 h":
       - paragraph: Tidal Notes @tidalnotes · 3 h
       - paragraph: Two hours of fog, then the whole harbour lit up at once.
       - link "Reply 1":
         - /url: "#sp-top"
-      - checkbox "Like 40"
-      - text: Like 40
+      - button "Like 40"
     - article "Stitch and Salt @stitchandsalt · 5 h":
       - paragraph: Stitch and Salt @stitchandsalt · 5 h
       - paragraph: "Tip: label the leftover soup with the date. Future you will say thanks."
       - link "Reply 0":
         - /url: "#sp-top"
-      - checkbox "Like 7"
-      - text: Like 7
+      - button "Like 7"
   - paragraph: Loading more
   - paragraph: You are all caught up. Check back later.
   - heading "Composer states" [level=2]

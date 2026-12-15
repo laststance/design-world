@@ -1,8 +1,8 @@
 - main:
   - heading "Visible affordance" [level=2]
-  - paragraph: Looks pressable and is. Press it, or Tab to it and press Space. It is a check box drawn as a button.
-  - checkbox "Pin note"
-  - text: "Pin note Resting: not pinned Hover held on Focus held on"
+  - paragraph: Looks pressable and is. Press it, or Tab to it and press Enter or Space; a second press unpins it.
+  - button "Pin note"
+  - text: "Resting: not pinned Hover held on Focus held on"
   - paragraph: The sign matches the action
   - heading "False affordance" [level=2]
   - paragraph: Looks pressable and is not. Pressing does nothing.

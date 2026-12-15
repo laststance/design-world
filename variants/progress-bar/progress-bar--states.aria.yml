@@ -21,6 +21,7 @@
     - strong: "Error:"
     - text: The upload stopped at 40%. The network dropped.
   - button "Retry upload"
+  - paragraph: "A picture of a failed upload: the bar stops where the upload stopped, and Retry upload would start it again. This page runs no upload."
   - heading "With label" [level=2]
   - text: Uploading 3 of 8 files 38%
   - progressbar "Uploading 3 of 8 files": 3 of 8 files
