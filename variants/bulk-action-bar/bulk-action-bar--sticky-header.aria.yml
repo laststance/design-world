@@ -95,7 +95,7 @@
         - paragraph: "A row of the table stays at the top of the list: the master box, the sort button and the count of packs. The search above it never changes."
       - listitem:
         - heading "Header while ticked" [level=3]
-        - paragraph: The same row becomes the count and the actions, in the same one line and the same height. Below 768 px Copy to…, Delete and Clear are icons that keep their words as their names. The check boxes of the rows stay in sight.
+        - paragraph: The same row becomes the count and the actions, in the same one line and the same height. Below 768 px Copy to…, Delete and Clear are icons that keep their words as their names, as drawn here. The check boxes of the rows stay in sight.
       - listitem:
         - heading "Check box out of sight" [level=3]
         - paragraph: With nothing ticked, a row shows no check box until the pointer is on it or the keyboard is inside it. A touch screen shows them all.
