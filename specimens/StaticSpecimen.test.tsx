@@ -117,3 +117,41 @@ test('hands the focus to the next tag cross when a press on a tag cross of a sta
     root.unmount()
   })
 })
+
+/** Two removable tags whose crosses open their tags' state popovers, and a Restore that resets their form. */
+const TAGS_WITH_RESTORE =
+  '<form><span class="rm"><span>Design</span><button type="button" popovertarget="design-gone">Remove design</button><span id="design-gone" popover="manual"></span></span>' +
+  '<span class="rm"><span>Urgent</span><button type="button" popovertarget="urgent-gone">Remove urgent</button><span id="urgent-gone" popover="manual"></span></span>' +
+  '<button type="reset">Restore tags</button></form>'
+
+test("brings back every tag of a static specimen's form when its Restore resets the form, and no longer once the specimen has left the page (#1039)", async () => {
+  // Arrange
+  const Tags = staticSpecimen(TAGS_WITH_RESTORE)
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  await act(async () => {
+    root.render(<Tags initialState="open" />)
+  })
+  const form = container.querySelector('form')
+  const closed: string[] = []
+  // happy-dom has no popovers, so each state notes its own close
+  for (const state of container.querySelectorAll<HTMLElement>('[popover]')) {
+    Object.defineProperty(state, 'hidePopover', {
+      value: () => {
+        closed.push(state.id)
+      },
+    })
+  }
+
+  // Act
+  form?.reset()
+  const closedWhileShown = [...closed]
+  act(() => {
+    root.unmount()
+  })
+  form?.reset()
+
+  // Assert
+  expect(closedWhileShown).toEqual(['design-gone', 'urgent-gone'])
+  expect(closed).toEqual(['design-gone', 'urgent-gone'])
+})
