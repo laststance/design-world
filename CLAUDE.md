@@ -1183,7 +1183,11 @@ no-preference`.
   so a test of a hand-over that the pressed control's focus starts presses the control with a key where it holds the
   focus in every engine (the resource list's Undo). An arrow scrolls the page while it is down, so a test holds it until
   the page moves (`keyboard.down`, then `up`): a press let go at once, as Playwright's `press` is, can scroll nothing,
-  and two of them after a switch of the stage scrolled nothing in 2 runs of 10.
+  and two of them after a switch of the stage scrolled nothing in 2 runs of 10. WebKit on Linux draws no grip on a
+  text box's corner and grows none under a drag of it, its own bare `<textarea>` neither, from 1 to 24 px in from the
+  corner, where WebKit on a Mac grows both (#1003). So a test of a text box's grip holds the box's growth under a drag
+  to what the same drag does to the browser's own text box, and its maximum to the size a drag writes (a drag writes the
+  box's `width` and `height` into its `style` in each engine): `resize-handle.spec.ts`.
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.
