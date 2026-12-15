@@ -16,16 +16,11 @@
         <p class="row"><b>Invoice 1041</b> Design review, due 14 Dec</p>
         <p class="row"><b>Invoice 1042</b> Hosting, paid</p>
         <p class="row"><b>Invoice 1043</b> Workshop, draft</p>
-        <button
-          type="button"
+        <label
           class="sc"
-          tabindex="-1"
-          popovertarget="sc-shut"
-          popovertargetaction="show"
+          for="sc-toggle"
           data-covers-by-design="a scrim dims and covers the page rows behind an open dialog"
-        >
-          <span class="vh">Close by the dark area</span>
-        </button>
+        ></label>
         <div
           class="dlg"
           role="group"
@@ -52,7 +47,13 @@
           >
         </div>
       </div>
-      <button type="button" class="btn toggle" popovertarget="sc-shut">
+      <button
+        type="button"
+        class="btn toggle"
+        id="sc-toggle"
+        aria-labelledby="sc-toggle"
+        popovertarget="sc-shut"
+      >
         <span class="open-face">Close the dialog</span
         ><span class="shut-face">Open the dialog</span>
       </button>
@@ -449,9 +450,11 @@
     transform: translate(-50%, -50%);
   }
   /* The dialog answers a press with no script (DESIGN.md, "A static specimen that must answer a press with no script"):
-     a hidden manual popover holds the closed state, so the dialog stands open at rest. The dark area, Cancel and Delete
-     show the popover, and the button under the page toggles it; Tab, Enter and Space reach each button, where the
-     labels of a check box they once were took no key (#1016). */
+     a hidden manual popover holds the closed state, so the dialog stands open at rest. Cancel and Delete show the
+     popover, and the button under the page toggles it; Tab, Enter and Space reach each button, where the labels of a
+     check box they once were took no key (#1016). The dark area is a label of that button, so a press on it closes the
+     dialog as the button does, and it is no control of its own whose centre the dialog covers. The button names
+     itself by its own shown words (aria-labelledby on itself), which the empty label would otherwise replace. */
   .sp [popover] {
     display: none;
   }

@@ -4,7 +4,6 @@
   - paragraph: Invoice 1041 Design review, due 14 Dec
   - paragraph: Invoice 1042 Hosting, paid
   - paragraph: Invoice 1043 Workshop, draft
-  - button "Close by the dark area"
   - group "Delete invoice dialog":
     - text: Delete invoice 1041? It leaves every report.
     - button "Cancel"

@@ -2778,7 +2778,10 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
 - **A static specimen that must answer a press with no script** uses a `<button popovertarget>` that opens a hidden
   `popover="manual"` element and reads `:popover-open` through `:has()`: it answers a mouse, a finger, Enter and Space
   (a hidden check box answers no Enter, and a label of a shown one is no Tab stop: #1016, #1018). A state that stands at
-  rest (the scrim's dialog, open on arrival) is held by a popover that is open when that state is not.
+  rest (the scrim's dialog, open on arrival) is held by a popover that is open when that state is not. An area that
+  answers the same press but lies under another part at its centre (the scrim's dark area under its dialog) is a
+  `<label>` of that button, not a second button: a button whose centre is covered is a control no press reaches there,
+  and `tests/site/opened-touch-targets.spec.ts` pressed it at its centre until its time ran out.
 - **A bar keeps what it says on a phone.** Under 640px a bar's controls stand together on one row, and the status line
   takes the row above and ends in an ellipsis: it is never hidden (`menu-bar-extra.spec.ts`).
 
