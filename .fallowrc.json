@@ -265,6 +265,7 @@
       {
         "name": "specimen-guards",
         "patterns": [
+          "specimens/check-box-buttons.test.ts",
           "specimens/code-samples.test.ts",
           "specimens/machine-measures.test.ts",
           "specimens/real-names.test.ts",
