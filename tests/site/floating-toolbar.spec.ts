@@ -29,11 +29,9 @@ async function openPill(page: Page, width: number): Promise<void> {
   await page.setViewportSize({ width, height: 900 })
   await page.goto(PILL_PAGE)
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
-  await page
-    .locator('.stage')
-    .evaluate((stage) => {
-      stage.scrollIntoView({ block: 'nearest' })
-    })
+  await page.locator('.stage').evaluate((stage) => {
+    stage.scrollIntoView({ block: 'nearest' })
+  })
 }
 
 /**

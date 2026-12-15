@@ -889,7 +889,7 @@ test.describe(
     test.use({ viewport: { width: 1280, height: 800 } })
 
     // protects=a reader with a mouse who meets the list's rows with no check box and reads the key (#1028); fails_when=the key names no state of a box out of sight while the rows hide theirs, or a row hides its box from the pointer or the keyboard; no_claim=the floating bar's key, which has its own test
-    test('hides a row\'s check box until the pointer or the keyboard is on the row, and its key names both looks (v1-dr-750)', async ({
+    test("hides a row's check box until the pointer or the keyboard is on the row, and its key names both looks (v1-dr-750)", async ({
       page,
     }) => {
       // Arrange
@@ -931,7 +931,7 @@ test.describe('the sticky header with a finger', { tag: '@chromium' }, () => {
   test.use(PHONE)
 
   // protects=a finger, which has no hover, sees every row's box at rest (#1028); fails_when=a row hides its box on a touch screen; no_claim=the stage's window, which the phone's describe above reads
-  test('shows every row\'s check box at rest on a touch screen (v1-dr-750)', async ({
+  test("shows every row's check box at rest on a touch screen (v1-dr-750)", async ({
     page,
   }) => {
     // Arrange
