@@ -1,17 +1,10 @@
 - main:
   - heading "Rest" [level=2]
-  - paragraph: The icon sits among the system icons, next to the clock. Press it to open its panel.
-  - checkbox "Time tracker"
-  - text: Time tracker Tue 9:41
+  - paragraph: The icon sits among the system icons, next to the clock. Press it, or Enter or Space on it, to open its panel; Escape, a press elsewhere or the icon again closes it.
+  - button "Time tracker"
+  - text: Tue 9:41
   - heading "Open" [level=2]
-  - paragraph: While the panel is up, the icon keeps a pale rounded background. Press the icon again to close it.
-  - checkbox "Time tracker" [checked]
-  - text: Time tracker Tue 9:41
-  - paragraph: Time tracker
-  - paragraph: Tracking Invoice work
-  - paragraph: 00:42:10
-  - button "Pause"
-  - button "Open app"
+  - paragraph: "A picture: while the panel is up, the icon keeps a pale rounded background. Press the icon in Rest to open the real panel."
   - heading "Hover" [level=2]
   - paragraph: A faint pill shows on hover and a dark one while the icon is pressed. The second and the third hold them on.
   - checkbox "Time tracker"
@@ -27,17 +20,9 @@
   - checkbox "Time tracker"
   - text: Time tracker Focus, held on
   - heading "Empty panel" [level=2]
-  - paragraph: Nothing is running yet, so the panel offers the one action that starts something.
-  - text: Tue 9:41
-  - paragraph: Time tracker
-  - paragraph: No timer running
-  - button "Start timer"
+  - paragraph: "A picture: nothing is running yet, so the panel offers the one action that starts something."
   - heading "Error panel" [level=2]
-  - paragraph: When the app cannot reach its server, the panel says so in words and offers a retry.
-  - text: Tue 9:41
-  - paragraph: Time tracker
-  - paragraph: "Error: cannot reach the server"
-  - button "Try again"
+  - paragraph: "A picture: when the app cannot reach its server, the panel says so in words and offers a retry."
   - heading "Icon states" [level=2]
   - paragraph: The icon is the status. Each state has its own shape, so colour is never the only sign.
   - list:

@@ -15,7 +15,7 @@
   - search "Search, focus held on":
     - text: Search invoices
     - searchbox "Search invoices"
-  - heading "Recent searches" [level=2]
+  - heading "Recent searches (held on)" [level=2]
   - paragraph: Focus on an empty field lists what was searched before.
   - search "Search, recent searches":
     - text: Search invoices
@@ -28,7 +28,7 @@
         - button "overdue invoices"
       - listitem:
         - button "Q3 budget"
-  - heading "Suggestions" [level=2]
+  - heading "Suggestions (held on)" [level=2]
   - paragraph: Typing lists matches. The typed part is bold.
   - search "Search, suggestions":
     - text: Search invoices
