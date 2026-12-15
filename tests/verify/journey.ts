@@ -58,7 +58,7 @@ async function focusOf(page: Page): Promise<string> {
 
 /**
  * The `test` of a journey: Playwright's own, with an `evidence` fixture that keeps the moments a journey names in the
- * run's evidence folder, and that fails the journey on a console error or a page error, as the production QA does.
+ * run's evidence folder, and that fails the journey on a console error or a page error, as Page QA does.
  *
  * It exists so that every proof of a change carries the same evidence: the video and the trace that the configuration
  * (`verify.config.ts`) records, a picture and an accessibility tree of each moment, the focus at each moment, and the

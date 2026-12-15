@@ -10,12 +10,6 @@ import { z } from 'zod'
  */
 export const REVIEWS_FOLDER = 'reviews'
 
-/** The label that a merged pull request carries from its merge until its visual review is recorded. */
-export const VISUAL_PENDING_LABEL = 'qa: visual pending'
-
-/** The heading that opens the comment which records the visual review of a merged pull request. */
-export const VISUAL_REVIEW_HEADING = '## Visual review of the deployed pages'
-
 /** The four reviews of `PRODUCT_GOAL.md`, in the order its goal names them. */
 const REVIEW_NAMES = [
   'design-review',
@@ -50,7 +44,7 @@ const COMMIT = z.string().regex(/^[0-9a-f]{40}$/u, {
 })
 
 /**
- * A finding's id: where it was found (a merged pull request, `pr73`, or the round over a whole version, `v2`), the
+ * A finding's id: where it was found (a pull request's review, `pr73`, or the round over a whole version, `v2`), the
  * review that found it (`dr`, `vl`, `wd` or `mi`) and its number there. Ids never repeat inside one record.
  */
 const FINDING_ID = z.string().regex(/^(?:pr\d+|v\d+)-(?:dr|vl|wd|mi)-\d+$/u, {
@@ -70,12 +64,6 @@ const FINDING_FIELDS = {
   sentence: ONE_LINE,
   evidence: TEXT,
 }
-
-/** The findings of one review, with their number. */
-const REVIEW_FINDINGS = z.strictObject({
-  count: z.int().min(0),
-  findings: z.array(z.strictObject(FINDING_FIELDS)),
-})
 
 /** The review whose findings a finding of a version file belongs to. */
 const REVIEW_NAME = z.enum(REVIEW_NAMES)
@@ -172,45 +160,6 @@ function checkIds(
   }
 }
 
-/** The visual review of a merged pull request, as its comment holds it. */
-const VISUAL_REVIEW = z
-  .strictObject({
-    commit: COMMIT,
-    pages: z.array(TEXT).min(1),
-    reviews: z.strictObject({
-      'design-review': REVIEW_FINDINGS,
-      'visual-lint': REVIEW_FINDINGS,
-      'web-designer': REVIEW_FINDINGS,
-      'make-interfaces-feel-better': REVIEW_FINDINGS,
-    }),
-  })
-  .superRefine((review, context) => {
-    // Each review's number of findings is the number of findings it lists
-    for (const name of REVIEW_NAMES) {
-      const { count, findings } = review.reviews[name]
-      // A count that differs from the list is a number nobody can trust
-      if (count !== findings.length) {
-        context.addIssue({
-          code: 'custom',
-          path: ['reviews', name, 'count'],
-          message: `${name} says ${count} findings and lists ${findings.length}.`,
-        })
-      }
-    }
-    checkIds(
-      REVIEW_NAMES.flatMap((name) =>
-        review.reviews[name].findings.map((finding) => ({
-          id: finding.id,
-          review: name,
-        })),
-      ),
-      context,
-    )
-  })
-
-/** The visual review of a merged pull request: the commit, the pages, and each review's findings. */
-export type VisualReview = z.infer<typeof VISUAL_REVIEW>
-
 /**
  * A version file: the round's date and commit, the pages its four reviews each opened, the four counts, and every
  * finding of the version. `pages` came in after version 1's first round, whose file has none: `pnpm qa:release <N>`
@@ -250,86 +199,6 @@ const VERSION_RECORD = z
 
 /** A version file, read and checked. */
 type VersionRecord = z.infer<typeof VERSION_RECORD>
-
-/**
- * Checks the text of a visual review (the JSON of a record's comment) against its schema.
- *
- * `qa:record` calls it before it posts a comment, and so does {@link visualReviewFromComment} for a comment it reads.
- *
- * @param text - The JSON text.
- * @returns The review.
- * @throws When the text is no JSON, or a key, a count or an id is wrong: the error names each problem with its place.
- *
- * @example
- * ```ts
- * parseVisualReview(text).reviews['visual-lint'].count // => 2
- * ```
- */
-export function parseVisualReview(text: string): VisualReview {
-  const parsed = VISUAL_REVIEW.safeParse(JSON.parse(text))
-  // A wrong record is refused whole, with every problem named by its place
-  if (!parsed.success) {
-    throw new Error(`The visual review:\n${z.prettifyError(parsed.error)}`)
-  }
-  return parsed.data
-}
-
-/**
- * Writes the comment that records the visual review of a merged pull request: the fixed heading, one line that says
- * the numbers, and the record as a fenced JSON block.
- *
- * `qa:record` posts it; the heading is how a later run finds the comment again.
- *
- * @param review - The checked review.
- * @returns The comment's Markdown.
- *
- * @example
- * ```ts
- * visualReviewComment(review).startsWith('## Visual review of the deployed pages') // => true
- * ```
- */
-export function visualReviewComment(review: VisualReview): string {
-  const counts = REVIEW_NAMES.map(
-    (name) => `${name} ${review.reviews[name].count}`,
-  ).join(', ')
-  return [
-    VISUAL_REVIEW_HEADING,
-    '',
-    `Commit ${review.commit}, ${review.pages.length} pages. Findings: ${counts}.`,
-    '',
-    '```json',
-    JSON.stringify(review, null, 2),
-    '```',
-    '',
-  ].join('\n')
-}
-
-/**
- * Reads the review back out of a comment that {@link visualReviewComment} wrote.
- *
- * The release gate and a later round call it on the comments of a pull request.
- *
- * @param body - A comment's Markdown.
- * @returns The review, or `undefined` for a comment that is no record (another heading, or no JSON block).
- * @throws When the comment is a record whose JSON is wrong ({@link parseVisualReview}).
- *
- * @example
- * ```ts
- * visualReviewFromComment(visualReviewComment(review))?.commit // => review.commit
- * ```
- */
-export function visualReviewFromComment(
-  body: string,
-): VisualReview | undefined {
-  // Only a comment that opens with the fixed heading is a record
-  if (!body.startsWith(VISUAL_REVIEW_HEADING)) {
-    return undefined
-  }
-  const block = /```json\n(?<json>[\s\S]*?)\n```/u.exec(body)
-  return block?.groups?.json === undefined
-    ? undefined
-    : parseVisualReview(block.groups.json)
-}
 
 /**
  * Checks the text of a version file against its schema.

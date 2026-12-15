@@ -10,7 +10,6 @@ import {
   gateReport,
   mergedPullRequestNumbers,
   openIssues,
-  pendingPullRequests,
   recordsAsked,
   releaseProblems,
   REQUIRED_WORKFLOWS,
@@ -23,48 +22,9 @@ import {
   workflowRunsOf,
 } from './release-gate.ts'
 
-test('asks GitHub for the merged pull requests that carry the visual pending label, and lists them by number', () => {
-  // Arrange
-  const calls: string[][] = []
-  const gh = (args: readonly string[]): string => {
-    calls.push([...args])
-    return JSON.stringify([
-      { number: 75, title: 'Second', url: 'https://github.com/o/r/pull/75' },
-      { number: 73, title: 'First', url: 'https://github.com/o/r/pull/73' },
-    ])
-  }
-
-  // Act
-  const pending = pendingPullRequests(gh)
-
-  // Assert
-  expect(pending.map((pull) => pull.number)).toEqual([73, 75])
-  expect(calls).toEqual([
-    [
-      'pr',
-      'list',
-      '--state',
-      'merged',
-      '--label',
-      'qa: visual pending',
-      '--json',
-      'number,title,url',
-      '--limit',
-      '1000',
-    ],
-  ])
-})
-
-test('names each merged pull request that still carries the label, each problem of the version file and of its round, each fix that is no merged pull request, each workflow that is not green and each open issue, as what stops the tag', () => {
+test('names each problem of the version file and of its round, each fix that is no merged pull request, each workflow that is not green and each open issue, as what stops the tag', () => {
   // Arrange
   const findings = {
-    pending: [
-      {
-        number: 73,
-        title: 'Add the card grid',
-        url: 'https://github.com/o/r/pull/73',
-      },
-    ],
     recordProblems: [
       'reviews/v1.json: v1-wd-1 is open in the released version v1: close it as fixed, fixed-with-rule or declined.',
     ],
@@ -91,7 +51,6 @@ test('names each merged pull request that still carries the label, each problem 
 
   // Assert
   expect(problems).toEqual([
-    '#73 "Add the card grid" is merged and still carries "qa: visual pending": record its visual review (https://github.com/o/r/pull/73).',
     'reviews/v1.json: v1-wd-1 is open in the released version v1: close it as fixed, fixed-with-rule or declined.',
     'The round of reviews/v1.json stands on aaaaaaa and main\'s head is bbbbbbb, which does not follow it (GitHub says "diverged").',
     'reviews/v1.json: v1-dr-2 is fixed by #7, which is no merged pull request of the repository.',
@@ -100,10 +59,9 @@ test('names each merged pull request that still carries the label, each problem 
   ])
 })
 
-test('lets a version be tagged when nothing is pending, the version file, its round and its fixes are sound, every workflow is green and no issue is open', () => {
+test('lets a version be tagged when the version file, its round and its fixes are sound, every workflow is green and no issue is open', () => {
   // Arrange
   const findings = {
-    pending: [],
     recordProblems: [],
     roundProblems: [],
     fixProblems: [],
@@ -325,82 +283,47 @@ test('reads a red daily run of all five projects that a newer green run of one p
   ])
 })
 
-test("takes the whole sitemap's newest run of Production QA, on its weekly schedule or started by hand before a version, whichever is newer, so that a red whole run hides behind no green deploy (#794)", () => {
+test("holds Page QA's newest run, on its weekly schedule or started by hand, to green and to 7 days, asking GitHub once for its runs on main", () => {
   // Arrange
   const calls: string[][] = []
-  const gh = ghWithRuns(
-    {
-      'production-qa.yml': [runOf('success', '2026-12-05T12:00:00Z')],
-      'production-qa.yml schedule': [runOf('success', '2026-11-29T22:47:00Z')],
-      'production-qa.yml workflow_dispatch': [
-        runOf('failure', '2026-12-04T09:00:00Z'),
-      ],
-    },
+  const row = REQUIRED_WORKFLOWS.filter((workflow) =>
+    workflow.file.startsWith('page-qa'),
+  )
+  const stale = ghWithRuns(
+    { 'page-qa.yml': [runOf('success', '2026-11-28T22:47:00Z')] },
     calls,
   )
-  const required = [
-    { file: 'production-qa.yml', name: 'Production QA' },
-    {
-      file: 'production-qa.yml',
-      name: 'Production QA, the weekly run of the whole sitemap',
-      events: ['schedule', 'workflow_dispatch'],
-      maxAgeDays: 7,
-    },
-  ]
-
-  // Act
-  const problems = requiredWorkflowProblems(
-    gh,
-    new Date('2026-12-06T00:00:00Z'),
-    required,
-  )
-
-  // Assert
-  expect(problems).toEqual([
-    'The workflow Production QA, the weekly run of the whole sitemap is red on main (failure): https://github.com/o/r/actions/runs/2026-12-04T09:00:00Z',
-  ])
-  expect(calls.map((call) => call.slice(3, 8).join(' '))).toEqual([
-    'production-qa.yml --branch main --limit 100',
-    'production-qa.yml --branch main --event schedule',
-    'production-qa.yml --branch main --event workflow_dispatch',
-  ])
-})
-
-test('fails a whole run of the sitemap that is green but over 7 days old, and passes one that a run by hand renewed within the week', () => {
-  // Arrange
-  const row = {
-    file: 'production-qa.yml',
-    name: 'Production QA, the weekly run of the whole sitemap',
-    events: ['schedule', 'workflow_dispatch'],
-    maxAgeDays: 7,
-  }
-  const stale = ghWithRuns({
-    'production-qa.yml schedule': [runOf('success', '2026-11-28T22:47:00Z')],
-  })
   const renewed = ghWithRuns({
-    'production-qa.yml schedule': [runOf('success', '2026-11-28T22:47:00Z')],
-    'production-qa.yml workflow_dispatch': [
+    'page-qa.yml': [
       runOf('success', '2026-12-05T08:00:00Z'),
+      runOf('success', '2026-11-28T22:47:00Z'),
     ],
   })
+  const red = ghWithRuns({
+    'page-qa.yml': [
+      runOf('failure', '2026-12-05T08:00:00Z'),
+      runOf('success', '2026-11-29T22:47:00Z'),
+    ],
+  })
+  const now = new Date('2026-12-06T00:00:00Z')
 
   // Act
-  const ofStale = requiredWorkflowProblems(
-    stale,
-    new Date('2026-12-06T00:00:00Z'),
-    [row],
-  )
-  const ofRenewed = requiredWorkflowProblems(
-    renewed,
-    new Date('2026-12-06T00:00:00Z'),
-    [row],
-  )
+  const ofStale = requiredWorkflowProblems(stale, now, row)
+  const ofRenewed = requiredWorkflowProblems(renewed, now, row)
+  const ofRed = requiredWorkflowProblems(red, now, row)
 
   // Assert
+  expect(row).toEqual([{ file: 'page-qa.yml', name: 'Page QA', maxAgeDays: 7 }])
   expect(ofStale).toEqual([
-    'The workflow Production QA, the weekly run of the whole sitemap last ran on main on 2026-11-28, over 7 days ago: run it again (gh workflow run production-qa.yml): https://github.com/o/r/actions/runs/2026-11-28T22:47:00Z',
+    'The workflow Page QA last ran on main on 2026-11-28, over 7 days ago: run it again (gh workflow run page-qa.yml): https://github.com/o/r/actions/runs/2026-11-28T22:47:00Z',
   ])
   expect(ofRenewed).toEqual([])
+  expect(ofRed).toEqual([
+    'The workflow Page QA is red on main (failure): https://github.com/o/r/actions/runs/2026-12-05T08:00:00Z',
+  ])
+  expect(calls.map((call) => call.slice(3, 8).join(' '))).toEqual([
+    'page-qa.yml --branch main --limit 100',
+  ])
 })
 
 /**
@@ -565,7 +488,7 @@ test("passes the workflows that the merge queue tests when main's head has a gre
   ])
 })
 
-test("reads the runs of main's head for the eight workflows the merge queue tests, and the runs of the branch main for the daily run of E2E, Live, Production QA and its weekly whole run, and Source links", () => {
+test("reads the runs of main's head for the eight workflows the merge queue tests, and the runs of the branch main for the daily run of E2E, Live, Page QA and Source links", () => {
   // Arrange
   const calls: string[][] = []
   const gh = ghWithHead('84ebc6d57eb24962b7461ecd55357621625b68ea', {}, calls)
@@ -592,9 +515,7 @@ test("reads the runs of main's head for the eight workflows the merge queue test
     'format.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
     'lint.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
     'live.yml --branch main',
-    'production-qa.yml --branch main',
-    'production-qa.yml --branch main --event schedule',
-    'production-qa.yml --branch main --event workflow_dispatch',
+    'page-qa.yml --branch main',
     'source-links.yml --branch main',
     'test.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
     'typecheck.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
@@ -634,7 +555,7 @@ test('marks as tested by the merge queue exactly the workflows of .github/workfl
   ])
 })
 
-test('requires every workflow of .github/workflows, each under the name its file gives, the daily whole run of E2E and the weekly whole run of Production QA on their own, Live for production, and the weekly runs 7 days old at most, so that no workflow falls out of the gate', () => {
+test('requires every workflow of .github/workflows, each under the name its file gives, the daily whole run of E2E on its own, Live for production, and the weekly runs of Page QA and Source links 7 days old at most, so that no workflow falls out of the gate', () => {
   // Arrange
   const files = readdirSync('.github/workflows').filter((file) =>
     /\.ya?ml$/u.test(file),
@@ -668,12 +589,7 @@ test('requires every workflow of .github/workflows, each under the name its file
       name: 'E2E, the daily run of all five projects',
       events: ['schedule'],
     },
-    {
-      file: 'production-qa.yml',
-      name: 'Production QA, the weekly run of the whole sitemap',
-      events: ['schedule', 'workflow_dispatch'],
-      maxAgeDays: 7,
-    },
+    { file: 'page-qa.yml', name: 'Page QA', maxAgeDays: 7 },
     { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },
   ])
   expect(REQUIRED_WORKFLOWS).toContainEqual({ file: 'live.yml', name: 'Live' })
@@ -781,7 +697,7 @@ test('ends what the gate prints with the line that it cannot see pnpm verify, wh
   // Assert
   expect(passing).toBe(
     [
-      'No merged pull request waits for its visual review, every fix is a merged pull request, every workflow of main is green and no issue is open.',
+      'Every fix is a merged pull request, every workflow of main is green and no issue is open.',
       "The gate cannot see pnpm verify (PRODUCT_GOAL.md, Proof): run it whole on main's head, the commit to be tagged, once the version's record has merged, see it exit 0 and keep its log.",
     ].join('\n'),
   )
@@ -1005,18 +921,18 @@ test("names a version file that lists no pages, and one whose round lacks pages 
 })
 
 /**
- * Makes a fake GitHub command line for the round's checks: `main`'s head, the runs of Production QA's whole run (each
- * trigger answers the same run), and the comparison of each commit with the head, and notes each call.
+ * Makes a fake GitHub command line for the round's checks: `main`'s head, the runs of Page QA, and the comparison of
+ * each commit with the head, and notes each call.
  *
  * @param head - `main`'s head.
- * @param wholeRunCommit - The commit of the newest whole run of Production QA.
+ * @param pageQaCommit - The commit of the newest run of Page QA.
  * @param comparisons - What GitHub's comparison gives for each commit, by the commit.
  * @param calls - Where each call's arguments are noted.
  * @returns The fake.
  */
 function ghForRound(
   head: string,
-  wholeRunCommit: string,
+  pageQaCommit: string,
   comparisons: Readonly<
     Record<string, { status: string; files: readonly string[] }>
   >,
@@ -1025,7 +941,7 @@ function ghForRound(
   return (args: readonly string[]): string => {
     calls.push([...args])
     const path = args[1] ?? ''
-    // main's head, then a comparison, then the runs of the whole run
+    // main's head, then a comparison, then the runs of Page QA
     if (path === 'repos/{owner}/{repo}/commits/main') {
       return head
     }
@@ -1038,13 +954,13 @@ function ghForRound(
     return JSON.stringify([
       {
         ...runOf('success', '2026-12-13T01:00:00Z'),
-        headSha: wholeRunCommit,
+        headSha: pageQaCommit,
       },
     ])
   }
 }
 
-test("passes a version's round when main's head follows its commit and Production QA's whole run with the version's record alone between them, asking GitHub to compare each commit with the head", () => {
+test("passes a version's round when main's head follows its commit and Page QA's newest run with the version's record alone between them, asking GitHub to compare each commit with the head", () => {
   // Arrange
   const round = 'a'.repeat(40)
   const head = 'b'.repeat(40)
@@ -1071,17 +987,17 @@ test("passes a version's round when main's head follows its commit and Productio
   ])
 })
 
-test("fails a version's round when another file than the version's record stands between its commit and main's head, and when Production QA's whole run stands on a commit that main's head does not follow, so that no merge after the round reaches the tag unseen (#510)", () => {
+test("fails a version's round when another file than the version's record stands between its commit and main's head, and when Page QA's newest run stands on a commit that main's head does not follow, so that no merge after the round reaches the tag unseen (#510)", () => {
   // Arrange
   const round = 'a'.repeat(40)
   const head = 'b'.repeat(40)
-  const wholeRun = 'd'.repeat(40)
-  const gh = ghForRound(head, wholeRun, {
+  const pageQaRun = 'd'.repeat(40)
+  const gh = ghForRound(head, pageQaRun, {
     [round]: {
       status: 'ahead',
       files: ['CHANGELOG.md', 'specimens/toast/States.tsx', 'reviews/v1.json'],
     },
-    [wholeRun]: { status: 'diverged', files: ['theme.css'] },
+    [pageQaRun]: { status: 'diverged', files: ['theme.css'] },
   })
 
   // Act
@@ -1090,7 +1006,7 @@ test("fails a version's round when another file than the version's record stands
   // Assert
   expect(problems).toEqual([
     "The round of reviews/v1.json stands on aaaaaaa and main's head is bbbbbbb, with files beyond the version's record between them (specimens/toast/States.tsx): look again at the pages they changed, on main's head (PR_CYCLE.md, step 8).",
-    'Production QA\'s newest whole run stands on ddddddd and main\'s head is bbbbbbb, which does not follow it (GitHub says "diverged").',
+    'Page QA\'s newest run stands on ddddddd and main\'s head is bbbbbbb, which does not follow it (GitHub says "diverged").',
   ])
 })
 

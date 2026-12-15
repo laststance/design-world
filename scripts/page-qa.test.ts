@@ -1,36 +1,40 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import { expect, test } from 'vitest'
 
 import {
   contextOptionsOf,
+  deployedSiteRequestProblem,
   errorSentence,
   expectedLoads,
+  HOSTED_BUILD_SITEMAP,
   inParallel,
   judgeSecondLook,
-  mergeQaResults,
   observationProblems,
-  pagesMissingFromDeploy,
+  originProblem,
+  pagesMissingFromBuild,
   parseQaOptions,
-  parseQaResult,
   parseShard,
-  QA_SCOPE_BROWSERS,
   QA_WINDOWS,
   qaAddresses,
+  readBuildSitemap,
   resultProblems,
   runVerdict,
   shardOf,
   sitemapPaths,
   sitemapReading,
-  staleDeployProblems,
+  staleBuildProblems,
   statusOf,
   unreadablePage,
   windowName,
-} from './production-qa.ts'
-import type { QaResult } from './production-qa.ts'
+} from './page-qa.ts'
+import type { QaResult } from './page-qa.ts'
 
 /** The result of one shard of one engine that found nothing wrong: 2 addresses in 4 windows of 1 engine. */
 const CLEAN_CHROMIUM_SHARD: QaResult = {
-  origin: 'https://example.org',
-  commit: 'c'.repeat(40),
+  origin: 'http://127.0.0.1:8825',
   shard: { index: 1, count: 2 },
   engines: ['chromium'],
   windows: [
@@ -45,25 +49,6 @@ const CLEAN_CHROMIUM_SHARD: QaResult = {
   problems: [],
   failures: [],
   flaky: [],
-}
-
-/**
- * Makes the result of one shard of one engine that found nothing wrong.
- *
- * @param engine - The shard's engine.
- * @param index - The shard's number.
- * @returns The result.
- */
-function cleanShard(
-  engine: 'chromium' | 'firefox' | 'webkit',
-  index: number,
-): QaResult {
-  return {
-    ...CLEAN_CHROMIUM_SHARD,
-    engines: [engine],
-    shard: { index, count: 2 },
-    seconds: 10 * index,
-  }
 }
 
 test('reads the paths of a sitemap whatever host it writes into them, with their queries and character references', () => {
@@ -156,38 +141,38 @@ test('reads a shard written n/m and refuses any other writing', () => {
   ])
 })
 
-test('finds the pages of the commit that the deployed sitemap lacks, which means the deployment is older than the commit', () => {
+test("finds the pages of the checkout that the build's sitemap lacks, which means the build is older than the checkout", () => {
   // Arrange
-  const deployed = ['/', '/atlas/color/hue']
+  const built = ['/', '/atlas/color/hue']
   const expected = ['/atlas/color/hue', '/atlas/color/tint', '/atlas/ux/hick']
 
   // Act
-  const missing = pagesMissingFromDeploy(deployed, expected)
-  const problems = staleDeployProblems(missing)
+  const missing = pagesMissingFromBuild(built, expected)
+  const problems = staleBuildProblems(missing)
 
   // Assert
   expect(missing).toEqual(['/atlas/color/tint', '/atlas/ux/hick'])
   expect(problems).toEqual([
-    'The deployed site lacks 2 pages of this commit (/atlas/color/tint, /atlas/ux/hick): it is older than the commit.',
+    "The build's sitemap lacks 2 pages of this checkout (/atlas/color/tint, /atlas/ux/hick): it is older than the checkout; build again (pnpm build:e2e).",
   ])
 })
 
-test('names five missing pages and counts the rest, and says nothing of a deployment that has every page', () => {
+test('names five missing pages and counts the rest, and says nothing of a build that has every page', () => {
   // Arrange
   const missing = ['/1', '/2', '/3', '/4', '/5', '/6', '/7']
 
   // Act
-  const problems = staleDeployProblems(missing)
-  const none = staleDeployProblems([])
-  const one = staleDeployProblems(['/1'])
+  const problems = staleBuildProblems(missing)
+  const none = staleBuildProblems([])
+  const one = staleBuildProblems(['/1'])
 
   // Assert
   expect(problems).toEqual([
-    'The deployed site lacks 7 pages of this commit (/1, /2, /3, /4, /5 and 2 more): it is older than the commit.',
+    "The build's sitemap lacks 7 pages of this checkout (/1, /2, /3, /4, /5 and 2 more): it is older than the checkout; build again (pnpm build:e2e).",
   ])
   expect(none).toEqual([])
   expect(one).toEqual([
-    'The deployed site lacks 1 page of this commit (/1): it is older than the commit.',
+    "The build's sitemap lacks 1 page of this checkout (/1): it is older than the checkout; build again (pnpm build:e2e).",
   ])
 })
 
@@ -341,7 +326,7 @@ test('fails a run that made fewer page loads than it should, and names each fail
     ...CLEAN_CHROMIUM_SHARD,
     checked: 6,
     problems: [
-      'The deployed site lacks 1 page of this commit (/x): it is older than the commit.',
+      "The build's sitemap lacks 1 page of this checkout (/x): it is older than the checkout; build again (pnpm build:e2e).",
     ],
     failures: [
       {
@@ -359,7 +344,7 @@ test('fails a run that made fewer page loads than it should, and names each fail
 
   // Assert
   expect(problems).toEqual([
-    'The deployed site lacks 1 page of this commit (/x): it is older than the commit.',
+    "The build's sitemap lacks 1 page of this checkout (/x): it is older than the checkout; build again (pnpm build:e2e).",
     '6 of 8 page loads were made.',
     'chromium 390 px touch /atlas: The page is 13px wider than the window.',
   ])
@@ -374,283 +359,6 @@ test('passes a run that made every load and found nothing', () => {
 
   // Assert
   expect(problems).toEqual([])
-})
-
-test('puts the shards of all three engines together into one run that adds up their addresses, their loads and their failures', () => {
-  // Arrange
-  const failing: QaResult = {
-    ...cleanShard('firefox', 2),
-    failures: [
-      {
-        engine: 'firefox',
-        width: 768,
-        pointer: 'mouse',
-        address: '/licence',
-        problems: ['The page answered 500, not 200.'],
-      },
-    ],
-  }
-  const results = [
-    cleanShard('chromium', 1),
-    cleanShard('chromium', 2),
-    cleanShard('firefox', 1),
-    failing,
-    cleanShard('webkit', 1),
-    cleanShard('webkit', 2),
-  ]
-
-  // Act
-  const merged = mergeQaResults(results, {
-    origin: 'https://example.org',
-    commit: null,
-    scope: 'full',
-  })
-
-  // Assert
-  expect(merged.shard).toEqual({ index: 1, count: 1 })
-  expect(merged.engines).toEqual(['chromium', 'firefox', 'webkit'])
-  expect(merged.addresses).toBe(4)
-  expect(merged.checked).toBe(48)
-  expect(merged.seconds).toBe(20)
-  expect(merged.failures).toHaveLength(1)
-  expect(merged.problems).toEqual([])
-  expect(resultProblems(merged)).toEqual([
-    'firefox 768 px mouse /licence: The page answered 500, not 200.',
-  ])
-})
-
-test('puts the pages that failed once and passed together from every shard, beside the failures', () => {
-  // Arrange
-  const flakyOne = {
-    engine: 'webkit' as const,
-    width: 390,
-    pointer: 'touch' as const,
-    address: '/atlas/ux',
-    problems: ['The page answered 404, not 200.'],
-  }
-  const results = [
-    cleanShard('chromium', 1),
-    cleanShard('chromium', 2),
-    cleanShard('firefox', 1),
-    cleanShard('firefox', 2),
-    { ...cleanShard('webkit', 1), flaky: [flakyOne] },
-    cleanShard('webkit', 2),
-  ]
-
-  // Act
-  const merged = mergeQaResults(results, {
-    origin: 'https://example.org',
-    commit: null,
-    scope: 'full',
-  })
-
-  // Assert
-  expect(merged.flaky).toEqual([flakyOne])
-  expect(merged.failures).toEqual([])
-  expect(resultProblems(merged)).toEqual([])
-})
-
-test('names each shard of each engine that never reported, so that a job that died cannot pass for a clean run', () => {
-  // Arrange
-  const results = [
-    cleanShard('chromium', 1),
-    cleanShard('chromium', 2),
-    cleanShard('firefox', 1),
-    cleanShard('webkit', 1),
-    cleanShard('webkit', 2),
-  ]
-
-  // Act
-  const merged = mergeQaResults(results, {
-    origin: 'https://example.org',
-    commit: null,
-    scope: 'full',
-  })
-
-  // Assert
-  expect(merged.problems).toEqual(['firefox shard 2/2 did not report.'])
-  expect(resultProblems(merged)).toContain('firefox shard 2/2 did not report.')
-})
-
-test('takes a whole run of three engines in one result as covering every shard', () => {
-  // Arrange
-  const whole: QaResult = {
-    ...CLEAN_CHROMIUM_SHARD,
-    engines: ['chromium', 'firefox', 'webkit'],
-    shard: { index: 1, count: 1 },
-    checked: 24,
-  }
-
-  // Act
-  const merged = mergeQaResults([whole], {
-    origin: 'https://example.org',
-    commit: null,
-    scope: 'full',
-  })
-
-  // Assert
-  expect(merged.problems).toEqual([])
-  expect(merged.addresses).toBe(2)
-  expect(resultProblems(merged)).toEqual([])
-})
-
-test('reports a run with no result file at all as a hole', () => {
-  // Arrange
-  const fallback = {
-    origin: 'https://example.org',
-    commit: 'd'.repeat(40),
-    scope: 'full' as const,
-  }
-
-  // Act
-  const merged = mergeQaResults([], fallback)
-
-  // Assert
-  expect(merged.problems).toEqual(['No page job reported a result.'])
-  expect(merged.commit).toBe('d'.repeat(40))
-  expect(merged.checked).toBe(0)
-})
-
-test("opens a deploy's plan in Chromium alone, in a phone's window and a laptop's, a sixth of the loads of the whole sitemap's three engines in four windows (#794)", () => {
-  // Arrange
-  const deploy = QA_SCOPE_BROWSERS.changed
-  const whole = QA_SCOPE_BROWSERS.full
-
-  // Act
-  const loadsOfADeploy = expectedLoads({ addresses: 137, ...deploy })
-  const loadsOfTheSameAddressesWhole = expectedLoads({
-    addresses: 137,
-    ...whole,
-  })
-
-  // Assert
-  expect(deploy.engines).toEqual(['chromium'])
-  expect(deploy.windows.map(windowName)).toEqual([
-    '390 px touch',
-    '1280 px mouse',
-  ])
-  expect(whole.engines).toEqual(['chromium', 'firefox', 'webkit'])
-  expect(whole.windows.map(windowName)).toEqual([
-    '390 px touch',
-    '768 px touch',
-    '768 px mouse',
-    '1280 px mouse',
-  ])
-  expect(loadsOfADeploy).toBe(274)
-  expect(loadsOfTheSameAddressesWhole).toBe(1644)
-})
-
-test("puts a deploy's shards of Chromium together as a whole run, and misses no Firefox or WebKit shard, which a deploy does not open", () => {
-  // Arrange
-  const results = [1, 2].map((index) => ({
-    ...cleanShard('chromium', index),
-    windows: [
-      { width: 390, pointer: 'touch' as const },
-      { width: 1280, pointer: 'mouse' as const },
-    ],
-    checked: 4,
-  }))
-
-  // Act
-  const merged = mergeQaResults(results, {
-    origin: 'https://example.org',
-    commit: null,
-    scope: 'changed',
-  })
-
-  // Assert
-  expect(merged.engines).toEqual(['chromium'])
-  expect(merged.windows.map(windowName)).toEqual([
-    '390 px touch',
-    '1280 px mouse',
-  ])
-  expect(merged.addresses).toBe(4)
-  expect(merged.checked).toBe(8)
-  expect(resultProblems(merged)).toEqual([])
-})
-
-test("fails a deploy's run whose Chromium shard died, and a whole run whose every Firefox job died, naming each shard that did not report", () => {
-  // Arrange
-  const deployShard = {
-    ...cleanShard('chromium', 1),
-    windows: [
-      { width: 390, pointer: 'touch' as const },
-      { width: 1280, pointer: 'mouse' as const },
-    ],
-    checked: 4,
-  }
-  const wholeWithoutFirefox = [
-    cleanShard('chromium', 1),
-    cleanShard('chromium', 2),
-    cleanShard('webkit', 1),
-    cleanShard('webkit', 2),
-  ]
-
-  // Act
-  const deploy = mergeQaResults([deployShard], {
-    origin: 'https://example.org',
-    commit: null,
-    scope: 'changed',
-  })
-  const whole = mergeQaResults(wholeWithoutFirefox, {
-    origin: 'https://example.org',
-    commit: null,
-    scope: 'full',
-  })
-
-  // Assert
-  expect(deploy.problems).toEqual(['chromium shard 2/2 did not report.'])
-  expect(whole.problems).toEqual([
-    'firefox shard 1/2 did not report.',
-    'firefox shard 2/2 did not report.',
-  ])
-  expect(resultProblems(whole)).toContain('32 of 48 page loads were made.')
-})
-
-test('fails a whole run whose shard opened its addresses in fewer windows than the whole sitemap asks for, counting the loads it did not make', () => {
-  // Arrange
-  const results = [
-    cleanShard('chromium', 1),
-    {
-      ...cleanShard('chromium', 2),
-      windows: [{ width: 1280, pointer: 'mouse' as const }],
-      checked: 2,
-    },
-    cleanShard('firefox', 1),
-    cleanShard('firefox', 2),
-    cleanShard('webkit', 1),
-    cleanShard('webkit', 2),
-  ]
-
-  // Act
-  const merged = mergeQaResults(results, {
-    origin: 'https://example.org',
-    commit: null,
-    scope: 'full',
-  })
-
-  // Assert
-  expect(merged.windows.map(windowName)).toEqual([
-    '390 px touch',
-    '768 px touch',
-    '768 px mouse',
-    '1280 px mouse',
-  ])
-  expect(resultProblems(merged)).toEqual(['42 of 48 page loads were made.'])
-})
-
-test('reads a result file back, and refuses a file of another shape', () => {
-  // Arrange
-  const text = JSON.stringify(CLEAN_CHROMIUM_SHARD)
-  const wrong = JSON.stringify({ ...CLEAN_CHROMIUM_SHARD, engines: ['opera'] })
-
-  // Act
-  const result = parseQaResult(text)
-  const readWrong = (): unknown => parseQaResult(wrong)
-
-  // Assert
-  expect(result.shard).toEqual({ index: 1, count: 2 })
-  expect(readWrong).toThrow('A QA result file:')
 })
 
 test('runs every item with no more than the limit in flight at once', async () => {
@@ -726,41 +434,59 @@ test('describes a page that could not be read as no answer, with the errors it h
   })
 })
 
-test('reads the paths of a deployed sitemap that holds every page of the commit as sound', () => {
+test("reads the paths of a build's sitemap that holds every page of the checkout as sound", () => {
   // Arrange
-  const answer = {
-    status: 200,
-    text: '<loc>https://example.org/a</loc><loc>https://example.org/b</loc>',
-  }
+  const text =
+    '<loc>https://design-world.example/a</loc><loc>https://design-world.example/b</loc>'
 
   // Act
-  const reading = sitemapReading(answer, ['/a'])
+  const reading = sitemapReading(text, HOSTED_BUILD_SITEMAP, ['/a'])
 
   // Assert
   expect(reading).toEqual({ paths: ['/a', '/b'], problems: [] })
 })
 
-test('names a sitemap that is missing, whether it answered or nothing did, and a sitemap that lacks a page of the commit', () => {
+test('names a build with no sitemap, saying how to make it, and a sitemap that lacks a page of the checkout', () => {
   // Arrange
-  const missing = { status: 404, text: 'Not found' }
-  const unreachable = { status: null, text: '' }
-  const stale = { status: 200, text: '<loc>https://example.org/a</loc>' }
+  const stale = '<loc>https://design-world.example/a</loc>'
 
   // Act
-  const readingOfMissing = sitemapReading(missing, ['/a'])
-  const readingOfUnreachable = sitemapReading(unreachable, ['/a'])
-  const readingOfStale = sitemapReading(stale, ['/a', '/b'])
+  const readingOfMissing = sitemapReading(undefined, HOSTED_BUILD_SITEMAP, [
+    '/a',
+  ])
+  const readingOfStale = sitemapReading(stale, HOSTED_BUILD_SITEMAP, [
+    '/a',
+    '/b',
+  ])
 
   // Assert
   expect(readingOfMissing).toEqual({
     paths: [],
-    problems: ['The sitemap answered 404, not 200.'],
+    problems: [
+      'There is no sitemap at .hosted-build/dist/sitemap.xml: make the hosted build of this checkout first (pnpm build:hosted; pnpm build:e2e makes it with the build Page QA serves).',
+    ],
   })
-  expect(readingOfUnreachable.problems).toEqual([
-    'The sitemap answered nothing, not 200.',
-  ])
   expect(readingOfStale.problems).toEqual([
-    'The deployed site lacks 1 page of this commit (/b): it is older than the commit.',
+    "The build's sitemap lacks 1 page of this checkout (/b): it is older than the checkout; build again (pnpm build:e2e).",
+  ])
+})
+
+test("reads a build's sitemap from its file, and names the file when it is not there", () => {
+  // Arrange
+  const folder = mkdtempSync(join(tmpdir(), 'page-qa-sitemap-'))
+  const file = join(folder, 'sitemap.xml')
+  const absent = join(folder, 'absent.xml')
+  writeFileSync(file, '<loc>https://design-world.example/atlas</loc>')
+
+  // Act
+  const reading = readBuildSitemap(file, ['/atlas'])
+  const readingOfAbsent = readBuildSitemap(absent, ['/atlas'])
+  rmSync(folder, { recursive: true })
+
+  // Assert
+  expect(reading).toEqual({ paths: ['/atlas'], problems: [] })
+  expect(readingOfAbsent.problems).toEqual([
+    `There is no sitemap at ${absent}: make the hosted build of this checkout first (pnpm build:hosted; pnpm build:e2e makes it with the build Page QA serves).`,
   ])
 })
 
@@ -859,18 +585,7 @@ test('says in a line of its own how many page loads failed once and passed, besi
   )
 })
 
-test('reads a result file that has no flaky list, which a file of an earlier run lacks, as one with none', () => {
-  // Arrange
-  const text = JSON.stringify({ ...CLEAN_CHROMIUM_SHARD, flaky: undefined })
-
-  // Act
-  const result = parseQaResult(text)
-
-  // Assert
-  expect(result.flaky).toEqual([])
-})
-
-test("reads the command line of the QA with its defaults, the engines of the run's scope among them, and with every option given", () => {
+test('reads the command line of Page QA with its defaults, which open no server but its own of this checkout, and with every option given', () => {
   // Arrange
   const given = [
     '--engine',
@@ -879,18 +594,16 @@ test("reads the command line of the QA with its defaults, the engines of the run
     'firefox',
     '--shard',
     '2/4',
+    '--port',
+    '9300',
     '--origin',
-    'https://example.org/',
+    'http://127.0.0.1:9301/',
+    '--sitemap',
+    'sitemap.xml',
     '--out',
     'result.json',
     '--concurrency',
-    '2',
-    '--wait-minutes',
-    '10',
-    '--commit',
-    'abc',
-    '--plan',
-    'plan.json',
+    '4',
   ]
 
   // Act
@@ -899,25 +612,78 @@ test("reads the command line of the QA with its defaults, the engines of the run
 
   // Assert
   expect(defaults).toEqual({
-    origin: 'https://design-world-two.vercel.app',
-    engines: null,
+    origin: null,
+    port: 8825,
+    engines: ['chromium', 'firefox', 'webkit'],
     shard: { index: 1, count: 1 },
-    out: '.qa-production/result.json',
+    sitemap: '.hosted-build/dist/sitemap.xml',
+    out: '.qa-pages/result.json',
     concurrency: 2,
-    waitMinutes: 0,
-    commit: null,
-    plan: null,
   })
   expect(options).toEqual({
-    origin: 'https://example.org',
+    origin: 'http://127.0.0.1:9301',
+    port: 9300,
     engines: ['webkit', 'firefox'],
     shard: { index: 2, count: 4 },
+    sitemap: 'sitemap.xml',
     out: 'result.json',
-    concurrency: 2,
-    waitMinutes: 10,
-    commit: 'abc',
-    plan: 'plan.json',
+    concurrency: 4,
   })
+})
+
+test('refuses the deployed site as a server to open, before any request, with a sentence that names the bill', () => {
+  // Arrange
+  const deployed = ['--origin', 'https://design-world-two.vercel.app']
+
+  // Act
+  const readDeployed = (): unknown => parseQaOptions(deployed)
+
+  // Assert
+  expect(readDeployed).toThrow(
+    "Page QA opens a local build only: https://design-world-two.vercel.app is the deployed site, and each request to it is billed (over 40 dollars by 2026-12-15). Leave --origin out, and Page QA serves this checkout's build itself.",
+  )
+})
+
+test('takes a server of this machine and refuses any other host, a preview deployment among them, and a text that is no address', () => {
+  // Arrange
+  const ofThisMachine = [
+    'http://127.0.0.1:9300',
+    'http://localhost:4321',
+    'http://[::1]:8825',
+  ]
+
+  // Act
+  const refusalsOfThisMachine = ofThisMachine.map(originProblem)
+  const refusalOfPreview = originProblem(
+    'https://design-world-abc123-laststance.vercel.app',
+  )
+  const refusalOfNoAddress = originProblem('the local build')
+
+  // Assert
+  expect(refusalsOfThisMachine).toEqual([undefined, undefined, undefined])
+  expect(refusalOfPreview).toBe(
+    "Page QA opens a local build only: https://design-world-abc123-laststance.vercel.app is no address of this machine. Leave --origin out, and Page QA serves this checkout's build itself.",
+  )
+  expect(refusalOfNoAddress).toBe(
+    '"the local build" is no address. Leave --origin out, and Page QA serves this checkout\'s build itself.',
+  )
+})
+
+test("fails a page that asks the deployed site for anything, and lets the page's own server and any other host be", () => {
+  // Arrange
+  const toTheDeployedSite = 'https://design-world-two.vercel.app/og/atlas.png'
+
+  // Act
+  const problem = deployedSiteRequestProblem(toTheDeployedSite)
+  const ownServer = deployedSiteRequestProblem('http://127.0.0.1:8825/atlas')
+  const otherHost = deployedSiteRequestProblem('https://example.org/a.css')
+
+  // Assert
+  expect(problem).toBe(
+    'The page asked the deployed site for https://design-world-two.vercel.app/og/atlas.png: Page QA aborted it, since each request there is billed. A local build asks its own server.',
+  )
+  expect(ownServer).toBeUndefined()
+  expect(otherHost).toBeUndefined()
 })
 
 test('refuses an engine that is none of the three, an option it does not know and a count that is no whole number', () => {

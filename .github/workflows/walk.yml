@@ -1,7 +1,7 @@
 name: Walk
 
 # The walker runs on every pull request to main, on every merge group of the merge queue and on demand, and a pull
-# request merges only when every job of its CI is green, the two halves below among them (PR_CYCLE.md, step 4). Until
+# request merges only when every job of its CI is green, the two halves below among them (PR_CYCLE.md, step 6). Until
 # 2026-12-10 no pull request ran it, so what it found showed on main after the merge.
 on:
   # No push to main: a commit reaches main only as the head of a merge group, whose run below tested that very commit,

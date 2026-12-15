@@ -34,11 +34,9 @@
         "scripts/make-vocab-design-runs.ts",
         "scripts/measure-tile-press.ts",
         "scripts/prune-near-repeats.ts",
+        "scripts/qa-pages.ts",
         "scripts/qa-plan.ts",
-        "scripts/qa-production.ts",
-        "scripts/qa-record.ts",
         "scripts/qa-release.ts",
-        "scripts/qa-report.ts",
         "scripts/record-specimens.ts",
         "scripts/search-proof.ts",
         "scripts/search-proof-flags.ts"

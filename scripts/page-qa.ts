@@ -1,93 +1,52 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 
 import { z } from 'zod'
 
 import { PRODUCTION_ADDRESS } from './live-site.ts'
 
-/** The three engines the production QA opens every address in. */
+/** The three engines Page QA opens every address in. */
 const QA_ENGINES = ['chromium', 'firefox', 'webkit'] as const
 
-/** One of the engines of the production QA. */
+/** One of the engines of Page QA. */
 export type QaEngine = (typeof QA_ENGINES)[number]
 
-/** The width of a phone's window that the production QA opens every address at, in pixels. */
+/** The width of a phone's window that Page QA opens every address at, in pixels. */
 const QA_PHONE_WIDTH_PX = 390
 
-/** The width of a tablet's window, and of a narrow desktop window, that the production QA opens every address at, in pixels. */
+/** The width of a tablet's window, and of a narrow desktop window, that Page QA opens every address at, in pixels. */
 const QA_TABLET_WIDTH_PX = 768
 
-/** The width of a laptop's window that the production QA opens every address at, in pixels. */
+/** The width of a laptop's window that Page QA opens every address at, in pixels. */
 const QA_LAPTOP_WIDTH_PX = 1280
 
-/** The pointers a window of the production QA has: a touch screen's, which is coarse, or a mouse's, which is fine. */
-const QA_POINTERS = ['touch', 'mouse'] as const
+/** The pointer a window of Page QA has: a touch screen's, which is coarse, or a mouse's, which is fine. */
+type QaPointer = 'touch' | 'mouse'
 
-/** One window the production QA opens every address in: how wide it is, and which pointer it has. */
-const QA_WINDOW = z.strictObject({
-  width: z.int().positive(),
-  pointer: z.enum(QA_POINTERS),
-})
-
-/** One window of the production QA. */
-type QaWindow = z.infer<typeof QA_WINDOW>
-
-/** The phone's window: 390 px with a touch screen. */
-const QA_PHONE_WINDOW: QaWindow = { width: QA_PHONE_WIDTH_PX, pointer: 'touch' }
-
-/** The laptop's window: 1280 px with a mouse. */
-const QA_LAPTOP_WINDOW: QaWindow = {
-  width: QA_LAPTOP_WIDTH_PX,
-  pointer: 'mouse',
+/** One window Page QA opens every address in: how wide it is, and which pointer it has. */
+interface QaWindow {
+  readonly width: number
+  readonly pointer: QaPointer
 }
 
 /**
- * The windows a run of the whole sitemap opens every address in: a phone, a tablet, a desktop window as narrow as the
- * tablet, and a laptop. A width is never judged in a desktop window alone, nor in a touch window alone: 768 px is a
- * tablet's width and a narrow desktop window's, and a page can fit with one pointer and not with the other (#507).
+ * The windows Page QA opens every address in: a phone (390 px, touch), a tablet (768 px, touch), a desktop window as
+ * narrow as the tablet (768 px, mouse) and a laptop (1280 px, mouse). A width is never judged in a desktop window alone,
+ * nor in a touch window alone: 768 px is a tablet's width and a narrow desktop window's, and a page can fit with one
+ * pointer and not with the other (#507).
  */
 export const QA_WINDOWS: readonly QaWindow[] = [
-  QA_PHONE_WINDOW,
+  { width: QA_PHONE_WIDTH_PX, pointer: 'touch' },
   { width: QA_TABLET_WIDTH_PX, pointer: 'touch' },
   { width: QA_TABLET_WIDTH_PX, pointer: 'mouse' },
-  QA_LAPTOP_WINDOW,
+  { width: QA_LAPTOP_WIDTH_PX, pointer: 'mouse' },
 ]
-
-/** The two kinds of run: the whole sitemap with every specimen page (`full`), or a deploy's plan (`changed`). */
-export const QA_SCOPES = ['full', 'changed'] as const
-
-/** The kind of a run of the production QA. */
-export type QaScope = (typeof QA_SCOPES)[number]
-
-/** The engines and the windows a run opens each of its addresses in. */
-interface QaBrowsers {
-  readonly engines: readonly QaEngine[]
-  readonly windows: readonly QaWindow[]
-}
-
-/**
- * Where each kind of run opens its addresses (#794). A deploy's run (`changed`) asks production for what only
- * production can tell (each address answers 200, no console error, the page fits a phone and a laptop), so it opens
- * the plan's pages in Chromium alone, in the phone's window and the laptop's: a sixth of the loads of three engines in
- * four windows. How a page draws in each engine at each width is a property of the commit's HTML and CSS, which the E2E
- * suite reads on the runner before the merge, at no request to the host. The whole sitemap (`full`), once a week and
- * before a version, opens every address in the three engines and the four windows.
- *
- * The plan job gives the workflow's matrix its engines from here (`qa-plan.ts`), the runner its windows
- * (`qa-production.ts`), and the report the engines and windows it expects ({@link mergeQaResults}).
- */
-export const QA_SCOPE_BROWSERS: Readonly<Record<QaScope, QaBrowsers>> = {
-  full: { engines: QA_ENGINES, windows: QA_WINDOWS },
-  changed: {
-    engines: ['chromium'],
-    windows: [QA_PHONE_WINDOW, QA_LAPTOP_WINDOW],
-  },
-}
 
 /**
  * Names a window in a line of the report: its width and its pointer.
  *
- * The runner's log, the problems of a result and the comment on the pull request call it, so that a fault found at 768
- * px says which of the two windows of that width it showed in.
+ * The runner's log and the problems of a result call it, so that a fault found at 768 px says which of the two windows
+ * of that width it showed in.
  *
  * @param qaWindow - The window, or a failure, which names its window.
  * @returns The width in pixels and the pointer.
@@ -101,7 +60,7 @@ export function windowName(qaWindow: QaWindow): string {
   return `${String(qaWindow.width)} px ${qaWindow.pointer}`
 }
 
-/** The height of the window the production QA opens a page in, in pixels. */
+/** The height of the window Page QA opens a page in, in pixels. */
 const QA_WINDOW_HEIGHT_PX = 844
 
 /** The pixels of a phone's screen for each CSS pixel: an iPhone 15's. */
@@ -118,13 +77,13 @@ interface QaContextOptions {
 }
 
 /**
- * Says how the production QA opens one of its windows in one engine. A window with a mouse is a desktop window, whose
- * pointer is fine. The phone's window is opened as a phone: a desktop window 390 px wide has a fine pointer, and a page
- * that is wider only on a touch screen (a link that is made a 44 px target and cannot break a long word, found on
- * 2026-12-06) reads as sound in it. Chromium and WebKit get a mobile window with a touch screen; Firefox, whose
- * Playwright build has no mobile mode, gets the touch screen alone, which is the coarse pointer that causes the fault
- * but not a phone's layout viewport. The tablet's window (768 px with a touch screen) gets the touch screen in all three
- * engines, so that the coarse pointer's layout is measured there too.
+ * Says how Page QA opens one of its windows in one engine. A window with a mouse is a desktop window, whose pointer is
+ * fine. The phone's window is opened as a phone: a desktop window 390 px wide has a fine pointer, and a page that is
+ * wider only on a touch screen (a link that is made a 44 px target and cannot break a long word, found on 2026-12-06)
+ * reads as sound in it. Chromium and WebKit get a mobile window with a touch screen; Firefox, whose Playwright build has
+ * no mobile mode, gets the touch screen alone, which is the coarse pointer that causes the fault but not a phone's
+ * layout viewport. The tablet's window (768 px with a touch screen) gets the touch screen in all three engines, so that
+ * the coarse pointer's layout is measured there too.
  *
  * The runner calls it once for each engine and window.
  *
@@ -166,8 +125,8 @@ export function contextOptionsOf(
 }
 
 /**
- * What the production QA read from one page in one window of one engine: the answer's status, how far the page reaches
- * past the window, and every console error and page error.
+ * What Page QA read from one page in one window of one engine: the answer's status, how far the page reaches past the
+ * window, and every console error and page error.
  */
 export interface PageObservation {
   /** The status of the page's answer; `null` when the page never answered. */
@@ -181,66 +140,38 @@ export interface PageObservation {
 }
 
 /** One page that failed, in one engine in one window, and why. */
-const QA_FAILURE = z.strictObject({
-  engine: z.enum(QA_ENGINES),
-  width: z.int().positive(),
-  pointer: z.enum(QA_POINTERS),
-  address: z.string().min(1),
-  problems: z.array(z.string().min(1)).min(1),
-})
+export interface QaFailure extends QaWindow {
+  readonly engine: QaEngine
+  readonly address: string
+  /** One sentence for each fault; at least one. */
+  readonly problems: readonly string[]
+}
 
-/** What one run of the production QA wrote: a whole run, or one shard of one engine. */
-const QA_RESULT = z.strictObject({
-  origin: z.string().min(1),
-  commit: z.string().nullable(),
-  shard: z.strictObject({
-    index: z.int().positive(),
-    count: z.int().positive(),
-  }),
-  engines: z.array(z.enum(QA_ENGINES)).min(1),
-  windows: z.array(QA_WINDOW).min(1),
-  addresses: z.int().min(0),
-  checked: z.int().min(0),
-  seconds: z.number().min(0),
-  problems: z.array(z.string()),
-  failures: z.array(QA_FAILURE),
-  flaky: z.array(QA_FAILURE).default([]),
-})
-
-/** One page that failed, in one engine in one window. */
-export type QaFailure = z.infer<typeof QA_FAILURE>
-
-/** The result of the production QA, as the JSON file holds it. */
-export type QaResult = z.infer<typeof QA_RESULT>
-
-/**
- * Checks the text of a result file against its schema.
- *
- * The report step calls it on each file a page job uploaded: an artifact is read from the disk, not trusted.
- *
- * @param text - The file's JSON text.
- * @returns The result.
- * @throws When the text is no JSON or does not have the shape of a result.
- *
- * @example
- * ```ts
- * parseQaResult(text).failures.length // => 0
- * ```
- */
-export function parseQaResult(text: string): QaResult {
-  const parsed = QA_RESULT.safeParse(JSON.parse(text))
-  // A file of another shape is no result: the run that wrote it did not finish
-  if (!parsed.success) {
-    throw new Error(`A QA result file:\n${z.prettifyError(parsed.error)}`)
-  }
-  return parsed.data
+/** What one run of Page QA wrote: a whole run, or one share of it. */
+export interface QaResult {
+  /** The server the pages were opened on, a server of this machine. */
+  readonly origin: string
+  /** The share of the addresses the run opened. */
+  readonly shard: { readonly index: number; readonly count: number }
+  readonly engines: readonly QaEngine[]
+  readonly windows: readonly QaWindow[]
+  /** How many addresses the run opened in each engine and window. */
+  readonly addresses: number
+  /** How many page loads it made. */
+  readonly checked: number
+  readonly seconds: number
+  /** What is wrong with the run itself: a sitemap that is missing or older than the checkout. */
+  readonly problems: readonly string[]
+  readonly failures: readonly QaFailure[]
+  /** The pages that failed at their first look and passed at their second, which fail nothing. */
+  readonly flaky: readonly QaFailure[]
 }
 
 /**
  * Lists the paths a sitemap names.
  *
- * The runner calls it on the deployed site's `sitemap.xml`. Each address is read as a path on the site that is
- * checked, whichever host the sitemap writes into it.
+ * The runner and the release gate call it on the sitemap of a local hosted build ({@link readBuildSitemap}). Each
+ * address is read as a path, whichever host the sitemap writes into it (the hosted build writes an example host).
  *
  * @param xml - The sitemap's text.
  * @returns Each address as its path with its query, in the order the sitemap has them.
@@ -265,8 +196,8 @@ export function sitemapPaths(xml: string): string[] {
  * Makes the list of every address the QA opens: the sitemap's and the specimen pages', each once, in one fixed order,
  * so that every shard of a run sees the same list.
  *
- * @param sitemap - The paths the deployed sitemap names.
- * @param specimens - The paths of the specimen pages of the commit's variants.
+ * @param sitemap - The paths the build's sitemap names.
+ * @param specimens - The paths of the specimen pages of the checkout's variants.
  * @returns The addresses, sorted.
  *
  * @example
@@ -341,34 +272,107 @@ export function parseShard(text: string): { index: number; count: number } {
   }
 }
 
-/** What a run of the production QA was asked: where, which engines, which share, where to write, how fast. */
+/**
+ * The port Page QA serves this checkout's build on, apart from the end-to-end suite's 8821, the recording's 8823 and the
+ * walker's 8824.
+ */
+const QA_PORT = 8825
+
+/** The sitemap of the hosted build (`pnpm build:hosted`), which only a build with a base address writes. */
+export const HOSTED_BUILD_SITEMAP = '.hosted-build/dist/sitemap.xml'
+
+/** The host of the deployed site, which Page QA never asks for a page. */
+const DEPLOYED_HOST = new URL(PRODUCTION_ADDRESS).host
+
+/** The hosts of this machine, the only ones a server given to Page QA may stand on. */
+const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '[::1]']
+
+/**
+ * Says why Page QA does not open a server it was given: the deployed site, where each request is billed, or any host
+ * that is not this machine. Page QA judges a local build of the commit, which holds the same pages at no request.
+ *
+ * {@link parseQaOptions} asks it of `--origin`, before any request is made.
+ *
+ * @param origin - The server Page QA was given.
+ * @returns The sentence that refuses it, or `undefined` for a server of this machine.
+ *
+ * @example
+ * ```ts
+ * originProblem('http://127.0.0.1:9300') // => undefined
+ * originProblem('https://design-world-two.vercel.app') // => 'Page QA opens a local build only: https://design-world-two.vercel.app is the deployed site, …'
+ * ```
+ */
+export function originProblem(origin: string): string | undefined {
+  const leaveItOut =
+    "Leave --origin out, and Page QA serves this checkout's build itself."
+  // An origin that is no address names no server at all
+  if (!URL.canParse(origin)) {
+    return `"${origin}" is no address. ${leaveItOut}`
+  }
+  const { host, hostname } = new URL(origin)
+  // The deployed site bills every request, and judges nothing a local build of the commit does not
+  if (host === DEPLOYED_HOST) {
+    return `Page QA opens a local build only: ${origin} is the deployed site, and each request to it is billed (over 40 dollars by 2026-12-15). ${leaveItOut}`
+  }
+  // Any other host is another machine's, a preview deployment's among them
+  if (!LOOPBACK_HOSTS.includes(hostname)) {
+    return `Page QA opens a local build only: ${origin} is no address of this machine. ${leaveItOut}`
+  }
+  return undefined
+}
+
+/**
+ * Says what is wrong with a request that a page of the local build made to the deployed site, which Page QA aborts so
+ * that no run leaves a billed request behind.
+ *
+ * The runner asks it of every request of every page it opens, and fails the page on a sentence.
+ *
+ * @param address - The address the page asked for.
+ * @returns The sentence that names the request, or `undefined` for a request to any other host.
+ *
+ * @example
+ * ```ts
+ * deployedSiteRequestProblem('http://127.0.0.1:8825/atlas') // => undefined
+ * deployedSiteRequestProblem('https://design-world-two.vercel.app/og/atlas.png') // => 'The page asked the deployed site for https://design-world-two.vercel.app/og/atlas.png: …'
+ * ```
+ */
+export function deployedSiteRequestProblem(
+  address: string,
+): string | undefined {
+  // A request to any host but the deployed site's is the page's own business
+  if (!URL.canParse(address) || new URL(address).host !== DEPLOYED_HOST) {
+    return undefined
+  }
+  return `The page asked the deployed site for ${address}: Page QA aborted it, since each request there is billed. A local build asks its own server.`
+}
+
+/** What a run of Page QA was asked: where, which engines, which share, where to write, how fast. */
 export interface QaOptions {
-  /** The site to open, without a closing slash. */
-  readonly origin: string
-  /** The engines to open every address in; `null` for the engines of the run's scope ({@link QA_SCOPE_BROWSERS}). */
-  readonly engines: readonly QaEngine[] | null
+  /** A server of this machine to open, without a closing slash; `null` for one the run starts itself. */
+  readonly origin: string | null
+  /** The port of the server the run starts itself. */
+  readonly port: number
+  /** The engines to open every address in. */
+  readonly engines: readonly QaEngine[]
   /** The share of the addresses this run opens. */
   readonly shard: { readonly index: number; readonly count: number }
+  /** The sitemap of the hosted build, which lists the pages to open. */
+  readonly sitemap: string
   /** The file the result is written to. */
   readonly out: string
   /** How many pages one engine has open at once. */
   readonly concurrency: number
-  /** How long the run waits for the deployed site to hold every page of the commit, in minutes. */
-  readonly waitMinutes: number
-  /** The commit the deployment is of, or `null` when not told. */
-  readonly commit: string | null
-  /** The file of the plan the run follows (`pnpm qa:plan`), or `null` for a run of the whole sitemap. */
-  readonly plan: string | null
 }
 
 /**
- * Reads the command line of `pnpm qa:production`: `--engine` (once for each engine; the scope's without it), `--shard
- * n/m` (1/1), `--origin` (the production site), `--out` (`.qa-production/result.json`), `--concurrency` (2),
- * `--wait-minutes` (0), `--commit` and `--plan` (a plan file; the whole sitemap without one).
+ * Reads the command line of `pnpm qa:pages`: `--engine` (once for each engine; all three without it), `--shard n/m`
+ * (1/1), `--port` (8825), `--origin` (none: the run serves this checkout's `dist/` itself; given, a server of this
+ * machine), `--sitemap` ({@link HOSTED_BUILD_SITEMAP}), `--out` (`.qa-pages/result.json`) and `--concurrency` (2).
  *
  * @param argv - The arguments after the script's name.
  * @returns The options.
- * @throws When an option is unknown, an engine is none of the three, or a number is not a whole number.
+ * @throws When an option is unknown, an engine is none of the three, a number is not a whole number, or the origin is
+ * not a server of this machine ({@link originProblem}).
  *
  * @example
  * ```ts
@@ -381,73 +385,138 @@ export function parseQaOptions(argv: readonly string[]): QaOptions {
     options: {
       engine: { type: 'string', multiple: true },
       shard: { type: 'string', default: '1/1' },
-      origin: { type: 'string', default: PRODUCTION_ADDRESS },
-      out: { type: 'string', default: '.qa-production/result.json' },
+      port: { type: 'string', default: String(QA_PORT) },
+      origin: { type: 'string' },
+      sitemap: { type: 'string', default: HOSTED_BUILD_SITEMAP },
+      out: { type: 'string', default: '.qa-pages/result.json' },
       concurrency: { type: 'string', default: '2' },
-      'wait-minutes': { type: 'string', default: '0' },
-      commit: { type: 'string' },
-      plan: { type: 'string' },
     },
     strict: true,
   })
+  const origin = values.origin?.replace(/\/+$/u, '') ?? null
+  const refusal = origin === null ? undefined : originProblem(origin)
+  // A server that is not this machine's is refused before any request is made
+  if (refusal !== undefined) {
+    throw new Error(refusal)
+  }
   return {
-    origin: values.origin.replace(/\/+$/u, ''),
+    origin,
+    port: z.coerce.number().int().positive().parse(values.port),
     engines:
       values.engine === undefined
-        ? null
+        ? QA_ENGINES
         : z.array(z.enum(QA_ENGINES)).min(1).parse(values.engine),
     shard: parseShard(values.shard),
+    sitemap: values.sitemap,
     out: values.out,
     concurrency: z.coerce.number().int().positive().parse(values.concurrency),
-    waitMinutes: z.coerce.number().int().min(0).parse(values['wait-minutes']),
-    commit: values.commit ?? null,
-    plan: values.plan ?? null,
   }
 }
 
 /**
- * Lists the pages of a commit that the deployed site does not have in its sitemap: a deployment older than the commit.
+ * Lists the pages of the checkout that a build's sitemap does not have: a build older than the checkout.
  *
- * The runner waits and asks again while it finds any, and fails the run when the time is out.
- *
- * @param deployed - The paths the deployed sitemap names.
- * @param expected - The paths of the commit's entries and decisions.
+ * @param built - The paths the build's sitemap names.
+ * @param expected - The paths of the checkout's entries and decisions.
  * @returns The expected paths the sitemap lacks, sorted.
  *
  * @example
  * ```ts
- * pagesMissingFromDeploy(['/a'], ['/a', '/b']) // => ['/b']
+ * pagesMissingFromBuild(['/a'], ['/a', '/b']) // => ['/b']
  * ```
  */
-export function pagesMissingFromDeploy(
-  deployed: readonly string[],
+export function pagesMissingFromBuild(
+  built: readonly string[],
   expected: readonly string[],
 ): string[] {
-  const known = new Set(deployed)
+  const known = new Set(built)
   return expected.filter((path) => !known.has(path)).toSorted()
 }
 
 /**
- * Says what is wrong with a deployed site that lacks pages of the commit it should serve.
+ * Says what is wrong with a build whose sitemap lacks pages of the checkout.
  *
- * @param missing - The paths {@link pagesMissingFromDeploy} found.
+ * @param missing - The paths {@link pagesMissingFromBuild} found.
  * @returns One sentence, or none when nothing is missing.
  *
  * @example
  * ```ts
- * staleDeployProblems(['/atlas/color/hue']) // => ['The deployed site lacks 1 page of this commit (/atlas/color/hue): it is older than the commit.']
+ * staleBuildProblems(['/atlas/color/hue']) // => ["The build's sitemap lacks 1 page of this checkout (/atlas/color/hue): it is older than the checkout; build again (pnpm build:e2e)."]
  * ```
  */
-export function staleDeployProblems(missing: readonly string[]): string[] {
-  // A deployment with every page of the commit is the commit's
+export function staleBuildProblems(missing: readonly string[]): string[] {
+  // A build with every page of the checkout is the checkout's
   if (missing.length === 0) {
     return []
   }
   const shown = missing.slice(0, 5).join(', ')
   const rest = missing.length > 5 ? ` and ${missing.length - 5} more` : ''
   return [
-    `The deployed site lacks ${missing.length} ${missing.length === 1 ? 'page' : 'pages'} of this commit (${shown}${rest}): it is older than the commit.`,
+    `The build's sitemap lacks ${missing.length} ${missing.length === 1 ? 'page' : 'pages'} of this checkout (${shown}${rest}): it is older than the checkout; build again (pnpm build:e2e).`,
   ]
+}
+
+/**
+ * Reads the text of a build's sitemap: the paths it names, and what is wrong with a sitemap that is missing or lacks
+ * pages of the checkout.
+ *
+ * @param text - The sitemap's text, or `undefined` when the file is not there.
+ * @param file - The sitemap's path, which a missing file's sentence names.
+ * @param expected - The paths of the checkout's entries and decisions.
+ * @returns The sitemap's paths, and the problems; none when the build holds every page of the checkout.
+ *
+ * @example
+ * ```ts
+ * sitemapReading('<loc>https://example.org/a</loc>', HOSTED_BUILD_SITEMAP, ['/a']) // => { paths: ['/a'], problems: [] }
+ * ```
+ */
+export function sitemapReading(
+  text: string | undefined,
+  file: string,
+  expected: readonly string[],
+): { paths: string[]; problems: string[] } {
+  // A build with no sitemap lists nothing to open
+  if (text === undefined) {
+    return {
+      paths: [],
+      problems: [
+        `There is no sitemap at ${file}: make the hosted build of this checkout first (pnpm build:hosted; pnpm build:e2e makes it with the build Page QA serves).`,
+      ],
+    }
+  }
+  const paths = sitemapPaths(text)
+  return {
+    paths,
+    problems: staleBuildProblems(pagesMissingFromBuild(paths, expected)),
+  }
+}
+
+/**
+ * Reads the sitemap of a local hosted build from its file ({@link sitemapReading}). The deployed site's sitemap is
+ * never asked for: it bills the request, and the hosted build of the commit holds the same paths. A hosted build left
+ * from an older tree passes as long as it lacks no page of the checkout; `pnpm build:e2e` makes it with `dist/` in one
+ * command, so that the two are of one tree.
+ *
+ * Page QA's runner reads the pages to open from it, and `pnpm qa:release <N> --round` the round's pages.
+ *
+ * @param file - The sitemap's path, from the project's root.
+ * @param expected - The paths of the checkout's entries and decisions.
+ * @returns The sitemap's paths, and the problems; none when the build holds every page of the checkout.
+ *
+ * @example
+ * ```ts
+ * readBuildSitemap(HOSTED_BUILD_SITEMAP, ['/atlas/components/drawer']).problems // => []
+ * ```
+ */
+export function readBuildSitemap(
+  file: string,
+  expected: readonly string[],
+): { paths: string[]; problems: string[] } {
+  return sitemapReading(
+    existsSync(file) ? readFileSync(file, 'utf8') : undefined,
+    file,
+    expected,
+  )
 }
 
 /**
@@ -510,67 +579,6 @@ export function unreadablePage(
   }
 }
 
-/** What the deployed site answered when its sitemap was asked for. */
-interface SitemapAnswer {
-  /** The answer's status; `null` when nothing answered. */
-  readonly status: number | null
-  /** The answer's text. */
-  readonly text: string
-}
-
-/**
- * Asks the deployed site for its sitemap.
- *
- * The runner and the plan job call it.
- *
- * @param origin - The site.
- * @returns What it answered; no status when nothing answered.
- *
- * @example
- * ```ts
- * (await askForSitemap('https://design-world-two.vercel.app')).status // => 200
- * ```
- */
-export async function askForSitemap(origin: string): Promise<SitemapAnswer> {
-  const answer = await fetch(`${origin}/sitemap.xml`).catch(() => null)
-  return answer === null
-    ? { status: null, text: '' }
-    : { status: answer.status, text: await answer.text() }
-}
-
-/**
- * Reads the deployed site's answer for its sitemap: the paths it names, and what is wrong with a sitemap that is
- * missing or lacks pages of the commit.
- *
- * @param answer - What the site answered.
- * @param expected - The paths of the commit's entries and decisions.
- * @returns The sitemap's paths, and the problems; none when the deployment holds every page of the commit.
- *
- * @example
- * ```ts
- * sitemapReading({ status: 200, text: '<loc>https://example.org/a</loc>' }, ['/a']) // => { paths: ['/a'], problems: [] }
- * ```
- */
-export function sitemapReading(
-  answer: SitemapAnswer,
-  expected: readonly string[],
-): { paths: string[]; problems: string[] } {
-  // A sitemap that is not there lists nothing to open
-  if (answer.status !== 200) {
-    return {
-      paths: [],
-      problems: [
-        `The sitemap answered ${answer.status ?? 'nothing'}, not 200.`,
-      ],
-    }
-  }
-  const paths = sitemapPaths(answer.text)
-  return {
-    paths,
-    problems: staleDeployProblems(pagesMissingFromDeploy(paths, expected)),
-  }
-}
-
 /**
  * Says whether a run is sound and what to print of it: one line for a sound run, each problem for any other.
  *
@@ -602,8 +610,8 @@ export function runVerdict(result: QaResult): {
 
 /**
  * Decides what a second look at a page that failed once says: a fault that is there again is a fault, and one that is
- * gone was a moment of the host (a deployment that swapped the page's files while it loaded, a network that dropped a
- * file), which the run lists as flaky and does not fail on.
+ * gone was a moment of the machine (a browser or a server that a load slowed past a limit), which the run lists as
+ * flaky and does not fail on.
  *
  * The runner calls it for each page that had a problem at its first look.
  *
@@ -628,7 +636,7 @@ export function judgeSecondLook(
 }
 
 /**
- * The answer of a host to a browser that holds the page already and asks whether it has changed: it has not, and the
+ * The answer of a server to a browser that holds the page already and asks whether it has changed: it has not, and the
  * browser shows the copy it holds.
  */
 const NOT_MODIFIED_STATUS = 304
@@ -640,10 +648,10 @@ type PageLook = 'first' | 'second'
  * Says what is wrong with one page as the QA read it: an answer that is not 200, a page wider than the window (with the
  * element that reaches furthest), a console error or a page error.
  *
- * At the second look an answer of 304 is the page's own too: Firefox asks the host again for a page it has just loaded
- * and is told that the page has not changed (Chromium and WebKit load it anew and get 200), so a second look that read
- * 304 as a fault could never come back clean there, and a moment of the host failed the run in Firefox alone. A first
- * look holds no copy, so a 304 there is a fault.
+ * At the second look an answer of 304 is the page's own too: Firefox asks the server again for a page it has just
+ * loaded and is told that the page has not changed (Chromium and WebKit load it anew and get 200), so a second look
+ * that read 304 as a fault could never come back clean there, and a moment of the machine failed the run in Firefox
+ * alone. A first look holds no copy, so a 304 there is a fault.
  *
  * The runner calls it for each page in each window of each engine, and again with `'second'` for a page that had a
  * problem ({@link judgeSecondLook}).
@@ -703,7 +711,7 @@ export function expectedLoads(result: {
  * Lists everything that fails a result: the problems of the run itself, loads that were never made, and each failing
  * page.
  *
- * @param result - A result, of one shard or merged.
+ * @param result - A result of a run or of one share.
  * @returns One sentence for each; none when the run passes.
  *
  * @example
@@ -725,86 +733,6 @@ export function resultProblems(result: QaResult): string[] {
       ),
     ),
   ]
-}
-
-/**
- * Puts the results of the shards of a run together: one result of the whole run, which also says which shards did not
- * report. The run's engines and windows are those its scope asks for ({@link QA_SCOPE_BROWSERS}), not those the
- * results name, so that an engine whose every job died is missed and a load that was never made is counted.
- *
- * The report step calls it on the files the page jobs uploaded. A job that failed before it wrote its file is a hole,
- * and a hole fails the run.
- *
- * @param results - The results of the shards that reported.
- * @param run - The run's scope, and the origin and the commit to name when no shard reported at all.
- * @returns The merged result.
- *
- * @example
- * ```ts
- * mergeQaResults([chromiumOne, chromiumTwo], { origin: 'https://example.org', commit: null, scope: 'changed' }).shard // => { index: 1, count: 1 }
- * ```
- */
-export function mergeQaResults(
-  results: readonly QaResult[],
-  run: {
-    readonly origin: string
-    readonly commit: string | null
-    readonly scope: QaScope
-  },
-): QaResult {
-  const { engines, windows } = QA_SCOPE_BROWSERS[run.scope]
-  const [first] = results
-  // No shard reported: the run is a hole, and says so
-  if (first === undefined) {
-    return {
-      origin: run.origin,
-      commit: run.commit,
-      shard: { index: 1, count: 1 },
-      engines: [...engines],
-      windows: [...windows],
-      addresses: 0,
-      checked: 0,
-      seconds: 0,
-      problems: ['No page job reported a result.'],
-      failures: [],
-      flaky: [],
-    }
-  }
-  const shardCount = first.shard.count
-  const shardsOf = (engine: QaEngine): QaResult[] =>
-    results.filter(
-      (result) =>
-        result.engines.includes(engine) && result.shard.count === shardCount,
-    )
-  // A shard of an engine of the scope that no result holds did not report
-  const missing = engines.flatMap((engine) =>
-    Array.from({ length: shardCount }, (_unused, position) => position + 1)
-      .filter(
-        (index) =>
-          !shardsOf(engine).some((result) => result.shard.index === index),
-      )
-      .map((index) => `${engine} shard ${index}/${shardCount} did not report.`),
-  )
-  return {
-    origin: first.origin,
-    commit: first.commit,
-    shard: { index: 1, count: 1 },
-    engines: [...engines],
-    windows: [...windows],
-    // Every engine opens the same addresses: the most any engine's shards add up to is the run's whole list
-    addresses: Math.max(
-      ...engines.map((engine) =>
-        shardsOf(engine).reduce((sum, result) => sum + result.addresses, 0),
-      ),
-    ),
-    checked: results.reduce((sum, result) => sum + result.checked, 0),
-    seconds: Math.max(...results.map((result) => result.seconds)),
-    problems: [
-      ...new Set([...results.flatMap((result) => result.problems), ...missing]),
-    ],
-    failures: results.flatMap((result) => result.failures),
-    flaky: results.flatMap((result) => result.flaky),
-  }
 }
 
 /**

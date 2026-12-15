@@ -13,7 +13,7 @@ interface PageOverflow {
  * Measures how far the page it runs in reaches past its window, and names what reaches furthest.
  *
  * It is a function that runs in the browser's page, and so it uses nothing outside itself: the end-to-end specs
- * (`tests/site/phone-overflow.spec.ts`) and the production QA (`scripts/qa-production.ts`) hand it to `page.evaluate`.
+ * (`tests/site/phone-overflow.spec.ts`) and Page QA (`scripts/qa-pages.ts`) hand it to `page.evaluate`.
  * A page is a phone's when its window is 390 px wide with a touch screen (`isMobile`, `hasTouch`), where a link that is
  * made a 44 px target (`display: inline-flex`) shows what a desktop window of the same width hides.
  *

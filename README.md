@@ -38,11 +38,11 @@ pnpm search:dev:prune # take from the development sets the questions that nearly
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm sources:ledger   # on the owner's machine: walk the tried ideas, hash every file, and check each file and session has a row in the ledger
 pnpm sources:links    # check every distinct external source URL (read, see, galleries, picks' findIn); a bot wall's challenge passes unread, named in the log, only on a host BOT_WALL_HOSTS names (weekly in CI)
-pnpm live             # ask the production site what it answers (the Live workflow runs it after each production deployment)
-pnpm qa:production    # open every page of the deployed site in three engines in four windows, 768 px both ways (the whole sitemap, weekly in CI; after each production deploy a workflow opens a plan of it in Chromium at 390 and 1280 px)
-pnpm qa:record 73 review.json  # record the visual review of merged pull request 73
-pnpm qa:release 3     # the gate before version 3's tag: visual reviews recorded, fixes merged, every workflow green on main, no open issue
-pnpm qa:release 3 --round  # the pages of version 3's round (PR_CYCLE.md, step 8), one to a line
+pnpm live             # ask the production site what it answers: six requests, the only ones any command makes to it (the Live workflow runs it after each production deployment)
+pnpm qa:pages         # after pnpm build:e2e: Page QA, every page of a local build in three engines in four windows, 768 px both ways (weekly in CI); it asks the deployed site for nothing
+pnpm qa:plan          # whether this branch changes what a page shows, and the pages its design review opens on a local build
+pnpm qa:release 3     # the gate before version 3's tag: fixes merged, every workflow green on main, no open issue
+pnpm qa:release 3 --round  # after pnpm build:hosted: the pages of version 3's round (PR_CYCLE.md, step 8), one to a line
 ```
 
 Run by hand, `pnpm preview` serves at `http://localhost:4321`, which answers on `localhost` and not on `127.0.0.1`.
@@ -629,30 +629,31 @@ firefox webkit`.
 
 ## The PR cycle
 
-Every pull request follows `PR_CYCLE.md`: `/spec` files the issue, `/pstack:poteto-mode` implements it from
-`DESIGN.md`, `/gstack-ship` opens the pull request that closes the issue, with its checklist
-(`.github/pull_request_template.md`) and screenshots at 390, 768 and 1280 px; then merge once every check of its CI is
-green ("The branch rule of main") and the diff is read; then the production QA after the deploy. It has two halves. The mechanical half is `pnpm qa:production`: it opens every address of the deployed sitemap
-and every specimen page in Chromium, Firefox and WebKit in four windows (390 px as a phone, 768 px as a tablet and as a
-narrow desktop window with a mouse, 1280 px), and fails on an answer that is not 200, horizontal overflow, a console
-error or a page error. The production QA runs no axe (#794). Production is this project's staging, so the
-Production QA workflow (`.github/workflows/production-qa.yml`) runs after the merge and no pull request waits for it: on
-each production deploy it opens the pages the merge changed and a fixed sample in Chromium alone, as a phone (390 px)
-and a laptop (1280 px), and once a week (and when started by hand, before a version) the whole sitemap in the three
-engines and the four windows. Each page it opens is a request Vercel bills, and how a page draws in each engine at each
-width is the commit's HTML and CSS, which E2E reads on the runner before the merge. It
-comments the result on the pull request that was merged and labels it `qa: visual pending` when the merge changed what
-a page shows. The visual half is the four
-reviews of the deployed pages, recorded as one comment on the pull request (`pnpm qa:record`), which takes the label
-off. A finding that is a class of fault changes `DESIGN.md` in the pull request that fixes it. Before a version's tag,
-`pnpm qa:release <version>` fails while a merged pull request still carries the label, the version's file
-`reviews/v<N>.json` has an open finding or a `fixedBy` that is no merged pull request, a workflow of
-`.github/workflows/` is not green on `main` (the eight of the merge queue by their runs of `main`'s head, the others by
-their newest run on `main`; the daily whole run of E2E and the weekly whole run of Production QA count on their
-own, and the weekly runs of Production QA's whole sitemap and of the link check must be 7 days old at most), an
-issue is open, the version's file lacks a page of its round (`pnpm qa:release <version> --round` lists them), or
-`main`'s head does not follow the round's commit and Production QA's newest whole run with the version's record alone
-between them (`PR_CYCLE.md`, step 8). It cannot see `pnpm verify`, and says so.
+Every pull request follows `PR_CYCLE.md`, a chain of skills: `/spec` files the issue, the plan reviews read it
+(`/plan-eng-review` always, the others where their rule holds), `/pstack:poteto-mode` implements it from `DESIGN.md`,
+the reviews of a local build judge the branch (`/design-review` on the pages `pnpm qa:plan` lists when the branch
+changes what a page shows, `/open-code-review-delegate`, `/qa`), `/gstack-ship` opens the pull request that closes the
+issue, with its checklist (`.github/pull_request_template.md`) and screenshots at 390, 768 and 1280 px, and
+`coderabbit-resolver` answers the bot; then merge once every check of its CI is green ("The branch rule of main") and
+the diff is read. Every review reads a local build of the commit, never the deployed site: each request to it is billed
+(over 40 dollars by 2026-12-15), and nothing judges the deployed pages after a merge. A finding that is a class of fault
+changes `DESIGN.md` in the pull request that fixes it.
+
+Page QA is the mechanical check of every page: `pnpm qa:pages`, after `pnpm build:e2e`, serves the build on its own
+port and opens every address of the hosted build's sitemap and every specimen page in Chromium, Firefox and WebKit in
+four windows (390 px as a phone, 768 px as a tablet and as a narrow desktop window with a mouse, 1280 px), and fails on
+an answer that is not 200, horizontal overflow, a console error or a page error. It runs no axe (#794). It asks the
+deployed site for nothing: its `--origin` takes a server of this machine alone, and a page's request to the deployed
+site fails the page. The Page QA workflow (`.github/workflows/page-qa.yml`) builds the commit once and runs it once a
+week and when started by hand, before a version.
+
+Before a version's tag, `pnpm qa:release <version>` fails while the version's file `reviews/v<N>.json` has an open
+finding or a `fixedBy` that is no merged pull request, a workflow of `.github/workflows/` is not green on `main` (the
+eight of the merge queue by their runs of `main`'s head, the others by their newest run on `main`; the daily whole run of
+E2E counts on its own, and the newest runs of Page QA and of the link check must be 7 days old at most), an issue is
+open, the version's file lacks a page of its round (`pnpm qa:release <version> --round` lists them, from the sitemap of
+the local hosted build), or `main`'s head does not follow the round's commit and Page QA's newest run with the version's
+record alone between them (`PR_CYCLE.md`, step 8). It cannot see `pnpm verify`, and says so.
 
 ## The branch rule of main
 
@@ -678,12 +679,12 @@ merge past it, an administrator neither. A required check matches a job by its n
 
 A job of shards is required through the job that stands for it (`Report`, `Unit tests`): a shard's own name holds the
 number of shards, which changes when the tests are dealt out anew. `Fallow analyses (report only)` judges nothing, so it
-is not required. `PR_CYCLE.md` (step 4) holds the same table, and `ci-workflows.test.ts` fails when the two differ, when
+is not required. `PR_CYCLE.md` (step 6) holds the same table, and `ci-workflows.test.ts` fails when the two differ, when
 a name is not the name of exactly one job a pull request runs, or when a job a pull request runs is neither required,
 nor needed by a required job, nor report only. A pull request that renames, adds or removes a required job changes both
 tables, and the branch rule on GitHub with them. A new check goes into the rule after the merge. A check that is renamed
 or removed changes in the rule just before the merge, because the rule would otherwise wait for a check that the pull
-request no longer runs. The production QA still judges the deployed pages after the merge.
+request no longer runs.
 
 ### The merge queue
 
@@ -694,11 +695,11 @@ more on top of `main` and of the pull requests ahead of it, as a merge group, an
 longer asks for it.
 
 - An agent puts a pull request in the queue with `gh pr merge <number> --auto` once its checks are green, or before,
-  and names no merge method (`PR_CYCLE.md`, step 4, which also says what a failed group means).
-- The queue squashes each pull request into one commit, as every commit of `main` is; merges one pull request at a time,
-  since Production QA plans, reports and labels the pull request of the commit that Vercel deployed and a group of two
-  would land as one push; builds two groups at once, since one group's CI is about 60 jobs, the 60 the account runs at
-  once; asks every group to be green, not only the last; and waits 120 minutes for a check to report.
+  and names no merge method (`PR_CYCLE.md`, step 6, which also says what a failed group means).
+- The queue squashes each pull request into one commit, as every commit of `main` is; merges one pull request at a time
+  (chosen when Production QA, gone since 2026-12-15, reported to the pull request of each deployed commit); builds two
+  groups at once, since one group's CI is about 60 jobs, the 60 the account runs at once; asks every group to be green,
+  not only the last; and waits 120 minutes for a check to report.
 - Every workflow of a required check runs on `merge_group`, on the group's branch (`gh-readonly-queue/main/pr-<n>-<base>`),
   whose concurrency group no other run shares (`ci-workflows.test.ts`). The report-only fallow job skips a group.
 - The queue moves `main` to the commit of the group it tested, and the push of that commit runs no workflow (#728): the
@@ -708,7 +709,7 @@ longer asks for it.
   going. No commit reaches
   `main` another way: the branch rule asks every commit for the twelve checks and lets nobody past it, an administrator
   neither, and the queue's ruleset has no bypass; a commit that got in anyway would have no run of Build, Format, Lint,
-  Test, TypeCheck or Walk, which run on nothing else, and the gate would fail. Production QA starts from the status Vercel gives the production deployment of a commit of `main`.
+  Test, TypeCheck or Walk, which run on nothing else, and the gate would fail. No review starts from a deploy.
 - A group that the queue removes loses its branch, and GitHub calls off none of its runs (#727): `merge_group` has one
   activity type, `checks_requested`, so no workflow is told that its group left. The E2E workflow's job
   `Watch the merge group`, in a group's run alone, asks once a minute whether the group's branch still stands
@@ -744,7 +745,7 @@ The site is deployed on Vercel, at https://design-world-two.vercel.app: the proj
 Vercel deploys: `git.deploymentEnabled` in `vercel.json` turns every branch off (`"**": false`, a minimatch pattern that
 crosses the `/` of `fix/…` and `gh-readonly-queue/main/…`) and `main` on (`"main": true`; a branch that matches a rule
 of `true` is deployed, Vercel's documentation, "Git Configuration"). A pull request is judged by CI on the runner and by
-the production QA after its merge, and nobody opened a preview, which cost about two builds of three (#793). The merge
+its reviews of a local build before its merge, and nobody opened a preview, which cost about two builds of three (#793). The merge
 queue's branches were off before (#699): Vercel deploys no commit twice, and the queue moves `main` to the commit of the
 group it tested, so a preview of the group would leave `main` with no production build. `ci-workflows.test.ts` reads
 the rule with Node's `path.matchesGlob` and holds `main` on and every other branch off. Vercel's settings are in its
@@ -756,7 +757,8 @@ Vercel reports each deployment as a status of its commit, and the Live workflow 
 asks the production site what it answers (`pnpm live`; `scripts/live-site.ts`), for a commit of `main` alone. The
 production site must give its home page and its licence page under their titles, hold nothing at an address nobody
 wrote, send a specimen page's address with `frame-ancestors 'self'`, and serve the search meaning files within their
-budgets.
+budgets. These six requests are all that any workflow, script or step asks the deployed site, and they review no page:
+every review reads a local build, since each request to the deployed site is billed (`PR_CYCLE.md`).
 
 ## Licence
 

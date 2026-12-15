@@ -77,6 +77,13 @@ baseline, no suppression, no skipped test). A check that does not serve the purp
 request whose issue names the purpose as the reason. The prompt's own line stays as it is: "残す check は弱めない", a
 check that stays is never weakened.
 
+Amended on 2026-12-15 at the owner's request:
+"VercelのCDN料金が40ドルを超えたので、Productionレビューは中止し、ローカルホストでのデザインレビューに着替えてください。"
+Every review reads a local build of the commit, never the deployed site, which bills each request. The Proof's "本番の
+sitemap の全 URL が 200" is checked by Page QA on a local build of the commit production serves, every address of its
+sitemap, at no request to the host; `pnpm live` still asks the host whether it serves (`PR_CYCLE.md`). The prompt's own
+lines stay as they are.
+
 ```text
 design-world を「よく見るアレの名前が全部わかる辞典」として v99 まで作り切って、毎 version 本番に出せ。
 次の一切れではない。

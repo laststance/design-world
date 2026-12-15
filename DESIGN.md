@@ -2181,7 +2181,7 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   on arrival and its key said "Press Place order above to watch the send" while the button was dimmed and then gone
   (`pr245-wd-2`). It arrives with the button lit and the status line empty (`stillState: "closed"`), the run is one press
   away and a named, pinned state of the key, and `?state=open` still gives the run. Proof: `tests/site/found-forms-b.spec.ts`.
-- **A popup that a specimen draws inside its page is positioned fixed** (the production QA of
+- **A popup that a specimen draws inside its page is positioned fixed** (found by the production QA, now Page QA, on
   `donut-chart--palette-menu-with-ramps`). It takes `positionMethod="fixed"`: its first position is read before its
   offset parent is known, and WebKit keeps the sideways scroll that the first position made (40px at 768 and 1280) after
   the popup has settled. Proof: `tests/site/found-search.spec.ts` (no sideways scroll).
@@ -3332,28 +3332,29 @@ six words, naming the file and the words. Why: the same reader found 286 stretch
 2026-12-12, captions that told the term in the page's sentences and one gradient copied from the page's example (#863).
 
 A Read line says what to find there, quoting a name or two of its thing at most: `lib/read-lines.test.ts` fails on a
-line under Read or See that holds three names or more of the entry's thing besides its title (its other names, its
-kinds and the names of the inventory row that leads to it, a plural counting as its singular), naming the file and
-the names (#660: 39 lines held three to five, which the run check could not see, since vocab.design tags each name with
-its source). Write from the facts of the thing (its other sources and its specimen), never from a source's sentence,
-and reword a run of common words that happens to match too. A text retold from a source is a source's text with its
-words swapped, sentence by sentence, in the source's order: Neobrutalism's Used for once made a source's three points
-in its order (the hard shadow, a look that takes few rules to build, every block equally loud so that size must lead)
-with each sentence reworded, and no run of six words matched. A text of the site's own picks its points from the facts
-and the specimen, in an order of its own (#661). No check measures it: matching each sentence of a Used for to the
-cited page's sentence with the most content words in common, and counting the sentences that follow the page's order,
-flagged 31 and 6 other entries at three and four words in common and none of the three texts the reviewers found
-retold, and 76 entries at two, one of the three among them, so the rule is held by the reviews of the deployed pages. Every live entry also names two sources or more under Read that the weekly link
-check reads (`READ_SOURCES_PER_ENTRY` of `lib/source-links.ts`): a source behind a bot wall is not read, so it vouches
-for nothing the run can see, and the run fails on an entry short of two, naming its file and each source with its
-verdict (#822). A source whose own host stops answering gives way to another page that names the thing, opened and read
-before it is cited. The Internet Archive's copy is no such page, under Read or under See, since the run reads both and
-fails on a link it cannot read: `web.archive.org` answered GitHub's runner with 429, a limit of its rate, on every try
-of run 48945554486 (#849: Olia Lialina's essay on the vernacular web, whose host timed out from 2026-12-12, gave way to
-Tatjana Seitz's essay of the Institute of Network Cultures). A host that does not answer, or answers 429, is no bot
-wall and never goes into `BOT_WALL_HOSTS`; a host whose challenge a run met goes in with that day (#867: Blender's
-manual), and `lib/source-links.test.ts` fails when the hosts of the list would leave a live entry with fewer than two
-pages under Read off them.
+line under Read or See that holds three names or more of the entry's thing besides its title (its other names, its kinds
+and the names of the inventory row that leads to it, a plural counting as its singular), naming the file and the names
+(#660: 39 lines held three to five, which the run check could not see, since vocab.design tags each name with its
+source). Write from the facts of the thing (its other sources and its specimen), never from a source's sentence, and
+reword a run of common words that happens to match too. A text retold from a source is a source's text with its words
+swapped, sentence by sentence, in the source's order: Neobrutalism's Used for once made a source's three points in its
+order (the hard shadow, a look that takes few rules to build, every block equally loud so that size must lead) with each
+sentence reworded, and no run of six words matched. A text of the site's own picks its points from the facts and the
+specimen, in an order of its own (#661). No check measures it: matching each sentence of a Used for to the cited page's
+sentence with the most content words in common, and counting the sentences that follow the page's order, flagged 31 and
+6 other entries at three and four words in common and none of the three texts the reviewers found retold, and 76 entries
+at two, one of the three among them, so the rule is held by the reviews of the pages, on a local build (`PR_CYCLE.md`).
+Every live entry also names two sources or more under Read that the weekly link check reads (`READ_SOURCES_PER_ENTRY` of
+`lib/source-links.ts`): a source behind a bot wall is not read, so it vouches for nothing the run can see, and the run
+fails on an entry short of two, naming its file and each source with its verdict (#822). A source whose own host stops
+answering gives way to another page that names the thing, opened and read before it is cited. The Internet Archive's
+copy is no such page, under Read or under See, since the run reads both and fails on a link it cannot read:
+`web.archive.org` answered GitHub's runner with 429, a limit of its rate, on every try of run 48945554486 (#849: Olia
+Lialina's essay on the vernacular web, whose host timed out from 2026-12-12, gave way to Tatjana Seitz's essay of the
+Institute of Network Cultures). A host that does not answer, or answers 429, is no bot wall and never goes into
+`BOT_WALL_HOSTS`; a host whose challenge a run met goes in with that day (#867: Blender's manual), and
+`lib/source-links.test.ts` fails when the hosts of the list would leave a live entry with fewer than two pages under
+Read off them.
 
 And one of names: **a name leads to one thing**. An other name ("Also called") is never the name of another entry, in
 any letters, spaces or hyphens or as its plural (`DW1209`, `lib/catalog.test.ts`): the A to Z index lists every title and every other name,
@@ -3524,11 +3525,11 @@ short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`)
   every kind of text above on a page of each kind, puts eight long tabs into the stage's row, and builds pages that are
   wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). `tests/site/touch.spec.ts`
   takes the same overflow measure on every built page at the two tablet widths (768 and 1024px) with a touch screen, and
-  proves it fails on a page wider than 768px. The production QA opens its 390px width as a phone (Chromium and WebKit
-  with `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and, in its weekly run of the
-  whole sitemap, its 768px width both ways: as a tablet (`hasTouch` in all three engines) and as a narrow desktop window with a mouse, since a width is
-  judged neither in a desktop window alone nor in a touch window alone (`QA_WINDOWS` and `contextOptionsOf` in
-  `scripts/production-qa.ts`, #507).
+  proves it fails on a page wider than 768px. Page QA opens its 390px width as a phone (Chromium and WebKit with
+  `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and its 768px width both ways: as a
+  tablet (`hasTouch` in all three engines) and as a narrow desktop window with a mouse, since a width is judged neither
+  in a desktop window alone nor in a touch window alone (`QA_WINDOWS` and `contextOptionsOf` in `scripts/page-qa.ts`,
+  #507).
 
 ## The pill
 

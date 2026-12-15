@@ -2,12 +2,11 @@ import { createHash } from 'node:crypto'
 
 import { z } from 'zod'
 
-import { VISUAL_PENDING_LABEL } from '../lib/review-record.ts'
 import type { readVersionRecords } from '../lib/review-record.ts'
 
-import { fixedSample } from './production-plan.ts'
-import type { PlanCatalog } from './production-plan.ts'
-import type { GitHubCli } from './pull-request-qa.ts'
+import type { GitHubCli } from './github-cli.ts'
+import { fixedSample } from './page-plan.ts'
+import type { PlanCatalog } from './page-plan.ts'
 
 /** A list of pull requests or issues, as `gh pr list` and `gh issue list` give them with `--json number,title,url`. */
 const GITHUB_ITEMS = z.array(
@@ -18,43 +17,10 @@ const GITHUB_ITEMS = z.array(
 type GitHubItem = z.infer<typeof GITHUB_ITEMS>[number]
 
 /**
- * Asks GitHub for the merged pull requests that still carry the label {@link VISUAL_PENDING_LABEL}.
- *
- * `qa:release` calls it before a version's tag.
- *
- * @param gh - The GitHub command line.
- * @returns The pull requests, by number; none when every merged pull request is reviewed.
- * @throws When GitHub does not answer, or answers in another shape.
- *
- * @example
- * ```ts
- * pendingPullRequests(gh).map((pull) => pull.number) // => [73, 75]
- * ```
- */
-export function pendingPullRequests(gh: GitHubCli): GitHubItem[] {
-  return GITHUB_ITEMS.parse(
-    JSON.parse(
-      gh([
-        'pr',
-        'list',
-        '--state',
-        'merged',
-        '--label',
-        VISUAL_PENDING_LABEL,
-        '--json',
-        'number,title,url',
-        '--limit',
-        '1000',
-      ]),
-    ),
-  ).toSorted((first, second) => first.number - second.number)
-}
-
-/**
  * Reads the version that `pnpm qa:release` was asked about.
  *
  * @param args - The arguments after the script's name.
- * @returns The version, or `undefined` when none was asked about: then the gate looks at the pull requests alone.
+ * @returns The version, or `undefined` when none was asked about: then the gate holds no version's file and round.
  * @throws When the argument is no whole number from 1, or more than one is given.
  *
  * @example
@@ -65,7 +31,7 @@ export function pendingPullRequests(gh: GitHubCli): GitHubItem[] {
  */
 export function versionAsked(args: readonly string[]): number | undefined {
   const [first, ...others] = args
-  // No version asked about: the gate looks at the pull requests alone
+  // No version asked about: the gate holds no version's file and round
   if (first === undefined) {
     return undefined
   }
@@ -131,9 +97,9 @@ function roundDrawKey(version: number, address: string): string {
 }
 
 /**
- * Lists the pages a version's round of the four reviews opens (`PR_CYCLE.md`, step 8): the fixed sample that every
- * deploy is looked at through ({@link fixedSample}: each page of the sitemap that is no entry, and each area's first
- * and last entry with their specimen pages), and of each area's other entries one in {@link ROUND_DRAW_SHARE} of the
+ * Lists the pages a version's round of the four reviews opens (`PR_CYCLE.md`, step 8): the fixed sample
+ * ({@link fixedSample}: each page of the sitemap that is no entry, and each area's first and last entry with their
+ * specimen pages), and of each area's other entries one in {@link ROUND_DRAW_SHARE} of the
  * area's entries, rounded up and at least {@link ROUND_DRAW_LEAST}, those with the lowest {@link roundDrawKey}, each
  * with the specimen page of every variant. The draw is a share of every area, so a fault that a shared cause leaves on
  * a share of the site shows in it, and the list grows with the site at a tenth of its entries.
@@ -142,7 +108,7 @@ function roundDrawKey(version: number, address: string): string {
  * to it ({@link roundPageProblems}).
  *
  * @param version - The version whose round it is: the seed of the draw.
- * @param sitemap - The paths the deployed sitemap names.
+ * @param sitemap - The paths the sitemap of a local hosted build of the commit names, never the deployed site's.
  * @param catalog - What the plan knows of the commit ({@link PlanCatalog}).
  * @returns The pages, each once, sorted.
  *
@@ -287,14 +253,14 @@ interface RequiredWorkflow {
 }
 
 /**
- * The whole run of Production QA: the whole sitemap in three engines and four windows, on its weekly schedule or
- * started by hand. Before a version it is started by hand once the round's last fix has merged, so that it stands on the
+ * Page QA: every page of a local build of the commit in three engines and four windows, on its weekly schedule or
+ * started by hand; it asks the deployed site for nothing. Every run of it is a whole run, so its newest must be 7 days
+ * old at most, and before a version it is started by hand once the round's last fix has merged, so that it stands on the
  * round's commit ({@link versionRoundProblems}).
  */
-const PRODUCTION_QA_WHOLE_RUN: RequiredWorkflow = {
-  file: 'production-qa.yml',
-  name: 'Production QA, the weekly run of the whole sitemap',
-  events: ['schedule', 'workflow_dispatch'],
+const PAGE_QA: RequiredWorkflow = {
+  file: 'page-qa.yml',
+  name: 'Page QA',
   maxAgeDays: 7,
 }
 
@@ -304,10 +270,9 @@ const PRODUCTION_QA_WHOLE_RUN: RequiredWorkflow = {
  * The eight that the merge queue runs (`merge_group`) run on no push: a commit reaches `main` only as the head of a
  * merge group, whose runs tested that very commit, so their rows read the runs of `main`'s head (`testedByTheQueue`).
  * A workflow whose runs differ by what started them has a row for each kind that must be green: E2E runs Chromium
- * alone on a merge group and all five projects on its daily schedule, Production QA a plan of the pages on a deploy and
- * the whole sitemap on its weekly schedule or when started by hand, so a green partial run never hides a red whole
+ * alone on a merge group and all five projects on its daily schedule, so a green partial run never hides a red whole
  * one. A weekly run must also be recent: the link check, so that a source that died since its last run does not ship,
- * and Production QA's whole run, which a run by hand before a version renews (#794). `release-gate.test.ts` fails when
+ * and Page QA, which a run by hand before a version renews. `release-gate.test.ts` fails when
  * a file of the folder has no row here, or a row no file, and when the rows tested by the queue are not the files that
  * run on `merge_group`.
  */
@@ -323,8 +288,7 @@ export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
   { file: 'format.yml', name: 'Format', testedByTheQueue: true },
   { file: 'lint.yml', name: 'Lint', testedByTheQueue: true },
   { file: 'live.yml', name: 'Live' },
-  { file: 'production-qa.yml', name: 'Production QA' },
-  PRODUCTION_QA_WHOLE_RUN,
+  PAGE_QA,
   { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },
   { file: 'test.yml', name: 'Test', testedByTheQueue: true },
   { file: 'typecheck.yml', name: 'TypeCheck', testedByTheQueue: true },
@@ -332,9 +296,9 @@ export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
 ]
 
 /**
- * How many of a workflow's newest runs the gate reads, on `main` or of its head, for each trigger a row names. Live and
- * Production QA skip about half of their runs (every status of a commit starts them), so 100 holds a run that says
- * something for every workflow.
+ * How many of a workflow's newest runs the gate reads, on `main` or of its head, for each trigger a row names. Live
+ * skips about half of its runs (every status of a commit starts it), so 100 holds a run that says something for every
+ * workflow.
  */
 const RUNS_READ = 100
 
@@ -584,7 +548,7 @@ function comparisonOf(
  * `/changelog` by the version's row and no other page).
  *
  * @param gh - The GitHub command line.
- * @param what - What the commit is, for the sentence: the round, or Production QA's whole run.
+ * @param what - What the commit is, for the sentence: the round, or Page QA's newest run.
  * @param commit - The commit.
  * @param head - `main`'s head.
  * @param version - The version, whose record's files may differ.
@@ -615,8 +579,8 @@ function standsForHeadProblem(
 
 /**
  * Says what keeps a version's round from standing for the commit to be tagged: the pages of its file
- * ({@link roundPageProblems}), the commit its round looked at, and the commit of Production QA's newest whole run (a
- * run that was called off says nothing), each of which `main`'s head must be or follow with the version's record alone
+ * ({@link roundPageProblems}), the commit its round looked at, and the commit of Page QA's newest run (a run that was
+ * called off says nothing), each of which `main`'s head must be or follow with the version's record alone
  * between them ({@link standsForHeadProblem}).
  *
  * `qa:release` calls it for the version it is asked about.
@@ -643,7 +607,7 @@ export function versionRoundProblems(
   }
   const { file, record } = versionFile
   const head = mainHead(gh)
-  const wholeRun = workflowRunsOf(gh, PRODUCTION_QA_WHOLE_RUN, {
+  const pageQaRun = workflowRunsOf(gh, PAGE_QA, {
     branch: 'main',
   }).find((run) => !SAYS_NOTHING.includes(run.conclusion))
   return [
@@ -655,13 +619,13 @@ export function versionRoundProblems(
       head,
       record.version,
     ),
-    // A whole run that never ran is named by the workflows' problems
-    wholeRun === undefined
+    // A Page QA that never ran is named by the workflows' problems
+    pageQaRun === undefined
       ? undefined
       : standsForHeadProblem(
           gh,
-          "Production QA's newest whole run",
-          wholeRun.headSha,
+          "Page QA's newest run",
+          pageQaRun.headSha,
           head,
           record.version,
         ),
@@ -796,8 +760,6 @@ export function unmergedFixProblems(
 
 /** What the gate found, each part from its own question to GitHub or the project. */
 interface GateFindings {
-  /** The merged pull requests that still carry the label ({@link pendingPullRequests}). */
-  readonly pending: readonly GitHubItem[]
   /** What is wrong with the version files (from `lib/review-record.ts`). */
   readonly recordProblems: readonly string[]
   /** What keeps the version's round from standing for the commit to be tagged ({@link versionRoundProblems}). */
@@ -811,8 +773,7 @@ interface GateFindings {
 }
 
 /**
- * Lists what stops a version's tag: each merged pull request whose visual review is not recorded, each problem of the
- * version's file, each problem of its round, each fix that names no merged pull request, each workflow of `main` that
+ * Lists what stops a version's tag: each problem of the version's file, each problem of its round, each fix that names no merged pull request, each workflow of `main` that
  * is not green, and each open issue.
  *
  * @param findings - What the gate found.
@@ -820,15 +781,11 @@ interface GateFindings {
  *
  * @example
  * ```ts
- * releaseProblems({ pending: [], recordProblems: [], roundProblems: [], fixProblems: [], workflows: [], issues: [] }) // => []
+ * releaseProblems({ recordProblems: [], roundProblems: [], fixProblems: [], workflows: [], issues: [] }) // => []
  * ```
  */
 export function releaseProblems(findings: GateFindings): string[] {
   return [
-    ...findings.pending.map(
-      (pull) =>
-        `#${pull.number} "${pull.title}" is merged and still carries "${VISUAL_PENDING_LABEL}": record its visual review (${pull.url}).`,
-    ),
     ...findings.recordProblems,
     ...findings.roundProblems,
     ...findings.fixProblems,
@@ -859,7 +816,7 @@ export const VERIFY_UNSEEN =
 export function gateReport(problems: readonly string[]): string {
   const verdict =
     problems.length === 0
-      ? 'No merged pull request waits for its visual review, every fix is a merged pull request, every workflow of main is green and no issue is open.'
+      ? 'Every fix is a merged pull request, every workflow of main is green and no issue is open.'
       : problems.join('\n')
   return `${verdict}\n${VERIFY_UNSEEN}`
 }

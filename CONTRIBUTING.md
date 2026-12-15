@@ -17,7 +17,8 @@ See [README.md](README.md) for the content model, [DESIGN.md](DESIGN.md) for vis
 - **Who publishes.** Merging a pull request into `main` publishes directly to production
   ([design-world-two.vercel.app](https://design-world-two.vercel.app)). There is no separate staging branch or manual
   release step between merge and deploy: a pull request merges once every check of its CI is green (a branch rule on
-  `main` requires them) and its diff is read, and production QA runs after the deploy (`PR_CYCLE.md`).
+  `main` requires them) and its diff is read. Its reviews ran before the merge, on a local build of the branch, and
+  nothing reviews the deployed pages after it: each request to the deployed site is billed (`PR_CYCLE.md`).
 
 ## Requirements
 

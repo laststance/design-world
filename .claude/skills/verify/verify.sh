@@ -4,8 +4,8 @@
 #
 #   verify.sh build                                    # pnpm build (through slot.sh when the machine has it), then stamp it
 #   verify.sh launch [port]                            # serve dist/ on 127.0.0.1:<port>, the first free of 8830-8899 by default
-#   verify.sh doctor [port | --url <address>]          # read-only: is this instance (or production) worth driving?
-#   verify.sh run <journey.ts> [--project <name>] [--port <port> | --url <address>] [-- <playwright options>]
+#   verify.sh doctor [port]                            # read-only: is this instance worth driving?
+#   verify.sh run <journey.ts> [--project <name>] [--port <port>] [-- <playwright options>]
 #   verify.sh stop [port | --all]                      # stop the instances this worktree started; the evidence stays
 #   verify.sh evidence                                 # where this worktree's runs keep their evidence
 #
@@ -129,13 +129,6 @@ answers_with() {
 }
 
 cmd_doctor() {
-  if [ "${1:-}" = --url ]; then
-    local site=${2:?an address after --url}
-    answers_with "$site/" '<title>Design World' && check ok "$site/ answers with the home page" || check fail "$site/ does not answer with the home page"
-    answers_with "$site/atlas/components/drawer" '<h1' && check ok "an entry page answers" || check fail "$site/atlas/components/drawer does not answer"
-    answers_with "$site/specimens/drawer--overlay" 'specimen-body' && check ok "a specimen page answers" || check fail "$site/specimens/drawer--overlay does not answer"
-    exit "$FAILED"
-  fi
   local port=${1:-} pid owned=ok listener
   [ -n "$port" ] || port=$(only_instance) || exit 1
   [ -f "$INSTANCES/$port.pid" ] || die "no instance of this worktree on port $port"
@@ -168,7 +161,8 @@ cmd_run() {
     case $1 in
       --project) project=$2; shift 2 ;;
       --port) port=$2; shift 2 ;;
-      --url) site=$2; shift 2 ;;
+      # The deployed site bills each request (over 40 dollars by 2026-12-15): a journey drives this worktree's build
+      --url) die "--url is gone: each request to the deployed site is billed. Drive this worktree's build (verify.sh launch, then --port)" ;;
       --) shift; extra=("$@"); break ;;
       *) die "unknown option $1" ;;
     esac
@@ -176,13 +170,11 @@ cmd_run() {
   journey=$(cd "$(dirname "$journey")" && pwd)/$(basename "$journey")
   [ -f "$journey" ] || die "no journey at $journey"
   case $journey in "$ROOT"/*.journey.ts) ;; *) die "a journey is a *.journey.ts file inside $ROOT, so that @playwright/test resolves" ;; esac
-  # A local instance is checked first: a journey against a stale or foreign server proves nothing
-  if [ -z "$site" ]; then
-    [ -n "$port" ] || port=$(only_instance) || exit 1
-    report=$( (cmd_doctor "$port") ) || { echo "$report"; die "the instance on port $port is not worth driving (above)"; }
-    site="http://127.0.0.1:$port"
-    build=$(cat "$STAMP")
-  fi
+  # The instance is checked first: a journey against a stale or foreign server proves nothing
+  [ -n "$port" ] || port=$(only_instance) || exit 1
+  report=$( (cmd_doctor "$port") ) || { echo "$report"; die "the instance on port $port is not worth driving (above)"; }
+  site="http://127.0.0.1:$port"
+  build=$(cat "$STAMP")
   stamp_name="$(date +%Y%m%d-%H%M%S)-$(basename "$journey" .journey.ts)-$project"
   run="$EVIDENCE_ROOT/$stamp_name"
   mkdir -p "$run"
