@@ -1921,7 +1921,13 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   during and after the fill, and what lies under it keeps one distance from the title at 342, 390 and 1280px. The rows still
   to come are drawn as still bars that every reader sees, and pulse only under `no-preference`; a box that holds nothing yet says
   in words, inside it, what it is. Words that say where the list stands ("below") agree with where the line stands. Proof:
-  `tests/site/status-specimens.spec.ts`.
+  `tests/site/status-specimens.spec.ts`. What comes is laid out from the start, unseen until it comes, and each placeholder
+  stands in the box of what it stands for, so that it is that size whatever the words wrap to; a list that a press
+  lengthens keeps one room and scrolls in it, its newest row in view and its edge cutting a row in half. Five ways to
+  wait's skeleton screen grew 12px when its placeholders came and 44px (110px in WebKit) when the rows replaced them,
+  revealing nested content 61px and a new task 43px, each moving what lay under it (#1036). Proof:
+  `tests/site/five-ways-to-wait-presses.spec.ts`, which reads every card's height and every control's place at each
+  change of the piece's markup, a held clock turned a tick at a time.
 - **A token never breaks inside, a colour specimen's picture carries its own key, and a card grid leaves no empty half
   row.** A hex value, a role or token name, a degree and a step number keep one line (`white-space: nowrap`), never
   `overflow-wrap: anywhere` on a cell; the specimen's spec reads the client rects of every word at 342, 390, 768 and 1280px and
@@ -1946,7 +1952,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   control, never above it, so that the button just pressed is still in its window: each card of Five ways to wait has
   its Start, and the optimistic card its Add a task, under its name and above the picture, the words and the list that a
   press changes, where the words and the picture of a run took the Start 12 to 61px from under the finger and a new task
-  took Add a task 43 to 68px (#975, `tests/site/five-ways-to-wait-presses.spec.ts`). A form whose press shows an error
+  took Add a task 43 to 68px (#975, `tests/site/five-ways-to-wait-presses.spec.ts`). A control whose words carry a count
+  that other presses change keeps the room of the widest count it can show, unseen in the cell of its words, its digits
+  tabular, so that its width never changes: the Variants index's Origin pills lost a digit at a press on Platform and
+  slid the Platform pills on their line 18 to 55px, Web off the pointer (#1037, `tests/site/variants-index.spec.ts`). A form whose press shows an error
   for a box (the providers dialog's Log in) reserves each box's error line before it comes: one line of 20px (`DIALOG_ERROR_ROOM_CLASS`; the two sentences are
   short enough for one line at 320px, and the room takes the place of the boxes' margin so that the dialog still fits a
   576px window); a single answer's message (the OK of `one-thing-per-page`) stands under the button's row, never between

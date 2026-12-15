@@ -324,8 +324,27 @@ async function runTheClockThrough(
 }
 
 /**
- * Lists what moved in a record: each card that had more than one height, and each control that stood in more than one
- * place, with the heights or the tops it had.
+ * Says how far a value of the record ranged, in whole pixels of the screen: the part of a pixel by which Firefox snaps a
+ * box to the screen's pixels as the page scrolls (0.1 to 0.4px, with nothing of the piece changed) is no move a reader
+ * sees.
+ *
+ * @param values - The value at each state of the record.
+ * @returns The range, from the least to the most, or nothing when it is under one pixel.
+ */
+function rangeOf(values: readonly (number | undefined)[]): string | null {
+  const numbers = values.filter((value) => value !== undefined)
+  const least = Math.min(...numbers)
+  const most = Math.max(...numbers)
+  // Under a pixel of the screen nothing moved
+  if (most - least < 1) {
+    return null
+  }
+  return `${String(least)} to ${String(most)}`
+}
+
+/**
+ * Lists what moved in a record: each card whose height changed by a pixel or more, and each control that moved by a
+ * pixel or more, with the range it had.
  *
  * @param states - The record.
  * @returns One line for each, none when nothing moved.
@@ -336,33 +355,31 @@ function whatMoved(states: readonly PieceState[]): string[] {
   if (first === undefined) {
     return ['no state was read']
   }
-  const heights = Object.keys(first.heights).map(
-    (wait) =>
-      [wait, new Set(states.map((state) => state.heights[wait]))] as const,
-  )
-  const tops = Object.keys(first.tops).map(
-    (name) => [name, new Set(states.map((state) => state.tops[name]))] as const,
-  )
-  return [
-    ...heights
-      .filter(([, values]) => values.size > 1)
-      .map(([wait, values]) => `${wait} height ${[...values].join(' ')}`),
-    ...tops
-      .filter(([, values]) => values.size > 1)
-      .map(([name, values]) => `${name} top ${[...values].join(' ')}`),
-  ]
+  const heights = Object.keys(first.heights).map((wait) => ({
+    what: `${wait} height`,
+    range: rangeOf(states.map((state) => state.heights[wait])),
+  }))
+  const tops = Object.keys(first.tops).map((name) => ({
+    what: `${name} top`,
+    range: rangeOf(states.map((state) => state.tops[name])),
+  }))
+  return [...heights, ...tops]
+    .filter(({ range }) => range !== null)
+    .map(({ what, range }) => `${what} ${range ?? ''}`)
 }
 
 /**
- * Lists, for one card, each phase the record saw, in order, once each: the proof that the record reached every state of
- * the card's run.
+ * Lists, for one card, the phases the record saw, in order, each change once: the proof that the record reached every
+ * state of the card's runs.
  *
  * @param states - The record.
  * @param wait - The card's `data-wait`.
  * @returns The phases, as `phase parts saving`.
  */
 function phasesSeen(states: readonly PieceState[], wait: string): string[] {
-  return [...new Set(states.map((state) => state.phases[wait] ?? ''))]
+  const phases = states.map((state) => state.phases[wait] ?? '')
+  // A phase that the state before it had already is the same phase read again
+  return phases.filter((phase, index) => phase !== phases[index - 1])
 }
 
 // Each window is a test of its own
@@ -388,6 +405,7 @@ for (const width of WIDTHS) {
     // One card at a time, each run twice (Start, then Run again), its run over before the next card is pressed
     for (const { wait, button } of TIMED_CARDS) {
       const card = piece.locator(`[data-wait="${wait}"]`)
+      // Start, then Run again: the second run starts from the rows the first one left
       for (let run = 0; run < 2; run += 1) {
         await card.getByRole('button', { name: button }).click()
         await runTheClockThrough(
@@ -416,6 +434,8 @@ for (const width of WIDTHS) {
       'idle - 0',
       'waiting - 0',
       'done - 0',
+      'waiting - 0',
+      'done - 0',
     ])
     expect(phasesSeen(states, 'revealing-nested-content')).toEqual([
       'idle 0 0',
@@ -423,8 +443,14 @@ for (const width of WIDTHS) {
       'waiting 1 0',
       'waiting 2 0',
       'done 3 0',
+      'waiting 0 0',
+      'waiting 1 0',
+      'waiting 2 0',
+      'done 3 0',
     ])
     expect(phasesSeen(states, 'optimistic-update')).toEqual([
+      'idle - 0',
+      'waiting - 1',
       'idle - 0',
       'waiting - 1',
       'idle - 0',

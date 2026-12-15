@@ -1236,7 +1236,7 @@ test.describe('Five ways to wait', () => {
       'Grey placeholders hold the places of the rows',
     )
     await expect(card).toHaveAttribute('data-phase', 'done')
-    await expect(card).toContainText('Order 1044')
+    await expect(card.getByText('Order 1044')).toBeVisible()
     await context.close()
   })
 
@@ -1304,9 +1304,9 @@ test.describe('Five ways to wait', () => {
     await expect(card.locator('[data-ready-parts="1"]')).toBeVisible()
     await expect(card.locator('[data-ready-parts="2"]')).toBeVisible()
     await expect(card).toHaveAttribute('data-phase', 'done')
-    await expect(card.locator('[data-ready-parts="3"]')).toContainText(
-      'Watering plan',
-    )
+    await expect(
+      card.locator('[data-ready-parts="3"]').getByText('Watering plan'),
+    ).toBeVisible()
   })
 
   test('keeps the ring and the placeholders still for a reader who asked for reduced motion, and the card still says where the wait is', async ({

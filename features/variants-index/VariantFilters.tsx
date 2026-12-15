@@ -118,16 +118,19 @@ function sumOf(counts: ReadonlyMap<string, number>): number {
 /**
  * One value of a facet as a toggle: a pill that says how many variants it shows and whether it is the one chosen. It
  * carries the query of the address it asks for, which the inline line after the island reads to keep a press made
- * before the island has come (#882).
+ * before the island has come (#882). The widest count it can show holds its room, unseen, in the words' cell, so that a
+ * count of fewer digits leaves the pill as wide as it was: a press on one pill changes the counts of the others, and a
+ * pill that narrowed slid every pill after it on its line, the one under the pointer too (#1037).
  *
  * {@link FacetChips} renders one for "All" and one for each value.
  *
- * @param props - What the toggle shows and does; `search`: the query of the address a press on it asks for.
+ * @param props - What the toggle shows and does; `search`: the query of the address a press on it asks for; `widest`:
+ *   the count it shows while no other facet is chosen, the most it can show.
  * @returns The button.
  *
  * @example
  * ```tsx
- * <Chip count={12} isPressed={false} search="?origin=trial" onPress={choose}>Trial</Chip>
+ * <Chip count={12} isPressed={false} search="?origin=trial" widest={45} onPress={choose}>Trial</Chip>
  * ```
  */
 function Chip({
@@ -135,12 +138,14 @@ function Chip({
   count,
   isPressed,
   search,
+  widest,
   onPress,
 }: {
   readonly children: ReactNode
   readonly count: number
   readonly isPressed: boolean
   readonly search: string
+  readonly widest: number
   readonly onPress: () => void
 }): ReactElement {
   return (
@@ -151,8 +156,16 @@ function Chip({
       type="button"
       onClick={onPress}
     >
-      <span className="variants-chip-label">
-        {children} <span className="variants-chip-count">{count}</span>
+      <span className="variants-chip-room">
+        <span className="variants-chip-label">
+          {children} <span className="variants-chip-count">{count}</span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="variants-chip-label variants-chip-widest"
+        >
+          {children} <span className="variants-chip-count">{widest}</span>
+        </span>
       </span>
     </button>
   )
@@ -164,12 +177,13 @@ function Chip({
  *
  * {@link VariantFilters} renders one for each such facet.
  *
- * @param props - The facet, its values, their counts, what is chosen, and the query of the address each value asks for.
+ * @param props - The facet, its values, their counts, what is chosen, and the query of the address each value asks for;
+ *   `widestCounts`: each value's count while no other facet is chosen, the most each can show.
  * @returns The labelled group of toggles.
  *
  * @example
  * ```tsx
- * <FacetChips chosen={null} counts={counts} facet="origin" options={options.origin} searchOf={searchOf} onChoose={choose} />
+ * <FacetChips chosen={null} counts={counts} facet="origin" options={options.origin} searchOf={searchOf} widestCounts={widest} onChoose={choose} />
  * ```
  */
 function FacetChips({
@@ -178,6 +192,7 @@ function FacetChips({
   facet,
   options,
   searchOf,
+  widestCounts,
   onChoose,
 }: {
   readonly chosen: string | null
@@ -185,6 +200,7 @@ function FacetChips({
   readonly facet: Facet
   readonly options: readonly FacetOption[]
   readonly searchOf: (value: string | null) => string
+  readonly widestCounts: ReadonlyMap<string, number>
   readonly onChoose: (value: string | null) => void
 }): ReactElement {
   const labelId = `variants-${facet}-label`
@@ -198,6 +214,7 @@ function FacetChips({
           count={sumOf(counts)}
           isPressed={chosen === null}
           search={searchOf(null)}
+          widest={sumOf(widestCounts)}
           onPress={() => {
             onChoose(null)
           }}
@@ -210,6 +227,7 @@ function FacetChips({
             count={counts.get(option.value) ?? 0}
             isPressed={chosen === option.value}
             search={searchOf(option.value)}
+            widest={widestCounts.get(option.value) ?? 0}
             onPress={() => {
               onChoose(option.value)
             }}
@@ -339,6 +357,9 @@ export function VariantFilters({
   const searchOf = (facet: Facet, value: string | null): string =>
     searchOfFilters(withFilter(filters, facet, value))
   const areaCounts = facetCounts(facets, filters, 'area')
+  // The counts with no facet chosen are the most each pill can show, and hold each pill's width (#1037)
+  const widestOrigin = facetCounts(facets, NO_FILTERS, 'origin')
+  const widestPlatform = facetCounts(facets, NO_FILTERS, 'platform')
   return (
     <div
       className="variants-filters"
@@ -356,6 +377,7 @@ export function VariantFilters({
           facet="origin"
           options={options.origin}
           searchOf={(value) => searchOf('origin', value)}
+          widestCounts={widestOrigin}
           onChoose={(value) => {
             choose('origin', value)
           }}
@@ -366,6 +388,7 @@ export function VariantFilters({
           facet="platform"
           options={options.platform}
           searchOf={(value) => searchOf('platform', value)}
+          widestCounts={widestPlatform}
           onChoose={(value) => {
             choose('platform', value)
           }}
