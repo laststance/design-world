@@ -1020,10 +1020,11 @@ no-preference`.
   updates every list of the image, and a 403 from packages.microsoft.com, which no library comes from, failed two
   installs on 2026-12-11; a failed install is tried again whole, update included, up to three times, since in another
   job the update fetched no list of Ubuntu's archive and ended without an error (#750). A try whose download crawls never
-  fails, so each try but the last stops at 150 s, under a `timeout` that runs as root: the runner's user cannot signal the
-  `apt-get` that Playwright starts with `sudo`, which went on holding dpkg's lock in a diag run; apt gives up on a
-  download that sends nothing for 15 s and goes to the next mirror; and after the pause that follows a stopped try, dpkg
-  finishes what the try left half unpacked (#1005). A `parallel` group starts its one step that uses an action last: the runner writes the
+  fails, so each try but the last stops at 150 s, and `sudo pkill -x apt-get` stops the `apt-get` that Playwright started
+  with `sudo`: the try's `timeout` cannot reach it, as the runner's user or as root, since no process group holds the
+  whole try, and in a diag run it went on holding dpkg's lock through the next two tries. apt gives up on a download that
+  sends nothing for 15 s and goes to the next mirror, and after the pause that follows a stopped try, dpkg finishes what
+  the try left half unpacked (#1005). A `parallel` group starts its one step that uses an action last: the runner writes the
   event's file (`GITHUB_EVENT_PATH`) anew as each step starts, and an install that started beside the download emptied
   it while the download's action read it (#751). `ci-workflows.test.ts` holds both. README, "How the run is split", holds
   the measurement (issue #621). A `report` job merges the blobs into one HTML report and

@@ -2446,7 +2446,7 @@ test('installs the browsers beside the builds in the E2E and Walk jobs: one para
   )
 })
 
-test("leaves out every apt list but Ubuntu's own and sets apt's limits for a download that sends nothing right before each install of a browser with its system libraries, tries a failed install again whole, update included, up to three times, and stops each try but the last at 150 s with a timeout held by root, so that a host the install takes nothing from cannot fail it, a missed list of Ubuntu's archive is fetched again and a try whose download crawls makes way for the next (#750: packages.microsoft.com answered 403, and an update fetched no list of Ubuntu's; #1005: a try fetched its packages at 60 kB/s for the step's whole 10 minutes)", () => {
+test("leaves out every apt list but Ubuntu's own and sets apt's limits for a download that sends nothing right before each install of a browser with its system libraries, tries a failed install again whole, update included, up to three times, stops each try but the last at 150 s, and stops with pkill, as root, the apt-get that a stopped try leaves, so that a host the install takes nothing from cannot fail it, a missed list of Ubuntu's archive is fetched again and a try whose download crawls makes way for the next (#750: packages.microsoft.com answered 403, and an update fetched no list of Ubuntu's; #1005: a try fetched its packages at 60 kB/s for the step's whole 10 minutes)", () => {
   // Arrange
   const files = readdirSync('.github/workflows').filter((file) =>
     file.endsWith('.yml'),
@@ -2526,7 +2526,7 @@ test("leaves out every apt list but Ubuntu's own and sets apt's limits for a dow
   ])
 })
 
-test("leaves the last try of each install of a browser at least the 150 s that each try before it had: the first two tries, each stopped at 150 s with timeout's 10 s before it kills, and their two pauses of 20 s take 360 s of the step, so that three tries fit the step's limit and a try whose download crawls never takes the whole step (#1005)", () => {
+test("leaves the last try of each install of a browser more than the 150 s that each try before it had: the first two tries, each stopped at 150 s with timeout's 10 s before it kills, and their two pauses of 20 s take 360 s of the step, so that three tries fit the step's limit and a try whose download crawls never takes the whole step; what dpkg's recovery takes after a stop is work the last try would otherwise do (#1005)", () => {
   // Arrange
   const files = readdirSync('.github/workflows').filter((file) =>
     file.endsWith('.yml'),
