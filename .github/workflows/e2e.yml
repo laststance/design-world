@@ -161,9 +161,9 @@ jobs:
       # apt reads Ubuntu's own archive alone: every system library a browser needs comes from it, and `playwright install
       # --with-deps` runs `apt-get update` over every list of the runner's image, so a list it takes nothing from failed
       # the install when its host answered 403 (packages.microsoft.com, run 48717198400, #750). The image's other lists
-      # go to a folder apt does not read, for the rest of the job. A download that sends nothing for 15 s fails, is tried
-      # once more, then goes to the next mirror of /etc/apt/apt-mirrors.txt (#1005): the runner image's own values, in the
-      # file apt reads after every file of apt.conf.d, so that they hold whatever image the job gets.
+      # go to a folder apt does not read, for the rest of the job. A download that sends nothing for 15 s fails, is
+      # tried once more, then goes to the next mirror of /etc/apt/apt-mirrors.txt (#1005): the runner image's own
+      # values, in the file apt reads after every file of apt.conf.d, so that they hold whatever image the job gets.
       - name: Set apt to Ubuntu's archive alone, with limits for a stalled download
         run: |
           sudo mkdir -p /etc/apt/sources-left-out
@@ -188,11 +188,13 @@ jobs:
           # the lists apt had. A try that crawls never fails, so it ends at a limit of its own (#1005): in the daily run
           # 49356223523 apt fetched a runner's packages at 60 kB/s for the 10 minutes an E2E job's install has, while
           # other runners fetched the same 220 MB in seconds. Tries 1 and 2 stop at 150 s, and try 3 has what the step
-          # has left (a limit of 0 is none). A stopped try leaves the apt-get that Playwright started with sudo: timeout
-          # runs as the runner's user, who cannot signal it, and sudo hands a signal on to its own child alone (in a diag
-          # run of #1005 it held dpkg's lock through the next two tries), so pkill stops it, as root. What a stopped try
-          # fetched stays in apt's cache for the next one, and after the pause, in which a dpkg the stop cut short ends,
-          # dpkg finishes what that try left half unpacked. pkill finds nothing after a try that failed on its own.
+          # has left (a limit of 0 is none). A stopped try leaves the apt-get that Playwright started with sudo running:
+          # no process group holds the whole try (Playwright's node leads one of its own) and sudo hands a signal on to
+          # its own child alone, so neither a timeout as the runner's user nor one as root reaches it (diag runs of
+          # #1005: it held dpkg's lock through the next two tries), and pkill stops it, as root. What a stopped try
+          # fetched stays in apt's cache for the next one. After the pause, in which a dpkg the stop cut short ends,
+          # dpkg sets up what the try left unpacked, and the next try's apt-get installs again what it left half done.
+          # pkill finds nothing after a try that failed on its own.
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: |
@@ -300,9 +302,9 @@ jobs:
       # apt reads Ubuntu's own archive alone: every system library a browser needs comes from it, and `playwright install
       # --with-deps` runs `apt-get update` over every list of the runner's image, so a list it takes nothing from failed
       # the install when its host answered 403 (packages.microsoft.com, run 48717198400, #750). The image's other lists
-      # go to a folder apt does not read, for the rest of the job. A download that sends nothing for 15 s fails, is tried
-      # once more, then goes to the next mirror of /etc/apt/apt-mirrors.txt (#1005): the runner image's own values, in the
-      # file apt reads after every file of apt.conf.d, so that they hold whatever image the job gets.
+      # go to a folder apt does not read, for the rest of the job. A download that sends nothing for 15 s fails, is
+      # tried once more, then goes to the next mirror of /etc/apt/apt-mirrors.txt (#1005): the runner image's own
+      # values, in the file apt reads after every file of apt.conf.d, so that they hold whatever image the job gets.
       - name: Set apt to Ubuntu's archive alone, with limits for a stalled download
         run: |
           sudo mkdir -p /etc/apt/sources-left-out
@@ -327,11 +329,13 @@ jobs:
           # the lists apt had. A try that crawls never fails, so it ends at a limit of its own (#1005): in the daily run
           # 49356223523 apt fetched a runner's packages at 60 kB/s for the 10 minutes an E2E job's install has, while
           # other runners fetched the same 220 MB in seconds. Tries 1 and 2 stop at 150 s, and try 3 has what the step
-          # has left (a limit of 0 is none). A stopped try leaves the apt-get that Playwright started with sudo: timeout
-          # runs as the runner's user, who cannot signal it, and sudo hands a signal on to its own child alone (in a diag
-          # run of #1005 it held dpkg's lock through the next two tries), so pkill stops it, as root. What a stopped try
-          # fetched stays in apt's cache for the next one, and after the pause, in which a dpkg the stop cut short ends,
-          # dpkg finishes what that try left half unpacked. pkill finds nothing after a try that failed on its own.
+          # has left (a limit of 0 is none). A stopped try leaves the apt-get that Playwright started with sudo running:
+          # no process group holds the whole try (Playwright's node leads one of its own) and sudo hands a signal on to
+          # its own child alone, so neither a timeout as the runner's user nor one as root reaches it (diag runs of
+          # #1005: it held dpkg's lock through the next two tries), and pkill stops it, as root. What a stopped try
+          # fetched stays in apt's cache for the next one. After the pause, in which a dpkg the stop cut short ends,
+          # dpkg sets up what the try left unpacked, and the next try's apt-get installs again what it left half done.
+          # pkill finds nothing after a try that failed on its own.
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: |
@@ -443,9 +447,9 @@ jobs:
       # apt reads Ubuntu's own archive alone: every system library a browser needs comes from it, and `playwright install
       # --with-deps` runs `apt-get update` over every list of the runner's image, so a list it takes nothing from failed
       # the install when its host answered 403 (packages.microsoft.com, run 48717198400, #750). The image's other lists
-      # go to a folder apt does not read, for the rest of the job. A download that sends nothing for 15 s fails, is tried
-      # once more, then goes to the next mirror of /etc/apt/apt-mirrors.txt (#1005): the runner image's own values, in the
-      # file apt reads after every file of apt.conf.d, so that they hold whatever image the job gets.
+      # go to a folder apt does not read, for the rest of the job. A download that sends nothing for 15 s fails, is
+      # tried once more, then goes to the next mirror of /etc/apt/apt-mirrors.txt (#1005): the runner image's own
+      # values, in the file apt reads after every file of apt.conf.d, so that they hold whatever image the job gets.
       - name: Set apt to Ubuntu's archive alone, with limits for a stalled download
         run: |
           sudo mkdir -p /etc/apt/sources-left-out
@@ -470,11 +474,13 @@ jobs:
           # the lists apt had. A try that crawls never fails, so it ends at a limit of its own (#1005): in the daily run
           # 49356223523 apt fetched a runner's packages at 60 kB/s for the 10 minutes an E2E job's install has, while
           # other runners fetched the same 220 MB in seconds. Tries 1 and 2 stop at 150 s, and try 3 has what the step
-          # has left (a limit of 0 is none). A stopped try leaves the apt-get that Playwright started with sudo: timeout
-          # runs as the runner's user, who cannot signal it, and sudo hands a signal on to its own child alone (in a diag
-          # run of #1005 it held dpkg's lock through the next two tries), so pkill stops it, as root. What a stopped try
-          # fetched stays in apt's cache for the next one, and after the pause, in which a dpkg the stop cut short ends,
-          # dpkg finishes what that try left half unpacked. pkill finds nothing after a try that failed on its own.
+          # has left (a limit of 0 is none). A stopped try leaves the apt-get that Playwright started with sudo running:
+          # no process group holds the whole try (Playwright's node leads one of its own) and sudo hands a signal on to
+          # its own child alone, so neither a timeout as the runner's user nor one as root reaches it (diag runs of
+          # #1005: it held dpkg's lock through the next two tries), and pkill stops it, as root. What a stopped try
+          # fetched stays in apt's cache for the next one. After the pause, in which a dpkg the stop cut short ends,
+          # dpkg sets up what the try left unpacked, and the next try's apt-get installs again what it left half done.
+          # pkill finds nothing after a try that failed on its own.
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: |
@@ -578,9 +584,9 @@ jobs:
       # apt reads Ubuntu's own archive alone: every system library a browser needs comes from it, and `playwright install
       # --with-deps` runs `apt-get update` over every list of the runner's image, so a list it takes nothing from failed
       # the install when its host answered 403 (packages.microsoft.com, run 48717198400, #750). The image's other lists
-      # go to a folder apt does not read, for the rest of the job. A download that sends nothing for 15 s fails, is tried
-      # once more, then goes to the next mirror of /etc/apt/apt-mirrors.txt (#1005): the runner image's own values, in the
-      # file apt reads after every file of apt.conf.d, so that they hold whatever image the job gets.
+      # go to a folder apt does not read, for the rest of the job. A download that sends nothing for 15 s fails, is
+      # tried once more, then goes to the next mirror of /etc/apt/apt-mirrors.txt (#1005): the runner image's own
+      # values, in the file apt reads after every file of apt.conf.d, so that they hold whatever image the job gets.
       - name: Set apt to Ubuntu's archive alone, with limits for a stalled download
         run: |
           sudo mkdir -p /etc/apt/sources-left-out
@@ -605,11 +611,13 @@ jobs:
           # the lists apt had. A try that crawls never fails, so it ends at a limit of its own (#1005): in the daily run
           # 49356223523 apt fetched a runner's packages at 60 kB/s for the 10 minutes an E2E job's install has, while
           # other runners fetched the same 220 MB in seconds. Tries 1 and 2 stop at 150 s, and try 3 has what the step
-          # has left (a limit of 0 is none). A stopped try leaves the apt-get that Playwright started with sudo: timeout
-          # runs as the runner's user, who cannot signal it, and sudo hands a signal on to its own child alone (in a diag
-          # run of #1005 it held dpkg's lock through the next two tries), so pkill stops it, as root. What a stopped try
-          # fetched stays in apt's cache for the next one, and after the pause, in which a dpkg the stop cut short ends,
-          # dpkg finishes what that try left half unpacked. pkill finds nothing after a try that failed on its own.
+          # has left (a limit of 0 is none). A stopped try leaves the apt-get that Playwright started with sudo running:
+          # no process group holds the whole try (Playwright's node leads one of its own) and sudo hands a signal on to
+          # its own child alone, so neither a timeout as the runner's user nor one as root reaches it (diag runs of
+          # #1005: it held dpkg's lock through the next two tries), and pkill stops it, as root. What a stopped try
+          # fetched stays in apt's cache for the next one. After the pause, in which a dpkg the stop cut short ends,
+          # dpkg sets up what the try left unpacked, and the next try's apt-get installs again what it left half done.
+          # pkill finds nothing after a try that failed on its own.
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: |
@@ -709,9 +717,9 @@ jobs:
       # apt reads Ubuntu's own archive alone: every system library a browser needs comes from it, and `playwright install
       # --with-deps` runs `apt-get update` over every list of the runner's image, so a list it takes nothing from failed
       # the install when its host answered 403 (packages.microsoft.com, run 48717198400, #750). The image's other lists
-      # go to a folder apt does not read, for the rest of the job. A download that sends nothing for 15 s fails, is tried
-      # once more, then goes to the next mirror of /etc/apt/apt-mirrors.txt (#1005): the runner image's own values, in the
-      # file apt reads after every file of apt.conf.d, so that they hold whatever image the job gets.
+      # go to a folder apt does not read, for the rest of the job. A download that sends nothing for 15 s fails, is
+      # tried once more, then goes to the next mirror of /etc/apt/apt-mirrors.txt (#1005): the runner image's own
+      # values, in the file apt reads after every file of apt.conf.d, so that they hold whatever image the job gets.
       - name: Set apt to Ubuntu's archive alone, with limits for a stalled download
         run: |
           sudo mkdir -p /etc/apt/sources-left-out
@@ -736,11 +744,13 @@ jobs:
           # the lists apt had. A try that crawls never fails, so it ends at a limit of its own (#1005): in the daily run
           # 49356223523 apt fetched a runner's packages at 60 kB/s for the 10 minutes an E2E job's install has, while
           # other runners fetched the same 220 MB in seconds. Tries 1 and 2 stop at 150 s, and try 3 has what the step
-          # has left (a limit of 0 is none). A stopped try leaves the apt-get that Playwright started with sudo: timeout
-          # runs as the runner's user, who cannot signal it, and sudo hands a signal on to its own child alone (in a diag
-          # run of #1005 it held dpkg's lock through the next two tries), so pkill stops it, as root. What a stopped try
-          # fetched stays in apt's cache for the next one, and after the pause, in which a dpkg the stop cut short ends,
-          # dpkg finishes what that try left half unpacked. pkill finds nothing after a try that failed on its own.
+          # has left (a limit of 0 is none). A stopped try leaves the apt-get that Playwright started with sudo running:
+          # no process group holds the whole try (Playwright's node leads one of its own) and sudo hands a signal on to
+          # its own child alone, so neither a timeout as the runner's user nor one as root reaches it (diag runs of
+          # #1005: it held dpkg's lock through the next two tries), and pkill stops it, as root. What a stopped try
+          # fetched stays in apt's cache for the next one. After the pause, in which a dpkg the stop cut short ends,
+          # dpkg sets up what the try left unpacked, and the next try's apt-get installs again what it left half done.
+          # pkill finds nothing after a try that failed on its own.
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: |

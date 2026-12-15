@@ -1023,8 +1023,8 @@ no-preference`.
   fails, so each try but the last stops at 150 s, and `sudo pkill -x apt-get` stops the `apt-get` that Playwright started
   with `sudo`: the try's `timeout` cannot reach it, as the runner's user or as root, since no process group holds the
   whole try, and in a diag run it went on holding dpkg's lock through the next two tries. apt gives up on a download that
-  sends nothing for 15 s and goes to the next mirror, and after the pause that follows a stopped try, dpkg finishes what
-  the try left half unpacked (#1005). A `parallel` group starts its one step that uses an action last: the runner writes the
+  sends nothing for 15 s and goes to the next mirror, and after the pause that follows a stopped try, dpkg sets up what
+  the try left unpacked (#1005). A `parallel` group starts its one step that uses an action last: the runner writes the
   event's file (`GITHUB_EVENT_PATH`) anew as each step starts, and an install that started beside the download emptied
   it while the download's action read it (#751). `ci-workflows.test.ts` holds both. README, "How the run is split", holds
   the measurement (issue #621). A `report` job merges the blobs into one HTML report and
