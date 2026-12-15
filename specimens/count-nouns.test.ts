@@ -53,7 +53,7 @@ test('keeps every word of the list of non-count words, each still met after a va
   expect(unmet).toEqual([])
 })
 
-test('names a count that a module writes before a plural noun: in a template, after "more", among JSX children, on the line after a space in braces or after "more" at the end of a line, after an `if` on it that does not return, and under a guard that leaves one with many', () => {
+test('names a count that a module writes before a plural noun: in a template, after "more", among JSX children, on the line after a space in braces or after "more" at the end of a line, after an `if` on it that does not return, and under a guard that leaves one with many (over 2, at least 1, under 1)', () => {
   // Arrange
   const module = [
     'export const loaded = (added: number) => `${String(added)} more items loaded.`',
@@ -75,6 +75,8 @@ test('names a count that a module writes before a plural noun: in a template, af
     '  return `${String(days)} days`',
     '}',
     "export const many = (count: number) => count > 2 ? 'many' : `${String(count)} items`",
+    'export const some = (count: number) => count >= 1 ? `${String(count)} items` : ""',
+    'export const none = (count: number) => count < 1 ? "" : `${String(count)} items`',
   ].join('\n')
 
   // Act
@@ -90,10 +92,12 @@ test('names a count that a module writes before a plural noun: in a template, af
     'specimens/x/List.tsx:11 {count} more messages to read',
     'specimens/x/List.tsx:17 {String(days)} days',
     'specimens/x/List.tsx:19 {String(count)} items',
+    'specimens/x/List.tsx:20 {String(count)} items',
+    'specimens/x/List.tsx:21 {String(count)} items',
   ])
 })
 
-test('leaves a count alone under a guard that parts one from many (compared with 1, or under 2) or after an `if` on it that returns, when the value is fixed or a decimal, and when a verb follows a name', () => {
+test('leaves a count alone under a guard that parts one from many (equal to 1, over 1, at most 1, under 2, at least 2) or after an `if` on it that returns, when the value is fixed or a decimal, and when a verb follows a name', () => {
   // Arrange
   const module = [
     "export const matches = (total: number) => total === 1 ? '1 item matches' : `${String(total)} items match`",
@@ -110,6 +114,8 @@ test('leaves a count alone under a guard that parts one from many (compared with
     '}',
     "export const presses = (count: number) => count < 2 ? '' : `${String(count)} presses`",
     "export const tries = (count: number) => 2 > count ? 'one try' : `${String(count)} tries`",
+    "export const lines = (count: number) => count > 1 ? `${String(count)} lines` : 'one line'",
+    "export const rows = (count: number) => 1 >= count ? 'one row' : `${String(count)} rows`",
   ].join('\n')
 
   // Act

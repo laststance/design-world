@@ -540,8 +540,10 @@ const COMPARISONS = new Set<ts.SyntaxKind>([
 ])
 
 /**
- * Tells whether one side of a comparison tells one from many: the number 1 with any comparison (`total === 1`), or the
- * number 2 with "under" or "at least" (`count < 2`, `count >= 2`, `2 > count`), which part one or none from more.
+ * Tells whether one side of a comparison parts one from many: the number 1 compared as equal or not equal
+ * (`total === 1`), "over one" or "one at most" (`count > 1`, `count <= 1`), or the number 2 as "under" or "at least"
+ * (`count < 2`, `count >= 2`), each also with the number on the left (`1 < count`). "At least one" and "under one"
+ * (`count >= 1`, `count < 1`) leave one with many, so they part nothing.
  *
  * @param comparison - A comparison of two values.
  * @param side - The side that may be the number.
@@ -556,14 +558,37 @@ function partsOneFromMany(
     return false
   }
   const kind = comparison.operatorToken.kind
-  const numberOnTheRight = side === comparison.right
-  const isUnderOrAtLeast = numberOnTheRight
-    ? kind === ts.SyntaxKind.LessThanToken ||
-      kind === ts.SyntaxKind.GreaterThanEqualsToken
-    : kind === ts.SyntaxKind.GreaterThanToken ||
-      kind === ts.SyntaxKind.LessThanEqualsToken
-  return side.text === '1' || (side.text === '2' && isUnderOrAtLeast)
+  const isEquality = !ORDERINGS.has(kind)
+  // Read the comparison as "count <op> number", turning it round when the number stands on the left
+  const asCountFirst =
+    side === comparison.right ? kind : (TURNED_ROUND.get(kind) ?? kind)
+  const isOverOrAtMost =
+    asCountFirst === ts.SyntaxKind.GreaterThanToken ||
+    asCountFirst === ts.SyntaxKind.LessThanEqualsToken
+  const isUnderOrAtLeast =
+    asCountFirst === ts.SyntaxKind.LessThanToken ||
+    asCountFirst === ts.SyntaxKind.GreaterThanEqualsToken
+  return (
+    (side.text === '1' && (isEquality || isOverOrAtMost)) ||
+    (side.text === '2' && isUnderOrAtLeast)
+  )
 }
+
+/** The comparisons that order two values, as against the ones that say they are equal or not. */
+const ORDERINGS = new Set<ts.SyntaxKind>([
+  ts.SyntaxKind.LessThanToken,
+  ts.SyntaxKind.LessThanEqualsToken,
+  ts.SyntaxKind.GreaterThanToken,
+  ts.SyntaxKind.GreaterThanEqualsToken,
+])
+
+/** Each ordering turned round, for a comparison whose number stands on the left (`1 < count` is `count > 1`). */
+const TURNED_ROUND = new Map<ts.SyntaxKind, ts.SyntaxKind>([
+  [ts.SyntaxKind.LessThanToken, ts.SyntaxKind.GreaterThanToken],
+  [ts.SyntaxKind.LessThanEqualsToken, ts.SyntaxKind.GreaterThanEqualsToken],
+  [ts.SyntaxKind.GreaterThanToken, ts.SyntaxKind.LessThanToken],
+  [ts.SyntaxKind.GreaterThanEqualsToken, ts.SyntaxKind.LessThanEqualsToken],
+])
 
 /**
  * Lists the values that a condition compares with one, anywhere inside it (`total === 1`, `1 !== count`, `count < 2`).
