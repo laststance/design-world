@@ -229,3 +229,205 @@ for (const { reducedMotion, says } of [
     await expect(card.getByRole('status')).toHaveText(says)
   })
 }
+
+/** What the piece held at one change of its markup: each card's height and phase, and where each control stood. */
+interface PieceState {
+  /** Each card's height, by its `data-wait`. */
+  readonly heights: Readonly<Record<string, number>>
+  /** Each card's phase, and the parts the last card has ready and the tasks still saving, as words. */
+  readonly phases: Readonly<Record<string, string>>
+  /** The top of each control of the piece in the document, by its name. */
+  readonly tops: Readonly<Record<string, number>>
+}
+
+declare global {
+  interface Window {
+    /** The record that {@link recordThePiece} keeps. */
+    pieceStates?: PieceState[]
+  }
+}
+
+/**
+ * Starts a record, in the page, of every state the piece's markup goes through: at each change (a `MutationObserver`,
+ * which no stalled frame skips, `CLAUDE.md`, "Testing") it reads each card's height and phase and the top of each control
+ * in the document, so that a scroll of the window changes nothing that it reads.
+ *
+ * @param piece - The piece.
+ */
+async function recordThePiece(piece: Locator): Promise<void> {
+  await piece.evaluate((element) => {
+    const states: PieceState[] = []
+    const read = (): void => {
+      const heights: Record<string, number> = {}
+      const phases: Record<string, string> = {}
+      const tops: Record<string, number> = {}
+      // Each card: its height, and where its run is
+      for (const card of element.querySelectorAll<HTMLElement>('[data-wait]')) {
+        const wait = card.dataset.wait ?? ''
+        heights[wait] =
+          Math.round(card.getBoundingClientRect().height * 10) / 10
+        const parts =
+          card
+            .querySelector('[data-ready-parts]')
+            ?.getAttribute('data-ready-parts') ?? '-'
+        const saving = card.querySelectorAll('[data-pending="true"]').length
+        phases[wait] = `${card.dataset.phase ?? ''} ${parts} ${String(saving)}`
+      }
+      // Each control, by the name it is pressed by
+      for (const control of element.querySelectorAll('button, input')) {
+        const name =
+          control.getAttribute('aria-label') ?? control.textContent ?? ''
+        tops[name] =
+          Math.round(
+            (control.getBoundingClientRect().top + window.scrollY) * 10,
+          ) / 10
+      }
+      states.push({ heights, phases, tops })
+    }
+    read()
+    new MutationObserver(read).observe(element, {
+      attributes: true,
+      characterData: true,
+      childList: true,
+      subtree: true,
+    })
+    window.pieceStates = states
+  })
+}
+
+/**
+ * Turns the page's held clock on by one tick of the waits (100 ms) at a time until the card's run is over, and lets the
+ * page answer each tick before the next: React writes a timer's change in a task of its scheduler (a message), so a task
+ * posted after it runs once the change is in the page.
+ *
+ * @param page - The page, its clock held.
+ * @param isOver - Says whether the run is over.
+ */
+async function runTheClockThrough(
+  page: Page,
+  isOver: () => Promise<boolean>,
+): Promise<void> {
+  // A wait of 1 s is ten ticks; twenty bound the loop
+  for (let tick = 0; tick < 20 && !(await isOver()); tick += 1) {
+    await page.clock.runFor(100)
+    await page.evaluate(
+      async () =>
+        new Promise<void>((resolve) => {
+          const channel = new MessageChannel()
+          channel.port1.onmessage = (): void => {
+            resolve()
+          }
+          channel.port2.postMessage(null)
+        }),
+    )
+  }
+}
+
+/**
+ * Lists what moved in a record: each card that had more than one height, and each control that stood in more than one
+ * place, with the heights or the tops it had.
+ *
+ * @param states - The record.
+ * @returns One line for each, none when nothing moved.
+ */
+function whatMoved(states: readonly PieceState[]): string[] {
+  const first = states[0]
+  // A record with no state holds nothing to compare
+  if (first === undefined) {
+    return ['no state was read']
+  }
+  const heights = Object.keys(first.heights).map(
+    (wait) =>
+      [wait, new Set(states.map((state) => state.heights[wait]))] as const,
+  )
+  const tops = Object.keys(first.tops).map(
+    (name) => [name, new Set(states.map((state) => state.tops[name]))] as const,
+  )
+  return [
+    ...heights
+      .filter(([, values]) => values.size > 1)
+      .map(([wait, values]) => `${wait} height ${[...values].join(' ')}`),
+    ...tops
+      .filter(([, values]) => values.size > 1)
+      .map(([name, values]) => `${name} top ${[...values].join(' ')}`),
+  ]
+}
+
+/**
+ * Lists, for one card, each phase the record saw, in order, once each: the proof that the record reached every state of
+ * the card's run.
+ *
+ * @param states - The record.
+ * @param wait - The card's `data-wait`.
+ * @returns The phases, as `phase parts saving`.
+ */
+function phasesSeen(states: readonly PieceState[], wait: string): string[] {
+  return [...new Set(states.map((state) => state.phases[wait] ?? ''))]
+}
+
+// Each window is a test of its own
+for (const width of WIDTHS) {
+  // protects=every card of Five ways to wait keeps one height through its run, so that nothing under a card moves while
+  // it runs (#1036, the reviews' v1-mi-751: the skeleton screen's card grew 12px when its placeholders came and 44px,
+  // 110px in WebKit, when the rows replaced them, under a line that says the placeholders hold the rows' places, and
+  // took Add a task, Make the save fail and the last card's Start 56 to 122px down; revealing nested content grew 61px
+  // and a new task 43px); fails_when=a placeholder is not the size of the row it stands for, a card is taller before or
+  // after its run than during it, or a control of the piece moves while a card runs; no_claim=the pressed button, which
+  // the tests above read
+  test(`every card of Five ways to wait keeps one height through its run, and no control of the piece moves: ${String(width)}px (#1036)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 844 })
+    await page.clock.install()
+    const piece = await openFiveWays(page, 1)
+    await page.clock.pauseAt(Date.now() + 1_000)
+    await recordThePiece(piece)
+
+    // Act
+    // One card at a time, each run twice (Start, then Run again), its run over before the next card is pressed
+    for (const { wait, button } of TIMED_CARDS) {
+      const card = piece.locator(`[data-wait="${wait}"]`)
+      for (let run = 0; run < 2; run += 1) {
+        await card.getByRole('button', { name: button }).click()
+        await runTheClockThrough(
+          page,
+          async () => (await card.getAttribute('data-phase')) === 'done',
+        )
+        await expect(card).toHaveAttribute('data-phase', 'done')
+      }
+    }
+    // The optimistic card: a save that works, then one that fails
+    const optimistic = piece.locator('[data-wait="optimistic-update"]')
+    const saving = optimistic.locator('[data-pending="true"]')
+    const isSaved = async (): Promise<boolean> => (await saving.count()) === 0
+    await optimistic.getByRole('button', { name: 'Add a task' }).click()
+    await runTheClockThrough(page, isSaved)
+    await expect(saving).toHaveCount(0)
+    await optimistic.getByRole('switch', { name: 'Make the save fail' }).click()
+    await optimistic.getByRole('button', { name: 'Add a task' }).click()
+    await runTheClockThrough(page, isSaved)
+    await expect(saving).toHaveCount(0)
+    const states = await page.evaluate(() => window.pieceStates ?? [])
+
+    // Assert
+    expect(whatMoved(states)).toEqual([])
+    expect(phasesSeen(states, 'skeleton-screen')).toEqual([
+      'idle - 0',
+      'waiting - 0',
+      'done - 0',
+    ])
+    expect(phasesSeen(states, 'revealing-nested-content')).toEqual([
+      'idle 0 0',
+      'waiting 0 0',
+      'waiting 1 0',
+      'waiting 2 0',
+      'done 3 0',
+    ])
+    expect(phasesSeen(states, 'optimistic-update')).toEqual([
+      'idle - 0',
+      'waiting - 1',
+      'idle - 0',
+    ])
+  })
+}
