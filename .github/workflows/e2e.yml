@@ -173,12 +173,16 @@ jobs:
       # The packages of the browser's system libraries that the newest daily run kept, from GitHub's cache (#1050).
       # On the ten runners whose installs ran into their limit in the daily runs of 2026-12-14 and 2026-12-15,
       # Ubuntu's archive sent its packages at 55 to 340 kB/s through every try, while its lists came at 7 to 11 MB/s
-      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt takes a package from its own cache only when the
-      # file's size and hash are those of the archive's list, so the cache changes where the bytes come from and never
+      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt chooses each package's version from the archive's
+      # lists as before, and takes that version's file from its own cache when one of the list's size stands there (the
+      # archive never issues a second file under a version), so the cache changes where the bytes come from and never
       # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
-      # kept entry's key starts with the key below, and the restore takes the newest of them.
+      # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
+      # that stalls for a minute ends the restore as a miss, and apt fetches as it did before (the default is ten).
       - name: Restore the packages of the browser's system libraries
         id: restore
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/browser-packages
@@ -236,8 +240,10 @@ jobs:
       # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
       # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
       # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
+      # Neither step can fail the job's tests: a package kept or not says nothing of the pages.
       - name: Gather the packages of the browser's system libraries
         id: packages
+        continue-on-error: true
         if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}
         run: |
           sudo apt-get autoclean -q
@@ -353,12 +359,16 @@ jobs:
       # The packages of the browser's system libraries that the newest daily run kept, from GitHub's cache (#1050).
       # On the ten runners whose installs ran into their limit in the daily runs of 2026-12-14 and 2026-12-15,
       # Ubuntu's archive sent its packages at 55 to 340 kB/s through every try, while its lists came at 7 to 11 MB/s
-      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt takes a package from its own cache only when the
-      # file's size and hash are those of the archive's list, so the cache changes where the bytes come from and never
+      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt chooses each package's version from the archive's
+      # lists as before, and takes that version's file from its own cache when one of the list's size stands there (the
+      # archive never issues a second file under a version), so the cache changes where the bytes come from and never
       # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
-      # kept entry's key starts with the key below, and the restore takes the newest of them.
+      # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
+      # that stalls for a minute ends the restore as a miss, and apt fetches as it did before (the default is ten).
       - name: Restore the packages of the browser's system libraries
         id: restore
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/browser-packages
@@ -416,8 +426,10 @@ jobs:
       # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
       # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
       # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
+      # Neither step can fail the job's tests: a package kept or not says nothing of the pages.
       - name: Gather the packages of the browser's system libraries
         id: packages
+        continue-on-error: true
         if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}
         run: |
           sudo apt-get autoclean -q
@@ -537,12 +549,16 @@ jobs:
       # The packages of the browser's system libraries that the newest daily run kept, from GitHub's cache (#1050).
       # On the ten runners whose installs ran into their limit in the daily runs of 2026-12-14 and 2026-12-15,
       # Ubuntu's archive sent its packages at 55 to 340 kB/s through every try, while its lists came at 7 to 11 MB/s
-      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt takes a package from its own cache only when the
-      # file's size and hash are those of the archive's list, so the cache changes where the bytes come from and never
+      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt chooses each package's version from the archive's
+      # lists as before, and takes that version's file from its own cache when one of the list's size stands there (the
+      # archive never issues a second file under a version), so the cache changes where the bytes come from and never
       # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
-      # kept entry's key starts with the key below, and the restore takes the newest of them.
+      # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
+      # that stalls for a minute ends the restore as a miss, and apt fetches as it did before (the default is ten).
       - name: Restore the packages of the browser's system libraries
         id: restore
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/browser-packages
@@ -600,8 +616,10 @@ jobs:
       # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
       # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
       # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
+      # Neither step can fail the job's tests: a package kept or not says nothing of the pages.
       - name: Gather the packages of the browser's system libraries
         id: packages
+        continue-on-error: true
         if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}
         run: |
           sudo apt-get autoclean -q
@@ -713,12 +731,16 @@ jobs:
       # The packages of the browser's system libraries that the newest daily run kept, from GitHub's cache (#1050).
       # On the ten runners whose installs ran into their limit in the daily runs of 2026-12-14 and 2026-12-15,
       # Ubuntu's archive sent its packages at 55 to 340 kB/s through every try, while its lists came at 7 to 11 MB/s
-      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt takes a package from its own cache only when the
-      # file's size and hash are those of the archive's list, so the cache changes where the bytes come from and never
+      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt chooses each package's version from the archive's
+      # lists as before, and takes that version's file from its own cache when one of the list's size stands there (the
+      # archive never issues a second file under a version), so the cache changes where the bytes come from and never
       # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
-      # kept entry's key starts with the key below, and the restore takes the newest of them.
+      # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
+      # that stalls for a minute ends the restore as a miss, and apt fetches as it did before (the default is ten).
       - name: Restore the packages of the browser's system libraries
         id: restore
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/browser-packages
@@ -776,8 +798,10 @@ jobs:
       # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
       # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
       # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
+      # Neither step can fail the job's tests: a package kept or not says nothing of the pages.
       - name: Gather the packages of the browser's system libraries
         id: packages
+        continue-on-error: true
         if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}
         run: |
           sudo apt-get autoclean -q
@@ -885,12 +909,16 @@ jobs:
       # The packages of the browser's system libraries that the newest daily run kept, from GitHub's cache (#1050).
       # On the ten runners whose installs ran into their limit in the daily runs of 2026-12-14 and 2026-12-15,
       # Ubuntu's archive sent its packages at 55 to 340 kB/s through every try, while its lists came at 7 to 11 MB/s
-      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt takes a package from its own cache only when the
-      # file's size and hash are those of the archive's list, so the cache changes where the bytes come from and never
+      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt chooses each package's version from the archive's
+      # lists as before, and takes that version's file from its own cache when one of the list's size stands there (the
+      # archive never issues a second file under a version), so the cache changes where the bytes come from and never
       # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
-      # kept entry's key starts with the key below, and the restore takes the newest of them.
+      # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
+      # that stalls for a minute ends the restore as a miss, and apt fetches as it did before (the default is ten).
       - name: Restore the packages of the browser's system libraries
         id: restore
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/browser-packages
@@ -948,8 +976,10 @@ jobs:
       # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
       # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
       # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
+      # Neither step can fail the job's tests: a package kept or not says nothing of the pages.
       - name: Gather the packages of the browser's system libraries
         id: packages
+        continue-on-error: true
         if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}
         run: |
           sudo apt-get autoclean -q

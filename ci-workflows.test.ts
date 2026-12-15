@@ -2599,12 +2599,15 @@ test("restores the packages of each browser's system libraries from GitHub's cac
           restored: steps
             .slice(0, index)
             .filter((step) => isCacheStep(step, 'restore'))
-            .map((step) => step.with),
+            .map((step) => ({ env: step.env, with: step.with })),
           putIntoAptsCacheFirst: (steps[index]?.run ?? '').startsWith(
             "mkdir -p ~/browser-packages\nfind ~/browser-packages -maxdepth 1 -name '*.deb' -exec sudo cp -t /var/cache/apt/archives {} +\nfor try in 1 2 3; do\n",
           ),
           gatheredWhen: after.find((step) => step.run?.includes('autoclean'))
             ?.if,
+          gatheringContinuesOnError: after.find((step) =>
+            step.run?.includes('autoclean'),
+          )?.['continue-on-error'],
           kept: after
             .filter((step) => isCacheStep(step, 'save'))
             .map((step) => ({ if: step.if, with: step.with })),
@@ -2618,9 +2621,13 @@ test("restores the packages of each browser's system libraries from GitHub's cac
   // into apt's own cache before the first try; only E2E keeps them, the job of each project's first share whose project
   // is its browser, in a run of the schedule or by hand, and only an entry whose packages differ from the one restored
   const restoreOf = (browser: string): Readonly<Record<string, unknown>> => ({
-    path: '~/browser-packages',
-    key: `browser-packages-ubuntu-24.04-${browser}-`,
-    'restore-keys': `browser-packages-ubuntu-24.04-${browser}-`,
+    // A segment of the download that stalls for a minute ends the restore as a miss, where the default waits ten
+    env: { SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1' },
+    with: {
+      path: '~/browser-packages',
+      key: `browser-packages-ubuntu-24.04-${browser}-`,
+      'restore-keys': `browser-packages-ubuntu-24.04-${browser}-`,
+    },
   })
   const e2eJob = (job: string): Readonly<Record<string, unknown>> => ({
     job: `e2e.yml: ${job}`,
@@ -2628,6 +2635,7 @@ test("restores the packages of each browser's system libraries from GitHub's cac
     putIntoAptsCacheFirst: true,
     gatheredWhen:
       "${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}",
+    gatheringContinuesOnError: true,
     kept: [
       {
         if: "${{ steps.packages.outputs.key != '' && steps.packages.outputs.key != steps.restore.outputs.cache-matched-key }}",
@@ -2649,6 +2657,7 @@ test("restores the packages of each browser's system libraries from GitHub's cac
       restored: [restoreOf('${{ matrix.engine }}')],
       putIntoAptsCacheFirst: true,
       gatheredWhen: undefined,
+      gatheringContinuesOnError: undefined,
       kept: [],
     },
     {
@@ -2660,6 +2669,7 @@ test("restores the packages of each browser's system libraries from GitHub's cac
       ],
       putIntoAptsCacheFirst: true,
       gatheredWhen: undefined,
+      gatheringContinuesOnError: undefined,
       kept: [],
     },
   ])

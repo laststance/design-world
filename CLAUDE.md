@@ -1031,8 +1031,9 @@ no-preference`.
   through every try, while its lists came at 7 to 11 MB/s and GitHub's cache at 42 to 65 MB/s. So each such job restores
   from GitHub's cache the packages that the daily run of E2E kept for each browser it installs (`~/browser-packages`, key
   `browser-packages-ubuntu-24.04-<browser>-`, the newest entry) and puts them into apt's own cache before the first try:
-  apt takes a file from there only when its size and hash are those of the archive's list, so the cache changes where
-  the bytes come from and never which package apt installs. One job of each browser in a run of the schedule or by hand
+  apt still chooses each version from the archive's lists and takes that version's file from there when its size is
+  the list's (the archive never issues a second file under a version), so the cache changes where the bytes come from
+  and never which package apt installs; a restore whose segment stalls a minute is a miss. One job of each browser in a run of the schedule or by hand
   keeps them again when they changed, named by their files; no pull request or merge group writes the cache (#1050). A
   `parallel` group starts its one step that uses an action last: the runner writes the
   event's file (`GITHUB_EVENT_PATH`) anew as each step starts, and an install that started beside the download emptied
