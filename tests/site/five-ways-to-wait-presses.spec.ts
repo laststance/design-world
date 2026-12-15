@@ -121,40 +121,43 @@ for (const width of WIDTHS) {
     // Arrange
     const hasTouch = testInfo.project.use.hasTouch === true
     await page.setViewportSize({ width, height: 844 })
-    // Runs of three seconds, so that no run ends while the loop presses the cards (an ended skeleton changes the room
-    // of the cards under it)
-    const piece = await openFiveWays(page, 3)
+    const piece = await openFiveWays(page, 1)
     const moves: string[] = []
 
     // Act
+    // One card at a time, its run over before the next card is pressed: a run that ends changes the room of the cards
+    // under it (an ended skeleton), which no press of another card may be read as (CodeRabbit's review of #1001)
     for (const { wait, button } of TIMED_CARDS) {
       const card = piece.locator(`[data-wait="${wait}"]`)
-      const start = card.getByRole('button', { name: button })
-      const move = await moveOfThePress(page, start, hasTouch, async () => {
+      const control = card.getByRole('button', { name: button })
+      const start = await moveOfThePress(page, control, hasTouch, async () => {
         await expect(card).not.toHaveAttribute('data-phase', 'idle')
       })
-      moves.push(`${wait} Start ${String(move)}`)
-    }
-    // Each card again, once its run is over: its button says Run again
-    for (const { wait, button } of TIMED_CARDS) {
-      const card = piece.locator(`[data-wait="${wait}"]`)
       await expect(card).toHaveAttribute('data-phase', 'done')
-      const runAgain = card.getByRole('button', { name: button })
-      const move = await moveOfThePress(page, runAgain, hasTouch, async () => {
-        await expect(card).not.toHaveAttribute('data-phase', 'done')
-      })
-      moves.push(`${wait} Run again ${String(move)}`)
+      const runAgain = await moveOfThePress(
+        page,
+        control,
+        hasTouch,
+        async () => {
+          await expect(card).not.toHaveAttribute('data-phase', 'done')
+        },
+      )
+      await expect(card).toHaveAttribute('data-phase', 'done')
+      moves.push(
+        `${wait} Start ${String(start)}`,
+        `${wait} Run again ${String(runAgain)}`,
+      )
     }
 
     // Assert
     expect(moves).toEqual([
       'spinner Start 0',
-      'progress-bar Start 0',
-      'skeleton-screen Start 0',
-      'revealing-nested-content Start 0',
       'spinner Run again 0',
+      'progress-bar Start 0',
       'progress-bar Run again 0',
+      'skeleton-screen Start 0',
       'skeleton-screen Run again 0',
+      'revealing-nested-content Start 0',
       'revealing-nested-content Run again 0',
     ])
   })
