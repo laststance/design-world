@@ -344,6 +344,7 @@ test.describe('Easing: twelve curves, every Play button where it stood', () => {
       const piece = await openPiece(page, EASING, 'curves')
       const status = piece.getByRole('status')
       const moved: string[] = []
+      const sentencesAtTheReads: (string | null)[] = []
 
       // Act
       // Play all, then one curve alone, each read once the line says what plays
@@ -356,6 +357,8 @@ test.describe('Easing: twelve curves, every Play button where it stood', () => {
         await button.click()
         await expect(status).toHaveText(/^Playing/u)
         const after = await buttonTopsOf(piece)
+        // The read waits for the pressed button's give to end, still inside the play's 1200 ms
+        sentencesAtTheReads.push(await status.textContent())
         moved.push(
           ...Object.keys(before)
             .filter((words) => after[words] !== before[words])
@@ -369,6 +372,10 @@ test.describe('Easing: twelve curves, every Play button where it stood', () => {
 
       // Assert
       expect(moved).toEqual([])
+      expect(sentencesAtTheReads).toEqual([
+        expect.stringMatching(/^Playing/u),
+        expect.stringMatching(/^Playing/u),
+      ])
     })
   }
 })

@@ -573,6 +573,7 @@ test.describe('Arc motion', () => {
 
       // Assert
       expect(before).toBeGreaterThan(800)
+      expect(after).toBeGreaterThanOrEqual(0)
       expect(after).toBeLessThan(400)
     })
   })
@@ -783,6 +784,7 @@ test.describe('Bounce', () => {
 
     // Assert
     expect(before).toBeGreaterThan(800)
+    expect(afterMouse).toBeGreaterThanOrEqual(0)
     expect(afterMouse).toBeLessThan(400)
     expect(afterEnter).toBeLessThan(400)
     expect(afterSpace).toBeLessThan(400)
@@ -832,6 +834,7 @@ test.describe('Bounce', () => {
 
       // Assert
       expect(before).toBeGreaterThan(800)
+      expect(after).toBeGreaterThanOrEqual(0)
       expect(after).toBeLessThan(400)
     })
   })

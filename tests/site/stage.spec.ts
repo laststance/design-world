@@ -2013,6 +2013,7 @@ for (let part = 0; part < PARTS_OF_THE_OPERABLE_SWEEP; part += 1) {
       // nothing in it takes the focus (#1004: read in that task, Heading structure's two summaries took none on an iPhone)
       await expect(
         page.locator('.stage-frame').contentFrame().locator('html'),
+        `${id}: the specimen lets the reader in`,
       ).not.toHaveAttribute('inert')
       const inside = await page.locator('.stage-frame').evaluate((frame) => {
         const frameDocument =
