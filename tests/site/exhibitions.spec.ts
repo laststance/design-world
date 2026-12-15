@@ -252,21 +252,41 @@ test.describe('an exhibition page', () => {
 })
 
 /**
- * Reads where each button of a piece stands on the page, by its place in the piece and its words: its top in the page's
- * pixels, so that a scroll of the window between two reads changes nothing.
+ * Reads where each button of a piece stands on the page, by its place in the piece and its words, once every button has
+ * come to rest: its top in the page's pixels, so that a scroll of the window between two reads changes nothing. A button
+ * with no element of its own inside (All on, All off) gives under a press as a whole (`scale` of `theme.css`, "The
+ * press") and eases back over `--dur-hint` once let go, and a read in that time found it up to a pixel off its place
+ * (#1004: All on at 3548 and 3549 on a loaded iPhone runner). So the read waits for the buttons' own transitions to end,
+ * and takes the piece's status sentence in the same moment, so that a test sees what the piece said when it read the tops.
+ * Called by the Liquid Glass and Easing tests before and after each press.
  *
  * @param piece - The piece's element.
- * @returns Each button's words and its top.
+ * @returns Each button's words and its top, and the words of the piece's status line, `null` where it has none.
  */
-async function buttonTopsOf(piece: Locator): Promise<Record<string, number>> {
-  return piece.evaluate((element) =>
-    Object.fromEntries(
-      Array.from(element.querySelectorAll('button')).map((button, index) => [
-        `${String(index + 1)}. ${button.textContent?.trim() ?? ''}`,
-        Math.round(button.getBoundingClientRect().top + window.scrollY),
-      ]),
-    ),
-  )
+async function buttonTopsOf(piece: Locator): Promise<{
+  tops: Record<string, number>
+  statusSentence: string | null
+}> {
+  return piece.evaluate(async (element) => {
+    const buttons = Array.from(element.querySelectorAll('button'))
+    // The press's give eases back first: asking for the animations brings the style up to date, so a give just let go is among them
+    await Promise.allSettled(
+      buttons
+        .flatMap((button) => button.getAnimations({ subtree: true }))
+        .filter((animation) => animation instanceof CSSTransition)
+        .map(async (animation) => animation.finished),
+    )
+    return {
+      tops: Object.fromEntries(
+        buttons.map((button, index) => [
+          `${String(index + 1)}. ${button.textContent?.trim() ?? ''}`,
+          Math.round(button.getBoundingClientRect().top + window.scrollY),
+        ]),
+      ),
+      statusSentence:
+        element.querySelector('[role="status"]')?.textContent ?? null,
+    }
+  })
 }
 
 test.describe('Liquid Glass: turn each layer on and off, every switch where it stood', () => {
@@ -296,7 +316,7 @@ test.describe('Liquid Glass: turn each layer on and off, every switch where it s
         'All off',
         'All on',
       ]) {
-        const before = await buttonTopsOf(piece)
+        const { tops: before } = await buttonTopsOf(piece)
         const layersBefore = await piece.getAttribute('data-layers-on')
         await piece
           .getByRole(name.startsWith('All') ? 'button' : 'switch', { name })
@@ -305,7 +325,7 @@ test.describe('Liquid Glass: turn each layer on and off, every switch where it s
           'data-layers-on',
           layersBefore ?? '',
         )
-        const after = await buttonTopsOf(piece)
+        const { tops: after } = await buttonTopsOf(piece)
         moved.push(
           ...Object.keys(before)
             .filter((words) => after[words] !== before[words])
@@ -333,6 +353,7 @@ test.describe('Easing: twelve curves, every Play button where it stood', () => {
       const piece = await openPiece(page, EASING, 'curves')
       const status = piece.getByRole('status')
       const moved: string[] = []
+      const sentencesAtTheReads: (string | null)[] = []
 
       // Act
       // Play all, then one curve alone, each read once the line says what plays
@@ -341,10 +362,12 @@ test.describe('Easing: twelve curves, every Play button where it stood', () => {
         piece.getByRole('button', { name: 'Play ease-out' }),
       ]) {
         await expect(status).toHaveText(/^Ready/u)
-        const before = await buttonTopsOf(piece)
+        const { tops: before } = await buttonTopsOf(piece)
         await button.click()
         await expect(status).toHaveText(/^Playing/u)
-        const after = await buttonTopsOf(piece)
+        // The read waits for the pressed button's give to end, and says what the line held in that same moment
+        const { tops: after, statusSentence } = await buttonTopsOf(piece)
+        sentencesAtTheReads.push(statusSentence)
         moved.push(
           ...Object.keys(before)
             .filter((words) => after[words] !== before[words])
@@ -358,6 +381,10 @@ test.describe('Easing: twelve curves, every Play button where it stood', () => {
 
       // Assert
       expect(moved).toEqual([])
+      expect(sentencesAtTheReads).toEqual([
+        expect.stringMatching(/^Playing/u),
+        expect.stringMatching(/^Playing/u),
+      ])
     })
   }
 })

@@ -1157,6 +1157,16 @@ no-preference`.
   150 ms); and a test that leaves the Variants index by a tile opens a short list (`SHORT_LIST` of
   `variants-index.spec.ts`): Firefox's work to leave the page grows with the tiles it shows (its Reader View check, the
   view transition's picture of the content, the swap), and leaving all 635 outlasted a read's 5 s.
+- What a loaded runner does to a read after a press, a way in or a play (#1004): a button with no element of its own
+  inside gives as a whole under a press (`scale` of `theme.css`, "The press") and eases back over `--dur-hint` once let
+  go, so a read of where controls stand waits for their own CSS transitions to end (`buttonTopsOf` of
+  `exhibitions.spec.ts`: Liquid Glass's All on read at a scale of 0.97 to 0.99, 0.2 to 0.6 px below its place, in 11 of
+  30 runs at 390 px as an iPhone on Linux); the stage lets a reader into its frame a task after `data-entered`, when the
+  specimen's root loses `inert` (`connectSpecimenFrame` of `specimens/frame-bridge.ts`), so a read inside the frame
+  waits for that (`stage.spec.ts`: Heading structure's two summaries took no focus, the root still inert in the failed
+  run's trace); and a played time is waited for on the animation's own clock, a frame at a time
+  (`waitUntilPlayedPast` of `motion-static-specimens.spec.ts`), never on the wall's: 921 ms of the wall after Drop had
+  played 773 ms of Bounce in WebKit.
 - A test that reads where the parts of a page stand, top to bottom, reads them once the page's arrival has ended
   (`waitForArrivalToEnd` of `tests/site/arrival-settled.ts`): each block rises 28 px over the first second after a load,
   and WebKit on Linux moved the pager by up to 1.2 px within one `page.evaluate`, so that a read right after the load
@@ -1179,7 +1189,12 @@ no-preference`.
   so a test of a hand-over that the pressed control's focus starts presses the control with a key where it holds the
   focus in every engine (the resource list's Undo). An arrow scrolls the page while it is down, so a test holds it until
   the page moves (`keyboard.down`, then `up`): a press let go at once, as Playwright's `press` is, can scroll nothing,
-  and two of them after a switch of the stage scrolled nothing in 2 runs of 10.
+  and two of them after a switch of the stage scrolled nothing in 2 runs of 10. WebKit on Linux draws no grip on a
+  text box's corner and grows none under a drag of it, its own bare `<textarea>` neither, from 1 to 24 px in from the
+  corner, where WebKit on a Mac grows both (#1003). So a test of a text box's grip holds the box's growth under a drag
+  to what the same drag does to the browser's own text box (the whole drag in Chromium and Firefox), and its maximum to a
+  size past any drag, written where a drag writes it (the box's `width` and `height` in its `style`, in each engine):
+  `resize-handle.spec.ts`.
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

@@ -2009,6 +2009,12 @@ for (let part = 0; part < PARTS_OF_THE_OPERABLE_SWEEP; part += 1) {
       await (offer === 'operate' ? operate : scroll).focus()
       await page.keyboard.press('Enter')
       await expect(view).toHaveAttribute('data-entered', '')
+      // The specimen lets the reader in once the stage's word reaches it, a task later: until then its root is inert and
+      // nothing in it takes the focus (#1004: read in that task, Heading structure's two summaries took none on an iPhone)
+      await expect(
+        page.locator('.stage-frame').contentFrame().locator('html'),
+        `${id}: the specimen lets the reader in`,
+      ).not.toHaveAttribute('inert')
       const inside = await page.locator('.stage-frame').evaluate((frame) => {
         const frameDocument =
           frame instanceof HTMLIFrameElement ? frame.contentDocument : null

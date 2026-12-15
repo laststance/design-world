@@ -3191,7 +3191,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     ],
     'specimen-text.spec.ts': ['@chromium', '@chromium'],
     'specimen-utilities.spec.ts': ['@chromium', '@chromium'],
-    'resize-handle.spec.ts': ['@desktop'],
+    'resize-handle.spec.ts': ['@desktop', '@desktop'],
     'rotating-words.spec.ts': ['@desktop'],
     'rule-editor.spec.ts': ['@desktop'],
     'scan-and-corner-specimens.spec.ts': ['@desktop'],
