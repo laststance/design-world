@@ -156,14 +156,15 @@ export function useGridScroll(
   }, [gridRef])
 
   // The scroller's sizes are known once it is on the page, and a column hidden, shown or resized changes what lies past
-  // the right edge with no scroll and no change of the scroller
+  // the right edge with no scroll and no change of the scroller; so does a new width of the scroller, after the columns
+  // it narrows or widens are drawn (the observer read the edge before they were)
   useLayoutEffect(() => {
     const grid = gridRef.current
     // The scroller is there once the page has drawn it
     if (grid !== null) {
       setViewport((current) => viewportOf(grid, current))
     }
-  }, [gridRef, columns, state.readerWidths])
+  }, [gridRef, columns, state.readerWidths, viewport.widthPx])
 
   // The cell the focus moved to is scrolled into view; a scroll by the reader does not move it back
   useLayoutEffect(() => {

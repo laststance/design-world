@@ -1520,6 +1520,24 @@ test('the right edge of the grid fades while columns lie past it, in the stage w
   await expect(fade).toHaveCSS('opacity', '1')
 })
 
+test('a window widened from a phone to a laptop draws the columns at their own widths and fades the right edge again, where more lies past it', async ({
+  page,
+}) => {
+  // protects=the CLI review of #1047: the edge was read before the wider columns were drawn, and the fade stayed off
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openGrid(page)
+  const fade = page.locator('[data-edge-fade]')
+  await expect(fade).toHaveAttribute('data-shown', '')
+
+  // Act
+  await page.setViewportSize({ width: 1280, height: 800 })
+
+  // Assert
+  await expect(headerOf(page, 'item')).toHaveCSS('width', '168px')
+  await expect(fade).toHaveAttribute('data-shown', '')
+})
+
 // The stage's phone window and a phone, where the grid narrows its columns so that each stands whole beside the pinned Item
 for (const width of [342, 390]) {
   test(`at ${String(width)} px each cell the arrow keys bring in from the right is whole on screen, clear of the pinned columns and of the fade, and the last one at the end of the grid`, async ({
