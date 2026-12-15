@@ -9,8 +9,9 @@
       <h2 class="state">Rest</h2>
       <p class="note">
         The icon sits among the system icons, next to the clock. Press it, or
-        Enter or Space on it, to open its panel; Escape, a press elsewhere or
-        the icon again closes it.
+        Enter or Space on it, to open its panel. Escape, a press elsewhere, the
+        icon again or an action closes it. Pause holds the timer; Open app
+        closes the panel, and the app's own window is not on this page.
       </p>
       <div class="stg rest">
         <div class="mb">
@@ -702,9 +703,11 @@
   .sp .rest .paused,
   .sp .rest:has(#mbe-paused:popover-open) .run {
     visibility: hidden;
+    opacity: 0;
   }
   .sp .rest:has(#mbe-paused:popover-open) .paused {
     visibility: visible;
+    opacity: 1;
   }
   .sp .pt {
     font-weight: 600;
@@ -751,6 +754,13 @@
       transition:
         background-color 0.15s ease,
         border-color 0.15s ease;
+    }
+    /* Pause's and Resume's words, the status and the icon's glyph cross-fade in their one cell over 150ms */
+    .sp .rest .sw > *,
+    .sp .rest .xi > .gl {
+      transition:
+        opacity 150ms ease-out,
+        visibility 150ms;
     }
     /* The Rest card's panel fades in where it stands over 150ms, and fades out the same way */
     .sp .pn[popover] {
