@@ -166,3 +166,43 @@ test(
     expect(hovered).toEqual(atRest)
   },
 )
+
+// A phone's stage and a phone, where the room is narrowest
+for (const width of [342, 390]) {
+  test(`the window that travels with its ornaments stays inside its room, 13 px or more from its edge, at Left, Centre and Right, at ${String(width)} px (slice-dr-1)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openOrnament(page, width)
+    const room = page.locator('.moves .room')
+    const places: string[] = []
+
+    // Act
+    // Each place the window can be moved to
+    for (const place of ['left', 'centre', 'right']) {
+      await room
+        .locator('xpath=..')
+        .locator(`label:has(> #sp-or-${place})`)
+        .click()
+      const inside = await room.evaluate((box) => {
+        const edge = box.getBoundingClientRect()
+        const parts = [
+          ...box.querySelectorAll('.win, .orn.bottom, .orn.side'),
+        ].map((part) => part.getBoundingClientRect())
+        return Math.round(
+          Math.min(
+            ...parts.map((part) =>
+              Math.min(part.left - edge.left, edge.right - part.right),
+            ),
+          ),
+        )
+      })
+      places.push(
+        `${place}: ${inside >= 13 ? 'inside' : `${String(inside)}px in`}`,
+      )
+    }
+
+    // Assert
+    expect(places).toEqual(['left: inside', 'centre: inside', 'right: inside'])
+  })
+}
