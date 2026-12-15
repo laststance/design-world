@@ -588,7 +588,12 @@ longer eats the tests' time (#717; it took 42 s at the median and up to 18 minut
 Inside those minutes each try of the install but the last stops at 150 s, `pkill` stops, as root, the `apt-get` that
 Playwright started with `sudo` and the stopped try left running, and the next try takes up what it fetched (#1005: in
 the daily run 49356223523 eight runners fetched at 55 to 340 kB/s, six of them at about 60, for the whole 10 minutes,
-while others fetched the same 220 MB in seconds).
+while others fetched the same 220 MB in seconds). A second try on such a runner went no faster: on the ten runners that
+ran into the limit on 2026-12-14 and 2026-12-15, the archive sent its packages at 55 to 340 kB/s through every try, its
+lists at 7 to 11 MB/s and GitHub's cache at 42 to 65 MB/s. So each job restores, from GitHub's cache, the packages that
+the daily run kept for each browser it installs and puts them into apt's own cache before the first try (#1050): apt
+takes such a file only when its size and hash are those of the archive's list, so the cache changes where the bytes
+come from and never which package apt installs.
 
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
 comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public

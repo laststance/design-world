@@ -90,6 +90,20 @@ jobs:
           sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
           printf '%s\n' 'Acquire::http::Timeout "15";' 'Acquire::https::Timeout "15";' 'Acquire::Retries "1";' | sudo tee -a /etc/apt/apt.conf
 
+      # The packages of the browser's system libraries that the newest daily run kept, from GitHub's cache (#1050).
+      # On the ten runners whose installs ran into their limit in the daily runs of 2026-12-14 and 2026-12-15,
+      # Ubuntu's archive sent its packages at 55 to 340 kB/s through every try, while its lists came at 7 to 11 MB/s
+      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt takes a package from its own cache only when the
+      # file's size and hash are those of the archive's list, so the cache changes where the bytes come from and never
+      # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
+      # kept entry's key starts with the key below, and the restore takes the newest of them.
+      - name: Restore the packages of the browser's system libraries
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/browser-packages
+          key: browser-packages-ubuntu-24.04-${{ matrix.engine }}-
+          restore-keys: browser-packages-ubuntu-24.04-${{ matrix.engine }}-
+
       # One engine; --with-deps adds the system libraries it needs on the runner. At most 10 minutes, as in the E2E
       # jobs (#717), so that the pages keep at least 33 of the job's 45.
       # An install that fails is tried again whole, the update of apt's lists and the install, up to three times: in
@@ -104,10 +118,12 @@ jobs:
       # dpkg's lock through the next two tries), and pkill stops it, as root. What a stopped try fetched stays in apt's
       # cache for the next one. After the pause, in which a dpkg the stop cut short ends, dpkg sets up what the try left
       # unpacked, and the next try's apt-get installs again what it left half done. pkill finds nothing after a try that
-      # failed on its own.
+      # failed on its own. Before the first try the packages that the restore brought go into apt's own cache (#1050).
       - name: Install the browser for Playwright
         timeout-minutes: 10
         run: |
+          mkdir -p ~/browser-packages
+          find ~/browser-packages -maxdepth 1 -name '*.deb' -exec sudo cp -t /var/cache/apt/archives {} +
           for try in 1 2 3; do
             limit=150s
             [ "$try" != 3 ] || limit=0
