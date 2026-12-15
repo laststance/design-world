@@ -585,6 +585,10 @@ jobs its time asks for), and when the entries grow, raise the total of a project
 `.github/workflows/e2e.yml`, never the limit of a job's tests: 18 minutes, the limit of their own step, which is what a job's old 20 left them. The browser's
 install before them has 10 minutes of its own (Walk's three browsers 30), so that a slow download of its system packages fails that step and no
 longer eats the tests' time (#717; it took 42 s at the median and up to 18 minutes in the daily run 48604049706).
+Inside those minutes each try of the install but the last stops at 150 s, under a `timeout` that runs as root so that it
+also stops the `apt-get` Playwright starts with `sudo`, and the next try takes up what the stopped one fetched (#1005: in
+the daily run 49356223523 eight runners fetched at 55 to 340 kB/s, six of them at about 60, for the whole 10 minutes,
+while others fetched the same 220 MB in seconds).
 
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
 comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public

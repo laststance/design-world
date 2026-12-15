@@ -768,8 +768,8 @@ test('runs lint, type check, unit tests with V8 coverage and the Playwright test
   // browser's install beside the download of the builds (Chromium's headless shell alone), and the Playwright run
   expect(commandsByWorkflow.build).toEqual(['pnpm build:e2e'])
   expect(commandsByWorkflow.e2e).toEqual([
-    'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
-    "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+    "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
+    'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm test:e2e:built --project=${{ matrix.project }}',
   ])
@@ -1119,8 +1119,8 @@ test('runs the project of a job with the share of the tests the job is dealt, an
 
   // Assert
   expect(runCommandsOf(e2e)).toEqual([
-    'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
-    "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+    "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
+    'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm test:e2e:built --project=${{ matrix.project }}',
   ])
@@ -2446,7 +2446,7 @@ test('installs the browsers beside the builds in the E2E and Walk jobs: one para
   )
 })
 
-test("leaves out every apt list but Ubuntu's own right before each install of a browser with its system libraries, and tries a failed install again whole, update included, up to three times, so that a host the install takes nothing from cannot fail it and a missed list of Ubuntu's archive is fetched again (#750: packages.microsoft.com answered 403, and an update fetched no list of Ubuntu's)", () => {
+test("leaves out every apt list but Ubuntu's own and sets apt's limits for a download that sends nothing right before each install of a browser with its system libraries, tries a failed install again whole, update included, up to three times, and stops each try but the last at 150 s with a timeout held by root, so that a host the install takes nothing from cannot fail it, a missed list of Ubuntu's archive is fetched again and a try whose download crawls makes way for the next (#750: packages.microsoft.com answered 403, and an update fetched no list of Ubuntu's; #1005: a try fetched its packages at 60 kB/s for the step's whole 10 minutes)", () => {
   // Arrange
   const files = readdirSync('.github/workflows').filter((file) =>
     file.endsWith('.yml'),
@@ -2471,57 +2471,99 @@ test("leaves out every apt list but Ubuntu's own right before each install of a 
     }),
   )
 
-  // Assert: each install leaves the other hosts' lists out first, and is tried again whole, update included, when it fails
+  // Assert: each install leaves the other hosts' lists out and sets apt's limits first, stops a try at its own limit, and is
+  // tried again whole, update included, once dpkg has finished what a stopped try left
   expect(installs).toEqual([
     {
       job: 'e2e.yml: e2e',
       before:
-        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+        "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
     {
       job: 'e2e.yml: e2e_firefox',
       before:
-        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+        "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
     {
       job: 'e2e.yml: e2e_webkit',
       before:
-        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+        "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
     {
       job: 'e2e.yml: e2e_iphone',
       before:
-        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+        "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
     {
       job: 'e2e.yml: e2e_ipad',
       before:
-        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+        "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
     {
       job: 'page-qa.yml: pages',
       before:
-        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+        "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps ${{ matrix.engine }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps ${{ matrix.engine }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
     {
       job: 'walk.yml: walk',
       before:
-        'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+        "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps chromium firefox webkit; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps chromium firefox webkit && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
+  ])
+})
+
+test("leaves the last try of each install of a browser at least the 150 s that each try before it had: the first two tries, each stopped at 150 s with timeout's 10 s before it kills, and their two pauses of 20 s take 360 s of the step, so that three tries fit the step's limit and a try whose download crawls never takes the whole step (#1005)", () => {
+  // Arrange
+  const files = readdirSync('.github/workflows').filter((file) =>
+    file.endsWith('.yml'),
+  )
+
+  // Act
+  const budgets = files.flatMap((file) =>
+    Object.entries(readWorkflow(file).jobs).flatMap(([name, job]) =>
+      flattenSteps(job.steps).flatMap((step) => {
+        const script = step.run ?? ''
+        // Each step that installs a browser's system libraries, with the seconds its first two tries can take
+        if (!script.includes('playwright install --with-deps')) return []
+        const tryLimit = Number(/limit=(\d+)s/u.exec(script)?.[1])
+        const killAfter = Number(/--kill-after=(\d+)s/u.exec(script)?.[1])
+        const pause = Number(/sleep (\d+)/u.exec(script)?.[1])
+        const firstTwoTries = 2 * (tryLimit + killAfter) + 2 * pause
+        return [
+          {
+            job: `${file}: ${name}`,
+            firstTwoTries,
+            leftToTheLastTry:
+              (step['timeout-minutes'] ?? 0) * 60 - firstTwoTries,
+          },
+        ]
+      }),
+    ),
+  )
+
+  // Assert: 240 s are left to the last try of a 10-minute install and 1,440 s to Walk's 30, both more than a try's 150
+  expect(budgets).toEqual([
+    { job: 'e2e.yml: e2e', firstTwoTries: 360, leftToTheLastTry: 240 },
+    { job: 'e2e.yml: e2e_firefox', firstTwoTries: 360, leftToTheLastTry: 240 },
+    { job: 'e2e.yml: e2e_webkit', firstTwoTries: 360, leftToTheLastTry: 240 },
+    { job: 'e2e.yml: e2e_iphone', firstTwoTries: 360, leftToTheLastTry: 240 },
+    { job: 'e2e.yml: e2e_ipad', firstTwoTries: 360, leftToTheLastTry: 240 },
+    { job: 'page-qa.yml: pages', firstTwoTries: 360, leftToTheLastTry: 240 },
+    { job: 'walk.yml: walk', firstTwoTries: 360, leftToTheLastTry: 1440 },
   ])
 })
 
@@ -3304,8 +3346,8 @@ test('opens every page of the build in the three engines of Page QA, each in fou
   expect(pages?.strategy?.matrix.shard).toEqual([1, 2, 3, 4])
   expect(pages?.strategy?.['fail-fast']).toBe(false)
   expect(commands).toEqual([
-    'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
-    "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps ${{ matrix.engine }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+    "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
+    'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps ${{ matrix.engine }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm qa:pages --engine ${{ matrix.engine }} --shard ${{ matrix.shard }}/4 --concurrency 4 --out .qa-pages/${{ matrix.engine }}-${{ matrix.shard }}.json',
   ])
