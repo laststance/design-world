@@ -41,7 +41,7 @@ function sectionOf(document: string, heading: string): string {
   return end === -1 ? rest : rest.slice(0, end)
 }
 
-test('PR_CYCLE.md has the eight steps of the cycle, in order, each under its own heading, the first three being the three skills', () => {
+test('PR_CYCLE.md has the eight steps of the cycle, in order, each under its own heading, the first five being the chain of skills', () => {
   // Arrange
   const cycle = readFileSync('PR_CYCLE.md', 'utf8')
 
@@ -53,17 +53,17 @@ test('PR_CYCLE.md has the eight steps of the cycle, in order, each under its own
   // Assert
   expect(steps).toEqual([
     '1. Spec: `/spec` files the issue',
-    '2. Implement: `/pstack:poteto-mode` builds the issue',
-    '3. Open the pull request: `/gstack-ship`',
-    '4. Merge',
-    '5. Production QA, after the deploy',
-    '6. Record',
+    '2. Plan: the plan reviews of the issue',
+    '3. Implement: `/pstack:poteto-mode` builds the issue',
+    '4. Review the local build',
+    '5. Open the pull request: `/gstack-ship`, then `coderabbit-resolver`',
+    '6. Merge',
     '7. Close every finding',
     '8. Version',
   ])
 })
 
-test('PR_CYCLE.md says how the three skills of the start are used in this repo: nobody answers a question, the version and the changelog stay as they are, no TODOS.md, the pre-gate list is kept, a pull request merges only when every check of its CI is green, through the merge queue, and what a failed merge group means', () => {
+test('PR_CYCLE.md says how the chain of skills is used in this repo: nobody answers a question, the version and the changelog stay as they are, no TODOS.md, the pre-gate list is kept, a pull request merges only when every check of its CI is green, through the merge queue, and what a failed merge group means', () => {
   // Arrange
   const cycle = readFileSync('PR_CYCLE.md', 'utf8').replace(/\s+/gu, ' ')
 
@@ -83,8 +83,8 @@ test('PR_CYCLE.md says how the three skills of the start are used in this repo: 
     'Never create it. When the skill asks whether to create one, take "skip".',
     "go into GitHub issues, one for each, never into the pull request's body or a file",
     '`.gstack/pregate.json`',
-    "Production is this project's staging.",
-    'Ahead of the merge, CI is the gate: a pull request merges only when every check of its CI is green and its diff is read, and a branch rule on `main` holds it (step 4).',
+    'Every review reads a local build of the commit, never the deployed site.',
+    'Ahead of the merge, CI is the gate: a pull request merges only when every check of its CI is green and its diff is read, and a branch rule on `main` holds it (step 6).',
     "Every check of the pull request's CI is green, and you have read the whole diff. A branch rule on `main` holds the merge until the checks below are green.",
     'The merge itself goes through the merge queue of `main` (#625): put the pull request in it with `gh pr merge <number> --auto`, with no merge method',
     'The branch needs no update with `main` before it joins: the group is the commit that is tested',
@@ -97,7 +97,7 @@ test('PR_CYCLE.md says how the three skills of the start are used in this repo: 
     'The branch rule holds the merge until the check is green.',
     'No check is removed or weakened.',
     'Every workflow of `main` is green',
-    'the whole sitemap on a schedule',
+    '**CI runs it once a week and when started by hand, never on a deploy or a pull request.**',
   ].filter((words) => !cycle.includes(words))
 
   // Assert
@@ -116,14 +116,14 @@ test('PR_CYCLE.md has every step ask what a change does for a person who is look
   )
   const implement = sectionOf(
     cycle,
-    '## 2. Implement: `/pstack:poteto-mode` builds the issue',
+    '## 3. Implement: `/pstack:poteto-mode` builds the issue',
   ).replace(/\s+/gu, ' ')
   const open = sectionOf(
     cycle,
-    '## 3. Open the pull request: `/gstack-ship`',
+    '## 5. Open the pull request: `/gstack-ship`, then `coderabbit-resolver`',
   ).replace(/\s+/gu, ' ')
-  const merge = sectionOf(cycle, '## 4. Merge').replace(/\s+/gu, ' ')
-  const qa = sectionOf(cycle, '## 5. Production QA, after the deploy').replace(
+  const merge = sectionOf(cycle, '## 6. Merge').replace(/\s+/gu, ' ')
+  const review = sectionOf(cycle, '## 4. Review the local build').replace(
     /\s+/gu,
     ' ',
   )
@@ -151,14 +151,14 @@ test('PR_CYCLE.md has every step ask what a change does for a person who is look
   expect(merge).toContain(
     'The one exception is a check that does not serve the purpose: it is removed whole, in a pull request whose issue names the purpose as the reason',
   )
-  expect(qa).toContain(
+  expect(review).toContain(
     '- The purpose (`PRODUCT_GOAL.md`, "The purpose"): what does the page do for a person who is looking for a name?',
   )
-  expect(qa).toContain(
-    "A finding becomes an issue only when it passes the purpose's question: it says what the fault costs a person who is looking for a name. A finding that only a screen reader or an audit tool would notice is recorded as `declined`, with that reason. A fault that a check of the repository still catches is fixed while that check stands: a check leaves only as step 4 says.",
+  expect(review).toContain(
+    "A finding becomes an issue only when it passes the purpose's question: it says what the fault costs a person who is looking for a name. A finding that only a screen reader or an audit tool would notice is recorded as `declined`, with that reason. A fault that a check of the repository still catches is fixed while that check stands: a check leaves only as step 6 says.",
   )
   expect(close).toContain(
-    "each cause of the four reviews of a pull request, or of a round over a whole version, that passes the purpose's question (step 5) is filed that day as a GitHub issue of its own",
+    "each cause of a pull request's reviews that the pull request does not fix, or of the four reviews of a round over a whole version, that passes the purpose's question (step 4) is filed that day as a GitHub issue of its own",
   )
   expect(close).toContain(
     "The findings of a cause that does not pass the purpose's question are recorded as `declined`, with the purpose as the reason.",
@@ -181,27 +181,95 @@ test("the pull request template's checklist opens by asking what the pull reques
   )
 })
 
-test("PR_CYCLE.md says what the production QA asks production for, as the workflow does: a deploy's plan in Chromium alone in a phone's and a laptop's window, the whole sitemap once a week and before a version, and no axe (#794)", () => {
+test('PR_CYCLE.md says that Page QA opens every page of a local build in three engines in four windows, asks the deployed site for nothing, runs once a week and by hand before a version, and runs no axe', () => {
   // Arrange
   const cycle = readFileSync('PR_CYCLE.md', 'utf8')
-  const step5 = sectionOf(
+  const pageQa = sectionOf(
     cycle,
-    '## 5. Production QA, after the deploy',
+    '## Page QA: every page of a local build',
   ).replace(/\s+/gu, ' ')
 
   // Act
   const missing = [
-    "It opens them in Chromium alone, in the phone's window (390 px, touch) and the laptop's (1280 px, mouse)",
-    '**Once a week** (Sunday), **and when the workflow is started by hand:** the whole sitemap and every specimen page, in the three engines and the four windows',
-    'The production QA runs no axe (#794).',
-    '`QA_SCOPE_BROWSERS` in `scripts/production-qa.ts`',
-  ].filter((words) => !step5.includes(words))
+    "serves this checkout's `dist/` on a port of its own (8825; `--port` another) and opens every address of the hosted build's sitemap (`.hosted-build/dist/sitemap.xml`) and every specimen page",
+    '(`QA_WINDOWS` in `scripts/page-qa.ts`)',
+    'Page QA runs no axe (#794).',
+    '**It asks the deployed site for nothing.**',
+    'refusing the deployed site with the bill (`originProblem`)',
+    '**CI runs it once a week and when started by hand, never on a deploy or a pull request.**',
+    'no sweep of `tests/site/` fails on a console error of every page',
+  ].filter((words) => !pageQa.includes(words))
 
   // Assert
   expect(missing).toEqual([])
-  expect(step5).not.toContain('an axe violation')
-  expect(step5).not.toContain('Once a day')
-  expect(step5).not.toContain('rebuild')
+  expect(pageQa).not.toContain('an axe violation')
+})
+
+test("PR_CYCLE.md holds the owner's chain of twelve skills, in order, each with its step and the rule of when it runs", () => {
+  // Arrange
+  const chain = sectionOf(
+    readFileSync('PR_CYCLE.md', 'utf8'),
+    '## The chain of skills',
+  )
+
+  // Act
+  const rows = chain
+    .split('\n')
+    .filter((line) => /^\| `/u.test(line))
+    .map((line) => line.split('|').map((cell) => cell.trim()))
+    .map(([, skill = '', step = '', rule = '']) => ({ skill, step, rule }))
+
+  // Assert
+  expect(rows.map(({ skill, step }) => `${step} ${skill}`)).toEqual([
+    '1 `/spec`',
+    '2 `/plan-ceo-review`',
+    '2 `/plan-devex-review`',
+    '2 `/plan-design-review`',
+    '2 `/plan-eng-review`',
+    '3 `/pstack:poteto-mode`',
+    '4 `/design-review`',
+    '4 `/devex-review`',
+    '4 `/open-code-review-delegate`',
+    '4 `/qa`',
+    '5 `/gstack-ship`',
+    '5 `coderabbit-resolver`',
+  ])
+  expect(rows.filter(({ rule }) => rule.startsWith('Always'))).toHaveLength(7)
+  expect(chain.replace(/\s+/gu, ' ')).toContain(
+    '"Changes what a page shows" is the repository\'s own rule, `changesWhatAPageShows` of `scripts/pull-request-qa.ts`',
+  )
+})
+
+test('no document of the cycle sends a review to the deployed site: none names a command, a workflow, a label or a comment that left with Production QA, or calls production the staging (the owner, 2026-12-15)', () => {
+  // Arrange
+  const files = [
+    'CLAUDE.md',
+    'PR_CYCLE.md',
+    'README.md',
+    'CONTRIBUTING.md',
+    '.github/pull_request_template.md',
+    '.claude/skills/verify/SKILL.md',
+  ]
+
+  // Act
+  const leftSaid = files.flatMap((file) => {
+    const text = readFileSync(file, 'utf8').replace(/\s+/gu, ' ')
+    return [
+      'pnpm qa:production',
+      'pnpm qa:report',
+      'pnpm qa:record',
+      'production-qa.yml',
+      '## Visual review of the deployed pages',
+      '## Production QA (mechanical)',
+      "Production is this project's staging",
+      '--url https://design-world-two.vercel.app',
+    ]
+      .filter((words) => text.includes(words))
+      .map((words) => `${file}: ${words}`)
+  })
+
+  // Assert
+  expect(leftSaid).toEqual([])
 })
 
 test('the pre-gate list in .gstack/pregate.json allows the root files that the PR cycle added, so that the ship step does not stop on them as strays', () => {
@@ -219,7 +287,7 @@ test('the pre-gate list in .gstack/pregate.json allows the root files that the P
   expect(missing).toEqual([])
 })
 
-test('PR_CYCLE.md names the four reviews, the three ways to close a finding, the label, the heading of the record and the three widths', () => {
+test('PR_CYCLE.md names the four reviews, the three ways to close a finding and the three widths', () => {
   // Arrange
   const cycle = readFileSync('PR_CYCLE.md', 'utf8')
 
@@ -232,9 +300,6 @@ test('PR_CYCLE.md names the four reviews, the three ways to close a finding, the
     '`fixed`',
     '`fixed-with-rule`',
     '`declined`',
-    '`qa: visual pending`',
-    '`## Visual review of the deployed pages`',
-    '`## Production QA (mechanical)`',
     '390, 768 and 1280 px',
     '`reviews/v<N>.json`',
   ].filter((words) => !cycle.includes(words))
@@ -262,23 +327,18 @@ test('PR_CYCLE.md names only pnpm qa commands that package.json has, and only fi
   // The table of the parts names the repo's own files; the skills' files stand outside it, and the QA's own output is
   // written by a run, which git ignores
   const filesMissing = pathsNamedIn(sectionOf(cycle, '## Where the parts live'))
-    .filter((path) => !path.startsWith('.qa-production/'))
+    .filter((path) => !path.startsWith('.qa-pages/'))
     .filter((path) => !existsSync(path))
   const ignored = readFileSync('.gitignore', 'utf8').split('\n')
 
   // Assert
-  expect(commandsNamed).toEqual([
-    'qa:plan',
-    'qa:production',
-    'qa:record',
-    'qa:release',
-  ])
+  expect(commandsNamed).toEqual(['qa:pages', 'qa:plan', 'qa:release'])
   expect(commandsWithoutScript).toEqual([])
   expect(filesMissing).toEqual([])
-  expect(ignored).toContain('.qa-production/')
+  expect(ignored).toContain('.qa-pages/')
 })
 
-test('the pull request template asks for DESIGN.md read, every check of CI green with E2E and Walk among them, screenshots at three widths, a rule for a class of fault and the recorded visual review', () => {
+test('the pull request template asks for each step of the chain, DESIGN.md read, every check of CI green with E2E and Walk among them, screenshots of the local build at three widths and a rule for a class of fault', () => {
   // Arrange
   const template = readFileSync(
     '.github/pull_request_template.md',
@@ -295,18 +355,23 @@ test('the pull request template asks for DESIGN.md read, every check of CI green
     'I read `DESIGN.md`',
     '`pnpm exec vitest run`, `pnpm check`, `pnpm lint`, `pnpm exec fallow` and `pnpm format:check`',
     "Every check of this pull request's CI is green, E2E and Walk among them.",
-    'The branch rule of `main` holds the merge until the checks of `PR_CYCLE.md`, step 4, are green, and the merge queue runs them again on the merge group (`gh pr merge <number> --auto`).',
-    '390, 768 and 1280 px',
+    'The branch rule of `main` holds the merge until the checks of `PR_CYCLE.md`, step 6, are green, and the merge queue runs them again on the merge group (`gh pr merge <number> --auto`).',
+    '390, 768 and 1280 px, taken on the local build',
     'class of fault',
-    '`qa: visual pending`',
-    '`pnpm qa:record`',
+    '`/plan-eng-review`',
+    '`pnpm qa:plan`',
+    '`/open-code-review-delegate` in one fresh subagent',
+    '`/qa` on the local build',
+    'No review opened the deployed site.',
+    '`coderabbit-resolver` answered every finding of the bot.',
+    'A skill of the chain that did not run gets one line here',
   ].filter((words) => !template.includes(words))
 
   // Assert
   expect(missing).toEqual([])
 })
 
-test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names the three skills of the start, says that nobody answers a question, that a pull request runs E2E and Walk and merges only when every job of its CI is green, and that a class of fault changes DESIGN.md', () => {
+test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names the chain of skills, says that every review reads a local build, that nobody answers a question, that a pull request runs E2E and Walk and merges only when every job of its CI is green, and that a class of fault changes DESIGN.md', () => {
   // Arrange
   const claude = readFileSync('CLAUDE.md', 'utf8')
 
@@ -318,16 +383,19 @@ test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names 
   expect(section).toContain('`/spec` files the GitHub issue')
   expect(section).toContain('`/pstack:poteto-mode` implements it')
   expect(section).toContain('`/gstack-ship` opens the pull request')
+  expect(section).toContain('`coderabbit-resolver` answers the bot')
   expect(section).toContain(
-    'Nobody answers a question in any of the three skills',
+    'Nobody answers a question in any skill of the chain',
   )
   expect(section).toContain('`.gstack/pregate.json`')
-  expect(section).toContain("Production is this project's staging")
+  expect(section).toContain(
+    'Every review reads a local build of the commit, never the deployed site',
+  )
   expect(section).toContain(
     'every pull request runs E2E (the Chromium project) and Walk beside the quick checks, and merges only when every job of its CI is green and its diff is read',
   )
   expect(section).toContain(
-    'A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 4',
+    'A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 6',
   )
   expect(section).toContain('and no bypass for an administrator')
   expect(section).toContain(
@@ -428,7 +496,7 @@ test('PR_CYCLE.md asks every entry for at least ten English and ten Japanese des
   expect(hasTenOfEach).toBe(true)
 })
 
-test("PR_CYCLE.md says how many pages a version's round opens and on which commit it, Production QA's whole run and pnpm verify stand, with the record's merge alone between the round and the tag, so that no version is tagged on a state its round did not see (#510)", () => {
+test("PR_CYCLE.md says how many pages a version's round opens, on a local build, and on which commit it, Page QA's run and pnpm verify stand, with the record's merge alone between the round and the tag, so that no version is tagged on a state its round did not see (#510)", () => {
   // Arrange
   const step8 = sectionOf(
     readFileSync('PR_CYCLE.md', 'utf8'),
@@ -437,23 +505,23 @@ test("PR_CYCLE.md says how many pages a version's round opens and on which commi
 
   // Act
   const missing = [
-    'Each of the four reviews of step 5 opens every page of one list, at 390, 768 and 1280 px in Chromium',
-    'The fixed sample of step 5 (`fixedSample` in `scripts/production-plan.ts`): every page of the sitemap that is no entry',
+    "opens every page of one list, on a local build of the round's commit, at 390, 768 and 1280 px in Chromium",
+    'The fixed sample (`fixedSample` in `scripts/page-plan.ts`): every page of the sitemap that is no entry',
     "each area's first and last entry by address, each with the specimen page of every variant",
     "A draw of each area's other entries: one in ten of the area's entries, rounded up and at least two, those whose SHA-256 of `v<N>:<the entry's address>` is lowest",
-    'The pages of each merged pull request that still carries `qa: visual pending` when the round is planned',
-    '`pnpm qa:release <N> --round` prints the pages of 1 and 2',
+    "`pnpm qa:release <N> --round` prints the pages of 1 and 2, from the checkout's catalog and the sitemap of its local hosted build (`pnpm build:hosted`), never the deployed site's",
     "The version's file holds the pages its round opened (`pages`), and `pnpm qa:release <N>` fails while that list lacks a page of the round.",
     'the list of version 1 is 229 pages',
     'a fault on one entry in ten escapes the 56 drawn entries with a chance of 0.9^56, about 0.3 %',
-    'Each request to production is billed (step 5).',
-    "The round looks at one commit of `main`, the round's commit, which production serves while it runs",
+    "A round asks the deployed site for nothing: the reviewers open a local build of the round's commit, so it bills no request. Its size is held by the reviewers' usage",
+    "Version 1's first look of its round (2026-12-12, at 838dc81d) was made on the deployed site, before the reviews moved to a local build (2026-12-15).",
+    "The round looks at one commit of `main`, the round's commit, built on the reviewers' machine",
     "Between the round's commit and the tag stands one merge: the version's record, `reviews/v<N>.json` and the version's row of `CHANGELOG.md`",
     "The tag stands on that merge. So the row's Commit, written before the merge, is the round's commit, the tag's parent.",
     "Merge every fix first and look once, on the last one's commit, which becomes the round's commit",
-    "Production QA's whole run (step 5) is the workflow started by hand once the round's last fix has merged (`gh workflow run production-qa.yml`), so that it stands on the round's commit.",
+    "Page QA's run (\"Page QA\", below) is the workflow started by hand once the round's last fix has merged (`gh workflow run page-qa.yml`), so that it stands on the round's commit.",
     "`pnpm verify` runs whole on the commit the tag stands on, after the record's merge",
-    "`pnpm qa:release <N>` fails when `main`'s head does not follow the round's commit, or the commit of Production QA's newest whole run, with the version's record alone between them.",
+    "`pnpm qa:release <N>` fails when `main`'s head does not follow the round's commit, or the commit of Page QA's newest run, with the version's record alone between them.",
   ].filter((words) => !step8.includes(words))
 
   // Assert

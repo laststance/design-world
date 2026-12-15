@@ -1,20 +1,22 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import { expect, test } from 'vitest'
 
-import { loadCatalog } from '../lib/catalog.ts'
+import { loadCatalog, shownPages } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 
 import {
-  addressesOf,
-  buildPlan,
   changedPages,
   fixedSample,
+  hostedSitemapOf,
   pageOfContentFile,
-  parseQaPlan,
   planCatalogOf,
-  planOutputs,
-  scopeOf,
-} from './production-plan.ts'
-import type { PlanCatalog } from './production-plan.ts'
+  reviewPlan,
+  reviewPlanReport,
+} from './page-plan.ts'
+import type { PlanCatalog } from './page-plan.ts'
 
 /** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
 let catalogOfTheFile: Catalog | undefined
@@ -96,6 +98,23 @@ const KNOWN = new Set([
   ...SITEMAP,
   ...CATALOG.variants.map((variant) => variant.address),
 ])
+
+/** The fixed sample of that site: every page that is no entry, and each area's first and last entry with their specimen pages. */
+const FIXED_SAMPLE = [
+  '/',
+  '/atlas',
+  '/atlas/color',
+  '/atlas/color/hue',
+  '/atlas/components',
+  '/atlas/components/drawer',
+  '/atlas/components/tabs',
+  '/decisions/drawer-over-or-beside',
+  '/licence',
+  '/specimens/drawer--overlay',
+  '/specimens/drawer--push',
+  '/specimens/hue--states',
+  '/specimens/tabs--states',
+]
 
 test('names the page of a file of content/ by its path, with no closing index and no extension, and no page for any other file', () => {
   // Arrange
@@ -211,102 +230,169 @@ test('samples every page that is no entry and the first and the last entry of ea
   ])
 })
 
-test('plans the changed pages and the fixed sample for a merge, each once, and no address for the full scope', () => {
+test('asks no design review of a branch whose files show on no page: a document, a unit test, a script', () => {
   // Arrange
-  const files = ['content/atlas/components/modal.mdx']
+  const changedFiles = [
+    'README.md',
+    'features/entry/entry-view.test.ts',
+    'scripts/qa-plan.ts',
+  ]
 
   // Act
-  const changed = buildPlan('changed', files, SITEMAP, CATALOG)
-  const full = buildPlan('full', files, SITEMAP, CATALOG)
+  const plan = reviewPlan({
+    changedFiles,
+    renderingLibFiles: new Set(['lib/catalog.ts']),
+    sitemap: SITEMAP,
+    catalog: CATALOG,
+  })
 
   // Assert
-  expect(changed.scope).toBe('changed')
-  expect(changed.addresses).toContain('/atlas/components/modal')
-  expect(changed.addresses).toContain('/')
-  expect(new Set(changed.addresses).size).toBe(changed.addresses.length)
-  expect(full).toEqual({ scope: 'full', addresses: [] })
+  expect(plan).toEqual({ showingFiles: [], sharedFiles: [], pages: [] })
 })
 
-test('plans the fixed sample alone for a commit that came in with no pull request', () => {
+test('opens the entry page and the specimen pages of a changed specimen folder, and no fixed sample, since the file names its pages', () => {
   // Arrange
-  const files: string[] = []
+  const changedFiles = ['specimens/drawer/Push.tsx']
 
   // Act
-  const plan = buildPlan('changed', files, SITEMAP, CATALOG)
+  const plan = reviewPlan({
+    changedFiles,
+    renderingLibFiles: new Set(),
+    sitemap: SITEMAP,
+    catalog: CATALOG,
+  })
 
   // Assert
-  expect(plan.addresses).toEqual([
-    '/',
-    '/atlas',
-    '/atlas/color',
-    '/atlas/color/hue',
-    '/atlas/components',
-    '/atlas/components/drawer',
-    '/atlas/components/tabs',
-    '/decisions/drawer-over-or-beside',
-    '/licence',
-    '/specimens/drawer--overlay',
-    '/specimens/drawer--push',
-    '/specimens/hue--states',
-    '/specimens/tabs--states',
+  expect(plan).toEqual({
+    showingFiles: ['specimens/drawer/Push.tsx'],
+    sharedFiles: [],
+    pages: [
+      '/atlas/components/drawer',
+      '/specimens/drawer--overlay',
+      '/specimens/drawer--push',
+    ],
+  })
+})
+
+test('opens the fixed sample for a file that shapes pages and names none: the theme, and a file of lib/ a page is rendered from', () => {
+  // Arrange
+  const theme = ['theme.css']
+  const renderedFrom = ['lib/catalog.ts']
+
+  // Act
+  const planOfTheme = reviewPlan({
+    changedFiles: theme,
+    renderingLibFiles: new Set(),
+    sitemap: SITEMAP,
+    catalog: CATALOG,
+  })
+  const planOfLib = reviewPlan({
+    changedFiles: renderedFrom,
+    renderingLibFiles: new Set(['lib/catalog.ts']),
+    sitemap: SITEMAP,
+    catalog: CATALOG,
+  })
+
+  // Assert
+  expect(planOfTheme.sharedFiles).toEqual(['theme.css'])
+  expect(planOfTheme.pages).toEqual(FIXED_SAMPLE)
+  expect(planOfLib.sharedFiles).toEqual(['lib/catalog.ts'])
+  expect(planOfLib.pages).toEqual(FIXED_SAMPLE)
+})
+
+test('opens the page of a changed content file, and the fixed sample beside it for a page that is gone, which names no page', () => {
+  // Arrange
+  const changedFiles = [
+    'content/atlas/components/modal.mdx',
+    'content/atlas/components/menu.mdx',
+  ]
+
+  // Act
+  const plan = reviewPlan({
+    changedFiles,
+    renderingLibFiles: new Set(),
+    sitemap: SITEMAP,
+    catalog: CATALOG,
+  })
+
+  // Assert
+  expect(plan.showingFiles).toEqual(changedFiles)
+  expect(plan.sharedFiles).toEqual(['content/atlas/components/menu.mdx'])
+  expect(plan.pages).toEqual(
+    [...FIXED_SAMPLE, '/atlas/components/modal'].toSorted(),
+  )
+})
+
+test('says a branch that shows on no page needs no design review, in one line that counts its files', () => {
+  // Arrange
+  const review = { showingFiles: [], sharedFiles: [], pages: [] }
+
+  // Act
+  const lines = reviewPlanReport({
+    review,
+    changedCount: 3,
+    base: 'origin/main',
+    sitemapProblems: ['There is no sitemap.'],
+  })
+
+  // Assert
+  expect(lines).toEqual([
+    '3 files changed since origin/main, and none changes what a page shows: /plan-design-review and /design-review are not needed (PR_CYCLE.md, steps 2 and 4).',
   ])
 })
 
-test('opens the plan’s addresses for a plan of changed pages, and the sitemap and the specimen pages for any other run', () => {
+test('lists the pages a branch asks the design review to open, one to a line, after the line that says why the fixed sample is among them', () => {
   // Arrange
-  const plan = { scope: 'changed' as const, addresses: ['/b', '/a'] }
-  const full = { scope: 'full' as const, addresses: [] }
+  const review = {
+    showingFiles: ['theme.css', 'specimens/drawer/Push.tsx'],
+    sharedFiles: ['theme.css'],
+    pages: ['/', '/atlas/components/drawer'],
+  }
 
   // Act
-  const planned = addressesOf(plan, ['/x'], ['/specimens/y'])
-  const fromFull = addressesOf(full, ['/x'], ['/specimens/y'])
-  const fromNone = addressesOf(null, ['/x'], ['/specimens/y'])
+  const lines = reviewPlanReport({
+    review,
+    changedCount: 4,
+    base: 'v1-round',
+    sitemapProblems: [],
+  })
 
   // Assert
-  expect(planned).toEqual(['/a', '/b'])
-  expect(fromFull).toEqual(['/specimens/y', '/x'])
-  expect(fromNone).toEqual(['/specimens/y', '/x'])
+  expect(lines).toEqual([
+    '2 of the 4 files changed since v1-round change what a page shows: run /design-review on a local build at 390, 768 and 1280 px, on these 2 pages (PR_CYCLE.md, step 4).',
+    'theme.css shape pages and name none, so the fixed sample is among them.',
+    '/',
+    '/atlas/components/drawer',
+  ])
 })
 
-test('reads a plan file back, and refuses a file of another shape', () => {
+test('names five shared files and counts the rest, and says the pages cannot be listed while the hosted build has no sitemap', () => {
   // Arrange
-  const text = JSON.stringify({ scope: 'changed', addresses: ['/a'] })
-  const wrong = JSON.stringify({ scope: 'some', addresses: [] })
+  const shared = ['a.css', 'b.css', 'c.css', 'd.css', 'e.css', 'f.css', 'g.css']
+  const review = { showingFiles: shared, sharedFiles: shared, pages: ['/'] }
 
   // Act
-  const plan = parseQaPlan(text)
-  const readWrong = (): unknown => parseQaPlan(wrong)
+  const lines = reviewPlanReport({
+    review,
+    changedCount: 7,
+    base: 'origin/main',
+    sitemapProblems: [],
+  })
+  const linesWithNoSitemap = reviewPlanReport({
+    review,
+    changedCount: 7,
+    base: 'origin/main',
+    sitemapProblems: ['There is no sitemap at .hosted-build/dist/sitemap.xml.'],
+  })
 
   // Assert
-  expect(plan.addresses).toEqual(['/a'])
-  expect(readWrong).toThrow('A QA plan file:')
-})
-
-test("takes a run's scope from its plan, and the whole sitemap's for a run given no plan", () => {
-  // Arrange
-  const plan = parseQaPlan('{"scope":"changed","addresses":["/","/atlas"]}')
-
-  // Act
-  const ofThePlan = scopeOf(plan)
-  const ofNoPlan = scopeOf(null)
-
-  // Assert
-  expect(ofThePlan).toBe('changed')
-  expect(ofNoPlan).toBe('full')
-})
-
-test("hands the page jobs' matrix Chromium alone for a deploy's plan and the three engines for the whole sitemap, as one line of GITHUB_OUTPUT (#794)", () => {
-  // Arrange
-  const deploy = { scope: 'changed' as const, addresses: ['/'] }
-  const whole = { scope: 'full' as const, addresses: [] }
-
-  // Act
-  const ofADeploy = planOutputs(deploy)
-  const ofTheWhole = planOutputs(whole)
-
-  // Assert
-  expect(ofADeploy).toBe('engines=["chromium"]\n')
-  expect(ofTheWhole).toBe('engines=["chromium","firefox","webkit"]\n')
+  expect(lines[1]).toBe(
+    'a.css, b.css, c.css, d.css, e.css and 2 more shape pages and name none, so the fixed sample is among them.',
+  )
+  expect(linesWithNoSitemap).toEqual([
+    '7 of the 7 files changed since origin/main change what a page shows, and the pages cannot be listed:',
+    'There is no sitemap at .hosted-build/dist/sitemap.xml.',
+  ])
 })
 
 test('reduces the real catalog to entries, variants and decisions whose pages agree with one another: each variant belongs to an entry that is there, and its page is a specimen page', () => {
@@ -345,4 +431,37 @@ test('the fixed sample of the real site is a small share of its pages: it holds 
     Math.ceil(sitemap.length / 3),
   )
   expect(entriesInTheSample.length).toBeGreaterThan(0)
+})
+
+test('names a hosted build whose sitemap lacks a published page that is no entry, such as /licence, and passes one that holds every page of the checkout', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const folder = mkdtempSync(join(tmpdir(), 'page-plan-sitemap-'))
+  const whole = join(folder, 'whole.xml')
+  const withoutLicence = join(folder, 'without-licence.xml')
+  const addresses = [
+    ...catalog.entries.map((entry) => entry.address),
+    ...catalog.decisions.map((decision) => decision.address),
+    ...shownPages(catalog).map((page) => page.address),
+  ]
+  const sitemapOf = (paths: readonly string[]): string =>
+    paths
+      .map((path) => `<loc>https://design-world.example${path}</loc>`)
+      .join('')
+  writeFileSync(whole, sitemapOf(addresses))
+  writeFileSync(
+    withoutLicence,
+    sitemapOf(addresses.filter((address) => address !== '/licence')),
+  )
+
+  // Act
+  const ofWhole = hostedSitemapOf(catalog, whole)
+  const ofWithoutLicence = hostedSitemapOf(catalog, withoutLicence)
+  rmSync(folder, { recursive: true })
+
+  // Assert
+  expect(ofWhole.problems).toEqual([])
+  expect(ofWithoutLicence.problems).toEqual([
+    "The build's sitemap lacks 1 page of this checkout (/licence): it is older than the checkout; build again (pnpm build:e2e).",
+  ])
 })

@@ -225,7 +225,7 @@ function checkNamesOf(jobId: string, job: Job): string[] {
  * Lists the checks that a document's table of the branch rule names: the first cell of each row, in backticks.
  *
  * @param document - The document's text.
- * @param heading - The heading line that opens the part of the document with the table, such as `## 4. Merge`.
+ * @param heading - The heading line that opens the part of the document with the table, such as `## 6. Merge`.
  * @returns The names of the checks, in the table's order.
  */
 function requiredChecksIn(document: string, heading: string): string[] {
@@ -957,9 +957,9 @@ test("stops a browser's install that runs past its own limit in every job that i
     })),
     { file: 'walk.yml', job: 'walk', tests: 'Walk' },
     {
-      file: 'production-qa.yml',
+      file: 'page-qa.yml',
       job: 'pages',
-      tests: 'Open the pages of the deployed site',
+      tests: 'Open the pages of the build',
     },
   ]
 
@@ -978,7 +978,7 @@ test("stops a browser's install that runs past its own limit in every job that i
   })
 
   // Assert: the five E2E jobs give their tests 18 minutes after the install's limit (what a job's old 20 left them),
-  // Walk its walk 20, and each job 2 more for setting up, the checkout, Prepare and the reports; Production QA's pages share the job's 45 minutes with the
+  // Walk its walk 20, and each job 2 more for setting up, the checkout, Prepare and the reports; Page QA's pages share the job's 45 minutes with the
   // install, which leaves them 33 at least
   expect(limits).toEqual([
     { job: 'e2e.yml: e2e', install: 10, tests: 18, whole: 30 },
@@ -988,7 +988,7 @@ test("stops a browser's install that runs past its own limit in every job that i
     { job: 'e2e.yml: e2e_ipad', install: 10, tests: 18, whole: 30 },
     { job: 'walk.yml: walk', install: 30, tests: 20, whole: 52 },
     {
-      job: 'production-qa.yml: pages',
+      job: 'page-qa.yml: pages',
       install: 10,
       tests: undefined,
       whole: 45,
@@ -1406,7 +1406,7 @@ test('runs the Chromium project alone on a pull request to main and on a merge g
   ])
 })
 
-test("gives each kind of run of every workflow with a required check, and of Production QA, a concurrency group of its own: a newer run of one pull request, of one merge group, of the schedule or by hand calls off the older run of that kind, and no run of one kind calls off a run of another (issue #619: a merge called off the daily run of all five projects; #625: a merge group must not call off a pull request's run or another group's)", () => {
+test("gives each kind of run of every workflow with a required check, and of Page QA, a concurrency group of its own: a newer run of one pull request, of one merge group, of the schedule or by hand calls off the older run of that kind, and no run of one kind calls off a run of another (issue #619: a merge called off the daily run of all five projects; #625: a merge group must not call off a pull request's run or another group's)", () => {
   // Arrange
   const mergeGroupOf7 =
     'refs/heads/gh-readonly-queue/main/pr-7-' + 'a'.repeat(40)
@@ -1492,16 +1492,7 @@ test("gives each kind of run of every workflow with a required check, and of Pro
         runOf('workflow_dispatch', 'refs/heads/main', 10),
       ],
     },
-    // A status runs the file of the default branch with that branch's ref, and carries the commit it is of
-    'production-qa.yml': {
-      'a status of commit A': [
-        runOf('status', 'refs/heads/main', 1, 'a'.repeat(40)),
-        runOf('status', 'refs/heads/main', 2, 'a'.repeat(40)),
-      ],
-      'a status of commit B': [
-        runOf('status', 'refs/heads/main', 3, 'b'.repeat(40)),
-        runOf('status', 'refs/heads/main', 4, 'b'.repeat(40)),
-      ],
+    'page-qa.yml': {
       'the schedule': [
         runOf('schedule', 'refs/heads/main', 7),
         runOf('schedule', 'refs/heads/main', 8),
@@ -1638,15 +1629,14 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       },
       groupsSharedByTwoKinds: [],
     },
-    // The schedule and a run by hand open the whole sitemap, each in a group of its own run, which nothing calls off
+    // A newer run by hand (before a version, on a newer commit of the round) calls off an older one, and the schedule
+    // calls off no run by hand
     {
-      file: 'production-qa.yml',
+      file: 'page-qa.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a status of commit A': true,
-        'a status of commit B': true,
-        'the schedule': false,
-        'a run by hand': false,
+        'the schedule': true,
+        'a run by hand': true,
       },
       groupsSharedByTwoKinds: [],
     },
@@ -1707,7 +1697,7 @@ test('lists the same checks for the branch rule of main in PR_CYCLE.md and READM
     .filter(runsOnPullRequestsToMain)
 
   // Act
-  const inTheCycle = requiredChecksIn(cycle, '## 4. Merge')
+  const inTheCycle = requiredChecksIn(cycle, '## 6. Merge')
   const inTheReadme = requiredChecksIn(readme, '## The branch rule of main')
   const checksOfAPullRequest = workflowsOfAPullRequest.flatMap((workflow) =>
     Object.entries(workflow.jobs).flatMap(([jobId, job]) =>
@@ -1769,7 +1759,7 @@ test('lists the same checks for the branch rule of main in PR_CYCLE.md and READM
 test('leaves no job of a pull request outside the branch rule of main: each is a required check, a job that a required check needs and fails without, or a report-only job, and no required check is a job that its own condition could skip, which GitHub would count as green', () => {
   // Arrange
   const required = new Set(
-    requiredChecksIn(readFileSync('PR_CYCLE.md', 'utf8'), '## 4. Merge'),
+    requiredChecksIn(readFileSync('PR_CYCLE.md', 'utf8'), '## 6. Merge'),
   )
   const workflowsOfAPullRequest = readdirSync('.github/workflows')
     .map((file) => ({ file, workflow: readWorkflow(file) }))
@@ -1856,7 +1846,7 @@ test('leaves no job of a pull request outside the branch rule of main: each is a
 test('runs every workflow that holds a required check of main on the merge groups of the merge queue as well as on pull requests, and lets no job a required check stands on tell a merge group from a pull request, so that the group of a queued pull request reports every required check and none waits for ever (#625)', () => {
   // Arrange
   const required = new Set(
-    requiredChecksIn(readFileSync('PR_CYCLE.md', 'utf8'), '## 4. Merge'),
+    requiredChecksIn(readFileSync('PR_CYCLE.md', 'utf8'), '## 6. Merge'),
   )
   const workflowsOfAPullRequest = readdirSync('.github/workflows')
     .map((file) => ({ file, workflow: readWorkflow(file) }))
@@ -2519,7 +2509,7 @@ test("leaves out every apt list but Ubuntu's own right before each install of a 
         "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
     },
     {
-      job: 'production-qa.yml: pages',
+      job: 'page-qa.yml: pages',
       before:
         'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
       install:
@@ -3236,16 +3226,15 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
   })
 })
 
-/** A job of the Production QA workflow, with what the tests below read of it. */
+/** A job of the Page QA workflow, with what the tests below read of it. */
 interface QaJob {
   readonly name: string
   readonly if?: string
   readonly needs?: string
   readonly permissions?: Readonly<Record<string, string>>
-  readonly outputs?: Readonly<Record<string, string>>
   readonly strategy?: {
     readonly 'fail-fast': boolean
-    readonly matrix: { readonly engine: string; readonly shard: number[] }
+    readonly matrix: { readonly engine: string[]; readonly shard: number[] }
   }
   readonly steps: readonly (Step & {
     readonly with?: Readonly<Record<string, unknown>>
@@ -3253,143 +3242,107 @@ interface QaJob {
 }
 
 /**
- * Reads the Production QA workflow.
+ * Reads the Page QA workflow.
  *
  * @returns What the workflow runs on, who it may write as, and its jobs.
  */
-function readProductionQa(): {
+function readPageQa(): {
   readonly on: Readonly<Record<string, unknown>>
   readonly permissions: Readonly<Record<string, string>>
-  readonly jobs: {
-    readonly plan: QaJob
-    readonly pages: QaJob
-    readonly report: QaJob
-  }
+  readonly jobs: Readonly<Record<string, QaJob>>
 } {
-  const workflow: ReturnType<typeof readProductionQa> = parse(
-    readFileSync('.github/workflows/production-qa.yml', 'utf8'),
+  const workflow: ReturnType<typeof readPageQa> = parse(
+    readFileSync('.github/workflows/page-qa.yml', 'utf8'),
   )
   return workflow
 }
 
-test("once Vercel reports the production deployment of a commit of main as done, the Production QA workflow plans the pages the merge changed and a fixed sample, and opens them in the engines the plan's scope names at the commit the status is of; the weekly schedule and a start by hand plan the whole sitemap (#794)", () => {
+test('runs Page QA once a week and when started by hand, never on a deploy, a pull request or a merge group, so that no run of it waits on the deployed site, and builds the commit once for its page jobs, as E2E does', () => {
   // Arrange
-  const workflow = readProductionQa()
-  const { plan, pages } = workflow.jobs
+  const workflow = readPageQa()
 
   // Act
-  const checkouts = [plan, pages, workflow.jobs.report].map((job) =>
-    job.steps.find((step) => step.uses?.startsWith('actions/checkout@')),
+  const { build, pages } = workflow.jobs
+  const uploadOfBuilds = build?.steps.find((step) =>
+    step.uses?.startsWith('actions/upload-artifact@'),
+  )
+  const downloadOfBuilds = pages?.steps.find((step) =>
+    step.uses?.startsWith('actions/download-artifact@'),
   )
 
   // Assert
-  expect(Object.keys(workflow.on)).toEqual([
-    'status',
-    'schedule',
-    'workflow_dispatch',
-  ])
+  expect(Object.keys(workflow.on)).toEqual(['schedule', 'workflow_dispatch'])
   expect(workflow.on.schedule).toEqual([{ cron: '47 22 * * 0' }])
-  expect(plan.if).toBe(
-    "github.event_name != 'status' || (github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main'))",
-  )
-  expect(checkouts.map((checkout) => checkout?.with?.ref)).toEqual([
-    '${{ github.event.sha || github.sha }}',
-    '${{ github.event.sha || github.sha }}',
-    '${{ github.event.sha || github.sha }}',
-  ])
-  expect(runCommandsOf(plan)).toEqual([
-    "pnpm qa:plan --scope ${{ github.event_name == 'status' && 'changed' || 'full' }} ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }}",
-  ])
-  expect(plan.outputs).toEqual({
-    engines: '${{ steps.plan.outputs.engines }}',
+  expect(Object.keys(workflow.jobs)).toEqual(['build', 'pages'])
+  expect(build?.name).toBe('Page QA build')
+  expect(runCommandsOf(build)).toEqual(['pnpm build:e2e'])
+  expect(uploadOfBuilds?.with).toEqual({
+    name: 'page-qa-builds',
+    path: 'dist\n.hosted-build/dist\n.blume\n!.blume/node_modules\n',
+    'include-hidden-files': true,
+    'if-no-files-found': 'error',
+    'retention-days': 1,
   })
-  expect(
-    plan.steps.find((step) => step.run?.startsWith('pnpm qa:plan')),
-  ).toMatchObject({ id: 'plan' })
-  expect(pages.needs).toBe('plan')
-  expect(pages.if).toBe("${{ !cancelled() && needs.plan.result == 'success' }}")
-  expect(pages.strategy?.matrix).toEqual({
-    engine: '${{ fromJSON(needs.plan.outputs.engines) }}',
-    shard: [1, 2, 3, 4],
-  })
-  expect(pages.strategy?.['fail-fast']).toBe(false)
-  expect(runCommandsOf(pages)).toEqual([
-    'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
-    "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps ${{ matrix.engine }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
-    "pnpm qa:production --engine ${{ matrix.engine }} --shard ${{ matrix.shard }}/4 ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }} --plan .qa-production/plan.json --concurrency 4 --wait-minutes 10 --out .qa-production/${{ matrix.engine }}-${{ matrix.shard }}.json",
-  ])
+  expect(pages?.needs).toBe('build')
+  expect(downloadOfBuilds?.with).toEqual({ name: 'page-qa-builds' })
 })
 
-test("the Production QA workflow keeps the plan and the result of every share, also of one that failed, and reports last from the plan's scope, also when a page job failed, with the permissions to comment and label on that job alone", () => {
+test('opens every page of the build in the three engines of Page QA, each in four shares, after the install, the download and the link of the build to its modules, and asks the deployed site for nothing', () => {
   // Arrange
-  const workflow = readProductionQa()
-  const { plan, pages, report } = workflow.jobs
+  const { pages } = readPageQa().jobs
+
+  // Act
+  const commands = runCommandsOf(pages)
+
+  // Assert
+  // The engines of Page QA's own defaults (parseQaOptions in scripts/page-qa.ts, whose test names the same three)
+  expect(pages?.strategy?.matrix.engine).toEqual([
+    'chromium',
+    'firefox',
+    'webkit',
+  ])
+  expect(pages?.strategy?.matrix.shard).toEqual([1, 2, 3, 4])
+  expect(pages?.strategy?.['fail-fast']).toBe(false)
+  expect(commands).toEqual([
+    'sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\n',
+    "for try in 1 2 3; do\n  if pnpm exec playwright install --with-deps ${{ matrix.engine }}; then exit 0; fi\n  echo \"::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\\n' ';')\"\n  [ \"$try\" = 3 ] || sleep 20\ndone\nexit 1\n",
+    'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
+    'pnpm qa:pages --engine ${{ matrix.engine }} --shard ${{ matrix.shard }}/4 --concurrency 4 --out .qa-pages/${{ matrix.engine }}-${{ matrix.shard }}.json',
+  ])
+  expect(commands.join('\n')).not.toContain('--origin')
+})
+
+test('keeps the result of every share of Page QA, also of one that failed, from its hidden folder, and writes to GitHub as nothing: its jobs read alone', () => {
+  // Arrange
+  const workflow = readPageQa()
   const scripts = packageScripts()
 
   // Act
-  const uploadOfPlan = plan.steps.find((step) =>
+  const uploadsOfPages = (workflow.jobs.pages?.steps ?? []).filter((step) =>
     step.uses?.startsWith('actions/upload-artifact@'),
   )
-  const downloadOfPlan = pages.steps.find((step) =>
-    step.uses?.startsWith('actions/download-artifact@'),
+  const jobPermissions = Object.values(workflow.jobs).map(
+    (job) => job.permissions,
   )
-  const uploadsOfPages = pages.steps.filter((step) =>
-    step.uses?.startsWith('actions/upload-artifact@'),
-  )
-  const [downloadOfPlanForReport, downloadOfReport] = report.steps.filter(
-    (step) => step.uses?.startsWith('actions/download-artifact@'),
-  )
-  const reportStep = report.steps.find((step) => step.run !== undefined)
 
   // Assert
   expect(workflow.permissions).toEqual({ contents: 'read' })
-  expect(plan.permissions).toEqual({
-    contents: 'read',
-    'pull-requests': 'read',
-  })
-  expect(pages.permissions).toBeUndefined()
-  expect(report.permissions).toEqual({
-    contents: 'read',
-    issues: 'write',
-    'pull-requests': 'write',
-  })
-  expect(uploadOfPlan?.with?.name).toBe('plan-for-qa')
-  expect(downloadOfPlan?.with).toEqual({
-    name: 'plan-for-qa',
-    path: '.qa-production',
-  })
-  expect(report.needs).toBe('pages')
-  expect(report.if).toBe(
-    "${{ !cancelled() && needs.pages.result != 'skipped' }}",
-  )
+  expect(jobPermissions).toEqual([undefined, undefined])
   expect(uploadsOfPages).toHaveLength(1)
   expect(uploadsOfPages[0]?.if).toBe('${{ always() }}')
   expect(uploadsOfPages[0]?.with?.path).toBe(
-    '.qa-production/${{ matrix.engine }}-${{ matrix.shard }}.json',
+    '.qa-pages/${{ matrix.engine }}-${{ matrix.shard }}.json',
   )
-  expect(downloadOfPlanForReport?.with).toEqual({
-    name: 'plan-for-qa',
-    path: '.qa-production',
-  })
-  expect(downloadOfReport?.with).toEqual({
-    pattern: 'qa-*',
-    path: 'qa-results',
-    'merge-multiple': true,
-  })
-  expect(reportStep?.run).toBe(
-    "pnpm qa:report qa-results --plan .qa-production/plan.json ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }}",
-  )
-  expect(scripts['qa:plan']).toBe('jiti scripts/qa-plan.ts')
-  expect(scripts['qa:production']).toBe('jiti scripts/qa-production.ts')
-  expect(scripts['qa:report']).toBe('jiti scripts/qa-report.ts')
+  // .qa-pages is a hidden folder, which the upload leaves out unless told to keep it
+  expect(uploadsOfPages[0]?.with?.['include-hidden-files']).toBe(true)
+  expect(scripts['qa:pages']).toBe('jiti scripts/qa-pages.ts')
 })
 
-test('the shares of the Production QA workflow are as many as the matrix has, so that no address is left to a share that does not run', () => {
+test('the shares of the Page QA workflow are as many as the matrix has, so that no address is left to a share that does not run', () => {
   // Arrange
-  const workflow = readProductionQa()
-  const { pages } = workflow.jobs
+  const { pages } = readPageQa().jobs
   const command = runCommandsOf(pages).find((run) =>
-    run.startsWith('pnpm qa:production'),
+    run.startsWith('pnpm qa:pages'),
   )
 
   // Act
@@ -3399,6 +3352,24 @@ test('the shares of the Production QA workflow are as many as the matrix has, so
 
   // Assert
   expect(shareCount).toBe('4')
-  expect(pages.strategy?.matrix.shard).toHaveLength(4)
-  expect(pages.name).toBe('${{ matrix.engine }} ${{ matrix.shard }}/4')
+  expect(pages?.strategy?.matrix.shard).toHaveLength(4)
+  expect(pages?.name).toBe('${{ matrix.engine }} ${{ matrix.shard }}/4')
+})
+
+test('starts no workflow but Live on the status of a deployment: a deploy asks the deployed site for what only it can tell, and no review of its pages (the owner, 2026-12-15)', () => {
+  // Arrange
+  const files = readdirSync('.github/workflows').filter((file) =>
+    /\.ya?ml$/u.test(file),
+  )
+
+  // Act
+  const startedByAStatus = files.filter((file) => {
+    const workflow: { readonly on: Readonly<Record<string, unknown>> } = parse(
+      readFileSync(`.github/workflows/${file}`, 'utf8'),
+    )
+    return 'status' in workflow.on
+  })
+
+  // Assert
+  expect(startedByAStatus).toEqual(['live.yml'])
 })

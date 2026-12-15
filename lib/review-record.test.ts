@@ -7,14 +7,11 @@ import { afterEach, expect, test } from 'vitest'
 import {
   headingsOf,
   parseVersionRecord,
-  parseVisualReview,
   readVersionRecords,
   reviewRecordProblems,
   versionOfFileName,
   versionRecordProblems,
   versionsListed,
-  visualReviewComment,
-  visualReviewFromComment,
 } from './review-record.ts'
 
 /** The projects the tests built, removed after each test. */
@@ -555,115 +552,4 @@ test('the version files of this project are sound', () => {
 
   // Assert
   expect(problems).toEqual([])
-})
-
-/** A visual review of a merged pull request, sound. */
-const SOUND_REVIEW = {
-  commit: 'b'.repeat(40),
-  pages: ['/atlas/components/drawer', '/specimens/drawer--push'],
-  reviews: {
-    'design-review': {
-      count: 1,
-      findings: [
-        {
-          id: 'pr80-dr-1',
-          severity: 'medium',
-          page: '/atlas/components/drawer',
-          width: 390,
-          sentence: 'The close control sits under the top bar.',
-          evidence: 'The control starts at y=40 and the bar ends at y=64.',
-        },
-      ],
-    },
-    'visual-lint': { count: 0, findings: [] },
-    'web-designer': { count: 0, findings: [] },
-    'make-interfaces-feel-better': { count: 0, findings: [] },
-  },
-}
-
-test('writes the comment of a visual review with its fixed heading, one line of numbers and the record as a fenced JSON block', () => {
-  // Arrange
-  const review = parseVisualReview(JSON.stringify(SOUND_REVIEW))
-
-  // Act
-  const comment = visualReviewComment(review)
-
-  // Assert
-  expect(comment.split('\n').slice(0, 5)).toEqual([
-    '## Visual review of the deployed pages',
-    '',
-    `Commit ${'b'.repeat(40)}, 2 pages. Findings: design-review 1, visual-lint 0, web-designer 0, make-interfaces-feel-better 0.`,
-    '',
-    '```json',
-  ])
-})
-
-test('reads a visual review back out of the comment that holds it', () => {
-  // Arrange
-  const review = parseVisualReview(JSON.stringify(SOUND_REVIEW))
-  const comment = visualReviewComment(review)
-
-  // Act
-  const readBack = visualReviewFromComment(comment)
-
-  // Assert
-  expect(readBack?.reviews['design-review'].findings[0]?.id).toBe('pr80-dr-1')
-  expect(readBack?.commit).toBe('b'.repeat(40))
-})
-
-test('takes a comment under another heading, or with no JSON block, for no record', () => {
-  // Arrange
-  const otherHeading = '## Production QA\n\n```json\n{}\n```\n'
-  const noBlock = '## Visual review of the deployed pages\n\nNothing yet.\n'
-
-  // Act
-  const fromOtherHeading = visualReviewFromComment(otherHeading)
-  const fromNoBlock = visualReviewFromComment(noBlock)
-
-  // Assert
-  expect(fromOtherHeading).toBeUndefined()
-  expect(fromNoBlock).toBeUndefined()
-})
-
-test('refuses a visual review whose count of a review is not the number of its findings', () => {
-  // Arrange
-  const text = JSON.stringify({
-    ...SOUND_REVIEW,
-    reviews: {
-      ...SOUND_REVIEW.reviews,
-      'design-review': { ...SOUND_REVIEW.reviews['design-review'], count: 2 },
-    },
-  })
-
-  // Act
-  const read = (): unknown => parseVisualReview(text)
-
-  // Assert
-  expect(read).toThrow('design-review says 2 findings and lists 1.')
-})
-
-test('refuses a visual review that files a finding under a review whose letters its id does not carry, or that gives no page', () => {
-  // Arrange
-  const [finding] = SOUND_REVIEW.reviews['design-review'].findings
-  const misfiled = JSON.stringify({
-    ...SOUND_REVIEW,
-    reviews: {
-      ...SOUND_REVIEW.reviews,
-      'design-review': {
-        count: 1,
-        findings: [{ ...finding, id: 'pr80-wd-1' }],
-      },
-    },
-  })
-  const noPages = JSON.stringify({ ...SOUND_REVIEW, pages: [] })
-
-  // Act
-  const readMisfiled = (): unknown => parseVisualReview(misfiled)
-  const readNoPages = (): unknown => parseVisualReview(noPages)
-
-  // Assert
-  expect(readMisfiled).toThrow(
-    'The id pr80-wd-1 does not hold the letters of design-review (dr).',
-  )
-  expect(readNoPages).toThrow('pages')
 })

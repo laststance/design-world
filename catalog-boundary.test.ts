@@ -453,16 +453,14 @@ test('the content comes from its files through the catalog alone: of the modules
     'scripts/make-vocab-design-runs.ts',
     // The proof file by which a script knows the server of the build it started
     'scripts/own-build-server.ts',
+    // The sitemap of a local hosted build, which lists the pages Page QA opens and a version's round draws from; no content of the site
+    'scripts/page-qa.ts',
     // The development questions it takes the near-repeats of the search proof out of (pnpm search:dev:prune)
     'scripts/prune-near-repeats.ts',
-    // The plan file and the result files of the production QA that its jobs wrote, the merged result and the summary it writes, and the code of the folders a page is made from, to find the files of lib/ it is rendered from
+    // The code of the folders a page is made from, to find the files of lib/ it is rendered from
     'scripts/pull-request-qa.ts',
-    // The plan file of a run of the production QA (the pages it opens)
-    'scripts/qa-plan.ts',
-    // The result file of a run of the production QA, and the plan file it follows
-    'scripts/qa-production.ts',
-    // The file that holds a visual review to record
-    'scripts/qa-record.ts',
+    // The result file of a run of Page QA
+    'scripts/qa-pages.ts',
     // The search index a build writes (dist/blume-search.json) and the development questions (lib/search-dev-questions.json), neither of them content
     'scripts/search-dev-set.ts',
     // The two files for the writer of the questions that replace the flagged ones, in a folder outside the repository (pnpm search:proof:flags)

@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Serve Design World's static build (Blume 2.2.7 on Astro 7) on a port of its own and drive it the way a reader does, with a mouse, the keyboard and a phone's touch screen, through the repo's Playwright, keeping a video, a trace, pictures, accessibility trees and a focus journal as evidence. Use to prove that a change to a page, an entry's stage, a specimen, the search dialog, the menu and page tree or an index works in the real site, locally or read-only on production (https://design-world-two.vercel.app).
+description: Serve Design World's static build (Blume 2.2.7 on Astro 7) on a port of its own and drive it the way a reader does, with a mouse, the keyboard and a phone's touch screen, through the repo's Playwright, keeping a video, a trace, pictures, accessibility trees and a focus journal as evidence. Use to prove that a change to a page, an entry's stage, a specimen, the search dialog, the menu and page tree or an index works in the real site, on this worktree's build: never on the deployed site, which bills each request.
 ---
 
 # Verify Design World
@@ -35,10 +35,9 @@ proves the feature works. Every command below runs from your worktree; `verify.s
 
 ```sh
 .claude/skills/verify/verify.sh doctor [port]                                  # a local instance
-.claude/skills/verify/verify.sh doctor --url https://design-world-two.vercel.app  # production
 ```
 
-Read-only. Each line is `ok` or `FAIL`; it exits 1 on a failure. Locally it checks that the server this worktree
+Read-only. Each line is `ok` or `FAIL`; it exits 1 on a failure. It checks that the server this worktree
 started runs and alone holds the port, that `/` is this worktree's `dist/index.html`, that a specimen page and the
 search's meaning file answer, and that `dist/` was built from the files as they are now (every file git would take,
 committed or not, but `tests/` and `.claude/`, which no build reads). A stale build fails: a journey against it proves
@@ -52,7 +51,6 @@ A journey is a `*.journey.ts` file of Playwright tests that use `journeyTest` fr
 .claude/skills/verify/verify.sh run tests/verify/journeys/entry-stage.journey.ts                    # chromium
 .claude/skills/verify/verify.sh run tests/verify/journeys/entry-stage.journey.ts --project iphone
 .claude/skills/verify/verify.sh run .claude/verify/journeys/my-change.journey.ts --port 8831
-.claude/skills/verify/verify.sh run tests/verify/journeys/search-dialog.journey.ts --url https://design-world-two.vercel.app
 .claude/skills/verify/verify.sh run <journey> -- --grep "keyboard"                                   # Playwright options after --
 ```
 
@@ -77,12 +75,11 @@ A journey is a `*.journey.ts` file of Playwright tests that use `journeyTest` fr
   motion on the video or on `filmOfTransitionsWhile`, never on one picture.
 - `pnpm exec playwright show-trace <run>/playwright/<test>/trace.zip` opens a run's trace to see why a step failed.
 
-### Production, read-only
+### Never the deployed site
 
-`--url https://design-world-two.vercel.app` drives the deployed site, which is `main` as last deployed (a merge to
-`main` is the deploy). Doctor it first with `doctor --url`. Only read: open pages, press controls, search, open the
-menu. Never follow "Report a problem" to a submitted issue and never post a form to another site. Vercel deploys `main`
-alone, so a branch has no preview to drive (#793).
+A journey drives this worktree's build, never https://design-world-two.vercel.app: each request to the deployed site is
+billed (over 40 dollars by 2026-12-15), and the build of the commit holds the same pages (`PR_CYCLE.md`). `run --url`
+refuses with that reason.
 
 ## Evidence
 

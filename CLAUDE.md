@@ -472,24 +472,29 @@ What the agents take from it:
 
 ## The PR cycle
 
-- Every pull request follows `PR_CYCLE.md`. It starts with three skills, in this order: `/spec` files the GitHub issue,
-  `/pstack:poteto-mode` implements it (the Skill tool does not run it: read its `SKILL.md` in the `pstack` plugin and
-  follow it) and `/gstack-ship` opens the pull request, which closes the issue (`Closes #n`). Then: merge, the
-  production QA (CI's mechanical half and the four reviews of the deployed pages), the record, the closing of every
-  finding, and a version's gate. A fix for a review finding follows the same steps, and its issue names the finding's id.
-  The procedure lives there, not here.
-- Production is this project's staging: a merge to `main` is the production deploy, and the production QA judges the
-  deployed pages after it. Ahead of the merge, CI is the gate (the owner, 2026-12-10): every pull request runs E2E (the
+- Every pull request follows `PR_CYCLE.md`. It runs a chain of skills, in this order (its table says when each runs):
+  `/spec` files the GitHub issue; the plan reviews (`/plan-eng-review` always, `/plan-ceo-review`, `/plan-devex-review`
+  and `/plan-design-review` where their rule holds); `/pstack:poteto-mode` implements it (the Skill tool does not run
+  it: read its `SKILL.md` in the `pstack` plugin and follow it); the reviews of the local build (`/design-review` when the
+  branch changes what a page shows, which `pnpm qa:plan` says, `/devex-review`, `/open-code-review-delegate` in one fresh
+  subagent, `/qa`); `/gstack-ship` opens the pull request, which closes the issue (`Closes #n`); `coderabbit-resolver`
+  answers the bot. Then: merge, the closing of every finding, and a version's round and gate. A fix for a review finding
+  follows the same steps, and its issue names the finding's id. The procedure lives there, not here.
+- Every review reads a local build of the commit, never the deployed site (the owner, 2026-12-15: the bill for the
+  deployed site's CDN passed 40 dollars). A merge to `main` is the production deploy, and nothing judges the deployed
+  pages after it: a pull request's reviews run before its merge, a version's round opens a local build of its commit,
+  and Page QA (`pnpm qa:pages`, `.github/workflows/page-qa.yml`) opens every page of a local build once a week and by
+  hand. `pnpm live` alone asks the host, six requests after each deploy. Ahead of the merge, CI is the gate (the owner, 2026-12-10): every pull request runs E2E (the
   Chromium project) and Walk beside the quick checks, and merges only when every job of its CI is green and its diff is
-  read. A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 4 (`README.md` holds the same
+  read. A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 6 (`README.md` holds the same
   table, and `ci-workflows.test.ts` holds both to the workflows' job names) and no bypass for an administrator; it is on
   since 2026-12-11 00:35 JST. A pull request merges through the merge queue of `main` (`gh pr merge <n> --auto`; #625),
   which runs every workflow of a required check on the merge group, the commit that becomes `main`, and none again on
   the push that merges it (#728), so no branch is brought up to date by hand (`README.md`, "The merge queue"). A required job renamed, added or removed changes
-  both tables and the rule (step 4 says in which order). No check is removed or weakened but a check that does not
+  both tables and the rule (step 6 says in which order). No check is removed or weakened but a check that does not
   serve the purpose, which leaves whole as "Never" says, and `main` must be all green when a version is tagged
   (`pnpm qa:release`), the daily run of E2E's five projects among them.
-- Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
+- Nobody answers a question in any skill of the chain: take the recommended option, write the choice down, and never
   take a destructive or irreversible option on your own.
 - The ship step leaves the version and the changelog alone (there is no `VERSION`, and a version's row in `CHANGELOG.md`
   is written once, at its release), and never makes a `TODOS.md`: follow-up work and deferred findings go into GitHub
@@ -718,7 +723,8 @@ no-preference`.
     test fails on a pair. A script that runs the proof or its checks prints ids, ranks and pages, never a question's
     words; whoever tunes the search never reads the proof's questions or writes one.
     `check-live-site.ts` (`pnpm live`; its rules in `live-site.ts`) asks the production site what it answers, after
-    each production deployment: Vercel deploys `main` alone, so there is no preview to ask (#793).
+    each production deployment: Vercel deploys `main` alone, so there is no preview to ask (#793). It is the one script
+    that asks the deployed site anything (six requests: what only the host can tell), and it reviews no page.
     `check-source-links.ts` (`pnpm sources:links`; pure logic in `lib/source-links.ts`,
     run weekly and on demand by `.github/workflows/source-links.yml`) checks every distinct external `read`, `see`,
     `galleries` and `findIn` URL across entries, decisions, systems, exhibitions, galleries and picks with retries,
@@ -735,27 +741,26 @@ no-preference`.
     not put its entry at rank 1, followed by `pnpm search:pages:check` (`scripts/search-dev-set.ts --pages-only`), which
     fails if the meaning layer lowers any non-entry page in `lib/search-pages-questions.json` below its words-only rank.
     `.fallowrc.json` names each script as an entry point, one by one.
-  - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
-    address of the deployed sitemap and every specimen page in three engines in four windows (390 px touch, 768 px
-    touch, 768 px mouse, 1280 px mouse: `QA_WINDOWS`); on a deploy the workflow
-    gives it the plan of `qa-plan.ts` (the pages the merge changed and a fixed sample; rules in `production-plan.ts`),
-    which it opens in Chromium alone at 390 px touch and 1280 px mouse, and the whole sitemap once a week
-    (`QA_SCOPE_BROWSERS`: each page is a request Vercel bills, #794). The production QA runs no axe. `qa-report.ts`
-    (`pnpm qa:report`, run by the Production QA workflow) comments on the merged pull request and labels it
-    `qa: visual pending` (its rules in `pull-request-qa.ts`: which merges change what a page shows, and
-    `pageRenderingLibFiles`, which finds the files of `lib/` a page is rendered from by their imports). `qa-record.ts`
-    (`pnpm qa:record`) records a visual review as the one comment of a merged pull request and takes the label off.
-    `qa-release.ts` (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a merged pull request carries the
-    label, while a workflow of `.github/workflows/` is not green on `main` (`REQUIRED_WORKFLOWS`: the eight of the merge
-    queue by their runs of `main`'s head, since no push runs them, #728; the daily
-    whole run of E2E and the weekly whole run of Production QA, on its schedule or by hand, count on their own,
-    Production QA's whole run and Source links 7 days old at most), while an issue is open, while a `fixedBy` of the version's file is no merged pull
-    request, and while the version's file lacks a page of its round (`versionRoundPages`: every page that is no entry,
-    each area's first and last entry and one in ten of the others, drawn by `sha256("v<N>:<address>")`, with their
-    specimen pages; `pnpm qa:release <N> --round` lists them) or `main`'s head does not follow the round's commit and
-    Production QA's newest whole run with the version's record alone between them (`PR_CYCLE.md`, step 8, #510); it says
-    that it cannot see `pnpm verify`. Each GitHub call goes through `github-cli.ts` as a function the
-    tests replace.
+  - The PR cycle's scripts. `qa-pages.ts` (`pnpm qa:pages`, after `pnpm build:e2e`; its rules in `page-qa.ts`) is Page
+    QA: it serves this checkout's `dist/` on its own port (8825) and opens every address of the hosted build's sitemap
+    and every specimen page in three engines in four windows (390 px touch, 768 px touch, 768 px mouse, 1280 px mouse:
+    `QA_WINDOWS`), failing on an answer that is not 200, overflow, or a console or page error; `.github/workflows/page-qa.yml`
+    runs it once a week and by hand, never on a deploy. It asks the deployed site for nothing: `--origin` takes a server
+    of this machine alone and refuses the deployed site with the bill (`originProblem`), and a page's request to the
+    deployed site is aborted and fails the page (`deployedSiteRequestProblem`). Page QA runs no axe. `qa-plan.ts`
+    (`pnpm qa:plan [--base <commit>]`, its rules in `page-plan.ts`) plans the review of a branch: whether its changed
+    files change what a page shows (`changesWhatAPageShows` of `pull-request-qa.ts`, with `pageRenderingLibFiles`, which
+    finds the files of `lib/` a page is rendered from by their imports) and the pages to open on a local build
+    (`changedPages`, and `fixedSample` for a file that shapes pages and names none). `qa-release.ts`
+    (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a workflow of `.github/workflows/` is not green on
+    `main` (`REQUIRED_WORKFLOWS`: the eight of the merge queue by their runs of `main`'s head, since no push runs them,
+    #728; the daily whole run of E2E counts on its own, Page QA and Source links 7 days old at most), while an issue is
+    open, while a `fixedBy` of the version's file is no merged pull request, and while the version's file lacks a page
+    of its round (`versionRoundPages`: every page that is no entry, each area's first and last entry and one in ten of
+    the others, drawn by `sha256("v<N>:<address>")`, with their specimen pages, read from the sitemap of the checkout's
+    local hosted build; `pnpm qa:release <N> --round` lists them) or `main`'s head does not follow the round's commit
+    and Page QA's newest run with the version's record alone between them (`PR_CYCLE.md`, step 8, #510); it says that
+    it cannot see `pnpm verify`. Each GitHub call goes through `github-cli.ts` as a function the tests replace.
 - `lib/`: pure TypeScript shared across features.
   - `catalog.ts` is the one reader of content and the one builder of addresses. No other module reads content or builds
     a site address. `catalog-boundary.test.ts` lists the few modules that do, each with its reason: add one there only
@@ -777,7 +782,7 @@ no-preference`.
   - `blume-command.ts` tells a command of Blume that ends (a build, a check) from `dev`: the catalog is read once for the
     first, and again at each change for the dev server.
   - `page-overflow.ts` is `readPageOverflow`, the one measure of how far a page reaches past its window, which runs in the
-    page: `page.evaluate` takes it in `tests/site/phone-overflow.spec.ts` and in `scripts/qa-production.ts`, so it uses
+    page: `page.evaluate` takes it in `tests/site/phone-overflow.spec.ts` and in `scripts/qa-pages.ts`, so it uses
     nothing outside itself.
   - `head-line.ts` turns a function's source into an inline head line. `page-moves-line.ts` is the head line that marks
     where a move inside the site stands. `page-moves.ts` reads its marks.
@@ -845,8 +850,7 @@ no-preference`.
     written from them, and its own `*.test.ts` proves the literals equal their output (`DESIGN.md`, "Specimens").
   - `review-record.ts` is the one reader of `reviews/v<N>.json`, the file a version gets at its release: the round's
     date and commit, the four reviews' counts, and every finding with its status (`open`, `fixed`, `fixed-with-rule`,
-    `declined`) and its closing fields. It holds the Zod schemas of that file and of the visual-review comment
-    (`pnpm qa:record`), and fails on a wrong shape, an id used twice, a `fixed-with-rule` whose `DESIGN.md` heading or
+    `declined`) and its closing fields. It holds the Zod schema of that file, and fails on a wrong shape, an id used twice, a `fixed-with-rule` whose `DESIGN.md` heading or
     test file is missing, a `declined` with no reason, and an `open` finding in a version `CHANGELOG.md` lists
     (`review-record.test.ts`). The folder stands among the paths Tailwind leaves out, as the inventory does. No file is
     written for a version that has not been released.
@@ -860,9 +864,9 @@ no-preference`.
   `style-tokens.test.ts`, and the root guard tests (`package-scripts.test.ts`, `build-dependencies.test.ts`,
   `blume-config.test.ts`, `content-errors.test.ts`, `ci-workflows.test.ts`, `fallow-config.test.ts`, and the others
   beside them), `PR_CYCLE.md` with `pr-cycle-document.test.ts` (a new root document goes in `ROOT_DOCUMENTS`),
-  `.github/pull_request_template.md` (the cycle's checklist) and `.github/workflows/production-qa.yml` (the Production
-  QA workflow: after each production deploy it runs `pnpm qa:production` on the plan in Chromium, split in shares, once
-  a week on the whole sitemap in three engines, and the last job reports to the pull request).
+  `.github/pull_request_template.md` (the cycle's checklist) and `.github/workflows/page-qa.yml` (the Page QA workflow:
+  once a week and by hand it builds the commit once and runs `pnpm qa:pages` on the build in three engines, split in
+  shares; it asks the deployed site for nothing).
 - Every source file must be in a zone of `.fallowrc.json` (`coverage.requireAllFiles` fails on any file outside one): a
   new folder needs a zone and a rule before fallow passes.
 
@@ -893,7 +897,9 @@ no-preference`.
 
 - The site is deployed on Vercel, at https://design-world-two.vercel.app: the project `design-world` of the team
   `laststance` (`--scope laststance`), connected to this repository. A merge to `main` is the production deploy, and a push
-  to any other branch gets no deployment (`vercel.json`, #793). Its settings are in Vercel's dashboard (README,
+  to any other branch gets no deployment (`vercel.json`, #793). No review opens the deployed site: each request to it is
+  billed, so every review reads a local build of the commit (`PR_CYCLE.md`), and `pnpm live` alone asks it, six requests
+  after each deploy. Its settings are in Vercel's dashboard (README,
   "Hosting"), and no check of the repository reads them. `vercel link` writes `.vercel/` and `.env.local` (a token),
   which git ignores: never commit them, and never run `vercel deploy` from the checkout, which walks `reference/`.
   Vercel takes the Node.js release from `engines` in `package.json`, which names the major of `.node-version`
@@ -1010,7 +1016,7 @@ no-preference`.
   installs Chromium's headless shell alone (`playwright install --only-shell`): a test never names a `channel` or runs
   headed, which would need the full browser (`ci-workflows.test.ts`). The other four projects take 2 workers, half the
   cores, and keep their numbers of jobs (#624). Each job that installs a browser with its system libraries (E2E, Walk,
-  Production QA) first moves every apt list but Ubuntu's own (`ubuntu.sources`) out of apt's reach: `--with-deps`
+  Page QA) first moves every apt list but Ubuntu's own (`ubuntu.sources`) out of apt's reach: `--with-deps`
   updates every list of the image, and a 403 from packages.microsoft.com, which no library comes from, failed two
   installs on 2026-12-11; a failed install is tried again whole, update included, up to three times, since in another
   job the update fetched no list of Ubuntu's archive and ended without an error (#750). A `parallel` group starts its one step that uses an action last: the runner writes the
@@ -1080,7 +1086,7 @@ no-preference`.
   desktop window of that width has a fine pointer and hides what a coarse one shows (a link made a 44px target is a flex
   box, which does not break a long word), so a width is never judged in a desktop window alone. The same spec puts a word
   of 90 characters into each kind of text and eight long tabs into the stage's row, and builds pages that are wrong in
-  one way each to prove the measure. The production QA opens its 390px width the same way, and in its whole run its
+  one way each to prove the measure. Page QA opens its 390px width the same way, and its
   768px width both ways, a tablet's touch window and a narrow desktop window with a mouse (`contextOptionsOf`).
 - The rules of every page at 1280 px (no retired label, the dark scheme, the floor of type, the same page tree, the
   focus mark and the others) are one table, `RULES_OF_EVERY_PAGE` of `tests/site/site-rules.spec.ts`, and one sweep

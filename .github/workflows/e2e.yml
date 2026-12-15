@@ -2,7 +2,7 @@ name: E2E
 
 # A pull request to main runs the Chromium project, as a merge group of the merge queue does, and
 # merges only when every job of its CI is green: the Report job below stands for the build and the Chromium jobs in the
-# branch rule of main (PR_CYCLE.md, step 4). Until 2026-12-10 no pull request ran it, so what it found showed on main
+# branch rule of main (PR_CYCLE.md, step 6). Until 2026-12-10 no pull request ran it, so what it found showed on main
 # after the merge (two pull requests merged green and left 17 specimen pages failing the press sweep on main). The other
 # four projects are slow (136 jobs of ten minutes), so they run on a daily schedule and on demand (`workflow_dispatch`:
 # before a version is tagged, `main` has every project green), never on a pull request or a merge group.

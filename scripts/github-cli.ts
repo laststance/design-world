@@ -1,11 +1,17 @@
 import { spawnSync } from 'node:child_process'
 
 /**
+ * Runs the GitHub command line with arguments and gives what it printed: the shape of {@link runGitHubCli}, which the
+ * release gate's functions take, so that a test hands them a fake and nothing goes to GitHub.
+ */
+export type GitHubCli = (args: readonly string[]) => string
+
+/**
  * Runs a command line tool with arguments (no shell, so that no argument is read as shell words) and gives what it
  * printed. By default the tool is the GitHub command line, `gh`, which finds its token in `GH_TOKEN` or its own login.
  *
- * The scripts that talk to GitHub (`qa:report`, `qa:record`, `qa:release`) hand it to the functions that need a
- * GitHub command line; tests give those functions a fake instead.
+ * The script that talks to GitHub (`qa:release`) hands it to the functions that need a GitHub command line; tests
+ * give those functions a fake instead.
  *
  * @param args - The arguments.
  * @param command - The tool; `gh` unless given.

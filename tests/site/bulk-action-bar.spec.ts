@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import { pressTab } from './tab-key.ts'
 
-/** A phone's window, with a touch screen: a coarse pointer and no hover, as the production QA opens its 390 px width. */
+/** A phone's window, with a touch screen: a coarse pointer and no hover, as Page QA opens its 390 px width. */
 const PHONE = {
   viewport: { width: 390, height: 844 },
   hasTouch: true,

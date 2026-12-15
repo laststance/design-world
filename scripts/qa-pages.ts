@@ -1,58 +1,53 @@
 /**
- * The mechanical production QA: opens every address of the deployed site's sitemap and every specimen page in
- * Chromium, Firefox and WebKit in four windows, or a deploy's plan of pages in Chromium in a phone's window and a
- * laptop's ({@link QA_SCOPE_BROWSERS}), and fails on an answer that is not 200, horizontal
- * overflow, a console error or a page error. It writes its result as JSON. The 390 px window is opened as a phone and
- * one 768 px window as a tablet, both with a touch screen; the other 768 px window and the 1280 px one are desktop
- * windows with a mouse ({@link contextOptionsOf}), so that 768 px is judged both ways.
+ * Page QA: opens every address of the sitemap of a local build of this checkout, and every specimen page, in Chromium,
+ * Firefox and WebKit in four windows, and fails on an answer that is not 200, horizontal overflow, a console error or a
+ * page error. It writes its result as JSON. The 390 px window is opened as a phone and one 768 px window as a tablet,
+ * both with a touch screen; the other 768 px window and the 1280 px one are desktop windows with a mouse
+ * ({@link contextOptionsOf}), so that 768 px is judged both ways.
  *
- * Run it with `pnpm qa:production` (the whole sitemap, all three engines at once, in one process) or, as the Production
- * QA workflow does, one engine and one share of the plan's addresses at a time (`--engine chromium --shard 2/4 --plan
- * <file>`). The rules it judges by are in `production-qa.ts`; `PR_CYCLE.md` says where it stands in a pull request's
- * life.
+ * It asks the deployed site for nothing: it serves this checkout's `dist/` on a port of its own ({@link ownBuildServer}) and
+ * reads the pages to open from the hosted build's sitemap ({@link hostedSitemapOf}), both made by `pnpm build:e2e`; a
+ * server it is given must be this machine's ({@link parseQaOptions} refuses any other), and a request a page makes to the
+ * deployed site is aborted and fails the page ({@link deployedSiteRequestProblem}).
+ *
+ * Run it with `pnpm qa:pages` after `pnpm build:e2e` (every page, all three engines at once, in one process) or, as the
+ * Page QA workflow does, one engine and one share at a time (`--engine chromium --shard 2/4`). The rules it judges by
+ * are in `page-qa.ts`; `PR_CYCLE.md` says where it stands in the cycle.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
 import { chromium, firefox, webkit } from '@playwright/test'
 import type { BrowserContext, BrowserType, Page } from '@playwright/test'
 
-import {
-  loadCatalog,
-  shownDecisions,
-  shownEntries,
-  shownVariants,
-  specimenAddress,
-} from '../lib/catalog.ts'
+import { loadCatalog, shownVariants, specimenAddress } from '../lib/catalog.ts'
 import { readPageOverflow } from '../lib/page-overflow.ts'
 
-import { addressesOf, parseQaPlan, scopeOf } from './production-plan.ts'
-import type { QaPlan } from './production-plan.ts'
+import { ownBuildServer } from './own-build-server.ts'
+import { hostedSitemapOf } from './page-plan.ts'
 import {
-  askForSitemap,
   contextOptionsOf,
+  deployedRequestProblems,
+  deployedSiteRequestProblem,
   inParallel,
   judgeSecondLook,
   observationProblems,
   parseQaOptions,
-  QA_SCOPE_BROWSERS,
+  QA_WINDOWS,
+  qaAddresses,
   runVerdict,
   shardOf,
-  sitemapReading,
   statusOf,
   unreadablePage,
   windowName,
-} from './production-qa.ts'
+} from './page-qa.ts'
 import type {
   PageObservation,
   QaEngine,
   QaFailure,
   QaOptions,
   QaResult,
-} from './production-qa.ts'
-
-/** One window of the production QA. */
-type QaWindow = QaResult['windows'][number]
+} from './page-qa.ts'
 
 /** The browser of each engine. */
 const BROWSERS: Readonly<Record<QaEngine, BrowserType>> = {
@@ -69,9 +64,6 @@ const SPECIMEN_READY_TIMEOUT_MS = 30_000
 
 /** How long to wait for the page's own animations to finish before its width is read, in milliseconds. */
 const SETTLE_LIMIT_MS = 3000
-
-/** How long the run waits between two looks at the deployed sitemap, in milliseconds. */
-const SITEMAP_POLL_MS = 30_000
 
 /**
  * Waits until the page has settled: its own finite animations are over (the site's blocks rise in over their first
@@ -156,6 +148,26 @@ function collectErrors(page: Page, errors: string[]): void {
   })
 }
 
+/**
+ * Aborts every request a page makes to the deployed site, and notes each address as a fault of the page: a run of Page
+ * QA leaves no billed request behind, whatever a page asks for.
+ *
+ * @param page - The page.
+ * @param deployedRequests - Where each aborted request's address is put.
+ */
+async function abortDeployedSiteRequests(
+  page: Page,
+  deployedRequests: string[],
+): Promise<void> {
+  await page.route(
+    (url) => deployedSiteRequestProblem(url.href) !== undefined,
+    async (route) => {
+      deployedRequests.push(route.request().url())
+      await route.abort('blockedbyclient')
+    },
+  )
+}
+
 /** A page to open: its path, and whether it is a specimen page (which the catalog says, not its path). */
 interface QaTarget {
   readonly address: string
@@ -202,7 +214,9 @@ async function observeOnce(
 ): Promise<PageObservation> {
   const page = await context.newPage()
   const errors: string[] = []
+  const deployedRequests: string[] = []
   collectErrors(page, errors)
+  await abortDeployedSiteRequests(page, deployedRequests)
   try {
     const response = await page.goto(`${origin}${target.address}`, {
       waitUntil: 'load',
@@ -211,9 +225,15 @@ async function observeOnce(
     await waitForSpecimen(page, target, errors)
     await settle(page)
     const { overflowPx, furthest } = await page.evaluate(readPageOverflow)
-    return { status: statusOf(response), overflowPx, furthest, errors }
+    return {
+      status: statusOf(response),
+      overflowPx,
+      furthest,
+      errors,
+      deployedRequests,
+    }
   } catch (error) {
-    return unreadablePage(errors, error)
+    return unreadablePage(errors, error, deployedRequests)
   } finally {
     await page.close()
   }
@@ -221,8 +241,8 @@ async function observeOnce(
 
 /**
  * Opens a page and says what is wrong with it. A page that has a problem is opened a second time: a fault that is
- * there again is the page's own, and one that is gone was a moment of the host (a deployment that swapped the page's
- * files while it loaded, a network that dropped one), which the run lists as flaky and does not fail on.
+ * there again is the page's own, and one that is gone was a moment of the machine (a browser or a server that a load slowed
+ * past a limit), which the run lists as flaky and does not fail on.
  *
  * @param context - The browser window of the engine and the QA's window.
  * @param target - The page's path, and whether it is a specimen page.
@@ -234,7 +254,8 @@ async function observe(
   target: QaTarget,
   origin: string,
 ): Promise<{ problems: string[]; flaky: string[] }> {
-  const first = observationProblems(await observeOnce(context, target, origin))
+  const firstLook = await observeOnce(context, target, origin)
+  const first = observationProblems(firstLook)
   // A page with nothing wrong is not looked at twice
   if (first.length === 0) {
     return { problems: [], flaky: [] }
@@ -242,6 +263,7 @@ async function observe(
   return judgeSecondLook(
     first,
     observationProblems(await observeOnce(context, target, origin), 'second'),
+    deployedRequestProblems(firstLook),
   )
 }
 
@@ -264,19 +286,19 @@ async function hasCoarsePointer(context: BrowserContext): Promise<boolean> {
 }
 
 /**
- * Opens every address in one engine in each window of the run's scope, a few pages at a time.
+ * Opens every address in one engine in each of the four windows, a few pages at a time.
  *
  * @param engine - The engine.
- * @param windows - The windows of the run's scope.
  * @param targets - The pages to open.
- * @param options - What the run was asked.
+ * @param origin - The server of this machine the pages are opened on.
+ * @param concurrency - How many pages the engine has open at once.
  * @returns The failing pages, the pages that failed once only, and how many pages were opened.
  */
 async function runEngine(
   engine: QaEngine,
-  windows: readonly QaWindow[],
   targets: readonly QaTarget[],
-  options: QaOptions,
+  origin: string,
+  concurrency: number,
 ): Promise<{ failures: QaFailure[]; flaky: QaFailure[]; checked: number }> {
   const browser = await BROWSERS[engine].launch()
   const failures: QaFailure[] = []
@@ -284,7 +306,7 @@ async function runEngine(
   let checked = 0
   try {
     // One browser window for each window of the QA, whose pages are opened a few at a time; a touch window is a touch screen
-    for (const qaWindow of windows) {
+    for (const qaWindow of QA_WINDOWS) {
       const { width, pointer } = qaWindow
       const contextOptions = contextOptionsOf(engine, qaWindow)
       const context = await browser.newContext(contextOptions)
@@ -297,8 +319,8 @@ async function runEngine(
           `The ${engine} window of ${windowName(qaWindow)} has no coarse pointer: it is no touch screen's.`,
         )
       }
-      await inParallel(targets, options.concurrency, async (target) => {
-        const seen = await observe(context, target, options.origin)
+      await inParallel(targets, concurrency, async (target) => {
+        const seen = await observe(context, target, origin)
         const { address } = target
         checked += 1
         // A page with a fault, and a page that had one once, are kept with their engine and window
@@ -328,83 +350,42 @@ async function runEngine(
 }
 
 /**
- * Asks the deployed site for its sitemap until it holds every entry and decision of the commit, or the time is out.
+ * Opens the run's share of the pages in each of its engines on a server of this machine, and puts the result together.
  *
  * @param options - What the run was asked.
- * @param expected - The paths of the commit's entries and decisions.
- * @returns The sitemap's paths, and what is wrong with the deployment.
+ * @param origin - The server the pages are opened on.
+ * @returns The result of the run.
  */
-async function deployedSitemap(
-  options: QaOptions,
-  expected: readonly string[],
-): Promise<{ paths: string[]; problems: string[] }> {
-  const deadline = Date.now() + options.waitMinutes * 60_000
-  // Ask until the deployment is the commit's, or the time to wait is used up
-  for (;;) {
-    const reading = sitemapReading(
-      await askForSitemap(options.origin),
-      expected,
-    )
-    // A deployment that is the commit's is used at once; any other is read again until the time is out
-    if (reading.problems.length === 0 || Date.now() >= deadline) {
-      return reading
-    }
-    await new Promise((resolve) => {
-      setTimeout(resolve, SITEMAP_POLL_MS)
-    })
-  }
-}
-
-/**
- * Reads the plan file a run was given.
- *
- * @param file - The plan file's path, or `null` for a run of the whole sitemap.
- * @returns The plan, or `null` when the run was given none.
- * @throws When the file cannot be read or is no plan.
- */
-function readPlan(file: string | null): QaPlan | null {
-  return file === null ? null : parseQaPlan(readFileSync(file, 'utf8'))
-}
-
-/**
- * Runs the QA as the command line asked, writes its result and says what failed.
- *
- * @throws When the options are wrong, or a browser cannot start.
- */
-async function main(): Promise<void> {
-  const options = parseQaOptions(process.argv.slice(2))
-  const plan = readPlan(options.plan)
-  const browsers = QA_SCOPE_BROWSERS[scopeOf(plan)]
-  const engines = options.engines ?? browsers.engines
+async function runOn(options: QaOptions, origin: string): Promise<QaResult> {
   const started = Date.now()
   const catalog = loadCatalog()
-  const sitemap = await deployedSitemap(options, [
-    ...shownEntries(catalog).map((entry) => entry.address),
-    ...shownDecisions(catalog).map((decision) => decision.address),
-  ])
+  const sitemap = hostedSitemapOf(catalog, options.sitemap)
   const specimens = new Set<string>(
     shownVariants(catalog).map(({ variant }) => specimenAddress(variant.id)),
   )
-  const addresses = shardOf(
-    addressesOf(plan, sitemap.paths, [...specimens]),
-    options.shard.index,
-    options.shard.count,
-  )
+  // A build with no sitemap, or one older than the checkout, is opened not at all: the run fails on that alone
+  const addresses =
+    sitemap.problems.length > 0
+      ? []
+      : shardOf(
+          qaAddresses(sitemap.paths, [...specimens]),
+          options.shard.index,
+          options.shard.count,
+        )
   const targets = addresses.map((address) => ({
     address,
     isSpecimen: specimens.has(address),
   }))
   const parts = await Promise.all(
-    engines.map(async (engine) =>
-      runEngine(engine, browsers.windows, targets, options),
+    options.engines.map(async (engine) =>
+      runEngine(engine, targets, origin, options.concurrency),
     ),
   )
-  const result: QaResult = {
-    origin: options.origin,
-    commit: options.commit,
+  return {
+    origin,
     shard: options.shard,
-    engines: [...engines],
-    windows: [...browsers.windows],
+    engines: [...options.engines],
+    windows: [...QA_WINDOWS],
     addresses: addresses.length,
     checked: parts.reduce((sum, part) => sum + part.checked, 0),
     seconds: (Date.now() - started) / 1000,
@@ -412,11 +393,44 @@ async function main(): Promise<void> {
     failures: parts.flatMap((part) => part.failures),
     flaky: parts.flatMap((part) => part.flaky),
   }
+}
+
+/**
+ * Runs the QA on a server of this machine, writes its result and says what failed.
+ *
+ * @param options - What the run was asked.
+ * @param origin - The server the pages are opened on.
+ */
+async function runAndReport(options: QaOptions, origin: string): Promise<void> {
+  const result = await runOn(options, origin)
   mkdirSync(dirname(options.out), { recursive: true })
   writeFileSync(options.out, `${JSON.stringify(result, null, 2)}\n`)
   const verdict = runVerdict(result)
   console.log(verdict.text)
   process.exitCode = verdict.isSound ? 0 : 1
+}
+
+/**
+ * Runs the QA as the command line asked, on the server it was given or on its own server of this checkout's build.
+ *
+ * @throws When the options are wrong, the build cannot be served, or a browser cannot start.
+ */
+async function main(): Promise<void> {
+  const options = parseQaOptions(process.argv.slice(2))
+  // A server of this machine that the run was given is opened as it is
+  if (options.origin !== null) {
+    await runAndReport(options, options.origin)
+    return
+  }
+  const server = await ownBuildServer({
+    projectRoot: process.cwd(),
+    port: options.port,
+  })
+  try {
+    await runAndReport(options, server.origin)
+  } finally {
+    server.leave()
+  }
 }
 
 main().catch((error: unknown) => {

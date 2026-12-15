@@ -40,8 +40,8 @@ api/_mcp-server.mjs
 .recording-*/
 *.recording
 .fallow/
-# The result files of the production QA (`pnpm qa:production`), one per run or share.
-.qa-production/
+# The result files of Page QA (`pnpm qa:pages`), one per run or share.
+.qa-pages/
 coverage/
 .vitest/
 test-results/
