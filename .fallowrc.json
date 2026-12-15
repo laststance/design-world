@@ -57,6 +57,7 @@
     "specimens/meter/Meter.tsx",
     "specimens/menu-bar/MenuBar.tsx",
     "specimens/data-grid/EditableRecords.tsx",
+    "specimens/column-view/States.tsx",
     "specimens/data-table/Sortable.tsx",
     "specimens/data-table/TabbedTable.tsx",
     "specimens/drawer/Overlay.tsx",
