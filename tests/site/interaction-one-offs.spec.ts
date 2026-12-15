@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock } from './page-clock.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 
 /**
@@ -143,7 +144,7 @@ test.describe('the undo toast, with a mouse on a laptop', () => {
     // Arrange
     await page.clock.install()
     await openSpecimen(page, '/specimens/toast--undo-with-links?state=closed')
-    await page.clock.pauseAt(Date.now() + 1_000)
+    await holdThePageClock(page)
 
     // Act
     // The press brings the toast out of its place for one frame, and the frame comes with the next turn of the clock
@@ -201,7 +202,7 @@ test.describe('the undo toast, with a mouse on a laptop', () => {
     // Arrange
     await page.clock.install()
     await openSpecimen(page, '/specimens/toast--undo-with-links')
-    await page.clock.pauseAt(Date.now() + 1_000)
+    await holdThePageClock(page)
 
     // Act
     const leaving = await filmOfTransitionsWhile(

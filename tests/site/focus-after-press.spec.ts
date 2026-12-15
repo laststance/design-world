@@ -7,6 +7,7 @@ import type {
   Page,
 } from '@playwright/test'
 
+import { holdThePageClock } from './page-clock.ts'
 import { openSpecimen } from './specimen-feedback.ts'
 
 /**
@@ -426,7 +427,7 @@ for (const way of WAYS) {
       name: 'Field notes, loads more as you scroll',
     })
     // The clock stands still, so that the load does not end before the focus is read
-    await page.clock.pauseAt(Date.now() + 1_000)
+    await holdThePageClock(page)
 
     // Act
     await pressHandingOn(page, loadMore, way)

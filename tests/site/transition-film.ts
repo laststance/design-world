@@ -71,7 +71,7 @@ const SETTLE_FRAMES = 5
  * @param page - The page.
  * @param selector - Selects the elements to look at; each picture holds one look for each element the selector matches then.
  * @param action - What the test does that starts the change.
- * @param options - `isClockHeld`: the test holds the page's clock (`page.clock.pauseAt`), which stops the timers and the
+ * @param options - `isClockHeld`: the test holds the page's clock (`holdThePageClock` of `page-clock.ts`), which stops the timers and the
  *   frames that the wait for the transitions to start counts on, so that wait is made here, on the machine's own clock.
  * @returns The pictures in order: the page before the action, then one for each 40 ms of the longest transition (at most
  *   600 ms), then the page after the transitions were finished. A picture is empty while no element matches.
@@ -170,7 +170,7 @@ export async function filmOfTransitionsWhile(
   )
 
   await action()
-  // A clock that the test holds (`page.clock.pauseAt`) stops the page's timers and its frames, which the wait below counts
+  // A clock that the test holds (`holdThePageClock`) stops the page's timers and its frames, which the wait below counts
   // on: the time the page is given is waited out here, on the machine's own clock, while the observer holds the transitions
   if (options.isClockHeld === true) {
     await page.waitForTimeout(SETTLE_MS)

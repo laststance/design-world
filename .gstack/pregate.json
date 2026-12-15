@@ -16,6 +16,7 @@
       "frontmatter-parser-warm-up.test.ts",
       "frontmatter-parser-warm-up.ts",
       "host-headers.test.ts",
+      "page-clock-holds.test.ts",
       "pr-cycle-document.test.ts",
       "PR_CYCLE.md",
       "product-purpose.test.ts",

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { holdThePageClock } from './page-clock.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 import type { TransitionLook } from './transition-film.ts'
 
@@ -68,7 +69,7 @@ async function openSpecimenOnAHeldClock(
 ): Promise<void> {
   await page.clock.install()
   await openSpecimen(page, variantId)
-  await page.clock.pauseAt(Date.now() + 1_000)
+  await holdThePageClock(page)
 }
 
 /** The two timers of the autosave note, which its specimen waits: the pause after the last key, and the save itself. */

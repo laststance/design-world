@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** A phone's window, with a touch screen: a coarse pointer and no hover, as Page QA opens its 390 px width. */
@@ -691,7 +692,7 @@ for (const { label, reducedMotion } of [
         // between two reads of a loaded runner, and the bar was gone before its `inert` was read (#637)
         await page.clock.install()
         const bar = await openWithBar(page)
-        await page.clock.pauseAt(Date.now() + 1_000)
+        await holdThePageClock(page)
 
         // Act
         await page.keyboard.press('Escape')

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { JSHandle, Page } from '@playwright/test'
 
+import { holdThePageClock } from './page-clock.ts'
 import {
   readControlsCoveredByLayers,
   readFirstLayerButtonsOnTop,
@@ -496,7 +497,7 @@ for (const slug of NOTICE_SLUGS) {
     )
     const layer = page.getByRole('region', { name: 'Cookie notice' })
     await expect(layer).toBeVisible()
-    await page.clock.pauseAt(Date.now() + 1_000)
+    await holdThePageClock(page)
     const region = '[aria-label="Cookie notice"]'
 
     // Act

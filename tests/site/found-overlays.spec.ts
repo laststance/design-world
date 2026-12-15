@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The ten specimens of the found overlays and notices, all of them React specimens that the reader operates. */
@@ -939,7 +940,7 @@ test.describe('the reconnect overlay, Offline indicator', () => {
     // after it starts, and a loaded engine took longer than that to show the specimen, so a pause came after the step
     // and left "Try again now" disabled (a try is under way, #716)
     await page.clock.install()
-    await page.clock.pauseAt(Date.now() + 1_000)
+    await holdThePageClock(page)
     await page.goto(ADDRESS)
     const overlay = page.locator('[data-phase]')
     // React reveals the specimen from its Suspense boundary on a timer (304 ms of the clock, measured), which a held

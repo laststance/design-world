@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { hitAreaOf } from './hit-area.ts'
+import { holdThePageClock } from './page-clock.ts'
 import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
 import { touchDrag, touchPointers } from './touch-gesture.ts'
@@ -623,7 +624,7 @@ test('Reload image shows the loading state with the controls waiting, and a load
   await page.clock.install()
   await page.setViewportSize({ width: 1280, height: 900 })
   await openCropper(page)
-  await page.clock.pauseAt(new Date(Date.now() + 1000))
+  await holdThePageClock(page)
   await page.getByRole('switch', { name: 'Make the next load fail' }).click()
 
   // Act

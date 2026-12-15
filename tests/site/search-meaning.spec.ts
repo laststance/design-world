@@ -3,6 +3,8 @@ import { gzipSync } from 'node:zlib'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock } from './page-clock.ts'
+
 /** The address of the file the dialog fetches beside its index: the table of word vectors and the entries' vectors. */
 const MEANING_FILE = '/search-meaning.bin.gz'
 
@@ -70,6 +72,12 @@ async function holdMeaningFile(page: Page): Promise<() => void> {
 }
 
 /**
+ * How long the field rests before the dialog asks what it holds: `SETTLE_MS` of the search dialog
+ * (`scripts/patches/blume@2.2.7.patch`), turned on the held clock.
+ */
+const FIELD_REST_MS = 150
+
+/**
  * Opens the search dialog with the keyboard, and types the question into its field.
  *
  * @param page - The page, at an address.
@@ -85,6 +93,46 @@ async function askInDialog(page: Page, question: string): Promise<Locator> {
 }
 
 /**
+ * Opens the search dialog with the keyboard and asks the question on the page's held clock ({@link askOnTheHeldClock}).
+ *
+ * @param page - The page, at an address, with its clock installed before it opened.
+ * @param question - What to type.
+ * @returns The dialog, with the words' answer shown.
+ */
+async function askInDialogOnTheHeldClock(
+  page: Page,
+  question: string,
+): Promise<Locator> {
+  await page.keyboard.press('Control+k')
+  const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+  await askOnTheHeldClock(page, dialog, question)
+  return dialog
+}
+
+/**
+ * Holds the page's clock, then types the question and turns the clock through the field's rest, so that the dialog asks
+ * it on the held clock. The dialog puts a list in the fused order only within a second of the question asked, read
+ * from the page's clock: held before the question, that second neither runs out while a loaded machine is slow between
+ * two steps of the test, nor lets a test that waits for no reorder pass because it ran out, and the hold's own jump
+ * falls before it starts. The rows past the first twelve come a frame after the answer, so the clock turns once more.
+ *
+ * @param page - The page, with its clock installed before it opened.
+ * @param dialog - The open search dialog.
+ * @param question - What to type.
+ */
+async function askOnTheHeldClock(
+  page: Page,
+  dialog: Locator,
+  question: string,
+): Promise<void> {
+  await holdThePageClock(page)
+  await dialog.getByRole('combobox').fill(question)
+  await page.clock.runFor(FIELD_REST_MS)
+  await answerIsShown(dialog)
+  await letTheHeldPageSettle(page)
+}
+
+/**
  * Waits until the dialog lists the answer to the question typed and no longer the pages it lists for an empty field
  * ("Popular"): the answer is the group "Results", which stands once the index is built and has ranked the question.
  *
@@ -93,18 +141,6 @@ async function askInDialog(page: Page, question: string): Promise<Locator> {
 async function answerIsShown(dialog: Locator): Promise<void> {
   await expect(dialog.getByRole('group', { name: 'Results' })).toBeVisible()
   await expect(dialog.getByRole('option').first()).toBeVisible()
-}
-
-/**
- * Holds the page's clock where it stands, once the answer is shown. The dialog puts a list in the fused order only
- * within a second of the question asked, and that second is read from the page's clock: held, it neither runs out
- * while a loaded machine is slow between two steps of the test, nor lets a test that waits for no reorder pass because
- * the second ran out. The test must have installed the clock before the page was opened.
- *
- * @param page - The page, with its clock installed.
- */
-async function holdTheClock(page: Page): Promise<void> {
-  await page.clock.pauseAt(Date.now() + 50)
 }
 
 /**
@@ -279,8 +315,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     await page.clock.install()
     const release = await holdMeaningFile(page)
     await page.goto('/')
-    const dialog = await askInDialog(page, SWITCH_QUESTION)
-    await holdTheClock(page)
+    const dialog = await askInDialogOnTheHeldClock(page, SWITCH_QUESTION)
     const list = dialog.locator('[data-blume-search-results]')
     const wordsRows = await rowsOf(dialog)
     const counted = await countOfAll(dialog)
@@ -312,8 +347,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     await page.clock.install()
     const release = await holdMeaningFile(page)
     await page.goto('/')
-    const dialog = await askInDialog(page, SWITCH_QUESTION)
-    await holdTheClock(page)
+    const dialog = await askInDialogOnTheHeldClock(page, SWITCH_QUESTION)
     const dialogBefore = await dialog.boundingBox()
 
     // Act
@@ -334,8 +368,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     await page.clock.install()
     const release = await holdMeaningFile(page)
     await page.goto('/')
-    const dialog = await askInDialog(page, SWITCH_QUESTION)
-    await holdTheClock(page)
+    const dialog = await askInDialogOnTheHeldClock(page, SWITCH_QUESTION)
     const wordsRows = await rowsOf(dialog)
     await page.keyboard.press('ArrowDown')
     await expect(dialog.getByRole('option').nth(1)).toHaveAttribute(
@@ -363,8 +396,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     await page.clock.install()
     const release = await holdMeaningFile(page)
     await page.goto('/')
-    const dialog = await askInDialog(page, SWITCH_QUESTION)
-    await holdTheClock(page)
+    const dialog = await askInDialogOnTheHeldClock(page, SWITCH_QUESTION)
     const wordsRows = await rowsOf(dialog)
     const hovered = dialog.getByRole('option').nth(5)
     const box = await hovered.boundingBox()
@@ -395,8 +427,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     await page.clock.install()
     const release = await holdMeaningFile(page)
     await page.goto('/')
-    const dialog = await askInDialog(page, SWITCH_QUESTION)
-    await holdTheClock(page)
+    const dialog = await askInDialogOnTheHeldClock(page, SWITCH_QUESTION)
     const wordsRows = await rowsOf(dialog)
     // Where Tab leads from the field is each engine's own (a row's link, a pill, or out of the page): the test notes it
     await page.keyboard.press('Tab')
@@ -427,8 +458,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     await page.clock.install()
     const release = await holdMeaningFile(page)
     await page.goto('/')
-    const dialog = await askInDialog(page, SWITCH_QUESTION)
-    await holdTheClock(page)
+    const dialog = await askInDialogOnTheHeldClock(page, SWITCH_QUESTION)
     const wordsRows = await rowsOf(dialog)
     // The page's clock runs on for a second and a half, and then the file arrives
     await page.clock.runFor(1_500)
@@ -471,8 +501,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     await page.clock.install()
     const release = await holdMeaningFile(page)
     await page.goto('/')
-    const dialog = await askInDialog(page, 'drawer')
-    await holdTheClock(page)
+    const dialog = await askInDialogOnTheHeldClock(page, 'drawer')
     const wordsRows = await rowsOf(dialog)
 
     // Act
@@ -533,9 +562,7 @@ for (const screen of [
         .getByRole('button', { name: 'Search' })
         .tap()
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
-      await dialog.getByRole('combobox').fill(SWITCH_QUESTION)
-      await answerIsShown(dialog)
-      await holdTheClock(page)
+      await askOnTheHeldClock(page, dialog, SWITCH_QUESTION)
       const wordsRows = await rowsOf(dialog)
       const counted = await countOfAll(dialog)
       const dialogBefore = await dialog.boundingBox()
