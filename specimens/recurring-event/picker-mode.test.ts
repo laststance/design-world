@@ -22,6 +22,19 @@ const COUNTER_STYLES = new Map(
 )
 
 /**
+ * Reads one descriptor of a counter style of the picker, as the file writes it.
+ *
+ * @param style - The counter style's name.
+ * @param descriptor - The descriptor (`system`, `symbols`, `fallback`).
+ * @returns Its value, empty when the style or the descriptor is missing.
+ */
+function descriptorOf(style: string, descriptor: string): string {
+  const body = COUNTER_STYLES.get(style) ?? ''
+  const value = new RegExp(`${descriptor}:\\s*([^;]+);`, 'u').exec(body)
+  return value === null ? '' : String(value[1]).trim()
+}
+
+/**
  * Writes the word that a counter style of the picker gives a count: a `fixed` style names the counts from its first
  * value, one symbol each, and leaves every other count to its fallback; a `cyclic` style names every count with its one
  * symbol.
@@ -31,14 +44,12 @@ const COUNTER_STYLES = new Map(
  * @returns The word, without its quotes.
  */
 function counterWord(style: string, count: number): string {
-  const body = COUNTER_STYLES.get(style) ?? ''
-  const system = /system:\s*(\w+)\s*(\d*)/u.exec(body)
-  const symbol = /symbols:\s*'([^']*)'/u.exec(body)?.[1] ?? ''
-  const fallback = /fallback:\s*([\w-]+)/u.exec(body)?.[1] ?? ''
-  // A fixed style with one symbol names its first value alone
-  return system?.[1] === 'fixed' && count !== Number(system[2] || '1')
-    ? counterWord(fallback, count)
-    : symbol
+  const [system, first] = descriptorOf(style, 'system').split(/\s+/u)
+  // A fixed style names its first value alone, and hands every other count to its fallback
+  if (system === 'fixed' && count !== Number(first)) {
+    return counterWord(descriptorOf(style, 'fallback'), count)
+  }
+  return descriptorOf(style, 'symbols').replaceAll("'", '')
 }
 
 // None ticked never shows the line; one and two tasks do
