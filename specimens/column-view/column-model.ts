@@ -170,19 +170,24 @@ export const FOCUS_MOVES: ReadonlyMap<string, FocusMove> = new Map([
 ])
 
 /**
- * Gives the state the view opens in: Projects and Website chosen, so that three columns stand, and the Tab stop on the
- * deepest chosen row, Website, which the view shows whole at every width while the earliest column leaves on the left.
+ * Gives the state the view opens in: Projects, Website and its Task list chosen, so that the path ends in the file's
+ * preview, which tells a column view at a glance, and the Tab stop on the deepest chosen row, Task list, which the view
+ * shows whole at every width while the earliest columns leave on the left.
  *
  * @returns The state.
  *
  * @example
  * ```ts
- * initialColumnViewState().path // => ['projects', 'website']
- * initialColumnViewState().focusColumn // => 1
+ * initialColumnViewState().path // => ['projects', 'website', 'task-list']
+ * initialColumnViewState().focusColumn // => 2
  * ```
  */
 export function initialColumnViewState(): ColumnViewState {
-  return { path: ['projects', 'website'], focusColumn: 1, loaded: [] }
+  return {
+    path: ['projects', 'website', 'task-list'],
+    focusColumn: 2,
+    loaded: [],
+  }
 }
 
 /**
@@ -196,7 +201,7 @@ export function initialColumnViewState(): ColumnViewState {
  *
  * @example
  * ```ts
- * columnsOf(initialColumnViewState()).map((column) => column.name) // => ['Files', 'Projects', 'Website']
+ * columnsOf(initialColumnViewState()).map((column) => column.name) // => ['Files', 'Projects', 'Website', 'Task list']
  * ```
  */
 export function columnsOf(state: ColumnViewState): Column[] {
@@ -297,8 +302,8 @@ export function chooseRow(
  *
  * @example
  * ```ts
- * moveFocus(initialColumnViewState(), 'right').focusColumn // => 1
- * moveFocus(initialColumnViewState(), 'down').path // => ['invoices']
+ * moveFocus(initialColumnViewState(), 'left').focusColumn // => 1
+ * moveFocus(initialColumnViewState(), 'up').path // => ['projects', 'website', 'specs']
  * ```
  */
 export function moveFocus(

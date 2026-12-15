@@ -230,7 +230,8 @@ test('one Tab goes from the toolbar into the grid, lands on a single cell, and t
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
   await openGrid(page)
-  await page.getByRole('button', { name: 'Reload' }).focus()
+  // Clear selection, the toolbar's last stop, stays on the Tab path with nothing to do (#1042)
+  await page.getByRole('button', { name: 'Clear selection' }).focus()
 
   // Act
   await pressTab(page)
@@ -259,7 +260,9 @@ test('Shift and Tab leaves the grid and Tab comes back to the cell the arrow key
   // Act
   await pressTab(page, 'back')
   const outside = await focusedCell(page)
-  await expect(page.getByRole('button', { name: 'Reload' })).toBeFocused()
+  await expect(
+    page.getByRole('button', { name: 'Clear selection' }),
+  ).toBeFocused()
   await pressTab(page)
   const afterReturn = await focusedCell(page)
 

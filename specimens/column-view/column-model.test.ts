@@ -9,7 +9,7 @@ import {
   moveFocus,
 } from './column-model.ts'
 
-test('the view opens on Projects and Website, three columns, with the Tab stop on the deepest chosen row', () => {
+test('the view opens on Projects, Website and the preview of its Task list, with the Tab stop on the deepest chosen row', () => {
   // Arrange
   const state = initialColumnViewState()
 
@@ -21,32 +21,36 @@ test('the view opens on Projects and Website, three columns, with the Tab stop o
     'Files',
     'Projects',
     'Website',
+    'Task list',
   ])
-  expect(state.focusColumn).toBe(1)
-  expect(state.path[state.focusColumn]).toBe('website')
+  expect(columns.at(-1)?.kind).toBe('preview')
+  expect(state.focusColumn).toBe(2)
+  expect(state.path[state.focusColumn]).toBe('task-list')
 })
 
 test('Right moves the focus into the next column, onto its chosen row or else its first, and Left back to the row it came from', () => {
   // Arrange
-  const state = initialColumnViewState()
+  const onWebsite = moveFocus(initialColumnViewState(), 'left')
 
   // Act
-  const right = moveFocus(state, 'right')
-  const left = moveFocus(right, 'left')
-  const rightAgain = moveFocus(left, 'right')
+  const backRight = moveFocus(onWebsite, 'right')
+  const onSpecs = moveFocus(backRight, 'up')
+  const intoSpecs = moveFocus(onSpecs, 'right')
+  const left = moveFocus(intoSpecs, 'left')
 
   // Assert
-  expect(right.focusColumn).toBe(2)
-  expect(right.path).toEqual(['projects', 'website', 'specs'])
-  expect(left.focusColumn).toBe(1)
-  expect(left.path).toEqual(['projects', 'website', 'specs'])
-  expect(rightAgain.focusColumn).toBe(2)
-  expect(rightAgain.path).toEqual(['projects', 'website', 'specs'])
+  expect(onWebsite.focusColumn).toBe(1)
+  expect(backRight.focusColumn).toBe(2)
+  expect(backRight.path).toEqual(['projects', 'website', 'task-list'])
+  expect(intoSpecs.focusColumn).toBe(3)
+  expect(intoSpecs.path).toEqual(['projects', 'website', 'specs', 'drafts'])
+  expect(left.focusColumn).toBe(2)
+  expect(left.path).toEqual(['projects', 'website', 'specs', 'drafts'])
 })
 
 test('Up and Down move inside a column and choose the row they reach, which closes the columns after it, and stop at its ends', () => {
   // Arrange
-  const state = moveFocus(initialColumnViewState(), 'left')
+  const state = moveFocus(moveFocus(initialColumnViewState(), 'left'), 'left')
 
   // Act
   const down = moveFocus(state, 'down')
@@ -91,7 +95,7 @@ test('Right does nothing from a file, an empty folder or a folder still loading,
   const fromFile = moveFocus(onFile, 'right')
   const fromEmpty = moveFocus(onEmpty, 'right')
   const fromLoading = moveFocus(onLoading, 'right')
-  const inFirst = moveFocus(initialColumnViewState(), 'left')
+  const inFirst = moveFocus(moveFocus(initialColumnViewState(), 'left'), 'left')
   const leftOfFirst = moveFocus(inFirst, 'left')
 
   // Assert

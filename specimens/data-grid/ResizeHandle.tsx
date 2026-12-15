@@ -93,6 +93,11 @@ export function ResizeHandle({
         // The click that ends a drag is no press on the header
         event.stopPropagation()
       }}
+      onMouseDown={(event): void => {
+        // A press on the handle takes no focus to the header: the focus would bring the column into view and scroll it
+        // from under the pointer that drags its edge, and a drag selects no words of the page
+        event.preventDefault()
+      }}
       onPointerCancel={finish}
       onPointerDown={start}
       onPointerMove={move}

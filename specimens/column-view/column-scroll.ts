@@ -12,6 +12,8 @@ const STRIP_FADE_WIDTH_PX = 16
 interface StripPlace {
   /** The left edge of the column that holds the focus. */
   readonly focusedLeft: number
+  /** The width of the column that holds the focus. */
+  readonly focusedWidth: number
   /** The right edge of the newest column, the last one. */
   readonly newestRight: number
   /** The width the strip shows. */
@@ -22,7 +24,8 @@ interface StripPlace {
  * Tells how far the strip scrolls sideways after a move: as far as it takes to show the newest column whole at its right
  * edge, where no fade is then drawn, so that the earliest column leaves on the left under the fade. Where the focused
  * column would then leave too, or stand under that fade (the reader went Left in a strip that holds two columns), the
- * focused column stands whole just clear of the fade instead, since the reader moved there.
+ * focused column stands whole in the middle of the strip instead, since the reader moved there, with a part of a column
+ * on each side of it under the fades: an edge that fell between two columns would show nothing of the columns past it.
  *
  * The view calls it after each move and each press, and when the strip changes its width.
  *
@@ -31,16 +34,23 @@ interface StripPlace {
  *
  * @example
  * ```ts
- * scrollLeftFor({ focusedLeft: 144, newestRight: 432, clientWidth: 308 }) // => 124
- * scrollLeftFor({ focusedLeft: 0, newestRight: 576, clientWidth: 308 }) // => 0
- * scrollLeftFor({ focusedLeft: 288, newestRight: 720, clientWidth: 308 }) // => 272
+ * scrollLeftFor({ focusedLeft: 288, focusedWidth: 144, newestRight: 576, clientWidth: 310 }) // => 266
+ * scrollLeftFor({ focusedLeft: 144, focusedWidth: 144, newestRight: 720, clientWidth: 310 }) // => 61
+ * scrollLeftFor({ focusedLeft: 0, focusedWidth: 144, newestRight: 576, clientWidth: 1100 }) // => 0
  * ```
  */
 export function scrollLeftFor(place: StripPlace): number {
   const toShowNewest = Math.max(place.newestRight - place.clientWidth, 0)
-  const toShowFocused = Math.max(place.focusedLeft - STRIP_FADE_WIDTH_PX, 0)
-  // The focused column wins where both cannot stand whole clear of the fade
-  return Math.min(toShowNewest, toShowFocused)
+  // The newest column stands at the right edge where the focused one stays whole and clear of the fade beside it
+  if (toShowNewest <= Math.max(place.focusedLeft - STRIP_FADE_WIDTH_PX, 0)) {
+    return toShowNewest
+  }
+  return Math.max(
+    Math.round(
+      place.focusedLeft - (place.clientWidth - place.focusedWidth) / 2,
+    ),
+    0,
+  )
 }
 
 /** What {@link edgesWithMoreOf} reads of the strip. */

@@ -12,7 +12,8 @@
       - option "Hiring"
     - listbox "Website":
       - option "Specs"
-      - option "Task list"
+      - option "Task list" [selected]
+    - group "Task list": Task list 12 tasks, 3 overdue
   - region "States":
     - heading "States" [level=2]
     - paragraph: "Each state of the column view above, held still: choose rows, use the arrow keys or open the folders to see them live."

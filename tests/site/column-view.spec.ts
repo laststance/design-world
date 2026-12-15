@@ -94,10 +94,13 @@ test('Tab reaches the view on its deepest chosen row, Right moves the focus into
   // Act
   await pressTab(page)
   const onEntry = await focusedRow(page)
+  await page.keyboard.press('ArrowUp')
+  const afterUp = await focusedRow(page)
   await page.keyboard.press('ArrowRight')
   const afterRight = await focusedRow(page)
   await page.keyboard.press('ArrowLeft')
   const afterLeft = await focusedRow(page)
+  await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('ArrowLeft')
   const inFirstColumn = await focusedRow(page)
   await page.keyboard.press('ArrowDown')
@@ -107,9 +110,10 @@ test('Tab reaches the view on its deepest chosen row, Right moves the focus into
   await page.keyboard.press('ArrowUp')
 
   // Assert
-  expect(onEntry).toBe('website')
-  expect(afterRight).toBe('specs')
-  expect(afterLeft).toBe('website')
+  expect(onEntry).toBe('task-list')
+  expect(afterUp).toBe('specs')
+  expect(afterRight).toBe('drafts')
+  expect(afterLeft).toBe('specs')
   expect(inFirstColumn).toBe('projects')
   expect(afterDown).toBe('invoices')
   expect(pastTheLocked).toBe('workshop-notes')
@@ -143,15 +147,15 @@ for (const { width, height } of [
     const scrollAfter = await stripOf(page).evaluate(
       (strip) => strip.scrollLeft,
     )
-    const stop = await rowOf(page, 'website').boundingBox()
+    const stop = await rowOf(page, 'task-list').boundingBox()
     const strip = await stripOf(page).boundingBox()
 
     // Assert
-    expect(places.widths).toEqual([144, 144, 144])
+    expect(places.widths).toEqual([144, 144, 144, 144])
     expect(places.firstLeft).toBeLessThan(0)
     expect(places.newestRight).toBe(places.shown)
     expect(scrollAfter).toBe(scrollBefore)
-    expect(await focusedRow(page)).toBe('website')
+    expect(await focusedRow(page)).toBe('task-list')
     expect(stop?.x ?? 0).toBeGreaterThanOrEqual((strip?.x ?? 0) + 16)
     await expect(page.locator('[data-strip-fade="start"]')).toHaveAttribute(
       'data-shown',
@@ -164,7 +168,7 @@ for (const { width, height } of [
   })
 }
 
-test('at 390 px a tap on a folder of the newest column opens its column and the view scrolls to keep the new newest column whole, with the tapped row chosen', async ({
+test('at 390 px a tap on a folder opens its column in place of the preview and the view scrolls to keep the new newest column whole, with the tapped row chosen', async ({
   browser,
 }) => {
   // Arrange
@@ -202,8 +206,8 @@ test('in the 342 px stage a path four folders deep keeps the newest column whole
   await pressTab(page)
 
   // Act
-  // Website, Specs, Drafts: the empty folder opens the fifth column
-  await page.keyboard.press('ArrowRight')
+  // Up to Specs, Right to Drafts: the empty folder opens the fifth column
+  await page.keyboard.press('ArrowUp')
   await page.keyboard.press('ArrowRight')
   await expect(stripOf(page).getByText('This folder is empty.')).toBeVisible()
   const places = await placesOfColumns(page)
@@ -216,6 +220,79 @@ test('in the 342 px stage a path four folders deep keeps the newest column whole
   expect(places.newestRight).toBe(places.shown)
   expect(drafts?.x ?? 0).toBeGreaterThanOrEqual((strip?.x ?? 0) + 16)
   await context.close()
+})
+
+test('in the 342 px stage, after Left the focused column stands whole between parts of the columns on each side, so the fade at each edge lies over a column cut through its words', async ({
+  browser,
+}) => {
+  // protects=the design review of #1027 (pr-dr-2): after Left the view ended on whole columns and the right fade lay over blank ground, so the two columns past it showed no sign
+  // Arrange
+  const context = await browser.newContext({
+    viewport: { width: 342, height: 576 },
+    hasTouch: true,
+  })
+  const page = await context.newPage()
+  await openColumnView(page)
+  await pressTab(page)
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowRight')
+  await expect(stripOf(page).getByText('This folder is empty.')).toBeVisible()
+
+  // Act
+  await page.keyboard.press('ArrowLeft')
+  const shown = await stripOf(page).evaluate((strip) => {
+    const left = strip.getBoundingClientRect().left + strip.clientLeft
+    const right = left + strip.clientWidth
+    const visibleOf = (index: number): number => {
+      const box = strip
+        .querySelector(`[data-column-index="${String(index)}"]`)
+        ?.getBoundingClientRect()
+      return box === undefined
+        ? 0
+        : Math.round(Math.min(box.right, right) - Math.max(box.left, left))
+    }
+    return { before: visibleOf(1), focused: visibleOf(2), after: visibleOf(3) }
+  })
+
+  // Assert
+  expect(await focusedRow(page)).toBe('specs')
+  expect(shown.focused).toBe(144)
+  expect(shown.before).toBeGreaterThanOrEqual(40)
+  expect(shown.after).toBeGreaterThanOrEqual(40)
+  await expect(page.locator('[data-strip-fade="start"]')).toHaveAttribute(
+    'data-shown',
+    '',
+  )
+  await expect(page.locator('[data-strip-fade="end"]')).toHaveAttribute(
+    'data-shown',
+    '',
+  )
+  await context.close()
+})
+
+test('a press on the locked Payroll takes neither the focus nor the choice: the arrows go on from the row that had the focus', async ({
+  page,
+}) => {
+  // protects=the design review of #1027 (pr-dr-3): a press on Payroll took the focus, and the next Down chose a row of another column
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openColumnView(page)
+  await pressTab(page)
+
+  // Act
+  // A mouse press where the row stands: Playwright's own click waits for the row to stop being aria-disabled, which it never does
+  const payroll = await rowOf(page, 'payroll').boundingBox()
+  await page.mouse.click(
+    (payroll?.x ?? 0) + (payroll?.width ?? 0) / 2,
+    (payroll?.y ?? 0) + (payroll?.height ?? 0) / 2,
+  )
+  const afterPress = await focusedRow(page)
+  await page.keyboard.press('ArrowUp')
+
+  // Assert
+  expect(afterPress).toBe('task-list')
+  expect(await focusedRow(page)).toBe('specs')
+  await expect(rowOf(page, 'projects')).toHaveAttribute('data-chosen', 'path')
 })
 
 // The four widths the reviews open

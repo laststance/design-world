@@ -92,13 +92,13 @@ function focusedRow(): string {
   return active instanceof HTMLElement ? (active.dataset.rowId ?? '') : ''
 }
 
-test('the view opens on three columns with its one Tab stop on Website, the deepest chosen row, lit, and Projects marked on the path', async () => {
+test('the view opens on the preview of Task list with its one Tab stop on that row, lit, and Projects and Website marked on the path', async () => {
   // Arrange
   // Act
   await draw()
 
   // Assert
-  expect(columnNames()).toEqual(['Files', 'Projects', 'Website'])
+  expect(columnNames()).toEqual(['Files', 'Projects', 'Website', 'Task list'])
   expect(
     Array.from(
       container.querySelectorAll<HTMLElement>(
@@ -106,59 +106,70 @@ test('the view opens on three columns with its one Tab stop on Website, the deep
       ),
       (stop) => stop.dataset.rowId,
     ),
-  ).toEqual(['website'])
-  expect(row('website').dataset.chosen).toBe('active')
+  ).toEqual(['task-list'])
+  expect(row('task-list').dataset.chosen).toBe('active')
+  expect(row('website').dataset.chosen).toBe('path')
   expect(row('projects').dataset.chosen).toBe('path')
   expect(document.activeElement).toBe(document.body)
 })
 
-test('Right moves the focus into the next column and Left back to the row it came from, and Up and Down move inside a column', async () => {
+test('Left moves the focus back to the row it came from and Right into the next column, and Up and Down move inside a column', async () => {
   // Arrange
   await draw()
   await act(async () => {
-    row('website').focus()
+    row('task-list').focus()
   })
 
   // Act
-  await press('ArrowRight')
-  const afterRight = focusedRow()
   await press('ArrowLeft')
   const afterLeft = focusedRow()
-  await press('ArrowDown')
-  const afterDown = focusedRow()
+  await press('ArrowRight')
+  const afterRight = focusedRow()
   await press('ArrowUp')
+  const afterUp = focusedRow()
+  await press('ArrowRight')
+  const intoSpecs = focusedRow()
+  await press('ArrowDown')
 
   // Assert
-  expect(afterRight).toBe('specs')
   expect(afterLeft).toBe('website')
-  expect(afterDown).toBe('hiring')
-  expect(focusedRow()).toBe('website')
-  expect(columnNames()).toEqual(['Files', 'Projects', 'Website'])
+  expect(afterRight).toBe('task-list')
+  expect(afterUp).toBe('specs')
+  expect(intoSpecs).toBe('drafts')
+  expect(focusedRow()).toBe('layout-notes')
+  expect(columnNames()).toEqual([
+    'Files',
+    'Projects',
+    'Website',
+    'Specs',
+    'Layout notes',
+  ])
 })
 
-test('a key the view does not take, and an arrow with a modifier, change nothing', async () => {
+test('a key the view does not take, an arrow with a modifier, and Right from a file change nothing', async () => {
   // Arrange
   await draw()
   await act(async () => {
-    row('website').focus()
+    row('task-list').focus()
   })
 
   // Act
   await press('Enter')
   await act(async () => {
-    row('website').dispatchEvent(
+    row('task-list').dispatchEvent(
       new KeyboardEvent('keydown', {
-        key: 'ArrowRight',
+        key: 'ArrowLeft',
         altKey: true,
         bubbles: true,
         cancelable: true,
       }),
     )
   })
+  await press('ArrowRight')
 
   // Assert
-  expect(focusedRow()).toBe('website')
-  expect(columnNames()).toEqual(['Files', 'Projects', 'Website'])
+  expect(focusedRow()).toBe('task-list')
+  expect(columnNames()).toEqual(['Files', 'Projects', 'Website', 'Task list'])
 })
 
 test('a press on a folder opens its column, and a press on the locked Payroll chooses nothing', async () => {
@@ -178,6 +189,7 @@ test('a press on a folder opens its column, and a press on the locked Payroll ch
   expect(afterInvoices).toEqual(['Files', 'Invoices'])
   expect(columnNames()).toEqual(['Files', 'Invoices'])
   expect(row('payroll').getAttribute('aria-disabled')).toBe('true')
+  expect(row('payroll').hasAttribute('tabindex')).toBe(false)
   expect(row('payroll').textContent).toBe('PayrollLocked')
   expect(focusedRow()).toBe('invoices')
 })

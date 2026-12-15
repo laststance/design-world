@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { KeyboardEvent, ReactElement } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactElement } from 'react'
 
 import { handFocus, handFocusWherePressed } from '../shared/hand-focus.ts'
 import { NextLevelIcon } from '../shared/popup-icons.tsx'
@@ -93,13 +93,40 @@ export function ColumnRow({
         onChoose === undefined ? undefined : SCROLLS_BY_DESIGN
       }
       onClick={isLocked ? undefined : onChoose}
+      onMouseDown={isLocked ? keepFocusWhereItIs : undefined}
       role="option"
-      tabIndex={isTabStop ? 0 : -1}
+      tabIndex={tabIndexOf(isLocked, isTabStop)}
     >
       <span className={ROW_NAME_CLASS}>{node.name}</span>
       <RowEnd isLocked={isLocked} node={node} />
     </div>
   )
+}
+
+/**
+ * Gives a row's place on the Tab path: the view's one stop, a row the focus reaches by the arrows, or, for a locked
+ * row, none at all, so that a press on it takes no focus.
+ *
+ * @param isLocked - Whether the row is a locked folder.
+ * @param isTabStop - Whether the row is the view's one Tab stop.
+ * @returns `0`, `-1`, or none for a locked row.
+ */
+function tabIndexOf(isLocked: boolean, isTabStop: boolean): number | undefined {
+  // A locked row takes no focus at all; the others take it from the arrows, and one of them from Tab
+  if (isLocked) {
+    return undefined
+  }
+  return isTabStop ? 0 : -1
+}
+
+/**
+ * Keeps the focus where it is on a press of a locked row: the row takes neither the focus nor the press, and the strip
+ * around it would otherwise take the focus and leave the arrows in another column than the one pressed.
+ *
+ * @param event - The press.
+ */
+function keepFocusWhereItIs(event: MouseEvent<HTMLDivElement>): void {
+  event.preventDefault()
 }
 
 /**
@@ -393,6 +420,7 @@ function revealColumns(strip: HTMLElement, focusColumn: number): void {
   }
   strip.scrollLeft = scrollLeftFor({
     focusedLeft: focused.offsetLeft,
+    focusedWidth: focused.offsetWidth,
     newestRight: newest.offsetLeft + newest.offsetWidth,
     clientWidth: strip.clientWidth,
   })
