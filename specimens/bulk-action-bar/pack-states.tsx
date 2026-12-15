@@ -352,8 +352,12 @@ export const TOOLBAR_SWAP_STATES: readonly NamedState[] = [
   ...sharedStates(SWAPPED_DELETE_ASKS_STATE),
 ]
 
-/** The states of the floating bar: the shared ones, the hidden box, the bar and the key. */
-export const FLOATING_BAR_STATES: readonly NamedState[] = [
+/**
+ * The states of a row's check box in the variants whose rows hide it at rest (`PACK_CHECK_HIDDEN_CLASS`): the floating
+ * bar, and the sticky header while nothing is ticked. A key that drew the box at rest beside a list that hides it told a
+ * reader with a mouse the opposite of what the list showed (#1028).
+ */
+const HIDDEN_CHECK_BOX_STATES: readonly NamedState[] = [
   {
     id: 'check-hidden',
     name: 'Check box out of sight',
@@ -368,6 +372,11 @@ export const FLOATING_BAR_STATES: readonly NamedState[] = [
       'The pointer is on a row: its check box fades in, and the row keeps its height and its width.',
     sample: <SampleRow />,
   },
+]
+
+/** The states of the floating bar: the shared ones, the hidden box, the bar and the key. */
+export const FLOATING_BAR_STATES: readonly NamedState[] = [
+  ...HIDDEN_CHECK_BOX_STATES,
   {
     id: 'floating-bar',
     name: 'Floating bar',
@@ -395,7 +404,10 @@ export const FLOATING_BAR_STATES: readonly NamedState[] = [
   ...sharedStates(BAR_DELETE_ASKS_STATE),
 ]
 
-/** The states of the sticky header: the shared ones, the header at rest and the header while packs are ticked. */
+/**
+ * The states of the sticky header: the shared ones, the header at rest, the header while packs are ticked and the rows'
+ * boxes, which stay out of sight until the pointer or the keyboard is on a row while nothing is ticked.
+ */
 export const STICKY_HEADER_STATES: readonly NamedState[] = [
   {
     id: 'header-rest',
@@ -420,6 +432,7 @@ export const STICKY_HEADER_STATES: readonly NamedState[] = [
       'The same row becomes the count and the actions, in the same one line and the same height. Below 768 px Copy to…, Delete and Clear are icons that keep their words as their names. The check boxes of the rows stay in sight.',
     sample: <SampleSwappedRow />,
   },
+  ...HIDDEN_CHECK_BOX_STATES,
   ...sharedStates(SWAPPED_DELETE_ASKS_STATE),
 ]
 

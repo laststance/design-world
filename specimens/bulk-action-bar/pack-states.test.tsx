@@ -69,3 +69,18 @@ test('the four variants with check boxes name the check box at rest, under the p
   // Assert
   expect(missing).toEqual([[], [], [], []])
 })
+
+test('the floating bar and the sticky header, whose rows hide their check box at rest, name the box out of sight and under the pointer (#1028)', () => {
+  // Arrange
+  const keys = [FLOATING_BAR_STATES, STICKY_HEADER_STATES]
+
+  // Act
+  const missing = keys.map((states) =>
+    ['Check box out of sight', 'Check box under the pointer'].filter(
+      (name) => !namesOf(states).includes(name),
+    ),
+  )
+
+  // Assert
+  expect(missing).toEqual([[], []])
+})
