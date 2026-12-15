@@ -119,3 +119,27 @@ test('every held pill of the key draws the tools of the live pill, icon for icon
   expect(live.length).toBeGreaterThan(3)
   expect(held).toEqual(held.map(() => live))
 })
+
+test('the live note and the Disabled action card say that Undo stays disabled in this sample, and Undo takes no press before or after Bold changes the note, at 1280 px (#1040)', async ({
+  page,
+}) => {
+  // Arrange
+  await openPill(page, 1280)
+  const undo = page.locator('.stage .ft').getByRole('button', { name: 'Undo' })
+  const liveNote = page.locator('.cell.wide .note').first()
+  const disabledCard = page
+    .locator('.cell')
+    .filter({ has: page.getByRole('heading', { name: 'Disabled action' }) })
+    .locator('.note')
+  await expect(undo).toBeDisabled()
+
+  // Act
+  await page.locator('.stage label.tool:has(#ft-bold)').click()
+
+  // Assert
+  await expect(page.locator('#ft-bold')).toBeChecked()
+  await expect(undo).toBeDisabled()
+  await expect(liveNote).toContainText('Undo stays disabled')
+  await expect(liveNote).not.toContainText('until there is something to undo')
+  await expect(disabledCard).toContainText('stays disabled')
+})
