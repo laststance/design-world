@@ -381,3 +381,35 @@ test.describe('with a finger in a phone window', () => {
     expect(moves).toEqual(['inset bar Menu: 0px', 'pill bar Menu: 0px'])
   })
 })
+
+/** The inset blurred bar's specimen page. */
+const INSET_BAR_PAGE = '/specimens/floating-navbar--inset-blurred-bar'
+
+// A phone, where the bar folds its links into Menu, and a laptop, where Product stands in the bar
+for (const { width, named, absent } of [
+  { width: 390, named: 'Menu', absent: 'Product' },
+  { width: 1280, named: 'Product', absent: 'Menu' },
+]) {
+  // protects=a reader who follows the States line finds the control it names in the bar of their width (#1026); fails_when=the line names Product where the bar has folded it into Menu, or Menu where the bar shows Product; no_claim=the key's held samples, which picture the wide bar
+  test(`the inset bar's States line names ${named}, which the bar shows, and never ${absent}, which it does not, at ${String(width)} px (v1-wd-803)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 900 })
+    await openSpecimen(page, INSET_BAR_PAGE)
+    const bar = page.getByRole('navigation', { name: 'Main' })
+
+    // Act
+    const line = page.locator('#states-heading + p')
+
+    // Assert
+    await expect(
+      bar.getByRole('button', { name: named, exact: true }),
+    ).toBeVisible()
+    await expect(
+      bar.getByRole('button', { name: absent, exact: true }),
+    ).toBeHidden()
+    await expect(line).toContainText(named)
+    await expect(line).not.toContainText(absent)
+  })
+}
