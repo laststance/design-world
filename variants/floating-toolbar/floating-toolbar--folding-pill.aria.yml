@@ -1,6 +1,6 @@
 - main:
   - heading "Live toolbar over a note" [level=2]
-  - paragraph: "Bold, Italic and List change the sample text. Link is a plain action, Undo is disabled until there is something to undo, and the last button folds the pill away and brings it back. Scroll the note: the pill stays near the bottom."
+  - paragraph: "Bold and Italic change the sample text. Link is a plain action, Undo is disabled until there is something to undo, and the last button folds the pill away and brings it back. Scroll the note: the pill stays near the bottom."
   - region "Sample note, scrollable":
     - article:
       - paragraph: Seed swap, first Saturday
@@ -18,8 +18,6 @@
       - text: Bold
       - checkbox "Italic"
       - text: Italic
-      - checkbox "Bulleted list"
-      - text: Bulleted list
       - button "Link"
       - button "Undo" [disabled]
       - checkbox "Show formatting tools" [checked]
@@ -39,4 +37,4 @@
   - heading "Disabled action" [level=2]
   - paragraph: Undo is dimmed and takes no press and no focus, because nothing has changed yet.
   - heading "Selected (toggle on)" [level=2]
-  - paragraph: A tool that is switched on keeps a blue tint and a ring of the same blue. In the live pill, Bold, Italic and List behave like this.
+  - paragraph: A tool that is switched on keeps a blue tint and a ring of the same blue. In the live pill, Bold and Italic behave like this.
