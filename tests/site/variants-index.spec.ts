@@ -1001,3 +1001,88 @@ test('switching Origin from All to Trial at 1280px keeps the Area select and til
   expect(after.gridTop).toBe(before.gridTop)
   expect(countPaddingLeft).toBe('0px')
 })
+
+/**
+ * Reads where every control of the Variants filters stands: each pill of Origin and of Platform and the list of areas,
+ * in the page's order, as `left,top width×height` to a tenth of a pixel.
+ *
+ * @param page - The browser's page, on the Variants index.
+ * @returns One box for each control.
+ */
+async function filterBoxes(page: Page): Promise<string[]> {
+  return page
+    .locator('[data-variants-filters] .variants-chip, #variants-area')
+    .evaluateAll((controls) =>
+      controls.map((control) => {
+        const box = control.getBoundingClientRect()
+        return `${box.left.toFixed(1)},${box.top.toFixed(1)} ${box.width.toFixed(1)}×${box.height.toFixed(1)}`
+      }),
+    )
+}
+
+/** The pills a reader presses on the Variants index, in turn, each with its group and its words without the count. */
+const FILTER_PRESSES = [
+  { group: 'Origin', label: 'Found' },
+  { group: 'Platform', label: 'Desktop' },
+  { group: 'Platform', label: 'Mobile' },
+  { group: 'Platform', label: 'Terminal' },
+  { group: 'Platform', label: 'Web' },
+  { group: 'Origin', label: 'Original' },
+  { group: 'Origin', label: 'Trial' },
+  { group: 'Platform', label: 'All' },
+  { group: 'Origin', label: 'All' },
+] as const
+
+// Each window is a test of its own
+for (const width of [390, 768, 1024, 1280, 1440] as const) {
+  // protects=a press on a filter pill leaves that pill and every other control of the filters where they stood, so that
+  // a reader who presses again where they pressed hits the same pill (#1037, the reviews' v1-mi-752: at 1280px the
+  // Origin pills on Platform's line changed the digits of their counts and slid Web 55px off the pointer);
+  // fails_when=a count's digits change a pill's width, or the list of areas' width; no_claim=the tiles under the
+  // filters, which the press filters
+  test(`a press on any filter pill of the Variants index leaves every pill and the list of areas where they stood: ${String(width)}px (#1037)`, async ({
+    page,
+  }, testInfo) => {
+    // Arrange
+    const hasTouch = testInfo.project.use.hasTouch === true
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/variants')
+    await expect(page.locator('[data-variants-filters]')).toHaveAttribute(
+      'data-filters-live',
+      '',
+    )
+    const moves: string[] = []
+
+    // Act
+    // Each press is read on its own: the boxes before it, then once the pill says it is chosen
+    for (const { group, label } of FILTER_PRESSES) {
+      const pill = page
+        .getByRole('group', { name: group })
+        .getByRole('button', { name: new RegExp(`^${label} \\d+$`, 'u') })
+      const before = await filterBoxes(page)
+      const { x, y } = await pill.evaluate((element) => {
+        const box = element.getBoundingClientRect()
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+      })
+      // A finger taps; a mouse clicks where it rests
+      await (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
+      await expect(pill).toHaveAttribute('aria-pressed', 'true')
+      const after = await filterBoxes(page)
+      const moved = after.filter((box, index) => box !== before[index]).length
+      moves.push(`${group} ${label}: ${String(moved)} moved`)
+    }
+
+    // Assert
+    expect(moves).toEqual([
+      'Origin Found: 0 moved',
+      'Platform Desktop: 0 moved',
+      'Platform Mobile: 0 moved',
+      'Platform Terminal: 0 moved',
+      'Platform Web: 0 moved',
+      'Origin Original: 0 moved',
+      'Origin Trial: 0 moved',
+      'Platform All: 0 moved',
+      'Origin All: 0 moved',
+    ])
+  })
+}

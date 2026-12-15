@@ -31,7 +31,8 @@ const PROPS: VariantFiltersProps = {
 }
 
 // protects=the server's chips each carry the address their filter asks for, which the page's inline line reads to keep a
-// press made before the island has come (#882); fails_when=a chip loses its count, its pressed state or its address;
+// press made before the island has come (#882), and the room of the widest count each can show (#1037);
+// fails_when=a chip loses its count, its pressed state, its address or its room;
 // no_claim=the line that reads them, which variants-filter-line.test.ts holds
 test('renders a pressed "All" toggle with the number of variants for each facet, as the server sends it, each toggle with the query of the address it asks for', () => {
   // Arrange
@@ -45,13 +46,13 @@ test('renders a pressed "All" toggle with the number of variants for each facet,
 
   // Assert
   expect(html).toContain(
-    '<button aria-pressed="true" class="pill variants-chip" data-filter-search="" type="button"><span class="variants-chip-label">All <span class="variants-chip-count">4</span></span></button>',
+    '<button aria-pressed="true" class="pill variants-chip" data-filter-search="" type="button"><span class="variants-chip-room"><span class="variants-chip-label">All <span class="variants-chip-count">4</span></span><span aria-hidden="true" class="variants-chip-label variants-chip-widest">All <span class="variants-chip-count">4</span></span></span></button>',
   )
   expect(html).toContain(
-    '<button aria-pressed="false" class="pill variants-chip" data-filter-search="?origin=trial" type="button"><span class="variants-chip-label">Trial <span class="variants-chip-count">1</span></span></button>',
+    '<button aria-pressed="false" class="pill variants-chip" data-filter-search="?origin=trial" type="button"><span class="variants-chip-room"><span class="variants-chip-label">Trial <span class="variants-chip-count">1</span></span><span aria-hidden="true" class="variants-chip-label variants-chip-widest">Trial <span class="variants-chip-count">1</span></span></span></button>',
   )
   expect(html).toContain(
-    '<button aria-pressed="false" class="pill variants-chip" data-filter-search="?platform=mobile" type="button"><span class="variants-chip-label">Mobile <span class="variants-chip-count">1</span></span></button>',
+    '<button aria-pressed="false" class="pill variants-chip" data-filter-search="?platform=mobile" type="button"><span class="variants-chip-room"><span class="variants-chip-label">Mobile <span class="variants-chip-count">1</span></span><span aria-hidden="true" class="variants-chip-label variants-chip-widest">Mobile <span class="variants-chip-count">1</span></span></span></button>',
   )
 })
 
