@@ -311,7 +311,7 @@ export function originProblem(origin: string): string | undefined {
   if (!URL.canParse(origin)) {
     return `"${origin}" is no address. ${leaveItOut}`
   }
-  const { host, hostname } = new URL(origin)
+  const { host, hostname, protocol } = new URL(origin)
   // The deployed site bills every request, and judges nothing a local build of the commit does not
   if (host === DEPLOYED_HOST) {
     return `Page QA opens a local build only: ${origin} is the deployed site, and each request to it is billed (over 40 dollars by 2026-12-15). ${leaveItOut}`
@@ -320,8 +320,11 @@ export function originProblem(origin: string): string | undefined {
   if (!LOOPBACK_HOSTS.includes(hostname)) {
     return `Page QA opens a local build only: ${origin} is no address of this machine. ${leaveItOut}`
   }
-  // A path, a query, a fragment or a name and password would be read as part of every page's address
-  if (new URL(origin).origin !== origin) {
+  // Another scheme, a path, a query, a fragment or a name and password would be read into every page's address
+  if (
+    !['http:', 'https:'].includes(protocol) ||
+    new URL(origin).origin !== origin
+  ) {
     return `"${origin}" is no origin: give its scheme, host and port alone, such as http://127.0.0.1:9300. ${leaveItOut}`
   }
   return undefined

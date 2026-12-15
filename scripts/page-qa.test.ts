@@ -875,14 +875,17 @@ test("names each request a page made to the deployed site among the page's fault
   expect(problems).toEqual(lasting)
 })
 
-test('refuses a server of this machine given with a path, a query or a name, which every page address would carry, and takes one with a closing slash', () => {
+test('refuses a server of this machine given with a path, a query, a name or a scheme other than http and https, which every page address would carry, and takes one with a closing slash', () => {
   // Arrange
   const withQuery = 'http://127.0.0.1:9300/?mode=review'
   const withPath = 'http://localhost:4321/atlas'
   const withName = 'http://someone@127.0.0.1:9300'
+  const ofAnotherScheme = 'ftp://127.0.0.1:9300'
 
   // Act
-  const refusals = [withQuery, withPath, withName].map(originProblem)
+  const refusals = [withQuery, withPath, withName, ofAnotherScheme].map(
+    originProblem,
+  )
   const withSlash = parseQaOptions(['--origin', 'http://127.0.0.1:9300/'])
 
   // Assert
@@ -890,6 +893,7 @@ test('refuses a server of this machine given with a path, a query or a name, whi
     `"http://127.0.0.1:9300/?mode=review" is no origin: give its scheme, host and port alone, such as http://127.0.0.1:9300. Leave --origin out, and Page QA serves this checkout's build itself.`,
     `"http://localhost:4321/atlas" is no origin: give its scheme, host and port alone, such as http://127.0.0.1:9300. Leave --origin out, and Page QA serves this checkout's build itself.`,
     `"http://someone@127.0.0.1:9300" is no origin: give its scheme, host and port alone, such as http://127.0.0.1:9300. Leave --origin out, and Page QA serves this checkout's build itself.`,
+    `"ftp://127.0.0.1:9300" is no origin: give its scheme, host and port alone, such as http://127.0.0.1:9300. Leave --origin out, and Page QA serves this checkout's build itself.`,
   ])
   expect(withSlash.origin).toBe('http://127.0.0.1:9300')
 })

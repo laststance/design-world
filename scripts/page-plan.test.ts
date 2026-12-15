@@ -1,11 +1,16 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import { expect, test } from 'vitest'
 
-import { loadCatalog } from '../lib/catalog.ts'
+import { loadCatalog, shownPages } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 
 import {
   changedPages,
   fixedSample,
+  hostedSitemapOf,
   pageOfContentFile,
   planCatalogOf,
   reviewPlan,
@@ -426,4 +431,37 @@ test('the fixed sample of the real site is a small share of its pages: it holds 
     Math.ceil(sitemap.length / 3),
   )
   expect(entriesInTheSample.length).toBeGreaterThan(0)
+})
+
+test('names a hosted build whose sitemap lacks a published page that is no entry, such as /licence, and passes one that holds every page of the checkout', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const folder = mkdtempSync(join(tmpdir(), 'page-plan-sitemap-'))
+  const whole = join(folder, 'whole.xml')
+  const withoutLicence = join(folder, 'without-licence.xml')
+  const addresses = [
+    ...catalog.entries.map((entry) => entry.address),
+    ...catalog.decisions.map((decision) => decision.address),
+    ...shownPages(catalog).map((page) => page.address),
+  ]
+  const sitemapOf = (paths: readonly string[]): string =>
+    paths
+      .map((path) => `<loc>https://design-world.example${path}</loc>`)
+      .join('')
+  writeFileSync(whole, sitemapOf(addresses))
+  writeFileSync(
+    withoutLicence,
+    sitemapOf(addresses.filter((address) => address !== '/licence')),
+  )
+
+  // Act
+  const ofWhole = hostedSitemapOf(catalog, whole)
+  const ofWithoutLicence = hostedSitemapOf(catalog, withoutLicence)
+  rmSync(folder, { recursive: true })
+
+  // Assert
+  expect(ofWhole.problems).toEqual([])
+  expect(ofWithoutLicence.problems).toEqual([
+    "The build's sitemap lacks 1 page of this checkout (/licence): it is older than the checkout; build again (pnpm build:e2e).",
+  ])
 })
