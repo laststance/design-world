@@ -167,6 +167,37 @@ async function playedOf(page: Page, selector: string): Promise<number> {
 }
 
 /**
+ * Waits, frame by frame, until an element's animation has played past a time on its own clock. The wall's clock is no
+ * measure of it: a loaded runner starts an animation a frame or more after the press that asks for it, and draws no
+ * frame while it stalls, so 900 ms of the wall's clock had played 773 ms of the bounce in WebKit (#1004). Called before
+ * a Replay, so that the press is seen to bring the time back.
+ *
+ * @param page - The page.
+ * @param selector - The element that is animated.
+ * @param time - The time the animation has to have played, in milliseconds.
+ *
+ * @example
+ * ```ts
+ * await waitUntilPlayedPast(page, '.bn-bounce', 800)
+ * ```
+ */
+async function waitUntilPlayedPast(
+  page: Page,
+  selector: string,
+  time: number,
+): Promise<void> {
+  await page.waitForFunction(
+    ([query, past]) => {
+      const played = document.querySelector(query)?.getAnimations()[0]
+        ?.currentTime
+      return typeof played === 'number' && played > past
+    },
+    [selector, time] as const,
+    { polling: 'raf' },
+  )
+}
+
+/**
  * Lists the controls of a specimen page whose box is smaller than 44 by 44 pixels, and every page's width overflow.
  *
  * @param page - The page.
@@ -458,18 +489,18 @@ test.describe('Arc motion', () => {
     await openSpecimen(page, ARC, 1280)
     await page.getByRole('radio', { name: 'Four times slower' }).click()
     await page.getByRole('radio', { name: 'Move' }).click()
-    await page.waitForTimeout(900)
+    await waitUntilPlayedPast(page, '.am-straight', 800)
     const playedBeforeMouse = await playedOf(page, '.am-straight')
     const replay = page.getByRole('button', { name: 'Replay' })
 
     // Act
     await replay.click()
     const playedAfterMouse = await playedOf(page, '.am-straight')
-    await page.waitForTimeout(900)
+    await waitUntilPlayedPast(page, '.am-straight', 800)
     await replay.focus()
     await page.keyboard.press('Enter')
     const playedAfterEnter = await playedOf(page, '.am-straight')
-    await page.waitForTimeout(900)
+    await waitUntilPlayedPast(page, '.am-straight', 800)
     await page.keyboard.press('Space')
     const playedAfterSpace = await playedOf(page, '.am-straight')
 
@@ -532,7 +563,7 @@ test.describe('Arc motion', () => {
       await openSpecimen(page, ARC, 390)
       await page.getByRole('radio', { name: 'Four times slower' }).tap()
       await page.getByRole('radio', { name: 'Move' }).tap()
-      await page.waitForTimeout(900)
+      await waitUntilPlayedPast(page, '.am-straight', 800)
       const before = await playedOf(page, '.am-straight')
 
       // Act
@@ -734,18 +765,18 @@ test.describe('Bounce', () => {
     await openSpecimen(page, BOUNCE, 1280)
     await page.getByRole('radio', { name: 'Four times slower' }).click()
     await page.getByRole('radio', { name: 'Drop' }).click()
-    await page.waitForTimeout(900)
+    await waitUntilPlayedPast(page, '.bn-bounce', 800)
     const before = await playedOf(page, '.bn-bounce')
     const replay = page.getByRole('button', { name: 'Replay' })
 
     // Act
     await replay.click()
     const afterMouse = await playedOf(page, '.bn-bounce')
-    await page.waitForTimeout(900)
+    await waitUntilPlayedPast(page, '.bn-bounce', 800)
     await replay.focus()
     await page.keyboard.press('Enter')
     const afterEnter = await playedOf(page, '.bn-bounce')
-    await page.waitForTimeout(900)
+    await waitUntilPlayedPast(page, '.bn-bounce', 800)
     await page.keyboard.press('Space')
     const afterSpace = await playedOf(page, '.bn-bounce')
 
@@ -791,7 +822,7 @@ test.describe('Bounce', () => {
       await openSpecimen(page, BOUNCE, 390)
       await page.getByRole('radio', { name: 'Four times slower' }).tap()
       await page.getByRole('radio', { name: 'Drop' }).tap()
-      await page.waitForTimeout(900)
+      await waitUntilPlayedPast(page, '.bn-bounce', 800)
       const before = await playedOf(page, '.bn-bounce')
 
       // Act

@@ -252,21 +252,32 @@ test.describe('an exhibition page', () => {
 })
 
 /**
- * Reads where each button of a piece stands on the page, by its place in the piece and its words: its top in the page's
- * pixels, so that a scroll of the window between two reads changes nothing.
+ * Reads where each button of a piece stands on the page, by its place in the piece and its words, once every button has
+ * come to rest: its top in the page's pixels, so that a scroll of the window between two reads changes nothing. A button
+ * with no element of its own inside (All on, All off) gives under a press as a whole (`scale` of `theme.css`, "The
+ * press") and eases back over `--dur-hint` once let go, and a read in that time found it up to a pixel off its place
+ * (#1004: All on at 3548 and 3549 on a loaded iPhone runner). So the read waits for the buttons' own transitions to end.
  *
  * @param piece - The piece's element.
  * @returns Each button's words and its top.
  */
 async function buttonTopsOf(piece: Locator): Promise<Record<string, number>> {
-  return piece.evaluate((element) =>
-    Object.fromEntries(
-      Array.from(element.querySelectorAll('button')).map((button, index) => [
+  return piece.evaluate(async (element) => {
+    const buttons = Array.from(element.querySelectorAll('button'))
+    // The press's give eases back first: asking for the animations brings the style up to date, so a give just let go is among them
+    await Promise.allSettled(
+      buttons
+        .flatMap((button) => button.getAnimations({ subtree: true }))
+        .filter((animation) => animation instanceof CSSTransition)
+        .map(async (animation) => animation.finished),
+    )
+    return Object.fromEntries(
+      buttons.map((button, index) => [
         `${String(index + 1)}. ${button.textContent?.trim() ?? ''}`,
         Math.round(button.getBoundingClientRect().top + window.scrollY),
       ]),
-    ),
-  )
+    )
+  })
 }
 
 test.describe('Liquid Glass: turn each layer on and off, every switch where it stood', () => {
