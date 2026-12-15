@@ -9,6 +9,9 @@ export const HELP_ID = 'data-grid-help'
 /** The id of the sentence that says why the pin waits, which the switch "Pin first column" is described by. */
 export const PIN_REASON_ID = 'data-grid-pin-reason'
 
+/** The id of the selection count, which "Clear selection" is described by while no row is selected. */
+export const SELECTION_ID = 'data-grid-selection'
+
 /** What {@link GridHeading} draws. */
 interface GridHeadingProps {
   /** The name of the grid's state: Idle, Editing, Cell error, Resizing, Loading or Empty. */
@@ -69,7 +72,9 @@ export function GridHeading({
             {phaseName}
           </strong>
           {' · '}
-          <span data-selection-count="">{selection}</span>
+          <span data-selection-count="" id={SELECTION_ID}>
+            {selection}
+          </span>
           {/* A pin that waits says why beside the count, in room the panel already holds, so the grid does not move */}
           {pinReason === null ? null : (
             <>

@@ -20,7 +20,7 @@ import {
 } from './grid-layout.ts'
 import { selectAllRows } from './grid-selection.ts'
 import type { GridUpdate } from './grid-state.ts'
-import { PIN_REASON_ID } from './GridHeading.tsx'
+import { PIN_REASON_ID, SELECTION_ID } from './GridHeading.tsx'
 
 /** The id of the list of columns, which the Columns button controls. */
 const COLUMNS_PANEL_ID = 'data-grid-columns'
@@ -140,10 +140,17 @@ export function GridToolbar({
         >
           Reload
         </button>
+        {/* With no row selected the button has nothing to do: it stays on the Tab path as aria-disabled, so that its own
+            press, which clears the last row, leaves the focus on it, and the selection count says why */}
         <button
+          aria-describedby={selectedCount === 0 ? SELECTION_ID : undefined}
+          aria-disabled={selectedCount === 0 ? true : undefined}
           className={TOGGLE_BUTTON_CLASS}
-          disabled={selectedCount === 0}
           onClick={(): void => {
+            // A press with nothing selected does nothing
+            if (selectedCount === 0) {
+              return
+            }
             update((state) => selectAllRows(state, false))
           }}
           type="button"

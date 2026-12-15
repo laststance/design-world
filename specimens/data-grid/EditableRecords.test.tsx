@@ -635,6 +635,33 @@ test('Space on the selection cell and Control with A select rows from the keyboa
   )
 })
 
+test('Clear selection stays on the Tab path with nothing to do: after it clears the rows it keeps the focus, and a press with none selected changes nothing', async () => {
+  // protects=#1042: the button turned disabled under its own press and the focus fell to the page body
+  // Arrange
+  await drawGrid()
+  await click(cell('PT-0001', 'select').querySelector('input') ?? document.body)
+  const clear = button('Clear selection')
+  await act(async () => {
+    clear.focus()
+  })
+
+  // Act
+  await click(clear)
+  const afterClear = container.querySelector(
+    '[data-selection-count]',
+  )?.textContent
+  const messageAfterClear = statusText()
+  await click(clear)
+
+  // Assert
+  expect(afterClear).toBe('No rows selected.')
+  expect(document.activeElement).toBe(clear)
+  expect(clear.getAttribute('aria-disabled')).toBe('true')
+  expect(clear.hasAttribute('disabled')).toBe(false)
+  expect(clear.getAttribute('aria-describedby')).toBe('data-grid-selection')
+  expect(statusText()).toBe(messageAfterClear)
+})
+
 test('the Columns list hides a column, shows it again, and Escape closes the list', async () => {
   // Arrange
   await drawGrid()

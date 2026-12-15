@@ -943,6 +943,29 @@ test('a check box selects its row, Shift and a check box selects the range from 
   ).toBeEnabled()
 })
 
+test('Enter on Clear selection clears the rows and leaves the focus on the button, which stays on the Tab path with the reason beside it', async ({
+  page,
+}) => {
+  // protects=#1042: the button turned disabled under its own keyboard press and the focus fell to the page body, in three engines; fails_when=the focus is anywhere but the button after Enter
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openGrid(page)
+  await cellOf(page, 'PT-0001', 'select').locator('input').click()
+  const clear = page.getByRole('button', { name: 'Clear selection' })
+  await clear.focus()
+
+  // Act
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expect(page.locator('[data-selection-count]')).toHaveText(
+    'No rows selected.',
+  )
+  await expect(clear).toBeFocused()
+  await expect(clear).toHaveAttribute('aria-disabled', 'true')
+  await expect(page.locator('[data-selection-count]')).toBeVisible()
+})
+
 test('a click on a check box keeps the grid one Tab stop and leaves the arrow keys working from that row', async ({
   page,
 }) => {
