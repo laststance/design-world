@@ -11,12 +11,14 @@ import type { Page } from '@playwright/test'
 /** The folding pill's specimen page. */
 const PILL_PAGE = '/specimens/floating-toolbar--folding-pill'
 
-/** What the point at the centre of a tool of the live pill finds. */
+/** What the point at the centre of a tool of the live pill finds, and whether the tool's whole box shows. */
 interface ToolUnderItsCentre {
   /** The tool's name, as a reader hears it. */
   readonly name: string
   /** Whether the point at the tool's centre finds the tool itself, and not a tool that lies over it. */
   readonly isOnTop: boolean
+  /** Whether the tool's whole box stands inside the pill and clear of the tool after it. */
+  readonly isWhole: boolean
 }
 
 /**
@@ -35,7 +37,9 @@ async function openPill(page: Page, width: number): Promise<void> {
 }
 
 /**
- * Reads each tool of the live pill, the fold among them, and whether the point at its centre finds that tool.
+ * Reads each tool of the live pill, the fold among them: whether the point at its centre finds that tool, and whether
+ * its whole box stands inside the pill and clear of the tool after it (a tool cut 9px by its neighbour still has its
+ * centre on top).
  *
  * @param page - The pill's page.
  * @returns Each tool's name and whether it lies on top at its centre.
@@ -44,8 +48,10 @@ async function toolsUnderTheirCentres(
   page: Page,
 ): Promise<ToolUnderItsCentre[]> {
   return page.locator('.stage .ft .tool').evaluateAll((tools) =>
-    tools.map((tool) => {
+    tools.map((tool, index) => {
       const box = tool.getBoundingClientRect()
+      const pill = tool.closest('.ft')?.getBoundingClientRect()
+      const next = tools[index + 1]?.getBoundingClientRect()
       const hit = document.elementFromPoint(
         box.left + box.width / 2,
         box.top + box.height / 2,
@@ -53,6 +59,11 @@ async function toolsUnderTheirCentres(
       return {
         name: tool.querySelector('.vh')?.textContent ?? '',
         isOnTop: hit !== null && tool.contains(hit),
+        isWhole:
+          pill !== undefined &&
+          box.left >= pill.left - 0.5 &&
+          box.right <= pill.right + 0.5 &&
+          box.right <= (next?.left ?? Number.POSITIVE_INFINITY) + 0.5,
       }
     }),
   )
@@ -76,7 +87,7 @@ test.describe('with a finger', () => {
 
   // A phone's stage and a phone
   for (const width of [342, 390]) {
-    test(`every tool of the live pill lies whole under its own centre, before and after a tap on Bold, in a window ${String(width)} px wide (v1-dr-800)`, async ({
+    test(`every tool of the live pill lies whole, inside the pill, clear of the next and on top at its centre, before and after a tap on Bold, in a window ${String(width)} px wide (v1-dr-800)`, async ({
       page,
     }) => {
       // Arrange
@@ -89,8 +100,12 @@ test.describe('with a finger', () => {
 
       // Assert
       await expect(page.locator('#ft-bold')).toBeChecked()
-      expect(atRest.filter(({ isOnTop }) => !isOnTop)).toEqual([])
-      expect(afterBold.filter(({ isOnTop }) => !isOnTop)).toEqual([])
+      expect(
+        atRest.filter(({ isOnTop, isWhole }) => !isOnTop || !isWhole),
+      ).toEqual([])
+      expect(
+        afterBold.filter(({ isOnTop, isWhole }) => !isOnTop || !isWhole),
+      ).toEqual([])
       expect(atRest.map(({ name }) => name)).toContain('Undo')
     })
   }
