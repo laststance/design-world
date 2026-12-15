@@ -366,13 +366,14 @@ export function ColumnStrip(): ReactElement {
         role="group"
         tabIndex={-1}
       >
+        {/* A column is its place on the path, so its place is its key */}
         {columns.map((column, index) => (
           <div
             aria-busy={column.kind === 'loading' ? true : undefined}
             aria-label={column.name}
             className={COLUMN_CLASS}
             data-column-index={index}
-            key={`${String(index)}-${column.name}`}
+            key={index}
             role={column.kind === 'rows' ? 'listbox' : 'group'}
           >
             <ColumnBody

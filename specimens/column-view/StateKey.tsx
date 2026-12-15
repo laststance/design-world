@@ -57,7 +57,7 @@ function SampleStrip({
   return (
     <div className={isDeep ? DEEP_SAMPLE_CLASS : SAMPLE_STRIP_CLASS}>
       {columns.map(({ column, chosenId }, index) => (
-        <div className={COLUMN_CLASS} key={`${String(index)}-${column.name}`}>
+        <div className={COLUMN_CLASS} key={index}>
           <ColumnBody
             chosenId={chosenId}
             column={column}
