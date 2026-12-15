@@ -8,10 +8,11 @@ const STUCK_CONTENTS =
   '[data-blume-toc], .decision-contents, .decision-contents-row'
 
 /**
- * The mark of a stuck box once it has been judged: "true" while the end of its container has pushed it up from its place
- * (it is gone), "false" while it stands in its place. `theme.css` draws it.
+ * The mark of a stuck box once it has been judged: "gone" while the end of its container has pushed it up from its place,
+ * "whole" while it stands in its place. `theme.css` draws it. The name is the module's own, so that no other part of a
+ * page that carries a mark of its state (an exhibition's piece, a part of the home page) is hidden by its rule.
  */
-const GONE_MARK = 'data-gone'
+const STUCK_MARK = 'data-stuck-contents'
 
 /** The router's event once a page is in place, the first load included. */
 const PAGE_LOAD_EVENT = 'astro:page-load'
@@ -57,7 +58,7 @@ export function isPushedUp(boxTop: number, stuckTop: number): boolean {
  *
  * @example
  * ```ts
- * showStuckContentsWholeOrNone(window) // Blume's column at -191px under a bar of 0..64px => data-gone="true"
+ * showStuckContentsWholeOrNone(window) // Blume's column at -191px under a bar of 0..64px => data-stuck-contents="gone"
  * ```
  */
 export function showStuckContentsWholeOrNone(browserWindow: Window): void {
@@ -67,15 +68,14 @@ export function showStuckContentsWholeOrNone(browserWindow: Window): void {
     if (box.getClientRects().length === 0) {
       continue
     }
-    const mark = String(
-      isPushedUp(
-        box.getBoundingClientRect().top,
-        Number.parseFloat(browserWindow.getComputedStyle(box).top),
-      ),
+    const isGone = isPushedUp(
+      box.getBoundingClientRect().top,
+      Number.parseFloat(browserWindow.getComputedStyle(box).top),
     )
+    const mark = isGone ? 'gone' : 'whole'
     // Only a change is written, so that a frame that moves nothing writes nothing
-    if (box.getAttribute(GONE_MARK) !== mark) {
-      box.setAttribute(GONE_MARK, mark)
+    if (box.getAttribute(STUCK_MARK) !== mark) {
+      box.setAttribute(STUCK_MARK, mark)
     }
   }
 }
@@ -83,7 +83,10 @@ export function showStuckContentsWholeOrNone(browserWindow: Window): void {
 /**
  * Keeps every stuck list of the page's own parts whole under the top bar or gone whole, never part behind it
  * (`DESIGN.md`, "The frame"): each frame the page scrolls, each change of the window's size and each page the router
- * brings in, the boxes are judged once ({@link showStuckContentsWholeOrNone}).
+ * brings in, the boxes are judged once ({@link showStuckContentsWholeOrNone}). No observer of the page's sizes runs: a
+ * decision page holds the stage, whose frame Firefox lays out unstyled before each turn of one (`DESIGN.md`, "No observer
+ * of the page's sizes runs while the stage's frame loads its specimen page"), and no page with a stuck list grows or
+ * shrinks near its end with no scroll.
  *
  * `SiteHeader.astro`'s script runs it once, on the first page: the listeners on the window and the document hear every
  * page the router brings in after it.

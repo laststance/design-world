@@ -171,18 +171,20 @@ time out instead of taking its token.
   actions alone), the decision page's column from 64rem and the band of its row below ("The decision page"). Each sticks
   inside a container above the footer, and where the footer is taller than the window below the list, the container's
   end comes up into the list's place before the page ends and pushed it up behind the bar, its title and first links
-  faint through the glass and deaf to a press there: Blume's column stood at -191px on About and -151px on For agents
-  at 1280 by 720px under a bar of 0..64px, in the three engines (#1011, the reviews' `v1-wd-600`). One module,
+  faint through the glass and deaf to a press there: Blume's column stood at -191px on About and -151px on For agents at
+  1280 by 720px under a bar of 0..64px, in the three engines (#1011, the reviews' `v1-wd-600`). One module,
   `components/stuck-contents.ts`, installed by the top bar's script on every page, judges every such list once a frame
-  while the page scrolls, at a change of the window's size and when the router brings a page: a list more than a pixel
-  above the place it sticks to is `data-gone="true"`, one in its place `"false"`, and `theme.css` hides the first whole
-  (`visibility: hidden`, so its links leave the Tab order and take no press), fading it out over `--dur-leave` and back
-  over `--dur-answer` under `no-preference`, at once under `reduce`. A new list of that kind joins the module's selector
-  and nothing else. `tests/site/contents-column-at-the-end.spec.ts` reads Blume's column at the end of every page of the
-  build that draws it and the decision page's column at the end of each decision, at 1024 by 768, 1280 by 720 and 1280
-  by 900px (gone only when pushed up, never hidden in its place), and each column whole again back in the page, with
-  motion and without; `components/stuck-contents.test.ts` holds the judgment. The page tree, the site's navigation, is
-  no such list: at the page's end it leaves with its page (#991).
+  while the page scrolls, at a change of the window's size and when the router brings a page (no observer of the page's
+  sizes, which the stage of a decision page forbids, "The stage"): a list more than a pixel above the place it sticks to
+  is `data-stuck-contents="gone"`, one in its place `"whole"` (a mark of the module's own name, so that no other part's
+  state is hidden by its rule), and `theme.css` hides the first whole (`visibility: hidden`, so its links leave the Tab
+  order and take no press), fading it out over `--dur-leave` and back over `--dur-answer` under `no-preference`, at once
+  under `reduce`. A new list of that kind joins the module's selector and nothing else.
+  `tests/site/contents-column-at-the-end.spec.ts` reads Blume's column at the end of every page of the build that draws
+  it and the decision page's column at the end of each decision, at 1024 by 768, 1280 by 720 and 1280 by 900px (gone
+  only when pushed up, never hidden in its place), and each column whole again back in the page, with motion and
+  without; `components/stuck-contents.test.ts` holds the judgment. The page tree, the site's navigation, is no such
+  list: at the page's end it leaves with its page (#991).
 
 ## The page tree
 
@@ -794,8 +796,8 @@ gone whole, never part behind it: it sticks inside the reading part, and on a ph
 (the pager and the site's footer, 760px at 390px) is taller than the window below the band, so the part's end comes up
 into the band's place before the page ends and pushed the band up behind the bar, its pills faint through the glass
 and, in WebKit, deaf to a tap (#883, the reviews' `pr848-wd-102`, `pr848-mi-101`: 10..84px under a bar of 0..64px). While
-the part's end pushes it up, the band is gone (`data-gone`, by the rule of every stuck list, "The frame"), and the foot
-takes the presses. `tests/site/scrollspy-row-at-the-end.spec.ts` reads the band against the bar at the
+the part's end pushes it up, the band is gone (`data-stuck-contents`, by the rule of every stuck list, "The frame"),
+and the foot takes the presses. `tests/site/scrollspy-row-at-the-end.spec.ts` reads the band against the bar at the
 page's end at 342, 390 and 768px, with motion and without, and presses each pill where the band last stands whole. The
 rule holds for the decision page's row and its column "On this page" from 64rem. The column
 sticks 24px under the bar inside the reading part, the page's foot is taller than the window below it, and at the

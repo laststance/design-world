@@ -98,21 +98,21 @@ test('marks Blume’s column gone in the frame after a scroll pushes it up behin
   const { box, moveTo } = stuckBox('aside', { attribute: 'data-blume-toc' }, 64)
   const stop = installStuckContents(window)
   onTestFinished(stop)
-  const whenInstalled = box.getAttribute('data-gone')
+  const whenInstalled = box.getAttribute('data-stuck-contents')
 
   // Act
   moveTo(-191)
   await scrollAndWaitAFrame()
-  const pushedUp = box.getAttribute('data-gone')
+  const pushedUp = box.getAttribute('data-stuck-contents')
   moveTo(64)
   await scrollAndWaitAFrame()
 
   // Assert
-  expect([whenInstalled, pushedUp, box.getAttribute('data-gone')]).toEqual([
-    'false',
-    'true',
-    'false',
-  ])
+  expect([
+    whenInstalled,
+    pushedUp,
+    box.getAttribute('data-stuck-contents'),
+  ]).toEqual(['whole', 'gone', 'whole'])
 })
 
 // protects=a reader at the end of a decision page at 1280px sees its column "On this page" whole or not at all (#981: the
@@ -128,21 +128,21 @@ test('marks the decision page’s column gone in the frame after a scroll pushes
   )
   const stop = installStuckContents(window)
   onTestFinished(stop)
-  const whenInstalled = box.getAttribute('data-gone')
+  const whenInstalled = box.getAttribute('data-stuck-contents')
 
   // Act
   moveTo(-93)
   await scrollAndWaitAFrame()
-  const pushedUp = box.getAttribute('data-gone')
+  const pushedUp = box.getAttribute('data-stuck-contents')
   moveTo(88)
   await scrollAndWaitAFrame()
 
   // Assert
-  expect([whenInstalled, pushedUp, box.getAttribute('data-gone')]).toEqual([
-    'false',
-    'true',
-    'false',
-  ])
+  expect([
+    whenInstalled,
+    pushedUp,
+    box.getAttribute('data-stuck-contents'),
+  ]).toEqual(['whole', 'gone', 'whole'])
 })
 
 // protects=a reader at the end of a decision page on a phone sees the band of its row whole under the top bar or not at
@@ -158,21 +158,21 @@ test('marks the decision page’s band gone in the frame after a scroll pushes i
   )
   const stop = installStuckContents(window)
   onTestFinished(stop)
-  const whenInstalled = box.getAttribute('data-gone')
+  const whenInstalled = box.getAttribute('data-stuck-contents')
 
   // Act
   moveTo(10)
   await scrollAndWaitAFrame()
-  const pushedUp = box.getAttribute('data-gone')
+  const pushedUp = box.getAttribute('data-stuck-contents')
   moveTo(64)
   await scrollAndWaitAFrame()
 
   // Assert
-  expect([whenInstalled, pushedUp, box.getAttribute('data-gone')]).toEqual([
-    'false',
-    'true',
-    'false',
-  ])
+  expect([
+    whenInstalled,
+    pushedUp,
+    box.getAttribute('data-stuck-contents'),
+  ]).toEqual(['whole', 'gone', 'whole'])
 })
 
 // protects=a column that a narrower window does not draw keeps the mark it had, so that it comes back as it was judged
@@ -194,7 +194,7 @@ test('leaves a stuck box that is not drawn at the window’s width with the mark
   showStuckContentsWholeOrNone(window)
 
   // Assert
-  expect(box.getAttribute('data-gone')).toBe('true')
+  expect(box.getAttribute('data-stuck-contents')).toBe('gone')
 })
 
 // protects=a page the router brings in at its end (Back to a page left at its end) shows its column whole or gone from
@@ -212,14 +212,14 @@ test('judges the boxes of a page the router brings in, and nothing more once the
 
   // Act
   document.dispatchEvent(new Event('astro:page-load'))
-  const onArrival = broughtIn.getAttribute('data-gone')
+  const onArrival = broughtIn.getAttribute('data-stuck-contents')
   stop()
   moveTo(64)
   document.dispatchEvent(new Event('astro:page-load'))
 
   // Assert
-  expect([onArrival, broughtIn.getAttribute('data-gone')]).toEqual([
-    'true',
-    'true',
+  expect([onArrival, broughtIn.getAttribute('data-stuck-contents')]).toEqual([
+    'gone',
+    'gone',
   ])
 })

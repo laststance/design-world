@@ -836,21 +836,21 @@ body > a[href='#blume-content']:focus {
    and the band of its row) sticks inside a container that ends above the footer, and where the footer is taller than the
    window below the list, the container's end pushed it up behind the bar: its title and first links faint through the
    glass and deaf to a press there (#883, #981, #1011). While the end pushes it up it is gone whole: `stuck-contents.ts`
-   marks it `data-gone="true"`, and `"false"` once it stands in its place (DESIGN.md, "The frame"). */
-[data-gone='true'] {
+   marks it `data-stuck-contents="gone"`, and `"whole"` once it stands in its place (DESIGN.md, "The frame"). */
+[data-stuck-contents='gone'] {
   visibility: hidden;
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Going, the list fades and stays in reach until its fade is over; coming back, it is in reach at once. */
-  [data-gone='true'] {
+  [data-stuck-contents='gone'] {
     transition:
       opacity var(--dur-leave) ease-out,
       visibility 0s linear var(--dur-leave);
   }
 
-  [data-gone='false'] {
+  [data-stuck-contents='whole'] {
     transition:
       opacity var(--dur-answer) ease-out,
       visibility 0s;
