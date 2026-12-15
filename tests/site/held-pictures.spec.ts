@@ -296,10 +296,7 @@ test.describe("the corner chat launcher in Rest opens its window, as its note an
     await openSpecimen(page, 'chat-launcher--corner')
     const launcher = page.locator('button[popovertarget="sp-window"]')
     const site = page.locator('.site.live')
-
-    const nameAtRest = await launcher.evaluate((button) =>
-      button.innerText.replace(/\s+/gu, ' ').trim(),
-    )
+    const nameAtRest = (await launcher.innerText()).replace(/\s+/gu, ' ').trim()
 
     // Act
     await launcher.click()
