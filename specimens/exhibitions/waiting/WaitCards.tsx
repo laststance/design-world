@@ -11,6 +11,13 @@ import type { WaitPhase } from './use-wait-run.ts'
 /** What the cards show as the result of a wait: rows of a made-up report, with no person, product or place in them. */
 const REPORT_ROWS = ['Week 1: 12 items', 'Week 2: 9 items', 'Week 3: 15 items']
 
+/** What the skeleton card's status line says in each phase; every sentence also holds the line's room. */
+const SKELETON_SAYS = {
+  idle: 'Not started.',
+  waiting: 'Waiting. Grey placeholders hold the places of the rows.',
+  done: 'Done. The rows have replaced the placeholders.',
+} as const
+
 /** The rows of the list that a skeleton screen stands in for. */
 const ORDER_ROWS = [
   { title: 'Order 1042', detail: '3 items, ready to ship' },
@@ -208,6 +215,12 @@ export function SpinnerCard({ durationMs }: TimedCardProps): ReactElement {
   const { phase, start } = useWaitRun(durationMs)
   // For a reader who asked for less motion the ring stands still, and the card's words say so (#975)
   const ringDoes = useReducedMotion() ? 'stands still' : 'turns'
+  // What the status line says in each phase, whose every sentence also holds the line's room
+  const spinnerSays: ByPhase<string> = {
+    idle: 'Not started.',
+    waiting: `Waiting. The ring ${ringDoes} until the report is ready.`,
+    done: 'Done. The report is ready.',
+  }
   return (
     <WaitCard
       action={<StartButton name="the spinner" onStart={start} phase={phase} />}
@@ -215,16 +228,8 @@ export function SpinnerCard({ durationMs }: TimedCardProps): ReactElement {
       id="spinner"
       name="Spinner"
       phase={phase}
-      sentences={[
-        'Not started.',
-        `Waiting. The ring ${ringDoes} until the report is ready.`,
-        'Done. The report is ready.',
-      ]}
-      status={byPhase(phase, {
-        idle: 'Not started.',
-        waiting: `Waiting. The ring ${ringDoes} until the report is ready.`,
-        done: 'Done. The report is ready.',
-      })}
+      sentences={Object.values(spinnerSays)}
+      status={byPhase(phase, spinnerSays)}
     >
       {byPhase(phase, {
         idle: <p className={SENTENCE}>The report goes here.</p>,
@@ -271,6 +276,7 @@ export function ProgressBarCard({ durationMs }: TimedCardProps): ReactElement {
       id="progress-bar"
       name="Progress bar"
       phase={phase}
+      // The longest the line can be: a change of the status's words below changes this list too
       sentences={[
         'Not started.',
         'Waiting. 100 percent done.',
@@ -383,16 +389,8 @@ export function SkeletonCard({ durationMs }: TimedCardProps): ReactElement {
       id="skeleton-screen"
       name="Skeleton screen"
       phase={phase}
-      sentences={[
-        'Not started.',
-        'Waiting. Grey placeholders hold the places of the rows.',
-        'Done. The rows have replaced the placeholders.',
-      ]}
-      status={byPhase(phase, {
-        idle: 'Not started.',
-        waiting: 'Waiting. Grey placeholders hold the places of the rows.',
-        done: 'Done. The rows have replaced the placeholders.',
-      })}
+      sentences={Object.values(SKELETON_SAYS)}
+      status={byPhase(phase, SKELETON_SAYS)}
     >
       {byPhase(phase, {
         idle: <p className={SENTENCE}>The orders go here.</p>,
@@ -513,6 +511,7 @@ export function OptimisticCard({ durationMs }: TimedCardProps): ReactElement {
       id="optimistic-update"
       name="Optimistic update"
       phase={isSaving ? 'waiting' : 'idle'}
+      // Each sentence the next save can bring: a change of the note's words changes this list too
       sentences={[
         'Ready. Add a task and watch the list.',
         `Saving Task ${nextNumber}. The list already shows it.`,
@@ -649,6 +648,7 @@ export function RevealCard({ durationMs }: TimedCardProps): ReactElement {
       id="revealing-nested-content"
       name="Revealing nested content"
       phase={phase}
+      // The longest the line can be: a change of the status's words below changes this list too
       sentences={[
         'Not started.',
         'Waiting. 3 of 3 parts are ready.',

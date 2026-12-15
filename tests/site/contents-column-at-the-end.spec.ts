@@ -77,18 +77,16 @@ for (const address of DECISION_ADDRESSES) {
       await page.setViewportSize({ width, height })
       await page.goto(address)
       await waitForArrivalToEnd(page)
+      // The column is drawn beside the article, so that "gone" at the end is the column's own answer
+      await expect(page.locator('.decision-contents')).toBeVisible()
 
       // Act
       await page.keyboard.press('End')
       await expect.poll(async () => isAtThePageEnd(page)).toBe(true)
-      // The column settles once the scroll has ended: poll until it stands whole or is gone, and keep what it shows then
-      await expect
-        .poll(async () => columnAgainstTheTopBar(page))
-        .toMatch(/^(whole under the top bar|gone)$/u)
-      const atTheEnd = await columnAgainstTheTopBar(page)
 
       // Assert
-      expect(atTheEnd).toBe('gone')
+      // The column is gone once the scroll has ended and its fade with it; part behind the bar it never settles
+      await expect.poll(async () => columnAgainstTheTopBar(page)).toBe('gone')
     })
   }
 }
