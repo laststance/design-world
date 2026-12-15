@@ -5,7 +5,7 @@ import {
   useState,
   useTransition,
 } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode, RefObject } from 'react'
 
 import { CheckMark } from '../shared/CheckMark.tsx'
 import { PANEL, PILL, SENTENCE } from '../shared/class-names.ts'
@@ -450,6 +450,40 @@ function TaskRow({ task }: { readonly task: Task }): ReactElement {
 }
 
 /**
+ * Keeps a list that scrolls in a room of its own on its newest row: each time a row comes or goes the list shows its
+ * end, where a new row stands, and says whether it holds more than its room, so that the optimistic card's list can take
+ * the keyboard's focus while it scrolls (no row of it takes the focus, and WebKit makes no box that scrolls a Tab stop).
+ *
+ * {@link OptimisticCard} calls it for its list of tasks.
+ *
+ * @param rowCount - How many rows the list shows.
+ * @returns The list's ref, and whether the list holds more than its room.
+ *
+ * @example
+ * ```tsx
+ * const { list, isScrolling } = useNewestRowInView(tasks.length)
+ * ```
+ */
+function useNewestRowInView(rowCount: number): {
+  readonly list: RefObject<HTMLUListElement | null>
+  readonly isScrolling: boolean
+} {
+  const list = useRef<HTMLUListElement>(null)
+  const [isScrolling, setIsScrolling] = useState(false)
+  // A row that comes or goes changes the list's end and whether it scrolls
+  useEffect(() => {
+    const box = list.current
+    // The list is not in the page yet: nothing to scroll
+    if (box === null) {
+      return
+    }
+    box.scrollTo({ top: box.scrollHeight })
+    setIsScrolling(box.scrollHeight > box.clientHeight)
+  }, [rowCount])
+  return { list, isScrolling }
+}
+
+/**
  * The optimistic update: the list shows a new task at once, dimmed and marked as saving, and settles it when the save
  * answers. When the save fails the task goes away and the card says so: the list shows what it showed before. The
  * wait is hidden for an action that nearly always works.
@@ -476,12 +510,7 @@ export function OptimisticCard({ durationMs }: TimedCardProps): ReactElement {
   )
   const nextNumber = savedTasks.length + 1
   const pendingTask = shownTasks.find((task) => task.isPending)
-  const list = useRef<HTMLUListElement>(null)
-  const shownCount = shownTasks.length
-  // A task that comes or goes stands at the list's end: the list shows its end, so that the task a press added is in view
-  useEffect(() => {
-    list.current?.scrollTo({ top: list.current.scrollHeight })
-  }, [shownCount])
+  const { list, isScrolling } = useNewestRowInView(shownTasks.length)
 
   /** Adds a task: the list shows it at once, then the made-up save answers after the wait length. */
   function addTask(): void {
@@ -547,11 +576,11 @@ export function OptimisticCard({ durationMs }: TimedCardProps): ReactElement {
           : `Saving ${pendingTask.title}. The list already shows it.`
       }
     >
-      {/* No Tab stop of its own: Firefox makes a box that scrolls one, and every task is read where it stands */}
+      {/* A Tab stop while it scrolls, in every engine, so that the keyboard's arrows bring the older tasks back */}
       <ul
         className={`${TASK_LIST_ROOM} space-y-2 overflow-y-auto`}
         ref={list}
-        tabIndex={-1}
+        tabIndex={isScrolling ? 0 : undefined}
       >
         {shownTasks.map((task) => (
           <TaskRow key={task.title} task={task} />

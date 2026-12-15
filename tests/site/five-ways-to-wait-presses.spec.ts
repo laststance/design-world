@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
+import { pressTab } from './tab-key.ts'
 
 /** The exhibition that holds the piece "Five ways to wait". */
 const WAITING = '/exhibitions/five-ways-to-wait'
@@ -457,3 +458,46 @@ for (const width of WIDTHS) {
     ])
   })
 }
+
+// protects=a keyboard reader brings the optimistic card's older tasks back once its list scrolls in its room (#1036: the
+// list keeps one room and scrolls, and no task row takes the focus, so the list itself does while it scrolls);
+// fails_when=the scrolling list is no Tab stop, or a key on it scrolls nothing; no_claim=the list's height, which the
+// test above reads
+test('the optimistic card’s list takes the keyboard’s focus once it scrolls, and Home brings the first task back into view (#1036)', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const piece = await openFiveWays(page, 1)
+  const card = piece.locator('[data-wait="optimistic-update"]')
+  const add = card.getByRole('button', { name: 'Add a task' })
+  const saving = card.locator('[data-pending="true"]')
+  const list = card.getByRole('list')
+  // Two saves make four tasks, one more than the list's room holds
+  for (const task of ['Task 3', 'Task 4']) {
+    await add.click()
+    await expect(card.getByRole('status')).toHaveText(`Saved ${task}.`)
+  }
+  await expect(saving).toHaveCount(0)
+  await card.getByRole('switch', { name: 'Make the save fail' }).focus()
+
+  // Act
+  await pressTab(page)
+  await expect(list).toBeFocused()
+  await page.keyboard.press('Home')
+
+  // Assert
+  await expect
+    .poll(async () =>
+      list.evaluate((element) => {
+        const first = element.querySelector('li')
+        return (
+          first !== null &&
+          first.getBoundingClientRect().top >=
+            element.getBoundingClientRect().top
+        )
+      }),
+    )
+    .toBe(true)
+  await expect(list.getByText('Water the plants')).toBeVisible()
+})

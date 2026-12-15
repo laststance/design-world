@@ -1923,7 +1923,8 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   in words, inside it, what it is. Words that say where the list stands ("below") agree with where the line stands. Proof:
   `tests/site/status-specimens.spec.ts`. What comes is laid out from the start, unseen until it comes, and each placeholder
   stands in the box of what it stands for, so that it is that size whatever the words wrap to; a list that a press
-  lengthens keeps one room and scrolls in it, its newest row in view and its edge cutting a row in half. Five ways to
+  lengthens keeps one room and scrolls in it, its newest row in view, its edge cutting a row in half and, where no row
+  takes the focus, itself a Tab stop while it scrolls, so that the keyboard brings the older rows back. Five ways to
   wait's skeleton screen grew 12px when its placeholders came and 44px (110px in WebKit) when the rows replaced them,
   revealing nested content 61px and a new task 43px, each moving what lay under it (#1036). Proof:
   `tests/site/five-ways-to-wait-presses.spec.ts`, which reads every card's height and every control's place at each
