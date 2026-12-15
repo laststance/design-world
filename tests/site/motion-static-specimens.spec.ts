@@ -188,8 +188,9 @@ async function waitUntilPlayedPast(
 ): Promise<void> {
   await page.waitForFunction(
     ([query, past]) => {
-      const played = document.querySelector(query)?.getAnimations()[0]
-        ?.currentTime
+      const played = document
+        .querySelector(query)
+        ?.getAnimations()[0]?.currentTime
       return typeof played === 'number' && played > past
     },
     [selector, time] as const,

@@ -1151,6 +1151,16 @@ no-preference`.
   150 ms); and a test that leaves the Variants index by a tile opens a short list (`SHORT_LIST` of
   `variants-index.spec.ts`): Firefox's work to leave the page grows with the tiles it shows (its Reader View check, the
   view transition's picture of the content, the swap), and leaving all 635 outlasted a read's 5 s.
+- What a loaded runner does to a read after a press, a way in or a play (#1004): a button with no element of its own
+  inside gives as a whole under a press (`scale` of `theme.css`, "The press") and eases back over `--dur-hint` once let
+  go, so a read of where controls stand waits for their own CSS transitions to end (`buttonTopsOf` of
+  `exhibitions.spec.ts`: Liquid Glass's All on read at a scale of 0.97 to 0.99, 0.2 to 0.6 px below its place, in 11 of
+  30 runs at 390 px as an iPhone on Linux); the stage lets a reader into its frame a task after `data-entered`, when the
+  specimen's root loses `inert` (`connectSpecimenFrame` of `specimens/frame-bridge.ts`), so a read inside the frame
+  waits for that (`stage.spec.ts`: Heading structure's two summaries took no focus, the root still inert in the failed
+  run's trace); and a played time is waited for on the animation's own clock, a frame at a time
+  (`waitUntilPlayedPast` of `motion-static-specimens.spec.ts`), never on the wall's: 921 ms of the wall after Drop had
+  played 773 ms of Bounce in WebKit.
 - A test that reads where the parts of a page stand, top to bottom, reads them once the page's arrival has ended
   (`waitForArrivalToEnd` of `tests/site/arrival-settled.ts`): each block rises 28 px over the first second after a load,
   and WebKit on Linux moved the pager by up to 1.2 px within one `page.evaluate`, so that a read right after the load
