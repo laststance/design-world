@@ -159,7 +159,13 @@
     </section>
     <section class="cell">
       <h2 class="state">Composer states</h2>
-      <div class="compose">
+      <p class="note">
+        Two pictures of the box. Typed, its Post turns on; over the limit, the
+        count turns to a warning and Post waits. The box in the timeline takes
+        typing, but this page runs no script, so its count and its Post stay as
+        they are.
+      </p>
+      <div class="compose" inert>
         <label class="fld" for="t2">Typed: Post is on</label>
         <textarea id="t2" rows="2" readonly>
 Plant swap tomorrow at ten, bring a spare pot.</textarea>
@@ -168,7 +174,7 @@ Plant swap tomorrow at ten, bring a spare pot.</textarea>
           <button class="post on" type="button">Post</button>
         </div>
       </div>
-      <div class="compose">
+      <div class="compose" inert>
         <label class="fld" for="t3">Over the limit: Post is off</label>
         <textarea id="t3" rows="4" readonly>
 A very long post that went past the limit of the box, so the counter turns to a warning and the button waits.</textarea>
