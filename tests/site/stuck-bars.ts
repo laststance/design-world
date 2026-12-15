@@ -40,11 +40,11 @@ const USUAL_PLACE_PX = 300
 
 /**
  * Scrolls the box under a stuck bar 300px down (or the place its bar names), or half its height where it is shorter, so
- * that a bar stuck at its foot is stuck too, as a reader's wheel does: 40px past the place, then back to it, since a bar that hides while the page
- * goes down (the hide-on-scroll header) comes back at the first move up. It reads where the box rests once the bar has
- * settled (the transitions on the clock; a part driven by the scroll, the scrollspy's marks, never ends): the pill bar
- * tightens over 180ms once it is stuck, and a press aimed at it while it moved had Playwright scroll the box 3px to
- * reach it, which no reader's finger does.
+ * that a bar stuck at its foot is stuck too, as a reader's wheel does: 40px past the place, then back to it, since a
+ * bar that hides while the page goes down (the hide-on-scroll header) comes back at the first move up. It reads where
+ * the box rests once the bar has settled (the transitions on the clock; a part driven by the scroll, the scrollspy's
+ * marks, never ends): the pill bar tightens over 180ms once it is stuck, and a press aimed at it while it moved had
+ * Playwright scroll the box 3px to reach it, which no reader's finger does.
  *
  * @param scroller - The box the bar is stuck over.
  * @param farthest - How far down to scroll at most, in px.

@@ -130,22 +130,37 @@ for (const width of [1280, 390]) {
         })
         const barBox = await bar.boundingBox()
         const windowBox = await windows.nth(index).boundingBox()
-        const besideBox = await windows.nth(index === 0 ? 1 : 0).boundingBox()
+        // The centre of the nearest other window that the window shows, where the drag over another window ends
+        const besideCentre = await windows.evaluateAll((all, own) => {
+          const centres = all
+            .filter((_, place) => place !== own)
+            .map((other) => {
+              const box = other.getBoundingClientRect()
+              return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+            })
+            .filter((centre) => centre.y > 0 && centre.y < window.innerHeight)
+          const ownY = all[own]?.getBoundingClientRect().y ?? 0
+          return (
+            centres.sort(
+              (one, two) => Math.abs(one.y - ownY) - Math.abs(two.y - ownY),
+            )[0] ?? null
+          )
+        }, index)
         // A window the page draws has its boxes
-        if (barBox === null || windowBox === null || besideBox === null) {
+        if (barBox === null || windowBox === null) {
           continue
         }
         const from = {
           x: barBox.x + barBox.width / 2,
           y: barBox.y + barBox.height / 2,
         }
-        const ends: Readonly<Record<DragEnd, { x: number; y: number }>> = {
+        const ends: Partial<Record<DragEnd, { x: number; y: number }>> = {
           'its rows': { x: from.x, y: windowBox.y + windowBox.height - 12 },
-          'another window': {
-            x: besideBox.x + besideBox.width / 2,
-            y: besideBox.y + besideBox.height / 2,
-          },
           'below it': { x: from.x, y: windowBox.y + windowBox.height + 80 },
+        }
+        // A drag over another window ends on one the window shows beside it
+        if (besideCentre !== null) {
+          ends['another window'] = besideCentre
         }
         // Each end of a drag from the title bar
         for (const [end, to] of Object.entries(ends)) {

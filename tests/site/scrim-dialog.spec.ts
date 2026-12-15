@@ -48,8 +48,10 @@ for (const { width, height, isFinger } of [
       await press(dialog.getByRole('button', { name: 'Cancel' }))
       const isShownAfterCancel = await dialog.isVisible()
       await press(page.getByRole('button', { name: 'Open the dialog' }))
-      // The dark area is pressed beside the dialog, at its top left corner
-      await darkArea.click({ position: { x: 8, y: 8 } })
+      // The dark area is pressed beside the dialog, at its top left corner, as a finger taps or a mouse clicks
+      await (isFinger
+        ? darkArea.tap({ position: { x: 8, y: 8 } })
+        : darkArea.click({ position: { x: 8, y: 8 } }))
 
       // Assert
       expect(isShownAfterDelete).toBe(false)
