@@ -42,7 +42,9 @@ time out instead of taking its token.
   `prefers-reduced-motion: no-preference`, on one easing (`--ease-out`, fast away from the start, then a long
   settle); a single movement takes 150 to 620ms and a page has arrived within a second. Under reduced motion nothing
   of it animates, but a press still shows: its shade is a state, not a movement ("Feedback: hover, press and focus").
-  A specimen keeps its own motion: it is the thing shown.
+  A specimen keeps its own motion: it is the thing shown. A part that stands still under reduced motion is said in
+  words as still: the spinner card of Five ways to wait said "The ring turns" over a ring that stood (#975, the reviews'
+  `v1-dr-502`; `tests/site/five-ways-to-wait-presses.spec.ts` reads its line both ways).
 - Text to read is 17px (16px in Geist Mono), and no label is under 13px.
 - A run of text to read stands at most 75 characters to a line: its measure is `--measure` ("Measure", below). Rules,
   rows and blocks go to the column's right edge; the words inside them stop at the measure.
@@ -773,11 +775,19 @@ gone whole, never part behind it: it sticks inside the reading part, and on a ph
 (the pager and the site's footer, 760px at 390px) is taller than the window below the band, so the part's end comes up
 into the band's place before the page ends and pushed the band up behind the bar, its pills faint through the glass
 and, in WebKit, deaf to a tap (#883, the reviews' `pr848-wd-102`, `pr848-mi-101`: 10..84px under a bar of 0..64px). While
-the part's end pushes it up, the band is gone (`data-band-gone`, set by `decision-contents.ts` on each frame the page
+the part's end pushes it up, the band is gone (`data-gone`, set by `decision-contents.ts` on each frame the page
 scrolls; it fades out over `--dur-leave` and back over `--dur-answer` under `no-preference`, at once under `reduce`),
 and the foot takes the presses. `tests/site/scrollspy-row-at-the-end.spec.ts` reads the band against the bar at the
-page's end at 342, 390 and 768px, with motion and without, and presses each pill where the band last stands whole. A
-box that sticks under the top bar inside a container that ends before the page does takes the same rule. The contents are a scrollspy, as Blume's own "On this page" is: the link of the
+page's end at 342, 390 and 768px, with motion and without, and presses each pill where the band last stands whole. The
+rule holds for a list of the page's own parts that says where the reader is and sticks under the top bar inside a
+container that ends before the page does: the decision page's row and its column "On this page" from 64rem. The column
+sticks 24px under the bar inside the reading part, the page's foot is taller than the window below it, and at the
+page's end it stood at -93px under a bar of 0..64px at 1280px in the three engines, its title and first links under the
+glass (#981, the reviews' `v1-mi-403`). It carries the same mark and is gone whole while the part's end pushes it up
+from its place, and whole again once the reader goes back into the article;
+`tests/site/contents-column-at-the-end.spec.ts` reads it at the end of each decision page at 1024 by 768, 1280 by 720
+and 1280 by 900px. The page tree, the site's navigation, is no such list: at the page's end it leaves with its page as
+the content does, which is no fault (#991). The contents are a scrollspy, as Blume's own "On this page" is: the link of the
 part on screen is `aria-current="location"`, white, weight 600 and with the page tree's white bar of 2px beside it, 12px
 left of the column, never told by its colour alone (`features/decision/decision-contents.ts`). A part is on screen once
 its heading has come up to the line a press on its link scrolls it to (the page's `scroll-padding-top` and the heading's
@@ -1933,7 +1943,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   items, a form) leaves in place what the reader is on and what lies below it: the room is reserved (a slot of its own
   height that holds a quiet dashed line while nothing is there, a document as tall as the tallest menu) or the new thing
   lies over what is under it (a menu over a document). A press that starts a run puts what the run brings under the
-  control, never above it, so that the button just pressed is still in its window. A form whose press shows an error
+  control, never above it, so that the button just pressed is still in its window: each card of Five ways to wait has
+  its Start, and the optimistic card its Add a task, under its name and above the picture, the words and the list that a
+  press changes, where the words and the picture of a run took the Start 12 to 61px from under the finger and a new task
+  took Add a task 43 to 68px (#975, `tests/site/five-ways-to-wait-presses.spec.ts`). A form whose press shows an error
   for a box (the providers dialog's Log in) reserves each box's error line before it comes: one line of 20px (`DIALOG_ERROR_ROOM_CLASS`; the two sentences are
   short enough for one line at 320px, and the room takes the place of the boxes' margin so that the dialog still fits a
   576px window); a single answer's message (the OK of `one-thing-per-page`) stands under the button's row, never between
@@ -2908,6 +2921,14 @@ takes no press where the track is not) and `section-track` (`theme.css`).
   page arrives, the router's pages too (`astro:page-load`). `tests/site/section-track-keyboard.spec.ts` tabs from the
   stop before the track through every pill of the system page and of an exhibition at 390, 768 and 1280px, and
   `components/section-track.test.ts` holds the attribute.
+- A press ends on the pill it began on. Chromium and Firefox focus a link at the press (`mousedown`, or a tap's), and the
+  track brought every focused pill clear of its fades: a pill under the end fade slid 35 to 196px from under the finger
+  or the mouse before the press ended, and the click went to the list, so the page stayed where it was (#989, the
+  reviews' `v1-wd-400`: "Sections folded" at x 318 at 390px). So only the keyboard's focus (`:focus-visible`) moves the
+  track; a press leaves it where it found it. `tests/site/section-track-press.spec.ts` presses the pill under the end
+  fade of every page that draws a track, by a finger at 390px and a mouse at 768 and 1024px, and reads the part's place,
+  the address's fragment and the track's scroll at the press's `pointerdown` and at its `click`. A row of a site's
+  control that scrolls sideways and moves a control on its focus takes the same rule.
 - Every page that uses `.section-nav` (systems and exhibitions alike) keeps the track static below 40rem and sticks it
   (`position: sticky; top: calc(var(--header-height) + var(--space-12))`) only from `@media (min-width: 40rem)`, so the
   capsule never floats over phone content or clips behind the fixed header (`tests/site/frame-fit.spec.ts`). The track
@@ -3993,7 +4014,14 @@ no list of exceptions kept in a test.
   the scrim's sample dialog drew a red Delete that took no press beside a Cancel that closed it (#950: Delete is a label
   of the dialog's box now, as Cancel is), and Modal's Confirmation said the file moves to the bin while its Delete only
   closed the dialog, six files still listed (#949: the file leaves the list, its room kept, the count follows and a line
-  under the list offers Undo; `tests/site/scrim-dialog.spec.ts`, `tests/site/specimens.spec.ts`). The models are `ascender--lines` (a typographic concept: the height of a
+  under the list offers Undo; `tests/site/scrim-dialog.spec.ts`, `tests/site/specimens.spec.ts`). A static view's one
+  main button works with no script as "A static specimen that must answer a press with no script" says, a `<button popovertarget>` that toggles a hidden `popover="manual"` element (a hidden check box, tried first,
+  took no Enter: CodeRabbit's review of #1001): open, the view shows what the action brings in the room of what it
+  showed, which it keeps (one grid cell, the face not shown `visibility: hidden`, read by `:has([popover]:popover-open)`),
+  the button's words for both states share one cell, and a second press brings the first state back; a field whose
+  word a script would change is `readonly` (the empty state's four views, whose buttons and search field answered
+  nothing: #988, the reviews' `v1-vl-500`, `tests/site/empty-state-views.spec.ts`). The models are
+  `ascender--lines` (a typographic concept: the height of a
   box round the ink, shorter than the ink or as tall) and `additive-colour--states` (a colour concept: three emitters,
   added by the screen blend in the swatch beside them). Test: `specimens/operable-specimens.test.ts` counts the entries
   with no specimen whose recorded tree lists a control, whose static markup holds an element that takes the focus, or
@@ -4421,6 +4449,12 @@ minmax(min(100%, 16rem), 1fr))`, an item of the page's own grid), and the read t
 - **The tour's entry holds its modal form.** A product tour may be a card with a picture and a pager as well as a bubble
   on a lit control; the entry's checks name both ("Exactly one control is the subject of each step", "the words of the
   step stand with that control"), so that a variant of either form passes them (pr245-wd-3).
+- **A specimen shows its entry's checks kept, and tells the learner beside the thing.** Where a check rules a message out
+  of the thing, the thing shows none, and what the demonstration says about the state stands in its own readout under the
+  controls, which is no part of the thing: Autoplay's clip drew "Waiting for a press: the browser refused sound." across
+  its foot where check 5 says the reader sees no error message once `play()` is refused (#993, the reviews'
+  `v1-mi-501`); the refused clip keeps its poster frame and its Play button, and the State line says Blocked. Test:
+  `tests/site/autoplay-refusal.spec.ts`.
 - **The document sets its type as the site does.** The specimen's document draws letters in grey (`-webkit-font-smoothing:
 antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance (`text-wrap-style: balance` on `h1`,
   `h2` and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `blockquote`, `td`), at no specificity, so that a

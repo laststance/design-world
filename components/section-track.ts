@@ -275,7 +275,8 @@ function fitTrackEnd(browserWindow: Window, track: HTMLElement): void {
 
 /**
  * Scrolls a keyboard-focused pill of any section track clear of the track's sticky edge fades, which Chromium and WebKit
- * leave a pill under once 32px of it shows, whatever the track's `scroll-padding`, and keeps each track from being a Tab
+ * leave a pill under once 32px of it shows, whatever the track's `scroll-padding`; a pill that a press focuses stays where
+ * the press found it, so that the press ends on the pill it began on (#989). It keeps each track from being a Tab
  * stop of its own, which Firefox makes of a box that scrolls: the first Tab into the track stopped on the list, with all
  * its pills for a name, before the first pill (#697, as the search dialog's row of chips did). The fades themselves need
  * no script: the page's CSS ties them to where the track is scrolled (`theme.css`). It also sets each track's pills'
@@ -307,8 +308,10 @@ export function installSectionTracks(browserWindow: Window): () => void {
         return
       }
       const track = target.closest<HTMLElement>(TRACK)
-      // Focus outside a track, or on the track itself, needs no pill reveal
-      if (!track || target === track) {
+      // Focus outside a track, or on the track itself, needs no pill reveal; nor does a pill that a press focused (no
+      // `:focus-visible`): Chromium and Firefox focus a link at the press, and a track moved then slid the pill from
+      // under the pointer before the press ended, so the click went to the list (#989)
+      if (!track || target === track || !target.matches(':focus-visible')) {
         return
       }
       const trackBox = track.getBoundingClientRect()

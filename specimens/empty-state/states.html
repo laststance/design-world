@@ -8,95 +8,195 @@
     <section class="cell">
       <h2 class="state">First use</h2>
       <div class="well">
-        <svg
-          class="art"
-          viewBox="0 0 64 64"
-          fill="none"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
+        <div class="faces">
+          <div class="face before">
+            <svg
+              class="art"
+              viewBox="0 0 64 64"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M8 18h18l6 6h24v28H8z"
+                stroke="#9a9a9a"
+                stroke-width="2.5"
+              />
+              <path d="M32 31v14M25 38h14" stroke="#7cb7ff" stroke-width="3" />
+            </svg>
+            <h3>No projects yet</h3>
+            <p>Projects you create will show up here.</p>
+          </div>
+          <ul class="face after rows">
+            <li>Untitled project<span>Created just now</span></li>
+          </ul>
+        </div>
+        <button
+          type="button"
+          class="btn btn-primary act"
+          popovertarget="es-act-first"
         >
-          <path d="M8 18h18l6 6h24v28H8z" stroke="#9a9a9a" stroke-width="2.5" />
-          <path d="M32 31v14M25 38h14" stroke="#7cb7ff" stroke-width="3" />
-        </svg>
-        <h3>No projects yet</h3>
-        <p>Projects you create will show up here.</p>
-        <button type="button" class="btn btn-primary">Create a project</button>
+          <span class="before">Create a project</span>
+          <span class="after">Delete the project</span>
+        </button>
+        <div id="es-act-first" popover="manual" aria-hidden="true"></div>
       </div>
     </section>
     <section class="cell">
       <h2 class="state">No search results</h2>
       <div class="field">
         <label for="es-search">Search projects</label>
-        <input id="es-search" type="search" value="roadmap" />
+        <div class="faces">
+          <input
+            id="es-search"
+            class="face before"
+            type="search"
+            value="roadmap"
+            readonly
+          />
+          <input
+            class="face after"
+            type="search"
+            value=""
+            placeholder="Search projects"
+            aria-label="Search projects"
+            readonly
+          />
+        </div>
       </div>
       <div class="well">
-        <svg
-          class="art"
-          viewBox="0 0 64 64"
-          fill="none"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <circle cx="28" cy="28" r="15" stroke="#9a9a9a" stroke-width="2.5" />
-          <path d="M39 39l14 14" stroke="#9a9a9a" stroke-width="2.5" />
-          <path
-            d="M23 23l10 10M33 23L23 33"
-            stroke="#7cb7ff"
-            stroke-width="3"
-          />
-        </svg>
-        <div class="copy" role="status">
-          <h3>No results for "roadmap"</h3>
-          <p>Try a shorter word or check the spelling.</p>
+        <div class="faces">
+          <div class="face before">
+            <svg
+              class="art"
+              viewBox="0 0 64 64"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle
+                cx="28"
+                cy="28"
+                r="15"
+                stroke="#9a9a9a"
+                stroke-width="2.5"
+              />
+              <path d="M39 39l14 14" stroke="#9a9a9a" stroke-width="2.5" />
+              <path
+                d="M23 23l10 10M33 23L23 33"
+                stroke="#7cb7ff"
+                stroke-width="3"
+              />
+            </svg>
+            <div class="copy" role="status">
+              <h3>No results for "roadmap"</h3>
+              <p>Try a shorter word or check the spelling.</p>
+            </div>
+          </div>
+          <ul class="face after rows">
+            <li>Garden plan<span>4 tasks</span></li>
+            <li>Bike repair<span>3 tasks</span></li>
+          </ul>
         </div>
-        <button type="button" class="btn btn-primary">Clear the search</button>
+        <button
+          type="button"
+          class="btn btn-primary act"
+          popovertarget="es-act-search"
+        >
+          <span class="before">Clear the search</span>
+          <span class="after">Search "roadmap" again</span>
+        </button>
+        <div id="es-act-search" popover="manual" aria-hidden="true"></div>
       </div>
     </section>
     <section class="cell">
       <h2 class="state">All done</h2>
       <div class="well">
-        <svg
-          class="art"
-          viewBox="0 0 64 64"
-          fill="none"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
+        <div class="faces">
+          <div class="face before">
+            <svg
+              class="art"
+              viewBox="0 0 64 64"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle
+                cx="32"
+                cy="32"
+                r="22"
+                stroke="#9a9a9a"
+                stroke-width="2.5"
+              />
+              <path d="M22 33l7 7 14-15" stroke="#7cb7ff" stroke-width="3" />
+            </svg>
+            <h3>All tasks are done</h3>
+            <p>Nothing is left on your list today.</p>
+          </div>
+          <ul class="face after rows">
+            <li>New task<span>Added just now</span></li>
+          </ul>
+        </div>
+        <button
+          type="button"
+          class="btn btn-primary act"
+          popovertarget="es-act-done"
         >
-          <circle cx="32" cy="32" r="22" stroke="#9a9a9a" stroke-width="2.5" />
-          <path d="M22 33l7 7 14-15" stroke="#7cb7ff" stroke-width="3" />
-        </svg>
-        <h3>All tasks are done</h3>
-        <p>Nothing is left on your list today.</p>
-        <button type="button" class="btn btn-primary">Add a task</button>
+          <span class="before">Add a task</span>
+          <span class="after">Mark the task done</span>
+        </button>
+        <div id="es-act-done" popover="manual" aria-hidden="true"></div>
       </div>
     </section>
     <section class="cell">
       <h2 class="state">Error loading</h2>
       <div class="well">
-        <svg
-          class="art"
-          viewBox="0 0 64 64"
-          fill="none"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M32 10L57 52H7z" stroke="#9a9a9a" stroke-width="2.5" />
-          <path d="M32 26v12" stroke="#7cb7ff" stroke-width="3" />
-          <circle cx="32" cy="45" r="1.5" stroke="#7cb7ff" stroke-width="2" />
-        </svg>
-        <div class="copy" role="alert">
-          <h3>Tasks did not load</h3>
-          <p>The list could not be reached. Check your connection.</p>
+        <div class="faces">
+          <div class="face before">
+            <svg
+              class="art"
+              viewBox="0 0 64 64"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M32 10L57 52H7z" stroke="#9a9a9a" stroke-width="2.5" />
+              <path d="M32 26v12" stroke="#7cb7ff" stroke-width="3" />
+              <circle
+                cx="32"
+                cy="45"
+                r="1.5"
+                stroke="#7cb7ff"
+                stroke-width="2"
+              />
+            </svg>
+            <div class="copy" role="alert">
+              <h3>Tasks did not load</h3>
+              <p>The list could not be reached. Check your connection.</p>
+            </div>
+          </div>
+          <ul class="face after rows">
+            <li>Water the plants<span>Today</span></li>
+            <li>Back up the notes<span>Tomorrow</span></li>
+          </ul>
         </div>
-        <button type="button" class="btn btn-primary">Try again</button>
+        <button
+          type="button"
+          class="btn btn-primary act"
+          popovertarget="es-act-error"
+        >
+          <span class="before">Try again</span>
+          <span class="after">Show the error again</span>
+        </button>
+        <div id="es-act-error" popover="manual" aria-hidden="true"></div>
       </div>
     </section>
     <section class="cell">
@@ -288,9 +388,6 @@
     line-height: 1.4;
     color: #b3b3b3;
   }
-  .sp .well .btn {
-    margin-top: 8px;
-  }
   .sp .copy {
     display: grid;
     justify-items: center;
@@ -323,6 +420,73 @@
   .sp .field input:focus-visible {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
+  }
+  /* Each view's main action works with no script: its button toggles a hidden manual popover, read through :has(), and
+     the view shows what comes after the action (a project, all projects, a task, the loaded tasks) in the room of the
+     empty view, which it keeps, so that the button stays where it was pressed. A second press brings the empty view
+     back. A mouse, a finger, Enter and Space all press it. */
+  .sp .faces {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+  }
+  .sp .faces > .face {
+    grid-area: 1 / 1;
+  }
+  .sp .well .face.before {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 8px;
+  }
+  .sp [popover] {
+    display: none;
+  }
+  .sp .cell:has([popover]:popover-open) .before,
+  .sp .cell:not(:has([popover]:popover-open)) .after {
+    visibility: hidden;
+  }
+  /* A view that holds items again is no empty area: its dashed edge goes solid, at the same width */
+  .sp .cell:has([popover]:popover-open) .well {
+    border-style: solid;
+    border-color: #2e2e2e;
+  }
+  .sp .rows {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+  }
+  .sp .rows li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #2e2e2e;
+    border-radius: 10px;
+    background: #1a1a1a;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .rows span {
+    color: #b3b3b3;
+  }
+  .sp .act {
+    display: inline-grid;
+    margin-top: 8px;
+  }
+  .sp .act > span {
+    grid-area: 1 / 1;
+  }
+  .sp .field .faces {
+    justify-items: stretch;
+  }
+  .sp .field input[readonly] {
+    cursor: default;
   }
   .sp .skel {
     display: grid;

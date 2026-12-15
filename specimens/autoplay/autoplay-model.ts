@@ -22,25 +22,27 @@ export const PHASE_NAMES: Readonly<Record<ClipPhase, string>> = {
 /**
  * Words the poster frame, the line over a clip that is not moving.
  *
- * The clip draws it over its foot, and the state key's samples draw the same words over theirs.
+ * The clip draws it over its foot, and the state key's samples draw the same words over theirs. A clip whose `play()` the
+ * browser refused says nothing over itself: it keeps its poster frame and its Play button and shows the reader no error
+ * message (the entry's check 5, #993); the specimen's readout under the controls says what `play()` returned.
  *
  * @param phase - The state of the clip.
- * @returns The words; none while the clip plays.
+ * @returns The words; none while the clip plays, and none once sound was refused.
  *
  * @example
  * ```ts
- * posterOf('blocked') // => 'Waiting for a press: the browser refused sound.'
+ * posterOf('paused') // => 'Paused.'
+ * posterOf('blocked') // => ''
  * ```
  */
 export function posterOf(phase: ClipPhase): string {
-  // Each state that does not move says why it does not
+  // A state that the reader chose says why the clip does not move; a refusal and a playing clip say nothing
   switch (phase) {
     case 'paused':
       return 'Paused.'
-    case 'blocked':
-      return 'Waiting for a press: the browser refused sound.'
     case 'held':
       return 'Waiting: reduced motion is on.'
+    case 'blocked':
     case 'playing':
       return ''
   }

@@ -3,7 +3,7 @@ import { expect, onTestFinished, test } from 'vitest'
 
 import {
   installDecisionContents,
-  isBandPushedUp,
+  isPushedUp,
   partOnScreen,
   scrollLeftToCentreMark,
 } from './decision-contents.ts'
@@ -445,10 +445,10 @@ test('the band counts as pushed up only while it stands higher than its place un
   const stuckTop = 64
 
   // Act
-  const pushedUp = isBandPushedUp(10, stuckTop)
-  const aFractionOff = isBandPushedUp(63.4, stuckTop)
-  const inItsPlace = isBandPushedUp(64, stuckTop)
-  const stillInTheFlow = isBandPushedUp(900, stuckTop)
+  const pushedUp = isPushedUp(10, stuckTop)
+  const aFractionOff = isPushedUp(63.4, stuckTop)
+  const inItsPlace = isPushedUp(64, stuckTop)
+  const stillInTheFlow = isPushedUp(900, stuckTop)
 
   // Assert
   expect([pushedUp, aFractionOff, inItsPlace, stillInTheFlow]).toEqual([
@@ -503,19 +503,59 @@ test('marks the band gone in the frame after a scroll pushes it up behind the to
   const { band, moveTo } = bandUnderTheTopBar()
   const stop = installDecisionContents(window)
   onTestFinished(stop)
-  const inItsPlace = band.hasAttribute('data-band-gone')
+  const inItsPlace = band.hasAttribute('data-gone')
 
   // Act
   moveTo(10)
   window.dispatchEvent(new Event('scroll'))
   await new Promise((resolve) => requestAnimationFrame(resolve))
-  const pushedUp = band.hasAttribute('data-band-gone')
+  const pushedUp = band.hasAttribute('data-gone')
   moveTo(64)
   window.dispatchEvent(new Event('scroll'))
   await new Promise((resolve) => requestAnimationFrame(resolve))
 
   // Assert
-  expect([inItsPlace, pushedUp, band.hasAttribute('data-band-gone')]).toEqual([
+  expect([inItsPlace, pushedUp, band.hasAttribute('data-gone')]).toEqual([
+    false,
+    true,
+    false,
+  ])
+})
+
+// protects=a reader at the end of a decision page at 1280px sees the column "On this page" whole under the top bar or
+// not at all, and its title and first links never lie behind the bar's glass (#981: the column at -93px under a bar of
+// 0..64px); fails_when=the column keeps no mark while the end of the reading part pushes it up, or keeps the mark once
+// it stands in its place again; no_claim=how the mark is drawn, which contents-column-at-the-end.spec.ts reads in three
+// engines
+test('marks the column gone in the frame after a scroll pushes it up from its place 24px under the top bar, and takes the mark away once it stands there again', async () => {
+  // Arrange
+  const { links } = contentsOfThreeParts([72, 600, 1200])
+  const column = links[0]?.parentElement ?? document.createElement('nav')
+  column.style.top = '88px'
+  let columnTop = 88
+  // happy-dom lays nothing out: the column stands where the test puts it, and its one box is that rectangle
+  column.getBoundingClientRect = () => new DOMRect(80, columnTop, 200, 268)
+  column.getClientRects = () => {
+    const boxes = [new DOMRect(80, columnTop, 200, 268)]
+    return Object.assign(boxes, {
+      item: (index: number) => boxes[index] ?? null,
+    })
+  }
+  const stop = installDecisionContents(window)
+  onTestFinished(stop)
+  const inItsPlace = column.hasAttribute('data-gone')
+
+  // Act
+  columnTop = -93
+  window.dispatchEvent(new Event('scroll'))
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+  const pushedUp = column.hasAttribute('data-gone')
+  columnTop = 88
+  window.dispatchEvent(new Event('scroll'))
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect([inItsPlace, pushedUp, column.hasAttribute('data-gone')]).toEqual([
     false,
     true,
     false,
