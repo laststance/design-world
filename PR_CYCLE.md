@@ -238,8 +238,9 @@ the deployed site for them.
 
 1. Build and serve the branch: `pnpm build:e2e` (the build `pnpm preview` serves, and the hosted build whose sitemap
    `pnpm qa:plan` reads), then `pnpm preview --host 127.0.0.1 --port <a port of your own>`, or the project skill
-   `verify` (`.claude/skills/verify/SKILL.md`), which builds `dist/` alone and serves it on a port of 8830 to 8899 (run
-   `pnpm build:hosted` beside it for `pnpm qa:plan`). Give that address to every skill and reviewer that asks for one.
+   `verify` (`.claude/skills/verify/SKILL.md`), which builds `dist/` alone and serves it on a port of 8830 to 8899: run
+   `pnpm build:hosted` before its `build`, since `build:hosted` builds into `dist/` and moves it away. Give that address
+   to every skill and reviewer that asks for one.
 2. `pnpm qa:plan` says whether the branch changes what a page shows and lists the pages to open: the pages of the
    changed files, and the fixed sample when a changed file shapes pages and names none of its own. It reads the hosted
    build of the tree as it is now: a hosted build left from an older tree lists that tree's pages.

@@ -6,7 +6,7 @@
  * ({@link contextOptionsOf}), so that 768 px is judged both ways.
  *
  * It asks the deployed site for nothing: it serves this checkout's `dist/` on a port of its own ({@link ownBuildServer}) and
- * reads the pages to open from the hosted build's sitemap ({@link readBuildSitemap}), both made by `pnpm build:e2e`; a
+ * reads the pages to open from the hosted build's sitemap ({@link hostedSitemapOf}), both made by `pnpm build:e2e`; a
  * server it is given must be this machine's ({@link parseQaOptions} refuses any other), and a request a page makes to the
  * deployed site is aborted and fails the page ({@link deployedSiteRequestProblem}).
  *
@@ -20,18 +20,14 @@ import { dirname } from 'node:path'
 import { chromium, firefox, webkit } from '@playwright/test'
 import type { BrowserContext, BrowserType, Page } from '@playwright/test'
 
-import {
-  loadCatalog,
-  shownDecisions,
-  shownEntries,
-  shownVariants,
-  specimenAddress,
-} from '../lib/catalog.ts'
+import { loadCatalog, shownVariants, specimenAddress } from '../lib/catalog.ts'
 import { readPageOverflow } from '../lib/page-overflow.ts'
 
 import { ownBuildServer } from './own-build-server.ts'
+import { hostedSitemapOf } from './page-plan.ts'
 import {
   contextOptionsOf,
+  deployedRequestProblems,
   deployedSiteRequestProblem,
   inParallel,
   judgeSecondLook,
@@ -39,7 +35,6 @@ import {
   parseQaOptions,
   QA_WINDOWS,
   qaAddresses,
-  readBuildSitemap,
   runVerdict,
   shardOf,
   statusOf,
@@ -154,24 +149,20 @@ function collectErrors(page: Page, errors: string[]): void {
 }
 
 /**
- * Aborts every request a page makes to the deployed site, and notes each as a fault of the page: a run of Page QA
- * leaves no billed request behind, whatever a page asks for.
+ * Aborts every request a page makes to the deployed site, and notes each address as a fault of the page: a run of Page
+ * QA leaves no billed request behind, whatever a page asks for.
  *
  * @param page - The page.
- * @param errors - Where each aborted request's sentence is put.
+ * @param deployedRequests - Where each aborted request's address is put.
  */
 async function abortDeployedSiteRequests(
   page: Page,
-  errors: string[],
+  deployedRequests: string[],
 ): Promise<void> {
   await page.route(
     (url) => deployedSiteRequestProblem(url.href) !== undefined,
     async (route) => {
-      const problem = deployedSiteRequestProblem(route.request().url())
-      // The route takes only a request to the deployed site, which always has its sentence
-      if (problem !== undefined) {
-        errors.push(problem)
-      }
+      deployedRequests.push(route.request().url())
       await route.abort('blockedbyclient')
     },
   )
@@ -223,8 +214,9 @@ async function observeOnce(
 ): Promise<PageObservation> {
   const page = await context.newPage()
   const errors: string[] = []
+  const deployedRequests: string[] = []
   collectErrors(page, errors)
-  await abortDeployedSiteRequests(page, errors)
+  await abortDeployedSiteRequests(page, deployedRequests)
   try {
     const response = await page.goto(`${origin}${target.address}`, {
       waitUntil: 'load',
@@ -233,9 +225,15 @@ async function observeOnce(
     await waitForSpecimen(page, target, errors)
     await settle(page)
     const { overflowPx, furthest } = await page.evaluate(readPageOverflow)
-    return { status: statusOf(response), overflowPx, furthest, errors }
+    return {
+      status: statusOf(response),
+      overflowPx,
+      furthest,
+      errors,
+      deployedRequests,
+    }
   } catch (error) {
-    return unreadablePage(errors, error)
+    return unreadablePage(errors, error, deployedRequests)
   } finally {
     await page.close()
   }
@@ -256,7 +254,8 @@ async function observe(
   target: QaTarget,
   origin: string,
 ): Promise<{ problems: string[]; flaky: string[] }> {
-  const first = observationProblems(await observeOnce(context, target, origin))
+  const firstLook = await observeOnce(context, target, origin)
+  const first = observationProblems(firstLook)
   // A page with nothing wrong is not looked at twice
   if (first.length === 0) {
     return { problems: [], flaky: [] }
@@ -264,6 +263,7 @@ async function observe(
   return judgeSecondLook(
     first,
     observationProblems(await observeOnce(context, target, origin), 'second'),
+    deployedRequestProblems(firstLook),
   )
 }
 
@@ -359,10 +359,7 @@ async function runEngine(
 async function runOn(options: QaOptions, origin: string): Promise<QaResult> {
   const started = Date.now()
   const catalog = loadCatalog()
-  const sitemap = readBuildSitemap(options.sitemap, [
-    ...shownEntries(catalog).map((entry) => entry.address),
-    ...shownDecisions(catalog).map((decision) => decision.address),
-  ])
+  const sitemap = hostedSitemapOf(catalog, options.sitemap)
   const specimens = new Set<string>(
     shownVariants(catalog).map(({ variant }) => specimenAddress(variant.id)),
   )

@@ -137,6 +137,8 @@ export interface PageObservation {
   readonly furthest: string | null
   /** The text of each console error and each page error. */
   readonly errors: readonly string[]
+  /** Each address of the deployed site that the page asked for, which the run aborted. */
+  readonly deployedRequests: readonly string[]
 }
 
 /** One page that failed, in one engine in one window, and why. */
@@ -317,6 +319,10 @@ export function originProblem(origin: string): string | undefined {
   // Any other host is another machine's, a preview deployment's among them
   if (!LOOPBACK_HOSTS.includes(hostname)) {
     return `Page QA opens a local build only: ${origin} is no address of this machine. ${leaveItOut}`
+  }
+  // A path, a query, a fragment or a name and password would be read as part of every page's address
+  if (new URL(origin).origin !== origin) {
+    return `"${origin}" is no origin: give its scheme, host and port alone, such as http://127.0.0.1:9300. ${leaveItOut}`
   }
   return undefined
 }
@@ -560,6 +566,7 @@ export function statusOf(
  *
  * @param errors - The console errors and page errors the page had until then.
  * @param error - What was thrown when the page was read.
+ * @param deployedRequests - The addresses of the deployed site the page asked for until then; none unless given.
  * @returns What the QA has of the page.
  *
  * @example
@@ -570,12 +577,14 @@ export function statusOf(
 export function unreadablePage(
   errors: readonly string[],
   error: unknown,
+  deployedRequests: readonly string[] = [],
 ): PageObservation {
   return {
     status: null,
     overflowPx: 0,
     furthest: null,
     errors: [...errors, `The page could not be read: ${errorSentence(error)}`],
+    deployedRequests,
   }
 }
 
@@ -611,12 +620,14 @@ export function runVerdict(result: QaResult): {
 /**
  * Decides what a second look at a page that failed once says: a fault that is there again is a fault, and one that is
  * gone was a moment of the machine (a browser or a server that a load slowed past a limit), which the run lists as
- * flaky and does not fail on.
+ * flaky and does not fail on. A request to the deployed site is no moment of the machine: it lasts, and fails the page
+ * whatever the second look finds, so that no billed request passes as flaky.
  *
  * The runner calls it for each page that had a problem at its first look.
  *
  * @param first - The problems of the first look; at least one.
  * @param second - The problems of the second look.
+ * @param lasting - The problems of the first look that a second look cannot forgive ({@link deployedRequestProblems}).
  * @returns The problems that stay, and the problems of the first look that did not come back.
  *
  * @example
@@ -627,12 +638,40 @@ export function runVerdict(result: QaResult): {
 export function judgeSecondLook(
   first: readonly string[],
   second: readonly string[],
+  lasting: readonly string[] = [],
 ): { problems: string[]; flaky: string[] } {
   // A fault that is there at the second look is the page's own, and the second look's words are the ones to show
   if (second.length > 0) {
-    return { problems: [...second], flaky: [] }
+    return { problems: [...new Set([...lasting, ...second])], flaky: [] }
   }
-  return { problems: [], flaky: [...first] }
+  return {
+    problems: [...lasting],
+    flaky: first.filter((problem) => !lasting.includes(problem)),
+  }
+}
+
+/**
+ * Says what is wrong with each request a page made to the deployed site: one sentence for each address the run aborted.
+ *
+ * {@link observationProblems} lists them with the page's other faults, and the runner hands them to
+ * {@link judgeSecondLook} as faults that last.
+ *
+ * @param observation - What was read from the page.
+ * @returns One sentence for each request to the deployed site; none for a page that made none.
+ *
+ * @example
+ * ```ts
+ * deployedRequestProblems({ status: 200, overflowPx: 0, furthest: null, errors: [], deployedRequests: [] }) // => []
+ * ```
+ */
+export function deployedRequestProblems(
+  observation: Pick<PageObservation, 'deployedRequests'>,
+): string[] {
+  return observation.deployedRequests.flatMap((address) => {
+    const problem = deployedSiteRequestProblem(address)
+    // Only an address of the deployed site is ever noted, and each has its sentence
+    return problem === undefined ? [] : [problem]
+  })
 }
 
 /**
@@ -646,7 +685,7 @@ type PageLook = 'first' | 'second'
 
 /**
  * Says what is wrong with one page as the QA read it: an answer that is not 200, a page wider than the window (with the
- * element that reaches furthest), a console error or a page error.
+ * element that reaches furthest), a console error or a page error, and a request to the deployed site.
  *
  * At the second look an answer of 304 is the page's own too: Firefox asks the server again for a page it has just
  * loaded and is told that the page has not changed (Chromium and WebKit load it anew and get 200), so a second look
@@ -662,9 +701,9 @@ type PageLook = 'first' | 'second'
  *
  * @example
  * ```ts
- * observationProblems({ status: 200, overflowPx: 0, furthest: null, errors: [] }) // => []
- * observationProblems({ status: 304, overflowPx: 0, furthest: null, errors: [] }) // => ['The page answered 304, not 200.']
- * observationProblems({ status: 304, overflowPx: 0, furthest: null, errors: [] }, 'second') // => []
+ * observationProblems({ status: 200, overflowPx: 0, furthest: null, errors: [], deployedRequests: [] }) // => []
+ * observationProblems({ status: 304, overflowPx: 0, furthest: null, errors: [], deployedRequests: [] }) // => ['The page answered 304, not 200.']
+ * observationProblems({ status: 304, overflowPx: 0, furthest: null, errors: [], deployedRequests: [] }, 'second') // => []
  * ```
  */
 export function observationProblems(
@@ -685,6 +724,7 @@ export function observationProblems(
         ]
       : []),
     ...errors.map((error) => `Error in the page: ${error}`),
+    ...deployedRequestProblems(observation),
   ]
 }
 

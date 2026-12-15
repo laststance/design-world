@@ -1,4 +1,9 @@
-import { specimenAddress } from '../lib/catalog.ts'
+import {
+  shownDecisions,
+  shownEntries,
+  shownPages,
+  specimenAddress,
+} from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 
 import { HOSTED_BUILD_SITEMAP, readBuildSitemap } from './page-qa.ts'
@@ -293,13 +298,14 @@ export function planCatalogOf(catalog: Catalog): PlanCatalog {
 }
 
 /**
- * Reads the sitemap of the checkout's local hosted build (`pnpm build:hosted`), held to every entry and decision of the
- * catalog, so that a build older than the checkout is named: the list of pages that a review opens, never asked of the
- * deployed site.
+ * Reads the sitemap of the checkout's local hosted build (`pnpm build:hosted`), held to every page the checkout
+ * publishes (each shown entry, decision and page of `content/`), so that a build older than the checkout is named: the
+ * list of pages that a review and Page QA open, never asked of the deployed site.
  *
- * `pnpm qa:plan` and `pnpm qa:release <N> --round` call it.
+ * `pnpm qa:plan`, `pnpm qa:release <N> --round` and Page QA's runner call it.
  *
  * @param catalog - The checkout's catalog.
+ * @param file - The sitemap's path; the hosted build's ({@link HOSTED_BUILD_SITEMAP}) unless given.
  * @returns The sitemap's paths, and what is wrong with it ({@link readBuildSitemap}).
  *
  * @example
@@ -307,12 +313,16 @@ export function planCatalogOf(catalog: Catalog): PlanCatalog {
  * hostedSitemapOf(loadCatalog()).problems // => []
  * ```
  */
-export function hostedSitemapOf(catalog: Catalog): {
+export function hostedSitemapOf(
+  catalog: Catalog,
+  file: string = HOSTED_BUILD_SITEMAP,
+): {
   paths: string[]
   problems: string[]
 } {
-  return readBuildSitemap(HOSTED_BUILD_SITEMAP, [
-    ...catalog.entries.map((entry) => entry.address),
-    ...catalog.decisions.map((decision) => decision.address),
+  return readBuildSitemap(file, [
+    ...shownEntries(catalog).map((entry) => entry.address),
+    ...shownDecisions(catalog).map((decision) => decision.address),
+    ...shownPages(catalog).map((page) => page.address),
   ])
 }

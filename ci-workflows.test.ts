@@ -3312,7 +3312,7 @@ test('opens every page of the build in the three engines of Page QA, each in fou
   expect(commands.join('\n')).not.toContain('--origin')
 })
 
-test('keeps the result of every share of Page QA, also of one that failed, and writes to GitHub as nothing: its jobs read alone', () => {
+test('keeps the result of every share of Page QA, also of one that failed, from its hidden folder, and writes to GitHub as nothing: its jobs read alone', () => {
   // Arrange
   const workflow = readPageQa()
   const scripts = packageScripts()
@@ -3333,6 +3333,8 @@ test('keeps the result of every share of Page QA, also of one that failed, and w
   expect(uploadsOfPages[0]?.with?.path).toBe(
     '.qa-pages/${{ matrix.engine }}-${{ matrix.shard }}.json',
   )
+  // .qa-pages is a hidden folder, which the upload leaves out unless told to keep it
+  expect(uploadsOfPages[0]?.with?.['include-hidden-files']).toBe(true)
   expect(scripts['qa:pages']).toBe('jiti scripts/qa-pages.ts')
 })
 

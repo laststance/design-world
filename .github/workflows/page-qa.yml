@@ -117,12 +117,14 @@ jobs:
       - name: Open the pages of the build
         run: pnpm qa:pages --engine ${{ matrix.engine }} --shard ${{ matrix.shard }}/4 --concurrency 4 --out .qa-pages/${{ matrix.engine }}-${{ matrix.shard }}.json
 
-      # A share that found faults is kept too, for whoever reads why the run failed.
+      # A share that found faults is kept too, for whoever reads why the run failed. .qa-pages is a hidden folder, which
+      # an upload leaves out unless it is asked to keep it.
       - name: Keep the result
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: page-qa-${{ matrix.engine }}-${{ matrix.shard }}
           path: .qa-pages/${{ matrix.engine }}-${{ matrix.shard }}.json
+          include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 14

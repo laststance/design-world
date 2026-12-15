@@ -6,6 +6,7 @@ import { expect, test } from 'vitest'
 
 import {
   contextOptionsOf,
+  deployedRequestProblems,
   deployedSiteRequestProblem,
   errorSentence,
   expectedLoads,
@@ -183,6 +184,7 @@ test('finds no fault in a page that answers 200 and fits the window, with no err
     overflowPx: 0,
     furthest: null,
     errors: [],
+    deployedRequests: [],
   }
 
   // Act
@@ -199,6 +201,7 @@ test('finds every fault of a page that answers 404, is wider than the window and
     overflowPx: 13,
     furthest: 'a.entry-source-title "Ornament" right=403',
     errors: ['Failed to load resource', 'TypeError: x is undefined'],
+    deployedRequests: [],
   }
 
   // Act
@@ -220,6 +223,7 @@ test('says that a page that never answered answered nothing', () => {
     overflowPx: 0,
     furthest: null,
     errors: [],
+    deployedRequests: [],
   }
 
   // Act
@@ -236,6 +240,7 @@ test("reads 304 at the second look as the page's own answer, so that a page Fire
     overflowPx: 0,
     furthest: null,
     errors: [],
+    deployedRequests: [],
   }
 
   // Act
@@ -252,6 +257,7 @@ test('reads 304 at the first look as a fault: a browser that holds no copy of th
     overflowPx: 0,
     furthest: null,
     errors: [],
+    deployedRequests: [],
   }
 
   // Act
@@ -268,6 +274,7 @@ test('still names the fault of a page that answers 304 at the second look and is
     overflowPx: 55,
     furthest: 'a.entry-source-title "Ornament" right=445',
     errors: [],
+    deployedRequests: [],
   }
 
   // Act
@@ -286,9 +293,16 @@ test('lists a page as flaky in Firefox too: a first look with a fault, and a sec
     overflowPx: 0,
     furthest: null,
     errors: ['Failed to load resource: net::ERR_ABORTED'],
+    deployedRequests: [],
   })
   const second = observationProblems(
-    { status: 304, overflowPx: 0, furthest: null, errors: [] },
+    {
+      status: 304,
+      overflowPx: 0,
+      furthest: null,
+      errors: [],
+      deployedRequests: [],
+    },
     'second',
   )
 
@@ -431,6 +445,7 @@ test('describes a page that could not be read as no answer, with the errors it h
       'Failed to load resource',
       'The page could not be read: Timeout 45000ms exceeded.',
     ],
+    deployedRequests: [],
   })
 })
 
@@ -812,4 +827,69 @@ test('opens every address in four windows: a phone, a tablet, a desktop window a
     '768 px mouse',
     '1280 px mouse',
   ])
+})
+
+test('fails a page that asked the deployed site for a file at its first look though its second look is clean: a billed request is never flaky', () => {
+  // Arrange
+  const billed =
+    'The page asked the deployed site for https://design-world-two.vercel.app/og/a.png: Page QA aborted it, since each request there is billed. A local build asks its own server.'
+  const first = ['Error in the page: Failed to load resource', billed]
+
+  // Act
+  const withCleanSecond = judgeSecondLook(first, [], [billed])
+  const withFaultySecond = judgeSecondLook(
+    first,
+    ['The page answered 500, not 200.'],
+    [billed],
+  )
+
+  // Assert
+  expect(withCleanSecond).toEqual({
+    problems: [billed],
+    flaky: ['Error in the page: Failed to load resource'],
+  })
+  expect(withFaultySecond).toEqual({
+    problems: [billed, 'The page answered 500, not 200.'],
+    flaky: [],
+  })
+})
+
+test("names each request a page made to the deployed site among the page's faults, one sentence for each address", () => {
+  // Arrange
+  const observation = {
+    status: 200,
+    overflowPx: 0,
+    furthest: null,
+    errors: [],
+    deployedRequests: ['https://design-world-two.vercel.app/og/a.png'],
+  }
+
+  // Act
+  const lasting = deployedRequestProblems(observation)
+  const problems = observationProblems(observation)
+
+  // Assert
+  expect(lasting).toEqual([
+    'The page asked the deployed site for https://design-world-two.vercel.app/og/a.png: Page QA aborted it, since each request there is billed. A local build asks its own server.',
+  ])
+  expect(problems).toEqual(lasting)
+})
+
+test('refuses a server of this machine given with a path, a query or a name, which every page address would carry, and takes one with a closing slash', () => {
+  // Arrange
+  const withQuery = 'http://127.0.0.1:9300/?mode=review'
+  const withPath = 'http://localhost:4321/atlas'
+  const withName = 'http://someone@127.0.0.1:9300'
+
+  // Act
+  const refusals = [withQuery, withPath, withName].map(originProblem)
+  const withSlash = parseQaOptions(['--origin', 'http://127.0.0.1:9300/'])
+
+  // Assert
+  expect(refusals).toEqual([
+    `"http://127.0.0.1:9300/?mode=review" is no origin: give its scheme, host and port alone, such as http://127.0.0.1:9300. Leave --origin out, and Page QA serves this checkout's build itself.`,
+    `"http://localhost:4321/atlas" is no origin: give its scheme, host and port alone, such as http://127.0.0.1:9300. Leave --origin out, and Page QA serves this checkout's build itself.`,
+    `"http://someone@127.0.0.1:9300" is no origin: give its scheme, host and port alone, such as http://127.0.0.1:9300. Leave --origin out, and Page QA serves this checkout's build itself.`,
+  ])
+  expect(withSlash.origin).toBe('http://127.0.0.1:9300')
 })
