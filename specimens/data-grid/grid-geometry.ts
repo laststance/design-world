@@ -5,8 +5,10 @@
  * lives here as plain numbers, tested without a browser.
  */
 import {
+  DEFAULT_WIDTHS_PX,
   EDGE_FADE_WIDTH_PX,
   HEADER_HEIGHT_PX,
+  MIN_COLUMN_WIDTH_PX,
   OVERSCAN_ROWS,
   ROW_HEIGHT_PX,
   SELECT_WIDTH_PX,
@@ -301,11 +303,12 @@ export function pinnedWidthOf(
 /**
  * Tells whether the scroller has room to pin the first column: beside the pinned columns it holds each column that
  * scrolls whole, clear of the fade at its right edge ({@link EDGE_FADE_WIDTH_PX}), and the last one whole at the end of
- * the grid, where no fade is. On a phone it has none (the stage's 342px window: 308px of scroller, 216px of it pinned,
- * and 52px left beside the fade for columns of 110 to 240px), and a cell the keyboard brought in lay half under the
- * pinned Item or half under the fade (#783): there the first column scrolls with the rest.
+ * the grid, where no fade is. At the widths the grid starts with a phone has none (the stage's 342px window: 308px of
+ * scroller, 216px of it pinned, and 52px left beside the fade for columns of 110 to 240px), so the grid draws narrower
+ * columns there ({@link columnLayoutOf}); a cell the keyboard brought in must never lie half under the pinned Item or
+ * half under the fade (#783).
  *
- * The grid asks it at each change of the scroller's width, and so does the scroll that follows the focus.
+ * {@link columnLayoutOf} asks it of the widths the reader set and of the widths it draws.
  *
  * @param viewportWidth - The scroller's width inside its border, none before the page has measured it.
  * @param shown - The shown data columns, left to right.
@@ -335,6 +338,127 @@ export function hasRoomToPin(
     const fade = place === scrolling.length - 1 ? 0 : EDGE_FADE_WIDTH_PX
     return widths[column.id] <= room - fade
   })
+}
+
+/** How the grid lays its columns out in its scroller: what {@link columnLayoutOf} gives. */
+interface ColumnLayout {
+  /** The width the grid draws each data column at. */
+  readonly widths: Readonly<Record<ColumnId, number>>
+  /** Whether the scroller holds every other column whole beside a pinned first column at those widths. */
+  readonly canPin: boolean
+  /** Whether the first column stays in place: the reader's pin, where the scroller has room for it. */
+  readonly isFirstPinned: boolean
+}
+
+/**
+ * Gives the widths the grid draws its columns at, and whether its first column stays pinned. A scroller that holds
+ * every column whole beside the pinned ones draws the reader's widths. A narrower one (a phone, where the select box and
+ * Item took 216px of 308 or 356px) keeps the first column pinned, as the entry's check says a grid does on a 390px
+ * screen, and narrows columns instead (#1021; #783 had let the first column scroll away there): the first column gives
+ * up only what the widest column between it and the last needs, down to {@link MIN_COLUMN_WIDTH_PX}, and each column
+ * that scrolls narrows to the room left beside the pinned ones and the fade (the last one to that room and the fade's,
+ * since no fade is drawn at the end of the grid), so that a cell the keyboard brings in is whole. Only a column still at
+ * the width it starts with narrows: a width the reader set is drawn as set, and one wider than the room lets the pin
+ * wait for a wider window. The widths follow the scroller alone, so turning the pin off keeps them.
+ *
+ * The grid calls it at every render, the scroll that follows the focus calls it, and so does a resize by the keyboard,
+ * which starts from the width drawn as a drag does.
+ *
+ * @param viewportWidth - The scroller's width inside its border, none before the page has measured it.
+ * @param shown - The shown data columns, left to right.
+ * @param widths - The width the reader has given each data column, or the one it starts with.
+ * @param isPinAsked - Whether the reader asks for the first column to be pinned.
+ * @returns The widths to draw, whether the scroller can pin the first column, and whether it is pinned.
+ *
+ * @example
+ * ```ts
+ * columnLayoutOf(308, COLUMNS, DEFAULT_WIDTHS_PX, true).widths.item // => 96
+ * columnLayoutOf(308, COLUMNS, DEFAULT_WIDTHS_PX, true).isFirstPinned // => true
+ * columnLayoutOf(670, COLUMNS, DEFAULT_WIDTHS_PX, true).widths.item // => 168
+ * ```
+ */
+export function columnLayoutOf(
+  viewportWidth: number | null,
+  shown: readonly ColumnDefinition[],
+  widths: Readonly<Record<ColumnId, number>>,
+  isPinAsked: boolean,
+): ColumnLayout {
+  const drawn = widthsThatFit(viewportWidth, shown, widths)
+  const canPin = hasRoomToPin(viewportWidth, shown, drawn)
+  return { widths: drawn, canPin, isFirstPinned: isPinAsked && canPin }
+}
+
+/**
+ * Narrows the columns a reader has not resized until each stands whole beside a pinned first column, where the
+ * scroller cannot hold them at their widths: the arithmetic of {@link columnLayoutOf}.
+ *
+ * @param viewportWidth - The scroller's width inside its border, none before the page has measured it.
+ * @param shown - The shown data columns, left to right.
+ * @param widths - The width of each data column.
+ * @returns The widths to draw: the same object where nothing needs to narrow, or where even the narrowest first
+ * column leaves less room than the narrowest column needs.
+ */
+function widthsThatFit(
+  viewportWidth: number | null,
+  shown: readonly ColumnDefinition[],
+  widths: Readonly<Record<ColumnId, number>>,
+): Readonly<Record<ColumnId, number>> {
+  const [first, ...scrolling] = shown
+  // A scroller that holds every column at its width, or one not measured yet, draws the widths as they are
+  if (
+    viewportWidth === null ||
+    first === undefined ||
+    hasRoomToPin(viewportWidth, shown, widths)
+  ) {
+    return widths
+  }
+  const widestBetween = Math.max(
+    0,
+    ...scrolling.slice(0, -1).map((column) => widths[column.id]),
+  )
+  // The first column gives up what the widest column between it and the last needs, unless the reader set its width
+  const firstWidth = isAsItStarts(first.id, widths)
+    ? Math.min(
+        Math.max(
+          viewportWidth - SELECT_WIDTH_PX - EDGE_FADE_WIDTH_PX - widestBetween,
+          MIN_COLUMN_WIDTH_PX,
+        ),
+        widths[first.id],
+      )
+    : widths[first.id]
+  const room = viewportWidth - SELECT_WIDTH_PX - firstWidth - EDGE_FADE_WIDTH_PX
+  // Narrower than the narrowest column, the room holds no column whole: the widths stay, and the pin waits
+  if (room < MIN_COLUMN_WIDTH_PX) {
+    return widths
+  }
+  const fitted: Record<ColumnId, number> = {
+    ...widths,
+    [first.id]: firstWidth,
+  }
+  // Each column the reader has not resized narrows to the room; the last one has the fade's room too
+  for (const [place, column] of scrolling.entries()) {
+    const roomOfColumn =
+      place === scrolling.length - 1 ? room + EDGE_FADE_WIDTH_PX : room
+    fitted[column.id] = isAsItStarts(column.id, widths)
+      ? Math.min(widths[column.id], roomOfColumn)
+      : widths[column.id]
+  }
+  return fitted
+}
+
+/**
+ * Tells whether a column still has the width it starts with, which the grid may narrow to fit a narrow scroller; a
+ * width the reader has set is the reader's.
+ *
+ * @param columnId - A data column.
+ * @param widths - The width of each data column.
+ * @returns Whether the column's width is its starting one.
+ */
+function isAsItStarts(
+  columnId: ColumnId,
+  widths: Readonly<Record<ColumnId, number>>,
+): boolean {
+  return widths[columnId] === DEFAULT_WIDTHS_PX[columnId]
 }
 
 /**

@@ -4,9 +4,9 @@ import type { RefObject, UIEvent } from 'react'
 import { ROW_HEIGHT_PX, isDataColumn } from './columns.ts'
 import type { ColumnDefinition } from './columns.ts'
 import {
+  columnLayoutOf,
   columnLeft,
   hasMoreToTheRight,
-  hasRoomToPin,
   pinnedLeft,
   pinnedWidthOf,
   scrollLeftToReveal,
@@ -107,19 +107,22 @@ export function useGridScroll(
       focusIndex === 0
         ? grid.scrollTop
         : scrollTopToReveal(focusIndex - 1, grid.scrollTop, grid.clientHeight)
-    // The first column is pinned only where the scroller has room for it (a phone has none)
-    const isFirstPinned =
-      state.isFirstPinned &&
-      hasRoomToPin(grid.clientWidth, columns, state.widths)
+    // The columns as the grid draws them in this scroller: narrowed on a phone, beside a first column that stays pinned
+    const { widths, isFirstPinned } = columnLayoutOf(
+      grid.clientWidth,
+      columns,
+      state.widths,
+      state.isFirstPinned,
+    )
     const left = isDataColumn(columnId)
       ? scrollLeftToReveal({
-          left: columnLeft(columns, state.widths, columnId),
-          width: state.widths[columnId],
+          left: columnLeft(columns, widths, columnId),
+          width: widths[columnId],
           isPinned:
             pinnedLeft(columnId, columns[0]?.id, isFirstPinned) !== null,
           scrollLeft: grid.scrollLeft,
           viewportWidth: grid.clientWidth,
-          pinnedWidth: pinnedWidthOf(columns, state.widths, isFirstPinned),
+          pinnedWidth: pinnedWidthOf(columns, widths, isFirstPinned),
           contentWidth: grid.scrollWidth,
         })
       : grid.scrollLeft

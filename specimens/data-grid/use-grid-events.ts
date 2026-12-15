@@ -119,7 +119,8 @@ export function useGridEvents(
       return
     }
     const pageSize = pageSizeOf(gridRef.current?.clientHeight ?? 0)
-    apply((current) => pressKey(current, press, pageSize))
+    const viewportWidth = gridRef.current?.clientWidth ?? null
+    apply((current) => pressKey(current, press, pageSize, viewportWidth))
   }
 
   return {

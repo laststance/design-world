@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest'
 
+import { COLUMNS } from './columns.ts'
 import {
+  columnLayoutOf,
   columnLeft,
   hasMoreToTheRight,
   hasRoomToPin,
@@ -268,7 +270,7 @@ test('the pinned columns together are as wide as the selection column, and the f
   expect(none).toBe(48)
 })
 
-test('the first column is pinned where the scroller holds every other column whole beside it and the fade, and scrolls with the rest on a phone', () => {
+test('at the widths the grid starts with, only a scroller of 456 px or more holds every other column whole beside a pinned first column and the fade', () => {
   // Arrange
   const state = initialGridState()
   const shown = shownColumns(state)
@@ -289,4 +291,118 @@ test('the first column is pinned where the scroller holds every other column who
   expect(justEnough).toBe(true)
   expect(onePixelShort).toBe(false)
   expect(notMeasured).toBe(true)
+})
+
+test('on a phone the grid keeps its first column pinned and narrows it and the columns that scroll until each stands whole beside it, clear of the fade', () => {
+  // protects=#1021 (the first column scrolled away on a phone, against the entry's check 5) without undoing #783 (a cell the keys brought in lay half under Item)
+  // Arrange
+  const state = initialGridState()
+  const shown = shownColumns(state)
+
+  // Act
+  const phone = columnLayoutOf(356, shown, state.widths, true)
+  const stagePhone = columnLayoutOf(308, shown, state.widths, true)
+
+  // Assert
+  expect(phone.widths).toEqual({
+    item: 118,
+    sku: 120,
+    category: 150,
+    quantity: 120,
+    price: 130,
+    inStock: 120,
+    shelf: 110,
+    note: 190,
+  })
+  expect(phone.isFirstPinned).toBe(true)
+  expect(stagePhone.widths).toEqual({
+    item: 96,
+    sku: 120,
+    category: 124,
+    quantity: 120,
+    price: 124,
+    inStock: 120,
+    shelf: 110,
+    note: 164,
+  })
+  expect(stagePhone.isFirstPinned).toBe(true)
+})
+
+test('a scroller that holds every column at its width draws the widths as they are, before it is measured too', () => {
+  // Arrange
+  const state = initialGridState()
+  const shown = shownColumns(state)
+
+  // Act
+  const tabletFrame = columnLayoutOf(670, shown, state.widths, true)
+  const notMeasured = columnLayoutOf(null, shown, state.widths, true)
+
+  // Assert
+  expect(tabletFrame.widths).toBe(state.widths)
+  expect(tabletFrame.isFirstPinned).toBe(true)
+  expect(notMeasured.widths).toBe(state.widths)
+  expect(notMeasured.isFirstPinned).toBe(true)
+})
+
+test('a column the reader widened takes its room from the pinned first column, and one wider than the first column can give lets the pin wait at the width the reader set', () => {
+  // Arrange
+  const shown = COLUMNS
+  const state = initialGridState()
+
+  // Act
+  const widenedALittle = columnLayoutOf(
+    356,
+    shown,
+    { ...state.widths, category: 160 },
+    true,
+  )
+  const widenedALot = columnLayoutOf(
+    356,
+    shown,
+    { ...state.widths, category: 200 },
+    true,
+  )
+
+  // Assert
+  expect(widenedALittle.widths.item).toBe(108)
+  expect(widenedALittle.widths.category).toBe(160)
+  expect(widenedALittle.isFirstPinned).toBe(true)
+  expect(widenedALot.widths.item).toBe(96)
+  expect(widenedALot.widths.category).toBe(200)
+  expect(widenedALot.canPin).toBe(false)
+  expect(widenedALot.isFirstPinned).toBe(false)
+})
+
+test("with Note hidden the last shown column takes the fade's room too, and a pin turned off keeps the narrowed widths", () => {
+  // Arrange
+  const shown = COLUMNS.filter((column) => column.id !== 'note')
+  const state = initialGridState()
+
+  // Act
+  const pinned = columnLayoutOf(308, shown, state.widths, true)
+  const unpinned = columnLayoutOf(308, shown, state.widths, false)
+
+  // Assert
+  expect(pinned.widths.item).toBe(96)
+  expect(pinned.widths.category).toBe(124)
+  expect(pinned.widths.shelf).toBe(110)
+  expect(pinned.isFirstPinned).toBe(true)
+  expect(unpinned.widths).toEqual(pinned.widths)
+  expect(unpinned.canPin).toBe(true)
+  expect(unpinned.isFirstPinned).toBe(false)
+})
+
+test('a scroller too narrow to hold the narrowest column beside a pinned first column of 96 px keeps the widths and lets the pin wait', () => {
+  // Arrange
+  const state = initialGridState()
+  const shown = shownColumns(state)
+
+  // Act
+  // 48 + 96 + 40 leave 95 px beside the fade at 279 px, one short of the narrowest column
+  const tooNarrow = columnLayoutOf(279, shown, state.widths, true)
+
+  // Assert
+  expect(tooNarrow.widths).toBe(state.widths)
+  expect(tooNarrow.canPin).toBe(false)
+  expect(tooNarrow.isFirstPinned).toBe(false)
 })

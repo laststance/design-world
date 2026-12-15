@@ -13,7 +13,7 @@ import {
 } from './class-names.ts'
 import { ARIA_COLUMN_COUNT, ROW_HEIGHT_PX } from './columns.ts'
 import {
-  hasRoomToPin,
+  columnLayoutOf,
   indexesToDraw,
   rowWindow,
   totalWidthOf,
@@ -52,7 +52,8 @@ const EMPTY_BODY_HEIGHT_PX = 176
  * Page Down each take the focus from cell to cell, and Enter or F2 opens the editor of a cell (a text field, a number
  * field, a list or a check box), Enter saves, Escape cancels, and a value that is not allowed shows an error on the
  * cell. The columns sort from their headers, resize by a dragged handle or by Shift and the side arrows, hide and show
- * from a list, and the first stays pinned while the rest scroll sideways. Rows are selected with check boxes, with
+ * from a list, and the first stays pinned while the rest scroll sideways, at every width: on a phone the columns narrow
+ * so that each still stands whole beside it. Rows are selected with check boxes, with
  * Shift for a range. Only the rows near the screen are drawn, so that the scroll stays smooth, and the header stays in
  * place. The right edge fades while columns lie past it. A finger taps a cell to focus it and double taps to edit it. A
  * key under the grid names every state.
@@ -74,10 +75,14 @@ export default function EditableRecords(): ReactElement {
   const { viewport, onScroll } = useGridScroll(state, columns, gridRef)
   const events = useGridEvents(state, update, gridRef)
 
-  // The reader's pin holds where the scroller has room for it; on a phone the first column scrolls with the rest
-  const canPin = hasRoomToPin(viewport.widthPx, columns, state.widths)
-  const isFirstPinned = state.isFirstPinned && canPin
-  const totalWidthPx = totalWidthOf(columns, state.widths)
+  // On a phone the columns narrow so that the pinned first column leaves each other one whole beside it
+  const { widths, canPin, isFirstPinned } = columnLayoutOf(
+    viewport.widthPx,
+    columns,
+    state.widths,
+    state.isFirstPinned,
+  )
+  const totalWidthPx = totalWidthOf(columns, widths)
   const isEmpty = state.order.length === 0 && !state.isLoading
   const focusIndex = rowIndexOf(state, state.focus.rowId)
   const drawn = indexesToDraw(
@@ -166,7 +171,7 @@ export default function EditableRecords(): ReactElement {
               tabStop={state.focus.rowId === null ? state.focus.columnId : null}
               totalWidthPx={totalWidthPx}
               update={update}
-              widths={state.widths}
+              widths={widths}
             />
           </div>
           <div
@@ -223,7 +228,7 @@ export default function EditableRecords(): ReactElement {
                       }
                       totalWidthPx={totalWidthPx}
                       update={update}
-                      widths={state.widths}
+                      widths={widths}
                     />
                   )
                 })}

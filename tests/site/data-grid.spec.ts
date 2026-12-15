@@ -1709,9 +1709,11 @@ test.describe('with a touch screen', () => {
     // Assert
     expect(area?.hit.width).toBeGreaterThanOrEqual(44)
     expect(area?.hit.height).toBeGreaterThanOrEqual(44)
-    expect(before).toBe(168)
-    await expect(statusOf(page)).toHaveText('Item column is 228 px wide.')
-    expect((await boxOf(headerOf(page, 'item'))).width).toBe(228)
+    // At 390 px the grid draws the pinned Item at 118 px, narrowed so that each other column stands whole beside it, and
+    // a drag starts from the width drawn
+    expect(before).toBe(118)
+    await expect(statusOf(page)).toHaveText('Item column is 178 px wide.')
+    expect((await boxOf(headerOf(page, 'item'))).width).toBe(178)
   })
 })
 

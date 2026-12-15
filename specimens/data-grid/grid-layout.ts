@@ -160,23 +160,23 @@ export function endResize(state: GridState): GridState {
  * @param state - The state before.
  * @param columnId - The column.
  * @param deltaPx - How far to move the column's right edge; negative narrows it.
+ * @param fromWidthPx - The width the step starts from: the one the grid draws, which a phone's narrow scroller makes
+ * narrower than the column's own; the column's own by default.
  * @returns The state with the new width and a sentence that says it.
  *
  * @example
  * ```ts
- * resizeByStep(initialGridState(), 'item', 16).widths.item // => 236
+ * resizeByStep(initialGridState(), 'item', 16).widths.item // => 184
+ * resizeByStep(initialGridState(), 'item', -16, 96).widths.item // => 96
  * ```
  */
 export function resizeByStep(
   state: GridState,
   columnId: ColumnId,
   deltaPx: number,
+  fromWidthPx: number = state.widths[columnId],
 ): GridState {
-  const resized = resizeColumn(
-    state,
-    columnId,
-    state.widths[columnId] + deltaPx,
-  )
+  const resized = resizeColumn(state, columnId, fromWidthPx + deltaPx)
   return {
     ...resized,
     message: `${columnById(columnId).title} column is ${String(resized.widths[columnId])} px wide.`,

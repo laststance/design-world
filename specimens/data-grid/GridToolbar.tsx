@@ -24,9 +24,18 @@ import type { GridUpdate } from './grid-state.ts'
 /** The id of the list of columns, which the Columns button controls. */
 const COLUMNS_PANEL_ID = 'data-grid-columns'
 
+/** The id of the sentence that says why the pin cannot be pressed, which the switch is described by. */
+const PIN_REASON_ID = 'data-grid-pin-reason'
+
+/** The id of the sentence that says why the last shown column cannot be hidden, which its check box is described by. */
+const LAST_COLUMN_REASON_ID = 'data-grid-last-column-reason'
+
 /** What {@link GridToolbar} draws. */
 interface GridToolbarProps {
-  /** Whether the grid has room to pin its first column: on a phone it has none, and the switch waits for a wider window. */
+  /**
+   * Whether the grid has room to pin its first column: it has none only where a column the reader widened is too wide to
+   * stand whole beside it, and the switch then waits and says why.
+   */
   readonly canPin: boolean
   /** What the filter field holds. */
   readonly filter: string
@@ -110,8 +119,10 @@ export function GridToolbar({
         >
           Columns ({shownCount} of {COLUMNS.length})
         </button>
-        {/* Where the grid has no room to pin its first column (a phone), the switch keeps the reader's choice and waits */}
+        {/* Where a column is too wide to stand whole beside a pinned first column, the switch keeps the reader's choice,
+            waits, and the sentence under the row says why */}
         <button
+          aria-describedby={canPin ? undefined : PIN_REASON_ID}
           aria-pressed={isFirstPinned}
           className={TOGGLE_BUTTON_CLASS}
           disabled={!canPin}
@@ -142,6 +153,13 @@ export function GridToolbar({
           Clear selection
         </button>
       </div>
+      {/* A switch that cannot be pressed says why in words, where the reader sees it */}
+      {canPin ? null : (
+        <p className="text-sm text-neutral-300" id={PIN_REASON_ID}>
+          The first column scrolls with the rest here: a column is too wide to
+          stand whole beside it.
+        </p>
+      )}
       {isListOpen ? (
         <fieldset className={COLUMNS_PANEL_CLASS} id={COLUMNS_PANEL_ID}>
           <legend className="px-1 text-xs text-neutral-300">
@@ -149,12 +167,16 @@ export function GridToolbar({
           </legend>
           {COLUMNS.map((column) => {
             const isShown = !hidden.includes(column.id)
+            const isLastShown = isShown && shownCount === 1
             return (
               <label className={COLUMN_CHOICE_CLASS} key={column.id}>
                 <input
+                  aria-describedby={
+                    isLastShown ? LAST_COLUMN_REASON_ID : undefined
+                  }
                   checked={isShown}
                   className="size-5 accent-white"
-                  disabled={isShown && shownCount === 1}
+                  disabled={isLastShown}
                   onChange={(): void => {
                     update((state) => toggleColumn(state, column.id))
                   }}
@@ -164,6 +186,15 @@ export function GridToolbar({
               </label>
             )
           })}
+          {/* The last shown column's check box cannot be pressed, and the list says why */}
+          {shownCount === 1 ? (
+            <p
+              className="px-2 text-sm text-neutral-300 sm:col-span-2 lg:col-span-4"
+              id={LAST_COLUMN_REASON_ID}
+            >
+              At least one column stays shown.
+            </p>
+          ) : null}
         </fieldset>
       ) : null}
     </div>
