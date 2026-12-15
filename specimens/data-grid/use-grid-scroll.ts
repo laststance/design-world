@@ -1,5 +1,6 @@
 import { useEffectEvent, useLayoutEffect, useState } from 'react'
 import type { RefObject, UIEvent } from 'react'
+import { flushSync } from 'react-dom'
 
 import { ROW_HEIGHT_PX, isDataColumn } from './columns.ts'
 import type { ColumnDefinition } from './columns.ts'
@@ -107,11 +108,12 @@ export function useGridScroll(
       focusIndex === 0
         ? grid.scrollTop
         : scrollTopToReveal(focusIndex - 1, grid.scrollTop, grid.clientHeight)
-    // The columns as the grid draws them in this scroller: narrowed on a phone, beside a first column that stays pinned
+    // The columns as the grid draws them, from the scroller's width the render used: narrowed on a phone, beside a first
+    // column that stays pinned
     const { widths, isFirstPinned } = columnLayoutOf(
-      grid.clientWidth,
+      viewport.widthPx,
       columns,
-      state.widths,
+      state.readerWidths,
       state.isFirstPinned,
     )
     const left = isDataColumn(columnId)
@@ -141,8 +143,11 @@ export function useGridScroll(
     if (grid === null) {
       return undefined
     }
+    // The widths the grid draws follow the scroller's width: they change in the frame the scroller does, never one late
     const observer = new ResizeObserver(() => {
-      setViewport((current) => viewportOf(grid, current))
+      flushSync(() => {
+        setViewport((current) => viewportOf(grid, current))
+      })
     })
     observer.observe(grid)
     return (): void => {
@@ -158,7 +163,7 @@ export function useGridScroll(
     if (grid !== null) {
       setViewport((current) => viewportOf(grid, current))
     }
-  }, [gridRef, columns, state.widths])
+  }, [gridRef, columns, state.readerWidths])
 
   // The cell the focus moved to is scrolled into view; a scroll by the reader does not move it back
   useLayoutEffect(() => {

@@ -305,7 +305,7 @@ function resizeByKey(
   const { widths } = columnLayoutOf(
     viewportWidth,
     shownColumns(state),
-    state.widths,
+    state.readerWidths,
     state.isFirstPinned,
   )
   return resizeByStep(
@@ -378,7 +378,7 @@ function pressOnRecord(
  * @param press - The key press.
  * @param pageSize - How many rows Page Up and Page Down jump.
  * @param viewportWidth - The scroller's width inside its border, from which a resize by the keyboard knows the width the
- * grid draws; none when it is not measured, and then a resize starts from the column's own width.
+ * grid draws; none when it is not measured, and then a resize starts from the width the column is set at.
  * @returns The state after the key.
  *
  * @example

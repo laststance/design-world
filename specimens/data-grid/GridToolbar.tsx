@@ -20,21 +20,19 @@ import {
 } from './grid-layout.ts'
 import { selectAllRows } from './grid-selection.ts'
 import type { GridUpdate } from './grid-state.ts'
+import { PIN_REASON_ID } from './GridHeading.tsx'
 
 /** The id of the list of columns, which the Columns button controls. */
 const COLUMNS_PANEL_ID = 'data-grid-columns'
 
-/** The id of the sentence that says why the pin cannot be pressed, which the switch is described by. */
-const PIN_REASON_ID = 'data-grid-pin-reason'
-
-/** The id of the sentence that says why the last shown column cannot be hidden, which its check box is described by. */
-const LAST_COLUMN_REASON_ID = 'data-grid-last-column-reason'
+/** The id of the sentence that says the last shown column cannot be hidden, which the list is described by. */
+const LAST_COLUMN_RULE_ID = 'data-grid-last-column-rule'
 
 /** What {@link GridToolbar} draws. */
 interface GridToolbarProps {
   /**
    * Whether the grid has room to pin its first column: it has none only where a column the reader widened is too wide to
-   * stand whole beside it, and the switch then waits and says why.
+   * stand whole beside it, and the switch then waits, and the status panel says why.
    */
   readonly canPin: boolean
   /** What the filter field holds. */
@@ -120,7 +118,7 @@ export function GridToolbar({
           Columns ({shownCount} of {COLUMNS.length})
         </button>
         {/* Where a column is too wide to stand whole beside a pinned first column, the switch keeps the reader's choice,
-            waits, and the sentence under the row says why */}
+            waits, and the sentence in the status panel says why */}
         <button
           aria-describedby={canPin ? undefined : PIN_REASON_ID}
           aria-pressed={isFirstPinned}
@@ -153,30 +151,30 @@ export function GridToolbar({
           Clear selection
         </button>
       </div>
-      {/* A switch that cannot be pressed says why in words, where the reader sees it */}
-      {canPin ? null : (
-        <p className="text-sm text-neutral-300" id={PIN_REASON_ID}>
-          The first column scrolls with the rest here: a column is too wide to
-          stand whole beside it.
-        </p>
-      )}
       {isListOpen ? (
-        <fieldset className={COLUMNS_PANEL_CLASS} id={COLUMNS_PANEL_ID}>
+        <fieldset
+          aria-describedby={LAST_COLUMN_RULE_ID}
+          className={COLUMNS_PANEL_CLASS}
+          id={COLUMNS_PANEL_ID}
+        >
           <legend className="px-1 text-xs text-neutral-300">
             Show columns
           </legend>
+          {/* The list says before it happens why its last box cannot be cleared, so nothing moves when one turns off */}
+          <p
+            className="px-1 text-sm text-neutral-300 sm:col-span-2 lg:col-span-4"
+            id={LAST_COLUMN_RULE_ID}
+          >
+            One column always stays shown.
+          </p>
           {COLUMNS.map((column) => {
             const isShown = !hidden.includes(column.id)
-            const isLastShown = isShown && shownCount === 1
             return (
               <label className={COLUMN_CHOICE_CLASS} key={column.id}>
                 <input
-                  aria-describedby={
-                    isLastShown ? LAST_COLUMN_REASON_ID : undefined
-                  }
                   checked={isShown}
                   className="size-5 accent-white"
-                  disabled={isLastShown}
+                  disabled={isShown && shownCount === 1}
                   onChange={(): void => {
                     update((state) => toggleColumn(state, column.id))
                   }}
@@ -186,15 +184,6 @@ export function GridToolbar({
               </label>
             )
           })}
-          {/* The last shown column's check box cannot be pressed, and the list says why */}
-          {shownCount === 1 ? (
-            <p
-              className="px-2 text-sm text-neutral-300 sm:col-span-2 lg:col-span-4"
-              id={LAST_COLUMN_REASON_ID}
-            >
-              At least one column stays shown.
-            </p>
-          ) : null}
         </fieldset>
       ) : null}
     </div>

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { COLUMNS } from './columns.ts'
+import { COLUMNS, DEFAULT_WIDTHS_PX } from './columns.ts'
 import {
   columnLayoutOf,
   columnLeft,
@@ -225,10 +225,10 @@ test('a column starts after the selection column and the shown columns before it
   const shown = shownColumns(state)
 
   // Act
-  const item = columnLeft(shown, state.widths, 'item')
-  const sku = columnLeft(shown, state.widths, 'sku')
-  const note = columnLeft(shown, state.widths, 'note')
-  const total = totalWidthOf(shown, state.widths)
+  const item = columnLeft(shown, DEFAULT_WIDTHS_PX, 'item')
+  const sku = columnLeft(shown, DEFAULT_WIDTHS_PX, 'sku')
+  const note = columnLeft(shown, DEFAULT_WIDTHS_PX, 'note')
+  const total = totalWidthOf(shown, DEFAULT_WIDTHS_PX)
 
   // Assert
   expect(item).toBe(48)
@@ -260,9 +260,9 @@ test('the pinned columns together are as wide as the selection column, and the f
   const shown = shownColumns(state)
 
   // Act
-  const pinned = pinnedWidthOf(shown, state.widths, true)
-  const unpinned = pinnedWidthOf(shown, state.widths, false)
-  const none = pinnedWidthOf([], state.widths, true)
+  const pinned = pinnedWidthOf(shown, DEFAULT_WIDTHS_PX, true)
+  const unpinned = pinnedWidthOf(shown, DEFAULT_WIDTHS_PX, false)
+  const none = pinnedWidthOf([], DEFAULT_WIDTHS_PX, true)
 
   // Assert
   expect(pinned).toBe(216)
@@ -276,13 +276,13 @@ test('at the widths the grid starts with, only a scroller of 456 px or more hold
   const shown = shownColumns(state)
 
   // Act
-  const stagePhone = hasRoomToPin(308, shown, state.widths)
-  const phone = hasRoomToPin(356, shown, state.widths)
-  const tabletFrame = hasRoomToPin(670, shown, state.widths)
+  const stagePhone = hasRoomToPin(308, shown, DEFAULT_WIDTHS_PX)
+  const phone = hasRoomToPin(356, shown, DEFAULT_WIDTHS_PX)
+  const tabletFrame = hasRoomToPin(670, shown, DEFAULT_WIDTHS_PX)
   // The pinned 216px and the last column, Note, whole at the end of the grid: 456px
-  const justEnough = hasRoomToPin(456, shown, state.widths)
-  const onePixelShort = hasRoomToPin(455, shown, state.widths)
-  const notMeasured = hasRoomToPin(null, shown, state.widths)
+  const justEnough = hasRoomToPin(456, shown, DEFAULT_WIDTHS_PX)
+  const onePixelShort = hasRoomToPin(455, shown, DEFAULT_WIDTHS_PX)
+  const notMeasured = hasRoomToPin(null, shown, DEFAULT_WIDTHS_PX)
 
   // Assert
   expect(stagePhone).toBe(false)
@@ -300,8 +300,8 @@ test('on a phone the grid keeps its first column pinned and narrows it and the c
   const shown = shownColumns(state)
 
   // Act
-  const phone = columnLayoutOf(356, shown, state.widths, true)
-  const stagePhone = columnLayoutOf(308, shown, state.widths, true)
+  const phone = columnLayoutOf(356, shown, {}, true)
+  const stagePhone = columnLayoutOf(308, shown, {}, true)
 
   // Assert
   expect(phone.widths).toEqual({
@@ -334,53 +334,64 @@ test('a scroller that holds every column at its width draws the widths as they a
   const shown = shownColumns(state)
 
   // Act
-  const tabletFrame = columnLayoutOf(670, shown, state.widths, true)
-  const notMeasured = columnLayoutOf(null, shown, state.widths, true)
+  const tabletFrame = columnLayoutOf(670, shown, {}, true)
+  const notMeasured = columnLayoutOf(null, shown, {}, true)
 
   // Assert
-  expect(tabletFrame.widths).toBe(state.widths)
+  expect(tabletFrame.widths).toEqual(DEFAULT_WIDTHS_PX)
   expect(tabletFrame.isFirstPinned).toBe(true)
-  expect(notMeasured.widths).toBe(state.widths)
+  expect(notMeasured.widths).toEqual(DEFAULT_WIDTHS_PX)
   expect(notMeasured.isFirstPinned).toBe(true)
 })
 
-test('a column the reader widened takes its room from the pinned first column, and one wider than the first column can give lets the pin wait at the width the reader set', () => {
+test('a column the reader resized keeps the width the reader gave it and moves no other column, and one wider than the room beside the pinned first column lets the pin wait and names itself', () => {
   // Arrange
   const shown = COLUMNS
-  const state = initialGridState()
 
   // Act
-  const widenedALittle = columnLayoutOf(
-    356,
-    shown,
-    { ...state.widths, category: 160 },
-    true,
-  )
-  const widenedALot = columnLayoutOf(
-    356,
-    shown,
-    { ...state.widths, category: 200 },
-    true,
-  )
+  const narrowed = columnLayoutOf(356, shown, { category: 140 }, true)
+  const widened = columnLayoutOf(356, shown, { category: 160 }, true)
+  const firstResized = columnLayoutOf(356, shown, { item: 100 }, true)
 
   // Assert
-  expect(widenedALittle.widths.item).toBe(108)
-  expect(widenedALittle.widths.category).toBe(160)
-  expect(widenedALittle.isFirstPinned).toBe(true)
-  expect(widenedALot.widths.item).toBe(96)
-  expect(widenedALot.widths.category).toBe(200)
-  expect(widenedALot.canPin).toBe(false)
-  expect(widenedALot.isFirstPinned).toBe(false)
+  expect(narrowed.widths.item).toBe(118)
+  expect(narrowed.widths.category).toBe(140)
+  expect(narrowed.isFirstPinned).toBe(true)
+  expect(widened.widths.item).toBe(118)
+  expect(widened.widths.category).toBe(160)
+  expect(widened.canPin).toBe(false)
+  expect(widened.isFirstPinned).toBe(false)
+  expect(widened.tooWide?.title).toBe('Category')
+  expect(firstResized.widths.item).toBe(100)
+  expect(firstResized.widths.category).toBe(150)
+  expect(firstResized.widths.note).toBe(208)
+  expect(firstResized.tooWide).toBeUndefined()
+})
+
+test('with Item hidden the next shown column is the one that stays pinned and narrows, and a single shown column needs no room', () => {
+  // Arrange
+  const withoutItem = COLUMNS.filter((column) => column.id !== 'item')
+  const onlyNote = COLUMNS.filter((column) => column.id === 'note')
+
+  // Act
+  const codeFirst = columnLayoutOf(308, withoutItem, {}, true)
+  const alone = columnLayoutOf(308, onlyNote, {}, true)
+
+  // Assert
+  expect(codeFirst.widths.sku).toBe(96)
+  expect(codeFirst.widths.category).toBe(124)
+  expect(codeFirst.isFirstPinned).toBe(true)
+  expect(alone.widths.note).toBe(240)
+  expect(alone.isFirstPinned).toBe(true)
 })
 
 test("with Note hidden the last shown column takes the fade's room too, and a pin turned off keeps the narrowed widths", () => {
   // Arrange
   const shown = COLUMNS.filter((column) => column.id !== 'note')
-  const state = initialGridState()
 
   // Act
-  const pinned = columnLayoutOf(308, shown, state.widths, true)
-  const unpinned = columnLayoutOf(308, shown, state.widths, false)
+  const pinned = columnLayoutOf(308, shown, {}, true)
+  const unpinned = columnLayoutOf(308, shown, {}, false)
 
   // Assert
   expect(pinned.widths.item).toBe(96)
@@ -399,10 +410,10 @@ test('a scroller too narrow to hold the narrowest column beside a pinned first c
 
   // Act
   // 48 + 96 + 40 leave 95 px beside the fade at 279 px, one short of the narrowest column
-  const tooNarrow = columnLayoutOf(279, shown, state.widths, true)
+  const tooNarrow = columnLayoutOf(279, shown, {}, true)
 
   // Assert
-  expect(tooNarrow.widths).toBe(state.widths)
+  expect(tooNarrow.widths).toEqual(DEFAULT_WIDTHS_PX)
   expect(tooNarrow.canPin).toBe(false)
   expect(tooNarrow.isFirstPinned).toBe(false)
 })

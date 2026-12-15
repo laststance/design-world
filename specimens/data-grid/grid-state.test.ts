@@ -33,22 +33,13 @@ test('the first state shows all 240 records in the order they came, with the fir
   )
 })
 
-test('the grid starts each column at its own width', () => {
+test('the grid starts with no column resized by the reader, so that each is drawn at its own width or narrowed to fit', () => {
   // Arrange
   // Act
-  const { widths } = initialGridState()
+  const { readerWidths } = initialGridState()
 
   // Assert
-  expect(widths).toEqual({
-    item: 168,
-    sku: 120,
-    category: 150,
-    quantity: 120,
-    price: 130,
-    inStock: 120,
-    shelf: 110,
-    note: 240,
-  })
+  expect(readerWidths).toEqual({})
 })
 
 test('an update is applied to the state it is given, so that every action of the grid is a function from a state to a state', () => {

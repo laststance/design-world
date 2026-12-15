@@ -118,8 +118,7 @@ export function useGridEvents(
     if (event.repeat && isRepeatToIgnore(event.key)) {
       return
     }
-    const pageSize = pageSizeOf(gridRef.current?.clientHeight ?? 0)
-    const viewportWidth = gridRef.current?.clientWidth ?? null
+    const { pageSize, viewportWidth } = scrollerSizesOf(gridRef.current)
     apply((current) => pressKey(current, press, pageSize, viewportWidth))
   }
 
@@ -177,4 +176,24 @@ export function useGridEvents(
       lastTap.current = tap
     },
   }
+}
+
+/**
+ * Reads what a key press needs of the scroller: how many rows Page Up and Page Down jump, and how wide it is, from
+ * which a resize by the keyboard knows the widths the grid draws.
+ *
+ * @param grid - The scroller, none before the page has drawn it.
+ * @returns The rows of a page, and the width inside its border; none before the page has drawn it.
+ */
+function scrollerSizesOf(grid: HTMLElement | null): {
+  readonly pageSize: number
+  readonly viewportWidth: number | null
+} {
+  // Before the page has drawn the scroller a page is one row, and the widths are the ones set
+  return grid === null
+    ? { pageSize: pageSizeOf(0), viewportWidth: null }
+    : {
+        pageSize: pageSizeOf(grid.clientHeight),
+        viewportWidth: grid.clientWidth,
+      }
 }

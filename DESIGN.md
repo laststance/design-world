@@ -4654,17 +4654,22 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   whole at the end): on a phone the pinned select box and Item took 216px of 308 or 356px, no column fitted between them
   and the fade, and a cell the keys brought in lay half under Item (#783) or, before, half under the fade (#684,
   `pr604-dr-101`). #783 let the first column scroll away there, and the switch "Pin first column" stood greyed out with no
-  word, so a reader who came for the frozen column never saw it on a phone (#1021, `v1-vl-800`). Where the scroller cannot
-  hold the columns at their widths, the grid narrows them instead (`columnLayoutOf` of
-  `specimens/data-grid/grid-geometry.ts`): the pinned first column gives up what the widest column between it and the last
-  needs, down to the narrowest a column may be (96px), and each column the reader has not resized narrows to the room
-  left beside it and the fade (the last to that room and the fade's). A resize starts from the width drawn. Only a column
-  the reader widened past that room lets the pin wait, and a control that cannot be pressed says why in words where it
-  stands ("The first column scrolls with the rest here: a column is too wide to stand whole beside it."). Test:
-  `tests/site/data-grid.spec.ts` reads the fade at 1024px and at 390px, at rest, scrolled to the end and with a cell
-  brought in by the keyboard, each cell the keyboard brings in at 342 and 390px, whole between the pinned columns and
-  the fade, the first column and the header in place under a sideways scroll at 342 and 390px, and the sentence beside
-  the waiting switch.
+  word, so a reader who came for the frozen column never saw it on a phone (#1021, `v1-vl-800`). The grid narrows its
+  columns instead, so that the scroller holds each one whole beside the pinned ones (`columnLayoutOf` of
+  `specimens/data-grid/grid-geometry.ts`): the pinned first column gives up what the widest column between it and the
+  last needs at its own width, down to the narrowest a column may be (96px), and each column that scrolls narrows to the
+  room left beside the pinned ones and the fade (the last to that room and the fade's). The state holds only the widths
+  the reader set (`readerWidths`), so a column the reader resized keeps the reader's width, a resize of one column moves
+  no other (a dragged edge keeps up with the pointer), and a resize starts from the width drawn. Only a column the reader
+  widened past that room makes the pin wait, which keeps the reader's choice and comes back, pressed, once the column is
+  narrowed into the room again; the status panel says why beside the selection count ("Pin first column waits until
+  Category fits beside Item."), in room the panel already holds, so the grid does not move under a dragging finger. A
+  control that cannot be pressed says why in words, before or as it turns off: the Columns list says "One column always
+  stays shown." whenever it is open. Test: `tests/site/data-grid.spec.ts` reads the fade at 1024px and at 390px, at rest,
+  scrolled to the end and with a cell brought in by the keyboard, each cell the keyboard brings in at 342 and 390px, whole
+  between the pinned columns and the fade, the first column and the header in place under a sideways scroll at 342 and
+  390px, the waiting pin's sentence with the grid where it was and the pin back once the column is narrowed, and the
+  Columns list's sentence and height.
 - **A specimen's own sentences and labels write the straight marks** (the visual scan of production, finding
   `v1-scan-S04-14`, and v1 review `v1-dr-8`). `DW3102` judges the pages and the variants' files and `site-marks.test.ts` the chrome's code, and a
   specimen is none of them: 45 files wrote "No results for “invoce”", "window’s title bar", "Archive project “Brand

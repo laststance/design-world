@@ -12,6 +12,7 @@ import {
   SCROLLER_CLASS,
 } from './class-names.ts'
 import { ARIA_COLUMN_COUNT, ROW_HEIGHT_PX } from './columns.ts'
+import type { ColumnDefinition } from './columns.ts'
 import {
   columnLayoutOf,
   indexesToDraw,
@@ -76,10 +77,10 @@ export default function EditableRecords(): ReactElement {
   const events = useGridEvents(state, update, gridRef)
 
   // On a phone the columns narrow so that the pinned first column leaves each other one whole beside it
-  const { widths, canPin, isFirstPinned } = columnLayoutOf(
+  const { widths, canPin, isFirstPinned, tooWide } = columnLayoutOf(
     viewport.widthPx,
     columns,
-    state.widths,
+    state.readerWidths,
     state.isFirstPinned,
   )
   const totalWidthPx = totalWidthOf(columns, widths)
@@ -115,6 +116,7 @@ export default function EditableRecords(): ReactElement {
           isRefusal={state.message.startsWith('Not saved.')}
           message={state.message}
           phaseName={PHASE_NAMES[phaseOf(state)]}
+          pinReason={pinReasonOf(tooWide, columns[0])}
           selection={selectionSentence(state)}
         />
         <GridToolbar
@@ -259,4 +261,22 @@ function bodyHeightOf(
     return SKELETON_ROWS * ROW_HEIGHT_PX
   }
   return isEmpty ? EMPTY_BODY_HEIGHT_PX : rowCount * ROW_HEIGHT_PX
+}
+
+/**
+ * Gives the sentence that says why the pin waits: the column too wide to stand whole beside the first one.
+ *
+ * @param tooWide - The column too wide for the pin, or `undefined` where the pin holds.
+ * @param first - The first shown column, which the pin holds in place.
+ * @returns The sentence, or `null` where nothing waits.
+ */
+function pinReasonOf(
+  tooWide: ColumnDefinition | undefined,
+  first: ColumnDefinition | undefined,
+): string | null {
+  // Only a pin that waits has a reason to say
+  if (tooWide === undefined || first === undefined) {
+    return null
+  }
+  return `Pin first column waits until ${tooWide.title} fits beside ${first.title}.`
 }

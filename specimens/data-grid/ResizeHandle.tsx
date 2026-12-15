@@ -80,7 +80,7 @@ export function ResizeHandle({
     }
     event.currentTarget.releasePointerCapture(event.pointerId)
     dragStart.current = null
-    update(endResize)
+    update((state) => endResize(state, widthPx))
   }
 
   return (

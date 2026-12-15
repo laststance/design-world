@@ -1494,7 +1494,7 @@ test('the right edge of the grid fades while columns lie past it, in the stage w
   await expect(fade).toHaveCSS('opacity', '1')
 })
 
-// The stage's phone window and a phone, where the scroller has no room to pin Item beside a column and the fade
+// The stage's phone window and a phone, where the grid narrows its columns so that each stands whole beside the pinned Item
 for (const width of [342, 390]) {
   test(`at ${String(width)} px each cell the arrow keys bring in from the right is whole on screen, clear of the pinned columns and of the fade, and the last one at the end of the grid`, async ({
     page,
@@ -1620,31 +1620,66 @@ for (const { width, height } of [
   })
 }
 
-test('at 390 px a column widened past the room beside the pinned first column lets the pin wait, and a sentence under the toolbar says why', async ({
+test('in the 342 px stage a column widened past the room beside the pinned first column lets the pin wait, the status panel says why while the grid stays where it was, and narrowing it back brings the pin back pressed', async ({
+  browser,
+}) => {
+  // Arrange
+  const context = await browser.newContext({
+    viewport: { width: 342, height: 576 },
+    hasTouch: true,
+  })
+  const page = await context.newPage()
+  await openGrid(page)
+  const pin = page.getByRole('button', { name: 'Pin first column' })
+  const gridTop = async (): Promise<number> => (await boxOf(gridOf(page))).y
+  const topBefore = await gridTop()
+  await headerOf(page, 'category').focus()
+
+  // Act
+  // The grid draws Category at 124 px beside the pinned Item in the stage's window: one step of 16 px is too wide
+  await page.keyboard.press('Shift+ArrowRight')
+  await expect(statusOf(page)).toHaveText('Category column is 140 px wide.')
+  const topWhileWaiting = await gridTop()
+  const reason = page.getByText(
+    'Pin first column waits until Category fits beside Item.',
+  )
+  await expect(reason).toBeVisible()
+  await expect(pin).toBeDisabled()
+  await page.keyboard.press('Shift+ArrowLeft')
+
+  // Assert
+  expect(topWhileWaiting).toBe(topBefore)
+  await expect(statusOf(page)).toHaveText('Category column is 124 px wide.')
+  await expect(pin).toBeEnabled()
+  await expect(pin).toHaveAttribute('aria-pressed', 'true')
+  await expect(reason).toHaveCount(0)
+  await expect(headerOf(page, 'item')).toHaveCSS('position', 'sticky')
+  await context.close()
+})
+
+test('at 390 px the Columns list says from the start that one column always stays shown, and keeps its height when the last box turns disabled', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 390, height: 844 })
   await openGrid(page)
-  const category = headerOf(page, 'category')
-  await category.focus()
+  await page.getByRole('button', { name: /^Columns/u }).click()
+  const list = page.locator('#data-grid-columns')
+  const rule = list.getByText('One column always stays shown.')
+  await expect(rule).toBeVisible()
+  const heightBefore = (await boxOf(list)).height
+  const boxes = list.getByRole('checkbox')
 
   // Act
-  // Category is drawn at its 150 px beside the pinned Item at 390 px: the first step of 16 px narrows Item to 102 px, and
-  // the second leaves 172 px of room for 182 px
-  await page.keyboard.press('Shift+ArrowRight')
-  await page.keyboard.press('Shift+ArrowRight')
+  // Every column but Item hidden: Item's box turns disabled
+  for (const index of [1, 2, 3, 4, 5, 6, 7]) {
+    await boxes.nth(index).uncheck()
+  }
 
   // Assert
-  await expect(statusOf(page)).toHaveText('Category column is 182 px wide.')
-  await expect(
-    page.getByRole('button', { name: 'Pin first column' }),
-  ).toBeDisabled()
-  await expect(
-    page.getByText(
-      'The first column scrolls with the rest here: a column is too wide to stand whole beside it.',
-    ),
-  ).toBeVisible()
+  await expect(boxes.nth(0)).toBeDisabled()
+  await expect(rule).toBeVisible()
+  expect((await boxOf(list)).height).toBe(heightBefore)
 })
 
 test.describe('with a touch screen', () => {

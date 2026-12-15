@@ -666,7 +666,7 @@ test('the Columns list hides a column, shows it again, and Escape closes the lis
   expect(document.activeElement).toBe(columns)
 })
 
-test('the last shown column has its check box disabled and the list says why, so that the grid always keeps a column', async () => {
+test('the last shown column has its check box disabled, and the list says from the start that one column always stays shown', async () => {
   // Arrange
   await drawGrid()
   await click(button('Columns'))
@@ -683,11 +683,11 @@ test('the last shown column has its check box disabled and the list says why, so
     container.querySelector<HTMLInputElement>('fieldset input')?.disabled,
   ).toBe(true)
   expect(
-    container.querySelector('fieldset input')?.getAttribute('aria-describedby'),
-  ).toBe('data-grid-last-column-reason')
+    container.querySelector('fieldset')?.getAttribute('aria-describedby'),
+  ).toBe('data-grid-last-column-rule')
   expect(
-    container.querySelector('#data-grid-last-column-reason')?.textContent,
-  ).toBe('At least one column stays shown.')
+    container.querySelector('#data-grid-last-column-rule')?.textContent,
+  ).toBe('One column always stays shown.')
 })
 
 test('the pin switch lets the first column scroll with the rest, and pins it again', async () => {
@@ -726,7 +726,7 @@ test("on a phone's scroller the first column stays pinned beside narrowed column
   expect(cell(null, 'select').className.includes('sticky')).toBe(true)
 })
 
-test('a column widened past the room beside a pinned first column lets the pin wait, and the page says why under the toolbar', async () => {
+test('a column widened past the room beside a pinned first column lets the pin wait, the status panel says why, and narrowing it back brings the pin back pressed', async () => {
   // Arrange
   gridWidthPx = 308
   await drawGrid()
@@ -736,20 +736,27 @@ test('a column widened past the room beside a pinned first column lets the pin w
   })
 
   // Act
-  // Two steps of 16 px from the 124 px the grid draws Category at: 156 px, wider than the 124 px of room
+  // One step of 16 px from the 124 px the grid draws Category at: 140 px, wider than the 124 px of room
   await press(header, 'ArrowRight', { shiftKey: true })
-  await press(header, 'ArrowRight', { shiftKey: true })
+  const widenedStatus = statusText()
+  const pinWhenWide = button('Pin first column').hasAttribute('disabled')
+  const describedBy =
+    button('Pin first column').getAttribute('aria-describedby')
+  const reason = container.querySelector('#data-grid-pin-reason')?.textContent
+  const itemPinnedWhenWide = cell(null, 'item').className.includes('sticky')
+  await press(header, 'ArrowLeft', { shiftKey: true })
 
   // Assert
-  const pin = button('Pin first column')
-  const reason = container.querySelector('#data-grid-pin-reason')
-  expect(statusText()).toBe('Category column is 156 px wide.')
-  expect(pin.hasAttribute('disabled')).toBe(true)
-  expect(pin.getAttribute('aria-describedby')).toBe('data-grid-pin-reason')
-  expect(reason?.textContent).toBe(
-    'The first column scrolls with the rest here: a column is too wide to stand whole beside it.',
-  )
-  expect(cell(null, 'item').className.includes('sticky')).toBe(false)
+  expect(widenedStatus).toBe('Category column is 140 px wide.')
+  expect(pinWhenWide).toBe(true)
+  expect(describedBy).toBe('data-grid-pin-reason')
+  expect(reason).toBe('Pin first column waits until Category fits beside Item.')
+  expect(itemPinnedWhenWide).toBe(false)
+  expect(statusText()).toBe('Category column is 124 px wide.')
+  expect(button('Pin first column').hasAttribute('disabled')).toBe(false)
+  expect(button('Pin first column').getAttribute('aria-pressed')).toBe('true')
+  expect(container.querySelector('#data-grid-pin-reason')).toBeNull()
+  expect(cell(null, 'item').className.includes('sticky')).toBe(true)
 })
 
 test('Reload shows the placeholders while the grid is busy, then the records come back', async () => {
