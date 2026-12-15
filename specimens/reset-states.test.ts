@@ -70,7 +70,7 @@ test('Restore under three removable tags closes the state of every tag its cross
   ])
 })
 
-test("a reset leaves the states of another form and a popover that opens a popup alone: Restore tags brings back no dismissed toast and closes no menu (#1039)", () => {
+test('a reset leaves the states of another form and a popover that opens a popup alone: Restore tags brings back no dismissed toast and closes no menu (#1039)', () => {
   // Arrange
   const { closes } = specimenOf(`
     <form class="tags">

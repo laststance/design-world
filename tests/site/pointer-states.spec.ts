@@ -118,7 +118,9 @@ test(
     // Act
     const cursors = await page
       .locator('.sp .tg')
-      .evaluateAll((zones) => zones.map((zone) => getComputedStyle(zone).cursor))
+      .evaluateAll((zones) =>
+        zones.map((zone) => getComputedStyle(zone).cursor),
+      )
 
     // Assert
     expect(cursors).toEqual([

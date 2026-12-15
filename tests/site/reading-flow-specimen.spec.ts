@@ -56,9 +56,7 @@ for (const width of WIDTHS) {
     const headings = page.locator('.sp h2.state')
 
     // Act
-    const without = await linesOfNames(
-      headings.filter({ hasText: 'Without' }),
-    )
+    const without = await linesOfNames(headings.filter({ hasText: 'Without' }))
     const withValue = await linesOfNames(
       headings.filter({ hasText: /^\s*With / }),
     )
