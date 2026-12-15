@@ -94,13 +94,10 @@
       <div class="row three">
         <div class="it">
           <div class="mb m">
-            <label class="xi"
-              ><input class="vh" type="checkbox" /><span
-                class="gl"
-                aria-hidden="true"
-              ></span
-              ><span class="vh">Time tracker</span></label
-            >
+            <button type="button" class="xi">
+              <span class="gl" aria-hidden="true"></span
+              ><span class="vh">Time tracker</span>
+            </button>
           </div>
           <span class="cn">Real hover</span>
         </div>
@@ -138,13 +135,10 @@
       <div class="row">
         <div class="it">
           <div class="mb m">
-            <label class="xi"
-              ><input class="vh" type="checkbox" /><span
-                class="gl"
-                aria-hidden="true"
-              ></span
-              ><span class="vh">Time tracker</span></label
-            >
+            <button type="button" class="xi">
+              <span class="gl" aria-hidden="true"></span
+              ><span class="vh">Time tracker</span>
+            </button>
           </div>
           <span class="cn">Real focus</span>
         </div>
@@ -649,6 +643,14 @@
   .sp .pn[popover]:popover-open {
     display: grid;
   }
+  .sp .pn[popover]:not(:popover-open) {
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .pn[popover]:popover-open {
+      opacity: 0;
+    }
+  }
   @supports (anchor-name: --mbe-room) {
     .sp .pn[popover] {
       position-anchor: --mbe-room;
@@ -685,6 +687,14 @@
   }
   .sp .sw {
     display: inline-grid;
+  }
+  /* Pause keeps the width of its longer word, Resume, so the live panel's two buttons take 12px a side and 8px between
+     them to stand in one row in the panel's 15rem, as the picture of the open panel draws them */
+  .sp .rest .pn .row {
+    gap: 8px;
+  }
+  .sp .rest .pn .btn {
+    padding: 0 12px;
   }
   .sp .sw > * {
     grid-area: 1 / 1;
@@ -741,6 +751,13 @@
       transition:
         background-color 0.15s ease,
         border-color 0.15s ease;
+    }
+    /* The Rest card's panel fades in where it stands over 150ms, and fades out the same way */
+    .sp .pn[popover] {
+      transition:
+        opacity 150ms ease-out,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
     }
     .sp .dn {
       transition: transform 0.15s ease;
