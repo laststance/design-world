@@ -2292,10 +2292,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `v1-mi-852`, #1032). `specimens/count-nouns.test.ts` holds the rule for every specimen: `valuesBeforeWords` of
   `specimens/shown-words.ts` reads each value that a template, a JSX element's text or a style sheet's `counter()`
   writes straight before words, and `specimens/count-nouns-scan.ts` names each one before a plural noun unless the
-  value is fixed (a constant, a number other than 1, a decimal), a condition above it parts one from many (compares the
-  same value with 1, or with 2 as "under" or "at least"), or the word is a verb of its list. A count takes its noun from
-  `countWords` of `lib/count-words.ts` or the specimen's own noun function. Its proofs build a module and a style sheet
-  wrong in one way each.
+  value is fixed (a constant, a number other than 1, a decimal), a condition above it parts one from many (the same
+  value equal or not to 1, over 1 or at most 1, under 2 or at least 2; "at least 1" parts nothing), or the word is a
+  verb of its list. A count takes its noun from `countWords` of `lib/count-words.ts`, the specimen's own noun function or
+  a counter style (the recurring event picker's saved line, `specimens/recurring-event/picker-mode.test.ts`). Its proofs
+  build a module and a style sheet wrong in one way each. It reads the noun straight after the count or after "more",
+  "new" or "other": a count with another word between ("3 unread messages") is beyond it, and no specimen writes one.
 - **A column of figures is set in a face with tabular digits, in cells of one fixed width.** The sort menu's sizes and
   ages (`pr245-mi-4`) were Albert Sans in cells that took the width of their own words, so that the digits of one row
   stood a character off those of the next (a spread of 19.5px at 342). They are Geist Mono at 12px (`font-mono`, which a
