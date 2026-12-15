@@ -9,13 +9,14 @@
     <section class="cell">
       <h2 class="state">Visible affordance</h2>
       <p class="note">
-        Looks pressable and is. Press it, or Tab to it and press Space. It is a
-        check box drawn as a button.
+        Looks pressable and is. Press it, or Tab to it and press Enter or Space;
+        a second press unpins it.
       </p>
       <div class="row">
-        <label class="btn tgl"
-          ><input class="vh" type="checkbox" /><span>Pin note</span></label
-        >
+        <button type="button" class="btn tgl" popovertarget="af-pinned">
+          <span>Pin note</span>
+        </button>
+        <span id="af-pinned" popover="manual" aria-hidden="true"></span>
         <span class="out"
           ><span class="off">Resting: not pinned</span
           ><span class="on">Pressed: pinned</span></span
@@ -505,6 +506,7 @@
     border-radius: 10px;
     background: linear-gradient(#2c2c2c, #1f1f1f);
     color: #f5f5f5;
+    font: inherit;
     font-size: 0.9375rem;
     font-weight: 600;
     cursor: pointer;
@@ -522,12 +524,17 @@
       background: linear-gradient(#383838, #2a2a2a);
     }
   }
-  .sp .btn.is-focus,
-  .sp .btn.tgl:has(input:focus-visible) {
+  .sp .btn.is-focus {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  .sp .btn.tgl:has(input:checked) {
+  /* Pin note answers a press, a tap, Enter and Space with no script (DESIGN.md, "A static specimen that must answer a
+     press with no script"): it toggles a hidden manual popover, which holds the pinned state, where the label of a
+     check box it once was took no Enter (#1039) */
+  .sp [popover='manual'][aria-hidden='true'] {
+    display: none;
+  }
+  .sp .row:has(> :popover-open) > .btn.tgl {
     border-color: #7cb7ff;
     border-bottom-width: 1px;
     background: #14243a;
@@ -542,10 +549,10 @@
     color: #7cb7ff;
     font-weight: 600;
   }
-  .sp .cell:has(.tgl input:checked) .out .on {
+  .sp .row:has(> :popover-open) .out .on {
     display: inline;
   }
-  .sp .cell:has(.tgl input:checked) .out .off {
+  .sp .row:has(> :popover-open) .out .off {
     display: none;
   }
 
@@ -647,7 +654,7 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .sp label.btn.tgl,
+    .sp button.btn.tgl,
     .sp label.hrow,
     .sp label.hrow.sign {
       transition:
@@ -659,8 +666,7 @@
     }
   }
 
-  .sp
-    label.btn.tgl:active:not(:has(input:disabled, input[aria-disabled='true'])),
+  .sp button.btn.tgl:active,
   .sp label.hrow:active:not(:has(input:disabled, input[aria-disabled='true'])),
   .sp
     label.hrow.sign:active:not(

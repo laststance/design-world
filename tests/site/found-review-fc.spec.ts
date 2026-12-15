@@ -142,12 +142,12 @@ test('with a mouse each plus button of the diff is a target of 40px each way in 
   await openSpecimen(page, DIFF_PAGE)
 
   // Act
-  const plusLabels = page.locator('.dt .add')
-  const plusCount = await plusLabels.count()
+  const pluses = page.locator('.dt .add')
+  const plusCount = await pluses.count()
   const plusButtons = []
   // Each plus button is measured where a press lands on it
   for (let index = 0; index < plusCount; index += 1) {
-    const area = await hitAreaOf(plusLabels.nth(index))
+    const area = await hitAreaOf(pluses.nth(index))
     plusButtons.push({
       isEnough:
         (area?.hit.width ?? 0) >= MOUSE_PX &&
@@ -164,31 +164,63 @@ test('with a mouse each plus button of the diff is a target of 40px each way in 
   expect(rowHeights).toEqual([40, 40, 40, 40, 40, 40, 40, 40])
 })
 
-test('ticking the plus buttons of the diff changes the count that the comment box shows, and unticking puts it back', async ({
+test('pressing the plus buttons of the diff changes the count that the comment box shows, and a second press puts it back', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 900 })
   await openSpecimen(page, DIFF_PAGE)
   const count = page.locator('.picked')
-  const tick = (line: string) =>
-    page
-      .locator('.add', { hasText: `Comment on added line ${line}` })
-      .locator('input')
-  // The comment box opens with the first tick: take its picture there, so that the count is the one thing that differs
-  await tick('14').check({ force: true })
+  const plus = (line: string) =>
+    page.getByRole('button', {
+      name: `Comment on added line ${line}`,
+      exact: true,
+    })
+  // The comment box opens with the first pick: take its picture there, so that the count is the one thing that differs
+  await plus('14').click()
   const withOne = await count.screenshot()
 
   // Act
-  await tick('15').check({ force: true })
+  await plus('15').click()
   const withTwo = await count.screenshot()
-  await tick('15').uncheck({ force: true })
+  await plus('15').click()
   const withOneAgain = await count.screenshot()
 
   // Assert
   expect(withTwo.equals(withOne)).toBe(false)
   expect(withOneAgain.equals(withOne)).toBe(true)
 })
+
+// Post comment and Cancel each reset the review's form, and the specimen's host closes the picks with it (#1039)
+for (const action of ['Post comment', 'Cancel']) {
+  test(`${action} clears every picked line of the diff and its count, so that the next pick counts one`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openSpecimen(page, DIFF_PAGE)
+    const count = page.locator('.picked')
+    const plus = (line: string) =>
+      page.getByRole('button', {
+        name: `Comment on added line ${line}`,
+        exact: true,
+      })
+    await plus('14').click()
+    const withOne = await count.screenshot()
+    await plus('15').click()
+    await plus('16').click()
+
+    // Act
+    await page.getByRole('button', { name: action, exact: true }).click()
+    const isBoxGone = await count.isHidden()
+    await plus('16').click()
+    const afterTheNextPick = await count.screenshot()
+
+    // Assert
+    expect(isBoxGone).toBe(true)
+    expect(afterTheNextPick.equals(withOne)).toBe(true)
+  })
+}
 
 // FC2 and FC3: the log
 

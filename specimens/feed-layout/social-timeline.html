@@ -55,11 +55,10 @@
             </p>
             <div class="acts">
               <a class="act" href="#sp-top">Reply 3</a>
-              <label class="act like"
-                ><input class="vh" type="checkbox" /><span class="off"
-                  >Like 12</span
-                ><span class="on">Liked 13</span></label
-              >
+              <button type="button" class="act like" popovertarget="fl-like-1">
+                <span class="off">Like 12</span
+                ><span class="on">Liked 13</span></button
+              ><span id="fl-like-1" popover="manual" aria-hidden="true"></span>
             </div>
           </div>
         </article>
@@ -77,11 +76,10 @@
             <p>Two hours of fog, then the whole harbour lit up at once.</p>
             <div class="acts">
               <a class="act" href="#sp-top">Reply 1</a>
-              <label class="act like"
-                ><input class="vh" type="checkbox" /><span class="off"
-                  >Like 40</span
-                ><span class="on">Liked 41</span></label
-              >
+              <button type="button" class="act like" popovertarget="fl-like-2">
+                <span class="off">Like 40</span
+                ><span class="on">Liked 41</span></button
+              ><span id="fl-like-2" popover="manual" aria-hidden="true"></span>
             </div>
           </div>
         </article>
@@ -102,11 +100,10 @@
             </p>
             <div class="acts">
               <a class="act" href="#sp-top">Reply 0</a>
-              <label class="act like"
-                ><input class="vh" type="checkbox" /><span class="off"
-                  >Like 7</span
-                ><span class="on">Liked 8</span></label
-              >
+              <button type="button" class="act like" popovertarget="fl-like-3">
+                <span class="off">Like 7</span
+                ><span class="on">Liked 8</span></button
+              ><span id="fl-like-3" popover="manual" aria-hidden="true"></span>
             </div>
           </div>
         </article>
@@ -126,11 +123,10 @@
             <p>Low tide at 6:40 tomorrow. Bring boots.</p>
             <div class="acts">
               <a class="act" href="#sp-top">Reply 2</a>
-              <label class="act like"
-                ><input class="vh" type="checkbox" /><span class="off"
-                  >Like 18</span
-                ><span class="on">Liked 19</span></label
-              >
+              <button type="button" class="act like" popovertarget="fl-like-4">
+                <span class="off">Like 18</span
+                ><span class="on">Liked 19</span></button
+              ><span id="fl-like-4" popover="manual" aria-hidden="true"></span>
             </div>
           </div>
         </article>
@@ -148,11 +144,10 @@
             <p>Plant swap this Saturday by the library steps.</p>
             <div class="acts">
               <a class="act" href="#sp-top">Reply 5</a>
-              <label class="act like"
-                ><input class="vh" type="checkbox" /><span class="off"
-                  >Like 26</span
-                ><span class="on">Liked 27</span></label
-              >
+              <button type="button" class="act like" popovertarget="fl-like-5">
+                <span class="off">Like 26</span
+                ><span class="on">Liked 27</span></button
+              ><span id="fl-like-5" popover="manual" aria-hidden="true"></span>
             </div>
           </div>
         </article>
@@ -474,9 +469,13 @@ A very long post that went past the limit of the box, so the counter turns to a 
     align-items: center;
     min-width: 44px;
     min-height: 44px;
+    margin: 0;
     padding: 0 12px;
+    border: 0;
     border-radius: 999px;
+    background: none;
     color: #d4d4d4;
+    font: inherit;
     font-size: 0.8125rem;
     font-weight: 600;
     text-decoration: none;
@@ -487,20 +486,22 @@ A very long post that went past the limit of the box, so the counter turns to a 
       background: #2c2c2c;
     }
   }
-  .sp .like:has(input:focus-visible) {
-    outline: 3px solid #7cb7ff;
-    outline-offset: 2px;
+  /* Like answers a press, a tap, Enter and Space with no script (DESIGN.md, "A static specimen that must answer a press
+     with no script"): it toggles a hidden manual popover beside it, which holds the liked state, where the label of a
+     check box it once was took no Enter (#1039) */
+  .sp [popover='manual'][aria-hidden='true'] {
+    display: none;
   }
   .sp .like .on {
     display: none;
   }
-  .sp .like:has(input:checked) {
+  .sp .acts:has(> :popover-open) > .like {
     color: #ffb4c8;
   }
-  .sp .like:has(input:checked) .off {
+  .sp .acts:has(> :popover-open) > .like .off {
     display: none;
   }
-  .sp .like:has(input:checked) .on {
+  .sp .acts:has(> :popover-open) > .like .on {
     display: inline;
   }
   .sp .more,
@@ -563,12 +564,12 @@ A very long post that went past the limit of the box, so the counter turns to a 
   }
   .sp label.pick:active,
   .sp label.pick:has(input:checked):active,
-  .sp label.act.like:active {
+  .sp button.act.like:active {
     filter: brightness(0.82);
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp label.pick,
-    .sp label.act.like {
+    .sp button.act.like {
       transition:
         filter 150ms ease-out,
         background-color 150ms ease-out,

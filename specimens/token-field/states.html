@@ -17,22 +17,52 @@
         <div class="tf">
           <span class="tok rm"
             ><span class="t">design@example.com</span
-            ><label class="xb"
-              ><input class="vh" type="checkbox" /><span class="vh"
-                >Remove design@example.com</span
-              ><span class="xg" aria-hidden="true"></span></label></span
+            ><button
+              type="button"
+              class="xb"
+              data-reaches-out="the cross's 44px hit area reaches past the token's round end, while its disc and ring stand inside the token"
+              popovertarget="tf-gone-design"
+              popovertargetaction="show"
+            >
+              <span class="vh">Remove design@example.com</span
+              ><span class="xg" aria-hidden="true"></span></button
+            ><span
+              id="tf-gone-design"
+              popover="manual"
+              aria-hidden="true"
+            ></span></span
           ><span class="tok rm"
             ><span class="t">billing@example.com</span
-            ><label class="xb"
-              ><input class="vh" type="checkbox" /><span class="vh"
-                >Remove billing@example.com</span
-              ><span class="xg" aria-hidden="true"></span></label></span
+            ><button
+              type="button"
+              class="xb"
+              data-reaches-out="the cross's 44px hit area reaches past the token's round end, while its disc and ring stand inside the token"
+              popovertarget="tf-gone-billing"
+              popovertargetaction="show"
+            >
+              <span class="vh">Remove billing@example.com</span
+              ><span class="xg" aria-hidden="true"></span></button
+            ><span
+              id="tf-gone-billing"
+              popover="manual"
+              aria-hidden="true"
+            ></span></span
           ><span class="tok rm"
             ><span class="t">support@example.com</span
-            ><label class="xb"
-              ><input class="vh" type="checkbox" /><span class="vh"
-                >Remove support@example.com</span
-              ><span class="xg" aria-hidden="true"></span></label
+            ><button
+              type="button"
+              class="xb"
+              data-reaches-out="the cross's 44px hit area reaches past the token's round end, while its disc and ring stand inside the token"
+              popovertarget="tf-gone-support"
+              popovertargetaction="show"
+            >
+              <span class="vh">Remove support@example.com</span
+              ><span class="xg" aria-hidden="true"></span></button
+            ><span
+              id="tf-gone-support"
+              popover="manual"
+              aria-hidden="true"
+            ></span
           ></span>
           <input
             aria-label="Add a recipient"
@@ -242,19 +272,6 @@
     white-space: nowrap;
     border: 0;
   }
-  .sp input.vh {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    clip: auto;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .sp :has(> input.vh) {
-    position: relative;
-  }
   .sp :focus-visible {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
@@ -279,8 +296,11 @@
     border-radius: 10px;
     background: #0a0a0a;
   }
+  /* A field starts 8rem wide and grows to fill its line: a width of its own, so that no machine's default size of a
+     field (its 20 characters in the machine's face) decides it */
   .sp .tf input {
-    flex: 1 1 8rem;
+    flex: 1 1 auto;
+    width: 8rem;
     min-width: 0;
     min-height: 48px;
     padding: 0 4px;
@@ -296,7 +316,7 @@
   .sp .tf input:focus-visible {
     outline: none;
   }
-  .sp .tf:has(input:focus-visible),
+  .sp .tf:has(:focus-visible),
   .sp .tf.is-focus {
     border-color: #7cb7ff;
     outline: 3px solid #7cb7ff;
@@ -358,7 +378,12 @@
     width: 44px;
     height: 44px;
     margin: -8px -10px -8px -6px;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
+    background: none;
+    color: inherit;
+    font: inherit;
     cursor: pointer;
   }
   /* The hover disc and the keyboard's ring stand round the cross's mark, clear of the token's words, while the hit area
@@ -377,10 +402,10 @@
       background: #2c4a73;
     }
   }
-  .sp .xb input:focus-visible {
+  .sp .xb:focus-visible {
     outline: none;
   }
-  .sp .xb:has(input:focus-visible)::before {
+  .sp .xb:focus-visible::before {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
@@ -409,15 +434,22 @@
   .sp .xg::after {
     transform: rotate(-45deg);
   }
+  /* A cross answers a press, a tap, Enter and Space with no script (DESIGN.md, "A static specimen that must answer a
+     press with no script"): it shows its token's hidden manual popover, which holds the removed state, where the label
+     of a check box it once was took no Enter (#1039). Restore recipients resets the form, and the host closes the
+     form's popovers with it. */
+  .sp [popover='manual'][aria-hidden='true'] {
+    display: none;
+  }
   /* A removed token keeps its place, empty and dashed, so that the field keeps its lines: a field that lost its
      tokens was 138px shorter on a phone, and Restore recipients, under it, went 138px down from under the pointer as
      they came back (DESIGN.md, "A press moves nothing under the pointer"; #657) */
-  .sp .tok.rm:has(input:checked) {
+  .sp .tok.rm:has(> :popover-open) {
     border-style: dashed;
     border-color: #5d82b3;
     background: transparent;
   }
-  .sp .tok.rm:has(input:checked) > * {
+  .sp .tok.rm:has(> :popover-open) > * {
     visibility: hidden;
   }
   .sp .typed {
@@ -551,12 +583,12 @@
   .sp button.btn:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
   }
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
-  .sp label.xb:active {
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the cross answers a mouse with a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  .sp button.xb:active {
     filter: brightness(0.82);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .sp label.xb {
+    .sp button.xb {
       transition-property: background-color, border-color, filter;
       transition-duration: 0.15s, 0.15s, 150ms;
       transition-timing-function: ease, ease, ease-out;

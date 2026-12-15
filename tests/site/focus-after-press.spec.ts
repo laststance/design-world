@@ -562,31 +562,11 @@ for (const way of WAYS) {
 }
 
 /**
- * The static specimens whose press takes its control away and hands the focus on (issue #614, the static rule of
- * `specimens/press-focus.ts`), each with the check box its cross or row draws and the control that takes the focus: the
- * first of each name on the page.
+ * The static specimens whose press on a row takes the row away and hands the focus on (issue #614, the static rule of
+ * `specimens/press-focus.ts`), each with the check box its row draws and the control that takes the focus: the first of
+ * each name on the page.
  */
-const STATIC_HAND_OVERS = [
-  {
-    page: 'pill--label-filter-button',
-    pressed: 'Remove Zone 7',
-    successor: { role: 'checkbox', name: 'Remove Shade' },
-  },
-  {
-    page: 'tag--states',
-    pressed: 'Remove design',
-    successor: { role: 'checkbox', name: 'Remove urgent' },
-  },
-  {
-    page: 'token-field--states',
-    pressed: 'Remove design@example.com',
-    successor: { role: 'checkbox', name: 'Remove billing@example.com' },
-  },
-  {
-    page: 'toast--states',
-    pressed: 'Dismiss',
-    successor: { role: 'button', name: 'Show again' },
-  },
+const STATIC_ROW_HAND_OVERS = [
   {
     page: 'settings--list-and-detail',
     pressed: 'Application',
@@ -594,8 +574,8 @@ const STATIC_HAND_OVERS = [
   },
 ] as const
 
-// One test for each static hand-over and each way of pressing
-for (const { page: variant, pressed, successor } of STATIC_HAND_OVERS) {
+// One test for each static hand-over of a row and each way of pressing
+for (const { page: variant, pressed, successor } of STATIC_ROW_HAND_OVERS) {
   // A mouse, the keyboard's Space and a finger
   for (const way of WAYS) {
     test(`a press that takes "${pressed}" away on ${variant} hands the focus to ${successor.name}, with the keyboard's ring only after a key (${way})`, async ({
@@ -633,18 +613,101 @@ for (const { page: variant, pressed, successor } of STATIC_HAND_OVERS) {
 }
 
 /**
- * Finds a static specimen's control drawn as a button by its name, whichever element draws it: a button, or the check
- * box of a label.
- *
- * @param page - The specimen's page.
- * @param name - The control's whole name.
- * @returns The first control of that name.
+ * The ways a reader presses a static specimen's button: a mouse's click, Enter and Space on the focused button, and a
+ * finger's tap. A button answers all four, where the label of a hidden check box it replaced took no Enter (#1039).
  */
-function drawnButton(page: Page, name: string): Locator {
-  return page
-    .getByRole('button', { name, exact: true })
-    .or(page.getByRole('checkbox', { name, exact: true }))
-    .first()
+const BUTTON_PRESSES = [
+  { way: 'mouse', key: 'Enter', name: 'mouse' },
+  { way: 'keyboard', key: 'Enter', name: 'Enter' },
+  { way: 'keyboard', key: 'Space', name: 'Space' },
+  { way: 'touch', key: 'Enter', name: 'touch' },
+] as const
+
+/**
+ * The static specimens' buttons whose press takes the button away and hands the focus on (issues #614 and #1039, the
+ * static rule of `specimens/press-focus.ts`): a cross that removes its pill, tag or token, and a toast's Dismiss. Each
+ * names the button pressed, the first of its name on the page, and the button that takes the focus: the next cross,
+ * after the last item the button that brings the items back, and after a toast's Dismiss its Show again.
+ */
+const STATIC_BUTTON_HAND_OVERS = [
+  {
+    page: 'pill--label-filter-button',
+    pressed: 'Remove Zone 7',
+    successor: 'Remove Shade',
+  },
+  {
+    page: 'pill--label-filter-button',
+    pressed: 'Remove Quarterly seed order for the school garden',
+    successor: 'Restore pills',
+  },
+  { page: 'tag--states', pressed: 'Remove design', successor: 'Remove urgent' },
+  { page: 'tag--states', pressed: 'Remove billing', successor: 'Restore tags' },
+  {
+    page: 'token-field--states',
+    pressed: 'Remove design@example.com',
+    successor: 'Remove billing@example.com',
+  },
+  { page: 'toast--states', pressed: 'Dismiss', successor: 'Show again' },
+] as const
+
+// One test for each static hand-over of a button and each way of pressing
+for (const { page: variant, pressed, successor } of STATIC_BUTTON_HAND_OVERS) {
+  // A mouse, Enter, Space and a finger
+  for (const { way, key, name } of BUTTON_PRESSES) {
+    test(`a press that takes "${pressed}" away on ${variant} hands the focus to ${successor}, with the keyboard's ring only after a key (${name})`, async ({
+      browser,
+    }) => {
+      // Arrange
+      const { context, page } = await windowFor(browser, way, widthFor(way))
+      await openSpecimen(page, `/specimens/${variant}`)
+      // The pressed button is read again once it is hidden, so hidden buttons are counted too
+      const button = page
+        .getByRole('button', {
+          name: pressed,
+          exact: true,
+          includeHidden: true,
+        })
+        .first()
+
+      // Act
+      await pressHandingOn(page, button, way, key)
+
+      // Assert
+      await expect(button).toBeHidden()
+      await expectFocusSaysWhose(
+        page.getByRole('button', { name: successor, exact: true }).first(),
+        way,
+      )
+      await context.close()
+    })
+  }
+}
+
+// One test for each way of pressing the last recipient's cross
+for (const { way, key, name } of BUTTON_PRESSES) {
+  test(`a press that takes the last recipient away hands the focus to the Add a recipient field after it (${name})`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const { context, page } = await windowFor(browser, way, widthFor(way))
+    await openSpecimen(page, '/specimens/token-field--states')
+    const cross = page.getByRole('button', {
+      name: 'Remove support@example.com',
+      exact: true,
+      includeHidden: true,
+    })
+
+    // Act
+    await pressHandingOn(page, cross, way, key)
+
+    // Assert
+    await expect(cross).toBeHidden()
+    // A text field draws its ring on every focus, so only the focus itself is read
+    await expect(
+      page.getByRole('textbox', { name: 'Add a recipient', exact: true }),
+    ).toBeFocused()
+    await context.close()
+  })
 }
 
 test("Enter on a removable tag's cross takes the tag away and hands the focus to the next cross, with the keyboard's ring (#1039)", async ({
@@ -657,14 +720,17 @@ test("Enter on a removable tag's cross takes the tag away and hands the focus to
     exact: true,
   })
   await expect(removableDesign).toBeVisible()
-  await drawnButton(page, 'Remove design').focus()
+  await page.getByRole('button', { name: 'Remove design', exact: true }).focus()
 
   // Act
   await page.keyboard.press('Enter')
 
   // Assert
   await expect(removableDesign).toBeHidden()
-  await expectFocusSaysWhose(drawnButton(page, 'Remove urgent'), 'keyboard')
+  await expectFocusSaysWhose(
+    page.getByRole('button', { name: 'Remove urgent', exact: true }),
+    'keyboard',
+  )
   await context.close()
 })
 
@@ -675,11 +741,14 @@ test("Enter on a toast's Dismiss takes the toast away and hands the focus to Sho
   const { context, page } = await windowFor(browser, 'keyboard', 1280)
   await openSpecimen(page, '/specimens/toast--states')
   const restToast = page
-    .getByRole('status')
-    .filter({ hasText: 'Draft saved' })
-    .first()
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Rest', exact: true }) })
+    .getByRole('status', { includeHidden: true })
   await expect(restToast).toBeVisible()
-  await drawnButton(page, 'Dismiss').focus()
+  await page
+    .getByRole('button', { name: 'Dismiss', exact: true })
+    .first()
+    .focus()
 
   // Act
   await page.keyboard.press('Enter')
@@ -699,21 +768,73 @@ test("Enter on the profile's Follow turns it to Following and keeps the focus on
   // Arrange
   const { context, page } = await windowFor(browser, 'keyboard', 1280)
   await openSpecimen(page, '/specimens/profile-page--states')
-  await drawnButton(page, 'Follow').focus()
+  await page
+    .getByRole('button', { name: 'Follow', exact: true })
+    .first()
+    .focus()
 
   // Act
   await page.keyboard.press('Enter')
-  const following = drawnButton(page, 'Following')
+  const following = page
+    .getByRole('button', { name: 'Following', exact: true })
+    .first()
   await expect(following).toBeVisible()
   await expectFocusSaysWhose(following, 'keyboard')
   await page.keyboard.press('Enter')
 
   // Assert
-  await expectFocusSaysWhose(drawnButton(page, 'Follow'), 'keyboard')
+  await expectFocusSaysWhose(
+    page.getByRole('button', { name: 'Follow', exact: true }).first(),
+    'keyboard',
+  )
   await expect(page.getByText('Following', { exact: true })).toHaveCount(3)
   await expect(
     page.getByText('Following', { exact: true }).first(),
   ).toBeHidden()
+  await context.close()
+})
+
+test('Show again under the stacked toasts brings back all three once each was dismissed, and hands the focus to the last Dismiss (#1039)', async ({
+  browser,
+}) => {
+  // Arrange
+  const { context, page } = await windowFor(browser, 'keyboard', 1280)
+  await openSpecimen(page, '/specimens/toast--states')
+  const stack = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Stacked' }) })
+  const toasts = stack.getByRole('status')
+  const dismissOf = (words: string): Locator =>
+    toasts
+      .filter({ hasText: words })
+      .getByRole('button', { name: 'Dismiss', exact: true })
+  const showAgain = stack.getByRole('button', {
+    name: 'Show again',
+    exact: true,
+    includeHidden: true,
+  })
+  await dismissOf('Invoice sent').focus()
+  // Each toast of the stack in turn, by Enter on its Dismiss: the focus goes to the next toast's Dismiss, and from the
+  // last one to Show again, before the next key
+  for (const next of [
+    dismissOf('Draft saved'),
+    dismissOf('Link copied'),
+    showAgain,
+  ]) {
+    await page.keyboard.press('Enter')
+    await expect(next).toBeFocused()
+  }
+  await expect(toasts).toHaveCount(0)
+
+  // Act
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expect(toasts.filter({ hasText: 'Invoice sent' })).toBeVisible()
+  await expect(toasts.filter({ hasText: 'Draft saved' })).toBeVisible()
+  await expect(toasts.filter({ hasText: 'Link copied' })).toBeVisible()
+  await expect(showAgain).toBeHidden()
+  await expectFocusSaysWhose(dismissOf('Link copied'), 'keyboard')
   await context.close()
 })
 
@@ -1125,41 +1246,48 @@ test("Escape inside the floating navbar's phone sheet closes it and gives the fo
   await context.close()
 })
 
-/** The static alerts whose Close hides the alert and keeps its check box, which brings it back (issue #628). */
+/**
+ * The static alerts whose close icon hides the alert and leaves Show it again, which brings it back (issues #628 and
+ * #1039): the focus goes from the close icon to Show it again and back, never to the page body.
+ */
 const ALERT_CLOSES = [
-  {
-    page: 'inline-alert--states',
-    close: 'Close the message',
-    box: '#sp-ia-gone',
-  },
-  { page: 'alert--states', close: 'Close the alert', box: '#sp-gone' },
+  { page: 'inline-alert--states', close: 'Close the message' },
+  { page: 'alert--states', close: 'Close the alert' },
+  { page: 'banner--states', close: 'Close the banner' },
 ] as const
 
 // One test for each alert and each way of pressing
-for (const { page: variant, close, box } of ALERT_CLOSES) {
-  // A mouse, the keyboard's Space and a finger
-  for (const way of WAYS) {
-    test(`the Close of ${variant} hides the alert and hands the focus to the check box that brings it back, never to the page body (${way})`, async ({
+for (const { page: variant, close } of ALERT_CLOSES) {
+  // A mouse, Enter, Space and a finger
+  for (const { way, key, name } of BUTTON_PRESSES) {
+    test(`the close icon of ${variant} hides the alert and hands the focus to Show it again, which brings the alert back and hands the focus back, never to the page body (${name})`, async ({
       browser,
     }) => {
       // Arrange
       const { context, page } = await windowFor(browser, way, widthFor(way))
       await openSpecimen(page, `/specimens/${variant}`)
-      const closeLabel = page.locator('label.x').filter({ hasText: close })
-      const checkBox = page.locator(box)
+      // Each button is read again once it is hidden, so hidden buttons are counted too
+      const closeIcon = page.getByRole('button', {
+        name: close,
+        exact: true,
+        includeHidden: true,
+      })
+      const showAgain = page.getByRole('button', {
+        name: 'Show it again',
+        exact: true,
+        includeHidden: true,
+      })
 
       // Act
-      // The keyboard reaches the check box itself, a pointer the label that draws the cross
-      await press(
-        page,
-        way === 'keyboard' ? checkBox : closeLabel,
-        way,
-        'Space',
-      )
+      await pressHandingOn(page, closeIcon, way, key)
+      await expect(closeIcon).toBeHidden()
+      await expectFocusSaysWhose(showAgain, way)
+      await pressHandingOn(page, showAgain, way, key)
 
       // Assert
-      await expect(closeLabel).toBeHidden()
-      await expectFocusSaysWhose(checkBox, way)
+      await expect(showAgain).toBeHidden()
+      await expect(closeIcon).toBeVisible()
+      await expectFocusSaysWhose(closeIcon, way)
       await context.close()
     })
   }

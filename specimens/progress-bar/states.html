@@ -45,25 +45,31 @@
     </section>
     <section class="cell">
       <h2 class="state">Error</h2>
-      <progress
-        class="bad"
-        aria-label="Upload"
-        aria-describedby="sp-pe"
-        value="40"
-        max="100"
-      >
-        40%
-      </progress>
-      <p class="msg" id="sp-pe">
-        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
-          <circle cx="10" cy="10" r="8" />
-          <path d="M7 7l6 6M13 7l-6 6" /></svg
-        ><span
-          ><strong>Error:</strong> The upload stopped at 40%. The network
-          dropped.</span
+      <div inert class="pic">
+        <progress
+          class="bad"
+          aria-label="Upload"
+          aria-describedby="sp-pe"
+          value="40"
+          max="100"
         >
+          40%
+        </progress>
+        <p class="msg" id="sp-pe">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" />
+            <path d="M7 7l6 6M13 7l-6 6" /></svg
+          ><span
+            ><strong>Error:</strong> The upload stopped at 40%. The network
+            dropped.</span
+          >
+        </p>
+        <button type="button" class="btn">Retry upload</button>
+      </div>
+      <p class="note">
+        A picture of a failed upload: the bar stops where the upload stopped,
+        and Retry upload would start it again. This page runs no upload.
       </p>
-      <button type="button" class="btn">Retry upload</button>
     </section>
     <section class="cell wide">
       <h2 class="state">With label</h2>
@@ -131,6 +137,13 @@
     border: 1px solid #2e2e2e;
     border-radius: 12px;
     background: #141414;
+  }
+  /* A frame that pictures a state the page cannot reach is a picture whole (#1045): the failed upload's bar, message
+     and Retry upload stand in it as they stand in a cell, and none takes a press or the focus */
+  .sp .pic {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
   }
   .sp .state {
     font-size: 0.875rem;
