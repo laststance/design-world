@@ -469,13 +469,13 @@ test(
       control: Locator,
     ): Promise<void> => {
       await page.mouse.move(2, 2)
-      // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+      // The read waits for the page's answer to the move away: the pill's shade at rest (#1081)
       await pageHasAnswered(page)
       const restBg = await control.evaluate(
         (element) => getComputedStyle(element).backgroundColor,
       )
       await control.hover()
-      // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+      // The read waits for the page's answer to the hover: the pill's shade under the pointer (#1081)
       await pageHasAnswered(page)
       const hoverBg = await control.evaluate(
         (element) => getComputedStyle(element).backgroundColor,

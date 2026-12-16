@@ -2075,7 +2075,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       // The first three rows, one after the other
       for (let row = 0; row < 3; row += 1) {
         await dialog.getByRole('option').nth(row).hover()
-        // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+        // The read waits for the page's answer to the hover: the preview of the row under the pointer (#1081)
         await pageHasAnswered(page)
         const text = (await preview.innerText()).trim()
         // A window that ends badly is kept to be named

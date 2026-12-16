@@ -642,7 +642,7 @@ test.describe('on a device with a touch screen', () => {
 
     // Act
     await leave.hover()
-    // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+    // The read waits for the page's answer to the hover: the control's face and label under the pointer (#1081)
     await pageHasAnswered(page)
     // The control's face and its label, and where the focus is, under the pointer before it goes down
     const atRest = await leave.evaluate((control) => ({

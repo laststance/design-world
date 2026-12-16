@@ -78,7 +78,7 @@ test('a mouse drags a card to an empty column, lights the column up on the way, 
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
   await page.mouse.move(done.x, done.y, { steps: 12 })
-  // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+  // The reads wait for the page's answer to the last move: the board's phase and the lit column (#1081)
   await pageHasAnswered(page)
   const phaseWhileOver = await page.locator('[data-board-phase]').textContent()
   const doneIsLit = await page

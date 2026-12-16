@@ -468,7 +468,7 @@ test('hovering the avatar opens nothing, and a click opens a panel with the name
 
   // Act
   await avatar.hover()
-  // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+  // The read waits for the page's answer to the hover: a menu, were the hover to open one (#1081)
   await pageHasAnswered(page)
   const wasOpenOnHover = await page.getByRole('menu').count()
   await avatar.click()

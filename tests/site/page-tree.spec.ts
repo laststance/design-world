@@ -883,13 +883,13 @@ test(
     const box = await boxOf(name)
     const clip = { x: 0, y: box.y, width: 280, height: box.height }
     await page.mouse.move(2, 2)
-    // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+    // The picture waits for the page's answer to the move away: the group's name at rest (#1081)
     await pageHasAnswered(page)
     const atRest = await page.screenshot({ clip })
 
     // Act
     await name.hover()
-    // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+    // The picture waits for the page's answer to the hover: the name's CSS hover shade (#1081)
     await pageHasAnswered(page)
     const underPointer = await page.screenshot({ clip })
 

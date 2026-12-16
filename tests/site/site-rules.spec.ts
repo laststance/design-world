@@ -1487,7 +1487,7 @@ test(
       .locator('.stage-tool[aria-pressed="true"]:visible')
       .evaluate((tool) => getComputedStyle(tool).backgroundColor)
     await page.mouse.move(0, 0)
-    // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+    // The read waits for the page's answer to the move away: the tab and the tool at rest (#1081)
     await pageHasAnswered(page)
     const marks = await page.evaluate(() => {
       const selectedTab = document.querySelector(

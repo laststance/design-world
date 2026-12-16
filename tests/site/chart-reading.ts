@@ -158,7 +158,7 @@ async function wordsAHoverShows(page: Page, index: number): Promise<string[]> {
   const atRest = await page.evaluate(wordsAroundControl, index)
   await control.scrollIntoViewIfNeeded()
   await control.hover()
-  // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+  // The read waits for the page's answer to the hover: the words it draws round the control (#1081)
   await pageHasAnswered(page)
   const underPointer = await page.evaluate(wordsAroundControl, index)
   return underPointer.filter((words) => !atRest.includes(words))
