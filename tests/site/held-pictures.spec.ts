@@ -282,6 +282,74 @@ test.describe('the Tab walk of each page stops only on controls that act, never 
       'Profile',
     ])
   })
+
+  test("the video states walk the Playing player's two buttons, and no button of a poster, a paused, muted, loading, ended or failed picture (#1045)", async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'video--states')
+
+    // Act
+    const stops = await tabWalk(page)
+
+    // Assert
+    expect(stops).toEqual([
+      // The page's own box that runs the ring and the bar
+      'Play',
+      // The Playing player
+      'Pause',
+      'Mute',
+    ])
+  })
+
+  test('the progress bar states walk past the failed upload, a picture whose Retry upload restarted nothing (#1045)', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'progress-bar--states')
+
+    // Act
+    const stops = await tabWalk(page)
+
+    // Assert
+    expect(stops).toEqual([
+      // The page's own box that runs the bar of unknown length, and nothing of the failed upload
+      'Play the unknown-length bar',
+    ])
+  })
+
+  test("the toast states walk the live toasts' Dismiss and Undo, and no button of the loading or the failed toast (#1045)", async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'toast--states')
+
+    // Act
+    const stops = await tabWalk(page)
+
+    // Assert
+    expect(stops).toEqual([
+      // The page's own box that runs the timers and the ring
+      'Play',
+      // Rest
+      'Dismiss',
+      // With action
+      'Undo',
+      'Dismiss',
+      // The live toast of Hover
+      'Dismiss',
+      // The live toast of Focus
+      'Undo',
+      'Dismiss',
+      // The live toast of Pressed
+      'Undo',
+      'Dismiss',
+      // Stacked: three toasts, and nothing of Loading or Error
+      'Dismiss',
+      'Dismiss',
+      'Dismiss',
+    ])
+  })
 })
 
 test.describe("the corner chat launcher in Rest opens its window, as its note and the entry's checks say (#1024)", () => {
@@ -544,3 +612,113 @@ for (const size of [PHONE_STAGE, PHONE]) {
     })
   })
 }
+
+/** The Playing frame of the video's states, its live player. */
+function playingPlayer(page: Page): Locator {
+  return page.locator('section.cell', {
+    has: page.getByRole('heading', { name: 'Playing', exact: true }),
+  })
+}
+
+test.describe("the video's Playing player pauses, plays, mutes and unmutes, as its note says, and the frames of the other states are pictures (#1045)", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize(LAPTOP)
+  })
+
+  test('a press on Pause pauses the clip: the badge says Paused and the button Play, and a second press plays it again', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'video--states')
+    const player = playingPlayer(page)
+    const main = player.getByRole('button', { name: 'Pause' })
+
+    // Act
+    await main.click()
+    const pausedBadge = await player.locator('.badge').innerText()
+    const pausedWord = await player.locator('.row .btn').first().innerText()
+    await player.getByRole('button', { name: 'Play' }).click()
+
+    // Assert
+    expect([pausedBadge, pausedWord]).toEqual(['Paused', 'Play'])
+    await expect(player.locator('.badge')).toHaveText('Playing', {
+      useInnerText: true,
+    })
+    await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible()
+  })
+
+  test('Enter on Pause pauses the clip and Space plays it again, and Enter on Mute mutes it, with the focus kept on each button', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'video--states')
+    const player = playingPlayer(page)
+    const buttons = player.locator('.row .btn')
+
+    // Act
+    await buttons.first().focus()
+    await page.keyboard.press('Enter')
+    const pausedBadge = await player.locator('.badge').innerText()
+    await page.keyboard.press('Space')
+    const playingBadge = await player.locator('.badge').innerText()
+    await buttons.last().focus()
+    await page.keyboard.press('Enter')
+
+    // Assert
+    expect([pausedBadge, playingBadge]).toEqual(['Paused', 'Playing'])
+    await expect(player.locator('.badge')).toHaveText('Muted: no sound', {
+      useInnerText: true,
+    })
+    await expect(buttons.last()).toHaveText('Unmute', { useInnerText: true })
+    await expect(buttons.last()).toBeFocused()
+  })
+
+  test('no frame but the Playing player holds a control a reader can reach', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'video--states')
+
+    // Act
+    const reachable = await page
+      .locator('.sp .vid')
+      .evaluateAll((frames) =>
+        frames.map(
+          (frame) =>
+            [...frame.querySelectorAll('button')].filter(
+              (button) =>
+                button.closest('[inert]') === null && !button.disabled,
+            ).length,
+        ),
+      )
+
+    // Assert
+    // Poster, Playing, Paused, Muted, Loading, Ended, Error, Hover and Focus held on
+    expect(reachable).toEqual([0, 2, 0, 0, 0, 0, 0, 0, 0])
+  })
+})
+
+test.describe('on a phone, the video', () => {
+  test.use({ hasTouch: true, viewport: PHONE })
+
+  test("a tap on the Playing player's Mute mutes the clip and a second tap unmutes it (#1045)", async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'video--states')
+    const player = playingPlayer(page)
+    const mute = player.locator('.row .btn').last()
+
+    // Act
+    await mute.tap()
+    const mutedWord = await mute.innerText()
+    await mute.tap()
+
+    // Assert
+    expect(mutedWord).toBe('Unmute')
+    await expect(mute).toHaveText('Mute', { useInnerText: true })
+    await expect(player.locator('.badge')).toHaveText('Playing', {
+      useInnerText: true,
+    })
+  })
+})
