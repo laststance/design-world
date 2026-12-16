@@ -7,8 +7,11 @@ import { expect, test } from '@playwright/test'
  * now names each button by its own words, which hold wherever the two stand.
  */
 
-/** Words that place a part by its side, which a width that stacks the parts makes false. */
-const SIDE_WORDS = /\b(?:left|right|above|below|under|beside|first|second)\b/iu
+/**
+ * Words that place a part by its side, which a width that stacks the parts makes false ("second" is no such word: "a
+ * second press" counts presses).
+ */
+const SIDE_WORDS = /\b(?:left|right|above|below|under|beside)\b/iu
 
 // A phone's stage, a phone, a tablet and a laptop
 for (const width of [342, 390, 768, 1280]) {
