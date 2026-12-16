@@ -178,7 +178,7 @@ jobs:
       # archive never issues a second file under a version), so the cache changes where the bytes come from and never
       # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
       # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
-      # that stalls for a minute ends the restore as a miss, and apt fetches as it did before (the default is ten).
+      # not done within a minute ends the restore as a miss (the default waits ten), and apt fetches as it did before.
       - name: Restore the packages of the browser's system libraries
         id: restore
         env:
@@ -240,7 +240,8 @@ jobs:
       # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
       # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
       # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
-      # Neither step can fail the job's tests: a package kept or not says nothing of the pages.
+      # Neither step can fail the job, and the keep has a minute (WebKit's 220 MB took 2 s): a package kept or not says
+      # nothing of the pages.
       - name: Gather the packages of the browser's system libraries
         id: packages
         continue-on-error: true
@@ -253,6 +254,8 @@ jobs:
 
       - name: Keep the packages of the browser's system libraries
         if: ${{ steps.packages.outputs.key != '' && steps.packages.outputs.key != steps.restore.outputs.cache-matched-key }}
+        continue-on-error: true
+        timeout-minutes: 1
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/browser-packages
@@ -364,7 +367,7 @@ jobs:
       # archive never issues a second file under a version), so the cache changes where the bytes come from and never
       # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
       # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
-      # that stalls for a minute ends the restore as a miss, and apt fetches as it did before (the default is ten).
+      # not done within a minute ends the restore as a miss (the default waits ten), and apt fetches as it did before.
       - name: Restore the packages of the browser's system libraries
         id: restore
         env:
@@ -426,7 +429,8 @@ jobs:
       # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
       # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
       # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
-      # Neither step can fail the job's tests: a package kept or not says nothing of the pages.
+      # Neither step can fail the job, and the keep has a minute (WebKit's 220 MB took 2 s): a package kept or not says
+      # nothing of the pages.
       - name: Gather the packages of the browser's system libraries
         id: packages
         continue-on-error: true
@@ -439,6 +443,8 @@ jobs:
 
       - name: Keep the packages of the browser's system libraries
         if: ${{ steps.packages.outputs.key != '' && steps.packages.outputs.key != steps.restore.outputs.cache-matched-key }}
+        continue-on-error: true
+        timeout-minutes: 1
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/browser-packages
@@ -554,7 +560,7 @@ jobs:
       # archive never issues a second file under a version), so the cache changes where the bytes come from and never
       # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
       # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
-      # that stalls for a minute ends the restore as a miss, and apt fetches as it did before (the default is ten).
+      # not done within a minute ends the restore as a miss (the default waits ten), and apt fetches as it did before.
       - name: Restore the packages of the browser's system libraries
         id: restore
         env:
@@ -616,7 +622,8 @@ jobs:
       # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
       # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
       # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
-      # Neither step can fail the job's tests: a package kept or not says nothing of the pages.
+      # Neither step can fail the job, and the keep has a minute (WebKit's 220 MB took 2 s): a package kept or not says
+      # nothing of the pages.
       - name: Gather the packages of the browser's system libraries
         id: packages
         continue-on-error: true
@@ -629,6 +636,8 @@ jobs:
 
       - name: Keep the packages of the browser's system libraries
         if: ${{ steps.packages.outputs.key != '' && steps.packages.outputs.key != steps.restore.outputs.cache-matched-key }}
+        continue-on-error: true
+        timeout-minutes: 1
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/browser-packages
@@ -736,7 +745,7 @@ jobs:
       # archive never issues a second file under a version), so the cache changes where the bytes come from and never
       # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
       # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
-      # that stalls for a minute ends the restore as a miss, and apt fetches as it did before (the default is ten).
+      # not done within a minute ends the restore as a miss (the default waits ten), and apt fetches as it did before.
       - name: Restore the packages of the browser's system libraries
         id: restore
         env:
@@ -798,7 +807,8 @@ jobs:
       # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
       # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
       # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
-      # Neither step can fail the job's tests: a package kept or not says nothing of the pages.
+      # Neither step can fail the job, and the keep has a minute (WebKit's 220 MB took 2 s): a package kept or not says
+      # nothing of the pages.
       - name: Gather the packages of the browser's system libraries
         id: packages
         continue-on-error: true
@@ -811,6 +821,8 @@ jobs:
 
       - name: Keep the packages of the browser's system libraries
         if: ${{ steps.packages.outputs.key != '' && steps.packages.outputs.key != steps.restore.outputs.cache-matched-key }}
+        continue-on-error: true
+        timeout-minutes: 1
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/browser-packages
@@ -914,7 +926,7 @@ jobs:
       # archive never issues a second file under a version), so the cache changes where the bytes come from and never
       # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
       # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
-      # that stalls for a minute ends the restore as a miss, and apt fetches as it did before (the default is ten).
+      # not done within a minute ends the restore as a miss (the default waits ten), and apt fetches as it did before.
       - name: Restore the packages of the browser's system libraries
         id: restore
         env:
@@ -976,7 +988,8 @@ jobs:
       # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
       # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
       # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
-      # Neither step can fail the job's tests: a package kept or not says nothing of the pages.
+      # Neither step can fail the job, and the keep has a minute (WebKit's 220 MB took 2 s): a package kept or not says
+      # nothing of the pages.
       - name: Gather the packages of the browser's system libraries
         id: packages
         continue-on-error: true
@@ -989,6 +1002,8 @@ jobs:
 
       - name: Keep the packages of the browser's system libraries
         if: ${{ steps.packages.outputs.key != '' && steps.packages.outputs.key != steps.restore.outputs.cache-matched-key }}
+        continue-on-error: true
+        timeout-minutes: 1
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/browser-packages

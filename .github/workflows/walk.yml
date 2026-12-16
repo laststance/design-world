@@ -66,7 +66,7 @@ jobs:
       # archive never issues a second file under a version), so the cache changes where the bytes come from and never
       # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
       # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
-      # that stalls for a minute ends the restore as a miss, and apt fetches as it did before (the default is ten).
+      # not done within a minute ends the restore as a miss (the default waits ten), and apt fetches as it did before.
       # Walk installs the three browsers, so it restores the packages of each into the one folder: a package that two
       # of them need is the same file. Walk keeps none: no run of it writes the cache of main.
       - name: Restore the packages of Chromium's system libraries

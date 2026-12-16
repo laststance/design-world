@@ -98,7 +98,7 @@ jobs:
       # archive never issues a second file under a version), so the cache changes where the bytes come from and never
       # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
       # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
-      # that stalls for a minute ends the restore as a miss, and apt fetches as it did before (the default is ten).
+      # not done within a minute ends the restore as a miss (the default waits ten), and apt fetches as it did before.
       - name: Restore the packages of the browser's system libraries
         env:
           SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1'

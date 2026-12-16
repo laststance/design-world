@@ -2599,18 +2599,26 @@ test("restores the packages of each browser's system libraries from GitHub's cac
           restored: steps
             .slice(0, index)
             .filter((step) => isCacheStep(step, 'restore'))
-            .map((step) => ({ env: step.env, with: step.with })),
+            .map((step) => ({ id: step.id, env: step.env, with: step.with })),
           putIntoAptsCacheFirst: (steps[index]?.run ?? '').startsWith(
             "mkdir -p ~/browser-packages\nfind ~/browser-packages -maxdepth 1 -name '*.deb' -exec sudo cp -t /var/cache/apt/archives {} +\nfor try in 1 2 3; do\n",
           ),
-          gatheredWhen: after.find((step) => step.run?.includes('autoclean'))
-            ?.if,
-          gatheringContinuesOnError: after.find((step) =>
-            step.run?.includes('autoclean'),
-          )?.['continue-on-error'],
+          gathered: after
+            .filter((step) => step.run?.includes('autoclean') === true)
+            .map((step) => ({
+              id: step.id,
+              if: step.if,
+              'continue-on-error': step['continue-on-error'],
+              run: step.run,
+            })),
           kept: after
             .filter((step) => isCacheStep(step, 'save'))
-            .map((step) => ({ if: step.if, with: step.with })),
+            .map((step) => ({
+              if: step.if,
+              'continue-on-error': step['continue-on-error'],
+              'timeout-minutes': step['timeout-minutes'],
+              with: step.with,
+            })),
         },
       ]
     }),
@@ -2620,8 +2628,13 @@ test("restores the packages of each browser's system libraries from GitHub's cac
   // Every job restores the newest kept entry of each browser it installs into the one folder, and puts its packages
   // into apt's own cache before the first try; only E2E keeps them, the job of each project's first share whose project
   // is its browser, in a run of the schedule or by hand, and only an entry whose packages differ from the one restored
-  const restoreOf = (browser: string): Readonly<Record<string, unknown>> => ({
-    // A segment of the download that stalls for a minute ends the restore as a miss, where the default waits ten
+  const restoreOf = (
+    browser: string,
+    id?: string,
+  ): Readonly<Record<string, unknown>> => ({
+    // The keep compares its key with the entry that the restore whose id is `restore` brought
+    id,
+    // A segment of the download not done within a minute ends the restore as a miss, where the default waits ten
     env: { SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1' },
     with: {
       path: '~/browser-packages',
@@ -2631,14 +2644,23 @@ test("restores the packages of each browser's system libraries from GitHub's cac
   })
   const e2eJob = (job: string): Readonly<Record<string, unknown>> => ({
     job: `e2e.yml: ${job}`,
-    restored: [restoreOf('${{ matrix.browser }}')],
+    restored: [restoreOf('${{ matrix.browser }}', 'restore')],
     putIntoAptsCacheFirst: true,
-    gatheredWhen:
-      "${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}",
-    gatheringContinuesOnError: true,
+    // apt's autoclean drops the packages the archive no longer offers, and the entry's key names the files it holds
+    gathered: [
+      {
+        id: 'packages',
+        if: "${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}",
+        'continue-on-error': true,
+        run: "sudo apt-get autoclean -q\nrm -rf ~/browser-packages && mkdir ~/browser-packages\nfind /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t ~/browser-packages {} +\necho \"key=browser-packages-ubuntu-24.04-${{ matrix.browser }}-$(find ~/browser-packages -name '*.deb' -printf '%f\\n' | sort | sha256sum | cut -c1-16)\" >> \"$GITHUB_OUTPUT\"\n",
+      },
+    ],
+    // Neither the gathering nor the keep can fail the job, and the keep has a minute of the job's spare two
     kept: [
       {
         if: "${{ steps.packages.outputs.key != '' && steps.packages.outputs.key != steps.restore.outputs.cache-matched-key }}",
+        'continue-on-error': true,
+        'timeout-minutes': 1,
         with: {
           path: '~/browser-packages',
           key: '${{ steps.packages.outputs.key }}',
@@ -2656,8 +2678,7 @@ test("restores the packages of each browser's system libraries from GitHub's cac
       job: 'page-qa.yml: pages',
       restored: [restoreOf('${{ matrix.engine }}')],
       putIntoAptsCacheFirst: true,
-      gatheredWhen: undefined,
-      gatheringContinuesOnError: undefined,
+      gathered: [],
       kept: [],
     },
     {
@@ -2668,30 +2689,10 @@ test("restores the packages of each browser's system libraries from GitHub's cac
         restoreOf('webkit'),
       ],
       putIntoAptsCacheFirst: true,
-      gatheredWhen: undefined,
-      gatheringContinuesOnError: undefined,
+      gathered: [],
       kept: [],
     },
   ])
-})
-
-test("names each kept entry of a browser's packages by the files it holds, after apt's autoclean has dropped the packages the archive no longer offers, and restores each by the id the keep compares (#1050)", () => {
-  // Arrange
-  const e2e = readWorkflow('e2e.yml').jobs.e2e
-  const steps = flattenSteps(e2e?.steps ?? [])
-
-  // Act
-  const restore = steps.find((step) =>
-    step.uses?.startsWith('actions/cache/restore@'),
-  )
-  const gather = steps.find((step) => step.run?.includes('autoclean'))
-
-  // Assert
-  expect(restore?.id).toBe('restore')
-  expect(gather?.id).toBe('packages')
-  expect(gather?.run).toBe(
-    "sudo apt-get autoclean -q\nrm -rf ~/browser-packages && mkdir ~/browser-packages\nfind /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t ~/browser-packages {} +\necho \"key=browser-packages-ubuntu-24.04-${{ matrix.browser }}-$(find ~/browser-packages -name '*.deb' -printf '%f\\n' | sort | sha256sum | cut -c1-16)\" >> \"$GITHUB_OUTPUT\"\n",
-  )
 })
 
 test('starts the one step of a parallel group that uses an action last, since the runner writes the event file anew as each step starts and an action reads it as it starts (#751: the install that started beside the download emptied it)', () => {
