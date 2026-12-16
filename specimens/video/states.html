@@ -14,7 +14,7 @@
   <div class="grid">
     <section class="cell">
       <h2 class="state">Poster</h2>
-      <div class="vid">
+      <div inert class="vid">
         <div class="screen">
           <button type="button" class="btn big">Play</button>
         </div>
@@ -23,32 +23,48 @@
         </div>
       </div>
       <p class="note">
-        A still picture with one big Play button. Nothing has loaded to play
-        yet.
+        A picture: a still with one big Play button. Nothing has loaded to play
+        yet. The Playing player is the one to press.
       </p>
     </section>
     <section class="cell">
       <h2 class="state">Playing</h2>
-      <div class="vid live">
-        <div class="screen"><span class="badge">Playing</span></div>
+      <div class="vid live player">
+        <div class="screen">
+          <span class="badge faces"
+            ><span class="when-playing">Playing</span
+            ><span class="when-muted">Muted: no sound</span
+            ><span class="when-paused">Paused</span></span
+          >
+        </div>
         <div class="ctrls">
           <div class="bar" aria-hidden="true">
             <span class="fill f40"></span>
           </div>
           <div class="row">
-            <button type="button" class="btn">Pause</button
+            <button type="button" class="btn faces" popovertarget="vd-paused">
+              <span class="when-running">Pause</span
+              ><span class="when-paused">Play</span></button
             ><span class="time">0:48 of 2:00</span
-            ><button type="button" class="btn">Mute</button>
+            ><button type="button" class="btn faces" popovertarget="vd-muted">
+              <span class="when-sound">Mute</span
+              ><span class="when-muted">Unmute</span>
+            </button>
           </div>
         </div>
+        <div id="vd-paused" popover="manual" aria-hidden="true"></div>
+        <div id="vd-muted" popover="manual" aria-hidden="true"></div>
       </div>
       <p class="note">
-        The button now says Pause. The bar shows how far the clip has run.
+        The live player. The button says Pause while the clip runs, and a press,
+        a tap, Enter or Space pauses it and turns the word to Play. The side
+        button mutes and unmutes the same way. The bar shows how far the clip
+        has run.
       </p>
     </section>
     <section class="cell">
       <h2 class="state">Paused</h2>
-      <div class="vid">
+      <div inert class="vid">
         <div class="screen"><span class="badge">Paused</span></div>
         <div class="ctrls">
           <div class="bar" aria-hidden="true">
@@ -61,11 +77,14 @@
           </div>
         </div>
       </div>
-      <p class="note">Same spot, same bar. The button says Play again.</p>
+      <p class="note">
+        A picture: same spot, same bar. The button says Play again. Press Pause
+        on the Playing player for the real one.
+      </p>
     </section>
     <section class="cell">
       <h2 class="state">Muted</h2>
-      <div class="vid live">
+      <div inert class="vid live">
         <div class="screen"><span class="badge">Muted: no sound</span></div>
         <div class="ctrls">
           <div class="bar" aria-hidden="true">
@@ -79,12 +98,13 @@
         </div>
       </div>
       <p class="note">
-        The picture runs, the sound is off. The side button says Unmute.
+        A picture: the clip runs, the sound is off. The side button says Unmute.
+        Press Mute on the Playing player for the real one.
       </p>
     </section>
     <section class="cell">
       <h2 class="state">Loading</h2>
-      <div class="vid">
+      <div inert class="vid">
         <div class="screen">
           <span class="spin" aria-hidden="true"></span
           ><span class="badge">Loading</span>
@@ -101,12 +121,13 @@
         </div>
       </div>
       <p class="note">
-        A ring and the word Loading. Play is off until the clip is ready.
+        A picture: a ring and the word Loading. Play is off until the clip is
+        ready.
       </p>
     </section>
     <section class="cell">
       <h2 class="state">Ended</h2>
-      <div class="vid">
+      <div inert class="vid">
         <div class="screen"><span class="badge">Ended</span></div>
         <div class="ctrls">
           <div class="bar" aria-hidden="true">
@@ -119,11 +140,13 @@
           </div>
         </div>
       </div>
-      <p class="note">The bar is full. The main button becomes Replay.</p>
+      <p class="note">
+        A picture: the bar is full. The main button becomes Replay.
+      </p>
     </section>
     <section class="cell">
       <h2 class="state">Error</h2>
-      <div class="vid">
+      <div inert class="vid">
         <div class="screen">
           <span class="err" aria-hidden="true">!</span
           ><span class="badge">Error: this clip cannot play</span>
@@ -139,7 +162,9 @@
           </div>
         </div>
       </div>
-      <p class="note">A message in words, and Retry as the way out.</p>
+      <p class="note">
+        A picture: a message in words, and Retry as the way out.
+      </p>
     </section>
     <section class="cell">
       <h2 class="state">Hover (held on)</h2>
@@ -519,5 +544,42 @@
 
   .sp button.btn.big:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* The Playing frame is the live player: its two buttons answer a press, a tap, Enter and Space with no script
+     (DESIGN.md, "A static specimen that must answer a press with no script"), each toggling a hidden manual popover that
+     holds the paused or the muted state. The other frames are pictures of a state (DESIGN.md, "A frame that pictures a
+     state is a picture whole, or its controls act"), whose buttons answered nothing (#1045). Each button's words and the
+     badge's share one cell, the unseen ones hidden, so that nothing moves under a press. */
+  .sp [popover='manual'][aria-hidden='true'] {
+    display: none;
+  }
+  .sp .faces {
+    display: inline-grid;
+    justify-items: center;
+  }
+  .sp .faces > span {
+    grid-area: 1 / 1;
+  }
+  .sp .player .when-paused,
+  .sp .player .when-muted,
+  .sp .player:has(#vd-paused:popover-open) .when-running,
+  .sp .player:has(#vd-paused:popover-open) .when-playing,
+  .sp .player:has(#vd-muted:popover-open) .when-sound,
+  .sp .player:has(#vd-muted:popover-open) .badge .when-playing,
+  .sp .player:has(#vd-paused:popover-open) .badge .when-muted {
+    visibility: hidden;
+  }
+  .sp .player:has(#vd-paused:popover-open) .when-paused,
+  .sp .player:has(#vd-muted:popover-open) .btn .when-muted,
+  .sp
+    .player:has(#vd-muted:popover-open):not(:has(#vd-paused:popover-open))
+    .badge
+    .when-muted {
+    visibility: visible;
+  }
+  /* A paused clip holds its bar where it stands */
+  .sp .player:has(#vd-paused:popover-open) .fill {
+    animation-play-state: paused;
   }
 </style>
