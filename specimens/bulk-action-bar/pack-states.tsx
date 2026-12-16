@@ -657,12 +657,13 @@ export const INSPECTOR_STATES: readonly NamedState[] = [
       "Delete turns the panel's heading into a question and its actions into Delete and Cancel, Cancel where Delete stood, and the focus goes to Cancel, the safe answer.",
     sample: (
       <SamplePanel title="Delete 4 packs?">
-        <p className={PACK_META_CLASS}>This takes 4 packs out of the list.</p>
+        {/* Pebble budget, one of the four, is locked: the live question says so, and its Delete leaves it out */}
+        <p className={PACK_META_CLASS}>1 pack locked will be skipped.</p>
         <SampleSelectedPacks />
         <div className="flex flex-wrap items-center gap-2">
           <SampleAnswerCell
             action={<SampleAction label="Copy to…" pinned="rest" />}
-            answer={<SampleAction isDanger label="Delete 4" pinned="rest" />}
+            answer={<SampleAction isDanger label="Delete 3" pinned="rest" />}
           />
           <SampleAnswerCell
             action={

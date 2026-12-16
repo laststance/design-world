@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 
 import {
@@ -83,4 +84,20 @@ test('the floating bar and the sticky header, whose rows hide their check box at
 
   // Assert
   expect(missing).toEqual([[], []])
+})
+
+test("the inspector key's Delete asks again draws the words the live panel writes for its four packs, one of them locked: Delete 3, and the locked one skipped (Codex review of #1111)", () => {
+  // Arrange
+  const asking = INSPECTOR_STATES.find(
+    (state) => state.id === 'inspector-delete-asks',
+  )
+
+  // Act
+  const words = renderToStaticMarkup(<>{asking?.sample}</>)
+
+  // Assert
+  expect(words).toContain('Delete 4 packs?')
+  expect(words).toContain('1 pack locked will be skipped.')
+  expect(words).toContain('>Delete 3<')
+  expect(words).not.toContain('This takes 4 packs out of the list.')
 })
