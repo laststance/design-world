@@ -319,6 +319,12 @@ function codeRunAt(
   }
 }
 
+/** A piece of a source's title, and whether a line may break right before it: `<wbr>` in {@link EntrySources}. */
+interface NamePiece {
+  readonly text: string
+  readonly mayBreakBefore: boolean
+}
+
 /** A title that is one name of code: no space, and a bracket, a colon, a dot or a comma in it. */
 const ONE_NAME_OF_CODE = /^(?=\S*[([{:.,])\S+$/u
 
@@ -347,8 +353,12 @@ const AFTER_A_MARK = /(?<=[\p{L}\p{N})\]}][([{:.,]+)(?=[\p{L}\p{N}])/u
  * namePiecesOf('Hanging punctuation') // => ['Hanging punctuation']
  * ```
  */
-export function namePiecesOf(title: string): readonly string[] {
-  return ONE_NAME_OF_CODE.test(title) ? title.split(AFTER_A_MARK) : [title]
+export function namePiecesOf(title: string): readonly NamePiece[] {
+  const pieces = ONE_NAME_OF_CODE.test(title)
+    ? title.split(AFTER_A_MARK)
+    : [title]
+  // A line may break before every piece but the first, right after a mark of the name
+  return pieces.map((text, index) => ({ text, mayBreakBefore: index > 0 }))
 }
 
 /**

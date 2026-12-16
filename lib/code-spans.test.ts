@@ -152,13 +152,13 @@ test('cuts a source title that is one long name of code after each of its marks,
 
   // Assert
   expect(pieces).toEqual([
-    'ornament(',
-    'visibility:',
-    'attachmentAnchor:',
-    'contentAlignment:',
-    'ornament:)',
+    { text: 'ornament(', mayBreakBefore: false },
+    { text: 'visibility:', mayBreakBefore: true },
+    { text: 'attachmentAnchor:', mayBreakBefore: true },
+    { text: 'contentAlignment:', mayBreakBefore: true },
+    { text: 'ornament:)', mayBreakBefore: true },
   ])
-  expect(pieces.join('')).toBe(title)
+  expect(pieces.map((piece) => piece.text).join('')).toBe(title)
 })
 
 test('leaves a title of words, a word with no mark of code and a version number as one piece, so that only a name of code gains places to break', () => {
@@ -173,7 +173,16 @@ test('leaves a title of words, a word with no mark of code and a version number 
   const pieces = titles.map((title) => namePiecesOf(title))
 
   // Assert
-  expect(pieces).toEqual(titles.map((title) => [title]))
+  expect(pieces).toEqual([
+    [
+      {
+        text: 'Understanding Success Criterion 2.3.3: Animation from Interactions',
+        mayBreakBefore: false,
+      },
+    ],
+    [{ text: 'Sans-serif', mayBreakBefore: false }],
+    [{ text: 'word-break CSS property', mayBreakBefore: false }],
+  ])
 })
 
 test('breaks a member name after its dot and keeps its closing brackets with the last word', () => {
@@ -184,7 +193,10 @@ test('breaks a member name after its dot and keeps its closing brackets with the
   const pieces = namePiecesOf(title)
 
   // Assert
-  expect(pieces).toEqual(['Element.', 'scrollIntoView()'])
+  expect(pieces).toEqual([
+    { text: 'Element.', mayBreakBefore: false },
+    { text: 'scrollIntoView()', mayBreakBefore: true },
+  ])
 })
 
 test('keeps a leading mark with the word after it, so that a pseudo-class or a pseudo-element of a title never breaks after its colon', () => {
@@ -200,9 +212,12 @@ test('keeps a leading mark with the word after it, so that a pseudo-class or a p
 
   // Assert
   expect(pieces).toEqual([
-    [':picture-in-picture'],
-    ['::backdrop'],
-    ['HTMLElement::', 'scrollIntoView()'],
+    [{ text: ':picture-in-picture', mayBreakBefore: false }],
+    [{ text: '::backdrop', mayBreakBefore: false }],
+    [
+      { text: 'HTMLElement::', mayBreakBefore: false },
+      { text: 'scrollIntoView()', mayBreakBefore: true },
+    ],
   ])
 })
 

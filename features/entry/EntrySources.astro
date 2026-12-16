@@ -37,9 +37,12 @@ const { section } = Astro.props
         </p>
         <div>
           <a class="entry-source-title" href={row.url}>
-            {namePiecesOf(row.title).flatMap((piece, index) =>
-              index === 0 ? [piece] : [<wbr />, piece],
-            )}
+            {namePiecesOf(row.title).map((piece) => (
+              <>
+                {piece.mayBreakBefore && <wbr />}
+                {piece.text}
+              </>
+            ))}
             <span aria-hidden="true">&nbsp;↗</span>
           </a>
           <p class="entry-look-for">
