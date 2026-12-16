@@ -371,41 +371,41 @@ for (const width of [342, 390, 768, 1280]) {
   })
 }
 
-/**
- * The entries whose definition holds a CSS name with a hyphen that a phone broke (#1103): `prefers-reduced-motion`,
- * `prefers-color-scheme`, `device-width`, `accent-color`, `:focus-visible` and `outline-color`.
- */
+/** The entries whose definition holds a CSS name with a hyphen that a phone broke (#1103), each with the name. */
 const DEFINITIONS_WITH_NAMES = [
-  '/atlas/motion/reduced-motion',
-  '/atlas/devices/dark-mode-system-setting',
-  '/atlas/devices/viewport-meta',
-  '/atlas/color/accent-color',
-  '/atlas/accessibility/focus-visible',
-  '/atlas/color/outline-color',
+  ['/atlas/motion/reduced-motion', 'prefers-reduced-motion'],
+  ['/atlas/devices/dark-mode-system-setting', 'prefers-color-scheme'],
+  ['/atlas/devices/viewport-meta', 'device-width'],
+  ['/atlas/color/accent-color', 'accent-color'],
+  ['/atlas/accessibility/focus-visible', ':focus-visible'],
+  ['/atlas/color/outline-color', 'outline-color'],
 ] as const
 
 /**
- * The lists of entries whose definitions a phone broke at a hyphen (#1106): areas' indexes, the two exhibitions that
- * touch Reduced motion and a pick whose parts it is among.
+ * The lists of entries whose definitions a phone broke at a hyphen (#1106), each with a word of it: areas' indexes, the
+ * two exhibitions that touch Reduced motion and a pick whose parts it is among.
  */
 const LISTS_WITH_NAMES = [
-  '/atlas/motion',
-  '/atlas/devices',
-  '/atlas/color',
-  '/atlas/accessibility',
-  '/atlas/layout',
-  '/atlas/typography',
-  '/exhibitions/easing-twelve-curves',
-  '/exhibitions/five-ways-to-wait',
-  '/galleries/picks/motion-that-explains-where-a-thing-went',
+  ['/atlas/motion', 'prefers-reduced-motion'],
+  ['/atlas/devices', 'prefers-color-scheme'],
+  ['/atlas/color', 'accent-color'],
+  ['/atlas/accessibility', ':focus-visible'],
+  ['/atlas/layout', 'bottom-right'],
+  ['/atlas/typography', 'right-to-left'],
+  ['/exhibitions/easing-twelve-curves', 'prefers-reduced-motion'],
+  ['/exhibitions/five-ways-to-wait', 'prefers-reduced-motion'],
+  [
+    '/galleries/picks/motion-that-explains-where-a-thing-went',
+    'prefers-reduced-motion',
+  ],
 ] as const
 
-/** The pages whose headings of one word Firefox cut on a touch screen (#1105): "Addresses", "Galleries" and the rest. */
+/** The pages whose headings of one word Firefox cut on a touch screen (#1105), each with one of them. */
 const PAGES_WITH_ONE_WORD_HEADINGS = [
-  '/agents',
-  '/galleries',
-  '/exhibitions/five-ways-to-wait',
-  '/exhibitions/liquid-glass-layer-by-layer',
+  ['/agents', 'Addresses'],
+  ['/galleries', 'Galleries'],
+  ['/exhibitions/five-ways-to-wait', 'Choosing'],
+  ['/exhibitions/liquid-glass-layer-by-layer', 'Layers'],
 ] as const
 
 /** What to read of a page: the parts a selector names, and the words of them a pattern finds. */
@@ -414,60 +414,95 @@ interface WordsToRead {
   readonly pattern: string
 }
 
+/** What a page's read found: the words read, each word a line breaks inside, and each mark a line parts from its word. */
+interface WordsRead {
+  read: string[]
+  broken: string[]
+  parted: string[]
+}
+
 /**
- * Reads, in the page, every word that the pattern finds in the parts that the selector names, and names each word that a
- * line breaks inside, with how many words it read. It runs in the page, so it uses nothing outside itself.
+ * Reads, in the page, every word that the pattern finds in the parts that the selector names: each word a line breaks
+ * inside, and each full stop, comma or closing mark right after a word that stands on another line than the word's end
+ * (a line may break beside an inline block even before a full stop). It runs in the page, so it uses nothing outside
+ * itself.
  *
  * @param words - The parts and the pattern of their words.
- * @returns The broken words, and the count of words read.
+ * @returns The words read, the broken ones and the parted marks.
  */
-function brokenWordsIn({ selector, pattern }: WordsToRead): {
-  broken: string[]
-  count: number
-} {
-  const broken: string[] = []
-  let count = 0
-  // Each part the selector names
+function wordsReadIn({ selector, pattern }: WordsToRead): WordsRead {
+  const found: WordsRead = { read: [], broken: [], parted: [] }
+  // The tops of the lines that hold the characters from start to end of a text
+  const topsOf = (node: Text, start: number, end: number): Set<number> => {
+    const range = document.createRange()
+    range.setStart(node, start)
+    range.setEnd(node, end)
+    return new Set(
+      Array.from(range.getClientRects())
+        .filter((box) => box.width > 0)
+        .map((box) => Math.round(box.top)),
+    )
+  }
+  // A word's own faults: broken inside, or parted from the mark after it (in its text, or first in the next text)
+  const readWord = (
+    node: Text,
+    next: Text | undefined,
+    word: RegExpMatchArray,
+  ): void => {
+    const start = word.index ?? 0
+    const end = start + word[0].length
+    const markText = end < node.data.length ? node : next
+    const markIndex = markText === node ? end : 0
+    const mark = markText?.data.charAt(markIndex) ?? ''
+    const markTops =
+      markText !== undefined && /[.,;:!?)\]"”’]/u.test(mark)
+        ? topsOf(markText, markIndex, markIndex + 1)
+        : new Set<number>()
+    const lastTops = topsOf(node, end - 1, end)
+    found.read.push(word[0])
+    found.broken.push(...(topsOf(node, start, end).size > 1 ? [word[0]] : []))
+    found.parted.push(
+      ...([...markTops].some((top) => !lastTops.has(top))
+        ? [`${word[0]}${mark}`]
+        : []),
+    )
+  }
+  // Each part the selector names, its texts in order, and each word of them that the pattern finds
   for (const part of document.querySelectorAll(selector)) {
     const walker = document.createTreeWalker(part, NodeFilter.SHOW_TEXT)
+    const texts: Text[] = []
     // Each text of the part
     for (
       let node = walker.nextNode();
       node instanceof Text;
       node = walker.nextNode()
     ) {
-      // Each word the pattern finds, measured alone: a word of more than one line is broken inside
-      for (const word of node.data.matchAll(new RegExp(pattern, 'giu'))) {
-        const range = document.createRange()
-        range.setStart(node, word.index)
-        range.setEnd(node, word.index + word[0].length)
-        const tops = new Set(
-          Array.from(range.getClientRects())
-            .filter((box) => box.width > 0)
-            .map((box) => Math.round(box.top)),
-        )
-        count += 1
-        broken.push(...(tops.size > 1 ? [word[0]] : []))
-      }
+      texts.push(node)
     }
+    texts.forEach((node, place) => {
+      // Each word the pattern finds in the text
+      for (const word of node.data.matchAll(new RegExp(pattern, 'giu'))) {
+        readWord(node, texts[place + 1], word)
+      }
+    })
   }
-  return { broken, count }
+  return found
 }
 
 /**
- * Opens each page in a window of the width with a touch screen and names each word of the parts to read that a line
- * breaks inside, and each page that holds no such word to read (a selector gone stale).
+ * Opens each page in a window of the width with a touch screen, and names each word of the parts to read that a line
+ * breaks inside or parts from the mark after it, and each page whose parts do not hold its word.
  *
  * @param browser - The project's browser.
  * @param width - The window's width in CSS px.
- * @param addresses - The pages to open.
+ * @param pages - The pages to open, each with a word its parts hold.
  * @param words - The parts and the pattern of their words.
- * @returns One fault for each broken word and each page with nothing to read.
+ * @returns One fault for each broken word, each parted mark and each page whose word was not read.
  */
 async function faultsOfWords(
   browser: Browser,
   width: number,
-  addresses: readonly string[],
+  pages: readonly (readonly [string, string])[],
   words: WordsToRead,
 ): Promise<string[]> {
   const context = await browser.newContext({
@@ -478,17 +513,16 @@ async function faultsOfWords(
   const page = await context.newPage()
   const faults: string[] = []
   // Each page, read once its fonts have come
-  for (const address of addresses) {
+  for (const [address, word] of pages) {
     await page.goto(address)
     await page.evaluate(async () => {
       await document.fonts.ready
     })
-    const { broken, count } = await page.evaluate(brokenWordsIn, words)
+    const { read, broken, parted } = await page.evaluate(wordsReadIn, words)
     faults.push(
-      ...broken.map((word) => `${address}: "${word}" breaks inside`),
-      ...(count === 0
-        ? [`${address}: nothing to read in ${words.selector}`]
-        : []),
+      ...broken.map((cut) => `${address}: "${cut}" breaks inside`),
+      ...parted.map((pair) => `${address}: "${pair}" parts from its mark`),
+      ...(read.includes(word) ? [] : [`${address}: no "${word}" to read`]),
     )
   }
   await context.close()
@@ -497,7 +531,7 @@ async function faultsOfWords(
 
 // Each width of a phone, from the stage's window to the phone's own
 for (const width of [342, 360, 375, 390]) {
-  test(`at ${String(width)}px no word joined by hyphens of an entry's definition breaks at its hyphen, prefers-reduced-motion and the five other CSS names of #1103 included`, async ({
+  test(`at ${String(width)}px no word joined by hyphens of an entry's definition breaks at its hyphen or parts from its full stop, prefers-reduced-motion and the five other CSS names of #1103 included`, async ({
     browser,
   }) => {
     // Arrange
@@ -518,7 +552,7 @@ for (const width of [342, 360, 375, 390]) {
     expect(faults).toEqual([])
   })
 
-  test(`at ${String(width)}px no word joined by hyphens of a definition in a list of entries breaks at its hyphen: an area's index, an exhibition's entries and a pick's parts (#1106)`, async ({
+  test(`at ${String(width)}px no word joined by hyphens of a definition in a list of entries breaks at its hyphen or parts from its full stop: an area's index, an exhibition's entries and a pick's parts (#1106)`, async ({
     browser,
   }) => {
     // Arrange
