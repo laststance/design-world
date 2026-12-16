@@ -194,24 +194,28 @@ time out instead of taking its token.
     draws past its sides and its foot (a focused link's ring, the decision page's "you are here" bar 12px left of the
     column) stays drawn. Every link keeps its place in the Tab order: End, Page Down or a wheel leave the focus on a
     link where it was, and a Tab onto a cut link brings it into view whole, 8px clear of the cut (the page's scroll
-    padding), the focused link's ring never cut. At the end of About at 1280 by 720px the column shows its last links,
-    "Scroll to top" and "Copy page".
+    padding), the focused link's ring never cut, and the line above it whole under the bar or cut away whole: the lines
+    stand with no gap between them and the ring reaches 4px into the line above, so the page comes down until that line
+    stands under the bar, never with its foot alone drawn. At the end of About at 1280 by 720px the column shows its
+    last links, "Scroll to top" and "Copy page".
     One module, `components/stuck-contents.ts`, installed by the top bar's script on every page, gives the rows their
     room when a page arrives, when the window changes size and once a frame while the page scrolls (written only when it
     changes), and cuts the columns once a frame while the page or a box of it scrolls (the page tree's own list moves
     its lines), when the focus moves and when the router brings a page (no observer of the page's sizes, which the stage
     of a decision page forbids, "The stage"). The cut is written a frame after the scroll, so for that frame a line that
-    reaches the bar's foot is drawn behind it, at most one frame's scroll of it. It also brings a focused link that
-    stands partly behind the bar into view, by scrolling the page back as far as the link lacks: Firefox leaves such a
-    link where it is when the keyboard reaches it, and its `scrollIntoView` moves no page for a line of a sticky box
-    (About at 1280 by 900px: at 45px, under a bar of 0..64px). A new box of either shape joins the module's selector
-    (`STUCK_ROWS` or `STUCK_COLUMNS`) and nothing else. Proof: `tests/site/stuck-boxes.spec.ts` finds every box that
-    sticks under the bar by its computed style alone, on every page of the build (of a folder of more than ten pages,
-    its first and its last), at 1280 by 700, 768 by 700 and 390 by 844px at the page's end, and fails on any part drawn
-    above the bar's foot, a link drawn in part, a hidden box or a row not whole, so that no box of the kind is left out;
-    it walks the columns of About, For agents, the Galleries page and the Licence with Tab, presses their actions, takes
-    their pages to the end by End, Page Down and a wheel with a column's link focused, and presses every pill of the
-    section tracks at the end in the low windows, and reads a focused link's ring whole at a decision page's end.
+    reaches the bar's foot is drawn behind it, at most one frame's scroll of it. It also brings a focused link into view
+    when it, its ring or the line its ring reaches into stands partly behind the bar, by scrolling the page back as far
+    as they lack: Firefox leaves such a link where it is when the keyboard reaches it, and its `scrollIntoView` moves no
+    page for a line of a sticky box (About at 1280 by 900px: at 45px, under a bar of 0..64px). A new box of either
+    shape joins the module's selector (`STUCK_ROWS` or `STUCK_COLUMNS`) and nothing else. Proof:
+    `tests/site/stuck-boxes.spec.ts` finds every box that sticks under the bar by its computed style alone, on every
+    page of the build (of a folder of more than ten pages, its first and its last), at 1280 by 700, 768 by 700 and 390
+    by 844px at the page's end, and fails on any part drawn above the bar's foot, a link drawn in part, a hidden box or a
+    row not whole, so that no box of the kind is left out; it walks the columns of About, For agents, the Galleries page
+    and the Licence with Tab and back up with Shift+Tab (no link of a stuck box drawn in part at any stop), presses their
+    actions, takes their pages to the end by End, Page Down and a wheel with a column's link focused, and presses every
+    pill of the section tracks at the end in the low windows, and reads a focused link's ring whole at a decision page's
+    end.
     `tests/site/contents-column-at-the-end.spec.ts` and `tests/site/scrollspy-row-at-the-end.spec.ts` read the columns
     and the band against the bar at the end, and `components/stuck-contents.test.ts` holds the cut and the room.
 

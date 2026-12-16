@@ -451,11 +451,12 @@ test('scrolls the page back for a column’s link that takes the focus partly be
   expect(scrolls).toEqual([-34])
 })
 
-// protects=a column's link that takes the focus at the bar's foot, its ring reaching behind the bar, is brought down until
-// the whole ring shows (the CodeRabbit CLI: a link at 64px or 63.5px under a bar of 0..64px kept its ring cut, since the
-// line alone stood in view); fails_when=the ring is left cut, or the page is not moved far enough for the ring;
-// no_claim=how far the browser scrolls, which the page's scroll padding says
-test('scrolls the page back for a column’s link at the bar’s foot whose focus ring reaches behind the bar', async () => {
+// protects=a column's link that takes the focus at the bar's foot, its ring reaching behind the bar, is brought down
+// with the line above it until both stand whole under the bar (the CodeRabbit CLI: a link at 64px or 63.5px under a bar of
+// 0..64px kept its ring cut, since the line alone stood in view); fails_when=the ring is left cut, or the page stops where
+// the line above crosses the bar's foot and the cut draws its foot alone; no_claim=how far the browser scrolls, which the
+// page's scroll padding says
+test('brings a column’s link at the bar’s foot down with the line above it, so that its focus ring shows whole', async () => {
   // Arrange
   topBar()
   const { links, moveTo } = blumesColumn()
@@ -491,13 +492,52 @@ test('scrolls the page back for a column’s link at the bar’s foot whose focu
   await new Promise((resolve) => requestAnimationFrame(resolve))
 
   // Assert
-  expect(scrolls).toEqual([-8, -8.5])
+  expect(scrolls).toEqual([-32, -32.5])
 })
 
-// protects=a column's link whose whole focus ring stands under the bar leaves the page where it is (DESIGN.md, "The
-// frame"); fails_when=the page scrolls for a link and ring that show whole; no_claim=a link behind the bar, which the
-// tests above read
-test('leaves the page where it is for a column’s link whose whole focus ring stands under the bar', async () => {
+// protects=a focused link whose ring stands whole under the bar while the line above it crosses the bar's foot is brought
+// down until that line stands whole under the bar (the CodeRabbit CLI: the cut, sparing the ring, drew the line's foot
+// alone, 4px of it, under the bar); fails_when=the page stays where the line above is drawn in part; no_claim=the frame
+// between the focus and the page's move
+test('brings a column’s link down when the line above it crosses the bar’s foot, so that no line is drawn in part', async () => {
+  // Arrange
+  topBar()
+  const { links, moveTo } = blumesColumn()
+  // Each link draws the site's focus mark: an outline of 2px, 2px off its box
+  for (const link of links) {
+    link.style.outlineStyle = 'solid'
+    link.style.outlineWidth = '2px'
+    link.style.outlineOffset = '2px'
+  }
+  const stop = installStuckContents(window)
+  onTestFinished(stop)
+  document.documentElement.style.scrollPaddingTop = '72px'
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty('scroll-padding-top')
+  })
+  const scrolls: number[] = []
+  const scrollBy = vi
+    .spyOn(window, 'scrollBy')
+    .mockImplementation((options?: ScrollToOptions | number) => {
+      scrolls.push(typeof options === 'number' ? options : (options?.top ?? 0))
+    })
+  onTestFinished(() => {
+    scrollBy.mockRestore()
+  })
+  moveTo(12)
+
+  // Act
+  links[1]?.focus()
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect(scrolls).toEqual([-28])
+})
+
+// protects=a column's link whose focus ring, and the line above it, stand whole under the bar leaves the page where it is
+// (DESIGN.md, "The frame"); fails_when=the page scrolls for a link that shows whole with all around it; no_claim=a link
+// behind the bar, which the tests above read
+test('leaves the page where it is for a column’s link whose focus ring and the line above it stand whole under the bar', async () => {
   // Arrange
   topBar()
   const { links, moveTo } = blumesColumn()
@@ -518,7 +558,7 @@ test('leaves the page where it is for a column’s link whose whole focus ring s
   onTestFinished(() => {
     scrollBy.mockRestore()
   })
-  moveTo(12)
+  moveTo(44)
 
   // Act
   links[1]?.focus()

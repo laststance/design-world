@@ -3383,7 +3383,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@firefox',
     ],
     'stuck-bars.spec.ts': ['@desktop', '@desktop'],
-    'stuck-boxes.spec.ts': Array.from({ length: 7 }, () => '@desktop'),
+    'stuck-boxes.spec.ts': Array.from({ length: 8 }, () => '@desktop'),
     'systems.spec.ts': ['@desktop'],
     'ten-foot-ui.spec.ts': [
       '@desktop',

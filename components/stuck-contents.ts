@@ -384,12 +384,42 @@ function judgeStuckBoxes(browserWindow: Window): boolean {
 }
 
 /**
- * Brings the focused line of a stuck box into view when it stands partly behind the bar: Firefox leaves a link that lies
- * inside the window where it is when the keyboard reaches it, and its `scrollIntoView` moves no page for a line of a
- * sticky box, so that a link at 45px under a bar of 0..64px was cut and the focus on it unseen (About at 1280x900). The
- * page is scrolled back by as much as the line lacks to stand at the page's scroll padding (the bar and 8px), its focus
- * ring whole under the bar, and so is a line that stands at the bar's foot while its ring reaches behind the bar: a
- * column that its container's end pushes up comes down with the page as far as that.
+ * Lists the tops of the lines of a stuck box that a focused line's ring reaches into from below: the line above it, where
+ * the lines stand with no gap between them (Blume's column, 40px apart), and the ring reaches 4px out of its line. The
+ * cut would draw such a line in part, whole lines being what it cuts, while it spares the ring.
+ * {@link revealFocusedLine} reads them.
+ *
+ * @param box - The stuck box that holds the focus.
+ * @param focused - The focused line.
+ * @param ringTop - Where the focused line's ring begins, in px from the window's top.
+ * @returns The top of each line the ring reaches into, none where a gap as deep as the ring stands above the line.
+ */
+function topsOfLinesInTheRing(
+  box: Element,
+  focused: Element,
+  ringTop: number,
+): number[] {
+  const top = focused.getBoundingClientRect().top
+  return [...box.querySelectorAll(BOX_LINES)]
+    .filter((line) => !line.contains(focused) && !focused.contains(line))
+    .map((line) => line.getBoundingClientRect())
+    .filter(
+      (place) =>
+        place.height > 0 &&
+        place.bottom > ringTop + PLACE_TOLERANCE_PX &&
+        place.top < top - PLACE_TOLERANCE_PX,
+    )
+    .map((place) => place.top)
+}
+
+/**
+ * Brings the focused line of a stuck box into view when it, its focus ring or a line its ring reaches into stands partly
+ * behind the bar: Firefox leaves a link that lies inside the window where it is when the keyboard reaches it, and its
+ * `scrollIntoView` moves no page for a line of a sticky box, so that a link at 45px under a bar of 0..64px was cut and
+ * the focus on it unseen (About at 1280x900). The page is scrolled back until the highest of them stands at the bar's
+ * foot, and the focused line at the page's scroll padding (the bar and 8px) at least: its ring whole, and the line above
+ * it whole under the bar, never its foot alone, which the cut would leave drawn while it spares the ring. A column that
+ * its container's end pushes up comes down with the page as far as that.
  *
  * {@link installStuckContents} calls it in the frame after the focus moves.
  *
@@ -398,18 +428,20 @@ function judgeStuckBoxes(browserWindow: Window): boolean {
 function revealFocusedLine(browserWindow: Window): void {
   const page = browserWindow.document
   const focused = page.activeElement
+  const box = focused?.closest(`${STUCK_COLUMNS}, ${STUCK_ROWS}`) ?? null
   // Only a line of a stuck box is brought into view: any other focus is the browser's own to place
-  if (
-    focused === null ||
-    focused.closest(`${STUCK_COLUMNS}, ${STUCK_ROWS}`) === null
-  ) {
+  if (focused === null || box === null) {
     return
   }
   const barFoot = barFootOf(page)
   const top = focused.getBoundingClientRect().top
-  const ring = ringOf(browserWindow, focused)
-  // A line whose focus ring stands at the bar's foot or below it is in view already
-  if (top - ring >= barFoot - PLACE_TOLERANCE_PX) {
+  const ringTop = top - ringOf(browserWindow, focused)
+  const shownFrom = Math.min(
+    ringTop,
+    ...topsOfLinesInTheRing(box, focused, ringTop),
+  )
+  // A line whose ring, and each line its ring reaches into, stand at the bar's foot or below it is in view already
+  if (shownFrom >= barFoot - PLACE_TOLERANCE_PX) {
     return
   }
   const scrollPadding =
@@ -417,7 +449,7 @@ function revealFocusedLine(browserWindow: Window): void {
       browserWindow.getComputedStyle(page.documentElement).scrollPaddingTop,
     ) || barFoot
   browserWindow.scrollBy({
-    top: top - Math.max(scrollPadding, barFoot + ring),
+    top: Math.min(shownFrom - barFoot, top - scrollPadding),
   })
 }
 

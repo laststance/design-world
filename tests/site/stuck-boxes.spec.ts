@@ -457,6 +457,45 @@ for (const address of COLUMN_PAGES) {
       },
     )
 
+    // protects=a reader who walks up the column "On this page" with Shift+Tab at the page's end sees each stop whole, its
+    // ring whole, and no link of a stuck box drawn in part (the CodeRabbit CLI: the cut, sparing a focused link's ring,
+    // drew the foot of the line above it under the bar); fails_when=a stop takes the focus cut or behind the bar, or a
+    // link of a stuck box is drawn in part once the page rests; no_claim=the frame between the focus and the page's move
+    test(
+      `a Shift+Tab walk up from Copy page reaches every stop of the column “On this page” whole, and leaves no link of a stuck box drawn in part: ${address} at ${String(width)}x${String(height)} (#1065)`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        await page.setViewportSize({ width, height })
+        await openAtTheEnd(page, address)
+        const stops = (await columnStops(page)).slice(0, -1).reverse()
+        // The reader is at Copy page, the column's last stop, at the page's end
+        await page
+          .locator('[data-blume-toc] [data-blume-copy-page]')
+          .evaluate((button) => {
+            // The button takes the focus without the page moving
+            if (button instanceof HTMLElement) {
+              button.focus({ preventScroll: true })
+            }
+          })
+        const walked: string[] = []
+
+        // Act
+        for (const stop of stops) {
+          await pressTab(page, 'back')
+          // The browser's scroll to the stop, the page's move for its ring and the frame of the cut end before it is read
+          await expect.poll(async () => focusSeen(page)).toBe(`${stop} whole`)
+          await expect
+            .poll(async () => (await page.evaluate(scanStuckBoxes)).faults)
+            .toEqual([])
+          walked.push(await focusSeen(page))
+        }
+
+        // Assert
+        expect(walked).toEqual(stops.map((stop) => `${stop} whole`))
+      },
+    )
+
     // protects=a focus on a link of the column stays on it when the page goes to its end, by any key or the wheel, and
     // never falls to the page's body (#1065: End dropped it to BODY, DESIGN.md "Focus never falls to the page body");
     // fails_when=End, Page Down or a wheel to the end leaves the focus on the body; no_claim=where the next Tab goes,
