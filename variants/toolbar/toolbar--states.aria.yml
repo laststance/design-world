@@ -39,7 +39,7 @@
     - button "Redo"
     - button "Share"
   - heading "Pressed (toggled on)" [level=2]
-  - paragraph: "Bold and Italic are on: a filled item with a bar under it. Underline is off. Space flips each."
+  - paragraph: "Bold and Italic are on: a filled item with a bar under it. Underline is off. Enter or Space flips each."
   - toolbar "Text style":
     - checkbox "Bold" [checked]
     - text: Bold

@@ -8,7 +8,7 @@
   </p>
 
   <section class="cell">
-    <h2 class="state">Without reading-flow</h2>
+    <h2 class="state">Without <span class="whole">reading-flow</span></h2>
     <div class="pic" aria-hidden="true">
       <div class="pcard">
         <span class="n">3</span><span class="nm">Fish</span>
@@ -37,7 +37,10 @@
   </section>
 
   <section class="cell">
-    <h2 class="state">With reading-flow: grid-rows</h2>
+    <h2 class="state">
+      With <span class="whole">reading-flow:</span>
+      <span class="whole">grid-rows</span>
+    </h2>
     <div class="pic" aria-hidden="true">
       <div class="pcard">
         <span class="n">1</span><span class="nm">Fish</span>
@@ -68,7 +71,10 @@
   <section class="cell">
     <h2 class="state">Try it in your browser</h2>
     <label class="pick"
-      ><input type="checkbox" id="rf-on" />Apply reading-flow: grid-rows</label
+      ><input type="checkbox" id="rf-on" /><span
+        >Apply <span class="whole">reading-flow:</span>
+        <span class="whole">grid-rows</span></span
+      ></label
     >
     <div class="live">
       <div class="card c-soup">
@@ -371,5 +377,12 @@
   .sp code.whole {
     white-space: nowrap;
     line-height: 1;
+  }
+  /* A CSS name that a heading or a label writes in words is a token too, held whole on its line (DESIGN.md, "A code
+     token stays whole on its line"): the stage's 342px broke the label's "grid-rows" at its hyphen, "grid-" over "rows"
+     (#1041). The label is a flex box, so its words and their names stand in one span, or each name would be an item of
+     its own */
+  .sp span.whole {
+    white-space: nowrap;
   }
 </style>

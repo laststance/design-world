@@ -410,7 +410,7 @@ test('the keyboard reaches the live upload from Play in one Tab, past the four c
 })
 
 // protects=a keyboard reader starts the live upload with Enter as with Space, sees the focus mark on its button, and a
-// second key cancels it (#1018, `v1-vl-700`: the button was a label of a hidden check box, which takes Space and no
+// second key cancels it (#1018, `v1-vl-700`: the button was a label of a hidden check box, which then took Space and no
 // Enter, on the very page that warns of a press with no answer); fails_when=Enter on Upload file leaves the bar at
 // Ready; no_claim=the run's timer, which the press tests hold
 test('Enter and Space on the live Upload file each start the upload with the focus mark on the button, and a second key cancels it', async ({

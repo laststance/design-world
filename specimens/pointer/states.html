@@ -262,6 +262,14 @@
     background: #0f0f0f;
     text-align: center;
     user-select: none;
+    /* A zone invites a drag ("Move", "Resize"), and WebKit starts a selection inside `user-select: none` unless the
+       element drags: a drag down past a zone selected its words and the note under it (#1038). The zone drags, and its
+       drag image is clear, so that a drag shows nothing and selects nothing in any engine (DESIGN.md, "A part of a
+       picture that invites a drag selects no words in any engine") */
+    -webkit-user-drag: element;
+  }
+  .sp .tg:-webkit-drag {
+    opacity: 0;
   }
   @media (hover: hover) {
     .sp .tg:hover {

@@ -82,16 +82,14 @@ async function pageTopOf(locator: Locator): Promise<number> {
 }
 
 /**
- * Finds the label that draws a cross: the press lands on the label, and the check box inside it takes no pointer.
+ * Finds the button that draws a cross, hidden or not, so that a cross is still found once its press has hidden it.
  *
  * @param page - The page.
  * @param name - The cross's name.
- * @returns The label.
+ * @returns The button.
  */
-function crossLabel(page: Page, name: string): Locator {
-  return page
-    .locator('label')
-    .filter({ has: page.getByRole('checkbox', { name, exact: true }) })
+function crossButton(page: Page, name: string): Locator {
+  return page.getByRole('button', { name, exact: true, includeHidden: true })
 }
 
 /** How a cross is drawn round its item's words, in px of the window. */
@@ -105,37 +103,34 @@ interface CrossDrawing {
 }
 
 /**
- * Reads, in the page, where a cross's painted parts stand against its item's words: the label that draws the cross,
- * its `::before`, and the check box inside it, each counted when it paints a ground (`background-color` that shows) or
- * an outline.
+ * Reads, in the page, where a cross's painted parts stand against its item's words: the button that draws the cross
+ * and its `::before`, each counted when it paints a ground (`background-color` that shows) or an outline.
  *
- * @param label - The label that draws the cross.
+ * @param cross - The button that draws the cross.
  * @param what - Which painted parts to read: the grounds (a hover disc) or the outlines (the keyboard's ring).
  * @returns The words' end, the painted parts' left edges and the hit area.
  */
 async function readCross(
-  label: Locator,
+  cross: Locator,
   what: 'grounds' | 'outlines',
 ): Promise<CrossDrawing> {
-  return label.evaluate((element, kind) => {
+  return cross.evaluate((element, kind) => {
     const item = element.parentElement
     const words = item?.querySelector('.t')
-    const labelBox = element.getBoundingClientRect()
-    // The parts of the cross that can paint: the label, a drawn ::before where its place in the label puts it, and the
-    // check box, which can draw a ring of its own
+    const crossBox = element.getBoundingClientRect()
+    // The parts of the cross that can paint: the button, and a drawn ::before where its place in the button puts it
     const partsOf = (): { box: DOMRect; style: CSSStyleDeclaration }[] => {
       const before = getComputedStyle(element, '::before')
-      const input = element.querySelector('input')
       const isBeforeDrawn =
         before.content !== 'none' && before.display !== 'none'
       return [
-        { box: labelBox, style: getComputedStyle(element) },
+        { box: crossBox, style: getComputedStyle(element) },
         ...(isBeforeDrawn
           ? [
               {
                 box: new DOMRect(
-                  labelBox.left + Number.parseFloat(before.left),
-                  labelBox.top + Number.parseFloat(before.top),
+                  crossBox.left + Number.parseFloat(before.left),
+                  crossBox.top + Number.parseFloat(before.top),
                   Number.parseFloat(before.width),
                   Number.parseFloat(before.height),
                 ),
@@ -143,14 +138,6 @@ async function readCross(
               },
             ]
           : []),
-        ...(input === null
-          ? []
-          : [
-              {
-                box: input.getBoundingClientRect(),
-                style: getComputedStyle(input),
-              },
-            ]),
       ]
     }
     // Where a part's painting starts: a ring reaches out by its offset and its width; a ground covers its box
@@ -179,7 +166,7 @@ async function readCross(
       paintedLefts: partsOf()
         .map(paintedLeftOf)
         .filter((left) => left !== null),
-      hit: { width: labelBox.width, height: labelBox.height },
+      hit: { width: crossBox.width, height: crossBox.height },
     }
   }, what)
 }
@@ -188,7 +175,7 @@ async function readCross(
 for (const { address, items, crosses, restore } of REMOVABLE_ROWS) {
   // A phone and a laptop
   for (const width of WIDTHS) {
-    test(`${restore} stays where it stood at ${String(width)}px while every one of the ${items} is removed and when they come back above it`, async ({
+    test(`${restore} stays where it stood at ${String(width)}px while every one of the ${items} is removed, and brings every one of them back above it`, async ({
       page,
     }) => {
       // Arrange
@@ -199,9 +186,12 @@ for (const { address, items, crosses, restore } of REMOVABLE_ROWS) {
       // Act
       // Each cross in turn, as a reader removes the whole row
       for (const cross of crosses) {
-        await crossLabel(page, cross).click()
+        await crossButton(page, cross).click()
       }
       const allRemoved = await pageTopOf(restoreButton)
+      const hiddenWhenRemoved = await Promise.all(
+        crosses.map(async (cross) => crossButton(page, cross).isHidden()),
+      )
       await restoreButton.click()
       const restored = await pageTopOf(restoreButton)
 
@@ -210,9 +200,11 @@ for (const { address, items, crosses, restore } of REMOVABLE_ROWS) {
         allRemoved: atRest,
         restored: atRest,
       })
-      await expect(
-        page.getByRole('checkbox', { name: crosses[0], exact: true }),
-      ).toBeVisible()
+      expect(hiddenWhenRemoved).toEqual(crosses.map(() => true))
+      // Every cross of the row is back, each with its item
+      for (const cross of crosses) {
+        await expect(crossButton(page, cross)).toBeVisible()
+      }
     })
   }
 
@@ -229,8 +221,8 @@ for (const { address, items, crosses, restore } of REMOVABLE_ROWS) {
     // Act
     // Each cross of the row
     for (const cross of crosses) {
-      await page.getByRole('checkbox', { name: cross, exact: true }).focus()
-      drawings.push(await readCross(crossLabel(page, cross), 'outlines'))
+      await crossButton(page, cross).focus()
+      drawings.push(await readCross(crossButton(page, cross), 'outlines'))
     }
 
     // Assert
@@ -260,8 +252,8 @@ for (const { address, items, crosses, restore } of REMOVABLE_ROWS) {
     // Act
     // Each cross of the row, under the pointer in turn
     for (const cross of crosses) {
-      await crossLabel(page, cross).hover()
-      drawings.push(await readCross(crossLabel(page, cross), 'grounds'))
+      await crossButton(page, cross).hover()
+      drawings.push(await readCross(crossButton(page, cross), 'grounds'))
     }
 
     // Assert
@@ -280,7 +272,7 @@ test(`a press of Enter in the token field's "Add a recipient" box keeps the page
   // Arrange
   await openSpecimen(page, TOKEN_PAGE, 1280)
   const box = page.getByRole('textbox', { name: 'Add a recipient' })
-  await crossLabel(page, 'Remove design@example.com').click()
+  await crossButton(page, 'Remove design@example.com').click()
   await box.fill('new@example.com')
   await page.evaluate(() => Reflect.set(window, 'beforeReturn', true))
   const loads: string[] = []
@@ -301,12 +293,7 @@ test(`a press of Enter in the token field's "Add a recipient" box keeps the page
   expect(loads).toEqual([])
   await expect(box).toBeFocused()
   await expect(box).toHaveValue('new@example.com')
-  await expect(
-    page.getByRole('checkbox', {
-      name: 'Remove design@example.com',
-      exact: true,
-    }),
-  ).toBeHidden()
+  await expect(crossButton(page, 'Remove design@example.com')).toBeHidden()
 })
 
 test(`a press of Enter in the token field's "Add a recipient" box inside the entry's stage keeps the specimen, the typed address and the focus in the box`, async ({

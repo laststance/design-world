@@ -4,14 +4,13 @@
   - list:
     - listitem: Invoice 1041 Design Q3 Quarterly planning workshop notes for the whole team
   - heading "Removable" [level=2]
-  - paragraph: "Press the cross or Space on it to remove only that tag: its place stays, dashed, so that nothing else moves. Restore brings them back."
+  - paragraph: "Press the cross, or Enter or Space on it, to remove only that tag: its place stays, dashed, so that nothing else moves. Restore brings them back."
   - text: Design
-  - checkbox "Remove design"
-  - text: Remove design Urgent
-  - checkbox "Remove urgent"
-  - text: Remove urgent Billing
-  - checkbox "Remove billing"
-  - text: Remove billing
+  - button "Remove design"
+  - text: Urgent
+  - button "Remove urgent"
+  - text: Billing
+  - button "Remove billing"
   - button "Restore tags"
   - heading "Linked" [level=2]
   - paragraph: A tag that opens the filtered list. Hover adds a fill and an underline; focus adds a ring. Tab to the first row for the real look.
