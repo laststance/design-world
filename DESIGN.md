@@ -221,8 +221,9 @@ time out instead of taking its token.
     row not whole, so that no box of the kind is left out; it walks the columns of About, For agents, the Galleries page
     and the Licence with Tab and back up with Shift+Tab (no link of a stuck box drawn in part at any stop), presses their
     actions, takes their pages to the end by End, Page Down and a wheel with a column's link focused, and presses every
-    pill of the section tracks at the end in the low windows, and reads a focused link's ring whole at a decision page's
-    end.
+    pill of the section tracks at the end in the low windows, presses the middle of each pager card's title at the end of
+    every exhibition, system and decision at 768 by 700px with a mouse (the held row covers none of it, #1118), and
+    reads a focused link's ring whole at a decision page's end.
     `tests/site/contents-column-at-the-end.spec.ts` and `tests/site/scrollspy-row-at-the-end.spec.ts` read the columns
     and the band against the bar at the end, and `components/stuck-contents.test.ts` holds the cut and the room.
 
