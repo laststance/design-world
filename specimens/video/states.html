@@ -475,11 +475,34 @@
     justify-content: space-between;
     gap: 8px;
   }
+  /* The time stands on one line and each button keeps the room of its words, both of them in the live player's (Pause
+     and Play, Mute and Unmute): squeezed, the time broke "0:48 of" over "2:00" in the stage's 342px (#1059) */
   .sp .time {
-    min-width: 0;
+    flex: none;
     font-size: 0.875rem;
     color: #d4d4d4;
     text-align: center;
+    white-space: nowrap;
+  }
+  .sp .row .btn {
+    flex: none;
+  }
+  /* A player too narrow for the row's words at full size sets its buttons in smaller words with less padding, still
+     44px tall, and its controls nearer its edges, so that the time and both buttons keep one row */
+  .sp .vid {
+    container-type: inline-size;
+  }
+  @container (max-width: 19rem) {
+    .sp .ctrls {
+      padding: 12px 8px;
+    }
+    .sp .row {
+      gap: 6px;
+    }
+    .sp .row .btn {
+      padding: 0 12px;
+      font-size: 0.875rem;
+    }
   }
   .sp .bar {
     height: 6px;
