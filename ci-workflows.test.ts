@@ -3392,7 +3392,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'ten-foot-ui.spec.ts': [
       '@desktop',
       '@chromium',
-      ...Array.from({ length: 5 }, () => '@desktop'),
+      ...Array.from({ length: 6 }, () => '@desktop'),
     ],
     'text-scramble.spec.ts': ['@desktop'],
     'the-three-dots.spec.ts': ['@chromium'],
