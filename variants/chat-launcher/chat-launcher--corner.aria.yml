@@ -1,6 +1,7 @@
 - main:
   - heading "Rest" [level=2]
   - button "Chat with Help desk"
+  - paragraph: "Press the launcher, or Enter or Space on it: the window opens above it and the launcher turns into its close button, Close chat. Pick a question in the window to see the Help desk's answer. Escape, a press outside or the launcher again closes it. The other frames are pictures of its states."
   - heading "Hover (held)" [level=2]
   - button "Chat with Help desk, hover held"
   - heading "Focus (held)" [level=2]
@@ -18,17 +19,7 @@
   - button "Chat with Help desk, closed" [disabled]
   - paragraph: Disabled, and the reason is written beside it.
   - heading "Open" [level=2]
-  - region "Help desk":
-    - heading "Help desk" [level=3]
-    - paragraph: We reply in a few minutes.
-    - list:
-      - listitem: Hello! How can we help today?
-      - listitem: My export will not start.
-    - text: Message
-    - textbox "Message"
-    - button "Send"
-  - button "Close chat"
-  - paragraph: The launcher becomes the close button, and its name changes with it. Escape closes the window and puts the focus back on the launcher.
+  - paragraph: A picture of the window that the launcher in Rest opens. There the launcher becomes the close button and its name changes with it, and Escape closes the window and puts the focus back on the launcher.
   - heading "Desktop and phone" [level=2]
   - paragraph: "Desktop: bottom right, 16 px in"
   - button "Chat with Help desk, desktop"
@@ -36,4 +27,4 @@
   - button "Chat with Help desk, phone"
   - button "Add to basket"
   - paragraph: "Wrong: it covers the page's button"
-  - paragraph: On a phone the launcher keeps clear of the bottom button and the home indicator. The last frame is a picture of the mistake.
+  - paragraph: On a phone the launcher keeps clear of the bottom button and the home indicator. The last frame shows the mistake.

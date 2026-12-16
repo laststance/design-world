@@ -722,13 +722,7 @@ const KEY_STATES: Readonly<Record<Layout, readonly string[]>> = {
     'Hover and focus',
     'Same width',
   ],
-  'notch-island': [
-    'Playing',
-    'Waiting for you',
-    'Stopped',
-    'Idle',
-    'Hover and focus',
-  ],
+  'notch-island': ['Playing', 'Waiting for you', 'Stopped', 'Idle', 'Open'],
   'overflow-fold': [
     'Folded',
     'Fanned out',
@@ -1007,7 +1001,7 @@ test('the key of each layout draws what a hover, the keyboard or an open popup b
   expect(found).toEqual({
     'ring words': ['Words open'],
     'stop name': ['Hover and focus'],
-    'island panel': ['Hover and focus'],
+    'island panel': ['Open'],
     fan: ['Fanned out'],
   })
 })

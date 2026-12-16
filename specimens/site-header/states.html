@@ -33,8 +33,8 @@
         The first Tab stop shows in a row of its own above the logo and moves
         focus to the main content.
       </p>
-      <div class="bar">
-        <a inert class="skip is-focus" href="#sp-top">Skip to content</a>
+      <div inert class="bar held">
+        <a class="skip is-focus" href="#sp-top">Skip to content</a>
         <a class="logo" href="#sp-top">Tallybox</a>
         <nav aria-label="Main, skip link">
           <ul>
@@ -51,20 +51,20 @@
     <section class="cell wide">
       <h2 class="state">Link hover and focus (held on)</h2>
       <p class="note">
-        Invoices is hovered, Tasks has focus. Hover adds a fill and an
+        Invoices is hovered, Projects has focus. Hover adds a fill and an
         underline; focus adds a ring.
       </p>
-      <div class="bar">
+      <div inert class="bar held">
         <a class="logo" href="#sp-top">Tallybox</a>
         <nav aria-label="Main, held on">
           <ul>
-            <li><a href="#sp-top">Projects</a></li>
+            <li><a href="#sp-top" class="is-focus">Projects</a></li>
             <li>
-              <a inert href="#sp-top" aria-current="page" class="is-hover"
+              <a href="#sp-top" aria-current="page" class="is-hover"
                 >Invoices</a
               >
             </li>
-            <li><a inert href="#sp-top" class="is-focus">Tasks</a></li>
+            <li><a href="#sp-top">Tasks</a></li>
             <li><a href="#sp-top">Team</a></li>
             <li class="end"><a href="#sp-top">Search</a></li>
             <li><a href="#sp-top">Sign in</a></li>
@@ -99,8 +99,8 @@
     <section class="cell wide">
       <h2 class="state">Sticky</h2>
       <p class="note">
-        Scroll this preview: the strip stays at the top. Its scroll padding
-        keeps a focused row clear of it.
+        Scroll this preview: the strip stays at the top, and the rows pass under
+        it.
       </p>
       <div
         class="page"
@@ -396,6 +396,14 @@
   }
   .sp .bar .end {
     margin-left: auto;
+  }
+  /* A held strip is a picture that is never swiped, so on a phone its links take the stuck strip's room (below): the
+     logo and the two links its cell names stand whole in its view in a 342px stage (#1031) */
+  @media (width < 30rem) {
+    .sp .held a {
+      padding: 0 6px;
+      font-size: 0.875rem;
+    }
   }
   .sp .bar .skip {
     position: absolute;
