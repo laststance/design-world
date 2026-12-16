@@ -1126,17 +1126,22 @@ test.describe('busy results, Results', () => {
       // protects=a reduced-motion reader still sees that the list is loading; fails_when=the skeleton pulses or the rows fade
       // under reduce, or the skeleton is missing there; no_claim=the end state's look
       // Arrange
-      await openSpecimen(page, BUSY_PAGE)
+      await openSpecimenOnAHeldClock(page, BUSY_PAGE)
       await startFrames(page, { region: BUSY_PARTS.region })
 
       // Act
       await page.getByRole('button', { name: 'Load results' }).click()
+      // The first chunk arrives one tick after the press: one real row, four still to come, a state of one tick that a
+      // poll of the wall's clock missed on a loaded Mac (five bars, then three)
+      await letRowsArrive(page, 1, 1)
       await expect(
         page.locator('ul[aria-label="Search results"] [data-skeleton]'),
       ).toHaveCount(4)
+      // The clock runs the four chunks that are still to come, and the request ends one tick after the last
+      await letRowsArrive(page, 2, 5)
+      await turnThePageClock(page, ROW_TICK_MS)
       await expect(page.locator('[data-busy-status]')).toHaveText(
         'Loaded 5 results.',
-        { timeout: 8000 },
       )
       const frames = await stopFrames(page)
 

@@ -1174,7 +1174,9 @@ no-preference`.
   "Copied!", a loop's phase) is read in the task that brings it, where its fades end (each fade's last keyframe: WebKit
   draws an icon back where it started when another transition is finished), or on a clock held from before the page
   opens (`page.clock.install` and `holdThePageClock` before `goto`: a specimen then shows only once the clock is turned past
-  React's Suspense reveal, 304 ms, `found-overlays.spec.ts`); a sampler of frames also reads at each change of the
+  React's Suspense reveal, 304 ms, `found-overlays.spec.ts`, turned until it shows and never a number of turns, since the
+  island's code comes on the wall's time: sixty turns ran in a third of a second on a loaded Mac before the take-over's
+  island had run, #1069); a sampler of frames also reads at each change of the
   markup, which no stall skips, and proves its reach by the states it saw, never by a count of frames (the walk's press
   watch by the words of the controls its first counted look found and a look after the last picture, `press.spec.ts`:
   a sum of over 50 looks read 28, one look of the area index's 28 controls, on a loaded runner, #749); a recorder of

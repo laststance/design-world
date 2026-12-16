@@ -27,28 +27,59 @@ const LIVE_AREA_ADDRESSES = [
 ].toSorted()
 
 /**
- * Reads, in the page, where the shade and the give of a pressed element are going: the last value of the `filter` of
- * the element and of the `scale` of what is on it among the transitions that run. A held press may leave `:active`
- * sooner in one engine than in another, so the test reads the targets and not the value at one moment.
+ * Notes, in the press's own task, where the shade and the give of a press on an element are going: the last value of
+ * the `filter` of the element and of the `scale` of what is on it among the transitions that the press starts.
  *
- * @param element - The pressed element.
- * @returns The target of the shade and of the give; `undefined` for one that no transition runs to.
+ * A transition of the press lasts 150 ms and leaves the page's animations once it ends, and WebKit on a Mac ends a held
+ * press's `:active` some 200 ms in, so a read made once the press has come back finds nothing when a loaded machine is
+ * slower than that. In the `mousedown` itself the three engines already match `:active`, and asking for the animations
+ * there starts the transitions, so the note does not wait on the machine (measured in Chromium, Firefox and WebKit).
+ *
+ * @param element - The element that the test presses next.
+ *
+ * @example
+ * ```ts
+ * await notePressTargetsOf(row)
+ * await page.mouse.down()
+ * await notedPressTargets(page) // => { shade: 'brightness(0.82)', give: '0.96' }
+ * ```
  */
-function pressTargetsOf(element: Element): {
-  shade: string | undefined
-  give: string | undefined
-} {
-  const keyframes = element
-    .getAnimations({ subtree: true })
-    .flatMap((run) =>
-      run.effect instanceof KeyframeEffect ? run.effect.getKeyframes() : [],
+async function notePressTargetsOf(element: Locator): Promise<void> {
+  await element.evaluate((pressed) => {
+    pressed.addEventListener(
+      'mousedown',
+      () => {
+        const keyframes = pressed
+          .getAnimations({ subtree: true })
+          .flatMap((run) =>
+            run.effect instanceof KeyframeEffect
+              ? run.effect.getKeyframes()
+              : [],
+          )
+        const last = (property: string): string | undefined =>
+          keyframes
+            .map((keyframe) => keyframe[property])
+            .filter((value): value is string => typeof value === 'string')
+            .at(-1)
+        Reflect.set(window, 'notedPressTargets', {
+          shade: last('filter'),
+          give: last('scale'),
+        })
+      },
+      { capture: true, once: true },
     )
-  const last = (property: string): string | undefined =>
-    keyframes
-      .map((keyframe) => keyframe[property])
-      .filter((value): value is string => typeof value === 'string')
-      .at(-1)
-  return { shade: last('filter'), give: last('scale') }
+  })
+}
+
+/**
+ * Reads what {@link notePressTargetsOf} noted at the press.
+ *
+ * @param page - The page whose element was pressed.
+ * @returns The target of the shade and of the give, `undefined` for one that no transition ran to; `undefined` whole
+ *   before the press.
+ */
+async function notedPressTargets(page: Page): Promise<unknown> {
+  return page.evaluate((): unknown => Reflect.get(window, 'notedPressTargets'))
 }
 
 /** The three descriptions the dialog offers before a word is typed (`SEARCH_EXAMPLES` of components/search-dialog.ts). */
@@ -1578,15 +1609,16 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     if (rowBox === null) {
       throw new Error('the second result has no box')
     }
+    await notePressTargetsOf(row)
 
     // Act
     await page.mouse.move(rowBox.x + 40, rowBox.y + 10)
     await page.mouse.down()
 
     // Assert
-    // The press starts a transition to the shade and the give; the engines differ in how long a held press stays :active
+    // The press starts a transition to the shade and the give, noted in the press's own task
     await expect
-      .poll(async () => row.evaluate(pressTargetsOf))
+      .poll(async () => notedPressTargets(page))
       .toEqual({ shade: 'brightness(0.82)', give: '0.96' })
     // Away from the row before the release, so that the press leaves nothing opened
     await page.mouse.move(5, 5)
@@ -1616,14 +1648,16 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     if (areaBox === null) {
       throw new Error('the first area has no box')
     }
+    await notePressTargetsOf(area)
 
     // Act
     await page.mouse.move(areaBox.x + 20, areaBox.y + 10)
     await page.mouse.down()
 
     // Assert
+    // The press starts a transition to the shade and the give, noted in the press's own task
     await expect
-      .poll(async () => area.evaluate(pressTargetsOf))
+      .poll(async () => notedPressTargets(page))
       .toEqual({ shade: 'brightness(0.82)', give: '0.96' })
     expect(resting.shade).toBe('none')
     expect(resting.transition).toContain('background-color')
