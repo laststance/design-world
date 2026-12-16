@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 import { touchEventHold } from './touch-gesture.ts'
 
@@ -615,7 +616,11 @@ test.describe('the action list, Project actions', () => {
     page,
   }) => {
     // Arrange
+    // Syncing lasts a timer of 1500 ms, which the test holds from before the press, so that the second press lands in
+    // it: on the wall's clock a stall could pass the work before it (#1081)
+    await page.clock.install()
     await openSpecimen(page, PAGES.actionList)
+    await holdThePageClock(page)
 
     // Act
     await page.getByRole('button', { name: /^Sync now/u }).click()
@@ -623,6 +628,7 @@ test.describe('the action list, Project actions', () => {
     await expect(working).toHaveAttribute('aria-busy', 'true')
     await working.click()
     await expect(statusLine(page)).toContainText('Already syncing.')
+    await turnThePageClock(page, 1500)
 
     // Assert
     await expect(

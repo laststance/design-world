@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 import { touchEventSwipe } from './touch-gesture.ts'
 
@@ -520,6 +521,9 @@ test.describe('the confirmation dialog', () => {
     page,
   }) => {
     // Arrange
+    // Deleting lasts a timer of 1200 ms, which the test holds from before the press: on the wall's clock a stall and a gap
+    // of an expect's looks could pass it (#1081)
+    await page.clock.install()
     await openSpecimen(page, CONFIRM_PAGE)
     const opener = page.getByRole('button', { name: 'Delete project' })
     await opener.click()
@@ -529,6 +533,8 @@ test.describe('the confirmation dialog', () => {
     const field = dialog.getByRole('textbox', {
       name: 'Type harbor-notes to confirm',
     })
+    await expect(field).toBeVisible()
+    await holdThePageClock(page)
 
     // Act
     await field.fill('wrong')
@@ -550,6 +556,12 @@ test.describe('the confirmation dialog', () => {
     await expect(dialog).toContainText(
       'Deleting the project. This takes a moment.',
     )
+    await turnThePageClock(page, 1200)
+    // The dialog leaves by Base UI's exit, which waits for frames of the held clock: a frame at a time until it is gone,
+    // bounded by the test's limit alone (#1069)
+    while (await dialog.isVisible()) {
+      await turnThePageClock(page, 16)
+    }
     await expect(dialog).toBeHidden({ timeout: WORK_WAIT_MS })
     await expect(opener).toBeFocused()
     await expect(pageStatus(page)).toContainText('Harbor Notes was deleted.')
