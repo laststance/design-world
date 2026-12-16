@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 import { touchEventHold } from './touch-gesture.ts'
 
@@ -1044,7 +1045,10 @@ test.describe('the app shortcut, Home screen', () => {
       page,
     }) => {
       // Arrange
+      // The long press is a timer of the page: the finger's hold is a turn of the page's held clock (#1113)
+      await page.clock.install()
       await openSpecimen(page, `${PAGES.appShortcut}${CLOSED}`)
+      await holdThePageClock(page)
       const beacon = page.getByRole('button', { name: /Beacon/u })
       const box = await beacon.boundingBox()
       const point = {
@@ -1069,7 +1073,10 @@ test.describe('the app shortcut, Home screen', () => {
       page,
     }) => {
       // Arrange
+      // The long press is a timer of the page: the finger's hold is a turn of the page's held clock (#1113)
+      await page.clock.install()
       await openSpecimen(page, `${PAGES.appShortcut}${CLOSED}`)
+      await holdThePageClock(page)
       const beacon = page.getByRole('button', { name: /Beacon/u })
       const box = await beacon.boundingBox()
       const x = (box?.x ?? 0) + (box?.width ?? 0) / 2

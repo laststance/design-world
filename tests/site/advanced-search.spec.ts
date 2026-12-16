@@ -8,6 +8,16 @@ import { pressTab, pressTabToControl } from './tab-key.ts'
 /** The page of the advanced search specimen, which the tests open on its own. */
 const SEARCH_PAGE = '/specimens/property-filter--form-and-query-line'
 
+/** The time between two keys of the tests that type key by key: a key every 50 ms. */
+const KEY_GAP_MS = 50
+
+/**
+ * How long the form waits, once a field or the line stands still, before it searches or the line says why it cannot be
+ * read: `SEARCH_DELAY_MS` of the specimen (`specimens/property-filter/search-state.ts`, 400 ms), and a turn of the clock
+ * a little past it.
+ */
+const SEARCH_WAIT_MS = 450
+
 /**
  * Opens the specimen and waits until its island has run. The specimen starts on its example.
  *
@@ -476,7 +486,11 @@ test("typing a bracket and a quote key by key, 50 ms a key, puts no sentence int
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
+  // The line says why it cannot be read once it has stood still for a while, a timer of the page: the keys come 50 ms
+  // apart on the page's held clock, so that no pause of a loaded machine between two keys reads as a still line (#1113)
+  await page.clock.install()
   await openEmptySearch(page)
+  await holdThePageClock(page)
   await page.evaluate(() => {
     const sentencesSaid: string[] = []
     Reflect.set(window, 'sentencesSaid', sentencesSaid)
@@ -497,14 +511,19 @@ test("typing a bracket and a quote key by key, 50 ms a key, puts no sentence int
   })
 
   // Act
-  await lineOf(page).pressSequentially('(button OR link) "focus ring"', {
-    delay: 50,
-  })
+  await lineOf(page).focus()
+  // A key every 50 ms of the page's clock
+  for (const character of '(button OR link) "focus ring"') {
+    await page.keyboard.type(character)
+    await turnThePageClock(page, KEY_GAP_MS)
+  }
   const saidWhileTyping: unknown = await page.evaluate(() =>
     Reflect.get(window, 'sentencesSaid'),
   )
   await lineOf(page).fill('design (button')
   await lineOf(page).press('Enter')
+  // The line left open stands still past the search's wait
+  await turnThePageClock(page, SEARCH_WAIT_MS)
 
   // Assert
   // "A bracket is never closed" stood in the region from the first key until the bracket closed (#543)
@@ -848,7 +867,11 @@ test('a burst of typing inside the wait is one search: the live region stays qui
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
+  // The search waits for the form to settle, a timer of the page: the keys come 50 ms apart on the page's held clock, so
+  // that no pause of a loaded machine between two keys reads as a settled form and asks a search of its own (#1113)
+  await page.clock.install()
   await openEmptySearch(page)
+  await holdThePageClock(page)
   await expect(page.getByRole('status')).toHaveText(
     'No filters are applied. Fill a field to search 40 posts.',
   )
@@ -871,11 +894,17 @@ test('a burst of typing inside the wait is one search: the live region stays qui
   })
 
   // Act
-  await fieldOf(page, 'All of these words').pressSequentially('form', {
-    delay: 50,
-  })
+  await fieldOf(page, 'All of these words').focus()
+  // A key every 50 ms of the page's clock, all of them inside the search's wait
+  for (const character of 'form') {
+    await page.keyboard.type(character)
+    await turnThePageClock(page, KEY_GAP_MS)
+  }
+  // The form settles a wait after the last key, and the search answers
+  await turnThePageClock(page, SEARCH_WAIT_MS)
   await expect(page.getByRole('status')).toHaveText('1 result.')
-  await page.waitForTimeout(600)
+  // Longer than a wait again, and nothing more is said
+  await turnThePageClock(page, 600)
 
   // Assert
   expect(
