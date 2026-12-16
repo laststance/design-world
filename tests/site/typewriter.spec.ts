@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { holdThePageClock, turnThePageClock } from './page-clock.ts'
+import { openOnAHeldClock } from './held-clock-opening.ts'
+import {
+  holdThePageClock,
+  turnThePageClock,
+  walkThePageClock,
+} from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Typewriter specimen, which the tests open on its own. */
@@ -12,6 +17,21 @@ const FIRST_LINE = 'Plan the week in one place.'
 
 /** The last line, which stays on show once it is typed. */
 const LAST_LINE = 'Ship it before Friday.'
+
+/** How long a finished line rests whole before it is deleted: `REST_MS` (1.6 s) of the specimen's model. */
+const REST_MS = 1_600
+
+/** The second line, which the typewriter types in the place of the first. */
+const SECOND_LINE = 'Share the list with the whole crew.'
+
+/**
+ * How long a walk of the page's clock runs from the first line's deleting into the rest of the second line, whole: the
+ * 26 characters left at `DELETING_MS` (35 ms) of the specimen's model, the empty line's `GAP_MS` (450 ms), which ends
+ * with the second line's first character, and its other 34 characters at `TYPING_MS` (70 ms) come to 3,740 ms, and the
+ * whole line rests `REST_MS` (1.6 s), to 5,340 ms. A walk lands each step a millisecond or so after its time (walks of
+ * 1.2 to 7.5 s in three engines), so 4.5 s stands some 700 ms after the line is whole and 800 ms before its deleting.
+ */
+const DELETE_TO_SECOND_LINE_MS = 4_500
 
 /**
  * Opens the specimen and waits until its island has run.
@@ -256,7 +276,9 @@ test('Skip to end shows the last line whole at once and keeps the focus, and Rep
   // Arrange
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 800 })
-  await openTypewriter(page)
+  // Replay rests on an empty line for 450 ms before it types: held from before the page opens, the clock stands on that
+  // line while it is read (#1113)
+  await openOnAHeldClock(page, TYPEWRITER_PAGE)
   const skip = page.getByRole('button', { name: 'Skip to end' })
 
   // Act
@@ -288,21 +310,26 @@ test('a finished line rests, is deleted, and the next line is typed in its place
   // Arrange
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 800 })
-  await openTypewriter(page)
+  // The rest, the deleting (under a second) and the gap are timers of the page: the clock is held from before the page
+  // opens and turned through each, so that every state is read while it stands however slow the machine (#1113)
+  await openOnAHeldClock(page, TYPEWRITER_PAGE)
 
   // Act
-  await expect(typedText(page)).toHaveText(FIRST_LINE, { timeout: 4000 })
+  // The line is read the moment it is whole, so its characters are turned one at a time to that moment
+  await typeUntil(page, FIRST_LINE.length)
+  await expect(typedText(page)).toHaveText(FIRST_LINE)
   const whenWhole = await stateName(page).textContent()
-  await expect(stateName(page)).toHaveText('Deleting', { timeout: 3000 })
+  // The whole line rests 1.6 s, and the deleting begins
+  await turnThePageClock(page, REST_MS + 50)
+  await expect(stateName(page)).toHaveText('Deleting')
+  // The deleting, the empty line's rest and the second line's typing, a chain of the page's timers walked in one call
+  // into the rest of the second line
+  await walkThePageClock(page, DELETE_TO_SECOND_LINE_MS)
 
   // Assert
   expect(whenWhole).toBe('Caret at rest')
-  await expect(page.locator('[data-effect-detail]')).toHaveText('Line 2 of 3', {
-    timeout: 4000,
-  })
-  await expect
-    .poll(async () => (await typedText(page).textContent())?.startsWith('S'))
-    .toBe(true)
+  await expect(page.locator('[data-effect-detail]')).toHaveText('Line 2 of 3')
+  await expect(typedText(page)).toHaveText(SECOND_LINE)
 })
 
 test('a reader who asked for less motion gets the first line whole with a steady caret, nothing typed, and the controls off', async ({
@@ -493,7 +520,9 @@ test.describe('with a touch screen', () => {
   test('a finger taps Pause, Skip to end and Replay', async ({ page }) => {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await openTypewriter(page)
+    // Replay rests on an empty line for 450 ms before it types: held from before the page opens, the clock stands on that
+    // line while it is read (#1113)
+    await openOnAHeldClock(page, TYPEWRITER_PAGE)
 
     // Act
     await page.getByRole('button', { name: 'Pause' }).tap()

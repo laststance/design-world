@@ -587,6 +587,9 @@ test('the palette menu opens inside the page with a ramp of five swatches on eac
   await expect(trigger).toBeFocused()
 })
 
+// protects=the palette menu by keyboard: Enter opens it on its first row, two Downs and Enter choose Greys, and Escape
+// shuts the menu with the focus on its button; fails_when=the menu's first row does not show, the arrows or Enter
+// choose nothing, or Escape leaves the menu open; no_claim=the donut's colours
 test('the palette menu by keyboard: Enter opens it, the arrow keys move through its rows, Enter chooses, and Escape shuts it', async ({
   page,
 }) => {
@@ -597,16 +600,25 @@ test('the palette menu by keyboard: Enter opens it, the arrow keys move through 
   // Act
   await trigger.focus()
   await page.keyboard.press('Enter')
+  // The menu shows its first row; the arrow keys and Enter are the menu's own, heard where the focus is inside it, and
+  // Base UI moves the focus to that row a frame after the menu shows: keys sent before that frame reach the trigger
   await expect(page.getByRole('menuitemradio', { name: 'Auto' })).toBeVisible()
+  await expect(page.getByRole('menuitemradio', { name: 'Auto' })).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
-  const afterChoosing = await page.getByRole('status').textContent()
+  // Two rows down from Auto stands Greys, the palette that Enter chooses; the line says so once the page has answered
+  await expect(page.getByRole('status')).toHaveText(/^Palette: Greys\./u)
+  // The chosen row closes the menu, and Base UI gives the focus back to the button once the menu has gone
+  await expect(trigger).toBeFocused()
   await page.keyboard.press('Enter')
+  // The menu shows again, and Escape is the menu's own too: it waits for the focus that the menu moves to its first row
+  await expect(page.getByRole('menuitemradio', { name: 'Auto' })).toBeVisible()
+  await expect(page.getByRole('menuitemradio', { name: 'Auto' })).toBeFocused()
   await page.keyboard.press('Escape')
 
   // Assert
-  expect(afterChoosing).toContain('Palette:')
+  await expect(page.getByRole('status')).toHaveText(/^Palette: Greys\./u)
   await expect(page.getByRole('menuitemradio', { name: 'Auto' })).toHaveCount(0)
   await expect(trigger).toBeFocused()
 })

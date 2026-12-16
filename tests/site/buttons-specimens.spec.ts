@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The specimens this file operates: the copy button, which needs script, and the native controls of the static ones. */
@@ -34,6 +35,12 @@ async function openSpecimen(page: Page, address: string): Promise<void> {
   await page.goto(address)
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
 }
+
+/** How long a copy button shows its copying phase at the least, and a turn of the clock past it: {@link COPYING_MINIMUM_MS} (400 ms) of the specimen's model. */
+const COPYING_MS = 450
+
+/** How long Copied stays before the button goes back to idle, and a turn of the clock past it: the model's 2 s. */
+const COPIED_MS = 2_100
 
 /** The Blink settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. */
 const TOUCH_SCREEN = {
@@ -163,7 +170,11 @@ test('pressing the icon copy button by mouse puts the command on the clipboard, 
   page,
 }) => {
   // Arrange
+  // The copying phase (400 ms at least) and the time Copied stays (2 s) are timers of the page: held, the clock stands in
+  // each phase while it is read, however slow the machine (#1113)
+  await page.clock.install()
   await openSpecimen(page, COPY_PAGE)
+  await holdThePageClock(page)
   const button = page.getByRole('button', { name: 'Copy install command' })
   const result = page.getByRole('status').first()
 
@@ -173,14 +184,14 @@ test('pressing the icon copy button by mouse puts the command on the clipboard, 
   // Assert
   await expect(button).toHaveAttribute('data-phase', 'copying')
   await expect(button).toHaveAttribute('aria-busy', 'true')
+  await turnThePageClock(page, COPYING_MS)
   await expect(button).toHaveAttribute('data-phase', 'copied')
   await expect(result).toHaveText(
     'Copied the install command to the clipboard.',
   )
   expect(await clipboardText(page)).toBe(INSTALL_COMMAND)
-  await expect(button).toHaveAttribute('data-phase', 'idle', {
-    timeout: 5_000,
-  })
+  await turnThePageClock(page, COPIED_MS)
+  await expect(button).toHaveAttribute('data-phase', 'idle')
   await expect(result).toHaveText('')
 })
 
@@ -188,7 +199,10 @@ test('the labelled copy button keeps its width and its place while its words cha
   page,
 }) => {
   // Arrange
+  // The copying phase is a timer of the page (400 ms at least): held, the clock stands in it while it is measured (#1113)
+  await page.clock.install()
   await openSpecimen(page, COPY_PAGE)
+  await holdThePageClock(page)
   const button = page
     .getByRole('region', { name: 'Link field, button with words' })
     .getByRole('button')
@@ -198,6 +212,7 @@ test('the labelled copy button keeps its width and its place while its words cha
   await button.click()
   await expect(button).toHaveText('Copying…')
   const whileCopying = await button.boundingBox()
+  await turnThePageClock(page, COPYING_MS)
   await expect(button).toHaveText('Copied')
   const whenCopied = await button.boundingBox()
 
