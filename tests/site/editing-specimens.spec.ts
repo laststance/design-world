@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import { holdFilePickers } from './file-pickers.ts'
 import { measureHitAreas } from './hit-area.ts'
+import { pageHasAnswered } from './page-clock.ts'
 
 /** The pages of the five specimens of this file, which the tests open on their own. */
 const PAGES = {
@@ -584,6 +585,8 @@ test.describe('the image well, Profile picture', () => {
           }),
         )
     })
+    // The read waits for the page's answer to the dragenter it dispatched: whether the well lit up (#1081)
+    await pageHasAnswered(page)
     const textLitIt = await well.getAttribute('data-over')
     await page.evaluate(async () => {
       const canvas = document.createElement('canvas')
@@ -622,6 +625,8 @@ test.describe('the image well, Profile picture', () => {
     // Act
     await startDrag(page, { name: 'notes.pdf', type: 'application/pdf' })
     await dropOnWell(page)
+    // The read waits for the page's answer to the drop it dispatched: the words the field is described by (#1081)
+    await pageHasAnswered(page)
     const input = page.getByLabel(/^Profile picture/u)
     const describedBy = await input.getAttribute('aria-describedby')
 

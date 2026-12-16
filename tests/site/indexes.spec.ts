@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import { AREA_IDS, AREA_LABELS } from '../../lib/schemas.ts'
 
 import { entryStates } from './content-state.ts'
+import { pageHasAnswered } from './page-clock.ts'
 import { swappedIn } from './page-swap.ts'
 
 /** The entries as their files describe them, by area: the build shows every one. */
@@ -375,6 +376,8 @@ test('a row that rises under the pointer stays under it: a press on its lower ed
 
   // Act
   await page.mouse.move(x + width / 2, y + height - 1)
+  // The film starts once the page has answered the move: the row under the pointer as it rises (#1081)
+  await pageHasAnswered(page)
   const rowsUnderPointer: (string | undefined)[] = []
   // While the row rises, and after it has
   for (let look = 0; look < 12; look += 1) {

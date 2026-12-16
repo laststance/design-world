@@ -212,6 +212,8 @@ test(
     const transitionsAfterHover = async (): Promise<string[]> => {
       await page.mouse.move(2, 2)
       await page.waitForTimeout(400)
+      // The listener goes on once the page has answered the move away (#1081)
+      await pageHasAnswered(page)
       const started = await link.evaluateHandle((element) => {
         const names: string[] = []
         element.addEventListener('transitionrun', (event) => {
@@ -243,9 +245,13 @@ test(
     // Act
     await page.mouse.move(2, 2)
     await page.waitForTimeout(400)
+    // The picture waits for the page's answer to the move away: the link at rest (#1081)
+    await pageHasAnswered(page)
     const rest = await page.screenshot({ clip })
     await page.mouse.move(box.x + 30, box.y + box.height / 2)
     await page.waitForTimeout(400)
+    // The picture waits for the page's answer to the move: the link under the pointer (#1081)
+    await pageHasAnswered(page)
     const hover = await page.screenshot({ clip })
     await page.mouse.down()
     await page.waitForTimeout(400)

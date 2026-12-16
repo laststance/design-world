@@ -3130,6 +3130,8 @@ test.describe(
       // Each result in turn: the pane shows its page, and its first line is read
       for (let index = 0; index < (await rows.count()); index += 1) {
         await rows.nth(index).hover()
+        // The read waits for the page's answer to the hover: the first line of the row's preview (#1081)
+        await pageHasAnswered(page)
         firstLines.push(
           (await dialog
             .locator('[data-blume-search-preview] [data-preview-line]')

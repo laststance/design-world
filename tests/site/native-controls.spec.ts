@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { pageHasAnswered } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -155,9 +156,13 @@ async function picturesOfAPress(
   const grip = await gripOf(control)
   await page.mouse.move(2, 2)
   await page.waitForTimeout(FEEDBACK_SETTLED_MS)
+  // The picture waits for the page's answer to the move away: the control at rest (#1081)
+  await pageHasAnswered(page)
   const rest = await control.screenshot()
   await page.mouse.move(grip.x, grip.y)
   await page.waitForTimeout(FEEDBACK_SETTLED_MS)
+  // The picture waits for the page's answer to the move: the control under the pointer (#1081)
+  await pageHasAnswered(page)
   const hover = await control.screenshot()
   await page.mouse.down()
   await page.waitForTimeout(FEEDBACK_SETTLED_MS)
@@ -170,6 +175,8 @@ async function picturesOfAPress(
   })
   await page.mouse.move(2, 2)
   await page.waitForTimeout(FEEDBACK_SETTLED_MS)
+  // The picture waits for the page's answer to the move away: the control at rest again (#1081)
+  await pageHasAnswered(page)
   const restAgain = await control.screenshot()
   return { rest, hover, press, restAgain }
 }
