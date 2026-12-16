@@ -10,16 +10,16 @@ is taken on, the step asks **what does this do for a person who is looking for a
 a "Purpose:" line, step 3 makes each choice the issue leaves open by it, step 5's template asks it of the pull request,
 step 6 lets a check leave only for it, and steps 4 and 7 make a review finding an issue only when it passes it.
 
-| Step | What                                                              | Who                                         |
-| ---- | ----------------------------------------------------------------- | ------------------------------------------- |
-| 1    | Spec: `/spec` files the issue                                     | The author                                  |
-| 2    | Plan: the plan reviews of the issue                               | The author                                  |
-| 3    | Implement: `/pstack:poteto-mode` builds the issue                 | The author                                  |
-| 4    | Review the local build                                            | The author, and one fresh subagent          |
-| 5    | Open the pull request: `/gstack-ship`, then `coderabbit-resolver` | The author; CI runs the checks              |
-| 6    | Merge, through the merge queue                                    | The author, once every check of CI is green |
-| 7    | Close every finding                                               | The author, in a pull request               |
-| 8    | Version: a round on the commit to be tagged, then tag             | The author, with `pnpm qa:release`          |
+| Step | What                                                  | Who                                         |
+| ---- | ----------------------------------------------------- | ------------------------------------------- |
+| 1    | Spec: `/spec` files the issue                         | The author                                  |
+| 2    | Plan: the plan reviews of the issue                   | The author                                  |
+| 3    | Implement: `/pstack:poteto-mode` builds the issue     | The author                                  |
+| 4    | Review the local build                                | The author, and one fresh subagent          |
+| 5    | Open the pull request: `/gstack-ship`                 | The author; CI runs the checks              |
+| 6    | Merge, through the merge queue                        | The author, once every check of CI is green |
+| 7    | Close every finding                                   | The author, in a pull request               |
+| 8    | Version: a round on the commit to be tagged, then tag | The author, with `pnpm qa:release`          |
 
 Every review reads a local build of the commit, never the deployed site. The owner, 2026-12-15:
 "VercelのCDN料金が40ドルを超えたので、Productionレビューは中止し、ローカルホストでのデザインレビューに着替えてください。"
@@ -41,9 +41,10 @@ that is open already and needs more work does not file a second issue: it goes o
 ## The chain of skills
 
 Each skill is a file: read `~/.claude/skills/<name>/SKILL.md` and the sections it tells you to read, and follow it. The
-Skill tool may not run it for you.
+Skill tool may not run it for you. One row is no skill: `coderabbit review` is the command of the CodeRabbit CLI
+(step 4, "The CodeRabbit CLI").
 
-| Skill                        | Step | When it runs                                                                                                                                                                 |
+| Skill or command             | Step | When it runs                                                                                                                                                                 |
 | ---------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/spec`                      | 1    | Always, with `--no-execute`. A task whose issue exists adds its spec as a comment on that issue                                                                              |
 | `/plan-ceo-review`           | 2    | When the task changes what the site offers a reader: a new section, a new kind of page, a change of scope                                                                    |
@@ -55,8 +56,8 @@ Skill tool may not run it for you.
 | `/devex-review`              | 4    | When `/plan-devex-review` ran                                                                                                                                                |
 | `/open-code-review-delegate` | 4    | Always, in one fresh subagent that did not write the change                                                                                                                  |
 | `/qa`                        | 4    | Always, on the local build. When it checked the site in a browser, `/qa-video-evidence` before its report; a task with no page to open runs the commands it changed for real |
+| `coderabbit review`          | 4    | Always, last of the reviews: the CodeRabbit CLI on the branch's commits, before the pull request opens                                                                       |
 | `/gstack-ship`               | 5    | Always                                                                                                                                                                       |
-| `coderabbit-resolver`        | 5    | Always, once the pull request is open. It stops before its merge step                                                                                                        |
 
 "Changes what a page shows" is the repository's own rule, `changesWhatAPageShows` of `scripts/pull-request-qa.ts`: the
 theme, a component, a feature, a specimen, a page, the content, a variant, a patch of a package the site is built with,
@@ -255,8 +256,72 @@ the deployed site for them.
 6. `/qa`, always, on the local build. When it checked the site in a browser, run `/qa-video-evidence` before its report
    (`--out` the report's folder) and attach the video to the pull request (step 5). A change with no page to open runs
    the commands it changed for real and reads their output.
+7. The CodeRabbit CLI, always, last: it reviews the branch's commits before step 5 opens the pull request ("The
+   CodeRabbit CLI", below).
 
 A finding of these reviews is fixed on the branch, or, when it is not the branch's own, filed as step 7 says.
+
+### The CodeRabbit CLI
+
+The owner, 2026-12-16: "CoderabbitはCoderabbit CLIに置き換えてください". The CodeRabbit CLI is the last review. It reads the
+branch's commits after `/qa`, and step 5 opens the pull request after it. The CodeRabbit bot reviews no pull request on
+its own (`reviews.auto_review.enabled: false` in `.coderabbit.yaml`): once its limit was reached it reviewed nothing
+(#1076), and a review past the limit is paid.
+
+1. Work in the branch's worktree, never in the main checkout. Commit first. The review reads committed changes alone,
+   so it reviews what the pull request will hold, and nothing uncommitted leaves the machine.
+2. Run `coderabbit usage`. Go on when it shows an included review left, and otherwise wait for the time it names. Never
+   pass `--use-credits`, which pays for a review past the limit.
+3. Run the review in the background with a limit of 30 minutes or more, and write its output to a file outside the
+   repository. Stopping it early discards the review. The first line it prints says that a review takes 2 to 6 minutes
+   and up to 15, and CodeRabbit's documentation says 7 to 30 minutes or more.
+
+   ```sh
+   coderabbit review --agent --committed --fresh --base-commit "$(git merge-base HEAD origin/main)" > <file>
+   ```
+
+   The first run takes `--fresh`, so that it reviews the branch's whole diff, whatever ran on the branch before.
+
+4. Pass no `-c`. The CLI finds `.coderabbit.yaml` in the commit it reviews and takes its review policy from it, the
+   path instructions among them. It looks for that file only "without explicit `--config` files" (CodeRabbit's CLI
+   documentation, "Configuration discovery during local reviews").
+5. Read the last line of the output, the `complete` line. A run that exits with 1, or whose last line holds
+   `outcome: "failed"` or a positive `unreviewedFileCount`, reviewed only a part of the diff: run it again. When its
+   `error` line says that the diff holds too many files, the same command fails again. Review the diff in parts
+   instead, one run for each folder with `--dir <folder>`, until every changed file was in a reviewed part; the
+   `candidates` of that line suggest parts that fit. A changed file at the root has no folder of its own, and `--dir .`
+   is the whole diff again: when such a file is left, split the pull request. A last line that holds `reused: true`
+   gives an earlier review of
+   the same diff, and its findings are handled as a new run's. A run that ends with `action_required` asks for a paid
+   review: it is no review, and its `--use-credits` command is never run. Wait for an included review instead.
+6. Judge each finding by the purpose, as every finding of a review is judged. Fix a finding that is right, on the
+   branch. Write each finding you decline, with its reason, in the pull request's body under "CodeRabbit CLI". A real
+   finding that is not the branch's own is filed as step 7 says.
+7. The CLI reviews a branch twice at most: the first run, and, when its findings changed the branch, one more on the
+   head that fixes them. That second run takes no `--fresh`, so that it reviews what changed. What it finds is fixed,
+   or declined with its reason in the pull request's body, and no third run follows, unless it calls a finding critical
+   or major: that finding is fixed and checked by one more run. No later commit gets a run of its own (a fix of CI, an
+   edit of the ship step's documentation audit, a merge of `origin/main`). Each run finds something new, so a loop of
+   fixing and running again does not end, and every worktree draws on one pool of included reviews. A run that reviewed
+   only a part of the diff (item 5) is completed, not counted, and the parts of a diff of too many files count as one.
+
+The step runs the plain review, not `--deep`, which takes the policy that CodeRabbit uses for a pull request. Both ran
+once on the diff of #1084 itself (documents, configuration and tests, at 9ec0a362). The plain review took 6.3 minutes
+and made one finding, which the branch fixed. `--deep` took 6.1 minutes and made none. The plain run spent one included
+review. The deep run came second on the same commits and spent none that `coderabbit usage` showed, while CodeRabbit's
+documentation says that `--deep` keeps the CLI's limits and billing, so the order and not the mode may explain that
+difference, and the cost decided nothing. The finding decided, by the rule written before the runs: fewer included
+reviews spent, then more findings that the branch fixes, then the shorter run. That is one run of each on one diff, and
+a later measure may choose otherwise.
+
+The check of `coderabbit usage` reserves nothing: other worktrees draw on the same pool (10 included reviews in a
+rolling hour for this repository on 2026-12-16), and two of them can both see the last review left. What keeps a review
+unpaid is CodeRabbit's setting "After included review limits", which covers the reviews of pull requests and of the CLI
+alike (CodeRabbit's documentation, "Usage-based reviews"). With "Off", or with usage-based reviews not turned on, a
+review past the limit stops with a rate-limit error: wait for the time that it names, and never retry in a loop. With
+"On demand" it ends with `action_required` (item 5). With "Automatic" it is billed. On 2026-12-16 the bot's notice on
+#1076 offered only to turn usage-based reviews on, which neither "On demand" nor "Automatic" would show. Nobody changes
+that setting (`PRODUCT_GOAL.md`: no paid plan).
 
 ### What a review opens, judges against, finds and returns
 
@@ -306,7 +371,7 @@ as step 6 says.
 pages and widths opened and how many screenshots were looked at; the table of findings; the count by severity; what
 could not be checked, and why.
 
-## 5. Open the pull request: `/gstack-ship`, then `coderabbit-resolver`
+## 5. Open the pull request: `/gstack-ship`
 
 The skill is `~/.claude/skills/gstack-ship/SKILL.md`. It merges the base, runs the tests, reviews the diff, pushes the
 branch and opens the pull request. Read the file and follow it, and read each section it tells you to read.
@@ -315,7 +380,9 @@ branch and opens the pull request. Read the file and follow it, and read each se
    the spec of that issue and every criterion is met. Look at the body when it is open, and add the line (`gh pr edit`)
    if it is missing.
 2. The body is `.github/pull_request_template.md`: fill every line of it, list the choices taken without an answer
-   ("Nobody answers a question"), and give each skill of the chain that did not run its one line.
+   ("Nobody answers a question"), and give each skill of the chain that did not run its one line. Its section
+   "CodeRabbit CLI" holds the CLI's result (step 4): the commit each run reviewed, its findings, and for each finding
+   the fix or the reason it was declined.
 3. Attach screenshots of each changed screen at 390, 768 and 1280 px (`--attach`), taken on the local build. Attach a
    video for anything that moves: motion is judged on frames, never on one still. The video of `/qa-video-evidence`
    (step 4) goes in too.
@@ -330,12 +397,6 @@ branch and opens the pull request. Read the file and follow it, and read each se
    `.fallowrc.json`, keep both sides. Then run the checks again.
 6. The first line of the template's checklist answers the purpose's question for the pull request, from the issue's
    "Purpose:" line (step 1).
-
-### Then `coderabbit-resolver`
-
-The skill is `~/.claude/skills/coderabbit-resolver/SKILL.md`. Once the pull request is open and the bot has reviewed it,
-audit every finding, fix the real ones on the branch, and answer the others in their threads, each with why. It stops
-before its own merge step: the merge is step 6, and the skill never merges, deletes the branch or closes an issue.
 
 ### What is particular to this repo
 
@@ -619,6 +680,7 @@ A failing run is a fault of the commit. Fix it in a pull request of its own, now
 | A version's round of pages, and its draw    | `versionRoundPages` of `scripts/release-gate.ts`           |
 | The version files                           | `reviews/v<N>.json`, read by `lib/review-record.ts`        |
 | The checklist of a pull request             | `.github/pull_request_template.md`                         |
+| The CodeRabbit CLI's review policy          | `.coderabbit.yaml`                                         |
 | The pre-gate's list of root files           | `.gstack/pregate.json`                                     |
 | What a finding becomes                      | `DESIGN.md`, "Rules" and "Patterns"                        |
 | What only the host can tell, after a deploy | `scripts/check-live-site.ts`, `.github/workflows/live.yml` |
