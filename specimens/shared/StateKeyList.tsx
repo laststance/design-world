@@ -1,7 +1,6 @@
-import { Fragment } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactElement } from 'react'
 
-import { heldRunsOf } from './hold-figures.ts'
+import { HeldSentence } from './HeldSentence.tsx'
 import {
   STATE_LIST_CLASS,
   STATE_WORDS_CLASS,
@@ -35,7 +34,7 @@ interface StateKeyListProps {
  * The list has as many columns as its own width holds (each 18rem or more), so one component serves a key beside a
  * panel, a key in a narrow column and a key that has the page; a sample stands over its words in the whole width of its
  * column and never beside them (`DESIGN.md`, "State key"). Every key of the site's specimens draws it from its own states.
- * Each sentence goes through {@link heldRunsOf}, so that a number never leaves its unit at the end of a line and an ARIA
+ * Each sentence goes through {@link HeldSentence}, so that a number never leaves its unit at the end of a line and an ARIA
  * attribute name stands whole on its line (#1072).
  *
  * @param props - The sentence under the heading and the states.
@@ -80,24 +79,5 @@ export function StateKeyList({
         ))}
       </ul>
     </section>
-  )
-}
-
-/**
- * Draws a sentence of a key with each figure held to its unit and each ARIA attribute name in a span that no line breaks
- * ({@link heldRunsOf}): "its header says aria-" stood over "sort ascending" at 390px (#1072).
- *
- * @param props - The sentence.
- * @returns The sentence's runs.
- */
-function HeldSentence({ words }: { readonly words: string }): ReactNode {
-  return heldRunsOf(words).map((run, index) =>
-    run.isName ? (
-      <span className="whitespace-nowrap" key={index}>
-        {run.text}
-      </span>
-    ) : (
-      <Fragment key={index}>{run.text}</Fragment>
-    ),
   )
 }
