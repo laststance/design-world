@@ -16,7 +16,9 @@ function specimenOf(markup: string): {
 } {
   const block = document.createElement('div')
   block.className = 'static-specimen'
-  block.innerHTML = markup
+  block.replaceChildren(
+    ...new DOMParser().parseFromString(markup, 'text/html').body.childNodes,
+  )
   document.body.append(block)
   const counts = new Map<string, ReturnType<typeof vi.fn>>()
   // Every popover of the markup counts its closes
@@ -101,8 +103,12 @@ test('a reset of a form outside the specimen closes nothing, and a disconnected 
   const outside = document.createElement('form')
   document.body.append(outside)
   const otherBlock = document.createElement('div')
-  otherBlock.innerHTML =
-    '<form class="other"><span id="other-gone" popover="manual"></span></form>'
+  otherBlock.replaceChildren(
+    ...new DOMParser().parseFromString(
+      '<form class="other"><span id="other-gone" popover="manual"></span></form>',
+      'text/html',
+    ).body.childNodes,
+  )
   document.body.append(otherBlock)
   const otherHide = vi.fn()
   Object.defineProperty(
