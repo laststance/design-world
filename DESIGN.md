@@ -182,8 +182,11 @@ time out instead of taking its token.
     under it, so its pills are whole and take a press at the page's end. Its container is given the room it lacks at its
     end (`data-stuck-room`, `--stuck-room`: padding at the foot of the container's last part that the container's own
     negative margin takes back, `theme.css`), so that nothing on the page moves and the browser's own sticky positioning
-    holds the row in the frame of the scroll. At 768 by 700px a held row covers what follows its container at the end:
-    a track the pager's padding (96..118px) and none of its cards, the band its cards' padding (122..134px).
+    holds the row in the frame of the scroll. At the very end of the page a held row covers what follows its container
+    where the window is short: with a mouse at 768 by 700px a track covers the pager's padding (96..118px) and none of
+    its cards, the band its cards' padding (122..134px, their words from 135px); in a touch window of 768 by 700px, and
+    on a phone of 342 by 740px, the pager's first card comes up under it (its label, at 342 by 740px most of the card),
+    which a scroll back of a line brings out, as it brings out anything the bar's own band covers.
   - **A column of links is cut at the bar's foot, line by line** (Blume's column, the page tree, the decision page's
     column): it rides up with its container's end, and each line of it (a link, a control, a line of words) that the
     bar's foot crosses or that stands above it is cut away whole (`data-stuck-cut`, `--stuck-cut`: `clip-path`, so it is
