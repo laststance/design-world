@@ -8,10 +8,10 @@ const PAGE_DECISION_ADDRESS = '/decisions/contents-beside-or-sections-folded'
 
 /**
  * Says where the Scrollspy row stands against the top bar: whole under it, gone (hidden, or wholly out of the window),
- * or with a part behind it, which a reader sees through the bar's glass.
+ * cut by a clip, or with a part behind it, which a reader sees through the bar's glass.
  *
  * @param page - The decision page.
- * @returns "whole under the top bar", "gone", or where the row and the bar stand.
+ * @returns "whole under the top bar", "gone", the clip that cuts the row, or where the row and the bar stand.
  */
 async function rowAgainstTheTopBar(page: Page): Promise<string> {
   return page.evaluate(() => {
@@ -29,6 +29,10 @@ async function rowAgainstTheTopBar(page: Page): Promise<string> {
       box.bottom <= 0
     ) {
       return 'gone'
+    }
+    // A row that a clip cuts shows a part of itself or none of it, wherever it stands
+    if (getComputedStyle(row).clipPath !== 'none') {
+      return `cut by ${getComputedStyle(row).clipPath}`
     }
     // A row that starts at the bar's foot or below it stands whole under the bar
     if (box.top >= barBottom - 0.5) {
@@ -51,20 +55,29 @@ async function isAtThePageEnd(page: Page): Promise<boolean> {
 }
 
 /**
- * What the row shows at the page's end in each window, with motion and without: on a phone the page's foot is taller
- * than the window below the row, so the end of the reading part reaches the row's place, and the row is gone; at 768px
- * the foot is shorter and the row stands whole under the bar. Each is a test of its own, under the test's time limit.
+ * What the row shows at the page's end in each window, with motion and without: a row of links holds whole at the bar's
+ * foot while the page's foot passes under it (`DESIGN.md`, "The frame"), where it was gone on a phone, out of reach of a
+ * reader at the page's last part, Used for, which it names (#1065, #1067). Each is a test of its own, under the test's
+ * time limit.
  */
 const AT_THE_PAGE_END = [
-  { width: 342, reducedMotion: 'no-preference', shows: 'gone' },
-  { width: 390, reducedMotion: 'no-preference', shows: 'gone' },
+  {
+    width: 342,
+    reducedMotion: 'no-preference',
+    shows: 'whole under the top bar',
+  },
+  {
+    width: 390,
+    reducedMotion: 'no-preference',
+    shows: 'whole under the top bar',
+  },
   {
     width: 768,
     reducedMotion: 'no-preference',
     shows: 'whole under the top bar',
   },
-  { width: 342, reducedMotion: 'reduce', shows: 'gone' },
-  { width: 390, reducedMotion: 'reduce', shows: 'gone' },
+  { width: 342, reducedMotion: 'reduce', shows: 'whole under the top bar' },
+  { width: 390, reducedMotion: 'reduce', shows: 'whole under the top bar' },
   { width: 768, reducedMotion: 'reduce', shows: 'whole under the top bar' },
 ] as const
 
@@ -73,9 +86,9 @@ for (const { width, reducedMotion, shows } of AT_THE_PAGE_END) {
   // protects=the row that says where the reader is never hangs half behind the top bar at the page's end (#883, the
   // visual reviews' pr848-wd-102 and pr848-mi-101: at 342 and 390px the row stood at 10..84px under a bar of 0..64px, its
   // pills faint through the glass, and in WebKit they took no tap); fails_when=the row's sticky box rides up with the end
-  // of the reading part and stops part behind the bar; no_claim=the row's place above the page's end, which
-  // decision-page.spec.ts reads
-  test(`at the page’s end the Scrollspy row stands whole under the top bar or is gone whole, never part behind it: ${String(width)}px, motion ${reducedMotion} (#883)`, async ({
+  // of the reading part and stops part behind the bar, or leaves the reader at the page's end; no_claim=the row's place
+  // above the page's end, which decision-page.spec.ts reads
+  test(`at the page’s end the Scrollspy row stands whole under the top bar, never part behind it and never gone: ${String(width)}px, motion ${reducedMotion} (#883, #1067)`, async ({
     page,
   }) => {
     // Arrange
@@ -87,10 +100,8 @@ for (const { width, reducedMotion, shows } of AT_THE_PAGE_END) {
     // Act
     await page.keyboard.press('End')
     await expect.poll(async () => isAtThePageEnd(page)).toBe(true)
-    // The row settles once the scroll has ended: poll until it stands whole or is gone, and keep what it shows then
-    await expect
-      .poll(async () => rowAgainstTheTopBar(page))
-      .toMatch(/^(whole under the top bar|gone)$/u)
+    // The row settles once the scroll has ended: poll until it shows what it is to show, and keep what it shows then
+    await expect.poll(async () => rowAgainstTheTopBar(page)).toBe(shows)
     const atTheEnd = await rowAgainstTheTopBar(page)
 
     // Assert
