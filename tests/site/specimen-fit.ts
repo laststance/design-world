@@ -1343,11 +1343,20 @@ function brokenHyphenatedWordsOf(node: Text): string[] {
       JSON.stringify({
         word: word[0],
         holder: nameOf(holder),
-        block: ((lineStarterOf(holder) ?? holder).textContent ?? '')
-          .replaceAll(/\s+/gu, ' ')
-          .trim(),
+        block: blockWordsOf(holder),
       }),
     )
+}
+
+/**
+ * Gives the words of the block whose lines hold an element's text: the sentence or the heading a word of it stands in.
+ *
+ * @param holder - The element that holds a text.
+ * @returns The block's words, one space between each two.
+ */
+function blockWordsOf(holder: Element): string {
+  const block = lineStarterOf(holder) ?? holder
+  return (block.textContent ?? '').replaceAll(/\s+/gu, ' ').trim()
 }
 
 /**
@@ -2608,6 +2617,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   brokenFunctionNamesOf,
   readFunctionNameFaults,
   readBrokenFunctionNames,
+  blockWordsOf,
   brokenHyphenatedWordsOf,
   readHyphenatedWordBreaks,
   readBrokenHyphenatedWords,

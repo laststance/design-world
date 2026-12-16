@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
+import { linesOf, readTitleLetters } from './name-lines.ts'
+
 // The details of the site's own frame and pages that a scan of every page found wrong at a width: a row of pills that
 // wrapped, cards that left one alone, a dot that began a line, an arrow that stood away from its title, a name cut or
 // broken at a hyphen (DESIGN.md, "Section track", "Equal cards", "The opening of a front door", "Text and controls fit a
@@ -329,6 +331,40 @@ test('the row of the page on screen shows its name whole in the page tree: "Reco
   // Assert
   expect(faults).toEqual([])
 })
+
+/** The Ornament entry's Read title, one long name of code, with the arrow the page joins to its last word. */
+const ORNAMENT_TITLE =
+  'ornament(visibility:attachmentAnchor:contentAlignment:ornament:)\u00a0↗'
+
+/** A mark of a name of code, which may end a line of it. */
+const ENDS_IN_A_MARK = /[(:.,]$/u
+
+for (const width of [342, 390, 768, 1280]) {
+  test(`at ${String(width)}px the Ornament entry's API name breaks only after one of its own marks, every word of it whole, and its last line holds its last label with its arrow (#1089)`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const page = await pageAt(browser, width)
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/atlas/components/ornament')
+    await page.evaluate(async () => {
+      await document.fonts.ready
+    })
+
+    // Act
+    const lines = linesOf(await page.evaluate(readTitleLetters, 'ornament('))
+
+    // Assert
+    // The read found the title, every line but the last ends in a mark, and the last holds a word with the arrow
+    expect(lines.join('')).toBe(ORNAMENT_TITLE)
+    expect(lines.slice(0, -1).every((line) => ENDS_IN_A_MARK.test(line))).toBe(
+      true,
+    )
+    expect(lines.at(-1)).toMatch(/[a-z]+:\)\u00a0↗$/u)
+    await page.context().close()
+  })
+}
 
 test('a name with a hyphen in the page headline stays whole where it fits: "Hide-on-scroll" and "Aesthetic-usability" are not broken at their hyphen on a phone', async ({
   browser,
