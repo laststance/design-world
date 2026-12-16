@@ -283,10 +283,12 @@ its own (`reviews.auto_review.enabled: false` in `.coderabbit.yaml`): once its l
    path instructions among them. It looks for that file only "without explicit `--config` files" (CodeRabbit's CLI
    documentation, "Configuration discovery during local reviews").
 5. Read the last line of the output, the `complete` line. A run that exits with 1, or whose last line holds
-   `outcome: "failed"` or a positive `unreviewedFileCount`, reviewed only a part of the diff: run it again. A last line
-   that holds `reused: true` gives an earlier review of the same diff, and its findings are handled as a new run's. A
-   run that ends with `action_required` asks for a paid review: it is no review, and its `--use-credits` command is
-   never run. Wait for an included review instead.
+   `outcome: "failed"` or a positive `unreviewedFileCount`, reviewed only a part of the diff: run it again. When its
+   `error` line says that the diff holds too many files, the same command fails again. Review the diff in parts
+   instead, one run for each folder with `--dir <folder>`, until every changed file was in a reviewed part; the
+   `candidates` of that line suggest parts that fit. A last line that holds `reused: true` gives an earlier review of
+   the same diff, and its findings are handled as a new run's. A run that ends with `action_required` asks for a paid
+   review: it is no review, and its `--use-credits` command is never run. Wait for an included review instead.
 6. Judge each finding by the purpose, as every finding of a review is judged. Fix a finding that is right, on the
    branch. Write each finding you decline, with its reason, in the pull request's body under "CodeRabbit CLI". A real
    finding that is not the branch's own is filed as step 7 says.
@@ -294,6 +296,15 @@ its own (`reviews.auto_review.enabled: false` in `.coderabbit.yaml`): once its l
    finding, of CI or of the ship step) gets one more run on the new head before its push. That run takes no `--fresh`,
    so that it reviews what changed. A merge of `origin/main` that needed no hand resolution changes nothing that the
    CLI reviews.
+
+The step runs the plain review, not `--deep`, which takes the policy that CodeRabbit uses for a pull request. Both ran
+once on the diff of #1084 itself (documents, configuration and tests, at 9ec0a362). The plain review took 6.3 minutes
+and made one finding, which the branch fixed. `--deep` took 6.1 minutes and made none. The plain run spent one included
+review. The deep run came second on the same commits and spent none that `coderabbit usage` showed, while CodeRabbit's
+documentation says that `--deep` keeps the CLI's limits and billing, so the order and not the mode may explain that
+difference, and the cost decided nothing. The finding decided, by the rule written before the runs: fewer included
+reviews spent, then more findings that the branch fixes, then the shorter run. That is one run of each on one diff, and
+a later measure may choose otherwise.
 
 The check of `coderabbit usage` reserves nothing: other worktrees draw on the same pool (10 included reviews in a
 rolling hour for this repository on 2026-12-16), and two of them can both see the last review left. What keeps a review

@@ -243,7 +243,7 @@ test("PR_CYCLE.md holds the owner's chain of twelve steps, in order, each with i
   )
 })
 
-test('PR_CYCLE.md says, in step 4, how the CodeRabbit CLI reviews a branch before its pull request opens: in its worktree, after coderabbit usage, never paid, the whole diff first, the policy of .coderabbit.yaml with no -c, a part review run again and a paid one never, each finding fixed or declined in the body, and one more run after a later fix (#1084)', () => {
+test('PR_CYCLE.md says, in step 4, how the CodeRabbit CLI reviews a branch before its pull request opens: in its worktree, after coderabbit usage, never paid, the whole diff first, the policy of .coderabbit.yaml with no -c, a part review run again, a diff of too many files in parts and a paid one never, each finding fixed or declined in the body, one more run after a later fix, and the plain review chosen over --deep with its measure (#1084)', () => {
   // Arrange
   const review = sectionOf(
     readFileSync('PR_CYCLE.md', 'utf8'),
@@ -262,10 +262,14 @@ test('PR_CYCLE.md says, in step 4, how the CodeRabbit CLI reviews a branch befor
     "The first run takes `--fresh`, so that it reviews the branch's whole diff, whatever ran on the branch before.",
     'Pass no `-c`. The CLI finds `.coderabbit.yaml` in the commit it reviews and takes its review policy from it',
     'A run that exits with 1, or whose last line holds `outcome: "failed"` or a positive `unreviewedFileCount`, reviewed only a part of the diff: run it again.',
+    'When its `error` line says that the diff holds too many files, the same command fails again. Review the diff in parts instead, one run for each folder with `--dir <folder>`, until every changed file was in a reviewed part',
     "A last line that holds `reused: true` gives an earlier review of the same diff, and its findings are handled as a new run's.",
     'A run that ends with `action_required` asks for a paid review: it is no review, and its `--use-credits` command is never run.',
     'Write each finding you decline, with its reason, in the pull request\'s body under "CodeRabbit CLI".',
     "The last run reviews the head that is pushed. A later commit of the branch's own that changes code (a fix of a finding, of CI or of the ship step) gets one more run on the new head before its push.",
+    'The step runs the plain review, not `--deep`, which takes the policy that CodeRabbit uses for a pull request. Both ran once on the diff of #1084 itself',
+    'The plain review took 6.3 minutes and made one finding, which the branch fixed. `--deep` took 6.1 minutes and made none.',
+    'The finding decided, by the rule written before the runs: fewer included reviews spent, then more findings that the branch fixes, then the shorter run.',
     'What keeps a review unpaid is CodeRabbit\'s setting "After included review limits", which covers the reviews of pull requests and of the CLI alike',
     'Nobody changes that setting (`PRODUCT_GOAL.md`: no paid plan).',
   ].filter((words) => !review.includes(words))
