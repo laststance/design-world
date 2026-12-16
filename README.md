@@ -642,10 +642,11 @@ firefox webkit`.
 Every pull request follows `PR_CYCLE.md`, a chain of skills: `/spec` files the issue, the plan reviews read it
 (`/plan-eng-review` always, the others where their rule holds), `/pstack:poteto-mode` implements it from `DESIGN.md`,
 the reviews of a local build judge the branch (`/design-review` on the pages `pnpm qa:plan` lists when the branch
-changes what a page shows, `/open-code-review-delegate`, `/qa`), `/gstack-ship` opens the pull request that closes the
-issue, with its checklist (`.github/pull_request_template.md`) and screenshots at 390, 768 and 1280 px, and
-`coderabbit-resolver` answers the bot; then merge once every check of its CI is green ("The branch rule of main") and
-the diff is read. Every review reads a local build of the commit, never the deployed site: each request to it is billed
+changes what a page shows, `/open-code-review-delegate`, `/qa`, and last the CodeRabbit CLI on the branch's commits,
+`coderabbit review`), `/gstack-ship` opens the pull request that closes the issue, with its checklist
+(`.github/pull_request_template.md`) and screenshots at 390, 768 and 1280 px; then merge once every check of its CI is
+green ("The branch rule of main") and the diff is read. The CodeRabbit bot reviews no pull request on its own
+(`.coderabbit.yaml`). Every review reads a local build of the commit, never the deployed site: each request to it is billed
 (over 40 dollars by 2026-12-15), and nothing judges the deployed pages after a merge. A finding that is a class of fault
 changes `DESIGN.md` in the pull request that fixes it.
 

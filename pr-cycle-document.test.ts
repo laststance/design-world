@@ -56,7 +56,7 @@ test('PR_CYCLE.md has the eight steps of the cycle, in order, each under its own
     '2. Plan: the plan reviews of the issue',
     '3. Implement: `/pstack:poteto-mode` builds the issue',
     '4. Review the local build',
-    '5. Open the pull request: `/gstack-ship`, then `coderabbit-resolver`',
+    '5. Open the pull request: `/gstack-ship`',
     '6. Merge',
     '7. Close every finding',
     '8. Version',
@@ -120,7 +120,7 @@ test('PR_CYCLE.md has every step ask what a change does for a person who is look
   ).replace(/\s+/gu, ' ')
   const open = sectionOf(
     cycle,
-    '## 5. Open the pull request: `/gstack-ship`, then `coderabbit-resolver`',
+    '## 5. Open the pull request: `/gstack-ship`',
   ).replace(/\s+/gu, ' ')
   const merge = sectionOf(cycle, '## 6. Merge').replace(/\s+/gu, ' ')
   const review = sectionOf(cycle, '## 4. Review the local build').replace(
@@ -205,7 +205,7 @@ test('PR_CYCLE.md says that Page QA opens every page of a local build in three e
   expect(pageQa).not.toContain('an axe violation')
 })
 
-test("PR_CYCLE.md holds the owner's chain of twelve skills, in order, each with its step and the rule of when it runs", () => {
+test("PR_CYCLE.md holds the owner's chain of twelve steps, in order, each with its step and the rule of when it runs: eleven skills, and the CodeRabbit CLI as the last review before the pull request opens", () => {
   // Arrange
   const chain = sectionOf(
     readFileSync('PR_CYCLE.md', 'utf8'),
@@ -231,13 +231,45 @@ test("PR_CYCLE.md holds the owner's chain of twelve skills, in order, each with 
     '4 `/devex-review`',
     '4 `/open-code-review-delegate`',
     '4 `/qa`',
+    '4 `coderabbit review`',
     '5 `/gstack-ship`',
-    '5 `coderabbit-resolver`',
   ])
   expect(rows.filter(({ rule }) => rule.startsWith('Always'))).toHaveLength(7)
   expect(chain.replace(/\s+/gu, ' ')).toContain(
     '"Changes what a page shows" is the repository\'s own rule, `changesWhatAPageShows` of `scripts/pull-request-qa.ts`',
   )
+  expect(chain.replace(/\s+/gu, ' ')).toContain(
+    'One row is no skill: `coderabbit review` is the command of the CodeRabbit CLI (step 4, "The CodeRabbit CLI").',
+  )
+})
+
+test('PR_CYCLE.md says, in step 4, how the CodeRabbit CLI reviews a branch before its pull request opens: in its worktree, after coderabbit usage, never paid, the whole diff first, the policy of .coderabbit.yaml with no -c, a run that is no whole review run again, each finding fixed or declined in the body, and one more run after a later fix (#1084)', () => {
+  // Arrange
+  const review = sectionOf(
+    readFileSync('PR_CYCLE.md', 'utf8'),
+    '## 4. Review the local build',
+  ).replace(/\s+/gu, ' ')
+
+  // Act
+  const missing = [
+    '7. The CodeRabbit CLI, always, last: it reviews the branch\'s commits before step 5 opens the pull request ("The CodeRabbit CLI", below).',
+    '### The CodeRabbit CLI',
+    'The CodeRabbit bot reviews no pull request on its own (`reviews.auto_review.enabled: false` in `.coderabbit.yaml`)',
+    "Work in the branch's worktree, never in the main checkout. Commit first.",
+    'Run `coderabbit usage`. Go on when it shows an included review left, and otherwise wait for the time it names. Never pass `--use-credits`, which pays for a review past the limit.',
+    'Run the review in the background with a limit of 15 minutes or more, and write its output to a file outside the repository.',
+    'coderabbit review --agent --committed --fresh --base-commit "$(git merge-base HEAD origin/main)" > <file>',
+    "The first run takes `--fresh`, so that it reviews the branch's whole diff, whatever ran on the branch before.",
+    'Pass no `-c`. The CLI finds `.coderabbit.yaml` in the commit it reviews and takes its review policy from it',
+    'A run that exits with 1, or whose last line holds `outcome: "failed"`, a positive `unreviewedFileCount` or `reused: true`, is no whole new review.',
+    'Write each finding you decline, with its reason, in the pull request\'s body under "CodeRabbit CLI".',
+    "The last run reviews the head that is pushed. A later commit of the branch's own that changes code (a fix of a finding, of CI or of the ship step) gets one more run on the new head before its push.",
+    "What keeps a review unpaid is CodeRabbit's setting.",
+    'Nobody turns usage-based reviews on (`PRODUCT_GOAL.md`: no paid plan).',
+  ].filter((words) => !review.includes(words))
+
+  // Assert
+  expect(missing).toEqual([])
 })
 
 test('no document of the cycle sends a review to the deployed site: none names a command, a workflow, a label or a comment that left with Production QA, or calls production the staging (the owner, 2026-12-15)', () => {
@@ -363,7 +395,8 @@ test('the pull request template asks for each step of the chain, DESIGN.md read,
     '`/open-code-review-delegate` in one fresh subagent',
     '`/qa` on the local build',
     'No review opened the deployed site.',
-    '`coderabbit-resolver` answered every finding of the bot.',
+    "CodeRabbit CLI: `coderabbit review` reviewed the branch's commits last, in its worktree, with an included review and no `--use-credits`, and once more after each later fix that changed code (`PR_CYCLE.md`, step 4).",
+    '## CodeRabbit CLI',
     'A skill of the chain that did not run gets one line here',
   ].filter((words) => !template.includes(words))
 
@@ -371,7 +404,7 @@ test('the pull request template asks for each step of the chain, DESIGN.md read,
   expect(missing).toEqual([])
 })
 
-test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names the chain of skills, says that every review reads a local build, that nobody answers a question, that a pull request runs E2E and Walk and merges only when every job of its CI is green, and that a class of fault changes DESIGN.md', () => {
+test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names the chain of skills with the CodeRabbit CLI as its last review and the bot that reviews nothing on its own, says that every review reads a local build, that nobody answers a question, that a pull request runs E2E and Walk and merges only when every job of its CI is green, and that a class of fault changes DESIGN.md', () => {
   // Arrange
   const claude = readFileSync('CLAUDE.md', 'utf8')
 
@@ -383,7 +416,12 @@ test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names 
   expect(section).toContain('`/spec` files the GitHub issue')
   expect(section).toContain('`/pstack:poteto-mode` implements it')
   expect(section).toContain('`/gstack-ship` opens the pull request')
-  expect(section).toContain('`coderabbit-resolver` answers the bot')
+  expect(section).toContain(
+    "and last the CodeRabbit CLI on the branch's commits, `coderabbit review`, in the branch's worktree, with an included review and never `--use-credits`",
+  )
+  expect(section).toContain(
+    'The CodeRabbit bot reviews no pull request on its own (`.coderabbit.yaml`).',
+  )
   expect(section).toContain(
     'Nobody answers a question in any skill of the chain',
   )
@@ -404,6 +442,41 @@ test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names 
   expect(section).toContain(
     'A review finding that is a class of fault changes `DESIGN.md` in the pull request that fixes it',
   )
+})
+
+test("README.md's section on the PR cycle names the CodeRabbit CLI as the last review of the branch, before /gstack-ship opens the pull request, and the bot that reviews nothing on its own (#1084)", () => {
+  // Arrange
+  const readme = readFileSync('README.md', 'utf8')
+
+  // Act
+  const section = sectionOf(readme, '## The PR cycle').replace(/\s+/gu, ' ')
+
+  // Assert
+  expect(section).toContain(
+    "`/open-code-review-delegate`, `/qa`, and last the CodeRabbit CLI on the branch's commits, `coderabbit review`), `/gstack-ship` opens the pull request",
+  )
+  expect(section).toContain(
+    'The CodeRabbit bot reviews no pull request on its own (`.coderabbit.yaml`).',
+  )
+})
+
+test('no document of the cycle names coderabbit-resolver, the step that answered the bot on an open pull request before the CodeRabbit CLI replaced it (the owner, 2026-12-16, #1084), so that the documents hold one procedure', () => {
+  // Arrange
+  const files = [
+    'CLAUDE.md',
+    'PR_CYCLE.md',
+    'README.md',
+    'CONTRIBUTING.md',
+    '.github/pull_request_template.md',
+  ]
+
+  // Act
+  const namedIn = files.filter((file) =>
+    readFileSync(file, 'utf8').includes('coderabbit-resolver'),
+  )
+
+  // Assert
+  expect(namedIn).toEqual([])
 })
 
 test('no document of the cycle and no head of the E2E and Walk workflows says the rule of 2026-12-05 again, that a pull request merges on the quick checks while E2E and Walk are no gate, so that the documents hold one rule', () => {
