@@ -191,3 +191,78 @@ for (const width of [342, 390, 768, 1280]) {
     }
   })
 }
+
+/** What the live player's bar shows with Play checked, read in the page. */
+interface BarReading {
+  /** The share of its track that the fill covers, from 0 to 1. */
+  readonly share: number
+  /** How many animations and transitions run on the fill. */
+  readonly runningOnFill: number
+  /** How many animations run on the Loading frame's ring. */
+  readonly runningOnRing: number
+}
+
+/**
+ * Reads the live player's bar against its track, and what moves on the bar and on the ring, from their own timelines.
+ *
+ * It runs in the page.
+ *
+ * @param player - The Playing frame's player, which holds the bar.
+ * @returns The bar's share of its track and the animations that run on the fill and on the ring.
+ */
+function readBar(player: Element): BarReading {
+  const fill = player.querySelector('.fill')
+  const track = player.querySelector('.bar')
+  const ring = document.querySelector('.spin')
+  return {
+    share:
+      (fill?.getBoundingClientRect().width ?? 0) /
+      (track?.getBoundingClientRect().width ?? 1),
+    runningOnFill: fill?.getAnimations().length ?? -1,
+    runningOnRing: ring?.getAnimations().length ?? -1,
+  }
+}
+
+test("with Play checked the live player's bar stands where its time is, 0:48 of 2:00, and only the Loading ring turns, as the Play note says (#1100)", async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, VIDEO_STATES)
+  const player = page.locator('.vid.live.player')
+
+  // Act
+  await page.getByRole('checkbox', { name: 'Play' }).check()
+  const bar = await player.evaluate(readBar)
+
+  // Assert
+  await expect(page.locator('main > .note').first()).toHaveText(
+    'Check Play to turn the ring. If your device asks for less motion, it stays still.',
+  )
+  await expect(player.locator('.time')).toHaveText('0:48 of 2:00')
+  expect(bar.runningOnFill).toBe(0)
+  expect(bar.share).toBeCloseTo(0.4, 2)
+  expect(bar.runningOnRing).toBe(1)
+})
+
+test('for a reader who asks for less motion, Play checked turns nothing, and the bar stands where its time is (#1100)', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, VIDEO_STATES)
+  const player = page.locator('.vid.live.player')
+
+  // Act
+  await page.getByRole('checkbox', { name: 'Play' }).check()
+  const bar = await player.evaluate(readBar)
+
+  // Assert
+  expect(bar).toEqual({
+    share: expect.closeTo(0.4, 2),
+    runningOnFill: 0,
+    runningOnRing: 0,
+  })
+})
