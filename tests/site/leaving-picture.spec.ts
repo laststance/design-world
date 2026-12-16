@@ -84,6 +84,8 @@ test('a tile pressed on the Variants index, a column of many windows, leaves a p
 
   // Act
   await tile.locator('img').click()
+  // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+  await swappedIn(page, new URL(address ?? '', 'http://localhost').pathname)
   await expect(page).toHaveURL(address ?? '')
   const picture = await leavingPictureOf(page)
 

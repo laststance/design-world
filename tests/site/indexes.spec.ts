@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import { AREA_IDS, AREA_LABELS } from '../../lib/schemas.ts'
 
 import { entryStates } from './content-state.ts'
+import { swappedIn } from './page-swap.ts'
 
 /** The entries as their files describe them, by area: the build shows every one. */
 const ENTRIES_BY_AREA = Map.groupBy(entryStates(), ({ area }) => area)
@@ -79,6 +80,8 @@ test('a link on the Components index opens the entry', async ({ page }) => {
     .click()
 
   // Assert
+  // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+  await swappedIn(page, '/atlas/components/drawer')
   await expect(page).toHaveURL('/atlas/components/drawer')
   await expect(
     page.getByRole('heading', { level: 1, name: 'Drawer' }),
@@ -299,6 +302,8 @@ test("a press on a row's definition opens the entry: the whole row is the link's
   )
 
   // Assert
+  // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+  await swappedIn(page, '/atlas/components/drawer')
   await expect(page).toHaveURL('/atlas/components/drawer')
 })
 
@@ -328,6 +333,8 @@ test("a press on the arrow a row shows under the pointer opens the row's page", 
   await page.mouse.click(arrowX, arrowY)
 
   // Assert
+  // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+  await swappedIn(page, '/atlas/components/drawer')
   await expect(page).toHaveURL('/atlas/components/drawer')
 })
 
@@ -389,6 +396,8 @@ test('a row that rises under the pointer stays under it: a press on its lower ed
   await page.mouse.up()
 
   // Assert
+  // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+  await swappedIn(page, '/atlas/components/drawer')
   await expect(page).toHaveURL('/atlas/components/drawer')
   expect([...new Set(rowsUnderPointer)]).toEqual(['Drawer'])
 })

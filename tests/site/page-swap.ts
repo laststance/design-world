@@ -23,3 +23,25 @@ export async function swappedIn(page: Page, path: string): Promise<void> {
     path,
   )
 }
+
+/**
+ * Waits until the router has swapped another page in for the page of a path, whatever page it brings: the same mark as
+ * {@link swappedIn}, once it names another path, bounded by the test's limit alone. A test whose link leads to a page it
+ * does not name (the first tile of a filtered list) waits by it for the swap away from an index of many rows (#1101).
+ *
+ * The specs of a move of the router from such an index call it before they read the address or the page.
+ *
+ * @param page - The browser's page.
+ * @param path - The path of the page the router leaves.
+ *
+ * @example
+ * ```ts
+ * await swappedOut(page, '/variants')
+ * ```
+ */
+export async function swappedOut(page: Page, path: string): Promise<void> {
+  await page.waitForFunction(
+    (left) => document.documentElement.dataset.pagePath !== left,
+    path,
+  )
+}
