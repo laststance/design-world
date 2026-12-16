@@ -1278,19 +1278,37 @@ export function readBrokenCodeTokens(): string[] {
  * @returns One line for each broken name, named by the element that holds it.
  */
 function brokenFunctionNamesOf(node: Text): string[] {
+  return brokenWordsMatching(node, /[a-z]+(?:-[a-z]+)+\([^\s)]*\)/gu).map(
+    ({ word, holder }) =>
+      `"${word}" in ${nameOf(holder)} breaks inside the name of a CSS function`,
+  )
+}
+
+/** A word of a text that a line breaks inside, with the element that holds the text. */
+interface BrokenWord {
+  /** The word. */
+  readonly word: string
+  /** The element that holds its text. */
+  readonly holder: Element
+}
+
+/**
+ * Finds the words of a text outside code that match a pattern and that a line breaks inside: the one walk that the
+ * reads of names written in words share ({@link brokenFunctionNamesOf}, {@link brokenHyphenatedWordsOf}).
+ *
+ * @param node - A text node that a reader sees.
+ * @param pattern - What a word of the read is, with the `g` flag.
+ * @returns Each broken word with the element that holds it; none for a text of code.
+ */
+function brokenWordsMatching(node: Text, pattern: RegExp): BrokenWord[] {
   const holder = node.parentElement
   // A text of code is read by readBrokenCodeTokens, token by token
   if (holder === null || isCodeText(holder)) {
     return []
   }
-  return Array.from(
-    (node.textContent ?? '').matchAll(/[a-z]+(?:-[a-z]+)+\([^\s)]*\)/gu),
-  )
-    .filter((name) => isWordBroken(node, name))
-    .map(
-      (name) =>
-        `"${name[0]}" in ${nameOf(holder)} breaks inside the name of a CSS function`,
-    )
+  return Array.from((node.textContent ?? '').matchAll(pattern))
+    .filter((word) => isWordBroken(node, word))
+    .map((word) => ({ word: word[0], holder }))
 }
 
 /**
@@ -1321,31 +1339,24 @@ export function readBrokenFunctionNames(): string[] {
 }
 
 /**
- * Finds the words joined by hyphens that a text outside code writes and a line breaks inside, each with the element that
- * holds it and the words of its block, which say whether the word is a name of code there.
+ * Finds the words joined by hyphens that a text outside code writes and a line breaks inside, a selector's or an
+ * at-rule's sign with it (`:focus-visible`), each with the element that holds it and the words of its block, which say
+ * whether the word is a name of code there.
  *
  * @param node - A text node that a reader sees.
  * @returns One line for each broken word: a JSON object with the word, its element and its block's words.
  */
 function brokenHyphenatedWordsOf(node: Text): string[] {
-  const holder = node.parentElement
-  // A text of code is read by readBrokenCodeTokens, token by token
-  if (holder === null || isCodeText(holder)) {
-    return []
-  }
-  return Array.from(
-    (node.textContent ?? '').matchAll(
-      /(?<![\w`/.#@:-])[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w-])/gu,
-    ),
+  return brokenWordsMatching(
+    node,
+    /(?<![\w`/.#@:-])(?::{1,2}|@)?[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w-])/gu,
+  ).map(({ word, holder }) =>
+    JSON.stringify({
+      word,
+      holder: nameOf(holder),
+      block: blockWordsOf(holder),
+    }),
   )
-    .filter((word) => isWordBroken(node, word))
-    .map((word) =>
-      JSON.stringify({
-        word: word[0],
-        holder: nameOf(holder),
-        block: blockWordsOf(holder),
-      }),
-    )
 }
 
 /**
@@ -2614,6 +2625,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   brokenCodeTokensOf,
   readCodeTokenFaults,
   readBrokenCodeTokens,
+  brokenWordsMatching,
   brokenFunctionNamesOf,
   readFunctionNameFaults,
   readBrokenFunctionNames,
