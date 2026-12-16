@@ -2859,9 +2859,11 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   stay the form's `type="reset"`: a button opens or closes one popover, so the specimen host closes every
   `popover="manual"` of a form with its fields on the form's reset (`closeStatesOnReset`, `specimens/reset-states.ts`).
   Test: `specimens/check-box-buttons.test.ts` scans every static specimen (`lib/check-box-buttons-scan.ts`) and names
-  each label of a hidden check box drawn as a button (`btn`, `x`, `xb`, `xi`, `add`, `act`, `again`) that stands in no
-  roving row and no picture, proved on markup written wrong in each way; `tests/site/focus-after-press.spec.ts` presses
-  Enter on a cross, a Dismiss and a toggle button.
+  each label of a hidden check box drawn as a button by the classes of those fourteen pages (`btn`, `x`, `xb`, `xi`,
+  `add`, `act`, `again`) that stands in no roving row and no picture, proved on markup written wrong in each way;
+  `tests/site/focus-after-press.spec.ts` presses Enter on a cross, a Dismiss and a toggle button. The same control under
+  other classes (a toolbar's Bold, a menu button, a disclosure's triangle, a settings row) stands on fourteen more pages,
+  which #1063 makes buttons, reading "drawn as a button" without a list of classes.
 - **A bar keeps what it says on a phone.** Under 640px a bar's controls stand together on one row, and the status line
   takes the row above and ends in an ellipsis: it is never hidden (`menu-bar-extra.spec.ts`).
 

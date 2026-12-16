@@ -19,7 +19,7 @@ afterAll(async () => {
   await SCAN_THREAD.end()
 })
 
-test('no static specimen draws a button over a hidden check box: every cross, Dismiss, Follow, Like, Save, Copy and line mark answers Enter as a button does (#1039)', async () => {
+test('no static specimen draws a button of the classes of #1039 over a hidden check box: every cross, Dismiss, Follow, Like, Save, Copy and line mark answers Enter as a button does', async () => {
   // Arrange
   const specimens = staticSpecimens()
 
