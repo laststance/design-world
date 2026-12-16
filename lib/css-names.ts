@@ -125,12 +125,13 @@ function keywordsReachedFrom(
  *
  * @param definitions - Webref's `css.json`, as parsed JSON.
  * @returns The names, and the words of values.
- * @throws When the data lacks one of the four lists, or a definition lacks its name.
+ * @throws When the data lacks one of the five lists (properties, at-rules, types, functions, selectors), or a
+ * definition lacks its name.
  *
  * @example
  * ```ts
- * cssNamesOf({ properties: [{ name: 'word-break', syntax: 'normal | keep-all' }], atrules: [], types: [], functions: [] })
- * // => { names: Set { 'word-break' }, valueWords: Set { 'keep-all' } }
+ * cssNamesOf({ properties: [{ name: 'word-break', syntax: 'normal | keep-all' }], atrules: [], types: [], functions: [], selectors: [] })
+ * // => { names: Set { 'word-break' }, valueWords: Set { 'keep-all' }, signedNames: Set {} }
  * ```
  */
 export function cssNamesOf(definitions: unknown): CssNames {

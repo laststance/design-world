@@ -111,13 +111,30 @@ function isOneLine(tops: readonly number[]): boolean {
  */
 export function systemListFaults(listed: readonly ListedName[]): string[] {
   return listed.flatMap(({ name, words, arrowTops }) => [
+    ...(words.length === 0 ? [`"${name}" holds no word to read`] : []),
     ...words
       .filter(({ tops }) => !isOneLine(tops))
       .map(({ word }) => `${name}: "${word}" is cut inside`),
-    ...(isOneLine([...arrowTops, ...(words.at(-1)?.tops.slice(-1) ?? [])])
-      ? []
-      : [`${name}: its arrow stands apart from its last word`]),
+    ...arrowFaultsOf(name, words, arrowTops),
   ])
+}
+
+/**
+ * Names an arrow that stands on another line than the end of its name's last word.
+ *
+ * @param name - The name, which the fault names.
+ * @param words - The name's words with their line boxes.
+ * @param arrowTops - The arrow's line boxes; none for a text with no arrow.
+ * @returns One fault, or none.
+ */
+function arrowFaultsOf(
+  name: string,
+  words: readonly WordTops[],
+  arrowTops: readonly number[],
+): string[] {
+  return isOneLine([...arrowTops, ...(words.at(-1)?.tops.slice(-1) ?? [])])
+    ? []
+    : [`${name}: its arrow stands apart from its last word`]
 }
 
 /**

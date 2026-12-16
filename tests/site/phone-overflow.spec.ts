@@ -402,6 +402,7 @@ test.describe('the read of the names of In design systems', () => {
         <li><span class="entry-system">Polaris</span> <a href="#b" style="display: inline-block; width: 4ch">Tabs<span aria-hidden="true"> ↗</span></a></li>
         <li><span class="entry-system">Carbon</span> <a href="#c">Tabs<span aria-hidden="true">&nbsp;↗</span></a></li>
         <li><span class="entry-system">Fluent</span> <span class="entry-system-none">No equivalent</span></li>
+        <li><span class="entry-system">Spectrum</span> <span class="entry-system-none"></span></li>
       </ul></div></dl>
     </body>`)
 
@@ -412,8 +413,10 @@ test.describe('the read of the names of In design systems', () => {
     expect(faults).toEqual([
       '/a-wrong-page at 390px: UnderlinePanels: "UnderlinePanels" is cut inside',
       '/a-wrong-page at 390px: Tabs: its arrow stands apart from its last word',
+      '/a-wrong-page at 390px: "" holds no word to read',
       '/a-wrong-page at 342px: UnderlinePanels: "UnderlinePanels" is cut inside',
       '/a-wrong-page at 342px: Tabs: its arrow stands apart from its last word',
+      '/a-wrong-page at 342px: "" holds no word to read',
     ])
   })
 

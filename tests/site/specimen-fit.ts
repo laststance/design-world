@@ -1347,6 +1347,10 @@ export function readBrokenFunctionNames(): string[] {
  * @returns One line for each broken word: a JSON object with the word, its element and its block's words.
  */
 function brokenHyphenatedWordsOf(node: Text): string[] {
+  // A box whose subject is where a word breaks says so (`data-breaks-words`), as the read of words leaves it
+  if (node.parentElement?.closest('[data-breaks-words]')) {
+    return []
+  }
   return brokenWordsMatching(
     node,
     /(?<![\w`/.#@:-])(?::{1,2}|@)?[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w-])/gu,
