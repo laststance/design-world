@@ -242,6 +242,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
+      '@webref/css':
+        specifier: 8.8.3
+        version: 8.8.3(css-tree@3.2.1)
       entities:
         specifier: 7.0.1
         version: 7.0.1
@@ -2360,6 +2363,11 @@ packages:
 
   '@vscode/l10n@0.0.18':
     resolution: {integrity: sha512-KYSIHVmslkaCDyw013pphY+d7x1qV8IZupYfeIfzNA+nsaWHbn5uPuQRvdRFsa9zFzGeudPuoGoZ1Op4jrJXIQ==}
+
+  '@webref/css@8.8.3':
+    resolution: {integrity: sha512-FIcqLSYDKVSfU39EvYwcIyOwykgrPvCJtjJMC9bhG9YP0zctARWjnVEf1cS+ShY/pCACf/WAhFaFAl7tGGGjMQ==}
+    peerDependencies:
+      css-tree: ^3.2.1
 
   '@workflow/serde@4.1.0':
     resolution: {integrity: sha512-pav4F2BoirECWR7Nf1TKt+2eETcBj7jj4cBefQ8VXQCA6NPkaKeLfj/zMgi+3zYV5ZIBT4GuUiphsj0/b9hPQQ==}
@@ -6897,6 +6905,10 @@ snapshots:
       vscode-uri: 3.2.0
 
   '@vscode/l10n@0.0.18': {}
+
+  '@webref/css@8.8.3(css-tree@3.2.1)':
+    dependencies:
+      css-tree: 3.2.1
 
   '@workflow/serde@4.1.0': {}
 
