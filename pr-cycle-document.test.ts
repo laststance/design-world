@@ -243,7 +243,7 @@ test("PR_CYCLE.md holds the owner's chain of twelve steps, in order, each with i
   )
 })
 
-test('PR_CYCLE.md says, in step 4, how the CodeRabbit CLI reviews a branch before its pull request opens: in its worktree, after coderabbit usage, never paid, the whole diff first, the policy of .coderabbit.yaml with no -c, a run that is no whole review run again, each finding fixed or declined in the body, and one more run after a later fix (#1084)', () => {
+test('PR_CYCLE.md says, in step 4, how the CodeRabbit CLI reviews a branch before its pull request opens: in its worktree, after coderabbit usage, never paid, the whole diff first, the policy of .coderabbit.yaml with no -c, a part review run again and a paid one never, each finding fixed or declined in the body, and one more run after a later fix (#1084)', () => {
   // Arrange
   const review = sectionOf(
     readFileSync('PR_CYCLE.md', 'utf8'),
@@ -257,15 +257,17 @@ test('PR_CYCLE.md says, in step 4, how the CodeRabbit CLI reviews a branch befor
     'The CodeRabbit bot reviews no pull request on its own (`reviews.auto_review.enabled: false` in `.coderabbit.yaml`)',
     "Work in the branch's worktree, never in the main checkout. Commit first.",
     'Run `coderabbit usage`. Go on when it shows an included review left, and otherwise wait for the time it names. Never pass `--use-credits`, which pays for a review past the limit.',
-    'Run the review in the background with a limit of 15 minutes or more, and write its output to a file outside the repository.',
+    'Run the review in the background with a limit of 30 minutes or more, and write its output to a file outside the repository. Stopping it early discards the review.',
     'coderabbit review --agent --committed --fresh --base-commit "$(git merge-base HEAD origin/main)" > <file>',
     "The first run takes `--fresh`, so that it reviews the branch's whole diff, whatever ran on the branch before.",
     'Pass no `-c`. The CLI finds `.coderabbit.yaml` in the commit it reviews and takes its review policy from it',
-    'A run that exits with 1, or whose last line holds `outcome: "failed"`, a positive `unreviewedFileCount` or `reused: true`, is no whole new review.',
+    'A run that exits with 1, or whose last line holds `outcome: "failed"` or a positive `unreviewedFileCount`, reviewed only a part of the diff: run it again.',
+    "A last line that holds `reused: true` gives an earlier review of the same diff, and its findings are handled as a new run's.",
+    'A run that ends with `action_required` asks for a paid review: it is no review, and its `--use-credits` command is never run.',
     'Write each finding you decline, with its reason, in the pull request\'s body under "CodeRabbit CLI".',
     "The last run reviews the head that is pushed. A later commit of the branch's own that changes code (a fix of a finding, of CI or of the ship step) gets one more run on the new head before its push.",
-    "What keeps a review unpaid is CodeRabbit's setting.",
-    'Nobody turns usage-based reviews on (`PRODUCT_GOAL.md`: no paid plan).',
+    'What keeps a review unpaid is CodeRabbit\'s setting "After included review limits", which covers the reviews of pull requests and of the CLI alike',
+    'Nobody changes that setting (`PRODUCT_GOAL.md`: no paid plan).',
   ].filter((words) => !review.includes(words))
 
   // Assert

@@ -269,8 +269,9 @@ its own (`reviews.auto_review.enabled: false` in `.coderabbit.yaml`): once its l
    so it reviews what the pull request will hold, and nothing uncommitted leaves the machine.
 2. Run `coderabbit usage`. Go on when it shows an included review left, and otherwise wait for the time it names. Never
    pass `--use-credits`, which pays for a review past the limit.
-3. Run the review in the background with a limit of 15 minutes or more, and write its output to a file outside the
-   repository. A review takes 2 to 6 minutes and up to 15, and stopping it early discards it (the CLI's own words).
+3. Run the review in the background with a limit of 30 minutes or more, and write its output to a file outside the
+   repository. Stopping it early discards the review. The first line it prints says that a review takes 2 to 6 minutes
+   and up to 15, and CodeRabbit's documentation says 7 to 30 minutes or more.
 
    ```sh
    coderabbit review --agent --committed --fresh --base-commit "$(git merge-base HEAD origin/main)" > <file>
@@ -282,8 +283,10 @@ its own (`reviews.auto_review.enabled: false` in `.coderabbit.yaml`): once its l
    path instructions among them. It looks for that file only "without explicit `--config` files" (CodeRabbit's CLI
    documentation, "Configuration discovery during local reviews").
 5. Read the last line of the output, the `complete` line. A run that exits with 1, or whose last line holds
-   `outcome: "failed"`, a positive `unreviewedFileCount` or `reused: true`, is no whole new review. Run it again, with
-   `--fresh` after `reused: true`.
+   `outcome: "failed"` or a positive `unreviewedFileCount`, reviewed only a part of the diff: run it again. A last line
+   that holds `reused: true` gives an earlier review of the same diff, and its findings are handled as a new run's. A
+   run that ends with `action_required` asks for a paid review: it is no review, and its `--use-credits` command is
+   never run. Wait for an included review instead.
 6. Judge each finding by the purpose, as every finding of a review is judged. Fix a finding that is right, on the
    branch. Write each finding you decline, with its reason, in the pull request's body under "CodeRabbit CLI". A real
    finding that is not the branch's own is filed as step 7 says.
@@ -294,10 +297,12 @@ its own (`reviews.auto_review.enabled: false` in `.coderabbit.yaml`): once its l
 
 The check of `coderabbit usage` reserves nothing: other worktrees draw on the same pool (10 included reviews in a
 rolling hour for this repository on 2026-12-16), and two of them can both see the last review left. What keeps a review
-unpaid is CodeRabbit's setting. Usage-based reviews are off for laststance (on #1076 the bot offered only to turn them
-on), and a review from the CLI follows the same billing path and opt-in as a review of a pull request (CodeRabbit's
-documentation, "Usage-based reviews"), so a review past the limit stops with a rate-limit error. Wait for the time that
-the error names, and never retry in a loop. Nobody turns usage-based reviews on (`PRODUCT_GOAL.md`: no paid plan).
+unpaid is CodeRabbit's setting "After included review limits", which covers the reviews of pull requests and of the CLI
+alike (CodeRabbit's documentation, "Usage-based reviews"). With "Off", or with usage-based reviews not turned on, a
+review past the limit stops with a rate-limit error: wait for the time that it names, and never retry in a loop. With
+"On demand" it ends with `action_required` (item 5). With "Automatic" it is billed. On 2026-12-16 the bot's notice on
+#1076 offered only to turn usage-based reviews on, which neither "On demand" nor "Automatic" would show. Nobody changes
+that setting (`PRODUCT_GOAL.md`: no paid plan).
 
 ### What a review opens, judges against, finds and returns
 
