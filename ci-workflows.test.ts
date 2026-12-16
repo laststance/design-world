@@ -903,7 +903,7 @@ test('installs no full Chromium for a job of the Chromium project, whose every l
   ).toEqual([true, true, false])
 })
 
-test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 48 jobs of 2 workers (in 40 the slowest of five daily runs took 13.6 of its 18 minutes, past two thirds of them, #1082), Firefox 43, WebKit 57, an iPhone 38 and an iPad 28, the shard reporter is a reporter of the suite, and the tests of a job have 18 minutes of their own, what a job's old 20 left them", () => {
+test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 48 jobs of 2 workers (in 40 the slowest of five daily runs took 13.6 of its 18 minutes, past two thirds of them, #1082), Firefox 43, WebKit 57, an iPhone 38 and an iPad 30, the shard reporter is a reporter of the suite, and the tests of a job have 18 minutes of their own, what a job's old 20 left them", () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
@@ -937,7 +937,7 @@ test("deals the end-to-end tests of each project out to its jobs one by one: the
   expect(jobsOf('firefox')).toHaveLength(43)
   expect(jobsOf('webkit')).toHaveLength(57)
   expect(jobsOf('iphone')).toHaveLength(38)
-  expect(jobsOf('ipad')).toHaveLength(28)
+  expect(jobsOf('ipad')).toHaveLength(30)
   // A slower suite asks for more jobs, never for more than these 18 minutes of a job's tests
   expect(
     jobsOfTheWorkflow.map(
