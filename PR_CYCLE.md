@@ -518,8 +518,10 @@ Why that many:
 2. No finding is open.
 3. Every workflow of `main` is green. A pull request runs E2E's Chromium project alone, and E2E's other four projects,
    Page QA and the weekly link check run on no pull request, so a version is where they are looked at. Start Page QA by
-   hand (`gh workflow run page-qa.yml`) when its newest run is older than 7 days. A red one is fixed first. No check is
-   removed or weakened to make it green; a check that does not serve the purpose leaves only as step 6 says.
+   hand (`gh workflow run page-qa.yml`) when its newest run is older than 7 days. A run of E2E by hand on `main` with
+   all five projects (`gh workflow run e2e.yml --ref main`) counts as E2E's whole run, so a version need not wait for
+   the daily run. A red one is fixed first. No check is removed or weakened to make it green; a check that does not
+   serve the purpose leaves only as step 6 says.
 4. The version's file is written: `reviews/v<N>.json`. It holds the round's date and commit, the pages it opened
    (`pages`), the four counts, and every finding of the version, each with its status (`open`, `fixed`,
    `fixed-with-rule` or `declined`) and its closing fields: `fixedBy` (the pull request that fixed it), `rule` (`heading`
@@ -529,14 +531,15 @@ Why that many:
 5. `pnpm qa:release <N>` is the gate. It asks GitHub (`gh`) for the runs of every workflow of `.github/workflows/`
    (`REQUIRED_WORKFLOWS` of `scripts/release-gate.ts`: the eight of the merge queue by their runs of the commit at
    `main`'s head, the others by their newest runs on `main`), and names a workflow with no run, with only cancelled or
-   skipped runs, still running, red, or, for Source links and Page QA, older than 7 days. The daily run of E2E (all five
-   projects) counts on its own, so that a green run of a part never hides a red run of the whole; for the open issues (a
-   version ships with none); and for the merged pull requests, which each `fixedBy` of `reviews/v<N>.json` must be. It
-   names each problem and fails when there is one. It also fails when `reviews/v<N>.json` is missing, has an open
-   finding, lists no `pages` or lacks a page of the round, or when its commit or the commit of Page QA's newest run does
-   not stand for `main`'s head ("The round's commit", 6). It reads the round's pages from the sitemap of the checkout's
-   local hosted build (`pnpm verify` makes it), and fails when that sitemap is missing or lacks a page of the checkout.
-   It cannot see `pnpm verify`, and its last line says so.
+   skipped runs, still running, red, or, for Source links and Page QA, older than 7 days. E2E's whole run of the five
+   projects counts on its own, so that a green run of a part never hides a red run of the whole: the newest run on
+   `main` of the schedule or by hand, a run by hand counting only when its jobs say that each of the five projects ran
+   in it; for the open issues (a version ships with none); and for the merged pull requests, which each `fixedBy` of
+   `reviews/v<N>.json` must be. It names each problem and fails when there is one. It also fails when
+   `reviews/v<N>.json` is missing, has an open finding, lists no `pages` or lacks a page of the round, or when its
+   commit or the commit of Page QA's newest run does not stand for `main`'s head ("The round's commit", 6). It reads the
+   round's pages from the sitemap of the checkout's local hosted build (`pnpm verify` makes it), and fails when that
+   sitemap is missing or lacks a page of the checkout. It cannot see `pnpm verify`, and its last line says so.
 6. Once the record has merged: `pnpm verify` whole on `main`'s head, then `pnpm qa:release <N>` there, then the tag
    `v<N>` on that commit.
 

@@ -77,7 +77,8 @@ test('lets a version be tagged when the version file, its round and its fixes ar
 })
 
 /**
- * Makes one run of a workflow on main, as GitHub lists it.
+ * Makes one run of a workflow on main, as GitHub lists it, started by the schedule. Its id is read only for a run by
+ * hand of E2E's whole run, which {@link e2eRunOf} makes.
  *
  * @param conclusion - How the run ended; empty while it runs.
  * @param createdAt - When it was made.
@@ -90,6 +91,8 @@ function runOf(conclusion: string, createdAt: string) {
     createdAt,
     url: `https://github.com/o/r/actions/runs/${createdAt}`,
     headSha: 'c'.repeat(40),
+    event: 'schedule',
+    databaseId: 1,
   }
 }
 
@@ -239,7 +242,7 @@ test('asks GitHub for the runs of a workflow on the branch main by its file, and
       '--limit',
       '100',
       '--json',
-      'status,conclusion,createdAt,url,headSha',
+      'status,conclusion,createdAt,url,headSha,event,databaseId',
     ],
   ])
 })
@@ -280,6 +283,506 @@ test('reads a red daily run of all five projects that a newer green run of one p
   expect(calls.map((call) => call.slice(2, 8))).toEqual([
     ['--workflow', 'e2e.yml', '--branch', 'main', '--limit', '100'],
     ['--workflow', 'e2e.yml', '--branch', 'main', '--event', 'schedule'],
+  ])
+})
+
+/**
+ * Makes one run of E2E on main, as GitHub lists it: its id, what started it and how it ended.
+ *
+ * @param databaseId - The run's id, which ends its address.
+ * @param event - What started it: the schedule, or `workflow_dispatch` for a run by hand.
+ * @param conclusion - How the run ended; empty while it runs.
+ * @param createdAt - When it was made.
+ * @returns The run.
+ */
+function e2eRunOf(
+  databaseId: number,
+  event: 'schedule' | 'workflow_dispatch',
+  conclusion: string,
+  createdAt: string,
+) {
+  return {
+    status: conclusion === '' ? 'in_progress' : 'completed',
+    conclusion,
+    createdAt,
+    url: `https://github.com/o/r/actions/runs/${databaseId}`,
+    headSha: 'c'.repeat(40),
+    event,
+    databaseId,
+  }
+}
+
+/**
+ * Makes a fake GitHub command line for E2E on main. It answers `gh run list` with the runs of the schedule or the runs
+ * by hand, by the trigger that the call names with `--event`, and `gh run view <id>` with the names of that run's jobs
+ * (none for a run not given), and notes each call.
+ *
+ * @param runs - The runs of the schedule and the runs by hand, each list newest first.
+ * @param jobsOfRun - The names of each run's jobs, by the run's id.
+ * @param calls - Where each call's arguments are noted.
+ * @returns The fake.
+ */
+function ghWithE2eRuns(
+  runs: {
+    readonly schedule: readonly ReturnType<typeof e2eRunOf>[]
+    readonly byHand: readonly ReturnType<typeof e2eRunOf>[]
+  },
+  jobsOfRun: Readonly<Record<number, readonly string[]>>,
+  calls: string[][] = [],
+) {
+  return (args: readonly string[]): string => {
+    calls.push([...args])
+    // A run's jobs are asked by its id, which follows `run view`
+    if (args[1] === 'view') {
+      return JSON.stringify(jobsOfRun[Number(args[2])] ?? [])
+    }
+    // The runs of the trigger that the call names
+    return JSON.stringify(
+      args[args.indexOf('--event') + 1] === 'workflow_dispatch'
+        ? runs.byHand
+        : runs.schedule,
+    )
+  }
+}
+
+test("passes E2E's whole run when a run by hand that is newer than a red daily run is green, once its jobs say that each of the five projects ran", () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = ghWithE2eRuns(
+    {
+      schedule: [
+        e2eRunOf(49662016738, 'schedule', 'failure', '2026-12-15T22:20:00Z'),
+      ],
+      byHand: [
+        e2eRunOf(
+          49723437078,
+          'workflow_dispatch',
+          'success',
+          '2026-12-16T05:05:08Z',
+        ),
+      ],
+    },
+    {
+      49723437078: [
+        'E2E build',
+        'Watch the merge group',
+        'chromium 1/40',
+        'firefox 1/36',
+        'webkit 1/40',
+        'iphone 1/32',
+        'ipad 1/28',
+        'Report',
+      ],
+    },
+    calls,
+  )
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-16T06:00:00Z'),
+    row,
+  )
+
+  // Assert
+  expect(problems).toEqual([])
+  expect(calls.filter((call) => call[1] === 'view')).toEqual([
+    ['run', 'view', '49723437078', '--json', 'jobs', '--jq', '[.jobs[].name]'],
+  ])
+})
+
+test("fails E2E's whole run on a red run by hand of all five projects that is newer than a green daily run, naming the run by hand", () => {
+  // Arrange
+  const gh = ghWithE2eRuns(
+    {
+      schedule: [
+        e2eRunOf(49662016738, 'schedule', 'success', '2026-12-15T22:20:00Z'),
+      ],
+      byHand: [
+        e2eRunOf(
+          49723437078,
+          'workflow_dispatch',
+          'failure',
+          '2026-12-16T05:05:08Z',
+        ),
+      ],
+    },
+    {
+      49723437078: [
+        'E2E build',
+        'Watch the merge group',
+        'chromium 1/40',
+        'firefox 1/36',
+        'webkit 1/40',
+        'iphone 1/32',
+        'ipad 1/28',
+        'Report',
+      ],
+    },
+  )
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-16T06:00:00Z'),
+    row,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'The workflow E2E, the whole run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/49723437078',
+  ])
+})
+
+test("passes over a green run by hand of two projects, which says nothing of the whole, so that the red daily run before it still fails E2E's whole run", () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = ghWithE2eRuns(
+    {
+      schedule: [
+        e2eRunOf(49662016738, 'schedule', 'failure', '2026-12-15T22:20:00Z'),
+      ],
+      byHand: [
+        e2eRunOf(
+          49731000001,
+          'workflow_dispatch',
+          'success',
+          '2026-12-16T07:00:00Z',
+        ),
+      ],
+    },
+    {
+      49731000001: [
+        'E2E build',
+        'Watch the merge group',
+        'iphone 1/32',
+        'ipad 1/28',
+        '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
+        '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
+        '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
+        'Report',
+      ],
+    },
+    calls,
+  )
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-16T08:00:00Z'),
+    row,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'The workflow E2E, the whole run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/49662016738',
+  ])
+  expect(calls.filter((call) => call[1] === 'view')).toEqual([
+    ['run', 'view', '49731000001', '--json', 'jobs', '--jq', '[.jobs[].name]'],
+  ])
+})
+
+test("reads E2E's whole run from the daily runs alone as before when there is no run by hand, passing over a cancelled one and asking GitHub for no run's jobs", () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = ghWithE2eRuns(
+    {
+      schedule: [
+        e2eRunOf(49701000000, 'schedule', 'cancelled', '2026-12-16T22:20:00Z'),
+        e2eRunOf(49662016738, 'schedule', 'failure', '2026-12-15T22:20:00Z'),
+      ],
+      byHand: [],
+    },
+    {},
+    calls,
+  )
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-17T00:00:00Z'),
+    row,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'The workflow E2E, the whole run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/49662016738',
+  ])
+  expect(calls.map((call) => call.slice(1, 8).join(' '))).toEqual([
+    'list --workflow e2e.yml --branch main --event schedule',
+    'list --workflow e2e.yml --branch main --event workflow_dispatch',
+  ])
+})
+
+test("holds E2E's whole run as still running while a run by hand is going, whatever projects it runs, and asks nothing of its jobs before it ends", () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = ghWithE2eRuns(
+    {
+      schedule: [
+        e2eRunOf(49662016738, 'schedule', 'success', '2026-12-15T22:20:00Z'),
+      ],
+      byHand: [
+        e2eRunOf(49750000000, 'workflow_dispatch', '', '2026-12-16T06:30:00Z'),
+      ],
+    },
+    {},
+    calls,
+  )
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-16T06:40:00Z'),
+    row,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'The workflow E2E, the whole run of all five projects is still running on main: https://github.com/o/r/actions/runs/49750000000',
+  ])
+  expect(calls.filter((call) => call[1] === 'view')).toEqual([])
+})
+
+test('asks GitHub for the jobs of the runs by hand newest first, and stops at the first one whose jobs say that all five projects ran', () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = ghWithE2eRuns(
+    {
+      schedule: [
+        e2eRunOf(49662016738, 'schedule', 'success', '2026-12-15T22:20:00Z'),
+      ],
+      byHand: [
+        e2eRunOf(
+          49740000003,
+          'workflow_dispatch',
+          'success',
+          '2026-12-16T07:00:00Z',
+        ),
+        e2eRunOf(
+          49740000002,
+          'workflow_dispatch',
+          'failure',
+          '2026-12-16T06:00:00Z',
+        ),
+        e2eRunOf(
+          49740000001,
+          'workflow_dispatch',
+          'success',
+          '2026-12-16T05:00:00Z',
+        ),
+      ],
+    },
+    {
+      49740000003: ['E2E build', 'iphone 1/32', 'Report'],
+      49740000002: [
+        'E2E build',
+        'chromium 1/40',
+        'firefox 1/36',
+        'webkit 1/40',
+        'iphone 1/32',
+        'ipad 1/28',
+        'Report',
+      ],
+      49740000001: [
+        'E2E build',
+        'chromium 1/40',
+        'firefox 1/36',
+        'webkit 1/40',
+        'iphone 1/32',
+        'ipad 1/28',
+        'Report',
+      ],
+    },
+    calls,
+  )
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-16T08:00:00Z'),
+    row,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'The workflow E2E, the whole run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/49740000002',
+  ])
+  expect(
+    calls.filter((call) => call[1] === 'view').map((call) => call[2]),
+  ).toEqual(['49740000003', '49740000002'])
+})
+
+test('asks GitHub for the jobs of no run by hand that is older than a daily run that says something, however whole and green it is', () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = ghWithE2eRuns(
+    {
+      schedule: [
+        e2eRunOf(49730000000, 'schedule', 'failure', '2026-12-16T06:00:00Z'),
+      ],
+      byHand: [
+        e2eRunOf(
+          49740000003,
+          'workflow_dispatch',
+          'success',
+          '2026-12-16T07:00:00Z',
+        ),
+        e2eRunOf(
+          49723437078,
+          'workflow_dispatch',
+          'success',
+          '2026-12-16T05:05:08Z',
+        ),
+      ],
+    },
+    {
+      49740000003: ['E2E build', 'iphone 1/32', 'Report'],
+      49723437078: [
+        'E2E build',
+        'chromium 1/40',
+        'firefox 1/36',
+        'webkit 1/40',
+        'iphone 1/32',
+        'ipad 1/28',
+        'Report',
+      ],
+    },
+    calls,
+  )
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-16T08:00:00Z'),
+    row,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'The workflow E2E, the whole run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/49730000000',
+  ])
+  expect(
+    calls.filter((call) => call[1] === 'view').map((call) => call[2]),
+  ).toEqual(['49740000003'])
+})
+
+test("names E2E's whole run as having no run that says anything when its daily run was called off and its runs by hand each ran some of the projects", () => {
+  // Arrange
+  const gh = ghWithE2eRuns(
+    {
+      schedule: [
+        e2eRunOf(49662016738, 'schedule', 'cancelled', '2026-12-15T22:20:00Z'),
+      ],
+      byHand: [
+        e2eRunOf(
+          49760000002,
+          'workflow_dispatch',
+          'success',
+          '2026-12-16T08:00:00Z',
+        ),
+        e2eRunOf(
+          49760000001,
+          'workflow_dispatch',
+          'failure',
+          '2026-12-16T07:00:00Z',
+        ),
+      ],
+    },
+    {
+      49760000002: ['E2E build', 'iphone 1/32', 'Report'],
+      49760000001: ['E2E build', 'firefox 1/36', 'webkit 1/40', 'Report'],
+    },
+  )
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-16T09:00:00Z'),
+    row,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'The workflow E2E, the whole run of all five projects (e2e.yml) has no run on main that says anything: its newest 3 were cancelled or skipped, or runs by hand of some of its projects.',
+  ])
+})
+
+test("waits in E2E's whole run for each project of e2e.yml's matrices, and reads a project from a job's name, which e2e.yml writes with the project first", () => {
+  // Arrange
+  const e2eWorkflow: {
+    readonly jobs: Readonly<
+      Record<
+        string,
+        {
+          readonly name?: string
+          readonly strategy?: {
+            readonly matrix?: {
+              readonly include?: readonly { readonly project: string }[]
+            }
+          }
+        }
+      >
+    >
+  } = parse(readFileSync('.github/workflows/e2e.yml', 'utf8'))
+
+  // Act
+  const matrixJobs = Object.values(e2eWorkflow.jobs).filter(
+    (job) => job.strategy?.matrix?.include !== undefined,
+  )
+  const projectsOfTheMatrices = [
+    ...new Set(
+      matrixJobs.flatMap(
+        (job) =>
+          job.strategy?.matrix?.include?.map(({ project }) => project) ?? [],
+      ),
+    ),
+  ]
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Assert
+  expect(projectsOfTheMatrices).toEqual([
+    'chromium',
+    'firefox',
+    'webkit',
+    'iphone',
+    'ipad',
+  ])
+  expect(row.map((workflow) => workflow.projects)).toEqual([
+    ['chromium', 'firefox', 'webkit', 'iphone', 'ipad'],
+  ])
+  expect(matrixJobs.map((job) => job.name)).toEqual([
+    '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
+    '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
+    '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
+    '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
+    '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
   ])
 })
 
@@ -471,7 +974,7 @@ test("passes the workflows that the merge queue tests when main's head has a gre
       '--limit',
       '100',
       '--json',
-      'status,conclusion,createdAt,url,headSha',
+      'status,conclusion,createdAt,url,headSha,event,databaseId',
     ],
     [
       'run',
@@ -483,12 +986,12 @@ test("passes the workflows that the merge queue tests when main's head has a gre
       '--limit',
       '100',
       '--json',
-      'status,conclusion,createdAt,url,headSha',
+      'status,conclusion,createdAt,url,headSha,event,databaseId',
     ],
   ])
 })
 
-test("reads the runs of main's head for the eight workflows the merge queue tests, and the runs of the branch main for the daily run of E2E, Live, Page QA and Source links", () => {
+test("reads the runs of main's head for the eight workflows the merge queue tests, and the runs of the branch main for E2E's whole run (those of the schedule and those by hand), Live, Page QA and Source links", () => {
   // Arrange
   const calls: string[][] = []
   const gh = ghWithHead('84ebc6d57eb24962b7461ecd55357621625b68ea', {}, calls)
@@ -511,6 +1014,7 @@ test("reads the runs of main's head for the eight workflows the merge queue test
     'build.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
     'e2e.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
     'e2e.yml --branch main --event schedule',
+    'e2e.yml --branch main --event workflow_dispatch',
     'fallow.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
     'format.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
     'lint.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
@@ -555,7 +1059,7 @@ test('marks as tested by the merge queue exactly the workflows of .github/workfl
   ])
 })
 
-test('requires every workflow of .github/workflows, each under the name its file gives, the daily whole run of E2E on its own, Live for production, and the weekly runs of Page QA and Source links 7 days old at most, so that no workflow falls out of the gate', () => {
+test("requires every workflow of .github/workflows, each under the name its file gives, E2E's whole run of the five projects on its own, Live for production, and the weekly runs of Page QA and Source links 7 days old at most, so that no workflow falls out of the gate", () => {
   // Arrange
   const files = readdirSync('.github/workflows').filter((file) =>
     /\.ya?ml$/u.test(file),
@@ -586,8 +1090,9 @@ test('requires every workflow of .github/workflows, each under the name its file
   ).toEqual([
     {
       file: 'e2e.yml',
-      name: 'E2E, the daily run of all five projects',
-      events: ['schedule'],
+      name: 'E2E, the whole run of all five projects',
+      events: ['schedule', 'workflow_dispatch'],
+      projects: ['chromium', 'firefox', 'webkit', 'iphone', 'ipad'],
     },
     { file: 'page-qa.yml', name: 'Page QA', maxAgeDays: 7 },
     { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },

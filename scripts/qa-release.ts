@@ -1,10 +1,11 @@
 /**
  * The release gate of `PR_CYCLE.md` (step 8): asks GitHub for the newest run of every workflow of `.github/workflows/`
  * (some runs judge what no pull request runs, so a version is where they are looked at; a workflow that the merge queue
- * tests counts by its run of the commit at `main`'s head, any other by its newest run on `main`; the daily run of E2E
- * counts on its own, and the newest runs of Page QA and of the link check must be 7 days old at most), for the open
- * issues (a version ships with none), and for the merged pull requests that each `fixedBy` of a version file must be,
- * and fails when one of them stops the tag, naming each. Given a version (`pnpm qa:release 3`), it also holds the
+ * tests counts by its run of the commit at `main`'s head, any other by its newest run on `main`; E2E's whole run of the
+ * five projects counts on its own, the schedule's or a run by hand whose jobs say that each project ran, and the newest
+ * runs of Page QA and of the link check must be 7 days old at most), for the open issues (a version ships with none),
+ * and for the merged pull requests that each `fixedBy` of a version file must be, and fails when one of them stops the
+ * tag, naming each. Given a version (`pnpm qa:release 3`), it also holds the
  * version's file `reviews/v3.json` to the gate: written, with no finding open, with every page of the version's round
  * among its `pages`, and with its round's commit and Page QA's newest run each standing for `main`'s head (the head is
  * that commit, or follows it with the version's record alone between them). It always ends by saying that
