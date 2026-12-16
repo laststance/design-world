@@ -33,7 +33,7 @@
         - /url: "#sp-top"
       - button "Like 7"
   - paragraph: Loading more
-  - paragraph: You are all caught up. Check back later.
+  - paragraph: For you is still loading more. Following has no more to load, so its end says you are all caught up.
   - heading "Composer states" [level=2]
   - paragraph: Two pictures of the box. Typed, its Post turns on; over the limit, the count turns to a warning and Post waits. The box in the timeline takes typing, but this page runs no script, so its count and its Post stay as they are.
   - text: "Typed: Post is on"

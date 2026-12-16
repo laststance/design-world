@@ -25,4 +25,4 @@
   - heading "With label" [level=2]
   - text: Uploading 3 of 8 files 38%
   - progressbar "Uploading 3 of 8 files": 3 of 8 files
-  - paragraph: The label says what is moving and how far. The number sits beside the bar.
+  - paragraph: The label says what is moving and how far. The number stands at the end of the label's line, over the bar's end.
