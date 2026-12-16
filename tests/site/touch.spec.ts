@@ -18,6 +18,18 @@ test.use({
 /** The time a test that opens a part of the build's pages allows for each page: its load, its islands and its scan. */
 const MS_PER_PAGE = 8_000
 
+/**
+ * The pages whose targets cost more than a part of ten pages can give them, each measured in parts of its own, each a
+ * test of its own at a test's own 30 s (as `pointer-targets.spec.ts` cuts the Components index for a mouse). The A to Z
+ * index's 1,725 targets took 17.0 s at 768 px in the iPhone project on the development machine, and the part of ten
+ * pages that held it took up to 66 s of its 80 s on CI's iPhone; the Components index's 417 targets at 1024 px took
+ * 13.6 s there, and its part up to 60 s of 80 s (#1061). Six parts keep each near a third of its time on CI.
+ */
+const PARTS_OF_PAGE: Readonly<Record<string, number>> = {
+  '/atlas/a-z': 6,
+  '/atlas/components': 6,
+}
+
 /** The specimens' pages: bare documents of a fake application, without the site's top bar. */
 const SPECIMEN_PAGE = /^\/specimens\//u
 
@@ -106,9 +118,9 @@ async function overflowLineOf(
 }
 
 // Every page of the build, the specimens' pages too, at each screen that a finger is the pointer of, in parts of ten
-// pages dealt out across the build (`pagesDealtOut`), each a test of its own so that the part that fails names itself.
-// The pages come from the build's own files, so a page is under the rule from the build that first writes it: the index
-// of each area, each entry, the decisions.
+// pages dealt out across the build (`pagesDealtOut`), each a test of its own so that the part that fails names itself,
+// and each page of PARTS_OF_PAGE in parts of its targets. The pages come from the build's own files, so a page is under
+// the rule from the build that first writes it: the index of each area, each entry, the decisions.
 for (const screen of SCREENS) {
   test.describe(screen.name, () => {
     test.use({
@@ -117,8 +129,12 @@ for (const screen of SCREENS) {
       isMobile: screen.isPhone,
     })
 
-    // Each part of the build's pages
-    for (const part of pagesDealtOut(withOpenStates(builtAddresses('.html')))) {
+    // Each part of the build's pages, without the pages that are measured in parts of their own
+    for (const part of pagesDealtOut(
+      withOpenStates(builtAddresses('.html')).filter(
+        (address) => PARTS_OF_PAGE[address] === undefined,
+      ),
+    )) {
       test(`on ${screen.name} every link and control of ${part.name} takes a press of a finger over 44 by 44 px${screen.isPhone ? '' : ' and no page is wider than its window'}`, async ({
         page,
       }) => {
@@ -159,6 +175,42 @@ for (const screen of SCREENS) {
         expect(widePages).toEqual([])
         expect(smallTargets).toEqual([])
       })
+    }
+
+    // Each page whose targets are measured in parts of its own
+    for (const [address, parts] of Object.entries(PARTS_OF_PAGE)) {
+      // Each part of the page's targets, a test of its own
+      for (let part = 1; part <= parts; part += 1) {
+        test(`on ${screen.name} every link and control of part ${String(part)} of ${String(parts)} of ${address} takes a press of a finger over 44 by 44 px${screen.isPhone ? '' : ' and the page is no wider than its window'}`, async ({
+          page,
+        }) => {
+          // Arrange
+          await page.emulateMedia({ reducedMotion: 'reduce' })
+          await openWhole(page, address)
+
+          // Act
+          // On a tablet, also how far the page reaches past its window
+          const overflow = screen.isPhone
+            ? null
+            : await overflowLineOf(page, address)
+          const areas = await measureHitAreas(page.locator('html'), {
+            stopWhenEnough: true,
+            part: { index: part, count: parts },
+          })
+          const smallTargets = areas
+            .filter((area) => !area.isEnough)
+            .map(
+              (area) =>
+                `${address} ${area.target}: box ${String(area.box.width)}x${String(area.box.height)}, hit ${String(area.hit.width)}x${String(area.hit.height)}`,
+            )
+
+          // Assert
+          // A part that measured no target would pass on nothing
+          expect(areas.length).toBeGreaterThan(10)
+          expect(overflow).toBeNull()
+          expect(smallTargets).toEqual([])
+        })
+      }
     }
   })
 }
@@ -567,6 +619,58 @@ test('on a phone the sweep that asks each target about one window first gives th
     false,
   ])
   expect(callsOfWindows).toBeLessThan(callsOfSpreading)
+})
+
+// A card: protects = the cut of a page's targets into parts (PARTS_OF_PAGE), which must leave no target out and name a
+// small one wherever it stands; fails_when = a target lies in no part or in two, or a small target goes unnamed;
+// no_claim = how the parts share the work, which the tests' times show.
+test('on a phone a page measured in four parts of its targets names a link 30 px high among the rows of a long list and a button 30 px wide beside the list, and measures each of its 62 targets once', async ({
+  page,
+}) => {
+  // Arrange
+  const rows = Array.from(
+    { length: 60 },
+    (_, index) =>
+      `<li><a href="#row-${String(index + 1)}" style="height: ${index === 39 ? 30 : 44}px">Row ${String(index + 1)}</a></li>`,
+  ).join('')
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body { margin: 0; }
+      a, button { display: block; box-sizing: border-box; width: 200px; height: 44px; }
+      ul { margin: 0; padding: 0; list-style: none; }
+    </style>
+    <body>
+      <header><a href="#home">Home</a><button style="width: 30px">Go</button></header>
+      <nav><ul>${rows}</ul></nav>
+    </body>`)
+
+  // Act
+  const whole = await measureHitAreas(page.locator('html'), {
+    stopWhenEnough: true,
+  })
+  const inParts = []
+  // Each of the four parts, measured as a test of a page in parts measures it
+  for (let part = 1; part <= 4; part += 1) {
+    inParts.push(
+      ...(await measureHitAreas(page.locator('html'), {
+        stopWhenEnough: true,
+        part: { index: part, count: 4 },
+      })),
+    )
+  }
+
+  // Assert
+  expect(inParts).toHaveLength(62)
+  expect(inParts.map((area) => area.target).sort()).toEqual(
+    whole.map((area) => area.target).sort(),
+  )
+  expect(
+    inParts
+      .filter((area) => !area.isEnough)
+      .map((area) => area.target)
+      .sort(),
+  ).toEqual(['a "Row 40"', 'button "Go"'])
 })
 
 test('on a phone the scan passes a round button of 44 by 44 px: the corners of its box are its press', async ({

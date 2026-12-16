@@ -115,11 +115,13 @@ type IsOn = (x: number, y: number) => boolean
  * @param options - `selector`: which elements under (and including) `root` are targets, or `null` for `root` alone.
  * `minimum`: the size each way that makes a target enough. `stopWhenEnough`: whether to ask the window first, which
  * makes the `hit` of a target that it shows to be enough the window's edges and not the whole area the target covers.
+ * `part`: which part of the targets to measure, its index from 1 of its count, the targets dealt out to the parts one
+ * by one in document order; `null` for every target.
  * @returns One measurement for each target a finger can press, in document order.
  *
  * @example
  * ```ts
- * measureInPage(document.body, { selector: 'a[href]', minimum: 44, stopWhenEnough: false }) // => [{ target: 'a "Color"', box: {…}, hit: {…}, isEnough: false }]
+ * measureInPage(document.body, { selector: 'a[href]', minimum: 44, stopWhenEnough: false, part: null }) // => [{ target: 'a "Color"', box: {…}, hit: {…}, isEnough: false }]
  * ```
  */
 function measureInPage(
@@ -128,7 +130,13 @@ function measureInPage(
     selector,
     minimum,
     stopWhenEnough,
-  }: { selector: string | null; minimum: number; stopWhenEnough: boolean },
+    part,
+  }: {
+    selector: string | null
+    minimum: number
+    stopWhenEnough: boolean
+    part: { index: number; count: number } | null
+  },
 ): HitArea[] {
   /** The side of a cell of the lattice, in CSS px: even, so that a cell's centre is a whole pixel. */
   const CELL = 4
@@ -951,8 +959,16 @@ function measureInPage(
           ...root.querySelectorAll(selector),
         ]
   const targets = [...new Set(rawTargets.flatMap(pressTargetsOf))]
+  // A part takes the targets whose place in the page's order is dealt to it, one by one, so that each target stands in
+  // exactly one part; with no part every target is measured
+  const measured =
+    part === null
+      ? targets
+      : targets.filter(
+          (_target, place) => place % part.count === part.index - 1,
+        )
   // Each target is measured alone, scrolled to the middle of the screen
-  return targets
+  return measured
     .map((target) => measure(target))
     .filter((area) => area !== null)
 }
@@ -968,13 +984,17 @@ function measureInPage(
  * work does not grow with the area a stretched link covers. The verdict `isEnough` is the same; the `hit` of a target
  * that the window shows to be enough is the window's edges and not the whole area. The sweep of every page asks for
  * it; a test of exact `hit` numbers does not. `minimum`: the size each way that makes a target enough, 44 px for a
- * finger unless the caller asks for the 40 px that a mouse's pointer needs (`pointer-targets.spec.ts`).
+ * finger unless the caller asks for the 40 px that a mouse's pointer needs (`pointer-targets.spec.ts`). `part`: which
+ * part of the targets to measure, its index from 1 of its count, the targets dealt out to the parts one by one in
+ * document order, so that a page whose targets cost more than a test's time is measured in parts that hold every
+ * target once (the A to Z index's 1,725 targets took 17 s at 768 px on the iPhone, #1061); every target without it.
  * @returns One measurement for each target a finger can press, in document order.
  *
  * @example
  * ```ts
  * const areas = await measureHitAreas(page.locator('html'))
  * expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
+ * await measureHitAreas(page.locator('html'), { part: { index: 2, count: 6 } }) // the 2nd, 8th, 14th … target
  * ```
  */
 export async function measureHitAreas(
@@ -982,12 +1002,18 @@ export async function measureHitAreas(
   {
     stopWhenEnough = false,
     minimum = MINIMUM_TARGET,
-  }: { stopWhenEnough?: boolean; minimum?: number } = {},
+    part = null,
+  }: {
+    stopWhenEnough?: boolean
+    minimum?: number
+    part?: { index: number; count: number } | null
+  } = {},
 ): Promise<HitArea[]> {
   return root.evaluate(measureInPage, {
     selector: TARGET_SELECTOR,
     minimum,
     stopWhenEnough,
+    part,
   })
 }
 
@@ -1008,6 +1034,7 @@ export async function hitAreaOf(target: Locator): Promise<HitArea | null> {
     selector: null,
     minimum: MINIMUM_TARGET,
     stopWhenEnough: false,
+    part: null,
   })
   return area
 }
