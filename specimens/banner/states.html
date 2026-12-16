@@ -383,6 +383,11 @@
   .sp .bn .x {
     margin: -8px -12px -8px auto;
   }
+  /* A banner keeps its close cross at the end of its row, and its message wraps beside it: when the row wrapped, the
+     cross stood under the message on a row of its own in the stage's 342px (#1060) */
+  .sp .bn:has(> .x) {
+    flex-wrap: nowrap;
+  }
   .sp .bn .act {
     margin: 0 0 0 32px;
   }
