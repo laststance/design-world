@@ -17,6 +17,9 @@ const FIELD_REST_MS = 150
 /** The time between two keys of a reader who types a description: a key every 40 ms. */
 const KEY_GAP_MS = 40
 
+/** The description that the typing test types key by key, whose last word the answer marks. */
+const QUESTION_TYPED = 'the little red dot with a number on an icon'
+
 /** A query that no page of the site matches: it has no word the index knows. */
 const MISS_QUERY = 'zxqvj kwpf'
 
@@ -2436,9 +2439,10 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     expect(strip?.y).toBeGreaterThan((after?.y ?? 0) + (after?.height ?? 0) - 1)
   })
 
-  // protects=the list answers when the field rests, not at each key; fails_when=a row is drawn while the reader types,
-  // as a rest shorter than the gap between two keys, or an answer to the first key, draws it; no_claim=the time a
-  // reader's machine takes
+  // protects=the list answers when the field has rested 150 ms (DESIGN.md, "Typing"), not at each key; fails_when=a
+  // row is drawn while the reader types or before the rest ends, as a shorter rest or an answer to the first key draws
+  // it, or the answer is not in at the rest's end, as a longer rest leaves it; no_claim=the time a reader's machine
+  // takes
   test('a description typed key by key does not flash a result for each key: the list answers when the field rests', async ({
     page,
   }) => {
@@ -2471,26 +2475,30 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Act
     await dialog.getByRole('combobox').focus()
-    // A reader's typing: a key every 40 ms of the page's clock, so that a rest shorter than the gap between two keys
-    // answers at each key, however slow the machine between them
-    for (const character of 'the little red dot with a number on an icon') {
+    // A reader's typing: a key every 40 ms of the page's clock, the clock turned between two keys only, so that a rest
+    // shorter than the gap answers at each key, however slow the machine between them
+    for (const [index, character] of [...QUESTION_TYPED].entries()) {
+      // The first key comes at once, each later one 40 ms after the key before it
+      if (index > 0) {
+        await turnThePageClock(page, KEY_GAP_MS)
+      }
       await page.keyboard.type(character)
-      await turnThePageClock(page, KEY_GAP_MS)
     }
-    const shownWhileTyping = await page.evaluate(() =>
+    // A millisecond before the field's rest ends, counted from the last key
+    await turnThePageClock(page, FIELD_REST_MS - 1)
+    const shownBeforeTheRestEnds = await page.evaluate(() =>
       Reflect.get(window, 'shownFirst'),
     )
-    // The field rests once the last key is in
-    await turnThePageClock(page, FIELD_REST_MS)
-    // The answer to the whole question is in once its last word is marked in a row
+    // The rest ends 150 ms after the last key, and the list answers the whole question, its last word marked in a row
+    await turnThePageClock(page, 1)
     await expect(
       dialog.locator('mark', { hasText: /^icon/iu }).first(),
     ).toBeVisible()
     const shown = await page.evaluate(() => Reflect.get(window, 'shownFirst'))
 
     // Assert
-    // Nothing was answered while the reader typed
-    expect(shownWhileTyping).toEqual([])
+    // Nothing was answered while the reader typed, nor until the field had rested its 150 ms
+    expect(shownBeforeTheRestEnds).toEqual([])
     // Once the field rested, the list emptied and took the answer to the words typed: one answer (it was 12 and more)
     expect(shown.length).toBeLessThanOrEqual(2)
   })
