@@ -15,7 +15,7 @@ import { openSpecimen } from './specimen-feedback.ts'
 /** The specimen page of the infinite scroll. */
 const LOAD_MORE = '/specimens/infinite-scroll--load-more'
 
-/** How long a load takes in the specimen (`LOAD_MS` of `list-model.ts`). */
+/** How long a load takes in the specimen, as its list model (`specimens/infinite-scroll/list-model.ts`) sets it. */
 const LOAD_MS = 700
 
 /**
