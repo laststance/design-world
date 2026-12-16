@@ -227,6 +227,26 @@ test.describe('with a finger in a phone window', () => {
   }
 })
 
+// protects=the deal of the pages with the most controls one to a part (heaviestFirst), which counts each page's controls in
+// its recorded tree; fails_when=the tree's form changes and every page counts nothing, so that two heavy pages share a part
+// again (three parts took 132 to 162 s of their 200 s in WebKit, #1061); no_claim=the time of a part, which the tests'
+// own times show
+test('the press sweep counts over forty controls of the tea shelf in its recorded tree and deals it among the first pages, one to a part', () => {
+  // Arrange
+  const teaShelf = '/specimens/choice-overload--tea-shelf'
+
+  // Act
+  const controls = controlsInTreeOf(teaShelf)
+  const heaviest = heaviestFirst(SPECIMEN_PAGES)
+  const parts = pagesDealtOut(heaviest, PAGES_PER_TEST)
+
+  // Assert
+  // The tree lists 58 today: a floor, so that a control more or less in the specimen leaves the deal's proof alone
+  expect(controls).toBeGreaterThan(40)
+  // A page among the first of the deal is the first page of its part, so no other page of those stands with it
+  expect(heaviest.indexOf(teaShelf)).toBeLessThan(parts.length)
+})
+
 // The reads are tried here on pages that are wrong in one way each, so that a read that finds nothing can be told from a
 // page that has nothing to find (as `specimen-fit.spec.ts` does for the fit)
 
