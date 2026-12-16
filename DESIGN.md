@@ -2810,7 +2810,17 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   rest (the scrim's dialog, open on arrival) is held by a popover that is open when that state is not. An area that
   answers the same press but lies under another part at its centre (the scrim's dark area under its dialog) is a
   `<label>` of that button, not a second button: a button whose centre is covered is a control no press reaches there,
-  and `tests/site/opened-touch-targets.spec.ts` pressed it at its centre until its time ran out.
+  and `tests/site/opened-touch-targets.spec.ts` pressed it at its centre until its time ran out. A control drawn as a
+  button is never the label of a check box hidden with `.vh`, which takes Space and no Enter: a tag's, a token's and a
+  pill's cross, a toast's Dismiss, Follow, Like, Save, Copy, Pin note and a diff line's + took no Enter on fourteen
+  pages (#1039). A true toggle in a row keeps its check box in a row marked `data-roving` (the pill page's filter
+  pills). A Restore that brings back several items, and the Post comment and Cancel that clear a review's picked lines,
+  stay the form's `type="reset"`: a button opens or closes one popover, so the specimen host closes every
+  `popover="manual"` of a form with its fields on the form's reset (`closeStatesOnReset`, `specimens/reset-states.ts`).
+  Test: `specimens/check-box-buttons.test.ts` scans every static specimen (`lib/check-box-buttons-scan.ts`) and names
+  each label of a hidden check box drawn as a button (`btn`, `x`, `xb`, `xi`, `add`, `act`, `again`) that stands in no
+  roving row and no picture, proved on markup written wrong in each way; `tests/site/focus-after-press.spec.ts` presses
+  Enter on a cross, a Dismiss and a toggle button.
 - **A bar keeps what it says on a phone.** Under 640px a bar's controls stand together on one row, and the status line
   takes the row above and ends in an ellipsis: it is never hidden (`menu-bar-extra.spec.ts`).
 
@@ -4036,7 +4046,9 @@ no list of exceptions kept in a test.
   a grip) takes `-webkit-user-drag: element` beside `user-select: none`, and its drag image is drawn clear
   (`:-webkit-drag { opacity: 0 }`), so that the drag shows nothing and selects nothing; Firefox has neither and selects
   nothing. The page's own words outside the picture stay selectable. Measured in Chromium, Firefox and WebKit at 1280
-  and 390px by `tests/site/window-states.spec.ts`.
+  and 390px by `tests/site/window-states.spec.ts`. The pointer page's cursor zones (`pointer--states`) invite a drag
+  too ("Move", "Resize") and take the same two lines: a drag down past a zone selected its words and the note under it
+  in Safari (#1038), `tests/site/pointer-states.spec.ts`.
 - **A concept's specimen is operated, and a drawn control works or is a picture** (the audit of version 1, issue
   #530). Every entry has a specimen that a reader operates with a mouse, the keyboard and a finger (`PRODUCT_GOAL.md`:
   "見本は mouse、keyboard、touch で操作できる"). Forty entries had only drawings (Ascender, Cap height, Em and the colour
