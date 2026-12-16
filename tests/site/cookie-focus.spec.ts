@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock } from './page-clock.ts'
+
 /**
  * The nine variants of the cookie consent banner, each with the name of the button that accepts, which a keyboard
  * reader presses to answer. Seven first layers are a card or a bar that stays in the page's flow; two are dialogs
@@ -345,11 +347,20 @@ async function pressWithMouse(page: Page, control: Locator): Promise<void> {
 for (const variant of DOCKED_VARIANTS) {
   // A laptop's window and a phone's
   for (const size of WINDOWS) {
+    // protects=a control of a docked notice takes the focus and leaves the page where it stood, in every engine (#724);
+    // fails_when=a focus scrolls the page, as WebKit's reveal of a control in a bar flush with the window's foot did;
+    // no_claim=that the 400 ms in which the notice puts back the browser's reveal outlasts WebKit's reveal on a device:
+    // the page's clock is held, so that window ends only when a test turns it
     test(`${variant.slug} at ${String(size.width)} px: each control of the docked notice takes the focus without scrolling the page`, async ({
       page,
     }) => {
       // Arrange
+      // The notice puts back the browser's reveal of a focused control for the 400 ms of a timer of the page, which the
+      // test holds: on the wall's clock a loaded runner drew WebKit's reveal past those 400 ms, and the page scrolled
+      // (#1081)
+      await page.clock.install()
       await openNotice(page, variant.slug, size)
+      await holdThePageClock(page)
       const controls = page
         .getByRole('region', { name: 'Cookie notice' })
         .locator('a[href], button')
@@ -364,12 +375,10 @@ for (const variant of DOCKED_VARIANTS) {
           if (control instanceof HTMLElement) {
             control.focus()
           }
-          // WebKit brings a focused control into view a frame or more after the focus
-          await new Promise((resolve) => {
-            requestAnimationFrame(() => {
-              requestAnimationFrame(resolve)
-            })
-          })
+          // WebKit brings a focused control into view a frame or more after the focus. The held clock fakes
+          // requestAnimationFrame, so the read waits for two frames of the browser's own: an animation of nothing on the
+          // document's timeline, which ends as the browser draws its frames
+          await control.animate([], { duration: 32 }).finished
         })
         places.push(await readPagePlace(page))
       }
