@@ -32,7 +32,7 @@
   - radio "Team 12 a month Ten projects."
   - text: Team 12 a month Ten projects.
   - heading "Pressed" [level=2]
-  - paragraph: The card darkens while the press is down.
+  - paragraph: "The card darkens while the press is down. A picture: press a card under Rest and selected, pick one, to see it live."
   - radio "Studio 30 a month No limits."
   - text: Studio 30 a month No limits.
   - heading "Disabled" [level=2]

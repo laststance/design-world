@@ -2,7 +2,7 @@
   - heading "Rest (wide)" [level=2]
   - paragraph: "Logo, labelled navigation, search and sign-in. The current page is marked. At a phone's width the strip scrolls sideways. Press Tab: the first stop is the skip link."
   - link "Skip to content":
-    - /url: "#sp-top"
+    - /url: "#sp-after-header"
   - link "Tallybox":
     - /url: "#sp-top"
   - navigation "Main, rest":

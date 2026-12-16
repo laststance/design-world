@@ -27,17 +27,17 @@
         - heading "Press" [level=3]
         - paragraph: "A mouse button or a finger is down on the option: its row turns a little darker."
       - listitem:
-        - heading "Open option" [level=3]
-        - paragraph: The option whose next level is showing stays lighter, so the path to the last column can be followed.
+        - heading "Opened level" [level=3]
+        - paragraph: "An option with a next level opens it in the list's place: the level's name stands over its options, under a Back button that names the list before."
       - listitem:
         - heading "On the chosen path" [level=3]
         - paragraph: When the panel opens again, each option of the chosen path is bold.
       - listitem:
         - heading "Disabled option" [level=3]
-        - paragraph: An option that cannot be chosen says Unavailable in words and does nothing when pressed.
+        - paragraph: An option that cannot be chosen says Unavailable in words. A press on it opens nothing and chooses nothing, and the panel stays open.
       - listitem:
-        - heading "Loading column" [level=3]
-        - paragraph: A branch that has to be fetched shows Loading places while the list is on its way.
+        - heading "Loading list" [level=3]
+        - paragraph: A level that has to be fetched shows Loading places under its name while its list is on its way.
       - listitem:
-        - heading "Empty column" [level=3]
-        - paragraph: A branch with nothing in it says so, and the keyboard stays on the option that opened it.
+        - heading "Empty list" [level=3]
+        - paragraph: A level with nothing in it says so under its name, and Back returns to the list before.

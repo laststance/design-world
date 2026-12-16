@@ -11,7 +11,7 @@
     - searchbox "Search invoices": invoice 1041
     - button "Clear search"
   - heading "Focus (held on)" [level=2]
-  - paragraph: Tab into any field to see the real ring.
+  - paragraph: Tab into the Empty field to see the real ring. This one holds it on.
   - search "Search, focus held on":
     - text: Search invoices
     - searchbox "Search invoices"

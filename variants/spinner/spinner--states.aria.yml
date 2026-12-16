@@ -11,7 +11,7 @@
   - paragraph: Forty-eight pixels, for a whole panel.
   - status: Preparing the project
   - heading "Inside a button" [level=2]
-  - paragraph: "Left: ready. Right: busy, so a second press does nothing."
+  - paragraph: "A picture: Save invoice is ready, and Saving… is busy, so a second press does nothing."
   - button "Save invoice"
   - button "Saving…" [disabled]
   - heading "Reduced motion (still)" [level=2]
