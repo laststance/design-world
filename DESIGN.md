@@ -210,7 +210,10 @@ time out instead of taking its token.
     whose top stands behind the bar, and for a box that sticks no farther than its container's end pushed it up: a box
     in its place does not move with the page, and a scroll would only jump the words beside it (a press on the page
     tree's stuck name, a row of its own list scrolled up under the name, scrolled the page 24px); a section track below
-    40rem scrolls with the page and comes down with it as far as its pill lacks. A new box of either
+    40rem scrolls with the page and comes down with it as far as its pill lacks. Only a focus the keyboard gave
+    (`:focus-visible`) moves the page, and an outline of style `none` is no ring, whatever width a browser reports for
+    it: Chromium focuses a link at a press, and a page moved before the press ends slides the link from under the
+    pointer, so that the click goes to the line above (as on the section tracks, #989). A new box of either
     shape joins the module's selector (`STUCK_ROWS` or `STUCK_COLUMNS`) and nothing else. Proof:
     `tests/site/stuck-boxes.spec.ts` finds every box that sticks under the bar by its computed style alone, on every
     page of the build (of a folder of more than ten pages, its first and its last), at 1280 by 700, 768 by 700 and 390

@@ -693,6 +693,100 @@ test('scrolls the page back for a pill of a section track that scrolls with the 
   expect(scrolls).toEqual([-52])
 })
 
+// protects=a press on a link of a column cut at the bar's foot ends on that link: the page does not move before the
+// press ends; fails_when=a focus that no keyboard gave (no `:focus-visible`), which Chromium gives a link at the press,
+// scrolls the page, the link slides from under the pointer and the click goes to the line above (/gstack-ship's review;
+// #989 on the section tracks); why_new=happy-dom gives every focus `:focus-visible`, so every other reveal test reads a
+// keyboard's focus; seam=none; no_claim=the press itself, which a browser test reads
+test('leaves the page where it is when a link of a column pushed up behind the bar takes a focus that no keyboard gave, as a press gives it', async () => {
+  // Arrange
+  topBar()
+  const { links, moveTo } = blumesColumn()
+  // Each link draws the site's focus mark: an outline of 2px, 2px off its box
+  for (const link of links) {
+    link.style.outlineStyle = 'solid'
+    link.style.outlineWidth = '2px'
+    link.style.outlineOffset = '2px'
+  }
+  const stop = installStuckContents(window)
+  onTestFinished(stop)
+  document.documentElement.style.scrollPaddingTop = '72px'
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty('scroll-padding-top')
+  })
+  const scrolls: number[] = []
+  const scrollBy = vi
+    .spyOn(window, 'scrollBy')
+    .mockImplementation((options?: ScrollToOptions | number) => {
+      scrolls.push(typeof options === 'number' ? options : (options?.top ?? 0))
+    })
+  onTestFinished(() => {
+    scrollBy.mockRestore()
+  })
+  const matchesOfAnElement = Element.prototype.matches
+  // A press's focus in Chromium and Firefox: the link takes the focus and does not match `:focus-visible`
+  const matches = vi
+    .spyOn(Element.prototype, 'matches')
+    .mockImplementation(function (this: Element, selectors: string) {
+      return selectors === ':focus-visible'
+        ? false
+        : matchesOfAnElement.call(this, selectors)
+    })
+  onTestFinished(() => {
+    matches.mockRestore()
+  })
+  moveTo(8)
+
+  // Act
+  links[1]?.focus()
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect(scrolls).toEqual([])
+})
+
+// protects=a focused link that draws no outline keeps no ring: the cut takes the line above it whole and the page stays;
+// fails_when=the ring is read from the outline's width alone, which a browser may report for an outline of style none
+// (`medium`, 3px), so the cut draws the foot of the line above under the bar and the reveal scrolls the page
+// (/gstack-ship's review); why_new=every other focused link of these tests draws an outline; seam=none; no_claim=what
+// each engine reports for such an outline
+test('keeps no ring for a focused link that draws no outline, whatever width is reported for it: the line above is cut whole and the page stays', async () => {
+  // Arrange
+  topBar()
+  const { column, links, moveTo } = blumesColumn()
+  // Each link reports an outline of 3px whose style is none: it draws no outline
+  for (const link of links) {
+    link.style.outlineStyle = 'none'
+    link.style.outlineWidth = '3px'
+  }
+  const stop = installStuckContents(window)
+  onTestFinished(stop)
+  document.documentElement.style.scrollPaddingTop = '72px'
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty('scroll-padding-top')
+  })
+  const scrolls: number[] = []
+  const scrollBy = vi
+    .spyOn(window, 'scrollBy')
+    .mockImplementation((options?: ScrollToOptions | number) => {
+      scrolls.push(typeof options === 'number' ? options : (options?.top ?? 0))
+    })
+  onTestFinished(() => {
+    scrollBy.mockRestore()
+  })
+  moveTo(9)
+
+  // Act
+  links[1]?.focus()
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect([column.style.getPropertyValue('--stuck-cut'), scrolls]).toEqual([
+    '56px',
+    [],
+  ])
+})
+
 // protects=a column's link whose focus ring, and the line above it, stand whole under the bar leaves the page where it is
 // (DESIGN.md, "The frame"); fails_when=the page scrolls for a link that shows whole with all around it; no_claim=a link
 // behind the bar, which the tests above read

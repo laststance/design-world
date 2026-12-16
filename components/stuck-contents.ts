@@ -199,7 +199,9 @@ function focusedLineOf(
 
 /**
  * Reads how far an element's focus ring reaches out of its box: the outline and the offset outside it, none for an
- * element that draws no outline. {@link focusedLineOf} and {@link revealFocusedLine} read it.
+ * element that draws no outline, whatever width the browser reports for an outline of style `none` (a browser may report
+ * the width the outline was given, `medium`, 3px, for a link a press focused, which draws none). {@link focusedLineOf}
+ * and {@link revealFocusedLine} read it.
  *
  * @param browserWindow - The window whose page holds the element.
  * @param element - The element that has the focus.
@@ -207,6 +209,10 @@ function focusedLineOf(
  */
 function ringOf(browserWindow: Window, element: Element): number {
   const style = browserWindow.getComputedStyle(element)
+  // An outline of style none draws nothing, so it reaches nowhere
+  if (style.outlineStyle === 'none') {
+    return 0
+  }
   return pxOf(style.outlineWidth) + Math.max(0, pxOf(style.outlineOffset))
 }
 
@@ -416,7 +422,10 @@ function topsOfLinesInTheRing(
  * Brings the focused line of a stuck box into view when it, its focus ring or a line its ring reaches into stands partly
  * behind the bar: Firefox leaves a link that lies inside the window where it is when the keyboard reaches it, and its
  * `scrollIntoView` moves no page for a line of a sticky box, so that a link at 45px under a bar of 0..64px was cut and
- * the focus on it unseen (About at 1280x900). The page is scrolled back until the highest of them stands at the bar's
+ * the focus on it unseen (About at 1280x900). Only a focus the keyboard gave (`:focus-visible`) is brought into view:
+ * Chromium focuses a link at a press, and a page moved before the press ended would slide the link from under the
+ * pointer, so that the click went to the line above (/gstack-ship's review; #989 met it on the section tracks). The
+ * page is scrolled back until the highest of them stands at the bar's
  * foot, and the focused line at the page's scroll padding (the bar and 8px) at least: its ring whole, and the line above
  * it whole under the bar, never its foot alone, which the cut would leave drawn while it spares the ring. Only a box whose
  * top stands behind the bar comes down: a box at the bar's foot or below it shows whole, and one that sticks there does
@@ -433,8 +442,10 @@ function revealFocusedLine(browserWindow: Window): void {
   const page = browserWindow.document
   const focused = page.activeElement
   const box = focused?.closest(`${STUCK_COLUMNS}, ${STUCK_ROWS}`) ?? null
-  // Only a line of a stuck box is brought into view: any other focus is the browser's own to place
-  if (focused === null || box === null) {
+  // Only a line of a stuck box that the keyboard reached is brought into view: any other focus is the browser's own to
+  // place, and a press's focus (no `:focus-visible`) is the pointer's, since Chromium focuses a link at the press and a
+  // page moved before the press ends slides the link from under the pointer, so the click goes to the line above (#989)
+  if (focused === null || box === null || !focused.matches(':focus-visible')) {
     return
   }
   const barFoot = barFootOf(page)
