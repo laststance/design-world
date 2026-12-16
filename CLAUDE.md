@@ -493,7 +493,7 @@ What the agents take from it:
   the push that merges it (#728), so no branch is brought up to date by hand (`README.md`, "The merge queue"). A required job renamed, added or removed changes
   both tables and the rule (step 6 says in which order). No check is removed or weakened but a check that does not
   serve the purpose, which leaves whole as "Never" says, and `main` must be all green when a version is tagged
-  (`pnpm qa:release`), the daily run of E2E's five projects among them.
+  (`pnpm qa:release`), E2E's whole run of the five projects among them (the daily run, or a run by hand of all five).
 - Nobody answers a question in any skill of the chain: take the recommended option, write the choice down, and never
   take a destructive or irreversible option on your own.
 - The ship step leaves the version and the changelog alone (there is no `VERSION`, and a version's row in `CHANGELOG.md`
@@ -756,12 +756,14 @@ no-preference`.
     (`changedPages`, and `fixedSample` for a file that shapes pages and names none). `qa-release.ts`
     (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a workflow of `.github/workflows/` is not green on
     `main` (`REQUIRED_WORKFLOWS`: the eight of the merge queue by their runs of `main`'s head, since no push runs them,
-    #728; the daily whole run of E2E counts on its own, Page QA and Source links 7 days old at most), while an issue is
-    open, while a `fixedBy` of the version's file is no merged pull request, and while the version's file lacks a page
+    #728; E2E's whole run of the five projects counts on its own, the schedule's or a run by hand, a green one once its
+    jobs say that each project ran and a red one whatever it ran, Page QA and Source links 7 days old at most), while an
+    issue is open, while a `fixedBy` of the version's file is no merged pull request, and while the version's file lacks a page
     of its round (`versionRoundPages`: every page that is no entry, each area's first and last entry and one in ten of
     the others, drawn by `sha256("v<N>:<address>")`, with their specimen pages, read from the sitemap of the checkout's
-    local hosted build; `pnpm qa:release <N> --round` lists them) or `main`'s head does not follow the round's commit
-    and Page QA's newest run with the version's record alone between them (`PR_CYCLE.md`, step 8, #510); it says that
+    local hosted build; `pnpm qa:release <N> --round` lists them) or `main`'s head does not follow the round's commit,
+    Page QA's newest run and a green whole run of E2E with the version's record alone between them (`PR_CYCLE.md`,
+    step 8, #510, #1080); it says that
     it cannot see `pnpm verify`. Each GitHub call goes through `github-cli.ts` as a function the tests replace.
 - `lib/`: pure TypeScript shared across features.
   - `catalog.ts` is the one reader of content and the one builder of addresses. No other module reads content or builds
