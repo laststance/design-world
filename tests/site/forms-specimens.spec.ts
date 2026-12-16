@@ -183,8 +183,12 @@ test.describe('the form, Club signup', () => {
     page,
   }) => {
     // Arrange
+    // Joining lasts a timer of 1400 ms, which the test holds from before Enter and turns past: on the wall's clock a stall
+    // could pass the sending before it is read (#1081)
+    await page.clock.install()
     await openSpecimen(page, FORM_PAGE)
     await page.getByRole('textbox', { name: 'Full name' }).focus()
+    await holdThePageClock(page)
 
     // Act
     await page.keyboard.type('Mira Okafor')
@@ -205,6 +209,7 @@ test.describe('the form, Club signup', () => {
       page.getByRole('textbox', { name: 'Full name' }),
     ).toBeDisabled()
     await expect(page.getByRole('status')).toHaveText('Sending your signup…')
+    await turnThePageClock(page, 1400)
     await expect(
       page.getByRole('heading', { name: 'Welcome aboard, Mira' }),
     ).toBeFocused()

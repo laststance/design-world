@@ -350,11 +350,15 @@ test.describe('Easing: twelve curves, every Play button where it stood', () => {
       page,
     }) => {
       // Arrange
+      // A playback runs 1.2 s on frames and the page's time, which the test holds from before the press and turns past
+      // it: on the wall's clock a stall could end the playback before the line is read (#1081)
+      await page.clock.install()
       await page.setViewportSize({ width, height: 844 })
       const piece = await openPiece(page, EASING, 'curves')
       const status = piece.getByRole('status')
       const moved: string[] = []
       const sentencesAtTheReads: (string | null)[] = []
+      await holdThePageClock(page)
 
       // Act
       // Play all, then one curve alone, each read once the line says what plays
@@ -377,6 +381,7 @@ test.describe('Easing: twelve curves, every Play button where it stood', () => {
                 `${words} moved from ${String(before[words])} to ${String(after[words])}`,
             ),
         )
+        await turnThePageClock(page, 1300)
         await expect(status).toHaveText(/^Ready/u, { timeout: 10_000 })
       }
 
