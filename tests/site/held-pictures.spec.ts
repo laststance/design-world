@@ -203,6 +203,65 @@ test.describe('the Tab walk of each page stops only on controls that act, never 
     ])
   })
 
+  test('the star rating walks one stop for each live row, and none in the rows that hold the hover preview and the focus on (#1085)', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'rating--stars')
+
+    // Act
+    const stops = await tabWalk(page)
+
+    // Assert
+    expect(stops).toEqual([
+      // Unrated, Selected, the live Hover preview row, the live Focus row, Clear option, Error
+      '1 star',
+      '3 stars',
+      '2 stars',
+      '3 stars',
+      '4 stars',
+      '1 star',
+    ])
+  })
+
+  test("the inspector states walk the live inspector, the Hover and Focus cells' live headers and the read-only X, and no field of the Mixed values or Error pictures (#1092)", async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'inspector--states')
+
+    // Act
+    const stops = await tabWalk(page)
+
+    // Assert
+    expect(stops).toEqual([
+      // Rest: the canvas's choice, then the pane's two groups and the fields of the open one
+      'Card',
+      'Position',
+      'X',
+      'Y',
+      'Fill',
+      // The Hover and Focus cells' live headers, beside the held ones
+      'Position',
+      'Position',
+      // Read-only and disabled: X can be read and selected
+      'X',
+    ])
+  })
+
+  test('the spinner states walk past the picture of a ready and a busy button (#1095)', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'spinner--states')
+
+    // Act
+    const stops = await tabWalk(page)
+
+    // Assert
+    expect(stops).toEqual(['Play'])
+  })
+
   test('the site header states walk past both held strips (#1031)', async ({
     page,
   }) => {
@@ -413,8 +472,127 @@ test.describe('the Rest icon of the menu bar extra opens its panel in the room i
   })
 })
 
+/**
+ * Reads the centre of an element in the window, where a reader's pointer or finger lands on it.
+ *
+ * @param locator - The element.
+ * @returns Its centre, in CSS pixels from the window's corner.
+ * @throws When the element has no box.
+ */
+async function centreOf(locator: Locator): Promise<{ x: number; y: number }> {
+  await locator.scrollIntoViewIfNeeded()
+  const box = await locator.boundingBox()
+  // An element with no box is a mistake of the test
+  if (box === null) {
+    throw new Error('The element has no box.')
+  }
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
+
+/** The rating's second Hover preview row, which holds the preview on at four. */
+function heldPreviewRow(page: Page): Locator {
+  return page.locator('fieldset', {
+    has: page.getByText('Rate this recipe, hover held at four'),
+  })
+}
+
+test.describe('a press or typing on a picture of a state changes nothing in it (#1085, #1092, #1095)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize(LAPTOP)
+  })
+
+  test("a press on the fifth star of the rating's held row leaves its two stars and its words, and takes no focus", async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'rating--stars')
+    const row = heldPreviewRow(page)
+    const fifthStar = await centreOf(row.locator('label.star').nth(4))
+
+    // Act
+    await page.mouse.click(fifthStar.x, fifthStar.y)
+
+    // Assert
+    await expect(row.locator('input:checked')).toHaveValue('2')
+    // The line holds a word for every count and shows one: the reader reads what is shown
+    await expect(row.locator('.out')).toHaveText('Your rating: 2 of 5', {
+      useInnerText: true,
+    })
+    expect(
+      await row.evaluate((fieldset) =>
+        fieldset.contains(document.activeElement),
+      ),
+    ).toBe(false)
+  })
+
+  test("typing into the inspector's Error and Mixed values pictures leaves the value and the words each one holds", async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'inspector--states')
+    const errorCard = page
+      .getByRole('heading', { name: 'Error', exact: true })
+      .locator('..')
+    const mixedCard = page
+      .getByRole('heading', { name: 'Mixed values', exact: true })
+      .locator('..')
+    const width = errorCard.locator('input')
+    const mixedY = mixedCard.locator('input').nth(1)
+
+    // Act
+    const widthCentre = await centreOf(width)
+    await page.mouse.click(widthCentre.x, widthCentre.y)
+    await page.keyboard.type('5')
+    const yCentre = await centreOf(mixedY)
+    await page.mouse.click(yCentre.x, yCentre.y)
+    await page.keyboard.type('70')
+
+    // Assert
+    await expect(width).toHaveValue('0')
+    await expect(errorCard).toContainText('Width must be 1 or more.')
+    await expect(mixedY).toHaveValue('')
+    await expect(mixedY).toHaveAttribute('placeholder', 'Mixed')
+  })
+
+  test("a press on the spinner's Save invoice picture takes no focus", async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'spinner--states')
+    const save = page.locator('button', { hasText: 'Save invoice' })
+    const centre = await centreOf(save)
+
+    // Act
+    await page.mouse.click(centre.x, centre.y)
+
+    // Assert
+    expect(
+      await save.evaluate((button) => button === document.activeElement),
+    ).toBe(false)
+  })
+})
+
 test.describe('on a phone', () => {
   test.use({ hasTouch: true, viewport: PHONE })
+
+  test("a tap on the fifth star of the rating's held row leaves its two stars and its words (#1085)", async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'rating--stars')
+    const row = heldPreviewRow(page)
+    const fifthStar = await centreOf(row.locator('label.star').nth(4))
+
+    // Act
+    await page.touchscreen.tap(fifthStar.x, fifthStar.y)
+
+    // Assert
+    await expect(row.locator('input:checked')).toHaveValue('2')
+    // The line holds a word for every count and shows one: the reader reads what is shown
+    await expect(row.locator('.out')).toHaveText('Your rating: 2 of 5', {
+      useInnerText: true,
+    })
+  })
 
   test('a tap on the Rest icon of the menu bar extra opens its panel over the placeholder, and the card under it stays where it stood (#1023)', async ({
     page,

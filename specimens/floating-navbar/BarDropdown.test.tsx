@@ -1,8 +1,13 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { z } from 'zod'
 
 import { LEAVE_GRACE_MS } from './bar-menu-model.ts'
 import { BarDropdown } from './BarDropdown.tsx'
@@ -408,4 +413,90 @@ test('ArrowDown on the closed Product is left to the page', async () => {
   // Assert
   expect(down.defaultPrevented).toBe(false)
   expect(document.activeElement).toBe(trigger())
+})
+
+/** The ways a reader may open a dropdown, as the variant's words would name them. */
+const WAYS_IN = ['a hover', 'a press', 'a tap', 'Enter', 'Space', 'focus']
+
+/**
+ * Reads the reason the inset blurred bar is kept, the words its variant shows a reader under Kept because.
+ *
+ * @returns The variant's `keptBecause`.
+ * @throws When the variant's file has none.
+ */
+function insetBarReason(): string {
+  // A path and not a URL: happy-dom's own URL stands in for Node's here, and Node reads no file by it
+  const file = join(
+    dirname(fileURLToPath(import.meta.url)),
+    '../../variants/floating-navbar/floating-navbar--inset-blurred-bar.json',
+  )
+  return z
+    .object({ keptBecause: z.string() })
+    .parse(JSON.parse(readFileSync(file, 'utf8'))).keptBecause
+}
+
+/**
+ * Taps the trigger with a finger: the finger comes down and goes up, and the browser clicks.
+ */
+async function tapTrigger(): Promise<void> {
+  await act(async () => {
+    const button = trigger()
+    button.dispatchEvent(
+      new PointerEvent('pointerover', { bubbles: true, pointerType: 'touch' }),
+    )
+    button.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }),
+    )
+    button.dispatchEvent(
+      new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }),
+    )
+    button.click()
+  })
+}
+
+test("the inset bar's words name the ways its dropdown opens, a hover, a press, a tap, Enter or Space, and not the focus, which opens nothing (#1086)", () => {
+  // Arrange
+  const reason = insetBarReason()
+
+  // Act
+  const named = WAYS_IN.filter((way) => reason.includes(way))
+
+  // Assert
+  expect(named).toEqual(['a hover', 'a press', 'a tap', 'Enter', 'Space'])
+})
+
+test('a mouse that hovers the button opens the dropdown, as the words say (#1086)', async () => {
+  // Arrange
+  await draw('closed')
+
+  // Act
+  await hoverTrigger()
+
+  // Assert
+  expect(trigger().getAttribute('aria-expanded')).toBe('true')
+})
+
+test('a tap on the button opens the dropdown, as the words say (#1086)', async () => {
+  // Arrange
+  await draw('closed')
+
+  // Act
+  await tapTrigger()
+
+  // Assert
+  expect(trigger().getAttribute('aria-expanded')).toBe('true')
+})
+
+test('a focus that lands on the button opens nothing, which the words no longer name (#1086)', async () => {
+  // Arrange
+  await draw('closed')
+
+  // Act
+  await act(async () => {
+    trigger().focus()
+  })
+
+  // Assert
+  expect(document.activeElement).toBe(trigger())
+  expect(trigger().getAttribute('aria-expanded')).toBe('false')
 })

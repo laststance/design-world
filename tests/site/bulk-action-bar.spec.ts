@@ -774,6 +774,201 @@ test.describe(
   },
 )
 
+/** Where the floating bar's cross stands, read against the rows of the bar. */
+interface CrossPlace {
+  /** The cross's box, in whole CSS pixels of the window: left, top, width and height. */
+  readonly box: readonly number[]
+  /** Where the cross stands among the rows: its row's place, whether it ends it, and how many parts share it. */
+  readonly words: string
+}
+
+/**
+ * Lists the parts of the floating bar as they stand in its rows: its children, and the children of a part that lays
+ * them out in the bar's own row (`display: contents`).
+ *
+ * @param bar - The bar.
+ * @returns The parts' boxes.
+ */
+async function barParts(
+  bar: Locator,
+): Promise<{ bottom: number; right: number }[]> {
+  return bar.evaluate((region) =>
+    [...region.children]
+      .flatMap((child) =>
+        getComputedStyle(child).display === 'contents'
+          ? [...child.children]
+          : [child],
+      )
+      .map((part) => {
+        const box = part.getBoundingClientRect()
+        return { bottom: Math.round(box.bottom), right: box.right }
+      }),
+  )
+}
+
+/**
+ * Reads an element's box in the window.
+ *
+ * @param locator - The element.
+ * @returns Its box.
+ * @throws When the element has no box.
+ */
+async function boxOf(
+  locator: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> {
+  const box = await locator.boundingBox()
+  // An element with no box is a mistake of the test
+  if (box === null) {
+    throw new Error('The element has no box.')
+  }
+  return box
+}
+
+/**
+ * Reads where the floating bar's cross stands: its box, and its row among the bar's rows. The bar sets each part at the
+ * foot of its row, so the parts of one row share their foot, and the first row has the highest.
+ *
+ * @param page - The page, with the bar on it and done entering.
+ * @returns The cross's box and words that place it.
+ */
+async function crossPlace(page: Page): Promise<CrossPlace> {
+  const bar = page.getByRole('region', { name: 'Actions for the ticked packs' })
+  const parts = await barParts(bar)
+  const cross = await boxOf(
+    bar.getByRole('button', { name: 'Clear selection' }),
+  )
+  const crossBottom = Math.round(cross.y + cross.height)
+  const firstRowBottom = Math.min(...parts.map((part) => part.bottom))
+  const itsRow = parts.filter(
+    (part) => Math.abs(part.bottom - crossBottom) <= 1,
+  )
+  const endsItsRow = itsRow.every(
+    (part) => part.right <= cross.x + cross.width + 0.5,
+  )
+  const row = Math.abs(crossBottom - firstRowBottom) <= 1 ? 'first' : 'a later'
+  return {
+    box: [cross.x, cross.y, cross.width, cross.height].map((length) =>
+      Math.round(length),
+    ),
+    words: `${row} row, ${endsItsRow ? 'at its end' : 'not at its end'}, beside ${String(itsRow.length - 1)}`,
+  }
+}
+
+/**
+ * Waits until the floating bar has done entering: its fade and its rise end together, on its own timeline.
+ *
+ * @param page - The page, with packs ticked.
+ */
+async function barHasEntered(page: Page): Promise<void> {
+  const bar = page.getByRole('region', { name: 'Actions for the ticked packs' })
+  await expect(bar).toBeVisible()
+  await bar.evaluate(async (region) => {
+    await Promise.all(region.getAnimations().map(async (run) => run.finished))
+  })
+}
+
+/**
+ * Reads the centre of an element, where a second press of a reader lands.
+ *
+ * @param locator - The element.
+ * @returns Its centre in the window.
+ */
+async function centreOf(locator: Locator): Promise<{ x: number; y: number }> {
+  const box = await boxOf(locator)
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
+
+// protects=a reader who knows the floating bulk action bar by its count, its actions and its cross in one bar (#1079); fails_when=the cross drops to a row of its own, or a row other than the first, at 342, 390, 768 or 1280 px, or moves when Delete asks, or a second press where Delete stood confirms the delete; no_claim=the touch target, which the touch screen's test holds
+test.describe(
+  "the floating bar's cross with a mouse",
+  { tag: '@desktop' },
+  () => {
+    // A phone's stage and a phone, where the bar has two rows, and a tablet and a laptop, where it has one
+    for (const { width, beside } of [
+      { width: 342, beside: 1 },
+      { width: 390, beside: 1 },
+      { width: 768, beside: 3 },
+      { width: 1280, beside: 3 },
+    ]) {
+      test(`at ${String(width)} px the cross ends the bar's first row, and stays where it stood while Delete asks, where a second press answers Cancel (#1079)`, async ({
+        page,
+      }) => {
+        // Arrange
+        await page.setViewportSize({ width, height: 900 })
+        await openSpecimen(page, 'floating-bar')
+        // The first three packs, none of them locked
+        for (const name of ['Aster ledger', 'Birch notes', 'Cedar planner']) {
+          await page.getByRole('checkbox', { name: `Select ${name}` }).click()
+        }
+        await barHasEntered(page)
+        const ticked = await crossPlace(page)
+        const deleteButton = page.getByRole('button', {
+          name: 'Delete 3 packs',
+        })
+        const whereDeleteStood = await centreOf(deleteButton)
+
+        // Act
+        await deleteButton.click()
+        await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused()
+        const asking = await crossPlace(page)
+        const underASecondPress = await page.evaluate(
+          ({ x, y }) =>
+            document.elementFromPoint(x, y)?.closest('button')?.textContent,
+          whereDeleteStood,
+        )
+
+        // Assert
+        expect(ticked.words).toBe(
+          `first row, at its end, beside ${String(beside)}`,
+        )
+        expect(asking.words).toBe(
+          `first row, at its end, beside ${String(beside)}`,
+        )
+        expect(asking.box).toEqual(ticked.box)
+        expect(underASecondPress?.trim()).toBe('Cancel')
+      })
+    }
+  },
+)
+
+// protects=a reader with a finger, who presses the cross at the end of the bar's first row (#1079); fails_when=the cross is under 44 by 44 px, drops to a row of its own, or moves when Delete asks; no_claim=a mouse, which the test above holds
+for (const { label, options } of [
+  { label: 'on a phone (390 px, touch)', options: PHONE },
+  { label: "in the stage's 342 px window (touch)", options: STAGE_PHONE },
+] as const) {
+  test.describe(
+    `the floating bar's cross ${label}`,
+    { tag: '@chromium' },
+    () => {
+      test.use(options)
+
+      test('the cross is a 44 by 44 px target at the end of the first row, beside the count, and stays where it stood while Delete asks (#1079)', async ({
+        page,
+      }) => {
+        // Arrange
+        await openSpecimen(page, 'floating-bar')
+        // The first three packs, none of them locked
+        for (const name of ['Aster ledger', 'Birch notes', 'Cedar planner']) {
+          await page.getByRole('checkbox', { name: `Select ${name}` }).tap()
+        }
+        await barHasEntered(page)
+        const ticked = await crossPlace(page)
+
+        // Act
+        await page.getByRole('button', { name: 'Delete 3 packs' }).tap()
+        await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused()
+        const asking = await crossPlace(page)
+
+        // Assert
+        expect(ticked.words).toBe('first row, at its end, beside 1')
+        expect(ticked.box.slice(2)).toEqual([44, 44])
+        expect(asking.words).toBe('first row, at its end, beside 1')
+        expect(asking.box).toEqual(ticked.box)
+      })
+    },
+  )
+}
+
 test.describe('the parcel list bar', { tag: '@desktop' }, () => {
   test.use({ viewport: { width: 1280, height: 900 } })
 
