@@ -5,9 +5,14 @@ import { AREA_IDS, AREA_LABELS } from '../../lib/schemas.ts'
 
 import { entryStates } from './content-state.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { contrastOutside } from './page-contrast.ts'
 import { colourAt, paintedPictureOf } from './painted-picture.ts'
+import { searchIsBuilt } from './search-index.ts'
 import { pressTab } from './tab-key.ts'
+
+/** How long the field rests before the dialog answers a typed query: `SETTLE_MS` of the dialog (the Blume patch's `Search.astro`). */
+const FIELD_REST_MS = 150
 
 /** A query that no page of the site matches: it has no word the index knows. */
 const MISS_QUERY = 'zxqvj kwpf'
@@ -254,6 +259,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       .locator('[data-blume-header]')
       .getByRole('button', { name: 'Search' })
       .click()
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -295,6 +301,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await dialog.getByRole('combobox').fill(MISS_QUERY)
     const firstArea = dialog
@@ -350,6 +357,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const field = dialog.getByRole('combobox')
     const firstTitle = dialog
@@ -387,6 +395,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // A word and a long question: each list ends with the link
@@ -422,6 +431,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await dialog.getByRole('combobox').fill(LONG_QUESTION)
     const browse = dialog.getByRole('option').last()
@@ -456,6 +466,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await dialog.getByRole('combobox').fill('drawer')
     await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
@@ -497,6 +508,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await dialog.getByRole('combobox').fill('drawer')
     const first = dialog.getByRole('option').first()
@@ -531,6 +543,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       (name) => !sectionsOfTheTopBar.includes(name),
     )
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -561,6 +574,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const field = dialog.getByRole('combobox')
 
@@ -594,6 +608,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const field = dialog.getByRole('combobox')
 
@@ -615,6 +630,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const chips = dialog.locator('[data-blume-search-filters]')
     const results = dialog.getByRole('group', { name: 'Results' })
@@ -663,6 +679,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await dialog.getByRole('combobox').fill('button')
     const firstChip = dialog
@@ -697,6 +714,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const rows = dialog.locator('[data-blume-search-results] a[role="option"]')
 
@@ -726,6 +744,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       /^## Used for\n\n(?<text>.+)$/mu.exec(copy)?.groups?.text ?? ''
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const preview = dialog.locator('[data-blume-search-preview]')
 
@@ -757,6 +776,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -846,6 +866,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await expect(dialog.getByRole('option').first()).toBeVisible()
     const status = dialog.locator('[data-blume-search-miss-status]')
@@ -903,6 +924,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -922,6 +944,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const field = dialog.getByRole('combobox')
     const firstRow = dialog.getByRole('option').first()
@@ -968,6 +991,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       )
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -1004,6 +1028,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       await page.setViewportSize(viewport)
       await page.goto('/')
       await page.keyboard.press('Control+k')
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       await dialog.getByRole('combobox').fill('drawer')
       const rows = dialog.getByRole('option')
@@ -1119,6 +1144,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/atlas/components/drawer')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await dialog.getByRole('combobox').fill('menu')
     const chips = dialog.locator('[data-blume-search-filters] button')
@@ -1167,6 +1193,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const field = dialog.getByRole('combobox')
     await field.fill(MISS_QUERY)
@@ -1195,6 +1222,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const longQuery = `zxqvj${'k'.repeat(300)}`
 
@@ -1217,6 +1245,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await dialog.getByRole('combobox').fill(MISS_QUERY)
     await expect(dialog.locator('[data-blume-search-miss]')).toBeVisible()
@@ -1239,6 +1268,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const field = dialog.getByRole('combobox')
     const miss = dialog.locator('[data-blume-search-miss]')
@@ -1277,6 +1307,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -1312,6 +1343,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -1336,6 +1368,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -1452,6 +1485,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       await page.setViewportSize({ width, height })
       await page.goto('/')
       await page.keyboard.press('Control+k')
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       const list = dialog.locator('[data-blume-search-results]')
       await expect(dialog.getByRole('option').first()).toBeVisible()
@@ -1572,6 +1606,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await page.setViewportSize({ width: 390, height: 600 })
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await dialog.getByRole('combobox').fill(MISS_QUERY)
     const miss = dialog.locator('[data-blume-search-miss]')
@@ -1600,6 +1635,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await dialog.getByRole('combobox').fill('drawer')
     const row = dialog.getByRole('option').nth(1)
@@ -1631,6 +1667,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await dialog.getByRole('combobox').fill(MISS_QUERY)
     const area = dialog
@@ -1672,6 +1709,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const field = dialog.getByRole('combobox')
     const hints = dialog.locator('[data-blume-search-hints]')
@@ -1703,6 +1741,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -1741,6 +1780,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
         await page.setViewportSize({ width, height })
         await page.goto('/')
         await page.keyboard.press('Control+k')
+        await searchIsBuilt(page)
         const dialog = page.getByRole('dialog', { name: 'Search Design World' })
         await dialog.getByRole('combobox').fill(query)
         // Wait for the state that belongs to this query (a miss must wait for the miss panel, not stale initial options)
@@ -1809,6 +1849,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     // "a" is in nearly every page, so that its chips are more than the row shows
     await dialog.getByRole('combobox').fill('a')
@@ -1854,6 +1895,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     // "a" is in nearly every page, so that its chips are more than the row shows
     await dialog.getByRole('combobox').fill('a')
@@ -1882,6 +1924,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await dialog.getByRole('combobox').fill('drawer')
     const chips = dialog.locator('[data-blume-search-filters]')
@@ -1902,6 +1945,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -1930,6 +1974,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       await page.setViewportSize({ width, height })
       await page.goto('/')
       await page.keyboard.press('Control+k')
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       await expect(dialog.getByRole('option').first()).toBeVisible()
 
@@ -2034,6 +2079,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -2057,6 +2103,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const preview = dialog.locator('[data-blume-search-preview]')
     const endsBadly = /(?:[-'.]…|\w-)\s*$/u
@@ -2197,6 +2244,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       await page.setViewportSize({ width, height: 800 })
       await page.goto('/')
       await page.keyboard.press('Control+k')
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       const results = dialog.locator('[data-blume-search-results]')
       await expect(dialog.getByRole('option').first()).toBeVisible()
@@ -2230,6 +2278,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       await page.setViewportSize({ width, height: 800 })
       await page.goto('/')
       await page.keyboard.press('Control+k')
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
       // Act
@@ -2266,6 +2315,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -2302,6 +2352,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -2330,6 +2381,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -2362,6 +2414,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const list = dialog.locator('[data-blume-search-results]')
     await expect(dialog.getByRole('option').first()).toBeVisible()
@@ -2383,8 +2436,17 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     page,
   }) => {
     // Arrange
+    // The field's rest is a timer of the page: on a loaded Mac the keys came further apart than the rest, and the list
+    // answered between them (#1109). The clock is installed before the page opens and held once the index is built, which
+    // the dialog's request of the meaning file tells (an installed clock keeps no performance marks)
+    await page.clock.install()
     await page.goto('/')
+    const indexIsBuilt = page.waitForRequest((request) =>
+      request.url().includes('search-meaning.bin.gz'),
+    )
     await page.keyboard.press('Control+k')
+    await indexIsBuilt
+    await holdThePageClock(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await expect(dialog.getByRole('option').first()).toBeVisible()
     await page.evaluate(() => {
@@ -2401,12 +2463,14 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     })
 
     // Act
-    // A reader's typing: a key every 40ms
+    // A reader's typing: a key every 40ms, with no rest between two keys on the held clock however slow the machine
     await dialog
       .getByRole('combobox')
       .pressSequentially('the little red dot with a number on an icon', {
         delay: 40,
       })
+    // The field rests once the last key is in
+    await turnThePageClock(page, FIELD_REST_MS)
     // The answer to the whole question is in once its last word is marked in a row
     await expect(
       dialog.locator('mark', { hasText: /^icon/iu }).first(),
@@ -2414,8 +2478,8 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     const shown = await page.evaluate(() => Reflect.get(window, 'shownFirst'))
 
     // Assert
-    // The areas, then the answer to the words typed, with a few answers on the way for a slow machine (it was 12 and more)
-    expect(shown.length).toBeLessThanOrEqual(6)
+    // The areas, then the answer to the words typed: one answer, once the field has rested (it was 12 and more)
+    expect(shown.length).toBeLessThanOrEqual(2)
   })
 
   test('Enter pressed as the last key is typed opens the first result of the words typed, not of the list before them', async ({
@@ -2424,6 +2488,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const field = dialog.getByRole('combobox')
     // The index is in: a word is answered, then the field is emptied and the list of areas is back
@@ -2483,6 +2548,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -2514,6 +2580,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Arrange
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -2608,6 +2675,7 @@ for (const screen of [
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
         .tap()
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       const all = dialog
         .locator('[data-blume-search-filters]')
@@ -2645,6 +2713,7 @@ for (const screen of [
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
         .tap()
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       await dialog.getByRole('combobox').fill('drawer')
       await expect(dialog.getByRole('option').first()).toBeVisible()
@@ -2704,6 +2773,7 @@ for (const screen of [
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
         .tap()
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       await dialog.getByRole('combobox').fill(MISS_QUERY)
       await expect(dialog.locator('[data-blume-search-miss]')).toBeVisible()
@@ -2733,6 +2803,7 @@ for (const screen of [
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
         .tap()
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       await dialog.getByRole('combobox').fill('drawer')
       await expect(page.locator('html')).toHaveAttribute(
@@ -2760,6 +2831,7 @@ for (const screen of [
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
         .tap()
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       await dialog.getByRole('combobox').fill(MISS_QUERY)
       const area = dialog
@@ -2814,6 +2886,7 @@ for (const screen of [
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
         .tap()
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
       // Act
@@ -2864,6 +2937,7 @@ for (const screen of [
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
         .tap()
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
       // Act
@@ -2891,6 +2965,7 @@ for (const screen of [
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
         .tap()
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       await dialog.getByRole('combobox').fill('drawer')
       await expect(dialog.getByRole('option').first()).toBeVisible()
@@ -2911,6 +2986,7 @@ for (const screen of [
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
         .tap()
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       // "a" is in nearly every page, so that its chips are more than the row shows
       await dialog.getByRole('combobox').fill('a')
@@ -2956,6 +3032,7 @@ test.describe(
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
         .click()
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       await dialog.getByRole('combobox').fill('drawer')
       // The results of the word, not the list of areas that stands before a word is typed
@@ -3004,6 +3081,7 @@ test.describe(
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
       await headerOpener.click()
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       const field = dialog.getByRole('combobox')
       await field.fill('drawer')
@@ -3112,6 +3190,7 @@ test.describe(
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
         .click()
+      await searchIsBuilt(page)
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       await dialog.getByRole('combobox').fill('drawer')
       await expect(dialog.getByRole('option').first()).toHaveText(
@@ -3154,6 +3233,7 @@ for (const width of [768, 1280] as const) {
       .locator('[data-blume-header]')
       .getByRole('button', { name: 'Search' })
       .click()
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
@@ -3408,6 +3488,7 @@ for (const [width, height] of [
         // Arrange
         await page.goto('/')
         await page.keyboard.press('Control+k')
+        await searchIsBuilt(page)
         const dialog = page.getByRole('dialog', { name: 'Search Design World' })
         // "a" is in nearly every page, so that its chips are more than the row shows
         await dialog.getByRole('combobox').fill('a')
@@ -3467,6 +3548,7 @@ for (const [width, height] of [
           // Arrange
           await page.goto('/')
           await page.keyboard.press('Control+k')
+          await searchIsBuilt(page)
           const dialog = page.getByRole('dialog', {
             name: 'Search Design World',
           })
@@ -3517,6 +3599,7 @@ for (const [width, height] of [
         // Arrange
         await page.goto('/')
         await page.keyboard.press('Control+k')
+        await searchIsBuilt(page)
         const dialog = page.getByRole('dialog', { name: 'Search Design World' })
         // "a" is in nearly every page, so that its chips are more than the row shows
         await dialog.getByRole('combobox').fill('a')

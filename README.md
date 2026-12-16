@@ -540,12 +540,12 @@ and `pnpm verify` run the suite whole.
 | The same with `fullyParallel` on                                      | 785   | 298 to 299 s | 0       |
 | The same with three quarters of the cores, or all of them             | 785   | 279 to 333 s | 7 to 8  |
 | A rule of every page as one test for each ten pages, half the cores   | 968   | 218 to 228 s | 0       |
-| The same with three quarters of the cores                             | 968   | 157 s        | 0       |
-| The same with every core: the local setting                           | 968   | 134 s        | 0       |
+| The same with three quarters of the cores: the local setting (#1110)  | 968   | 157 s        | 0       |
+| The same with every core                                              | 968   | 134 s        | 0       |
 | The same in two `--shard` processes at once, 4 or 8 workers each      | 968   | 211 to 235 s | 8 to 16 |
 | The same in four `--shard` processes at once, 2 workers each          | 968   | 383 s        | 17      |
 
-A local run takes every core and no shard (`workers` in `playwright.config.ts`). A shard pays where it is a machine of
+A local run takes three quarters of the cores and no shard (`workers` in `playwright.config.ts`): on the release Mac, 12 performance cores of 16, every core stretched the five projects' heavy tests past their own limits, where twelve workers held each under a half of it (#1110; the measures stand beside the number in the config). A shard pays where it is a machine of
 its own, so CI runs each project in jobs of its own (`E2E_SHARD`). A job runs 2 workers, half the 4 cores of GitHub's
 runner; the Chromium jobs name the number (`E2E_WORKERS` of `.github/workflows/e2e.yml`), so that a step to more is one
 line. Measured on that runner, on 4 parts of 36 of the Chromium project, each part twice under each setting (run

@@ -1051,7 +1051,7 @@ async function workersOfTheConfigUnder(environment: {
   }
 }
 
-test("names 2 workers in each job of the Chromium project, where 4 failed six tests on their own time limits and 3 failed one (#637), and gives half the cores, the same 2, to the jobs of the other four projects, while a developer's machine takes every core", async () => {
+test("names 2 workers in each job of the Chromium project, where 4 failed six tests on their own time limits and 3 failed one (#637), and gives half the cores, the same 2, to the jobs of the other four projects, while a developer's machine takes three quarters of its cores, past which the release Mac's heavy tests ran past their own limits (#1110)", async () => {
   // Arrange
   const jobs = readWorkflow('e2e.yml').jobs
   const workersNamedByEachJob = E2E_JOBS.map(
@@ -1081,7 +1081,7 @@ test("names 2 workers in each job of the Chromium project, where 4 failed six te
   ])
   // A number, not the string '2': Playwright takes a string only as a share of the cores
   expect(workersOfEachJob).toEqual([2, '50%', '50%', '50%', '50%'])
-  expect(workersOnADevelopersMachine).toBe('100%')
+  expect(workersOnADevelopersMachine).toBe('75%')
 })
 
 test('makes the builds once in a job of their own and hands them to every job of the matrix', () => {

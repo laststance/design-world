@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { searchIsBuilt } from './search-index.ts'
+
 test('typing the first letters of an entry name into the search box lists that entry first', async ({
   page,
 }) => {
@@ -10,6 +12,7 @@ test('typing the first letters of an entry name into the search box lists that e
     .locator('[data-blume-header]')
     .getByRole('button', { name: 'Search' })
     .click()
+  await searchIsBuilt(page)
   const field = page.getByRole('combobox', { name: 'Search' })
 
   // Act
@@ -29,6 +32,7 @@ test('typing a Japanese phrase into the search box lists the entry whose Japanes
     .locator('[data-blume-header]')
     .getByRole('button', { name: 'Search' })
     .click()
+  await searchIsBuilt(page)
   const field = page.getByRole('combobox', { name: 'Search' })
 
   // Act
@@ -58,6 +62,7 @@ for (const [name, title] of [
       .locator('[data-blume-header]')
       .getByRole('button', { name: 'Search' })
       .click()
+    await searchIsBuilt(page)
     const field = page.getByRole('combobox', { name: 'Search' })
 
     // Act
