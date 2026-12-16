@@ -874,9 +874,10 @@ test("waits in E2E's whole run for each project of e2e.yml's matrices, and reads
   ])
 })
 
-test("holds Page QA's newest run, on its weekly schedule or started by hand, to green and to 7 days, asking GitHub once for its runs on main", () => {
+test("holds Page QA's newest run, on its weekly schedule or started by hand, to green and to 7 days, asking GitHub once for its runs on main and never for a green run by hand's jobs", () => {
   // Arrange
   const calls: string[][] = []
+  const renewedCalls: string[][] = []
   const row = REQUIRED_WORKFLOWS.filter((workflow) =>
     workflow.file.startsWith('page-qa'),
   )
@@ -884,12 +885,18 @@ test("holds Page QA's newest run, on its weekly schedule or started by hand, to 
     { 'page-qa.yml': [runOf('success', '2026-11-28T22:47:00Z')] },
     calls,
   )
-  const renewed = ghWithRuns({
-    'page-qa.yml': [
-      runOf('success', '2026-12-05T08:00:00Z'),
-      runOf('success', '2026-11-28T22:47:00Z'),
-    ],
-  })
+  const renewed = ghWithRuns(
+    {
+      'page-qa.yml': [
+        {
+          ...runOf('success', '2026-12-05T08:00:00Z'),
+          event: 'workflow_dispatch',
+        },
+        runOf('success', '2026-11-28T22:47:00Z'),
+      ],
+    },
+    renewedCalls,
+  )
   const red = ghWithRuns({
     'page-qa.yml': [
       runOf('failure', '2026-12-05T08:00:00Z'),
@@ -914,6 +921,9 @@ test("holds Page QA's newest run, on its weekly schedule or started by hand, to 
   ])
   expect(calls.map((call) => call.slice(3, 8).join(' '))).toEqual([
     'page-qa.yml --branch main --limit 100',
+  ])
+  expect(renewedCalls.map((call) => call.slice(0, 2).join(' '))).toEqual([
+    'run list',
   ])
 })
 
