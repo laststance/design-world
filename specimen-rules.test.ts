@@ -2081,3 +2081,67 @@ export const SUCCESS_TITLE_CLASS =
   ])
   expect(foundInRight).toEqual([])
 })
+
+/**
+ * Names each form of a static specimen that can send itself. A static specimen runs no script, so nothing answers a
+ * form's submit, and a form with no `method` sends itself to its own address: Enter in the search field's live fields
+ * loaded the specimen again, lost what was typed and dropped the focus to the page's body (#1064, as #677 found on the
+ * token field). A form says `method="dialog"`, which sends nothing outside a dialog; a form whose `action` names a
+ * fragment of its own page (the full-screen sections' form, which moves to its next section on purpose) stays as it is.
+ *
+ * @param markup - The specimen's markup, with its style blocks taken out.
+ * @param file - The specimen's path, which each finding names.
+ * @returns One line for each form that can send itself.
+ */
+function formsThatSendThemselves(markup: string, file: string): Findings {
+  return [...markup.matchAll(/<form\b([^>]*)>/giu)]
+    .map(([tag, attributes = '']) => ({ tag, attributes }))
+    .filter(
+      ({ attributes }) =>
+        !/\bmethod\s*=\s*["']?dialog\b/iu.test(attributes) &&
+        !/\baction\s*=\s*["']?#/iu.test(attributes),
+    )
+    .map(({ tag }) => `${file}: ${tag.replace(/\s+/gu, ' ')}`)
+}
+
+test('no form of a static specimen sends itself: Enter in its field or a press of its buttons keeps the page, what was typed and the focus (#1064)', () => {
+  // Arrange
+  const specimens = staticSpecimensOnce()
+
+  // Act
+  const withForms = specimens.filter(({ markup }) => markup.includes('<form'))
+  const found = specimens.flatMap(({ file, markup }) =>
+    formsThatSendThemselves(markup, file),
+  )
+
+  // Assert
+  // A scan that met no form would pass on nothing
+  expect(withForms.length).toBeGreaterThan(10)
+  expect(found).toEqual([])
+})
+
+test('the scan of forms names a form with no method, one sent by get or post and one sent to another page, and passes method="dialog" in any case and a fragment of its own page (#1064)', () => {
+  // Arrange
+  const markup = `
+    <form class="sf" role="search"><input type="search"></form>
+    <form method="get" class="a"><input></form>
+    <form method="POST" action="/search"><input></form>
+    <form action="/elsewhere"><input></form>
+    <form
+      class="b"
+      method="dialog"
+    ><input></form>
+    <form method='DIALOG'><input></form>
+    <form class="form" action="#sp-s3"><input></form>`
+
+  // Act
+  const found = formsThatSendThemselves(markup, 'specimens/wrong/states.html')
+
+  // Assert
+  expect(found).toEqual([
+    'specimens/wrong/states.html: <form class="sf" role="search">',
+    'specimens/wrong/states.html: <form method="get" class="a">',
+    'specimens/wrong/states.html: <form method="POST" action="/search">',
+    'specimens/wrong/states.html: <form action="/elsewhere">',
+  ])
+})
