@@ -186,3 +186,22 @@ test('breaks a member name after its dot and keeps its closing brackets with the
   // Assert
   expect(pieces).toEqual(['Element.', 'scrollIntoView()'])
 })
+
+test('keeps a leading mark with the word after it, so that a pseudo-class or a pseudo-element of a title never breaks after its colon', () => {
+  // Arrange
+  const titles = [
+    ':picture-in-picture',
+    '::backdrop',
+    'HTMLElement::scrollIntoView()',
+  ]
+
+  // Act
+  const pieces = titles.map((title) => namePiecesOf(title))
+
+  // Assert
+  expect(pieces).toEqual([
+    [':picture-in-picture'],
+    ['::backdrop'],
+    ['HTMLElement::', 'scrollIntoView()'],
+  ])
+})

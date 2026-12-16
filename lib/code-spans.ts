@@ -295,8 +295,12 @@ export function proseRunsOf(sentence: string): readonly ProseRun[] {
 /** A title that is one name of code: no space, and a bracket, a colon, a dot or a comma in it. */
 const ONE_NAME_OF_CODE = /^(?=\S*[([{:.,])\S+$/u
 
-/** The place after a mark of a name of code and before a letter or a digit: where the name may break. */
-const AFTER_A_MARK = /(?<=[([{:.,])(?=[\p{L}\p{N}])/u
+/**
+ * The place after the marks of a name of code that follow a letter, a digit or a closing bracket and come before a
+ * letter or a digit: where the name may break. A leading mark (`:picture-in-picture`, `::backdrop`) holds to the word
+ * after it.
+ */
+const AFTER_A_MARK = /(?<=[\p{L}\p{N})\]}][([{:.,]+)(?=[\p{L}\p{N}])/u
 
 /**
  * Cuts a source's title that is one long name of code (`ornament(visibility:attachmentAnchor:contentAlignment:ornament:)`,
