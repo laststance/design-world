@@ -939,7 +939,9 @@ no-preference`.
   missing file.
 - `tests/site/specimen-keyboard.spec.ts` Tabs through every specimen page in a laptop (1280x720) and a phone (390x844)
   window. Each real stop must change what the viewport shows when it takes the focus, lie inside the viewport, and show
-  at its own centre, and a Tab must not scroll the page for a stop that lay in view already. A copy of a state held on
+  at its own centre, and a Tab must not scroll the page for a stop that lay in view already. No box round a stop may
+  scroll with no `tabindex` of its own: Firefox stops on such a box before the controls in it (`DESIGN.md`, "A box of a
+  specimen that scrolls is no Tab stop of its own"). A copy of a state held on
   by a class (`.is-focus`) is a picture, never a Tab stop: it is `inert`, as a bad example, such as a button with no
   ring, is a picture (`aria-hidden`, nothing focusable). A check box hidden with `.vh` fills its
   container (`.sp input.vh`), because a browser scrolls to the box and not to what draws it, and `SpecimenDocument.astro`

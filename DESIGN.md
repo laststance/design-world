@@ -1902,6 +1902,13 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   in by `scrollIntoView({ block: 'nearest' })`, which counts the 64px padding in every engine. The focus a key moves goes
   through `handFocus` ("A focus that a script hands on says whose it is"): after a press on an article, Firefox gave a
   plain `focus()` the press's lack of a ring. `tests/site/feed.spec.ts` holds the three in Chromium, Firefox and WebKit.
+  The scrollable tabs' row and column were two more such boxes (#1097): Firefox stopped on each before its first tab,
+  and the keyboard walk passed them, since it judged a stop by its mark, its place and its cover, and Firefox's own ring
+  round the box is a mark, the box lies in the window and its centre shows one of its tabs. So the walk
+  (`tests/site/specimen-keyboard.spec.ts`) reads the boxes round every stop, the stop among them, and names one that
+  scrolls with no `tabindex`, in every engine: a pull request's Chromium run finds the next one, where Chromium and WebKit
+  never stop on such a box. A box that scrolls round controls takes `tabIndex={-1}` (`tabindex="-1"` in a static
+  specimen), as `AppScreen`'s `main` does; a box that an author puts in the Tab order on purpose has its `tabindex`.
 - **A card or a bar fixed over the specimen never covers a control that the keyboard reaches.** A floating card (the
   scheduler's suggestion, the bulk action bar) lies over the part of the window that scrolls, and a control that the Tab
   key brought into view under it stands in plain sight and covered. The controls that can come to its place keep room
