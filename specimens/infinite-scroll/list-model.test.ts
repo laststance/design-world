@@ -209,16 +209,16 @@ test('a load of one last note says it in the singular while it loads, when it fa
     { type: 'load', source: 'view' },
     { type: 'settle' },
   ]
-  const oneLeft = run([
-    { type: 'query', query: 'c' },
-    ...loadOnce,
-    ...loadOnce,
-  ])
+  const oneLeft = run([{ type: 'query', query: 'c' }, ...loadOnce, ...loadOnce])
 
   // Act
   const loading = listReducer(oneLeft, { type: 'load', source: 'view' })
   const failed = run(
-    [{ type: 'toggle-failure' }, { type: 'load', source: 'view' }, { type: 'settle' }],
+    [
+      { type: 'toggle-failure' },
+      { type: 'load', source: 'view' },
+      { type: 'settle' },
+    ],
     oneLeft,
   )
   const loaded = run(loadOnce, oneLeft)

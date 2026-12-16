@@ -308,9 +308,9 @@ test('a full load shows eight placeholder rows, one for each note it brings', as
   expect(
     container.querySelectorAll('[data-state="loading"] > div'),
   ).toHaveLength(8)
-  expect(
-    container.querySelector('[data-state="loading"] p')?.textContent,
-  ).toBe('Loading 8 more items…')
+  expect(container.querySelector('[data-state="loading"] p')?.textContent).toBe(
+    'Loading 8 more items…',
+  )
 })
 
 test('a search that matches nothing says so and Clear search brings the notes back', async () => {
