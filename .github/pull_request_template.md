@@ -20,7 +20,7 @@ it was not needed.
       its pages when it does, `/devex-review` when `/plan-devex-review` ran, `/open-code-review-delegate` in one fresh
       subagent, and `/qa` on the local build. No review opened the deployed site.
 - [ ] CodeRabbit CLI: `coderabbit review` reviewed the branch's commits last, in its worktree, with an included review
-      and no `--use-credits`, and once more after each later commit of the branch's own (`PR_CYCLE.md`, step 4). Its
+      and no `--use-credits`, and once more on the fixes of its findings, twice at most (`PR_CYCLE.md`, step 4). Its
       result is under "CodeRabbit CLI" below.
 - [ ] Open: this pull request was opened with `/gstack-ship`. It changes no version and no `CHANGELOG.md`, makes no
       `TODOS.md`, and links an issue for each follow-up.

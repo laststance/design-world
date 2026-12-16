@@ -294,11 +294,13 @@ its own (`reviews.auto_review.enabled: false` in `.coderabbit.yaml`): once its l
 6. Judge each finding by the purpose, as every finding of a review is judged. Fix a finding that is right, on the
    branch. Write each finding you decline, with its reason, in the pull request's body under "CodeRabbit CLI". A real
    finding that is not the branch's own is filed as step 7 says.
-7. The last run reviews the head that is pushed. A later commit of the branch's own, of code, a document or a
-   configuration (a fix of a finding or of CI, or an edit of the ship step's documentation audit), gets one more run on
-   the new head before its push. That run takes no `--fresh`,
-   so that it reviews what changed. A merge of `origin/main` that needed no hand resolution changes nothing that the
-   CLI reviews.
+7. The CLI reviews a branch twice at most: the first run, and, when its findings changed the branch, one more on the
+   head that fixes them. That second run takes no `--fresh`, so that it reviews what changed. What it finds is fixed,
+   or declined with its reason in the pull request's body, and no third run follows, unless it calls a finding critical
+   or major: that finding is fixed and checked by one more run. No later commit gets a run of its own (a fix of CI, an
+   edit of the ship step's documentation audit, a merge of `origin/main`). Each run finds something new, so a loop of
+   fixing and running again does not end, and every worktree draws on one pool of included reviews. A run that reviewed
+   only a part of the diff (item 5) is completed, not counted, and the parts of a diff of too many files count as one.
 
 The step runs the plain review, not `--deep`, which takes the policy that CodeRabbit uses for a pull request. Both ran
 once on the diff of #1084 itself (documents, configuration and tests, at 9ec0a362). The plain review took 6.3 minutes
