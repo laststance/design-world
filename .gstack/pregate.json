@@ -57,6 +57,17 @@
     },
     {
       "finding": "env.kv",
+      "paths": [
+        ".github/workflows/e2e.yml",
+        ".github/workflows/page-qa.yml",
+        ".github/workflows/walk.yml",
+        "ci-workflows.test.ts"
+      ],
+      "pattern": "browser-packages-|steps\\.packages\\.outputs\\.key",
+      "reason": "the key of the browser's packages in actions/cache (key:, restore-keys:), made of Ubuntu's release, the browser and a digest of the packages' file names; no secret value (#1050)"
+    },
+    {
+      "finding": "env.kv",
       "paths": ["vercel.json"],
       "pattern": "Content-Security-Policy",
       "reason": "the name of a response header in the host's header rule, whose field is called key; no secret value"
