@@ -21,35 +21,43 @@ async function openScheduler(page: Page): Promise<void> {
 }
 
 /**
- * Scrolls the app screen to its end and names each heading and sentence of the key that the suggestion card covers.
+ * Scrolls the app screen to its end and reads the key's states against the suggestion card: the name of the last state,
+ * so that a page with no key fails, and the name of each state whose whole item, its picture and its words, the card
+ * lies over.
  *
  * @param page - The page, with the card standing.
- * @returns The words the card lies over, each as the key writes it.
+ * @returns The last state's name and the names of the states the card covers.
  */
-async function wordsUnderTheCard(page: Page): Promise<string[]> {
+async function keyUnderTheCard(
+  page: Page,
+): Promise<{ lastState: string | undefined; covered: string[] }> {
   return page.evaluate(() => {
     const scroller = document.querySelector('main')
     const card = document.querySelector('[data-suggestion]')
     // A page with no scroller or no card is a mistake of the test
     if (scroller === null || card === null) {
-      return ['no scroller or no card']
+      return { lastState: 'no scroller or no card', covered: [] }
     }
     scroller.scrollTop = scroller.scrollHeight
     const cardBox = card.getBoundingClientRect()
-    const words = [...document.querySelectorAll('li h3, li h3 + p')].filter(
-      (element) => !card.contains(element),
+    const nameOf = (item: Element): string =>
+      item.querySelector('h3')?.textContent.trim() ?? ''
+    const states = [...document.querySelectorAll('li')].filter(
+      (item) => item.querySelector('h3') !== null && !card.contains(item),
     )
-    return words
-      .filter((element) => {
-        const box = element.getBoundingClientRect()
-        return (
-          box.right > cardBox.left &&
-          box.left < cardBox.right &&
-          box.bottom > cardBox.top &&
-          box.top < cardBox.bottom
-        )
-      })
-      .map((element) => element.textContent.trim())
+    const covered = states.filter((item) => {
+      const box = item.getBoundingClientRect()
+      return (
+        box.right > cardBox.left &&
+        box.left < cardBox.right &&
+        box.bottom > cardBox.top &&
+        box.top < cardBox.bottom
+      )
+    })
+    return {
+      lastState: states.map(nameOf).at(-1),
+      covered: covered.map(nameOf),
+    }
   })
 }
 
@@ -65,9 +73,10 @@ for (const width of [310, 342, 390, 768, 1280]) {
     await expect(page.locator('[data-suggestion="offered"]')).toBeVisible()
 
     // Act
-    const covered = await wordsUnderTheCard(page)
+    const { lastState, covered } = await keyUnderTheCard(page)
 
     // Assert
+    expect(lastState).toBe('Arrow at the end of the week')
     expect(covered).toEqual([])
   })
 }
