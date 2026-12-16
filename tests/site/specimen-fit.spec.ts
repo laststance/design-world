@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { z } from 'zod'
 
+import { cssNamesIn, readCssNames } from '../../lib/css-names.ts'
 import { readPageOverflow } from '../../lib/page-overflow.ts'
 
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
@@ -9,6 +11,7 @@ import {
   readBrokenCodeTokens,
   readBrokenFigures,
   readBrokenFunctionNames,
+  readBrokenHyphenatedWords,
   readBrokenLabels,
   readBrokenWords,
   readCutPlaceholders,
@@ -71,6 +74,38 @@ const NARROW_MOUSE_WIDTHS_PX: readonly number[] = [342, 390]
 
 /** The height of every window: tall enough for a phone held upright, which is what a page's width is judged in. */
 const WINDOW_HEIGHT_PX = 844
+
+/** A word joined by hyphens that a line broke, as {@link readBrokenHyphenatedWords} names it in the page. */
+const BROKEN_WORD = z.object({
+  word: z.string(),
+  holder: z.string(),
+  block: z.string(),
+})
+
+/** An ARIA attribute's name, a name of code whatever its sentence says. */
+const ARIA_NAME = /^aria-[a-z]+$/u
+
+/**
+ * Keeps the names of code among the words joined by hyphens that a line broke (#1072): an ARIA attribute, and a CSS
+ * name of the complete source where its block speaks of CSS, as the sentences of the pages are read
+ * (`lib/content-names.test.ts`). An English word joined by hyphens breaks at its hyphen as any sentence may.
+ *
+ * @param lines - The lines of {@link readBrokenHyphenatedWords}.
+ * @returns One fault for each broken name of code.
+ */
+function brokenCodeNamesOf(lines: readonly string[]): string[] {
+  return lines
+    .map((line) => BROKEN_WORD.parse(JSON.parse(line)))
+    .filter(
+      ({ word, block }) =>
+        ARIA_NAME.test(word) ||
+        cssNamesIn(word, block, readCssNames()).length > 0,
+    )
+    .map(
+      ({ word, holder }) =>
+        `"${word}" in ${holder} breaks inside a name of code`,
+    )
+}
 
 /**
  * Opens a specimen page and measures it at each width: the page's own overflow, the lines and controls that do not fit
@@ -151,6 +186,7 @@ async function faultsOfSpecimen(
       ...(await fromPage(page, readBrokenWords)),
       ...(await fromPage(page, readBrokenCodeTokens)),
       ...(await fromPage(page, readBrokenFunctionNames)),
+      ...brokenCodeNamesOf(await fromPage(page, readBrokenHyphenatedWords)),
       ...(await fromPage(page, readBrokenLabels)),
       ...(await fromPage(page, readLoneChoices)),
       ...(await fromPage(page, readStackedChoices)),
@@ -685,6 +721,41 @@ test(
       '"anchor-size()" in h2 breaks inside the name of a CSS function',
       '"color-mix()" in p breaks inside the name of a CSS function',
       '"cubic-bezier()" in p breaks inside the name of a CSS function',
+    ])
+    // The disclosure is put back as it was
+    expect(isStillClosed).toBe(true)
+  },
+)
+
+test(
+  'the measure of names of code names an ARIA attribute and a CSS name that a sentence breaks at a hyphen, also inside a folded disclosure, and passes the same names kept whole, a name in code, and an English word joined by hyphens that a line breaks (#1072)',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`<body style="margin: 0; font: 16px sans-serif">
+      <p style="width: 6ch">Says aria-sort now</p>
+      <p style="width: 6ch">The keep-all value</p>
+      <p style="width: 6ch">Says <span style="white-space: nowrap">aria-sort</span> now</p>
+      <p style="width: 6ch">Says <code style="font: inherit">aria-sort</code> now</p>
+      <p style="width: 6ch">A full-width row</p>
+      <p style="width: 40ch">Says aria-sort now</p>
+      <details><summary>Open</summary><p style="width: 6ch">Says aria-expanded now</p></details>
+    </body>`)
+
+    // Act
+    const faults = brokenCodeNamesOf(
+      await fromPage(page, readBrokenHyphenatedWords),
+    )
+    const isStillClosed = await page.evaluate(
+      () => !document.querySelector('details')?.open,
+    )
+
+    // Assert
+    expect(faults).toEqual([
+      '"aria-sort" in p breaks inside a name of code',
+      '"keep-all" in p breaks inside a name of code',
+      '"aria-expanded" in p breaks inside a name of code',
     ])
     // The disclosure is put back as it was
     expect(isStillClosed).toBe(true)
