@@ -308,15 +308,21 @@ test('the pinned bar has sixteen cells in a narrow terminal and forty in a wide 
 test('the setup wait starts a third full and creeps', async ({ page }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
+  // The page's clock is held from its first moment, so that the wait creeps only as far as the test moves it: on a
+  // running clock a slow machine added its own time, and the job ended by itself before Finish now was pressed, and the
+  // first value read 30 only for the 1.8 s before the sixth tick of 300 ms took the share past 40 (#1061)
   await page.clock.install()
-  await openSpecimen(page, 'progress-bar--setup-wait-with-tip')
+  await holdThePageClock(page)
+  await page.goto('/specimens/progress-bar--setup-wait-with-tip')
   const bar = page.getByRole('progressbar', { name: 'Saving setup' })
+  // React reveals the specimen from its Suspense boundary on a timer, which a held clock fires only as far as it is
+  // turned: a frame's 16 ms at a time until the bar shows, so that the wait has crept no further than its first tick
+  while (!(await bar.isVisible())) {
+    await turnThePageClock(page, 16)
+  }
 
   // Act
   const first = await bar.getAttribute('aria-valuenow')
-  // The page's clock stands still from here, so that the wait creeps only as far as the test moves it: on a running
-  // clock a slow machine added its own time, and the job ended by itself before Finish now was pressed (#1061)
-  await holdThePageClock(page)
   await walkThePageClock(page, 20000)
   const later = await bar.getAttribute('aria-valuenow')
   await page.getByRole('button', { name: 'Finish now' }).click()
