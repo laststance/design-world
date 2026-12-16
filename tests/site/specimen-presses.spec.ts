@@ -243,6 +243,8 @@ test('the press sweep counts over forty controls of the tea shelf in its recorde
   // Assert
   // The tree lists 58 today: a floor, so that a control more or less in the specimen leaves the deal's proof alone
   expect(controls).toBeGreaterThan(40)
+  // The shelf is a page of the build, so that its place below is a place in the deal and not the -1 of a page missing
+  expect(heaviest).toContain(teaShelf)
   // A page among the first of the deal is the first page of its part, so no other page of those stands with it
   expect(heaviest.indexOf(teaShelf)).toBeLessThan(parts.length)
 })
