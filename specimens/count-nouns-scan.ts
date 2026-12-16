@@ -40,6 +40,7 @@ const BETWEEN_COUNT_AND_NOUN = new Set(['more', 'new', 'other'])
  */
 const NOT_COUNT_NOUNS = new Set([
   'does',
+  'fits',
   'holds',
   'keeps',
   'needs',
@@ -205,7 +206,7 @@ export function countsKeptPluralIn(
  * @example
  * ```ts
  * nonCountWordsUnmet([{ file: 'specimens/x/Row.tsx', text: 'export const r = (title: string) => `${title} stays`' }])
- * // => ['does', 'holds', 'keeps', 'needs', 'reaches', 'shows', 'turns']
+ * // => ['does', 'fits', 'holds', 'keeps', 'needs', 'reaches', 'shows', 'turns']
  * ```
  */
 export function nonCountWordsUnmet(

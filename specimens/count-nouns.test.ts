@@ -122,6 +122,7 @@ test('leaves a count alone under a guard that parts one from many (equal to 1, o
     'export const held = `${HOLD_MS / 1000} seconds`',
     'export const bits = (value: number) => `${value.toFixed(1)} bits`',
     'export const Stays = ({ title }: { title: string }) => <p>{title} stays where it was.</p>',
+    'export const Waits = ({ column }: { column: { title: string } }) => <p>Pin waits until {column.title} fits beside Item.</p>',
     'export const Tag = ({ tag }: { tag: string }) => <span>#{tag}</span>',
     'export function edited(days: number): string {',
     "  if (days === 1) { return 'edited 1 day ago' }",
