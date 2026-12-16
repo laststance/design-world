@@ -6,6 +6,12 @@ import { STATUS_ERROR_CLASS, STATUS_PANEL_CLASS } from './class-names.ts'
 /** The id of the sentence that tells how to use the grid, which the grid is described by. */
 export const HELP_ID = 'data-grid-help'
 
+/** The id of the sentence that says why the pin waits, which the switch "Pin first column" is described by. */
+export const PIN_REASON_ID = 'data-grid-pin-reason'
+
+/** The id of the selection count, which "Clear selection" is described by while no row is selected. */
+export const SELECTION_ID = 'data-grid-selection'
+
 /** What {@link GridHeading} draws. */
 interface GridHeadingProps {
   /** The name of the grid's state: Idle, Editing, Cell error, Resizing, Loading or Empty. */
@@ -16,6 +22,8 @@ interface GridHeadingProps {
   readonly isRefusal: boolean
   /** How many rows are selected, in words. */
   readonly selection: string
+  /** Why the pin waits, where a column is too wide to stand beside the first one; `null` where the pin holds. */
+  readonly pinReason: string | null
 }
 
 /**
@@ -26,12 +34,12 @@ interface GridHeadingProps {
  *
  * The specimen draws it above the toolbar.
  *
- * @param props - The state's name, the sentence, whether it is a refusal, and the selection count.
+ * @param props - The state's name, the sentence, whether it is a refusal, the selection count and why the pin waits.
  * @returns The heading and the status panel.
  *
  * @example
  * ```tsx
- * <GridHeading isRefusal={false} message="Ready." phaseName="Idle" selection="No rows selected." />
+ * <GridHeading isRefusal={false} message="Ready." phaseName="Idle" pinReason={null} selection="No rows selected." />
  * ```
  */
 export function GridHeading({
@@ -39,6 +47,7 @@ export function GridHeading({
   message,
   isRefusal,
   selection,
+  pinReason,
 }: GridHeadingProps): ReactElement {
   return (
     <>
@@ -63,7 +72,16 @@ export function GridHeading({
             {phaseName}
           </strong>
           {' · '}
-          <span data-selection-count="">{selection}</span>
+          <span data-selection-count="" id={SELECTION_ID}>
+            {selection}
+          </span>
+          {/* A pin that waits says why beside the count, in room the panel already holds, so the grid does not move */}
+          {pinReason === null ? null : (
+            <>
+              {' · '}
+              <span id={PIN_REASON_ID}>{pinReason}</span>
+            </>
+          )}
         </p>
         <p
           className={`mt-1 text-sm ${isRefusal ? STATUS_ERROR_CLASS : 'text-neutral-100'}`}

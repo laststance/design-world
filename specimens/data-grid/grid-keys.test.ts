@@ -271,10 +271,35 @@ test('Shift and the side arrows on a header resize its column by 16 pixels, and 
   const notResized = pressKey(box, press('ArrowRight', { shiftKey: true }), 8)
 
   // Assert
-  expect(wider.widths.item).toBe(184)
-  expect(narrower.widths.item).toBe(152)
-  expect(notResized.widths.item).toBe(168)
+  expect(wider.readerWidths.item).toBe(184)
+  expect(narrower.readerWidths.item).toBe(152)
+  expect(notResized.readerWidths.item).toBeUndefined()
   expect(notResized.focus).toEqual({ rowId: null, columnId: 'item' })
+})
+
+test('on a phone Shift and a side arrow resize a narrowed column from the width the grid draws it at, and say that width', () => {
+  // Arrange
+  // In the stage's phone window of 308 px of scroller the grid draws Category at 124 px, though it starts at 150
+  const category = focusedOn({ rowId: null, columnId: 'category' })
+
+  // Act
+  const narrower = pressKey(
+    category,
+    press('ArrowLeft', { shiftKey: true }),
+    8,
+    308,
+  )
+  const wider = pressKey(
+    category,
+    press('ArrowRight', { shiftKey: true }),
+    8,
+    308,
+  )
+
+  // Assert
+  expect(narrower.readerWidths.category).toBe(108)
+  expect(narrower.message).toBe('Category column is 108 px wide.')
+  expect(wider.readerWidths.category).toBe(140)
 })
 
 test('the grid takes no key while the records are loading', () => {

@@ -282,7 +282,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'pinned-column',
     name: 'Pinned column',
     description:
-      'The first column stays in place while the others scroll sideways under it; a brighter line marks its edge.',
+      'The first column stays in place while the others scroll sideways under it; a brighter line marks its edge. On a phone the columns narrow, so that each stands whole beside it at the width it starts with; a long value ends in an ellipsis.',
     sample: (
       <SampleRow id="pinned-column">
         <div

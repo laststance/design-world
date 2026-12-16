@@ -20,13 +20,20 @@ import {
 } from './grid-layout.ts'
 import { selectAllRows } from './grid-selection.ts'
 import type { GridUpdate } from './grid-state.ts'
+import { PIN_REASON_ID, SELECTION_ID } from './GridHeading.tsx'
 
 /** The id of the list of columns, which the Columns button controls. */
 const COLUMNS_PANEL_ID = 'data-grid-columns'
 
+/** The id of the sentence that says the last shown column cannot be hidden, which the list is described by. */
+const LAST_COLUMN_RULE_ID = 'data-grid-last-column-rule'
+
 /** What {@link GridToolbar} draws. */
 interface GridToolbarProps {
-  /** Whether the grid has room to pin its first column: on a phone it has none, and the switch waits for a wider window. */
+  /**
+   * Whether the grid has room to pin its first column: it has none only where a column the reader widened is too wide to
+   * stand whole beside it, and the switch then waits, and the status panel says why.
+   */
   readonly canPin: boolean
   /** What the filter field holds. */
   readonly filter: string
@@ -110,8 +117,10 @@ export function GridToolbar({
         >
           Columns ({shownCount} of {COLUMNS.length})
         </button>
-        {/* Where the grid has no room to pin its first column (a phone), the switch keeps the reader's choice and waits */}
+        {/* Where a column is too wide to stand whole beside a pinned first column, the switch keeps the reader's choice,
+            waits, and the sentence in the status panel says why */}
         <button
+          aria-describedby={canPin ? undefined : PIN_REASON_ID}
           aria-pressed={isFirstPinned}
           className={TOGGLE_BUTTON_CLASS}
           disabled={!canPin}
@@ -131,10 +140,17 @@ export function GridToolbar({
         >
           Reload
         </button>
+        {/* With no row selected the button has nothing to do: it stays on the Tab path as aria-disabled, so that its own
+            press, which clears the last row, leaves the focus on it, and the selection count says why */}
         <button
+          aria-describedby={selectedCount === 0 ? SELECTION_ID : undefined}
+          aria-disabled={selectedCount === 0 ? true : undefined}
           className={TOGGLE_BUTTON_CLASS}
-          disabled={selectedCount === 0}
           onClick={(): void => {
+            // A press with nothing selected does nothing
+            if (selectedCount === 0) {
+              return
+            }
             update((state) => selectAllRows(state, false))
           }}
           type="button"
@@ -143,10 +159,21 @@ export function GridToolbar({
         </button>
       </div>
       {isListOpen ? (
-        <fieldset className={COLUMNS_PANEL_CLASS} id={COLUMNS_PANEL_ID}>
+        <fieldset
+          aria-describedby={LAST_COLUMN_RULE_ID}
+          className={COLUMNS_PANEL_CLASS}
+          id={COLUMNS_PANEL_ID}
+        >
           <legend className="px-1 text-xs text-neutral-300">
             Show columns
           </legend>
+          {/* The list says before it happens why its last box cannot be cleared, so nothing moves when one turns off */}
+          <p
+            className="px-1 text-sm text-neutral-300 sm:col-span-2 lg:col-span-4"
+            id={LAST_COLUMN_RULE_ID}
+          >
+            One column always stays shown.
+          </p>
           {COLUMNS.map((column) => {
             const isShown = !hidden.includes(column.id)
             return (

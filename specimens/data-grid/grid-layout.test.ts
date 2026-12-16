@@ -77,12 +77,12 @@ test('dragging a handle names the column being resized, gives it the width and s
   // Act
   const begun = beginResize(state, 'note')
   const wider = resizeColumn(begun, 'note', 300)
-  const ended = endResize(wider)
+  const ended = endResize(wider, 300)
 
   // Assert
   expect(begun.resizing).toBe('note')
   expect(begun.message).toBe('Resizing Note.')
-  expect(wider.widths.note).toBe(300)
+  expect(wider.readerWidths.note).toBe(300)
   expect(ended.resizing).toBeNull()
   expect(ended.message).toBe('Note column is 300 px wide.')
 })
@@ -93,10 +93,10 @@ test('a column cannot be dragged narrower than 96 pixels, and the end of a drag 
 
   // Act
   const narrow = resizeColumn(state, 'item', 10)
-  const nothing = endResize(state)
+  const nothing = endResize(state, 168)
 
   // Assert
-  expect(narrow.widths.item).toBe(96)
+  expect(narrow.readerWidths.item).toBe(96)
   expect(nothing).toBe(state)
 })
 
@@ -105,13 +105,26 @@ test('a step of the keyboard widens or narrows a column by 16 pixels and says th
   const state = initialGridState()
 
   // Act
-  const wider = resizeByStep(state, 'item', 16)
-  const narrower = resizeByStep(state, 'item', -16)
+  const wider = resizeByStep(state, 'item', 16, 168)
+  const narrower = resizeByStep(state, 'item', -16, 168)
 
   // Assert
-  expect(wider.widths.item).toBe(184)
+  expect(wider.readerWidths.item).toBe(184)
   expect(wider.message).toBe('Item column is 184 px wide.')
-  expect(narrower.widths.item).toBe(152)
+  expect(narrower.readerWidths.item).toBe(152)
+})
+
+test("a drag that never moved says the width the grid draws, which a phone narrows below the column's own", () => {
+  // Arrange
+  // In the stage's phone window the grid draws Category at 124 px, though it starts at 150
+  const begun = beginResize(initialGridState(), 'category')
+
+  // Act
+  const ended = endResize(begun, 124)
+
+  // Assert
+  expect(ended.message).toBe('Category column is 124 px wide.')
+  expect(ended.readerWidths.category).toBeUndefined()
 })
 
 test('hiding a column takes it out of the shown columns and says how many are shown, and showing it brings it back', () => {

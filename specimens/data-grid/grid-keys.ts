@@ -7,6 +7,7 @@
 import { KEY_RESIZE_STEP_PX, columnById, isDataColumn } from './columns.ts'
 import type { GridColumnId } from './columns.ts'
 import { startEdit, toggleStock } from './grid-edit.ts'
+import { columnLayoutOf } from './grid-geometry.ts'
 import { resizeByStep, toggleSort } from './grid-layout.ts'
 import {
   selectAllRows,
@@ -14,7 +15,13 @@ import {
   selectRange,
   toggleRow,
 } from './grid-selection.ts'
-import { columnIdsOf, rowIdAt, rowIndexOf, sameAddress } from './grid-state.ts'
+import {
+  columnIdsOf,
+  rowIdAt,
+  rowIndexOf,
+  sameAddress,
+  shownColumns,
+} from './grid-state.ts'
 import type { CellAddress, GridState } from './grid-state.ts'
 
 /** A key press, with the three modifiers the grid reads. Control and Command are one: `modKey`. */
@@ -270,14 +277,20 @@ function moveTo(
 }
 
 /**
- * Resizes the column of the focused header with Shift and the Left or Right arrow.
+ * Resizes the column of the focused header with Shift and the Left or Right arrow, from the width the grid draws it at:
+ * on a phone the grid draws a column narrower than its own width, and a step must move the edge the reader sees.
  *
  * @param state - The state before.
  * @param press - The key press.
+ * @param viewportWidth - The scroller's width inside its border, which decides the widths the grid draws.
  * @returns The state with the column resized, or `null` when the press is not that: not on a header, not a data column,
  * or no Shift.
  */
-function resizeByKey(state: GridState, press: KeyPress): GridState | null {
+function resizeByKey(
+  state: GridState,
+  press: KeyPress,
+  viewportWidth: number | null,
+): GridState | null {
   const { rowId, columnId } = state.focus
   const direction = RESIZE_KEYS.get(press.key)
   // A resize needs the header of a data column, Shift and a side
@@ -289,7 +302,18 @@ function resizeByKey(state: GridState, press: KeyPress): GridState | null {
   ) {
     return null
   }
-  return resizeByStep(state, columnId, direction * KEY_RESIZE_STEP_PX)
+  const { widths } = columnLayoutOf(
+    viewportWidth,
+    shownColumns(state),
+    state.readerWidths,
+    state.isFirstPinned,
+  )
+  return resizeByStep(
+    state,
+    columnId,
+    direction * KEY_RESIZE_STEP_PX,
+    widths[columnId],
+  )
 }
 
 /**
@@ -348,11 +372,13 @@ function pressOnRecord(
  * Applies a key press to the grid.
  *
  * The grid's key handler calls it after {@link isKeyHandled} said yes, with the number of rows a page holds from the
- * scroller's height. A press changes nothing while the records are loading.
+ * scroller's height and the scroller's width. A press changes nothing while the records are loading.
  *
  * @param state - The state before.
  * @param press - The key press.
  * @param pageSize - How many rows Page Up and Page Down jump.
+ * @param viewportWidth - The scroller's width inside its border, from which a resize by the keyboard knows the width the
+ * grid draws; none when it is not measured, and then a resize starts from the width the column is set at.
  * @returns The state after the key.
  *
  * @example
@@ -365,12 +391,13 @@ export function pressKey(
   state: GridState,
   press: KeyPress,
   pageSize: number,
+  viewportWidth: number | null = null,
 ): GridState {
   // The body is not there while the records are on their way
   if (state.isLoading) {
     return state
   }
-  const resized = resizeByKey(state, press)
+  const resized = resizeByKey(state, press, viewportWidth)
   // Shift and a side arrow on a header is a resize and not a move
   if (resized !== null) {
     return resized
