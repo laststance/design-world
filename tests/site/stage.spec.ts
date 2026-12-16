@@ -1808,11 +1808,12 @@ async function whatTheLaterStepSays(step: Locator): Promise<string> {
 }
 
 // protects=a press on the later step of the bulk action bar at 768px under a mouse takes the row to a tab that the
-// step's number counts, so that the number falls and the step goes at the row's end: 3, then 1, then no step (#1066,
-// #1117: a press that chose its tab by the 56px a revealed tab keeps left the step saying 3 after the press, as before
-// it); fails_when=the press stops choosing its tab by the step's own box (`stepReachOf(element)` in `useScrollingTabs`),
-// so that the number and the press mean different tabs; no_claim=where the row stops in px (it differs by a pixel
-// between the engines), the earlier step's press, and the ease of the scroll, which reduced motion leaves out
+// step's number counts, so that the number falls, stays the tabs a reader cannot see, and the step goes only at the
+// row's end: 3, then 1, then no step (#1066, #1117: a press that chose its tab by the 56px a revealed tab keeps left the
+// step saying 3 after the press, as before it); fails_when=the press stops choosing its tab by the step's own box
+// (`stepReachOf(element)` in `useScrollingTabs`), so that the number and the press mean different tabs, or the step
+// goes with a tab still out of sight; no_claim=where the row stops in px (it differs by a pixel between the engines),
+// the earlier step's press, and the ease of the scroll, which reduced motion leaves out
 test(
   'a press on the later step of the bulk action bar at 768 px brings in a tab that its number counts: it says 3, then 1, and goes at the row’s end (#1066, #1117)',
   { tag: '@desktop' },
@@ -1837,6 +1838,8 @@ test(
     // Assert
     // One tab is left out of sight: a press that chose its tab by 56px brought in a tab the step did not count
     await expect.poll(saysNow).toBe('1: Show 1 later variant')
+    // The number is what a reader cannot see, counted from the boxes of the tabs and of the step: the last tab alone
+    expect((await tabsOutOfSightOnPage(page)).after).toBe(1)
 
     // Act
     await step.click()
@@ -1844,6 +1847,8 @@ test(
     // Assert
     // The row is at its end, with nothing past it, so the step goes
     await expect.poll(saysNow).toBe('no step')
+    // The step has not gone early: no tab lies out of sight past the row
+    expect((await tabsOutOfSightOnPage(page)).after).toBe(0)
   },
 )
 
