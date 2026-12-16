@@ -1018,7 +1018,7 @@ no-preference`.
   failed six tests on their own time limits and wall-clock windows and 3 failed one, #637), and
   installs Chromium's headless shell alone (`playwright install --only-shell`): a test never names a `channel` or runs
   headed, which would need the full browser (`ci-workflows.test.ts`). The other four projects take 2 workers, half the
-  cores, in 43 (Firefox), 57 (WebKit), 36 (iPhone) and 28 (iPad) jobs, so that each project's slowest test step stays
+  cores, in 43 (Firefox), 57 (WebKit), 38 (iPhone) and 28 (iPad) jobs, so that each project's slowest test step stays
   under two thirds of its 18 minutes (#624, #1082). Each job that installs a browser with its system libraries (E2E, Walk,
   Page QA) first moves every apt list but Ubuntu's own (`ubuntu.sources`) out of apt's reach: `--with-deps`
   updates every list of the image, and a 403 from packages.microsoft.com, which no library comes from, failed two
@@ -1147,7 +1147,7 @@ no-preference`.
   or a helper of `tests/site/` runs on runners, through a `diag/` branch, in every project its tests belong to before it
   merges, as often as its claim needs: #1053's turn was proved once in WebKit and ran two walks out of their 30 s in the
   iPhone project, whose engine draws a phone's page at three device pixels to one, the slowest for a page that draws as
-  it goes (#1061). The daily run is some 47,000 tests in 177 jobs with no retry, so a class of fault that fails one test
+  it goes (#1061). The daily run is some 47,000 tests in 214 jobs with no retry, so a class of fault that fails one test
   in twenty thousand shows twice a run under new names: a fix holds a class (a test near its limit, a clock moved before
   the page answered), never the names one run gave.
 - A test stays under two thirds of its own limit in every project's longest run: the five daily runs of 2026-12-13 to

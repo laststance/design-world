@@ -4,7 +4,7 @@ name: E2E
 # merges only when every job of its CI is green: the Report job below stands for the build and the Chromium jobs in the
 # branch rule of main (PR_CYCLE.md, step 6). Until 2026-12-10 no pull request ran it, so what it found showed on main
 # after the merge (two pull requests merged green and left 17 specimen pages failing the press sweep on main). The other
-# four projects are slow (164 jobs of ten minutes), so they run on a daily schedule and on demand (`workflow_dispatch`:
+# four projects are slow (166 jobs of ten minutes), so they run on a daily schedule and on demand (`workflow_dispatch`:
 # before a version is tagged, `main` has every project green), never on a pull request or a merge group.
 on:
   # No push to main: a commit reaches main only as the head of a merge group, whose run below tested that very commit,
@@ -87,7 +87,7 @@ jobs:
   # jobs, 2 walk jobs) and these 48 are 74: E2E's build runs first, so the Chromium jobs start beside the quick checks
   # that are still running, and 14 of them wait at most for those to end. The jobs install Chromium's headless shell
   # alone (`--only-shell`): a headless run with no `channel` starts it, and no test opens a window or names a channel.
-  # The other four projects are the jobs below, with 43 (Firefox), 57 (WebKit), 36 (iPhone) and 28 (iPad) jobs of 2
+  # The other four projects are the jobs below, with 43 (Firefox), 57 (WebKit), 38 (iPhone) and 28 (iPad) jobs of 2
   # workers (#624): in the five daily runs, in 36, 40, 32 and 28 jobs, their slowest steps took 13.4, 15.7, 13.7 and
   # 11.8 minutes (#1082). The tests are dealt out to a project's jobs one by one (tests/site/shard-reporter.ts), so
   # every job takes about the same time: Playwright's own ranges put the slow tests, which lie side by side, in a few
@@ -719,42 +719,44 @@ jobs:
         # job's number and how many jobs the project has. More entries mean more tests: raise `total` of a project and
         # add its jobs, and each takes its share of the new total
         include:
-          - { project: iphone, browser: webkit, shard: 1, total: 36 }
-          - { project: iphone, browser: webkit, shard: 2, total: 36 }
-          - { project: iphone, browser: webkit, shard: 3, total: 36 }
-          - { project: iphone, browser: webkit, shard: 4, total: 36 }
-          - { project: iphone, browser: webkit, shard: 5, total: 36 }
-          - { project: iphone, browser: webkit, shard: 6, total: 36 }
-          - { project: iphone, browser: webkit, shard: 7, total: 36 }
-          - { project: iphone, browser: webkit, shard: 8, total: 36 }
-          - { project: iphone, browser: webkit, shard: 9, total: 36 }
-          - { project: iphone, browser: webkit, shard: 10, total: 36 }
-          - { project: iphone, browser: webkit, shard: 11, total: 36 }
-          - { project: iphone, browser: webkit, shard: 12, total: 36 }
-          - { project: iphone, browser: webkit, shard: 13, total: 36 }
-          - { project: iphone, browser: webkit, shard: 14, total: 36 }
-          - { project: iphone, browser: webkit, shard: 15, total: 36 }
-          - { project: iphone, browser: webkit, shard: 16, total: 36 }
-          - { project: iphone, browser: webkit, shard: 17, total: 36 }
-          - { project: iphone, browser: webkit, shard: 18, total: 36 }
-          - { project: iphone, browser: webkit, shard: 19, total: 36 }
-          - { project: iphone, browser: webkit, shard: 20, total: 36 }
-          - { project: iphone, browser: webkit, shard: 21, total: 36 }
-          - { project: iphone, browser: webkit, shard: 22, total: 36 }
-          - { project: iphone, browser: webkit, shard: 23, total: 36 }
-          - { project: iphone, browser: webkit, shard: 24, total: 36 }
-          - { project: iphone, browser: webkit, shard: 25, total: 36 }
-          - { project: iphone, browser: webkit, shard: 26, total: 36 }
-          - { project: iphone, browser: webkit, shard: 27, total: 36 }
-          - { project: iphone, browser: webkit, shard: 28, total: 36 }
-          - { project: iphone, browser: webkit, shard: 29, total: 36 }
-          - { project: iphone, browser: webkit, shard: 30, total: 36 }
-          - { project: iphone, browser: webkit, shard: 31, total: 36 }
-          - { project: iphone, browser: webkit, shard: 32, total: 36 }
-          - { project: iphone, browser: webkit, shard: 33, total: 36 }
-          - { project: iphone, browser: webkit, shard: 34, total: 36 }
-          - { project: iphone, browser: webkit, shard: 35, total: 36 }
-          - { project: iphone, browser: webkit, shard: 36, total: 36 }
+          - { project: iphone, browser: webkit, shard: 1, total: 38 }
+          - { project: iphone, browser: webkit, shard: 2, total: 38 }
+          - { project: iphone, browser: webkit, shard: 3, total: 38 }
+          - { project: iphone, browser: webkit, shard: 4, total: 38 }
+          - { project: iphone, browser: webkit, shard: 5, total: 38 }
+          - { project: iphone, browser: webkit, shard: 6, total: 38 }
+          - { project: iphone, browser: webkit, shard: 7, total: 38 }
+          - { project: iphone, browser: webkit, shard: 8, total: 38 }
+          - { project: iphone, browser: webkit, shard: 9, total: 38 }
+          - { project: iphone, browser: webkit, shard: 10, total: 38 }
+          - { project: iphone, browser: webkit, shard: 11, total: 38 }
+          - { project: iphone, browser: webkit, shard: 12, total: 38 }
+          - { project: iphone, browser: webkit, shard: 13, total: 38 }
+          - { project: iphone, browser: webkit, shard: 14, total: 38 }
+          - { project: iphone, browser: webkit, shard: 15, total: 38 }
+          - { project: iphone, browser: webkit, shard: 16, total: 38 }
+          - { project: iphone, browser: webkit, shard: 17, total: 38 }
+          - { project: iphone, browser: webkit, shard: 18, total: 38 }
+          - { project: iphone, browser: webkit, shard: 19, total: 38 }
+          - { project: iphone, browser: webkit, shard: 20, total: 38 }
+          - { project: iphone, browser: webkit, shard: 21, total: 38 }
+          - { project: iphone, browser: webkit, shard: 22, total: 38 }
+          - { project: iphone, browser: webkit, shard: 23, total: 38 }
+          - { project: iphone, browser: webkit, shard: 24, total: 38 }
+          - { project: iphone, browser: webkit, shard: 25, total: 38 }
+          - { project: iphone, browser: webkit, shard: 26, total: 38 }
+          - { project: iphone, browser: webkit, shard: 27, total: 38 }
+          - { project: iphone, browser: webkit, shard: 28, total: 38 }
+          - { project: iphone, browser: webkit, shard: 29, total: 38 }
+          - { project: iphone, browser: webkit, shard: 30, total: 38 }
+          - { project: iphone, browser: webkit, shard: 31, total: 38 }
+          - { project: iphone, browser: webkit, shard: 32, total: 38 }
+          - { project: iphone, browser: webkit, shard: 33, total: 38 }
+          - { project: iphone, browser: webkit, shard: 34, total: 38 }
+          - { project: iphone, browser: webkit, shard: 35, total: 38 }
+          - { project: iphone, browser: webkit, shard: 36, total: 38 }
+          - { project: iphone, browser: webkit, shard: 37, total: 38 }
+          - { project: iphone, browser: webkit, shard: 38, total: 38 }
     env:
       E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
     steps:
