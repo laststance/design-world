@@ -222,6 +222,39 @@ for (const action of ['Post comment', 'Cancel']) {
   })
 }
 
+// A brace that closed no block made the browser drop the rule of the diff's table: its code stood in the page's own face
+// and its rows stopped 176px short of the box at 1280px (design review of #1039)
+test("the diff's code is drawn in Geist Mono and its rows reach the right edge of its box at 1280px", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, DIFF_PAGE)
+
+  // Act
+  const codeFamily = await page
+    .locator('.dt .cd code')
+    .first()
+    .evaluate((code) =>
+      (getComputedStyle(code).fontFamily.split(',')[0] ?? '')
+        .replaceAll('"', '')
+        .trim(),
+    )
+  const gapAtTheRight = await page
+    .locator('.diff')
+    .evaluate((box) =>
+      Math.round(
+        box.getBoundingClientRect().right -
+          (box.querySelector('table')?.getBoundingClientRect().right ?? 0),
+      ),
+    )
+
+  // Assert
+  expect(codeFamily).toBe('Geist Mono')
+  // The box's own border of 1px stands between its edge and the rows
+  expect(gapAtTheRight).toBe(1)
+})
+
 // FC2 and FC3: the log
 
 test('with a mouse every line number of the log is a link of 40px each way', async ({
