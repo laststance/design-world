@@ -207,6 +207,39 @@ test('the scan follows a move into a try, its catch and its finally, a case of a
   ])
 })
 
+test('the scan names the reads of a Promise.all, a Promise.race and a Promise.allSettled right after a move, and a read in a finally that runs after the try returned on a move', () => {
+  // Arrange
+  const wrongSpec = [
+    "test('reads at once after moves', async ({ page }) => {",
+    '  await row.hover()',
+    '  const [text, box] = await Promise.all([panel.innerText(), panel.boundingBox()])',
+    '  await page.mouse.move(10, 10)',
+    "  await Promise.race([list.count(), page.locator('[data-phase]').textContent()])",
+    '  await page.mouse.wheel(0, 90)',
+    '  await Promise.allSettled([list.evaluate((element) => element.scrollTop)])',
+    '})',
+    'async function leaveOnAMove(page) {',
+    '  try {',
+    '    await page.mouse.move(0, 0)',
+    '    return',
+    '  } finally {',
+    '    const shown = await menu.isVisible()',
+    '  }',
+    '}',
+  ].join('\n')
+
+  // Act
+  const found = readsRightAfterAMoveIn('combined.spec.ts', wrongSpec)
+
+  // Assert
+  expect(found).toEqual([
+    'combined.spec.ts:3 reads the page with innerText() right after hover() of line 2',
+    'combined.spec.ts:5 reads the page with count() right after mouse.move() of line 4',
+    'combined.spec.ts:7 reads the page with evaluate() right after mouse.wheel() of line 6',
+    'combined.spec.ts:14 reads the page with isVisible() right after mouse.move() of line 11',
+  ])
+})
+
 test('the scan names each read of Playwright that reads the page once, right after a hover', () => {
   // Arrange
   const reads = [

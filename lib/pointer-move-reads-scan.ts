@@ -156,6 +156,40 @@ function distinct(states: readonly PathState[]): PathState[] {
   return [...byKey.values()]
 }
 
+/** The combinators of promises whose array of calls a statement awaits as steps of its own. */
+const PROMISE_COMBINATORS = new Set(['all', 'allSettled', 'any', 'race'])
+
+/**
+ * Gives the calls that one awaited call stands for: each call in the array of a combinator of promises
+ * (`Promise.all([panel.innerText(), panel.boundingBox()])` reads the page twice, and waits for nothing between), or the
+ * call itself.
+ *
+ * {@link awaitedCalls} calls it for each call a statement awaits.
+ *
+ * @param call - An awaited call.
+ * @returns The calls it stands for, in the order they are written.
+ *
+ * @example
+ * ```ts
+ * callsItStandsFor(promiseAllOfTwoReads) // => [the first read, the second read]
+ * ```
+ */
+function callsItStandsFor(call: ts.CallExpression): ts.CallExpression[] {
+  const callee = unwrapped(call.expression)
+  const [first] = call.arguments
+  const isCombinator =
+    ts.isPropertyAccessExpression(callee) &&
+    ts.isIdentifier(callee.expression) &&
+    callee.expression.text === 'Promise' &&
+    PROMISE_COMBINATORS.has(callee.name.text)
+  // A combinator's array holds the calls that run; anything else is the call alone
+  return isCombinator &&
+    first !== undefined &&
+    ts.isArrayLiteralExpression(first)
+    ? first.elements.map(unwrapped).filter(ts.isCallExpression)
+    : [call]
+}
+
 /**
  * Lists the calls that a statement awaits, in the order they run: an awaited call after the awaited calls inside it,
  * and a call that a function returns without awaiting it last, since its caller awaits it.
@@ -181,7 +215,7 @@ function awaitedCalls(
       : undefined
     // An awaited call runs once the calls inside it have run
     if (awaited !== undefined && ts.isCallExpression(awaited)) {
-      calls.push(awaited)
+      calls.push(...callsItStandsFor(awaited))
     }
   }
   // A return with no value awaits nothing
@@ -476,6 +510,7 @@ function statesAfterTry(
   walk: FunctionWalk,
   spec: Spec,
 ): PathState[] {
+  const exitsBefore = walk.exits.length
   const afterBlock = statesAfterStatement(
     statement.tryBlock,
     states,
@@ -492,9 +527,16 @@ function statesAfterTry(
           spec,
         )
   const beforeFinally = distinct([...afterBlock, ...afterCatch])
-  return statement.finallyBlock === undefined
-    ? beforeFinally
-    : statesAfterStatement(statement.finallyBlock, beforeFinally, walk, spec)
+  // A try with no finally leaves as its block and its catch leave
+  if (statement.finallyBlock === undefined) {
+    return beforeFinally
+  }
+  // A path that returned in the try or its catch runs the finally too, and leaves the function at the finally's end
+  const returned = walk.exits.splice(exitsBefore)
+  walk.exits.push(
+    ...statesAfterStatement(statement.finallyBlock, returned, walk, spec),
+  )
+  return statesAfterStatement(statement.finallyBlock, beforeFinally, walk, spec)
 }
 
 /**
