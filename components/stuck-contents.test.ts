@@ -369,6 +369,32 @@ test('cuts a column again when a box inside the page scrolls, as when the window
   expect(column.style.getPropertyValue('--stuck-cut')).toBe('56px')
 })
 
+// protects=a column cut at the page's end is cut again when the window changes size with no scroll (a lower window
+// shortens the page tree, which comes down, and a stale cut hides rows that stand under the bar); fails_when=the resize
+// listener is dropped, or moved onto the document next to the scroll listener, where no resize arrives; why_new=every
+// unit test judges on a scroll, a focus or a page load, and every end-to-end test sets the window size before the page
+// loads; seam=none; no_claim=the browser's layout of the new size
+test('cuts a column again in the frame after the window changes size with no scroll, so that a stale cut hides no link that now stands under the bar', async () => {
+  // Arrange
+  topBar()
+  const { column, moveTo } = blumesColumn()
+  moveTo(8)
+  const stop = installStuckContents(window)
+  onTestFinished(stop)
+  const cutOnArrival = column.style.getPropertyValue('--stuck-cut')
+
+  // Act
+  moveTo(40)
+  window.dispatchEvent(new Event('resize'))
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect([cutOnArrival, column.style.getPropertyValue('--stuck-cut')]).toEqual([
+    '56px',
+    '24px',
+  ])
+})
+
 // protects=a column that a window's width does not draw is left alone; fails_when=an undrawn box, whose place reads as 0,
 // is cut from that place; no_claim=what the page shows at that width, which Blume's layout decides
 test('leaves a stuck box that is not drawn at the window’s width uncut', async () => {
