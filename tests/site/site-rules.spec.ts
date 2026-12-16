@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
+import { pageHasAnswered } from './page-clock.ts'
 import { PAGE_TREE_SELECTOR, walksPageTree } from './page-tree.ts'
 import { waitForScrollToSettle } from './scroll-settled.ts'
 import { pressTab } from './tab-key.ts'
@@ -1486,6 +1487,8 @@ test(
       .locator('.stage-tool[aria-pressed="true"]:visible')
       .evaluate((tool) => getComputedStyle(tool).backgroundColor)
     await page.mouse.move(0, 0)
+    // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+    await pageHasAnswered(page)
     const marks = await page.evaluate(() => {
       const selectedTab = document.querySelector(
         '.stage-tab[aria-selected="true"]',

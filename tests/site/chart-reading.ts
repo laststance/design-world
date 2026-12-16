@@ -1,5 +1,7 @@
 import type { Browser, Page } from '@playwright/test'
 
+import { pageHasAnswered } from './page-clock.ts'
+
 /**
  * A chart's value is read by a finger as well as by a pointer (`DESIGN.md`, "Specimens: feedback, motion and states",
  * "A chart's value is read by a finger"; the visual scan of production, finding `v1-scan-S03-1`). The points of the line
@@ -156,6 +158,8 @@ async function wordsAHoverShows(page: Page, index: number): Promise<string[]> {
   const atRest = await page.evaluate(wordsAroundControl, index)
   await control.scrollIntoViewIfNeeded()
   await control.hover()
+  // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+  await pageHasAnswered(page)
   const underPointer = await page.evaluate(wordsAroundControl, index)
   return underPointer.filter((words) => !atRest.includes(words))
 }

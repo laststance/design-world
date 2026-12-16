@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { pageHasAnswered } from './page-clock.ts'
 import { swipe } from './swipe.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 import { touchPointers } from './touch-gesture.ts'
@@ -77,6 +78,8 @@ test('a mouse drags a card to an empty column, lights the column up on the way, 
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
   await page.mouse.move(done.x, done.y, { steps: 12 })
+  // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+  await pageHasAnswered(page)
   const phaseWhileOver = await page.locator('[data-board-phase]').textContent()
   const doneIsLit = await page
     .locator('[data-column-id="done"]')

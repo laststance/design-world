@@ -5,6 +5,7 @@ import { AREA_IDS, AREA_LABELS } from '../../lib/schemas.ts'
 
 import { entryStates } from './content-state.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+import { pageHasAnswered } from './page-clock.ts'
 import { contrastOutside } from './page-contrast.ts'
 import { colourAt, paintedPictureOf } from './painted-picture.ts'
 import { pressTab } from './tab-key.ts'
@@ -2074,6 +2075,8 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       // The first three rows, one after the other
       for (let row = 0; row < 3; row += 1) {
         await dialog.getByRole('option').nth(row).hover()
+        // React draws what a pointer's move brings in a task of its own: the read waits for the page's answer (#1081)
+        await pageHasAnswered(page)
         const text = (await preview.innerText()).trim()
         // A window that ends badly is kept to be named
         if (endsBadly.test(text)) {
