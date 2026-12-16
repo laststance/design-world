@@ -28,13 +28,14 @@ export async function pressTab(
 }
 
 /**
- * What an author makes a Tab stop: a control by its tag, or an element given a `tabindex` or `contenteditable`. Any
- * other element the focus reaches is one the browser made a stop, as Firefox makes a box that scrolls.
+ * The elements whose place in the Tab order their author set: a control by its tag, or an element given a `tabindex`
+ * or `contenteditable`. A `tabindex` of -1 counts on purpose: it is the author's word that the element takes no stop.
+ * Any other element the focus reaches is one the browser made a stop, as Firefox makes a box that scrolls.
  *
  * Read by {@link pressTabToControl}, which passes the browser's own stop on a scrolling area, and by the keyboard walk
  * (`specimen-keyboard.spec.ts`), which names a box that scrolls round a stop with no `tabindex` of its own (#1097).
  */
-export const AUTHORED_STOP =
+export const AUTHORED_TAB_ORDER =
   'a[href], area[href], button, input, select, textarea, summary, iframe, [contenteditable], [tabindex], audio[controls], video[controls]'
 
 /**
@@ -59,19 +60,19 @@ export const AUTHORED_STOP =
  */
 export async function pressTabToControl(page: Page): Promise<void> {
   await pressTab(page)
-  const isImplicitScrollArea = await page.evaluate((authoredStop) => {
+  const isImplicitScrollArea = await page.evaluate((authoredTabOrder) => {
     const element = document.activeElement
     // Focus on nothing, or on the page itself, is no scrolling area
     if (element === null || element === document.body) {
       return false
     }
-    const isControl = element.matches(authoredStop)
+    const isControl = element.matches(authoredTabOrder)
     return (
       !isControl &&
       (element.scrollHeight > element.clientHeight ||
         element.scrollWidth > element.clientWidth)
     )
-  }, AUTHORED_STOP)
+  }, AUTHORED_TAB_ORDER)
   // The browser's own stop on a scrolling area is passed, on to the first control
   if (isImplicitScrollArea) {
     await pressTab(page)
