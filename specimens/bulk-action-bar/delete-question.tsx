@@ -78,7 +78,8 @@ interface DeleteQuestionProps {
 /**
  * The question that takes the place of a bar's actions when Delete is pressed: the question, Cancel, Delete, and a note.
  *
- * The parcel list's bar and every bulk-selection variant's actions draw it.
+ * The parcel list's bar and the actions of every bulk-selection variant but the floating bar draw it; the floating bar
+ * keeps each answer in a cell with the action it replaces ({@link FloatingBarActions}).
  *
  * @param props - The question, the label of Delete, the note, the Cancel ref, the two answers and whether the words are
  *   drawn elsewhere.

@@ -4,7 +4,6 @@ import type { KeyboardEvent, ReactElement } from 'react'
 import { AppScreen } from '../shared/AppScreen.tsx'
 
 import {
-  FLOATING_BAR_ACTIONS_CLASS,
   FLOATING_BAR_CLASS,
   FLOATING_BAR_CROSS_CLASS,
   LIST_FOCUS_CLASS,
@@ -13,13 +12,13 @@ import { PACK_TOOLBAR_CLASS } from './pack-class-names.ts'
 import { FLOATING_BAR_STATES } from './pack-states.tsx'
 import {
   ClearButton,
+  FloatingBarActions,
   FloatingBarWords,
   PackListMessage,
   PackPage,
   PackRows,
   PackSearchFields,
   PackSection,
-  SelectionActions,
 } from './PackParts.tsx'
 import { useBarExit } from './use-bar-exit.ts'
 import { usePackList } from './use-pack-list.ts'
@@ -41,13 +40,14 @@ function packIdOf(target: EventTarget): string | null {
  * check box only while the pointer is on it, the keyboard is inside it or the pack is ticked, and a touch screen shows
  * them all. Ticking a pack makes a bar rise at the bottom centre with the count, Copy to… and Delete with the count in
  * the verb and a cross, and the end of the list keeps room for it. Below 30rem the count and the cross share the bar's
- * first row and the two actions its second. While Delete asks, its question and what it will do take the count's place,
- * its answers the actions' places (Delete, then Cancel where Delete stood) and the cross keeps its own, so that the
- * press moves no control of the bar (#1079). The bar leaves as it came, sinking and fading over
- * the same 150 ms (with no motion it is gone at once), and is out of reach while it goes; the list takes the focus back
- * from a button of the bar that goes. The x key ticks or unticks the row under the pointer, or the row the keyboard is
- * in. Shift-pressing a second box ticks a range, Ctrl or Command with A ticks every shown pack and Escape puts the bar
- * away.
+ * first row and the two actions its second, as two equal halves. While Delete asks, its question and what it will do
+ * take the count's place, its answers the actions' places (Delete, then Cancel where Delete stood, each in a cell as
+ * wide as the wider of the action and the answer) and the cross keeps its own, so that the press moves no control of
+ * the bar and a second press anywhere Delete stood answers Cancel (#1079). The bar leaves as it came, sinking and
+ * fading over the same 150 ms (with no motion it is gone at once), and is out of reach while it goes; the list takes
+ * the focus back from a button of the bar that goes. The x key ticks or unticks the row under the pointer, or the row
+ * the keyboard is in. Shift-pressing a second box ticks a range, Ctrl or Command with A ticks every shown pack and
+ * Escape puts the bar away.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `bulk-action-bar--floating-bar`.
  * The state a specimen starts in makes no difference to a list, so it takes no props.
@@ -113,14 +113,8 @@ export default function FloatingBar(): ReactElement {
               role="region"
             >
               <FloatingBarWords state={barState} />
-              {/* While Delete asks, its answers take the actions' places, Cancel where Delete stood, and the cross keeps its own */}
-              <div className={FLOATING_BAR_ACTIONS_CLASS}>
-                <SelectionActions
-                  dispatch={dispatch}
-                  isTextApart
-                  state={barState}
-                />
-              </div>
+              {/* While Delete asks, its answers take the actions' cells, Cancel where Delete stood, and the cross keeps its own */}
+              <FloatingBarActions dispatch={dispatch} state={barState} />
               <ClearButton
                 className={FLOATING_BAR_CROSS_CLASS}
                 dispatch={dispatch}

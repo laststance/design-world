@@ -148,24 +148,6 @@ const ACTION_STATES: readonly NamedState[] = [
   },
 ]
 
-/**
- * The question that Delete asks in the floating bar, whose words take the count's place: Delete, then Cancel where Delete
- * stood, with the cross where it was (#1079).
- */
-const FLOATING_DELETE_ASKS_STATE: NamedState = {
-  id: 'delete-asks',
-  name: 'Delete asks again',
-  description:
-    'Delete turns the bar into a question with Delete and Cancel, Cancel where Delete stood and the cross where it was, and the focus goes to Cancel, the safe answer.',
-  sample: (
-    <div className={SAMPLE_BAR_CLASS}>
-      <p className={COUNT_CLASS}>Delete 3 packs?</p>
-      <SampleAction isDanger label="Delete 3" pinned="rest" />
-      <SampleAction label="Cancel" pinned="rest" />
-    </div>
-  ),
-}
-
 /** The names of the four packs the several-selected panel's sample lists. */
 const SELECTED_NAMES: readonly string[] = [
   'Oak timeline',
@@ -274,7 +256,8 @@ const EMPTY_LIST_STATE: NamedState = {
 
 /**
  * The question that Delete asks in the swapped row and the sticky header, whose words stand apart: Delete, then Cancel
- * where Delete stood.
+ * where Delete stood. The floating bar's key draws the same picture in its own words
+ * ({@link FLOATING_DELETE_ASKS_STATE}).
  */
 const SWAPPED_DELETE_ASKS_STATE: NamedState = {
   id: 'delete-asks',
@@ -288,6 +271,17 @@ const SWAPPED_DELETE_ASKS_STATE: NamedState = {
       <SampleAction label="Cancel" pinned="rest" />
     </div>
   ),
+}
+
+/**
+ * The question that Delete asks in the floating bar: the swapped row's picture, Delete then Cancel, in words of the
+ * bar, whose question takes the count's place, whose answers take the actions' cells and whose cross stays where it
+ * was (#1079).
+ */
+const FLOATING_DELETE_ASKS_STATE: NamedState = {
+  ...SWAPPED_DELETE_ASKS_STATE,
+  description:
+    'Delete turns the bar into a question with Delete and Cancel, Cancel where Delete stood and the cross where it was, and the focus goes to Cancel, the safe answer.',
 }
 
 /**
