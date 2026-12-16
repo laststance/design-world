@@ -4,6 +4,7 @@ import type { Locator, Page } from '@playwright/test'
 import { decodePng } from '../../lib/png-pixels.ts'
 import type { PngPixels } from '../../lib/png-pixels.ts'
 
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The three exhibitions, by the address of each page. */
@@ -1175,8 +1176,12 @@ test.describe('Five ways to wait', () => {
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 900 })
+    // The wait lasts the 1 s of a timer of the page, which the test holds and turns: an expect that retries on the
+    // wall's clock can miss a state that short on a loaded runner (#1081)
+    await page.clock.install()
     const piece = await openPiece(page, WAITING, 'five')
     await piece.getByRole('slider').fill(SHORTEST_WAIT_SECONDS)
+    await holdThePageClock(page)
     const card = piece.locator('[data-wait="spinner"]')
 
     // Act
@@ -1187,6 +1192,7 @@ test.describe('Five ways to wait', () => {
     await expect(card.getByRole('status')).toHaveText(
       'Waiting. The ring turns until the report is ready.',
     )
+    await turnThePageClock(page, 1000)
     await expect(card).toHaveAttribute('data-phase', 'done')
     await expect(card).toContainText('Week 3: 15 items')
   })
@@ -1196,8 +1202,12 @@ test.describe('Five ways to wait', () => {
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 900 })
+    // The wait lasts the 1 s of a timer of the page, which the test holds and turns: an expect that retries on the
+    // wall's clock can miss a state that short on a loaded runner (#1081)
+    await page.clock.install()
     const piece = await openPiece(page, WAITING, 'five')
     await piece.getByRole('slider').fill(SHORTEST_WAIT_SECONDS)
+    await holdThePageClock(page)
     const card = piece.locator('[data-wait="progress-bar"]')
     const bar = card.getByRole('progressbar', { name: 'Export progress' })
     const start = card.getByRole('button', { name: 'Start the progress bar' })
@@ -1208,6 +1218,7 @@ test.describe('Five ways to wait', () => {
 
     // Assert
     await expect(card).toHaveAttribute('data-phase', 'waiting')
+    await turnThePageClock(page, 1000)
     await expect(card).toHaveAttribute('data-phase', 'done')
     await expect(bar).toHaveAttribute('aria-valuenow', '100')
     await expect(card.getByRole('status')).toHaveText(
@@ -1224,8 +1235,12 @@ test.describe('Five ways to wait', () => {
       viewport: { width: 390, height: 844 },
     })
     const page = await context.newPage()
+    // The wait lasts the 1 s of a timer of the page, which the test holds and turns: an expect that retries on the
+    // wall's clock can miss a state that short on a loaded runner (#1081)
+    await page.clock.install()
     const piece = await openPiece(page, WAITING, 'five')
     await piece.getByRole('slider').fill(SHORTEST_WAIT_SECONDS)
+    await holdThePageClock(page)
     const card = piece.locator('[data-wait="skeleton-screen"]')
 
     // Act
@@ -1235,6 +1250,7 @@ test.describe('Five ways to wait', () => {
     await expect(card.getByRole('status')).toContainText(
       'Grey placeholders hold the places of the rows',
     )
+    await turnThePageClock(page, 1000)
     await expect(card).toHaveAttribute('data-phase', 'done')
     await expect(card.getByText('Order 1044')).toBeVisible()
     await context.close()
@@ -1268,8 +1284,12 @@ test.describe('Five ways to wait', () => {
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 900 })
+    // The save lasts the 1 s of a timer of the page, which the test holds and turns: an expect that retries on the
+    // wall's clock can miss a state that short on a loaded runner (#1081)
+    await page.clock.install()
     const piece = await openPiece(page, WAITING, 'five')
     await piece.getByRole('slider').fill(SHORTEST_WAIT_SECONDS)
+    await holdThePageClock(page)
     const card = piece.locator('[data-wait="optimistic-update"]')
     await card.getByRole('switch', { name: 'Make the save fail' }).click()
 
@@ -1278,6 +1298,7 @@ test.describe('Five ways to wait', () => {
 
     // Assert
     await expect(card.locator('[data-pending="true"]')).toHaveCount(1)
+    await turnThePageClock(page, 1000)
     await expect(card.getByRole('status')).toContainText(
       'Could not save Task 3. The list shows what it showed before.',
     )
@@ -1291,8 +1312,13 @@ test.describe('Five ways to wait', () => {
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 900 })
+    // The title is ready at a quarter of the wait of 2 s and the text at 0.6 of it, on a timer of the page, which the
+    // test holds and turns into the middle of each part: an expect that retries on the wall's clock can miss a part that
+    // stands 0.7 or 0.8 s on a loaded runner (#1081)
+    await page.clock.install()
     const piece = await openPiece(page, WAITING, 'five')
     await piece.getByRole('slider').fill('2')
+    await holdThePageClock(page)
     const card = piece.locator('[data-wait="revealing-nested-content"]')
 
     // Act
@@ -1301,8 +1327,11 @@ test.describe('Five ways to wait', () => {
       .click()
 
     // Assert
+    await turnThePageClock(page, 600)
     await expect(card.locator('[data-ready-parts="1"]')).toBeVisible()
+    await turnThePageClock(page, 700)
     await expect(card.locator('[data-ready-parts="2"]')).toBeVisible()
+    await turnThePageClock(page, 700)
     await expect(card).toHaveAttribute('data-phase', 'done')
     await expect(
       card.locator('[data-ready-parts="3"]').getByText('Watering plan'),
