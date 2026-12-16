@@ -266,6 +266,7 @@
       {
         "name": "specimen-guards",
         "patterns": [
+          "specimens/check-box-buttons.test.ts",
           "specimens/code-samples.test.ts",
           "specimens/count-nouns-scan.ts",
           "specimens/count-nouns.test.ts",

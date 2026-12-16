@@ -9,13 +9,14 @@
     <section class="cell">
       <h2 class="state">Visible affordance</h2>
       <p class="note">
-        Looks pressable and is. Press it, or Tab to it and press Space. It is a
-        check box drawn as a button.
+        Looks pressable and is. Press it, or Tab to it and press Enter or Space;
+        a second press unpins it.
       </p>
       <div class="row">
-        <label class="btn tgl"
-          ><input class="vh" type="checkbox" /><span>Pin note</span></label
-        >
+        <button type="button" class="btn tgl" popovertarget="af-pinned">
+          <span>Pin note</span>
+        </button>
+        <span id="af-pinned" popover="manual" aria-hidden="true"></span>
         <span class="out"
           ><span class="off">Resting: not pinned</span
           ><span class="on">Pressed: pinned</span></span
@@ -92,15 +93,16 @@
         its only sign when it has focus.
       </p>
       <div class="hwrap">
-        <label class="hrow"
-          ><input class="vh" type="checkbox" /><span>Order #4821</span></label
-        >
+        <button type="button" class="hrow" popovertarget="af-open-4821">
+          <span>Order #4821</span>
+        </button>
+        <span id="af-open-4821" popover="manual" aria-hidden="true"></span>
         <p class="hdet">Delivered 3 May. 2 items.</p>
       </div>
       <h3 class="state">Better: a chevron says it opens</h3>
       <div class="hwrap">
-        <label class="hrow sign"
-          ><input class="vh" type="checkbox" /><span>Order #4822</span
+        <button type="button" class="hrow sign" popovertarget="af-open-4822">
+          <span>Order #4822</span
           ><svg
             class="chev"
             viewBox="0 0 24 24"
@@ -116,8 +118,10 @@
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
-            /></svg
-        ></label>
+            />
+          </svg>
+        </button>
+        <span id="af-open-4822" popover="manual" aria-hidden="true"></span>
         <p class="hdet">Delivered 5 May. 1 item.</p>
       </div>
       <p class="verdict no">
@@ -260,13 +264,6 @@
     clip: rect(0 0 0 0);
     white-space: nowrap;
     border: 0;
-  }
-  .sp input.vh {
-    top: 0;
-    left: 0;
-  }
-  .sp :has(> input.vh) {
-    position: relative;
   }
   .sp :focus-visible {
     outline: 3px solid #7cb7ff;
@@ -505,6 +502,7 @@
     border-radius: 10px;
     background: linear-gradient(#2c2c2c, #1f1f1f);
     color: #f5f5f5;
+    font: inherit;
     font-size: 0.9375rem;
     font-weight: 600;
     cursor: pointer;
@@ -522,12 +520,17 @@
       background: linear-gradient(#383838, #2a2a2a);
     }
   }
-  .sp .btn.is-focus,
-  .sp .btn.tgl:has(input:focus-visible) {
+  .sp .btn.is-focus {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  .sp .btn.tgl:has(input:checked) {
+  /* Pin note answers a press, a tap, Enter and Space with no script (DESIGN.md, "A static specimen that must answer a
+     press with no script"): it toggles a hidden manual popover, which holds the pinned state, where the label of a
+     check box it once was took no Enter (#1039) */
+  .sp [popover='manual'][aria-hidden='true'] {
+    display: none;
+  }
+  .sp .row:has(> :popover-open) > .btn.tgl {
     border-color: #7cb7ff;
     border-bottom-width: 1px;
     background: #14243a;
@@ -542,10 +545,10 @@
     color: #7cb7ff;
     font-weight: 600;
   }
-  .sp .cell:has(.tgl input:checked) .out .on {
+  .sp .row:has(> :popover-open) .out .on {
     display: inline;
   }
-  .sp .cell:has(.tgl input:checked) .out .off {
+  .sp .row:has(> :popover-open) .out .off {
     display: none;
   }
 
@@ -573,19 +576,27 @@
     display: grid;
     gap: 6px;
   }
+  /* A row opens its details on a press, a tap, Enter and Space with no script (DESIGN.md, "A static specimen that must
+     answer a press with no script"): it toggles a hidden manual popover, which holds the open state, where the label of
+     a check box it once was took no Enter (#1039) */
   .sp .hrow {
     position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
+    width: 100%;
     min-height: 44px;
     padding: 0 4px;
+    border: 0;
     border-radius: 6px;
+    background: none;
     color: #f5f5f5;
+    font: inherit;
     font-size: 0.9375rem;
+    text-align: left;
     cursor: default;
   }
-  .sp .hrow:has(input:focus-visible) {
+  .sp .hrow:focus-visible {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
@@ -599,7 +610,7 @@
     margin-left: auto;
     flex: none;
   }
-  .sp .hrow:has(input:checked) .chev {
+  .sp .hwrap:has(> :popover-open) .chev {
     transform: rotate(180deg);
   }
   .sp .hdet {
@@ -608,7 +619,7 @@
     font-size: 0.875rem;
     color: #b3b3b3;
   }
-  .sp .hwrap:has(input:checked) .hdet {
+  .sp .hwrap:has(> :popover-open) .hdet {
     display: block;
   }
 
@@ -638,18 +649,13 @@
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
   @media (hover: hover) {
-    .sp label.hrow:hover:not(:has(input:disabled, input[aria-disabled='true'])),
-    .sp
-      label.hrow.sign:hover:not(
-        :has(input:disabled, input[aria-disabled='true'])
-      ) {
+    .sp button.hrow:hover:not(:disabled) {
       filter: brightness(1.12);
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .sp label.btn.tgl,
-    .sp label.hrow,
-    .sp label.hrow.sign {
+    .sp button.btn.tgl,
+    .sp button.hrow {
       transition:
         filter 150ms ease-out,
         background-color 150ms ease-out,
@@ -659,13 +665,8 @@
     }
   }
 
-  .sp
-    label.btn.tgl:active:not(:has(input:disabled, input[aria-disabled='true'])),
-  .sp label.hrow:active:not(:has(input:disabled, input[aria-disabled='true'])),
-  .sp
-    label.hrow.sign:active:not(
-      :has(input:disabled, input[aria-disabled='true'])
-    ) {
+  .sp button.btn.tgl:active,
+  .sp button.hrow:active:not(:disabled) {
     filter: brightness(0.82);
   }
 </style>

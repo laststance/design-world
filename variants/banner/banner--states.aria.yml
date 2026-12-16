@@ -18,14 +18,13 @@
   - paragraph: Projects
   - paragraph: 3 open, 1 late
   - heading "Dismissible" [level=2]
-  - checkbox "Dismiss the banner"
   - paragraph:
     - strong: Information
     - text: Team folders are ready.
-  - text: Close the banner
+  - button "Close the banner"
   - paragraph: Projects
   - paragraph: The page moves up when the banner closes.
-  - paragraph: Press the close icon, or Tab to it and press Space. A hidden checkbox stands in for the close button.
+  - paragraph: Press the close icon, or Tab to it and press Enter or Space.
   - heading "With action" [level=2]
   - paragraph:
     - strong: Warning
