@@ -4,6 +4,8 @@ import { join, relative, resolve, sep } from 'node:path'
 import type { Page, Route } from '@playwright/test'
 import { decodeHTML, decodeHTMLAttribute } from 'entities'
 
+import { shardOfTestAt } from '../../lib/e2e-shard.ts'
+
 /** What is looked for in a build's files: a text, or a value that has to stand alone ({@link whole}). */
 type Needle = string | RegExp
 
@@ -880,23 +882,41 @@ export function findInScripts(
  * Scans every file in a build directory on disk (including `sitemap.xml`, `og/`, and `.well-known/` files) by both
  * file path and written readings without opening every page in a browser, for fast leak checks across full builds.
  *
+ * A scan of a whole build reads every file in eight readings: the two builds' 12,888 files took 54 to 66 s on CI's
+ * runners, twice a test's 30 s (#1061). So a test may scan one part of the build: the files in the order of their paths,
+ * dealt out to the parts one by one as the shard reporter deals tests to CI's jobs, so that every part holds files of
+ * every kind and each file stands in exactly one part.
+ *
+ * The production tests call it for each part of the two builds, and for a small build they write.
+ *
  * @param output - The build's folder.
  * @param needles - Strings or regexes that must not appear in any file path or content.
- * @returns The total file count scanned and every matching `path: needle` finding.
+ * @param part - Which part of the files to scan: its index from 1, and how many parts there are; every file when it
+ * is left out.
+ * @returns The count of files scanned and every matching `path: needle` finding.
  *
  * @example
  * ```ts
  * findInBuiltFiles('/project/dist', machineFolderNeedles(process.cwd())) // => { fileCount: 1800, found: [] }
+ * findInBuiltFiles('/project/dist', ['leaked'], { index: 2, count: 4 }) // => { fileCount: 450, found: [] }
  * ```
  */
 export function findInBuiltFiles(
   output: string,
   needles: readonly Needle[],
+  part?: { readonly index: number; readonly count: number },
 ): { readonly fileCount: number; readonly found: readonly string[] } {
-  const files = filesOf(output)
+  const files = filesOf(output).toSorted()
+  // A part takes every file whose place in the sorted list is dealt to it; a whole scan takes them all
+  const scanned =
+    part === undefined
+      ? files
+      : files.filter(
+          (_file, place) => shardOfTestAt(place, part.count) === part.index,
+        )
   return {
-    fileCount: files.length,
-    found: findInFiles(output, files, needles),
+    fileCount: scanned.length,
+    found: findInFiles(output, scanned, needles),
   }
 }
 

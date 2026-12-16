@@ -623,23 +623,42 @@ for (const { label, reducedMotion } of [
     }
 
     /**
-     * Asks the bar for what it is one frame after the cross is pressed: its node, whether it leaves, and the fade it runs,
-     * read from its own timeline (the length of its opacity transition and the opacity it goes to), so that the answer
-     * does not depend on how far a slow machine has drawn the fade by then.
+     * Presses the cross and asks the bar for what it is a number of frames later: its node, whether it leaves, and the
+     * fade it runs, read from its own timeline (the length of its opacity transition and the opacity it goes to), so that
+     * the answer does not depend on how far a slow machine has drawn the fade by then. The read comes a task after the
+     * press, once React has drawn the click (it does so in a microtask of the press); with no frame, the fade has just
+     * begun.
+     *
+     * @param page - The specimen's page, with its bar on it.
+     * @param frames - How many frames of the page to wait before the read.
+     * @returns What the bar is then.
      */
-    async function oneFrameAfterClear(page: Page): Promise<{
+    async function barAfterClear(
+      page: Page,
+      frames: number,
+    ): Promise<{
       present: boolean
       isLeaving: boolean
       fadeMs: number
       fadesTo: string
     }> {
-      return page.evaluate(async () => {
+      return page.evaluate(async (framesToWait) => {
         const cross = document.querySelector<HTMLElement>(
           'button[aria-label="Clear selection"]',
         )
         cross?.click()
-        await new Promise((resolve) => requestAnimationFrame(resolve))
-        await new Promise((resolve) => requestAnimationFrame(resolve))
+        // A task of the page's own, which no held clock stops, so that React has drawn the click
+        await new Promise<void>((resolve) => {
+          const channel = new MessageChannel()
+          channel.port1.onmessage = (): void => {
+            resolve()
+          }
+          channel.port2.postMessage(null)
+        })
+        // Each frame the read waits for
+        for (let frame = 0; frame < framesToWait; frame += 1) {
+          await new Promise((resolve) => requestAnimationFrame(resolve))
+        }
         const bar = document.querySelector<HTMLElement>(
           '[aria-label="Actions for the ticked packs"][role="region"]',
         )
@@ -660,7 +679,7 @@ for (const { label, reducedMotion } of [
           fadeMs: Number(fade?.effect?.getTiming().duration ?? 0),
           fadesTo: String(keyframes.at(-1)?.opacity ?? ''),
         }
-      })
+      }, frames)
     }
 
     // The exit has its own tests with motion allowed, and the instant removal has its own with motion reduced
@@ -670,17 +689,26 @@ for (const { label, reducedMotion } of [
         page,
       }) => {
         // Arrange
+        // The bar leaves on a timer of 150 ms, which the test holds and turns: read on the wall's clock two frames after
+        // the press, a loaded runner drew them past the 150 ms and the bar was gone (WebKit, daily run 49811879104). The
+        // fade runs on the browser's own clock, so it is read a task after the press, where it has just begun
+        await page.clock.install()
         const bar = await openWithBar(page)
         await expect(bar).toHaveCSS('transition-duration', '0.15s')
+        await holdThePageClock(page)
 
         // Act
-        const afterOneFrame = await oneFrameAfterClear(page)
+        const atThePress = await barAfterClear(page, 0)
+        await turnThePageClock(page, 16)
+        const afterOneFrame = await bar.getAttribute('data-leaving')
+        await turnThePageClock(page, 150)
 
         // Assert
-        expect(afterOneFrame.present).toBe(true)
-        expect(afterOneFrame.isLeaving).toBe(true)
-        expect(afterOneFrame.fadeMs).toBe(150)
-        expect(afterOneFrame.fadesTo).toBe('0')
+        expect(atThePress.present).toBe(true)
+        expect(atThePress.isLeaving).toBe(true)
+        expect(atThePress.fadeMs).toBe(150)
+        expect(atThePress.fadesTo).toBe('0')
+        expect(afterOneFrame).toBe('')
         await expect(bar).toHaveCount(0)
       })
 
@@ -737,7 +765,7 @@ for (const { label, reducedMotion } of [
         await expect(bar).toHaveCSS('transition-duration', '0s')
 
         // Act
-        const afterOneFrame = await oneFrameAfterClear(page)
+        const afterOneFrame = await barAfterClear(page, 2)
 
         // Assert
         expect(afterOneFrame.present).toBe(false)

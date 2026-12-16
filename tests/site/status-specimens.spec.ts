@@ -557,12 +557,14 @@ test.describe('autosave note, Trip note', () => {
     ).toEqual([])
   })
 
-  test('the status row stays 44px high and nothing under it moves while a save fails and Retry sends it again', async ({
-    page,
-  }) => {
-    // protects=the row, Retry and the lines under it keep their places through a failure; fails_when=the sentence wraps
-    // to another line or Retry's arrival pushes the connection switch and the facts down; no_claim=other sentences
-    for (const width of [342, 390, 1280]) {
+  // Each width, a test of its own, so that no test runs near its time limit: the three widths in one test took 20.2 s
+  // of its 30 s on the iPhone (#1061)
+  for (const width of [342, 390, 1280]) {
+    test(`at ${String(width)} px the status row stays 44px high and nothing under it moves while a save fails and Retry sends it again`, async ({
+      page,
+    }) => {
+      // protects=the row, Retry and the lines under it keep their places through a failure; fails_when=the sentence wraps
+      // to another line or Retry's arrival pushes the connection switch and the facts down; no_claim=other sentences
       // Arrange
       await openSpecimen(page, AUTOSAVE_PAGE, width)
       await page.getByRole('radio', { name: 'Offline' }).click()
@@ -596,8 +598,8 @@ test.describe('autosave note, Trip note', () => {
         distancesBelowTitle(frames, 'facts'),
         `distance of the facts below the title at ${String(width)}`,
       ).toHaveLength(1)
-    }
-  })
+    })
+  }
 
   test('a click on Retry sends the words again, and the focus goes to the note box and not to the page', async ({
     page,

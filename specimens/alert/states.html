@@ -60,12 +60,6 @@
     </section>
     <section class="cell">
       <h2 class="state">Dismissible</h2>
-      <input
-        type="checkbox"
-        id="sp-gone"
-        class="vh"
-        aria-label="Dismiss the alert"
-      />
       <section class="a ok gone-box">
         <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
           <circle cx="10" cy="10" r="8" />
@@ -75,19 +69,31 @@
           <h3 class="t">Success</h3>
           <p>Backup finished at 09:30.</p>
         </div>
-        <label class="x" for="sp-gone"
-          ><svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M5 5l10 10M15 5L5 15" /></svg
-          ><span class="vh">Close the alert</span></label
+        <button
+          type="button"
+          class="x"
+          popovertarget="sp-gone"
+          popovertargetaction="show"
         >
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" /></svg
+          ><span class="vh">Close the alert</span>
+        </button>
       </section>
       <p class="note gone-msg">
         Dismissed. The box is gone and the content below moves up.
       </p>
-      <label class="btn again" for="sp-gone">Show it again</label>
+      <button
+        type="button"
+        class="btn again"
+        popovertarget="sp-gone"
+        popovertargetaction="hide"
+      >
+        Show it again
+      </button>
+      <div id="sp-gone" popover="manual" aria-hidden="true"></div>
       <p class="note">
-        Press the close icon, or Tab to it and press Space. With no script, a
-        hidden checkbox stands in for the close button.
+        Press the close icon, or Tab to it and press Enter or Space.
       </p>
     </section>
     <section class="cell">
@@ -206,22 +212,6 @@
     white-space: nowrap;
     border: 0;
   }
-  /* The input fills its container, so that a browser that scrolls the focused input into view shows the whole of the
-     container that holds the control it stands for, not the pixel at its corner. It is invisible and takes no pointer:
-     a label draws the control and takes the press. */
-  .sp input.vh {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    clip: auto;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .sp :has(> input.vh) {
-    position: relative;
-  }
   .sp .ic {
     width: 20px;
     height: 20px;
@@ -307,10 +297,12 @@
     flex: none;
     width: 44px;
     height: 44px;
+    padding: 0;
     border: 0;
     border-radius: 10px;
     background: transparent;
     color: #f5f5f5;
+    font: inherit;
     cursor: pointer;
   }
   .sp .x.is-hover {
@@ -433,22 +425,37 @@
   .sp .after {
     font-weight: 600;
   }
-  .sp:has(#sp-gone:checked) .gone-box {
+  /* The close icon and Show it again answer a press, a tap, Enter and Space with no script (DESIGN.md, "A static
+     specimen that must answer a press with no script"): the icon shows a hidden manual popover, which holds the
+     dismissed state, and Show it again hides it, where the labels of a check box they once were took no Enter
+     (#1039) */
+  .sp [popover='manual'][aria-hidden='true'] {
     display: none;
   }
-  .sp:has(#sp-gone:checked) .gone-msg {
+  .sp:has(#sp-gone:popover-open) .gone-box {
+    display: none;
+  }
+  .sp:has(#sp-gone:popover-open) .gone-msg {
     display: block;
   }
-  .sp:has(#sp-gone:checked) .again {
+  .sp:has(#sp-gone:popover-open) .again {
     display: inline-flex;
   }
-  .sp #sp-gone:focus-visible ~ .gone-box .x {
-    outline: 3px solid #f5f5f5;
-    outline-offset: -3px;
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the close icon and Show it again answer a mouse with
+     a press a shade darker, after the hover, and an ease over 150ms where motion is welcome */
+  .sp button.x:active,
+  .sp button.again:active {
+    filter: brightness(0.82);
   }
-  .sp #sp-gone:focus-visible ~ .again {
-    outline: 3px solid #7cb7ff;
-    outline-offset: 2px;
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.x,
+    .sp button.again {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */

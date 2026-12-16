@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { holdThePageClock, turnThePageClock } from './page-clock.ts'
+import {
+  holdThePageClock,
+  turnThePageClock,
+  walkThePageClock,
+} from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** How Cancel is drawn: the ground of its box, the colour of its words, and whether it says it is disabled. */
@@ -83,19 +87,6 @@ async function sampleCancel(page: Page, state: string): Promise<CancelLook> {
 }
 
 /**
- * Turns the job's clock by a time, a step at a time, so that each step of the job is drawn before the next is due.
- *
- * @param page - The page whose clock is installed.
- * @param totalMs - How long to turn the clock, in ms.
- */
-async function runJobFor(page: Page, totalMs: number): Promise<void> {
-  // Each step is its own run of the clock
-  for (let elapsed = 0; elapsed < totalMs; elapsed += 100) {
-    await turnThePageClock(page, 100)
-  }
-}
-
-/**
  * The live upload of the status specimen: the card a reader tries.
  *
  * @param page - The page with the status specimen open.
@@ -170,7 +161,8 @@ test("each sample of the take-over key draws Cancel as the live job draws it in 
   await expect(window).toHaveAttribute('data-tone', 'stopped')
   lives['Stopped'] = await liveCancel(page)
   await page.getByRole('button', { name: 'Start again' }).click()
-  await runJobFor(page, 7000)
+  // The job runs to its end in one walk of the clock, each step drawn before the next is due (#1061)
+  await walkThePageClock(page, 7000)
   await expect(window).toHaveAttribute('data-tone', 'finished')
   lives['Agent finished'] = await liveCancel(page)
   const samples: Record<string, CancelLook> = {}
@@ -418,7 +410,7 @@ test('the keyboard reaches the live upload from Play in one Tab, past the four c
 })
 
 // protects=a keyboard reader starts the live upload with Enter as with Space, sees the focus mark on its button, and a
-// second key cancels it (#1018, `v1-vl-700`: the button was a label of a hidden check box, which takes Space and no
+// second key cancels it (#1018, `v1-vl-700`: the button was a label of a hidden check box, which then took Space and no
 // Enter, on the very page that warns of a press with no answer); fails_when=Enter on Upload file leaves the bar at
 // Ready; no_claim=the run's timer, which the press tests hold
 test('Enter and Space on the live Upload file each start the upload with the focus mark on the button, and a second key cancels it', async ({

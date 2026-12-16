@@ -1645,8 +1645,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   bar's States line sent a phone's reader to Product, which a bar folded into Menu does not show (`v1-wd-803`; the line
   now reads whether Menu shows, `isBarFolded` of `specimens/floating-navbar/InsetBar.tsx`), and the Z pattern's zigzag
   line said the eye crosses from side to side where a phone stood the two rows in one column (`v1-vl-653`; the rows keep
-  their two sides at every width). Proof: `tests/site/floating-navbar.spec.ts` reads the line against the bar at 390
-  and 1280px, and `tests/site/scan-and-corner-specimens.spec.ts` the rows' sides against their line at 342 to 1280px.
+  their two sides at every width), and the profile page's cell "At 1280 px" said three columns of posts where a window
+  under 40rem drew two (#1056; its note now says the two that window draws, from the query that draws them). Proof:
+  `tests/site/floating-navbar.spec.ts` reads the line against the bar at 390 and 1280px,
+  `tests/site/scan-and-corner-specimens.spec.ts` the rows' sides against their line at 342 to 1280px, and
+  `tests/site/profile-page-states.spec.ts` the cell's columns against its note at 342 to 1280px.
 - **A part that leaves another whole keeps it whole in every state** (#1030). What tells an ornament from a toolbar is
   that it leaves its window the whole width and covers none of it (the entry's check 3): the leading strip that widened
   to show its labels took 53px from its window, at rest 208px and widened 155px at 1280px (`v1-dr-850`). The strip
@@ -1747,7 +1750,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   brackets) that breaks inside itself. A property or a value has no brackets, and no read of every page meets it: the
   word break page's heading stood "word-break: break-" over "all chops every word" in the stage's 342px (`v1-mi-700`,
   #1020), and its names of properties and values are marked whole and read by `tests/site/word-break-specimen.spec.ts`
-  at 342, 390, 768 and 1280px.
+  at 342, 390, 768 and 1280px. So are the reading flow page's: its box's label stood "Apply reading-flow: grid-" over
+  "rows" there (#1041), and `tests/site/reading-flow-specimen.spec.ts` reads every name its headings and label write.
+  In a label or a line that is a flex box, the words and their names stand in one span.
 - **A name of several words keeps them on one line** (the review of round 3: "CSS Color" over "4 method" in the colour
   gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
   them with no-break spaces (`&nbsp;`), in every sentence of the specimen that holds it, so that the line breaks before
@@ -2389,8 +2394,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   the rule (`passFocusFromGoneControls`, `specimens/press-focus.ts`): once the press has done what it does (a frame, and
   the end of a fade of the control or of what holds it), what was pressed and is no longer drawn hands the focus, when
   it has fallen, to the check box of a pressed label where that box still stands (the alert's and the inline alert's
-  Close hide their alert and leave the box that "Show it again" draws, which Chromium and Firefox focus on the press and
-  Safari never did, issue #628), else to the control whose press brought it, when that one is back (the detail's Back
+  Close left the box that "Show it again" drew, which Chromium and Firefox focused on the press and Safari never did,
+  issue #628, until both became buttons, #1039),
+  else to the control whose press brought it, when that one is back (the detail's Back
   gives it to the row that
   opened the detail, Start again to Send), else to the next control of the page that can take it (what takes its place:
   Show again, Start again, the detail's Back, the next cross, the field after the last token, the Restore button after
@@ -2842,11 +2848,40 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
 - **Hover stands under `@media (hover: hover)`, and a press state differs from hover.**
 - **A static specimen that must answer a press with no script** uses a `<button popovertarget>` that opens a hidden
   `popover="manual"` element and reads `:popover-open` through `:has()`: it answers a mouse, a finger, Enter and Space
-  (a hidden check box answers no Enter, and a label of a shown one is no Tab stop: #1016, #1018). A state that stands at
+  (a check box takes Space and no Enter in any engine, and a label of a shown one is no Tab stop: #1016, #1018; the
+  host now presses a hidden one on Enter, below). A state that stands at
   rest (the scrim's dialog, open on arrival) is held by a popover that is open when that state is not. An area that
   answers the same press but lies under another part at its centre (the scrim's dark area under its dialog) is a
   `<label>` of that button, not a second button: a button whose centre is covered is a control no press reaches there,
-  and `tests/site/opened-touch-targets.spec.ts` pressed it at its centre until its time ran out.
+  and `tests/site/opened-touch-targets.spec.ts` pressed it at its centre until its time ran out. **Enter presses a
+  hidden box's label as Space does, whatever it draws.** A check box and a radio take Space and no Enter in every
+  engine, so a control drawn over one hidden with `.vh` took no Enter: a tag's, a token's and a pill's cross, a toast's
+  Dismiss, Follow, Like, Save, Copy, Pin note and a diff line's + on fourteen pages (#1039), and a toolbar's Bold, a
+  combo button's More save options, an outline's triangle, a settings row and a tour's Next on fourteen more (#1063).
+  The fourteen of #1039 became buttons first and stay buttons, and `specimens/check-box-buttons.test.ts` holds their
+  classes (`btn`, `x`, `xb`, `xi`, `add`, `act`, `again`) to it with `lib/check-box-buttons-scan.ts`. Every other
+  label, whatever it draws (a pick, a segment, a tab, a switch, a check item, a toggle, a disclosure, a row), answers
+  Enter by the specimen host: it presses a live check box or radio hidden with `.vh` on Enter once, as Space does, and
+  stops the key's own work, which in a form would send it (`pressHiddenBoxesOnEnter`, `specimens/hidden-box-enter.ts`).
+  A row marked `data-roving` answers Enter by its own rule (`walkRovingRows`), and a box drawn as itself keeps the
+  browser's keys. No entry's check and no specimen's words say that Enter does anything else to such a box: they say
+  what Space does (the check items' marks, the switch, the weekday squares, the toolbar). A Restore that brings back
+  several items, and the Post comment and Cancel that clear a review's picked lines, stay the form's `type="reset"`: a
+  button opens or closes one popover, so the host closes every `popover="manual"` of a form with its fields on the
+  form's reset (`closeStatesOnReset`, `specimens/reset-states.ts`). Tests: `specimens/hidden-box-enter.test.ts` and
+  `tests/site/hidden-box-enter.spec.ts` (Enter on one control of each kind, in Chromium, Firefox and WebKit), and
+  `tests/site/focus-after-press.spec.ts` (Enter on a cross, a Dismiss and a toggle button).
+- **A static specimen's form sends nothing.** A static specimen runs no script, so nothing answers a form's submit, and
+  a form that does not say `method="dialog"` sends itself: Enter in the search field's live fields, and in the form
+  sections' "Request form with errors", loaded the specimen again at `?`, lost what was typed and dropped the focus to
+  the page's body (#1064, as #677 found on the token field), and the full-screen sections' form, whose `action` named
+  its own section, loaded `?#sp-s3` the same way (the code review of #1064). Every form of a static specimen says
+  `method="dialog"`, which sends nothing outside a dialog, so Enter in a field and a press of a button with no `type`
+  keep the page, what was typed and the focus; a reset still resets. No button or input says `formaction`, or a
+  `formmethod` other than `dialog`, which would send the form anyway. Tests: `specimen-rules.test.ts` reads every form
+  and every control that could send one, proved on forms written wrong; `tests/site/static-forms.spec.ts` presses Enter
+  in a live field of each form that holds one, in Chromium, Firefox and WebKit, and reads the address, the field's
+  value and the focus.
 - **A bar keeps what it says on a phone.** Under 640px a bar's controls stand together on one row, and the status line
   takes the row above and ends in an ellipsis: it is never hidden (`menu-bar-extra.spec.ts`).
 
@@ -4055,8 +4090,12 @@ no list of exceptions kept in a test.
   menu bar extra's Rest icon opens its panel in the room its dashed placeholder keeps, so nothing under the card moves
   (#1023), and the corner launcher opens its window in its frame. Words that name a way in name the keys that work: the
   overflow fold and the notch island open on a hover, a press, Enter and Space, never on the focus alone, and say so
-  (#1025). Test: `tests/site/held-pictures.spec.ts` holds the whole Tab walk of each page and presses each live control
-  that took a dead one's place.
+  (#1025). The video's, the progress bar's and the toast's state frames held a Play, a Pause, a Mute, a Replay, a
+  Retry upload, a Retry and a Cancel that did nothing (#1045), and the settings list's Error frame a Try again: their
+  frames are pictures, and the video, which had no
+  live player at all, keeps one in its Playing frame, whose Pause and Mute toggle a hidden popover each, the words
+  sharing one cell. Test: `tests/site/held-pictures.spec.ts` holds the whole Tab walk of each page and presses each live
+  control that took a dead one's place.
 - **Every control answers a mouse.** With a mouse, each operable control of a specimen (a button, a summary, a link
   with an address, a tab, a menu item, an option, a switch, an interactive grid header, row, cell or tree item, and the
   label that draws a check box or a radio) shows
@@ -4104,7 +4143,9 @@ no list of exceptions kept in a test.
   a grip) takes `-webkit-user-drag: element` beside `user-select: none`, and its drag image is drawn clear
   (`:-webkit-drag { opacity: 0 }`), so that the drag shows nothing and selects nothing; Firefox has neither and selects
   nothing. The page's own words outside the picture stay selectable. Measured in Chromium, Firefox and WebKit at 1280
-  and 390px by `tests/site/window-states.spec.ts`.
+  and 390px by `tests/site/window-states.spec.ts`. The pointer page's cursor zones (`pointer--states`) invite a drag
+  too ("Move", "Resize") and take the same two lines: a drag down past a zone selected its words and the note under it
+  in Safari (#1038), `tests/site/pointer-states.spec.ts`.
 - **A concept's specimen is operated, and a drawn control works or is a picture** (the audit of version 1, issue
   #530). Every entry has a specimen that a reader operates with a mouse, the keyboard and a finger (`PRODUCT_GOAL.md`:
   "見本は mouse、keyboard、touch で操作できる"). Forty entries had only drawings (Ascender, Cap height, Em and the colour
@@ -4126,8 +4167,9 @@ no list of exceptions kept in a test.
   closed the dialog, six files still listed (#949: the file leaves the list, its room kept, the count follows and a line
   under the list offers Undo; `tests/site/scrim-dialog.spec.ts`, `tests/site/specimens.spec.ts`). A static view's one
   main button works with no script as "A static specimen that must answer a press with no script" says, a `<button popovertarget>` that toggles a hidden `popover="manual"` element (a hidden check box, tried first,
-  took no Enter: CodeRabbit's review of #1001; a control drawn as a button is never a label of a check box, since a
-  label of a shown box is no Tab stop and a hidden box takes Space and no Enter: the scrim's Cancel and Delete, which no
+  took no Enter: CodeRabbit's review of #1001; a control drawn as a button is a button where it can be, since a label
+  of a shown box is no Tab stop and a hidden box took Space and no Enter until the host pressed it on Enter, #1063: the
+  scrim's Cancel and Delete, which no
   key reached, #1016, and the live upload, which Enter did not start, #1018, `tests/site/scrim-dialog.spec.ts`,
   `tests/site/visibility-of-system-status-specimens.spec.ts`): open, the view shows what the action brings in the room of what it
   showed, which it keeps (one grid cell, the face not shown `visibility: hidden`, read by `:has([popover]:popover-open)`),
