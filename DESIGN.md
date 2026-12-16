@@ -3333,8 +3333,10 @@ that follow a letter and come before one, never before a closing bracket nor aft
 `EntrySources.astro` puts a `<wbr>` there, so the title's text, and a copy of it, is the name; `tests/site/frame-fit.spec.ts`
 reads the Ornament entry's title at 342, 390, 768 and 1280px. A design system's name in "In design systems" moves to
 the next line whole, its arrow joined to its last word: the names' column is never narrower than its longest word, up
-to the list's width less the gap and a short system's name (`100cqw`), and the systems' column wraps between its words,
-where "UnderlinePanels" stood "UnderlinePane" over "ls" (#1089). `tests/site/phone-overflow.spec.ts` reads every text
+to the list's width less the gap and a short system's name (`100cqw`), and the systems' column takes at most half the
+list (`fit-content(50%)`) and wraps between its words, where "UnderlinePanels" stood "UnderlinePane" over "ls" and, in
+Linux's fonts, "Pull-down buttons" broke at its hyphen (#1089). "No equivalent" counts its words whole in its column's
+least width as a name does (`break-word`). `tests/site/phone-overflow.spec.ts` reads every text
 of the list, the systems' and "No equivalent" too, on every page that shows it, at 390 and 342px, and a name of 90
 letters there widens no page.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.

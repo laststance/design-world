@@ -174,10 +174,11 @@
    link is stretched over the row, so the row is the target. */
 [data-entry-page] .entry-systems {
   display: grid;
-  /* The names' column is never narrower than its longest word with its arrow, and the systems' column takes what is
-     left and wraps between a system's words: a name that fits a line moves whole and is never cut inside, where
-     "UnderlinePanels" stood "UnderlinePane" over "ls" on a phone beside a system's name (#1089) */
-  grid-template-columns: minmax(0, max-content) minmax(min-content, 1fr);
+  /* The names' column is never narrower than its longest word with its arrow, and the systems' column takes at most
+     half the list and wraps between a system's words: a name that fits a line moves whole and is never cut inside, where
+     "UnderlinePanels" stood "UnderlinePane" over "ls" on a phone beside a system's name, and "Pull-down buttons" broke at
+     its hyphen at 342px in Linux's fonts while the systems' column took its whole width (#1089) */
+  grid-template-columns: fit-content(50%) minmax(min-content, 1fr);
   /* The list is the width a name is measured against, below (#1089) */
   container-type: inline-size;
   border-top: 1px solid var(--line);
