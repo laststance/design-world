@@ -560,6 +560,95 @@ test('brings a column’s link down when the line above it crosses the bar’s f
   expect(scrolls).toEqual([-28])
 })
 
+/**
+ * Builds the page tree, stuck under the bar at the top the test gives, with a row of its own list scrolled up under its
+ * stuck name (the row's box reaches above the tree's top, where the list's scroll clips it), and removes it when the test
+ * ends.
+ *
+ * @param treeTop - Where the tree stands: 64px in its place, higher where its container's end pushes it up.
+ * @param rowTop - Where the row scrolled under the name stands.
+ * @returns The tree's stuck name, a link of the tree.
+ */
+function pageTreeWithARowUnderItsName(
+  treeTop: number,
+  rowTop: number,
+): HTMLElement {
+  const tree = document.createElement('aside')
+  tree.setAttribute('data-blume-nav-drawer', '')
+  tree.style.position = 'sticky'
+  const rowUnderTheName = document.createElement('a')
+  rowUnderTheName.href = '#row'
+  const stuckName = document.createElement('a')
+  stuckName.href = '#atlas'
+  tree.append(rowUnderTheName, stuckName)
+  placeAt(tree, { top: treeTop, height: 636 })
+  placeAt(rowUnderTheName, { top: rowTop, height: 40 })
+  placeAt(stuckName, { top: treeTop, height: 40 })
+  document.body.append(tree)
+  onTestFinished(() => {
+    tree.remove()
+  })
+  return stuckName
+}
+
+// protects=a focus in a stuck box that stands in its place leaves the page where it is: the box does not move when the
+// page scrolls, so a scroll would only jump the words beside it; fails_when=a row of the page tree's own list, scrolled up
+// under its stuck name, counts as a line behind the bar, and a press on the name scrolls the page 24px (/gstack-ship's
+// review);
+// why_new=every test above reads a column that its container's end pushes up; seam=none; no_claim=which element a press
+// focuses, which each browser decides
+test('leaves the page where it is when the page tree’s stuck name takes the focus with the tree in its place and a row of it scrolled under the name', async () => {
+  // Arrange
+  topBar()
+  const stuckName = pageTreeWithARowUnderItsName(64, 40)
+  const stop = installStuckContents(window)
+  onTestFinished(stop)
+  const scrolls: number[] = []
+  const scrollBy = vi
+    .spyOn(window, 'scrollBy')
+    .mockImplementation((options?: ScrollToOptions | number) => {
+      scrolls.push(typeof options === 'number' ? options : (options?.top ?? 0))
+    })
+  onTestFinished(() => {
+    scrollBy.mockRestore()
+  })
+
+  // Act
+  stuckName.focus()
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect(scrolls).toEqual([])
+})
+
+// protects=a focus in a box that its container's end pushes up scrolls the page back no farther than the push, where the
+// box stands in its place again; fails_when=a line the box's own scroll clips above it sends the page past the push, and
+// the words beside the box jump while the box stays (/gstack-ship's review); why_new=the tests above read lines inside the box,
+// which never ask for more than the push; seam=none; no_claim=the browser's own scroll of the box's list
+test('scrolls the page back no farther than a stuck box was pushed up, however far above it a line its list clips stands', async () => {
+  // Arrange
+  topBar()
+  const stuckName = pageTreeWithARowUnderItsName(54, 30)
+  const stop = installStuckContents(window)
+  onTestFinished(stop)
+  const scrolls: number[] = []
+  const scrollBy = vi
+    .spyOn(window, 'scrollBy')
+    .mockImplementation((options?: ScrollToOptions | number) => {
+      scrolls.push(typeof options === 'number' ? options : (options?.top ?? 0))
+    })
+  onTestFinished(() => {
+    scrollBy.mockRestore()
+  })
+
+  // Act
+  stuckName.focus()
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect(scrolls).toEqual([-10])
+})
+
 // protects=a column's link whose focus ring, and the line above it, stand whole under the bar leaves the page where it is
 // (DESIGN.md, "The frame"); fails_when=the page scrolls for a link that shows whole with all around it; no_claim=a link
 // behind the bar, which the tests above read

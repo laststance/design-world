@@ -419,7 +419,10 @@ function topsOfLinesInTheRing(
  * the focus on it unseen (About at 1280x900). The page is scrolled back until the highest of them stands at the bar's
  * foot, and the focused line at the page's scroll padding (the bar and 8px) at least: its ring whole, and the line above
  * it whole under the bar, never its foot alone, which the cut would leave drawn while it spares the ring. A column that
- * its container's end pushes up comes down with the page as far as that.
+ * its container's end pushes up comes down with the page as far as that, and no farther than its push: past it the box
+ * stands in its place and moves no more. A box in its place, or one that does not stick at the window's width, is left
+ * alone: the page's scroll would not move it, only jump the words beside it (a press on the page tree's stuck name, a row
+ * of its own list scrolled up under the name, scrolled the page 24px: /gstack-ship's review of #1065).
  *
  * {@link installStuckContents} calls it in the frame after the focus moves.
  *
@@ -434,6 +437,11 @@ function revealFocusedLine(browserWindow: Window): void {
     return
   }
   const barFoot = barFootOf(page)
+  const boxTop = box.getBoundingClientRect().top
+  // Only a box that its container's end has pushed up behind the bar comes down when the page scrolls back
+  if (!sticks(browserWindow, box) || boxTop >= barFoot - PLACE_TOLERANCE_PX) {
+    return
+  }
   const top = focused.getBoundingClientRect().top
   const ringTop = top - ringOf(browserWindow, focused)
   const shownFrom = Math.min(
@@ -449,7 +457,11 @@ function revealFocusedLine(browserWindow: Window): void {
       browserWindow.getComputedStyle(page.documentElement).scrollPaddingTop,
     ) || barFoot
   browserWindow.scrollBy({
-    top: Math.min(shownFrom - barFoot, top - scrollPadding),
+    // No farther back than the push: past it the box stands in its place, and only the words beside it would move
+    top: Math.max(
+      boxTop - barFoot,
+      Math.min(shownFrom - barFoot, top - scrollPadding),
+    ),
   })
 }
 
