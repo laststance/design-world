@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test'
 import { readPageOverflow } from '../../lib/page-overflow.ts'
 
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
+import { readSystemList, systemListFaults } from './name-lines.ts'
 
 // A phone is a window 390 px wide with a touch screen. A desktop window of the same width has a fine pointer, which hid
 // the first cause of the fault this file holds (a source title made an `inline-flex` 44 px target on a coarse pointer,
@@ -51,6 +52,9 @@ const TEXT_OF_THE_PAGES: readonly (readonly [
   ['a check', '.first-screen-checks li'],
   ['a heading of an article', '.blume-heading-anchor'],
   ["a cell of the decision's table", '.decision-choose tbody td'],
+  ["a design system's name", '[data-entry-system-names] a'],
+  ['a design system', '[data-entry-system-names] .entry-system'],
+  ['a word joined by hyphens held whole', '.whole-word'],
 ]
 
 /**
@@ -76,6 +80,8 @@ const PAGES_WITH_TEXT: readonly (readonly [
       'what to look for in a source',
       'what the thing is used for',
       'a check',
+      "a design system's name",
+      'a design system',
     ],
   ],
   [
@@ -97,13 +103,72 @@ const PAGES_WITH_TEXT: readonly (readonly [
   ],
   [
     '/exhibitions/easing-twelve-curves',
-    ['the page title', 'the definition or the lead', 'a source title'],
+    [
+      'the page title',
+      'the definition or the lead',
+      'a source title',
+      'a word joined by hyphens held whole',
+    ],
+  ],
+  ['/atlas/motion', ['a word joined by hyphens held whole']],
+  [
+    '/atlas/motion/reduced-motion',
+    ['the definition or the lead', 'a word joined by hyphens held whole'],
   ],
   [
     '/systems/primer',
     ['the page title', 'the definition or the lead', 'a source title'],
   ],
 ]
+
+/** The narrowest phone a name of "In design systems" is read at, beside the 390 px of the sweep: the stage's window. */
+const NARROW_PHONE_PX = 342
+
+/**
+ * Reads the texts of "In design systems" of the page at the sweep's 390 px and at 342 px, and sets the window back
+ * (#1089): a design system's name, the system's own and "No equivalent" stand whole, and a name's arrow beside its last
+ * word. A page with the list whose read finds no text has measured nothing, which is a fault too.
+ *
+ * @param page - The browser's page, on a page of the sweep.
+ * @param address - The page's address, which each fault names.
+ * @returns One line for each fault; none for a page with no list.
+ */
+async function systemListCutsOf(
+  page: Page,
+  address: string,
+): Promise<string[]> {
+  const faults: string[] = []
+  // A page with no list has nothing to read
+  if ((await page.locator('[data-entry-system-names]').count()) === 0) {
+    return faults
+  }
+  faults.push(...(await systemListFaultsAt(page, address, 390)))
+  // The window narrows under the page, which lays out again, and widens back for the next page
+  await page.setViewportSize({ width: NARROW_PHONE_PX, height: 844 })
+  faults.push(...(await systemListFaultsAt(page, address, NARROW_PHONE_PX)))
+  await page.setViewportSize({ width: 390, height: 844 })
+  return faults
+}
+
+/**
+ * Reads the texts of "In design systems" at the window's present width.
+ *
+ * @param page - The browser's page, on a page that shows the list.
+ * @param address - The page's address, which each fault names.
+ * @param width - The window's present width, which each fault names.
+ * @returns One line for each fault, and one when the list holds no text to read.
+ */
+async function systemListFaultsAt(
+  page: Page,
+  address: string,
+  width: number,
+): Promise<string[]> {
+  const listed = await page.evaluate(readSystemList)
+  return [
+    ...(listed.length === 0 ? ['the list holds no text to read'] : []),
+    ...systemListFaults(listed),
+  ].map((fault) => `${address} at ${String(width)}px: ${fault}`)
+}
 
 /**
  * Opens a page of the build and waits until it is whole: its islands run, and a specimen's page shows its specimen. A
@@ -132,7 +197,7 @@ async function openWhole(page: Page, address: string): Promise<void> {
 // fails names itself. The pages come from the build's own files, so a page is under the rule from the build that first
 // writes it.
 for (const part of pagesInParts(withOpenStates(builtAddresses('.html')))) {
-  test(`on a phone no page of ${part.name} is wider than its window`, async ({
+  test(`on a phone no page of ${part.name} is wider than its window, and no name of a design system is cut at 390 or 342 px`, async ({
     page,
   }) => {
     // Arrange
@@ -140,9 +205,10 @@ for (const part of pagesInParts(withOpenStates(builtAddresses('.html')))) {
     test.setTimeout(MS_PER_PAGE * part.addresses.length)
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const widePages: string[] = []
+    const cutNames: string[] = []
 
     // Act
-    // Each page: how far it reaches past the window, and what reaches furthest
+    // Each page: how far it reaches past the window, and what reaches furthest; and the names of its design systems
     for (const address of part.addresses) {
       await openWhole(page, address)
       const { overflowPx, furthest } = await page.evaluate(readPageOverflow)
@@ -152,10 +218,12 @@ for (const part of pagesInParts(withOpenStates(builtAddresses('.html')))) {
           `${address}: ${String(overflowPx)}px wider than the window, furthest ${String(furthest)}`,
         )
       }
+      cutNames.push(...(await systemListCutsOf(page, address)))
     }
 
     // Assert
     expect(widePages).toEqual([])
+    expect(cutNames).toEqual([])
   })
 }
 
@@ -332,6 +400,58 @@ test('a phone window has the coarse pointer that makes the site draw its links a
 })
 
 // The measure is itself under test: a page built wrong in one way each must be reported, and one that is not wrong must not
+test.describe('the read of the names of In design systems', () => {
+  test('names a name cut inside a word and an arrow that a line parts from its name, at 390 and 342 px, and passes a name whole with its arrow (#1089)', async ({
+    page,
+  }) => {
+    // Arrange
+    // A page of the build first: Firefox's phone window that has loaded no page never ends a resize
+    await page.goto('/')
+    await page.setContent(`<body style="margin: 0; font: 17px sans-serif">
+      <dl><div data-entry-system-names><ul>
+        <li><span class="entry-system">Primer</span> <a href="#a" style="display: inline-block; width: 5ch; overflow-wrap: anywhere">UnderlinePanels</a></li>
+        <li><span class="entry-system">Polaris</span> <a href="#b" style="display: inline-block; width: 4ch">Tabs<span aria-hidden="true"> ↗</span></a></li>
+        <li><span class="entry-system">Carbon</span> <a href="#c">Tabs<span aria-hidden="true">&nbsp;↗</span></a></li>
+        <li><span class="entry-system">Fluent</span> <span class="entry-system-none">No equivalent</span></li>
+        <li><span class="entry-system">Spectrum</span> <span class="entry-system-none"></span></li>
+      </ul></div></dl>
+    </body>`)
+
+    // Act
+    const faults = await systemListCutsOf(page, '/a-wrong-page')
+
+    // Assert
+    expect(faults).toEqual([
+      '/a-wrong-page at 390px: UnderlinePanels: "UnderlinePanels" is cut inside',
+      '/a-wrong-page at 390px: Tabs: its arrow stands apart from its last word',
+      '/a-wrong-page at 390px: "" holds no word to read',
+      '/a-wrong-page at 342px: UnderlinePanels: "UnderlinePanels" is cut inside',
+      '/a-wrong-page at 342px: Tabs: its arrow stands apart from its last word',
+      '/a-wrong-page at 342px: "" holds no word to read',
+    ])
+  })
+
+  test('names a list that holds no text to read, so that a read that measured nothing fails', async ({
+    page,
+  }) => {
+    // Arrange
+    // A page of the build first: Firefox's phone window that has loaded no page never ends a resize
+    await page.goto('/')
+    await page.setContent(
+      '<body><dl><div data-entry-system-names><ul></ul></div></dl></body>',
+    )
+
+    // Act
+    const faults = await systemListCutsOf(page, '/an-empty-list')
+
+    // Assert
+    expect(faults).toEqual([
+      '/an-empty-list at 390px: the list holds no text to read',
+      '/an-empty-list at 342px: the list holds no text to read',
+    ])
+  })
+})
+
 test.describe('the measure of a page that slides sideways', () => {
   test('names the element of a page that holds one box wider than the window', async ({
     page,

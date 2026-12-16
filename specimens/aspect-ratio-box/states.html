@@ -187,9 +187,10 @@
       </div>
       <p class="note">
         Content that cannot shrink wins over the ratio: the text pushes its box
-        taller than the dashed 16 : 9 outline. The picture, cropped to fit with
-        object-fit, keeps the exact shape. Use a ratio box for media and embeds,
-        not for words.
+        taller than the dashed <span class="whole">16 : 9</span> outline. The
+        picture, cropped to fit with <span class="whole">object-fit</span>,
+        keeps the exact shape. Use a ratio box for media and embeds, not for
+        words.
       </p>
     </section>
   </div>
@@ -260,6 +261,11 @@
     line-height: 1.4;
     color: #b3b3b3;
     overflow-wrap: anywhere;
+  }
+
+  /* A name of code in a sentence stands whole on its line (#1072) */
+  .sp .whole {
+    white-space: nowrap;
   }
   .sp code {
     font-family: 'Geist Mono', ui-monospace, monospace;

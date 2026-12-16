@@ -164,27 +164,67 @@ time out instead of taking its token.
   window leaves; the sidebar and the contents column are as high as their words and no higher than the window under the
   bar. Blume gave each the window's height under the bar, which put the footer under it, one footer below the fold, on
   every short page (`/changelog`: 865px in a window of 800).
-- **A stuck list stands whole or is gone whole.** A list of the page's own parts that says where the reader is and
-  sticks under the top bar inside a container that ends before the page does stands whole under the bar or is gone
-  whole, never part behind it: Blume's contents column ("On this page", its aside from 1280px, on every documentation
-  page with headings: About, For agents, the Galleries page and the Licence; on an area index the aside holds the page's
-  actions alone), the decision page's column from 64rem and the band of its row below ("The decision page"). Each sticks
-  inside a container above the footer, and where the footer is taller than the window below the list, the container's
-  end comes up into the list's place before the page ends and pushed it up behind the bar, its title and first links
-  faint through the glass and deaf to a press there: Blume's column stood at -191px on About and -151px on For agents at
-  1280 by 720px under a bar of 0..64px, in the three engines (#1011, the reviews' `v1-wd-600`). One module,
-  `components/stuck-contents.ts`, installed by the top bar's script on every page, judges every such list once a frame
-  while the page scrolls, at a change of the window's size and when the router brings a page (no observer of the page's
-  sizes, which the stage of a decision page forbids, "The stage"): a list more than a pixel above the place it sticks to
-  is `data-stuck-contents="gone"`, one in its place `"whole"` (a mark of the module's own name, so that no other part's
-  state is hidden by its rule), and `theme.css` hides the first whole (`visibility: hidden`, so its links leave the Tab
-  order and take no press), fading it out over `--dur-leave` and back over `--dur-answer` under `no-preference`, at once
-  under `reduce`. A new list of that kind joins the module's selector and nothing else.
-  `tests/site/contents-column-at-the-end.spec.ts` reads Blume's column at the end of every page of the build that draws
-  it and the decision page's column at the end of each decision, at 1024 by 768, 1280 by 720 and 1280 by 900px (gone
-  only when pushed up, never hidden in its place), and each column whole again back in the page, with motion and
-  without; `components/stuck-contents.test.ts` holds the judgment. The page tree, the site's navigation, is no such
-  list: at the page's end it leaves with its page (#991).
+- **A stuck list is never drawn behind the top bar, and never out of reach.** Every box that sticks under the top bar
+  inside a container that ends before the page does meets the end of its container at the page's end: Blume's contents
+  column ("On this page", its aside from 1280px on every documentation page with headings: About, For agents, the
+  Galleries page and the Licence; on an area index the aside holds the page's actions alone), the page tree from 64rem
+  ("The page tree"), the decision page's column from 64rem and its band below ("The decision page"), and the section
+  track ("Section track") of an exhibition and of a system from 40rem. Where the page's foot is taller than the window
+  below the box, the container's end comes up into the box's place before the page ends and pushed the box up behind
+  the bar, its links faint through the glass and deaf to a press there, a press on a pill's top opening the bar's link:
+  Blume's column at -191px on About at 1280 by 720px, the decision page's column at -93px, its band at 10..84px on a
+  phone, the section track at 40..94px on an exhibition and a system at 1280 by 720px (#883, #981, #1011, #1067, #1075).
+  Hiding such a box whole (#1043) took its links out of the Tab order, dropped a focus on one of them to the page's body
+  and took "Scroll to top" and "Copy page" from a mouse (#1065). So nothing is hidden, and each box keeps one of two
+  shapes:
+  - **A row of links holds whole at the bar's foot** (every `.section-nav`: the section track, the decision page's
+    band): it rides up into the gap under the bar at most and stays there to the page's end while the page's foot passes
+    under it, so its pills are whole and take a press at the page's end. Its container is given the room it lacks at its
+    end (`data-stuck-room`, `--stuck-room`: padding at the foot of the container's last part that the container's own
+    negative margin takes back, `theme.css`), so that nothing on the page moves and the browser's own sticky positioning
+    holds the row in the frame of the scroll. At the very end of the page a held row covers what follows its container
+    where the window is short: with a mouse at 768 by 700px a track covers the pager's padding (96..118px) and none of
+    its cards, the band its cards' padding (122..134px, their words from 135px); in a touch window of 768 by 700px, and
+    on a phone of 342 by 740px, the pager's first card comes up under it (its label, at 342 by 740px most of the card),
+    which a scroll back of a line brings out, as it brings out anything the bar's own band covers.
+  - **A column of links is cut at the bar's foot, line by line** (Blume's column, the page tree, the decision page's
+    column): it rides up with its container's end, and each line of it (a link, a control, a line of words) that the
+    bar's foot crosses or that stands above it is cut away whole (`data-stuck-cut`, `--stuck-cut`: `clip-path`, so it is
+    neither drawn nor pressed), the rest drawn; a column with no line left is cut whole. Only its top is cut: what it
+    draws past its sides and its foot (a focused link's ring, the decision page's "you are here" bar 12px left of the
+    column) stays drawn. Every link keeps its place in the Tab order: End, Page Down or a wheel leave the focus on a
+    link where it was, and a Tab onto a cut link brings it into view whole, 8px clear of the cut (the page's scroll
+    padding), the focused link's ring never cut, and the line above it whole under the bar or cut away whole: the lines
+    stand with no gap between them and the ring reaches 4px into the line above, so the page comes down until that line
+    stands under the bar, never with its foot alone drawn. At the end of About at 1280 by 720px the column shows its
+    last links, "Scroll to top" and "Copy page".
+    One module, `components/stuck-contents.ts`, installed by the top bar's script on every page, gives the rows their
+    room when a page arrives, when the window changes size and once a frame while the page scrolls (written only when it
+    changes), and cuts the columns once a frame while the page or a box of it scrolls (the page tree's own list moves
+    its lines), when the focus moves and when the router brings a page (no observer of the page's sizes, which the stage
+    of a decision page forbids, "The stage"). The cut is written a frame after the scroll, so for that frame a line that
+    reaches the bar's foot is drawn behind it, at most one frame's scroll of it. It also brings a focused link into view
+    when it, its ring or the line its ring reaches into stands partly behind the bar, by scrolling the page back as far
+    as they lack: Firefox leaves such a link where it is when the keyboard reaches it, and its `scrollIntoView` moves no
+    page for a line of a sticky box (About at 1280 by 900px: at 45px, under a bar of 0..64px). It does so only for a box
+    whose top stands behind the bar, and for a box that sticks no farther than its container's end pushed it up: a box
+    in its place does not move with the page, and a scroll would only jump the words beside it (a press on the page
+    tree's stuck name, a row of its own list scrolled up under the name, scrolled the page 24px); a section track below
+    40rem scrolls with the page and comes down with it as far as its pill lacks. Only a focus the keyboard gave
+    (`:focus-visible`) moves the page, and an outline of style `none` is no ring, whatever width a browser reports for
+    it: Chromium focuses a link at a press, and a page moved before the press ends slides the link from under the
+    pointer, so that the click goes to the line above (as on the section tracks, #989). A new box of either
+    shape joins the module's selector (`STUCK_ROWS` or `STUCK_COLUMNS`) and nothing else. Proof:
+    `tests/site/stuck-boxes.spec.ts` finds every box that sticks under the bar by its computed style alone, on every
+    page of the build (of a folder of more than ten pages, its first and its last), at 1280 by 700, 768 by 700 and 390
+    by 844px at the page's end, and fails on any part drawn above the bar's foot, a link drawn in part, a hidden box or a
+    row not whole, so that no box of the kind is left out; it walks the columns of About, For agents, the Galleries page
+    and the Licence with Tab and back up with Shift+Tab (no link of a stuck box drawn in part at any stop), presses their
+    actions, takes their pages to the end by End, Page Down and a wheel with a column's link focused, and presses every
+    pill of the section tracks at the end in the low windows, and reads a focused link's ring whole at a decision page's
+    end.
+    `tests/site/contents-column-at-the-end.spec.ts` and `tests/site/scrollspy-row-at-the-end.spec.ts` read the columns
+    and the band against the bar at the end, and `components/stuck-contents.test.ts` holds the cut and the room.
 
 ## The page tree
 
@@ -791,22 +831,20 @@ it in its middle (`scrollLeftToCentreMark` of `features/decision/decision-conten
 changes size. While the row stands, the page's own `scroll-padding-top` takes the band in (80px more than the theme's),
 so that a heading or the switch that a link or an address brings up, and a link the keyboard's focus reaches, lands
 under the band and never behind it (a scroll margin on the headings alone left a focused link at 72px, under the row:
-the review of the pull request); the scrollspy reads the same line. The band stands whole under the top bar or is
-gone whole, never part behind it: it sticks inside the reading part, and on a phone the page's foot under that part
-(the pager and the site's footer, 760px at 390px) is taller than the window below the band, so the part's end comes up
-into the band's place before the page ends and pushed the band up behind the bar, its pills faint through the glass
-and, in WebKit, deaf to a tap (#883, the reviews' `pr848-wd-102`, `pr848-mi-101`: 10..84px under a bar of 0..64px). While
-the part's end pushes it up, the band is gone (`data-stuck-contents`, by the rule of every stuck list, "The frame"),
-and the foot takes the presses. `tests/site/scrollspy-row-at-the-end.spec.ts` reads the band against the bar at the
-page's end at 342, 390 and 768px, with motion and without, and presses each pill where the band last stands whole. The
-rule holds for the decision page's row and its column "On this page" from 64rem. The column
-sticks 24px under the bar inside the reading part, the page's foot is taller than the window below it, and at the
-page's end it stood at -93px under a bar of 0..64px at 1280px in the three engines, its title and first links under the
-glass (#981, the reviews' `v1-mi-403`). It carries the same mark and is gone whole while the part's end pushes it up
-from its place, and whole again once the reader goes back into the article;
-`tests/site/contents-column-at-the-end.spec.ts` reads it at the end of each decision page at 1024 by 768, 1280 by 720
-and 1280 by 900px. The page tree, the site's navigation, is no such list: at the page's end it leaves with its page as
-the content does, which is no fault (#991). The contents are a scrollspy, as Blume's own "On this page" is: the link of the
+the review of the pull request); the scrollspy reads the same line. The band is never drawn behind the top
+bar: it sticks inside the reading part, and on a phone the page's foot under that part (the pager and the site's
+footer, 760px at 390px) is taller than the window below the band, so the part's end comes up into the band's place
+before the page ends and pushed the band up behind the bar, its pills faint through the glass and, in WebKit, deaf to a
+tap (#883, the reviews' `pr848-wd-102`, `pr848-mi-101`: 10..84px under a bar of 0..64px). The band is a row of links:
+it holds whole at the bar's foot to the page's end, and its pills take a press there ("The frame", where it was gone
+on a phone and out of reach of a reader at Used for, the last part it names). `tests/site/scrollspy-row-at-the-end.spec.ts`
+reads the band against the bar at the page's end at 342, 390 and 768px, with motion and without, and presses each pill
+near the end. The column "On this page" from 64rem sticks 24px under the bar inside the reading part, the page's foot is
+taller than the window below it, and at the page's end it stood at -93px under a bar of 0..64px at 1280px in the three
+engines, its title and first links under the glass (#981, the reviews' `v1-mi-403`). It is a column of links: it is cut
+at the bar's foot line by line while the part's end pushes it up from its place, every link kept in the Tab order, and
+whole again once the reader goes back into the article; `tests/site/contents-column-at-the-end.spec.ts` reads it at
+the end of each decision page at 1024 by 768, 1280 by 720 and 1280 by 900px. The contents are a scrollspy, as Blume's own "On this page" is: the link of the
 part on screen is `aria-current="location"`, white, weight 600 and with the page tree's white bar of 2px beside it, 12px
 left of the column, never told by its colour alone (`features/decision/decision-contents.ts`). A part is on screen once
 its heading has come up to the line a press on its link scrolls it to (the page's `scroll-padding-top` and the heading's
@@ -1415,7 +1453,10 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   counts the tabs a reader cannot read whole: the one the edge cuts, those past it and those under the step. A step is
   as high as a tab (32px, with a 40px press through its `::after` under a mouse; 44px each way on a touch screen), and
   draws only on a side that holds tabs. A press on it takes the row a page on (the first tab out of sight becomes the
-  first clear one), and never switches the stage. The steps follow the tab list in the Tab order, so that a keyboard
+  first clear one), and never switches the stage. Out of sight means one thing for the number and the press, the
+  step's own box or the edge (`tabsOutOfSight`, `scrollLeftForStep`): a press that chose its tab by the 56px a revealed
+  tab keeps brought in a tab the number did not count, and the bulk action bar's step at 768px said 3 before a press and
+  3 after it (#1066). The steps follow the tab list in the Tab order, so that a keyboard
   reader can look at the other tabs without switching the stage (the arrow keys of the tab list select as they move); a
   step that goes, because the end of the row is reached, hands its focus to the selected tab when that tab lies whole
   in the track and clear of the step that remains, and else to the step at the other end of the track, which is in sight
@@ -1747,7 +1788,7 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   positioning's heading "anchor() and anchor-size(): as wide as the field" stood "anchor-" over "size()" in the stage's
   342px (`v1-mi-202`, #955), where no `code` held it. `readBrokenFunctionNames` (`tests/site/specimen-fit.ts`) reads, at
   the same widths, every name of a CSS function written in words outside code (words joined by hyphens and a pair of
-  brackets) that breaks inside itself. A property or a value has no brackets, and no read of every page meets it: the
+  brackets) that breaks inside itself. A property or a value has no brackets, and no read of every page met it: the
   word break page's heading stood "word-break: break-" over "all chops every word" in the stage's 342px (`v1-mi-700`,
   #1020), and its names of properties and values are marked whole and read by `tests/site/word-break-specimen.spec.ts`
   at 342, 390, 768 and 1280px. So are the reading flow page's: its box's label stood "Apply reading-flow: grid-" over
@@ -1757,6 +1798,18 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
   them with no-break spaces (`&nbsp;`), in every sentence of the specimen that holds it, so that the line breaks before
   or after the name and never inside it. Proof: `specimens/color-gamut/triangles.test.ts`.
+- **A name of code that a sentence writes in words stands whole on its line** (#1072: the sortable data table's key stood
+  "its header says aria-" over "sort ascending" at 390px). An ARIA attribute's name (`aria-sort`, `aria-current="page"`)
+  and a CSS name are tokens of code wherever a heading or a sentence writes them, and each is marked whole: `span.whole`
+  in a static specimen, `whitespace-nowrap` in a React one. A CSS name is what the complete source says it is
+  (`lib/css-names.ts`, "Type" below), and a word of CSS that English writes too ("a full-width row", "right-to-left
+  text") is one only where its sentence speaks of CSS: elsewhere it breaks at its hyphen as any sentence may. Every state key holds its ARIA names whole by
+  itself: `StateKeyList` draws each sentence through `heldRunsOf` (`specimens/shared/hold-figures.ts`), as it holds a
+  figure to its unit. Proof: `tests/site/specimen-fit.spec.ts` reads every specimen page with
+  `readBrokenHyphenatedWords` (`tests/site/specimen-fit.ts`) at the widths of `readBrokenCodeTokens`, keeps the names of
+  code among the broken words (`brokenCodeNamesOf`), and is proved on a page wrong in one way each. Read so in the three
+  engines before the rule, ARIA names stood broken in the keys of ten specimens and in the notes of the figure and the
+  icon button, and `object-fit` in the aspect ratio box's: each is whole now.
 - **A choice changes no chip's width or place: the dot of a chip is drawn on every chip, an empty ring at rest and a filled
   one on the chosen chip** (the review of round 3, `pr264-vl-102`, and #403: the chosen chip of the token tree, the column
   rules and 56 other specimens took a leading dot, tick, weight or caption and moved its neighbours on every choice;
@@ -3052,7 +3105,11 @@ takes no press where the track is not) and `section-track` (`theme.css`).
   control that scrolls sideways and moves a control on its focus takes the same rule.
 - Every page that uses `.section-nav` (systems and exhibitions alike) keeps the track static below 40rem and sticks it
   (`position: sticky; top: calc(var(--header-height) + var(--space-12))`) only from `@media (min-width: 40rem)`, so the
-  capsule never floats over phone content or clips behind the fixed header (`tests/site/frame-fit.spec.ts`). The track
+  capsule never floats over phone content (`tests/site/frame-fit.spec.ts`). At the page's end it never clips behind the
+  fixed header: it is a row of links, which holds whole at the bar's foot while the page's foot passes under it ("The
+  frame"), where at the end of an exhibition and of a system in a window 720px high or less it stood at 40..94px under a
+  bar of 0..64px, its pills cut and a press on their tops opening the bar's Variants, Atlas or Systems (#1067, #1075;
+  `tests/site/stuck-boxes.spec.ts`). The track
   itself says nothing of `position` or `z-index`. The one track that sticks on a phone is a decision page's contents
   below 64rem, which is a scrollspy and stands on a band of the top bar's own ground right under it ("The decision
   page").
@@ -3331,6 +3388,19 @@ around it that Blume gives it. It is one unit too: a name in code moves to the n
 it is wider than the line (`display: inline-block`, with the tighter line height of code so that its box does not make
 the line higher), where a name with hyphens broke at one ("/make-interfaces-feel-" over "better" on the Changelog at
 1280px, the scan's `v1-scan-P03-12`). A table's cell is left out: an auto-sized column would shrink to one letter.
+A source's title that is one long name of code (`ornament(visibility:attachmentAnchor:contentAlignment:ornament:)`)
+breaks after one of its own marks and never inside a word, where it stood "conte" over "ntAlignment" on a phone
+(#1089): `namePiecesOf` (`lib/code-spans.ts`) cuts it after the marks (an opening bracket, a colon, a dot, a comma)
+that follow a letter and come before one, never before a closing bracket nor after a leading mark, and
+`EntrySources.astro` puts a `<wbr>` there, so the title's text, and a copy of it, is the name; `tests/site/frame-fit.spec.ts`
+reads the Ornament entry's title at 342, 390, 768 and 1280px. A design system's name in "In design systems" moves to
+the next line whole, its arrow joined to its last word: the names' column is never narrower than its longest word, up
+to the list's width less the gap and a short system's name (`100cqw`), and the systems' column takes at most half the
+list (`fit-content(50%)`) and wraps between its words, where "UnderlinePanels" stood "UnderlinePane" over "ls" and, in
+Linux's fonts, "Pull-down buttons" broke at its hyphen (#1089). "No equivalent" counts its words whole in its column's
+least width as a name does (`break-word`). `tests/site/phone-overflow.spec.ts` reads every text
+of the list, the systems' and "No equivalent" too, on every page that shows it, at 390 and 342px, and a name of 90
+letters there widens no page.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
 Words break into lines the way `text-wrap` says: a heading is balanced, except the page's headline (`h1`), which is set
 with the plain `wrap`: balancing the lines of a name with a hyphen in it broke it at the hyphen ("Hide-on-" over "scroll
@@ -3341,7 +3411,33 @@ function, keyword or property and a package or model name (`ease-in`, `cubic-bez
 written in backticks in every page of the site's own that is no entry, so that it is code and one unit: the line of a
 frontmatter that is plain text (a source's "Look for:", an exhibition piece's "Try:") draws a name in backticks as code
 too (`lib/code-spans.ts`), where plain words broke "cubic-" over "bezier(0.16, 1, 0.3, 1)" and "ease-" over "in-out" (the
-reviews' `pr339-wd-107`, `pr350-wd-104`); `content-names.test.ts` fails on such a name written as plain words. A name of
+reviews' `pr339-wd-107`, `pr350-wd-104`); `content-names.test.ts` fails on such a name written as plain words. What
+says that a word is a CSS name is a complete source, the W3C's `@webref/css` (every CSS feature of every spec), read by
+`lib/css-names.ts` and by no page: a property, a descriptor, a media feature, a keyword of a value or a function's
+name, and a selector or an at-rule written with its sign (`:focus-visible`), wherever it stands. The few words of CSS
+that English writes too (`ENGLISH_TOO`: "a full-width row", "right-to-left text", "sans-serif faces", each held to a
+sentence of the catalog that writes it so) are CSS names only where their sentence, or the title of the source a Look
+for line describes, names a property, a descriptor or a media feature of words joined by hyphens (`font-family`; one
+word, "font", is English too) or says CSS, a value, a keyword or a function;
+an ordinary word ("signed-in") never is. Every sentence the catalog hands `ProseRuns`, the stage's side panel or an
+exhibition's Try line is read so (every Look for line `EntrySources.astro` draws, with its source's title, a check of
+an entry and of a decision, and a gallery's Good for and Open it when lines, which `LinkRows` draws through `ProseRuns`
+as it draws a library's own pages: "every CSS name that a page draws in a sentence of the catalog stands as code",
+`content-names.test.ts`, and the libraries' sentences in `features/system/system-libraries.test.ts`), where "keep-"
+stood over "all" and "view-" over "transition-name" on a phone (#1072); a name it finds is written in backticks in its
+file, every name of a list of values with it, and `CSS_HYPHENATED_NAMES` holds only the names the entries wrote
+before. An entry's definition is Blume's lede, which reads the `description` that the meta tags, the social cards
+and the search read too, so it takes no backticks: Blume's patch puts each run of it between two spaces that holds a
+word joined by hyphens in a box of its own (`.whole-word`: an inline block, `max-width: 100%`, `overflow-wrap: anywhere`),
+which moves to the next line whole, where "prefers-" stood over "reduced-motion" on a phone (#1103), and breaks inside
+only where it is wider than the line, so that no word widens the page. Every mark that touches the word stands in the box
+(the colon of `:focus-visible`, the `=` of `width=device-width`, a full stop or a comma after it): a line may break
+beside a box even before a full stop, which Firefox left alone on a line, and after a colon. A list of entries draws a
+definition the same way (`wholeWordRunsOf` of `lib/code-spans.ts`, in `LinkRows` and an exhibition's entries, #1106), by
+the same pattern (`WHOLE_WORD`, which `scripts/blume-patch.test.ts` holds the patch to). `tests/site/frame-fit.spec.ts`
+reads six definitions and nine lists at 342, 360, 375 and 390px, for a word broken inside and for a full stop parted
+from its word, and `tests/site/phone-overflow.spec.ts` puts a word of 90 characters into the boxes themselves
+(`.whole-word`) of a definition, a list and an exhibition's entries, which widen no page. A name of
 a library's code in the sentences of a system page's library (`createTheme`, `theme.spacing(2)`,
 `--mui-palette-primary-main`, written by `features/system/system-libraries.ts`) stands in backticks too and is drawn as
 code (`ProseRuns`), where on a phone "--" ended a line and "--mui-palette-primary-" broke from "main" (#812, the review's
@@ -3655,7 +3751,11 @@ that only a coarse one shows: under `any-pointer: coarse` the links that are mad
 box: it is a block of text as wide as its words (or as the column when they wrap), 44px high by its padding and its
 minimum height, with its arrow after the last word (a no-break space holds the two together). As a flex box it made the
 arrow a second item, which stood at the row's end between two lines of a wrapped title and touched the last letter of a
-short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`).
+short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`). A heading's link is no flex box
+either: an inline block of its own lines, 44px high at the least with its words in the middle (`align-content: center`).
+As a flex box its words were one item beside Blume's "#", and Firefox shrank that item by a hair, which `anywhere` let it
+do inside a word: "Addresse" stood over "s" on `/agents` (#1105; `tests/site/frame-fit.spec.ts` reads the headings of
+four pages at 342 and 390px with a touch screen).
 
 - **A long word breaks where it must.** The text that sources, entries and writers give a page (a source's title, a
   publisher, a name, an other name, a near entry, a variant's name, a check, what a thing is used for, a page's title,

@@ -1142,7 +1142,8 @@ async function openNineTabs(page: Page, address: string): Promise<void> {
 
 /**
  * Counts the tabs of the list that are not whole in the part of the track that no step covers, as a reader sees them:
- * cut by an edge or past it, or under the step's room (56 px) where a step stands.
+ * cut by an edge or past it, or covered in part by the step's own box where a step stands (#1066: a tab whole beside the
+ * step was counted).
  *
  * @param page - The browser's page, with a tab list that holds tabs out of sight.
  * @returns How many tabs lie out of sight before the first clear one and after the last.
@@ -1151,17 +1152,21 @@ async function tabsOutOfSightOnPage(
   page: Page,
 ): Promise<{ readonly before: number; readonly after: number }> {
   return page.evaluate(() => {
-    const list = document.querySelector('[role="tablist"]')
-    const boxes = [...(list?.querySelectorAll('[role="tab"]') ?? [])].map(
-      (tab) => tab.getBoundingClientRect(),
-    )
-    const track = list?.getBoundingClientRect()
-    const trackLeft = track?.left ?? 0
-    const trackRight = track?.right ?? 0
-    const isCutBefore = boxes.some((box) => box.left < trackLeft - 1)
-    const isCutAfter = boxes.some((box) => box.right > trackRight + 1)
-    const clearLeft = trackLeft + (isCutBefore ? 56 : 0)
-    const clearRight = trackRight - (isCutAfter ? 56 : 0)
+    const boxOf = (selector: string): DOMRect =>
+      document.querySelector(selector)?.getBoundingClientRect() ?? new DOMRect()
+    const boxes = [
+      ...document.querySelectorAll('[role="tablist"] [role="tab"]'),
+    ].map((tab) => tab.getBoundingClientRect())
+    const track = boxOf('[role="tablist"]')
+    const isCutBefore = boxes.some((box) => box.left < track.left - 1)
+    const isCutAfter = boxes.some((box) => box.right > track.right + 1)
+    // Where a step stands, its own box covers the tabs under it
+    const clearLeft = isCutBefore
+      ? boxOf('[data-tab-step="before"]').right
+      : track.left
+    const clearRight = isCutAfter
+      ? boxOf('[data-tab-step="after"]').left
+      : track.right
     return {
       before: boxes.filter((box) => box.left < clearLeft - 1).length,
       after: boxes.filter((box) => box.right > clearRight + 1).length,
@@ -1698,6 +1703,41 @@ test.describe('on a phone', () => {
     ])
   })
 
+  // Each entry of #1066 at a phone's width is a test of its own
+  for (const { address, later } of [
+    { address: '/atlas/components/choice-cards', later: 1 },
+    { address: '/atlas/components/search-field', later: 2 },
+  ]) {
+    // protects=the later step says the number of tabs a reader cannot see whole: one on the choice cards, whose second
+    // tab stands whole 6.5px before the step, two on the search field, whose second tab runs under it (#1066: the choice
+    // cards said 2); fails_when=a tab whole beside the step is counted, or one under it is not; no_claim=where a press on
+    // the step takes the row
+    test(`the later step counts the tabs the step or the row’s edge covers, and no tab whole beside it: ${address} at 390 px (#1066)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto(address)
+      await expect(page.getByRole('tablist')).toHaveAttribute(
+        'data-more-after',
+        '',
+      )
+      const step = page.locator('[data-tab-step="after"]')
+      await expect(step).toBeVisible()
+
+      // Act
+      const out = await tabsOutOfSightOnPage(page)
+      const name = await step.getAttribute('aria-label')
+      const number = (await step.textContent())?.trim()
+
+      // Assert
+      expect([out.after, name, number]).toEqual([
+        later,
+        `Show ${String(later)} later ${later === 1 ? 'variant' : 'variants'}`,
+        String(later),
+      ])
+    })
+  }
+
   test('the later step is a 44 px target with a finger, and says how many tabs are out of sight', async ({
     page,
   }) => {
@@ -1723,6 +1763,32 @@ test.describe('on a phone', () => {
     )
   })
 })
+
+// protects=the later step of the bulk action bar at 768px under a mouse says three later variants, where its third tab
+// ends 6.7px before a step of 41px (#1066, the third look of part O: it said 4); fails_when=the count takes the room a
+// revealed tab keeps (56px) for the step's own box; no_claim=a touch screen's wider step, which the phone's tests read
+test(
+  'the later step counts against its own width under a mouse: the bulk action bar at 768 px says three later variants (#1066)',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await page.goto('/atlas/components/bulk-action-bar')
+    await expect(page.getByRole('tablist')).toHaveAttribute(
+      'data-more-after',
+      '',
+    )
+    const step = page.locator('[data-tab-step="after"]')
+    await expect(step).toBeVisible()
+
+    // Act
+    const out = await tabsOutOfSightOnPage(page)
+    const name = await step.getAttribute('aria-label')
+
+    // Assert
+    expect([out.after, name]).toEqual([3, 'Show 3 later variants'])
+  },
+)
 
 test('an address naming an unknown variant replaces the URL with the shown first variant while keeping clean entry URLs unchanged', async ({
   page,

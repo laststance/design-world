@@ -24,8 +24,9 @@ const runs = proseRunsOf(text)
 ---
 
 {runs.map((run) =>
-  run.isCode && run.punctuation ? (
+  run.isCode && (run.punctuation || run.opening) ? (
     <span class="code-punct">
+      {run.opening}
       <code>{run.text}</code>
       {run.punctuation}
     </span>

@@ -832,29 +832,29 @@ body > a[href='#blume-content']:focus {
   max-height: calc(100dvh - var(--header-height));
 }
 
-/* A list of the page's own parts that sticks under the bar (Blume's column "On this page", the decision page's column
-   and the band of its row) sticks inside a container that ends above the footer, and where the footer is taller than the
-   window below the list, the container's end pushed it up behind the bar: its title and first links faint through the
-   glass and deaf to a press there (#883, #981, #1011). While the end pushes it up it is gone whole: `stuck-contents.ts`
-   marks it `data-stuck-contents="gone"`, and `"whole"` once it stands in its place (DESIGN.md, "The frame"). */
-[data-stuck-contents='gone'] {
-  visibility: hidden;
-  opacity: 0;
+/* A box that sticks under the bar inside a container that ends above the footer (Blume's column "On this page", the page
+   tree, the decision page's column, and a section track: an exhibition's, a system's, the decision page's band) was
+   pushed up behind the bar at the page's end, its links faint through the glass and deaf to a press there (#883, #981,
+   #1011, #1067, #1075). `stuck-contents.ts` keeps each from being drawn behind the bar (DESIGN.md, "The frame"). A
+   column is cut at the bar's foot, line by line: the length cut from its top is `--stuck-cut`, and what is cut is
+   neither drawn nor pressed, while every link keeps its place in the Tab order. */
+[data-stuck-cut] {
+  /* Only the top is cut: a focused link's ring and the "you are here" bar beside the decision page's column stand
+     outside the box, at its sides and its foot, and stay drawn there (DESIGN.md, the focus mark: "No frame cuts it") */
+  clip-path: inset(
+    var(--stuck-cut) calc(-1 * var(--space-24)) calc(-1 * var(--space-24))
+  );
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* Going, the list fades and stays in reach until its fade is over; coming back, it is in reach at once. */
-  [data-stuck-contents='gone'] {
-    transition:
-      opacity var(--dur-leave) ease-out,
-      visibility 0s linear var(--dur-leave);
-  }
+/* A row of links holds whole at the bar's foot: its container is given the room it lacks at its end (`--stuck-room`),
+   padding at the foot of its last part that its own negative margin takes back, so that nothing on the page moves and
+   the browser's sticky positioning holds the row in the frame of the scroll. */
+[data-stuck-room] {
+  margin-bottom: calc(-1 * var(--stuck-room));
+}
 
-  [data-stuck-contents='whole'] {
-    transition:
-      opacity var(--dur-answer) ease-out,
-      visibility 0s;
-  }
+[data-stuck-room] > :last-child {
+  padding-bottom: var(--stuck-room);
 }
 
 /* A page is at least the window high with its footer at the foot, whatever the footer's height, and it scrolls only when
@@ -1021,8 +1021,8 @@ body {
 
 /* A word that cannot break (a title with an API's name in it) breaks where it must, so that no heading widens the
    page. A page's title is as wide as its words while a title travels (`width: fit-content`, lib/shared-transitions.ts)
-   and a heading's anchor is a flex box: both count a word's whole length as the least they can be with Blume's
-   `break-word`, and only `anywhere` lets them shrink (DESIGN.md, "Text and controls fit a phone"). */
+   and a heading's anchor is an inline block on a touch screen: both count a word's whole length as the least they can be
+   with Blume's `break-word`, and only `anywhere` lets them shrink (DESIGN.md, "Text and controls fit a phone"). */
 .prose :where(h1, h2, h3, h4, h5, h6) {
   overflow-wrap: anywhere;
 }
@@ -1207,11 +1207,19 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
     min-height: 44px;
   }
 
-  #blume-content > nav:first-child a,
-  #blume-content .blume-heading-anchor {
+  #blume-content > nav:first-child a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+
+  /* A heading's link is an inline block of its own lines, 44px high at the least with its words in the middle. As a flex
+     box its words were one item beside Blume's "#", and Firefox shrank that item by a hair, which `anywhere` let it do
+     inside a word: "Addresse" stood over "s" on /agents (#1105). */
+  #blume-content .blume-heading-anchor {
+    display: inline-block;
+    min-height: 44px;
+    align-content: center;
   }
 
   /* The path above a title is a link of one short word (Atlas, Color), 32 to 43px wide: a target is 44px wide as well

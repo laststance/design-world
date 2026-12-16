@@ -174,7 +174,13 @@
    link is stretched over the row, so the row is the target. */
 [data-entry-page] .entry-systems {
   display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  /* The names' column is never narrower than its longest word with its arrow, and the systems' column takes at most
+     half the list and wraps between a system's words: a name that fits a line moves whole and is never cut inside, where
+     "UnderlinePanels" stood "UnderlinePane" over "ls" on a phone beside a system's name, and "Pull-down buttons" broke at
+     its hyphen at 342px in Linux's fonts while the systems' column took its whole width (#1089) */
+  grid-template-columns: fit-content(50%) minmax(min-content, 1fr);
+  /* The list is the width a name is measured against, below (#1089) */
+  container-type: inline-size;
   border-top: 1px solid var(--line);
 }
 
@@ -194,14 +200,23 @@
   font-size: var(--type-ui);
 }
 
+/* A name counts its words whole in the column's least width (`break-word`, where the page's `anywhere` counts one
+   letter), so that the column holds its longest word, and its arrow stays joined to it by a no-break space (#1089) */
 .entry-page[data-entry-page] .entry-systems a {
+  /* A name of a word wider than the list leaves the gap and a system's short name beside it, and breaks where it
+     must: its column grows to the name's longest word up to that, and never past the page (#1089) */
+  max-width: calc(100cqw - var(--space-16) - 5.5em);
   font-weight: 500;
+  overflow-wrap: break-word;
 }
 
 /* A system read to have no equivalent of the thing (#833): its row says so in the second grey, with no link, so that it
-   reads as an answer and not as a name to follow. */
+   reads as an answer and not as a name to follow. Its words count whole in the column's least width, as a name's do
+   (`break-word`): under the page's `anywhere` the column shrank below "equivalent", which Linux's fonts cut at 342px on
+   Slider and Floating action button (#1089). */
 [data-entry-page] .entry-system-none {
   color: var(--fg-2);
+  overflow-wrap: break-word;
 }
 
 .entry-page[data-entry-page] .entry-systems a::after {
@@ -1442,4 +1457,16 @@
 :root[data-stage-switch] #blume-content article > h1,
 :root[data-stage-switch] [data-blume-nav-tree] a[aria-current='page']::before {
   view-transition-name: none;
+}
+
+/* Each run of a definition between two spaces that holds a word joined by hyphens is one box, so that no phone breaks a
+   name such as prefers-reduced-motion at its hyphen: in Blume's lede (patched for #1103) and in a list of entries that an
+   entry page's block holds, an exhibition's (#1106). The box moves to the next line whole, and breaks inside only where
+   it is wider than the line, so that no word widens the page. Every mark that touches the word stands in the box (a
+   colon, an equals sign, a full stop), since a line may break beside a box even before a full stop. */
+#blume-content:has([data-entry-page]) article > h1 + p.text-lg .whole-word,
+[data-entry-page] .whole-word {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }

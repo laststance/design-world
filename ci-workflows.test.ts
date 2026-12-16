@@ -3305,6 +3305,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@desktop',
       // The CSS function measure, a name a heading writes in words (#955)
       '@desktop',
+      // The measure of names of code, an ARIA or a CSS name a sentence writes in words (#1072)
+      '@desktop',
       '@chromium',
       '@chromium',
       '@chromium',
@@ -3388,10 +3390,11 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'stage-keyboard.spec.ts': ['@desktop'],
     'stage-more-below.spec.ts': ['@desktop'],
     'stage.spec.ts': [
-      ...Array.from({ length: 4 }, () => '@desktop'),
+      ...Array.from({ length: 5 }, () => '@desktop'),
       '@firefox',
     ],
     'stuck-bars.spec.ts': ['@desktop', '@desktop'],
+    'stuck-boxes.spec.ts': Array.from({ length: 8 }, () => '@desktop'),
     'systems.spec.ts': ['@desktop'],
     'ten-foot-ui.spec.ts': [
       '@desktop',
