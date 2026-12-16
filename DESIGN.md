@@ -2394,8 +2394,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   the rule (`passFocusFromGoneControls`, `specimens/press-focus.ts`): once the press has done what it does (a frame, and
   the end of a fade of the control or of what holds it), what was pressed and is no longer drawn hands the focus, when
   it has fallen, to the check box of a pressed label where that box still stands (the alert's and the inline alert's
-  Close hide their alert and leave the box that "Show it again" draws, which Chromium and Firefox focus on the press and
-  Safari never did, issue #628), else to the control whose press brought it, when that one is back (the detail's Back
+  Close left the box that "Show it again" drew, which Chromium and Firefox focused on the press and Safari never did,
+  issue #628, until both became buttons, #1039),
+  else to the control whose press brought it, when that one is back (the detail's Back
   gives it to the row that
   opened the detail, Start again to Send), else to the next control of the page that can take it (what takes its place:
   Show again, Start again, the detail's Back, the next cross, the field after the last token, the Restore button after
@@ -4087,7 +4088,8 @@ no list of exceptions kept in a test.
   (#1023), and the corner launcher opens its window in its frame. Words that name a way in name the keys that work: the
   overflow fold and the notch island open on a hover, a press, Enter and Space, never on the focus alone, and say so
   (#1025). The video's, the progress bar's and the toast's state frames held a Play, a Pause, a Mute, a Replay, a
-  Retry upload, a Retry and a Cancel that did nothing (#1045): their frames are pictures, and the video, which had no
+  Retry upload, a Retry and a Cancel that did nothing (#1045), and the settings list's Error frame a Try again: their
+  frames are pictures, and the video, which had no
   live player at all, keeps one in its Playing frame, whose Pause and Mute toggle a hidden popover each, the words
   sharing one cell. Test: `tests/site/held-pictures.spec.ts` holds the whole Tab walk of each page and presses each live
   control that took a dead one's place.
