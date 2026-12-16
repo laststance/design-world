@@ -1120,11 +1120,16 @@ no-preference`.
   a moment of a timer or a fade: a runner stalls for a second around an action, and a state that lasts 500 ms falls
   between two frames. `tests/site/transition-film.ts` holds each CSS transition at its first frame and reads it at every
   40 ms (`isClockHeld` where the test holds the page's clock); a test of a timer holds the clock and turns it a tick at a
-  time (`holdThePageClock` and `turnThePageClock` of `tests/site/page-clock.ts`). A spec holds and turns a page's clock
-  through those helpers alone (`page-clock-holds.test.ts` fails on a `pauseAt` or `runFor` of its own). A turn first lets
-  the page run what it queued, a round trip on a `MessageChannel`, which no held clock stops: React writes a timer's step
-  in a task of its scheduler and arms the next timer in an effect of a later task, and a turn made as soon as the step
-  showed reached nothing (#1052, the reconnect overlay in WebKit). A hold waits behind a long task the page runs, while
+  time (`holdThePageClock`, `turnThePageClock` and `walkThePageClock` of `tests/site/page-clock.ts`). A spec of
+  `tests/site/` or `tests/walk/` moves or holds a page's clock through those helpers alone (`page-clock-holds.test.ts`
+  fails on a `pauseAt`, `runFor`, `fastForward`, `setFixedTime`, `setSystemTime` or `resume` of its own). Each first lets
+  the page answer the test's last action, a round trip on a `MessageChannel`, which no held clock stops: React writes a
+  pointer's move, a hover and a timer's step in a task of its scheduler and arms the next timer in an effect of a later
+  task, and a turn made as soon as the step showed reached nothing (#1052, the reconnect overlay in WebKit), as a
+  fast-forward made right after the pointer left a message did (#1061). A run to an end that the page's own timers
+  chain (an upgrade's log, a creeping bar) is one walk, never a loop of short turns: a walk's own timer beats every
+  millisecond of the page's clock, so the chain runs on in one call; 150 turns paid a trip and a call each, some 200 ms
+  on an iPhone's engine on a runner, and ran out of the test's 30 s (#1061). A hold waits behind a long task the page runs, while
   the page's clock runs on, so a test holds where none is under way (the search dialog's tests hold once the index is
   built, `meaningIsAsked`). The hold pauses a second past a time the page's own clock gives,
   never one of the test's process, and before the time the test reads begins, since the second's jump fires the timers
@@ -1135,6 +1140,12 @@ no-preference`.
   The film's look also gives the drawn box's edges, the background colour and the length of the transition on each
   element (a slide by `translate`, as the meter's fill makes: a sampler of the iPad's frames saw one frame of its 200 ms
   and called it a jump, #913).
+- A proof in one project says nothing of another. A pull request runs the Chromium project alone, so a change to a spec
+  or a helper of `tests/site/` runs on runners, through a `diag/` branch, in every project its tests belong to before it
+  merges, as often as its claim needs: #1053's turn was proved once in WebKit and ran two walks out of their 30 s in the
+  iPhone project, whose engine is the slowest of the five (#1061). The daily run is some 47,000 tests in 177 jobs with
+  no retry, so a class of fault that fails one test in twenty thousand shows twice a run under new names: a fix holds a
+  class (a test near its limit, a clock moved before the page answered), never the names one run gave.
 - What a loaded runner does to a test's own actions (#622, #637): a press aimed at a part that is still growing in waits
   for its own animations to end (`settled` of `menu-bar-extra.spec.ts`), since Playwright's stable box passes on a runner
   that stalls and the press lands beside the part; a drag is judged by where it is let go, never by its speed, since its

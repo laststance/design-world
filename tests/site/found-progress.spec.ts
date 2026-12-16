@@ -2,7 +2,11 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
-import { turnThePageClock } from './page-clock.ts'
+import {
+  holdThePageClock,
+  turnThePageClock,
+  walkThePageClock,
+} from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The six running specimens of the waiting and status group, by the id of their variant. */
@@ -55,26 +59,6 @@ async function sidewaysOverflow(page: Page): Promise<number> {
       (scroller?.scrollWidth ?? 0) - (scroller?.clientWidth ?? 0),
     )
   })
-}
-
-/**
- * Lets the page's fake clock run for a time in short steps. A specimen schedules its next step of the clock after it has
- * drawn the one before, so a single long run would fire one step and leave the rest unfired; a short step lets the page
- * draw between two steps.
- *
- * @param page - The page, with its clock installed.
- * @param totalMs - How long to run, in milliseconds.
- * @param stepMs - How long each step is, no longer than the shortest delay of the specimen's clock.
- */
-async function runClockFor(
-  page: Page,
-  totalMs: number,
-  stepMs: number,
-): Promise<void> {
-  // Each step is its own run of the clock, so that every step of the specimen is drawn before the next is due
-  for (let elapsed = 0; elapsed < totalMs; elapsed += stepMs) {
-    await turnThePageClock(page, stepMs)
-  }
 }
 
 // Each specimen holds in each window: no sideways scroll, and a mouse's 40 by 40 px for every control
@@ -270,6 +254,8 @@ test('the pinned bar keeps its row at the foot while the lines scroll, counts fi
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.clock.install()
   await openSpecimen(page, 'progress-bar--pinned-terminal-bar')
+  // The page's clock stands still from here and moves only as the test moves it, so that no machine's speed adds time
+  await holdThePageClock(page)
   const bar = page
     .getByRole('progressbar', { name: 'Upgrade progress' })
     .first()
@@ -279,7 +265,8 @@ test('the pinned bar keeps its row at the foot while the lines scroll, counts fi
   const whileRunning = await bar.innerText()
   await page.getByRole('button', { name: 'Pause' }).click()
   await page.getByRole('button', { name: 'Play' }).click()
-  await runClockFor(page, 30000, 200)
+  // Each line of the upgrade arms the next a task after it is drawn: one walk runs them all (#1061)
+  await walkThePageClock(page, 30000)
   const afterTheEnd = await page
     .getByRole('log', { name: 'Upgrade output' })
     .first()
@@ -327,7 +314,10 @@ test('the setup wait starts a third full and creeps', async ({ page }) => {
 
   // Act
   const first = await bar.getAttribute('aria-valuenow')
-  await runClockFor(page, 20000, 100)
+  // The page's clock stands still from here, so that the wait creeps only as far as the test moves it: on a running
+  // clock a slow machine added its own time, and the job ended by itself before Finish now was pressed (#1061)
+  await holdThePageClock(page)
+  await walkThePageClock(page, 20000)
   const later = await bar.getAttribute('aria-valuenow')
   await page.getByRole('button', { name: 'Finish now' }).click()
   await page.getByRole('button', { name: 'Restart' }).click()
@@ -449,7 +439,7 @@ test(
     await windowElement.getByRole('button', { name: 'Cancel' }).click()
     await expect(windowElement).toHaveAttribute('data-tone', 'stopped')
     await page.getByRole('button', { name: 'Start again' }).click()
-    await runClockFor(page, 7000, 100)
+    await walkThePageClock(page, 7000)
 
     // Assert
     await expect(windowElement).toHaveAttribute('data-tone', 'finished')
