@@ -1,3 +1,5 @@
+import { countWords } from '../../lib/count-words.ts'
+
 /** The id of one of the four calendars. */
 export type CalendarId = 'studio' | 'club' | 'home' | 'choir'
 
@@ -479,7 +481,7 @@ export function schedulerReducer(
           visibleEvents(hidden).some((event) => event.id === state.selectedId)
             ? state.selectedId
             : null,
-        message: `${name} ${isHidden ? 'shown' : 'hidden'}: ${String(visibleEvents(hidden).length)} events on the grid.`,
+        message: `${name} ${isHidden ? 'shown' : 'hidden'}: ${countWords(visibleEvents(hidden).length, 'event', 'events')} on the grid.`,
       }
     }
     case 'select': {

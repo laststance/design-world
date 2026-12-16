@@ -1,3 +1,5 @@
+import { countWords } from '../../lib/count-words.ts'
+
 /** One segment of the donut: a team of the made-up product and how many tickets it has. */
 interface Segment {
   /** The segment's id, unique in the list. */
@@ -303,7 +305,7 @@ export function paletteSentence(id: PaletteId, segmentCount: number): string {
     PALETTES.find((palette) => palette.id === drawn)?.label ?? ''
   // Auto says what it chose, since its own name names no palette
   if (id === 'auto') {
-    return `Palette: Auto, which draws ${drawnLabel} for ${String(segmentCount)} teams.`
+    return `Palette: Auto, which draws ${drawnLabel} for ${countWords(segmentCount, 'team', 'teams')}.`
   }
   // The colourful palette tells the hues apart, a ramp tells the sizes apart
   return drawn === 'colourful'

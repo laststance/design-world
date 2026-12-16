@@ -1,3 +1,5 @@
+import { countWords } from '../../lib/count-words.ts'
+
 /** A colour as hue, saturation and brightness: the three numbers the field and the slider move. */
 export interface Hsv {
   /** The hue in degrees, 0 to 360. 360 is the same hue as 0. */
@@ -328,7 +330,7 @@ export function fieldValueText(hsv: Hsv): string {
  * ```
  */
 export function hueValueText(hue: number): string {
-  return `${Math.round(hue)} degrees, ${hueName(hue)}`
+  return `${countWords(Math.round(hue), 'degree', 'degrees')}, ${hueName(hue)}`
 }
 
 /**

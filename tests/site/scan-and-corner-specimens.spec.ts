@@ -113,6 +113,38 @@ for (const width of [342, 390, 768, 1280]) {
   })
 }
 
+// A phone's stage, a phone, a tablet and a laptop
+for (const width of [342, 390, 768, 1280]) {
+  test(`the Z pattern's Zigzag rows cross from side to side as their line says, row 5 copy then picture and row 6 picture then copy, in a window ${String(width)}px wide (v1-vl-653)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, Z_PAGE, { width, height: 900 })
+
+    // Act
+    await page.locator('label:has(> #z-zigzag)').click()
+    const rows = page.locator('.zig-row')
+    const fifthCopy = await boxOf(rows.nth(0).locator('.zig-copy'))
+    const fifthArt = await boxOf(rows.nth(0).locator('.zig-art'))
+    const sixthArt = await boxOf(rows.nth(1).locator('.zig-art'))
+    const sixthCopy = await boxOf(rows.nth(1).locator('.zig-copy'))
+
+    // Assert
+    await expect(page.locator('.summary-zigzag')).toBeVisible()
+    await expect(page.locator('.summary-zigzag')).toContainText(
+      'the eye crosses from side to side',
+    )
+    // Row 5 stands its copy at the left of its picture, in one line
+    expect(fifthCopy.x + fifthCopy.width).toBeLessThanOrEqual(fifthArt.x)
+    expect(fifthArt.y).toBeLessThan(fifthCopy.y + fifthCopy.height)
+    expect(fifthCopy.y).toBeLessThan(fifthArt.y + fifthArt.height)
+    // Row 6 swaps them: the picture at the left of the copy, in one line
+    expect(sixthArt.x + sixthArt.width).toBeLessThanOrEqual(sixthCopy.x)
+    expect(sixthArt.y).toBeLessThan(sixthCopy.y + sixthCopy.height)
+    expect(sixthCopy.y).toBeLessThan(sixthArt.y + sixthArt.height)
+  })
+}
+
 test('the Z pattern\'s "Path off" takes the path away in a phone\'s stage, so that the choice changes what a reader sees (v1-dr-200)', async ({
   page,
 }) => {

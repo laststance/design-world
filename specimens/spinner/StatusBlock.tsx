@@ -96,6 +96,7 @@ export function StatusBlock({ state }: StatusBlockProps): ReactElement {
   const isDone = state.phase === 'done'
   const isMoving = state.phase === 'working' && state.isPlaying
   const label = labelOf(state)
+  const tokens = tokensAt(state.seconds)
   return (
     <div aria-label="Indexing status" className={BLOCK_CLASS} role="group">
       <p className={DIM_LINE_CLASS}>Waiting for the index worker to start</p>
@@ -139,7 +140,8 @@ export function StatusBlock({ state }: StatusBlockProps): ReactElement {
           >
             <path d="M5 1v8M2 6l3 3 3-3" />
           </svg>
-          <span>{`${formatTokens(tokensAt(state.seconds))} tokens)`}</span>
+          {/* One token reads in the singular */}
+          <span>{`${formatTokens(tokens)} ${tokens === 1 ? 'token' : 'tokens'})`}</span>
           {/* The rest of the longest label's room, after the counters and less the counters' gap: the row wraps alike
               whatever the label says, so Pause and Stop move nothing below it on a phone (#657) */}
           <span

@@ -11,9 +11,10 @@ import { projectFiles } from '../git-files.ts'
  * words of the variants' files. A code comment, the CSS of a style sheet and the list of class names of a JSX element
  * are no words a reader sees, so they are left out.
  *
- * The one reader of the words of a specimen: `real-names.test.ts` looks in them for the names of real products, and
+ * The one reader of the words of a specimen: `real-names.test.ts` looks in them for the names of real products,
  * `specimen-spelling.test.ts` for American spellings (`DW3103` judges the pages and the variants' files, and a specimen
- * is neither). A new rule about a specimen's words reads them through this file, and never makes a second reader.
+ * is neither), and `count-nouns-scan.ts` for a count that keeps a plural noun at one ({@link valuesBeforeWords}). A new
+ * rule about a specimen's words reads them through this file, and never makes a second reader.
  */
 
 /** The attributes whose value a reader sees or hears: a name, a label, a description or a hint. */
@@ -482,4 +483,436 @@ export function shownFiles(): string[] {
   return projectFiles().filter(
     (file) => SHOWN_FILE.test(file) && !NOT_SHOWN.test(file),
   )
+}
+
+/**
+ * A place where a specimen writes a value straight before words, so that a reader reads the two as one phrase ("3
+ * items"): the value's code, the words after it, and the values that a condition above the place compares with 1.
+ */
+export interface ValueBeforeWords {
+  /** The line of the file where the value stands, from 1. */
+  readonly line: number
+  /** The value's code as written (`post.replies`); for a style sheet, the counter that writes it (`counter(shown)`). */
+  readonly value: string
+  /**
+   * The words straight after the value, as written, up to the first mark that is no space: `['replies']` in `{replies}
+   * replies · …`, `['more', 'items', 'loaded']` in `${added} more items loaded.`.
+   */
+  readonly words: readonly string[]
+  /**
+   * The code of each value that a condition above the place rules out being one where the place runs (`total` in the
+   * false branch of `total === 1 ? … : …`): the condition of a branch the place stands in, the left side of an `&&` or
+   * `||` whose right side holds it, or the condition of an `if` before it whose branch returns or throws.
+   */
+  readonly ruledOutAsOne: readonly string[]
+}
+
+/**
+ * The words at the start of a text, each after a space on the same line: what a reader reads after a value. A line break
+ * in a template is the end of the words.
+ */
+const WORDS_AT_START = /^(?:[^\S\r\n]+[A-Za-z]+(?:['’-][A-Za-z]+)*)+/u
+
+/**
+ * Gives the words at the start of a text, when a space on the same line parts the text from what stands before it.
+ *
+ * @param text - The text after a value.
+ * @returns The words, as written; none when the text starts with a mark, with no space or on a new line.
+ */
+function wordsAtStart(text: string): string[] {
+  return (WORDS_AT_START.exec(text)?.[0] ?? '').split(/\s+/u).filter(Boolean)
+}
+
+/**
+ * A counter that a style sheet writes as digits (no counter style, or `decimal`), and the run of strings straight after
+ * it (`counter(shown) ' items'`, `counter(shown, decimal) ' ' 'items'`).
+ */
+const COUNTER_BEFORE_STRING =
+  /counter\(\s*([\w-]+)\s*(?:,\s*decimal\s*)?\)((?:\s*(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'))+)/gu
+
+/** One string of a run of CSS strings, its words inside its quotes. */
+const CSS_STRING = /"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'/gu
+
+/** Each ordering turned round, for a comparison whose number stands on the left (`1 < count` is `count > 1`). */
+const TURNED_ROUND = new Map<ts.SyntaxKind, ts.SyntaxKind>([
+  [ts.SyntaxKind.LessThanToken, ts.SyntaxKind.GreaterThanToken],
+  [ts.SyntaxKind.LessThanEqualsToken, ts.SyntaxKind.GreaterThanEqualsToken],
+  [ts.SyntaxKind.GreaterThanToken, ts.SyntaxKind.LessThanToken],
+  [ts.SyntaxKind.GreaterThanEqualsToken, ts.SyntaxKind.LessThanEqualsToken],
+])
+
+/**
+ * The comparisons of a count with a number that part one from many, read as "count <operator> number", each with whether
+ * it holds when the count is one: equal or not to 1, over 1 or 1 at most, under 2 or 2 at least. Where such a comparison
+ * takes the other value, the count is no one (`count === 1` false, `count > 1` true, `count < 2` false). "At least 1" and
+ * "under 1" leave one with many, so they are not here.
+ */
+const HOLDS_AT_ONE = new Map<string, boolean>([
+  [`${String(ts.SyntaxKind.EqualsEqualsEqualsToken)} 1`, true],
+  [`${String(ts.SyntaxKind.EqualsEqualsToken)} 1`, true],
+  [`${String(ts.SyntaxKind.ExclamationEqualsEqualsToken)} 1`, false],
+  [`${String(ts.SyntaxKind.ExclamationEqualsToken)} 1`, false],
+  [`${String(ts.SyntaxKind.GreaterThanToken)} 1`, false],
+  [`${String(ts.SyntaxKind.LessThanEqualsToken)} 1`, true],
+  [`${String(ts.SyntaxKind.LessThanToken)} 2`, true],
+  [`${String(ts.SyntaxKind.GreaterThanEqualsToken)} 2`, false],
+])
+
+/**
+ * Reads a comparison of a value with a number that parts one from many (`HOLDS_AT_ONE`), the number on either side.
+ *
+ * @param node - An expression of a condition.
+ * @returns The value's code and whether the comparison holds when the value is one; none for any other expression.
+ */
+function comparisonWithOne(
+  node: ts.Expression,
+): { readonly value: string; readonly holdsAtOne: boolean } | undefined {
+  // Only a comparison of two values can part one from many
+  if (!ts.isBinaryExpression(node)) {
+    return undefined
+  }
+  const isNumberRight = ts.isNumericLiteral(node.right)
+  const number = isNumberRight ? node.right : node.left
+  const kind = node.operatorToken.kind
+  const asCountFirst = isNumberRight ? kind : (TURNED_ROUND.get(kind) ?? kind)
+  const holdsAtOne = ts.isNumericLiteral(number)
+    ? HOLDS_AT_ONE.get(`${String(asCountFirst)} ${number.text}`)
+    : undefined
+  return holdsAtOne === undefined
+    ? undefined
+    : { value: (isNumberRight ? node.left : node.right).getText(), holdsAtOne }
+}
+
+/**
+ * Lists the values that a condition rules out being one where the code it guards runs: a comparison that parts one from
+ * many, where it takes the value it does not take at one; both sides of an `||` where it is false and of an `&&` where it
+ * is true; and a `!`, turned round. `count === 1 ? '1 item' : \`${count} items\`` rules out one in its false branch
+ * alone, so a plural in its true branch is still read.
+ *
+ * @param condition - The condition.
+ * @param runsWhen - Whether the guarded code runs where the condition is true (`true`) or false (`false`).
+ * @returns The code of each value that cannot be one there.
+ */
+function valuesRuledOutAsOne(
+  condition: ts.Expression,
+  runsWhen: boolean,
+): string[] {
+  const inner = ts.isParenthesizedExpression(condition)
+    ? condition.expression
+    : condition
+  // A `!` turns its condition round
+  if (
+    ts.isPrefixUnaryExpression(inner) &&
+    inner.operator === ts.SyntaxKind.ExclamationToken
+  ) {
+    return valuesRuledOutAsOne(inner.operand, !runsWhen)
+  }
+  // Both sides of an `||` are false where it is false, and both sides of an `&&` true where it is true
+  if (ts.isBinaryExpression(inner) && joinsWhereBothHold(inner, runsWhen)) {
+    return [
+      ...valuesRuledOutAsOne(inner.left, runsWhen),
+      ...valuesRuledOutAsOne(inner.right, runsWhen),
+    ]
+  }
+  const comparison = comparisonWithOne(inner)
+  return comparison !== undefined && comparison.holdsAtOne !== runsWhen
+    ? [comparison.value]
+    : []
+}
+
+/**
+ * Tells whether a join of two conditions holds each of them where the guarded code runs: an `||` that is false, or an
+ * `&&` that is true.
+ *
+ * @param join - A binary expression of a condition.
+ * @param runsWhen - Whether the guarded code runs where the join is true.
+ * @returns Whether both sides take that same value there.
+ */
+function joinsWhereBothHold(
+  join: ts.BinaryExpression,
+  runsWhen: boolean,
+): boolean {
+  const kind = join.operatorToken.kind
+  return runsWhen
+    ? kind === ts.SyntaxKind.AmpersandAmpersandToken
+    : kind === ts.SyntaxKind.BarBarToken
+}
+
+/**
+ * Tells whether a branch of an `if` leaves what holds it: a `return` or a `throw`, alone or at the end of its block.
+ *
+ * @param branch - The branch.
+ * @returns Whether the statements after the `if` run only when its condition is false.
+ */
+function leavesEarly(branch: ts.Statement): boolean {
+  const last = ts.isBlock(branch) ? branch.statements.at(-1) : branch
+  return (
+    last !== undefined &&
+    (ts.isReturnStatement(last) || ts.isThrowStatement(last))
+  )
+}
+
+/**
+ * Lists the values that the conditions above a place rule out being one: the condition of each `a ? b : c` and `if`
+ * whose branch holds the place, read for that branch; the left side of each `&&` (true) or `||` (false) whose right
+ * side holds it; and the condition of each `if` before it in a list of statements whose branch returns or throws, read
+ * false (`if (days === 1) { return … }`).
+ *
+ * @param place - The node of the value.
+ * @returns The code of each value that cannot be one where the place runs.
+ */
+function guardsAbove(place: ts.Node): string[] {
+  const ruledOut: string[] = []
+  // Up the tree, each step from a node to the node that holds it
+  for (
+    let child: ts.Node = place, parent = place.parent;
+    parent !== undefined;
+    child = parent, parent = parent.parent
+  ) {
+    ruledOut.push(...guardsOfStep(child, parent))
+  }
+  return ruledOut
+}
+
+/**
+ * Lists the values that one node rules out being one for a node it holds, by the kind of the holder.
+ *
+ * @param child - The node that holds the place, or the place itself.
+ * @param parent - The node that holds it.
+ * @returns The code of each value that cannot be one where the child runs.
+ */
+function guardsOfStep(child: ts.Node, parent: ts.Node): string[] {
+  // A branch of `a ? b : c` runs where its condition is true or false
+  if (ts.isConditionalExpression(parent) && child !== parent.condition) {
+    return valuesRuledOutAsOne(parent.condition, child === parent.whenTrue)
+  }
+  // A branch of an `if` runs where its condition is true or false
+  if (ts.isIfStatement(parent) && child !== parent.expression) {
+    return valuesRuledOutAsOne(
+      parent.expression,
+      child === parent.thenStatement,
+    )
+  }
+  // The right side of `a && b` runs where `a` is true, of `a || b` where it is false
+  if (ts.isBinaryExpression(parent) && child === parent.right) {
+    return logicalGuardOf(parent)
+  }
+  // A statement after an `if` that returns or throws runs only where that `if`'s condition is false
+  return ts.isBlock(parent) ||
+    ts.isSourceFile(parent) ||
+    ts.isCaseOrDefaultClause(parent)
+    ? earlyExitsBefore(child, parent.statements)
+    : []
+}
+
+/**
+ * Lists the values that the left side of an `&&` or an `||` rules out being one for its right side.
+ *
+ * @param join - The binary expression whose right side holds the place.
+ * @returns The code of each value that cannot be one there; none for another operator.
+ */
+function logicalGuardOf(join: ts.BinaryExpression): string[] {
+  const kind = join.operatorToken.kind
+  // Only `&&` and `||` run their right side as their left side allows
+  if (
+    kind !== ts.SyntaxKind.AmpersandAmpersandToken &&
+    kind !== ts.SyntaxKind.BarBarToken
+  ) {
+    return []
+  }
+  return valuesRuledOutAsOne(
+    join.left,
+    kind === ts.SyntaxKind.AmpersandAmpersandToken,
+  )
+}
+
+/**
+ * Lists the values that the `if` statements before a statement rule out being one when their branch returns or throws.
+ *
+ * @param child - The statement that holds the place.
+ * @param statements - The list of statements it stands in.
+ * @returns The code of each value that cannot be one where the statement runs.
+ */
+function earlyExitsBefore(
+  child: ts.Node,
+  statements: ts.NodeArray<ts.Statement>,
+): string[] {
+  const index = statements.findIndex((statement) => statement === child)
+  return statements
+    .slice(0, Math.max(index, 0))
+    .flatMap((statement) =>
+      ts.isIfStatement(statement) && leavesEarly(statement.thenStatement)
+        ? valuesRuledOutAsOne(statement.expression, false)
+        : [],
+    )
+}
+
+/**
+ * Gives the text that a reader reads straight after a JSX expression: the runs of text and the strings in braces
+ * (`{' '}`) that follow it among its element's children, up to the next element or value. JSX drops the white space
+ * that holds a line break at the edge of a run and joins the lines inside it with one space, so a run that starts on a
+ * new line starts at its first letter, and a run that goes on to a new line goes on after a space.
+ *
+ * @param expression - A JSX expression among an element's children.
+ * @returns The text after it; empty when an element or another value follows it.
+ */
+function jsxTextAfter(expression: ts.JsxExpression): string {
+  const holder = expression.parent
+  // Only an element's children are read as text; an attribute's value is not
+  if (!ts.isJsxElement(holder) && !ts.isJsxFragment(holder)) {
+    return ''
+  }
+  const children = holder.children
+  let text = ''
+  // Each child after the expression, while it is text
+  for (const child of children.slice(children.indexOf(expression) + 1)) {
+    // A run of text, from its first letter when it starts on a new line, its lines joined by a space
+    if (ts.isJsxText(child)) {
+      text += child.text
+        .replace(/^[^\S\n]*\n\s*/u, '')
+        .replaceAll(/\s*\n\s*/gu, ' ')
+      continue
+    }
+    // A comment in braces draws nothing, and the text after it follows the value
+    if (ts.isJsxExpression(child) && child.expression === undefined) {
+      continue
+    }
+    // A string in braces is text too
+    if (
+      ts.isJsxExpression(child) &&
+      child.expression !== undefined &&
+      ts.isStringLiteralLike(child.expression)
+    ) {
+      text += child.expression.text
+      continue
+    }
+    break
+  }
+  return text
+}
+
+/**
+ * Lists the places of a module where a value stands straight before words: each piece of a template after a
+ * substitution (`${count} items`), and each JSX expression among an element's children that text follows
+ * (`{count} items`). A string in braces is text, not a value, and the module specifiers and the class names that
+ * {@link isForTheMachine} names are left out.
+ *
+ * @param file - The file's path, which tells a `.tsx` module from a `.ts` one.
+ * @param text - The file's text.
+ * @returns The places, in the order of the code.
+ */
+function valuesBeforeWordsInModule(
+  file: string,
+  text: string,
+): ValueBeforeWords[] {
+  const code = ts.createSourceFile(
+    file,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  )
+  const places: ValueBeforeWords[] = []
+  /**
+   * Keeps a place when a word follows the value.
+   *
+   * @param value - The node of the value.
+   * @param after - The text that follows it.
+   */
+  const keep = (value: ts.Node, after: string): void => {
+    const words = wordsAtStart(after)
+    // A value glued to what follows, or followed by no word, writes no phrase
+    if (words.length > 0) {
+      places.push({
+        line: code.getLineAndCharacterOfPosition(value.getStart()).line + 1,
+        value: value.getText(),
+        words,
+        ruledOutAsOne: guardsAbove(value),
+      })
+    }
+  }
+  /**
+   * Collects the places of a node and of what it holds.
+   *
+   * @param node - A node of the code.
+   */
+  const visit = (node: ts.Node): void => {
+    // What the style sheet or the loader reads holds no word a reader sees
+    if (isForTheMachine(node)) {
+      return
+    }
+    // A substitution of a template, and the piece of text after it
+    if (ts.isTemplateSpan(node)) {
+      keep(node.expression, node.literal.text)
+    }
+    // A value among an element's children, and the text that follows it
+    if (
+      ts.isJsxExpression(node) &&
+      node.expression !== undefined &&
+      !ts.isStringLiteralLike(node.expression)
+    ) {
+      keep(node.expression, jsxTextAfter(node))
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(code)
+  return places
+}
+
+/**
+ * Lists the places of a static specimen where its style sheet writes a counter straight before words
+ * (`content: counter(shown) ' items'`). A counter written in a counter style (`counter(shown, sp-product-noun)`) writes
+ * a word of its own, and is no place here.
+ *
+ * @param text - The text of a static specimen (`.html`).
+ * @returns The places, in the order of the file.
+ */
+function valuesBeforeWordsInMarkup(text: string): ValueBeforeWords[] {
+  return [...text.matchAll(COUNTER_BEFORE_STRING)].flatMap((found) => {
+    const strings = [...(found[2] ?? '').matchAll(CSS_STRING)]
+    const words = wordsAtStart(
+      strings.map((string) => string[1] ?? string[2] ?? '').join(''),
+    )
+    // A counter followed by a mark or glued to its string writes no phrase
+    if (words.length === 0) {
+      return []
+    }
+    return [
+      {
+        line: text.slice(0, found.index).split('\n').length,
+        value: `counter(${found[1] ?? ''})`,
+        words,
+        ruledOutAsOne: [],
+      },
+    ]
+  })
+}
+
+/**
+ * Lists the places of a specimen's file where a value stands straight before words, so that a rule can judge the word
+ * a reader reads after a number: a substitution of a template or a value among JSX children in a module, and a counter
+ * before a string in a static specimen's style sheet.
+ *
+ * Called by `count-nouns-scan.ts`, which holds that a count takes its noun in the singular at one (`DESIGN.md`,
+ * "Specimens"), for each file of {@link shownFiles} whose text may hold a place.
+ *
+ * @param file - The file's path from the project's root: `.html`, `.ts` or `.tsx`.
+ * @param text - The file's text.
+ * @returns The places, in the order of the file: none when no value stands before a word.
+ *
+ * @example
+ * ```ts
+ * valuesBeforeWords('specimens/x/List.tsx', 'export const End = ({ total }: { total: number }) => <p>{total} items</p>')
+ * // => [{ line: 1, value: 'total', words: ['items'], ruledOutAsOne: [] }]
+ * valuesBeforeWords('specimens/x/list.html', "<style>.n::after { content: counter(shown) ' items'; }</style>")
+ * // => [{ line: 1, value: 'counter(shown)', words: ['items'], ruledOutAsOne: [] }]
+ * ```
+ */
+export function valuesBeforeWords(
+  file: string,
+  text: string,
+): ValueBeforeWords[] {
+  return file.endsWith('.html')
+    ? valuesBeforeWordsInMarkup(text)
+    : valuesBeforeWordsInModule(file, text)
 }

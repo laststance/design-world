@@ -11,7 +11,9 @@
       <h2 class="state">Small</h2>
       <p class="note">
         The base form: one row at 64&nbsp;px. A navigation icon, a title that
-        stops with an ellipsis, two actions and the overflow.
+        stops with an ellipsis, two actions and the overflow. On a narrow phone
+        the second action folds into the overflow, so that a short title stays
+        whole.
       </p>
       <div
         class="ph"
@@ -41,7 +43,7 @@
               >
                 <path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" />
               </svg></button
-            ><button type="button" class="ib" aria-label="Notifications">
+            ><button type="button" class="ib a2" aria-label="Notifications">
               <svg
                 class="ic"
                 viewBox="0 0 24 24"
@@ -269,7 +271,7 @@
         As many as three actions stand in the bar. When the window is narrow the
         third one folds into the overflow, the one that has the least to lose:
         below 24rem the Delete action is not drawn here and would be in the
-        overflow menu.
+        overflow menu, and below 19.5rem Mark as favourite joins it.
       </p>
       <div
         class="ph tab"
@@ -299,7 +301,7 @@
               >
                 <path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8" />
               </svg></button
-            ><button type="button" class="ib" aria-label="Mark as favourite">
+            ><button type="button" class="ib a2" aria-label="Mark as favourite">
               <svg
                 class="ic"
                 viewBox="0 0 24 24"
@@ -342,7 +344,9 @@
       <h2 class="state">Contextual: items selected</h2>
       <p class="note">
         Selecting an item replaces the bar. The leading icon becomes Cancel
-        selection, the title counts, and the actions act on the selection.
+        selection, the title counts, and the actions act on the selection. On a
+        narrow phone Delete folds into the overflow, so that the count stays
+        whole.
       </p>
       <fieldset class="opts">
         <legend>List is</legend>
@@ -387,7 +391,7 @@
               >
                 <path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" />
               </svg></button
-            ><button type="button" class="ib" aria-label="Notifications">
+            ><button type="button" class="ib a2" aria-label="Notifications">
               <svg
                 class="ic"
                 viewBox="0 0 24 24"
@@ -432,7 +436,7 @@
               >
                 <path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8" />
               </svg></button
-            ><button type="button" class="ib" aria-label="Delete selection">
+            ><button type="button" class="ib a2" aria-label="Delete selection">
               <svg
                 class="ic"
                 viewBox="0 0 24 24"
@@ -628,7 +632,7 @@
               >
                 <path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" />
               </svg></button
-            ><button type="button" class="ib" aria-label="Notifications">
+            ><button type="button" class="ib a2" aria-label="Notifications">
               <svg
                 class="ic"
                 viewBox="0 0 24 24"
@@ -650,6 +654,7 @@
           </div>
         </div>
         <ul class="menu" aria-hidden="true">
+          <li class="a2-row">Notifications</li>
           <li>Select all</li>
           <li>Sort by date</li>
           <li>Settings</li>
@@ -992,6 +997,31 @@
   @container (max-width: 24rem) {
     .sp .ab .ib.a3 {
       display: none;
+    }
+  }
+  /* A drawn phone under 19.5rem (the 260px of a phone's stage, the 308px of a phone) left a short title 64 to 112px and
+     cut "Inbox" and "2 selected" (#1029): there the second action folds into the overflow, as the third does under
+     24rem, the icons stand with no gap and the title keeps 4px a side, so that every short title stands whole and only
+     the long title's sample, which keeps all its icons, ends in an ellipsis. The open overflow lists what folded. */
+  .sp .menu .a2-row {
+    display: none;
+  }
+  @container (width < 19.5rem) {
+    .sp .ab .ib.a2 {
+      display: none;
+    }
+    .sp .menu .a2-row {
+      display: flex;
+    }
+    /* The open overflow holds a fourth row there, and the phone keeps room for it under the bar */
+    .sp .ph.tall .scr {
+      min-height: 12rem;
+    }
+    .sp .ab {
+      column-gap: 0;
+    }
+    .sp .ab .ttl {
+      padding: 0 4px;
     }
   }
   .sp .strip {

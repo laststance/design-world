@@ -4,8 +4,10 @@ import { ArrowIcon } from '../shared/popup-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
+  ACTION_CLASS,
   BAR_NOTE_CLASS,
   COUNT_CLASS,
+  DANGER_ACTION_CLASS,
   EMPTY_CLASS,
   SAMPLE_BAR_CLASS,
   SAMPLE_PANEL_CLASS,
@@ -19,7 +21,7 @@ import {
   PACK_TAG_CLASS,
   PACK_UNDERLINED_CLASS,
 } from './pack-class-names.ts'
-import { CrossIcon } from './pack-icons.tsx'
+import { CopyIcon, CrossIcon, TrashIcon } from './pack-icons.tsx'
 import { SampleAction, SampleCheckbox } from './StateKey.tsx'
 
 /** The sentence under the States heading of the four bulk-selection variants that have check boxes. */
@@ -352,8 +354,12 @@ export const TOOLBAR_SWAP_STATES: readonly NamedState[] = [
   ...sharedStates(SWAPPED_DELETE_ASKS_STATE),
 ]
 
-/** The states of the floating bar: the shared ones, the hidden box, the bar and the key. */
-export const FLOATING_BAR_STATES: readonly NamedState[] = [
+/**
+ * The states of a row's check box in the variants whose rows hide it at rest, until the pointer or the keyboard is on the
+ * row: the floating bar, and the sticky header while nothing is ticked. A key that drew the box at rest beside a list that
+ * hides it told a reader with a mouse the opposite of what the list showed (#1028).
+ */
+const HIDDEN_CHECK_BOX_STATES: readonly NamedState[] = [
   {
     id: 'check-hidden',
     name: 'Check box out of sight',
@@ -368,6 +374,42 @@ export const FLOATING_BAR_STATES: readonly NamedState[] = [
       'The pointer is on a row: its check box fades in, and the row keeps its height and its width.',
     sample: <SampleRow />,
   },
+]
+
+/**
+ * A sample of the sticky header while packs are ticked, in its one line as a phone draws it: the master box, the count,
+ * and Copy to…, Delete and Clear as icons with the live buttons' own faces. The shared sample of the swapped row stood on
+ * two lines in the key's column with no Clear, where the live header holds one line with Clear (the review of the slice,
+ * slice-dr-2).
+ *
+ * @returns The sample header.
+ *
+ * @example
+ * ```tsx
+ * <SampleTickedHeader />
+ * ```
+ */
+function SampleTickedHeader(): ReactElement {
+  return (
+    <div className="flex min-h-14 items-center gap-2 rounded-lg border border-white/10 bg-neutral-950 px-2 py-1">
+      <SampleCheckbox mark="dash" pinned="checked" />
+      <p className={COUNT_CLASS}>3 selected</p>
+      <span className={`${ACTION_CLASS} w-11 px-0`}>
+        <CopyIcon />
+      </span>
+      <span className={`${DANGER_ACTION_CLASS} w-11 px-0`}>
+        <TrashIcon />
+      </span>
+      <span className={`${ACTION_CLASS} w-11 px-0`}>
+        <CrossIcon />
+      </span>
+    </div>
+  )
+}
+
+/** The states of the floating bar: the shared ones, the hidden box, the bar and the key. */
+export const FLOATING_BAR_STATES: readonly NamedState[] = [
+  ...HIDDEN_CHECK_BOX_STATES,
   {
     id: 'floating-bar',
     name: 'Floating bar',
@@ -395,7 +437,10 @@ export const FLOATING_BAR_STATES: readonly NamedState[] = [
   ...sharedStates(BAR_DELETE_ASKS_STATE),
 ]
 
-/** The states of the sticky header: the shared ones, the header at rest and the header while packs are ticked. */
+/**
+ * The states of the sticky header: the shared ones, the header at rest, the header while packs are ticked and the rows'
+ * boxes, which stay out of sight until the pointer or the keyboard is on a row while nothing is ticked.
+ */
 export const STICKY_HEADER_STATES: readonly NamedState[] = [
   {
     id: 'header-rest',
@@ -403,7 +448,7 @@ export const STICKY_HEADER_STATES: readonly NamedState[] = [
     description:
       'A row of the table stays at the top of the list: the master box, the sort button and the count of packs. The search above it never changes.',
     sample: (
-      <div className="flex items-center gap-2 rounded-md border border-white/10 bg-neutral-950 px-2 py-2">
+      <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-neutral-950 px-2 py-2">
         <SampleCheckbox pinned="rest" />
         <span className="inline-flex items-center gap-1 text-xs font-semibold tracking-wide text-neutral-200 uppercase">
           Name
@@ -417,9 +462,10 @@ export const STICKY_HEADER_STATES: readonly NamedState[] = [
     id: 'header-ticked',
     name: 'Header while ticked',
     description:
-      'The same row becomes the count and the actions, in the same one line and the same height. Below 768 px Copy to…, Delete and Clear are icons that keep their words as their names. The check boxes of the rows stay in sight.',
-    sample: <SampleSwappedRow />,
+      'The same row becomes the count and the actions, in the same one line and the same height. Below 768 px Copy to…, Delete and Clear are icons that keep their words as their names, as drawn here. The check boxes of the rows stay in sight.',
+    sample: <SampleTickedHeader />,
   },
+  ...HIDDEN_CHECK_BOX_STATES,
   ...sharedStates(SWAPPED_DELETE_ASKS_STATE),
 ]
 

@@ -8,10 +8,9 @@
     <section class="cell wide">
       <h2 class="state">Live toolbar over a note</h2>
       <p class="note">
-        Bold, Italic and List change the sample text. Link is a plain action,
-        Undo is disabled until there is something to undo, and the last button
-        folds the pill away and brings it back. Scroll the note: the pill stays
-        near the bottom.
+        Bold and Italic change the sample text, Link is a plain action, Undo
+        stays disabled (this sample keeps no history), and the last button folds
+        the pill away and back. Scroll the note: the pill stays near the bottom.
       </p>
       <div
         class="stage"
@@ -88,24 +87,6 @@
                     <path d="M10 5h8M6 19h8M14.5 5l-5 14" /></svg
                   ><span class="vh">Italic</span
                   ><span class="tip" aria-hidden="true">Italic</span></label
-                ><label class="tool"
-                  ><input class="vh" type="checkbox" id="ft-list" /><svg
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path
-                      d="M9.5 6H20M9.5 12H20M9.5 18H20M4.5 6h.01M4.5 12h.01M4.5 18h.01"
-                    /></svg
-                  ><span class="vh">Bulleted list</span
-                  ><span class="tip" aria-hidden="true">List</span></label
                 ><button type="button" class="tool">
                   <svg
                     viewBox="0 0 24 24"
@@ -614,8 +595,8 @@
     <section class="cell">
       <h2 class="state">Disabled action</h2>
       <p class="note">
-        Undo is dimmed and takes no press and no focus, because nothing has
-        changed yet.
+        Undo is dimmed and takes no press and no focus while there is nothing to
+        undo. The live pill's Undo stays disabled, as this picture draws it.
       </p>
       <div class="pic" aria-hidden="true">
         <div class="ft">
@@ -709,7 +690,7 @@
       <h2 class="state">Selected (toggle on)</h2>
       <p class="note">
         A tool that is switched on keeps a blue tint and a ring of the same
-        blue. In the live pill, Bold, Italic and List behave like this.
+        blue. In the live pill, Bold and Italic behave like this.
       </p>
       <div class="pic" aria-hidden="true">
         <div class="ft">
@@ -972,6 +953,7 @@
      The note holds no stop that the dock could cover. */
   .sp .stage {
     position: relative;
+    container: note / inline-size;
     height: 24rem;
     overflow: auto;
     scroll-padding-bottom: 14px;
@@ -1016,11 +998,6 @@
   .sp .stage:has(#ft-italic:checked) .sample {
     font-style: italic;
   }
-  .sp .stage:has(#ft-list:checked) .sample li {
-    display: list-item;
-    margin-left: 1.25rem;
-    list-style: disc;
-  }
 
   /* The pill: solid, with its tools in a row that can fold away. It stands at the dock's end, where its fold button
      is, so that the tools fold away towards the button and the pressed button stays under the pointer: a pill in the
@@ -1034,6 +1011,13 @@
     justify-content: flex-end;
     padding: 0 12px;
     pointer-events: none;
+  }
+  /* A phone's stage gives the note 258px: the pill's five tools, its divider and its fold need 243px, so the dock keeps
+     6px a side there and every tool stands whole, none under the fold (#1022) */
+  @container note (max-width: 17rem) {
+    .sp .dock {
+      padding: 0 6px;
+    }
   }
   .sp .ft {
     display: flex;

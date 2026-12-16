@@ -825,7 +825,7 @@ function changePageSize(state: TableState, size: number): TableState {
   }
   return {
     ...resized,
-    message: `Showing ${String(size)} files per page. Page ${String(resized.page)} of ${String(pageCountOf(resized))}.`,
+    message: `Showing ${filesPhrase(size)} per page. Page ${String(resized.page)} of ${String(pageCountOf(resized))}.`,
   }
 }
 

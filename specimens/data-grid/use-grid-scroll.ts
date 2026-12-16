@@ -1,12 +1,13 @@
 import { useEffectEvent, useLayoutEffect, useState } from 'react'
 import type { RefObject, UIEvent } from 'react'
+import { flushSync } from 'react-dom'
 
 import { ROW_HEIGHT_PX, isDataColumn } from './columns.ts'
 import type { ColumnDefinition } from './columns.ts'
 import {
+  columnLayoutOf,
   columnLeft,
   hasMoreToTheRight,
-  hasRoomToPin,
   pinnedLeft,
   pinnedWidthOf,
   scrollLeftToReveal,
@@ -107,19 +108,23 @@ export function useGridScroll(
       focusIndex === 0
         ? grid.scrollTop
         : scrollTopToReveal(focusIndex - 1, grid.scrollTop, grid.clientHeight)
-    // The first column is pinned only where the scroller has room for it (a phone has none)
-    const isFirstPinned =
-      state.isFirstPinned &&
-      hasRoomToPin(grid.clientWidth, columns, state.widths)
+    // The columns as the grid draws them, from the scroller's width the render used: narrowed on a phone, beside a first
+    // column that stays pinned
+    const { widths, isFirstPinned } = columnLayoutOf(
+      viewport.widthPx,
+      columns,
+      state.readerWidths,
+      state.isFirstPinned,
+    )
     const left = isDataColumn(columnId)
       ? scrollLeftToReveal({
-          left: columnLeft(columns, state.widths, columnId),
-          width: state.widths[columnId],
+          left: columnLeft(columns, widths, columnId),
+          width: widths[columnId],
           isPinned:
             pinnedLeft(columnId, columns[0]?.id, isFirstPinned) !== null,
           scrollLeft: grid.scrollLeft,
           viewportWidth: grid.clientWidth,
-          pinnedWidth: pinnedWidthOf(columns, state.widths, isFirstPinned),
+          pinnedWidth: pinnedWidthOf(columns, widths, isFirstPinned),
           contentWidth: grid.scrollWidth,
         })
       : grid.scrollLeft
@@ -138,8 +143,11 @@ export function useGridScroll(
     if (grid === null) {
       return undefined
     }
+    // The widths the grid draws follow the scroller's width: they change in the frame the scroller does, never one late
     const observer = new ResizeObserver(() => {
-      setViewport((current) => viewportOf(grid, current))
+      flushSync(() => {
+        setViewport((current) => viewportOf(grid, current))
+      })
     })
     observer.observe(grid)
     return (): void => {
@@ -148,14 +156,15 @@ export function useGridScroll(
   }, [gridRef])
 
   // The scroller's sizes are known once it is on the page, and a column hidden, shown or resized changes what lies past
-  // the right edge with no scroll and no change of the scroller
+  // the right edge with no scroll and no change of the scroller; so does a new width of the scroller, after the columns
+  // it narrows or widens are drawn (the observer read the edge before they were)
   useLayoutEffect(() => {
     const grid = gridRef.current
     // The scroller is there once the page has drawn it
     if (grid !== null) {
       setViewport((current) => viewportOf(grid, current))
     }
-  }, [gridRef, columns, state.widths])
+  }, [gridRef, columns, state.readerWidths, viewport.widthPx])
 
   // The cell the focus moved to is scrolled into view; a scroll by the reader does not move it back
   useLayoutEffect(() => {

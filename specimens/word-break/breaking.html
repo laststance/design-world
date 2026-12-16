@@ -48,7 +48,10 @@
           </p>
         </div>
         <div class="choice-pane is-wrap-break-word">
-          <h3 class="state">overflow-wrap: break-word</h3>
+          <h3 class="state">
+            <span class="whole">overflow-wrap:</span>
+            <span class="whole">break-word</span>
+          </h3>
           <div class="box bw">
             Send quarterly_summary_final_export to the front desk.
           </div>
@@ -58,19 +61,24 @@
           </p>
         </div>
         <div class="choice-pane is-wrap-anywhere">
-          <h3 class="state">overflow-wrap: anywhere</h3>
+          <h3 class="state">
+            <span class="whole">overflow-wrap:</span> anywhere
+          </h3>
           <div class="box aw">
             Send quarterly_summary_final_export to the front desk.
           </div>
           <p class="note">
-            The string splits where break-word splits it. The difference only
-            shows when the box can shrink, as in the next two samples.
+            The string splits where <span class="whole">break-word</span> splits
+            it. The difference only shows when the box can shrink, as in the
+            next two samples.
           </p>
         </div>
       </div>
     </section>
     <section class="cell">
-      <h2 class="state">In a flex row, break-word still overflows</h2>
+      <h2 class="state">
+        In a flex row, <span class="whole">break-word</span> still overflows
+      </h2>
       <div
         class="row"
         role="group"
@@ -101,7 +109,10 @@
       </p>
     </section>
     <section class="cell wide">
-      <h2 class="state">word-break: break-all chops every word</h2>
+      <h2 class="state">
+        <span class="whole">word-break:</span>
+        <span class="whole">break-all</span> chops every word
+      </h2>
       <div
         class="box ba"
         data-breaks-words="the subject of this box is break-all, which breaks a word wherever the line ends"
@@ -115,7 +126,10 @@
       </p>
     </section>
     <section class="cell wide">
-      <h2 class="state">word-break: keep-all, for CJK text</h2>
+      <h2 class="state">
+        <span class="whole">word-break:</span>
+        <span class="whole">keep-all,</span> for CJK text
+      </h2>
       <div class="pair">
         <div>
           <p class="val">normal</p>
@@ -300,6 +314,11 @@
   .sp code.whole {
     white-space: nowrap;
     line-height: 1;
+  }
+  /* A CSS name that a heading or a sentence writes in words is a token too, held whole on its line (DESIGN.md, "A code
+     token stays whole on its line"): the stage's 342px broke "word-break: break-" over "all chops every word" (#1020) */
+  .sp span.whole {
+    white-space: nowrap;
   }
 
   /* The states share one place as tall as the tallest, and the chosen one shows (DESIGN.md, "A concept's specimen is

@@ -106,7 +106,7 @@
           <div class="zig-copy">
             <span class="no">5</span>
             <h4>Storm tide alerts</h4>
-            <p>Short two-line copy stays on the left edge of the first row.</p>
+            <p>Short copy stays on the left edge of the first row.</p>
           </div>
           <div class="zig-art" aria-hidden="true">
             <span class="art-bar wide-bar"></span>
@@ -469,19 +469,26 @@
   .sp .zig-rows {
     gap: 10px;
   }
+  /* Each row stands its copy and its picture side by side at every width, the picture at the right of row 5 and at the
+     left of row 6, so that the eye crosses from side to side on a phone too, as the line above says (#1015). Under
+     34rem the copy takes three fifths of the row, so that a phone's line holds its words. */
   .sp .zig-row {
     display: grid;
     gap: 10px;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
     padding: 12px;
     border: 1px solid #383838;
     border-radius: 6px;
     background: #171717;
   }
+  .sp .zig-row.is-flipped {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
   @container (min-width: 34rem) {
-    .sp .zig-row {
+    .sp .zig-row,
+    .sp .zig-row.is-flipped {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: center;
     }
   }
   @container (max-width: 33.99rem) {

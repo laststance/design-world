@@ -22,9 +22,12 @@ export const TOOLBAR_CLASS =
 export const FILTER_CLASS =
   'h-10 any-pointer-coarse:h-11 min-w-0 basis-full rounded-md border border-white/20 bg-neutral-900 px-3 text-sm text-neutral-50 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
-/** A toolbar button that stays pressed while its setting is on (`aria-pressed`, `aria-expanded`). */
+/**
+ * A toolbar button that stays pressed while its setting is on (`aria-pressed`, `aria-expanded`), and dims, dashed, when it
+ * cannot be pressed (`disabled`) or has nothing to do and stays on the Tab path (`aria-disabled`).
+ */
 export const TOGGLE_BUTTON_CLASS =
-  'relative inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] disabled:cursor-default disabled:border-dashed disabled:text-neutral-400 disabled:hover:bg-white/5 disabled:active:bg-white/5 aria-pressed:border-white/60 aria-pressed:bg-white/20 aria-pressed:hover:bg-white/25 aria-pressed:active:brightness-[0.82] aria-expanded:border-white/60 aria-expanded:bg-white/20 aria-expanded:hover:bg-white/25 aria-expanded:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
+  'relative inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] disabled:cursor-default disabled:border-dashed disabled:text-neutral-400 disabled:hover:bg-white/5 disabled:active:bg-white/5 aria-disabled:cursor-default aria-disabled:border-dashed aria-disabled:text-neutral-400 aria-disabled:hover:bg-white/5 aria-disabled:active:brightness-100 aria-pressed:border-white/60 aria-pressed:bg-white/20 aria-pressed:hover:bg-white/25 aria-pressed:active:brightness-[0.82] aria-expanded:border-white/60 aria-expanded:bg-white/20 aria-expanded:hover:bg-white/25 aria-expanded:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
 
 /** The list of columns that can be hidden: a panel of rows, each a label of a check box. */
 export const COLUMNS_PANEL_CLASS =
@@ -152,9 +155,8 @@ export const HANDLE_CLASS =
 
 /**
  * The handle of the last column: as wide, inside its header with its line at the grid's right edge, so that it adds no
- * room past the last column. Half of it past the edge made the grid 21px wider than its columns, and on a phone, where
- * the first column scrolls with the rest, Note stopped at the end with its first pixel under the pinned select box
- * (#783).
+ * room past the last column. Half of it past the edge made the grid 21px wider than its columns, and on a phone Note
+ * stopped at the end with its first pixel under the pinned select box (#783).
  */
 export const HANDLE_AT_END_CLASS =
   'group/handle absolute inset-y-0 right-0 z-10 flex w-11 cursor-col-resize touch-none justify-end'

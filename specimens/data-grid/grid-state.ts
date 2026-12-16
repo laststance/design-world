@@ -8,7 +8,7 @@
  */
 import { compareByColumn } from './cell-values.ts'
 import type { CellDraft } from './cell-values.ts'
-import { COLUMNS, DEFAULT_WIDTHS_PX } from './columns.ts'
+import { COLUMNS } from './columns.ts'
 import type { ColumnDefinition, ColumnId, GridColumnId } from './columns.ts'
 import { makeRecords } from './records.ts'
 import type { GridRecord } from './records.ts'
@@ -51,8 +51,11 @@ export interface GridState {
   readonly sort: SortState | null
   /** What the filter field holds. */
   readonly filter: string
-  /** The width of each data column in CSS pixels. */
-  readonly widths: Readonly<Record<ColumnId, number>>
+  /**
+   * The widths in CSS pixels that the reader has given columns by a drag or a key; a column that is absent was not
+   * resized, so that the grid may narrow it to fit a narrow scroller (the layout of `grid-geometry.ts`).
+   */
+  readonly readerWidths: Readonly<Partial<Record<ColumnId, number>>>
   /** The data columns that are hidden. */
   readonly hidden: readonly ColumnId[]
   /** Whether the first shown data column stays in place while the others scroll sideways. */
@@ -331,7 +334,7 @@ export function initialGridState(): GridState {
     order: [],
     sort: null,
     filter: '',
-    widths: DEFAULT_WIDTHS_PX,
+    readerWidths: {},
     hidden: [],
     isFirstPinned: true,
     selected: new Set(),

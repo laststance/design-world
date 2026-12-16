@@ -1,3 +1,5 @@
+import { countWords } from '../../lib/count-words.ts'
+
 import type { Query } from './filter-form.ts'
 import type { Post } from './posts.ts'
 
@@ -194,4 +196,37 @@ export function highlightText(text: string, query: Query): Segment[] {
  */
 export function matchCountOf(segments: readonly Segment[]): number {
   return segments.filter((segment) => segment.isMatch).length
+}
+
+/**
+ * Writes the line under a result: its replies, likes and shares, and how many of its words the search marked, each
+ * count with its noun in the singular at one (#1032: a post said "1 replies" and "1 shares").
+ *
+ * The result row of `SearchResults.tsx` calls it for each post it draws.
+ *
+ * @param post - The post's counts.
+ * @param marked - How many of its words the search marked ({@link matchCountOf}).
+ * @returns The counts, parted by a middle dot: the marked words last, and only when the search marked some.
+ *
+ * @example
+ * ```ts
+ * resultCountsLine({ replies: 1, likes: 18, shares: 2 }, 0) // => '1 reply · 18 likes · 2 shares'
+ * resultCountsLine({ replies: 2, likes: 9, shares: 1 }, 1) // => '2 replies · 9 likes · 1 share · 1 word marked'
+ * ```
+ */
+export function resultCountsLine(
+  post: Pick<Post, 'replies' | 'likes' | 'shares'>,
+  marked: number,
+): string {
+  const counts = [
+    countWords(post.replies, 'reply', 'replies'),
+    countWords(post.likes, 'like', 'likes'),
+    countWords(post.shares, 'share', 'shares'),
+  ]
+  // A post with no marked word says nothing of marks
+  return (
+    marked === 0
+      ? counts
+      : [...counts, `${countWords(marked, 'word', 'words')} marked`]
+  ).join(' · ')
 }

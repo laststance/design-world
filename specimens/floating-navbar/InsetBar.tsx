@@ -1,5 +1,5 @@
 import { Button } from '@base-ui/react/button'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent, ReactElement } from 'react'
 
 import { isEscapeOfPage } from '../escape-key.ts'
@@ -37,7 +37,9 @@ import { StateKey } from './StateKey.tsx'
  * the same material. Where the bar is narrower than 30rem it has no room for its main action either, and the sheet ends
  * with "Get Cindermoth" as its last row, so that a phone reader can reach it. A row of the sheet and Escape inside it
  * close it and give the focus back to the Menu button, a pick in the dropdown gives it back to "Product", and the bar's
- * own "Get Cindermoth" leads nowhere and keeps it (issue #594), each with the keyboard's ring only after a key.
+ * own "Get Cindermoth" leads nowhere and keeps it (issue #594), each with the keyboard's ring only after a key. The key
+ * of states under the article names the controls of the bar the reader has: Product where the links stand in a row,
+ * Menu where they have folded (issue #1026).
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of
  * `floating-navbar--inset-blurred-bar`.
@@ -55,8 +57,30 @@ export default function InsetBar({
 }: SpecimenProps): ReactElement {
   const [hasScrolled, setHasScrolled] = useState(false)
   const [isSheetOpen, setIsSheetOpen] = useState(false)
+  const [isBarFolded, setIsBarFolded] = useState(false)
   const sheetId = useId()
+  const navRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+
+  // The bar folds its links into Menu by its own width (a container query), which no script decides: the key's line
+  // reads whether Menu shows, before the first paint and again whenever the bar's width changes
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const menuButton = menuButtonRef.current
+    // Both are drawn with the bar; with either missing there is no bar to read
+    if (nav === null || menuButton === null) {
+      return undefined
+    }
+    const readFold = (): void => {
+      setIsBarFolded(menuButton.checkVisibility())
+    }
+    readFold()
+    const observer = new ResizeObserver(readFold)
+    observer.observe(nav)
+    return (): void => {
+      observer.disconnect()
+    }
+  }, [])
 
   // The bar's ground changes once content lies under it. The page scrolls inside the screen's main area, and a scroll
   // does not bubble, so the listener takes it in the capture phase from whichever area scrolls
@@ -112,6 +136,7 @@ export default function InsetBar({
             aria-label="Main"
             className={BAR_NAV_CLASS}
             onKeyDown={closeSheetOnEscape}
+            ref={navRef}
           >
             <span aria-hidden="true" className={BAR_GROUND_CLASS} />
             <div className={BAR_ROW_CLASS}>
@@ -218,7 +243,7 @@ export default function InsetBar({
           </nav>
         </div>
         <ArticlePage />
-        <StateKey />
+        <StateKey isBarFolded={isBarFolded} />
       </div>
     </AppScreen>
   )

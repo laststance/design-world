@@ -103,3 +103,84 @@ for (const width of WIDTHS) {
     expect([normal.isCut, keepAll.isCut]).toEqual([false, false])
   })
 }
+
+/** The widths a CSS name of the page is read at: the phone's stage, a phone, a tablet and a laptop (#1020). */
+const NAME_WIDTHS = [342, 390, 768, 1280] as const
+
+/**
+ * Reads, for each CSS name that the page writes in words and holds whole (`.whole`), the number of lines it stands on.
+ *
+ * @param page - The specimen's page.
+ * @returns Each name's words and its count of lines.
+ */
+async function linesOfNames(
+  page: Page,
+): Promise<{ readonly name: string; readonly lines: number }[]> {
+  return page.locator('.sp .whole').evaluateAll((names) =>
+    names.map((name) => ({
+      name: name.textContent ?? '',
+      lines: new Set(
+        [...name.getClientRects()].map((rect) => Math.round(rect.top)),
+      ).size,
+    })),
+  )
+}
+
+/**
+ * Counts the words of a box that its lines cut: a run of letters with no space whose characters stand on two lines.
+ *
+ * @param box - The box whose words are read.
+ * @returns How many of its words stand cut over two lines.
+ */
+async function cutWordsOf(box: Locator): Promise<number> {
+  return box.evaluate((element) => {
+    const range = document.createRange()
+    let cut = 0
+    // Each text node of the box holds the words of a line or of several
+    for (const node of element.childNodes) {
+      const text = node.textContent ?? ''
+      // Each run of characters with no space is one word
+      for (const word of text.matchAll(/\S+/gu)) {
+        range.setStart(node, word.index)
+        range.setEnd(node, word.index + word[0].length)
+        const tops = new Set(
+          [...range.getClientRects()].map((rect) => Math.round(rect.top)),
+        )
+        cut += tops.size > 1 ? 1 : 0
+      }
+    }
+    return cut
+  })
+}
+
+// The phone's stage, a phone, a tablet and a laptop
+for (const width of NAME_WIDTHS) {
+  test(`the word break page holds each CSS name of its headings and notes on one line, "break-all" among them, while its break-all box still cuts words, at ${String(width)} px (v1-mi-700)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, width)
+
+    // Act
+    const names = await linesOfNames(page)
+    const cutWords = await cutWordsOf(page.locator('.box.ba'))
+
+    // Assert
+    expect(names.map(({ name }) => name)).toEqual([
+      'overflow-wrap:',
+      'break-word',
+      'overflow-wrap:',
+      'break-word',
+      'break-word',
+      'break-word',
+      'anywhere',
+      'word-break:',
+      'break-all',
+      'word-break:',
+      'keep-all,',
+      'keep-all',
+    ])
+    expect(names.filter(({ lines }) => lines !== 1)).toEqual([])
+    expect(cutWords).toBeGreaterThan(0)
+  })
+}

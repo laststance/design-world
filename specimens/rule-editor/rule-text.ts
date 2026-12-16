@@ -1,3 +1,5 @@
+import { countWords } from '../../lib/count-words.ts'
+
 import { CRITERIA_BY_ID, operatorLabelOf } from './criteria.ts'
 import type { SampleDocument } from './documents.ts'
 import {
@@ -153,5 +155,5 @@ export function summaryOf(
   rule: Group,
   files: readonly SampleDocument[],
 ): string {
-  return `${String(filterDocuments(rule, files).length)} of ${String(files.length)} files match.`
+  return `${String(filterDocuments(rule, files).length)} of ${countWords(files.length, 'file', 'files')} match.`
 }

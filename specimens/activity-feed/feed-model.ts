@@ -355,7 +355,7 @@ export function filteredEmptyTextOf(state: FeedState): string {
   const noun = FILTER_NOUNS[state.filter]
   // Older events may still hold a match, so the sentence sends the reader on
   if (hasEarlier(state)) {
-    return `No ${noun} in the ${String(state.events.length)} events loaded so far. Load earlier events to look further back.`
+    return `No ${noun} in the ${countOf(state.events.length, 'event')} loaded so far. Load earlier events to look further back.`
   }
   return `No ${noun} anywhere in this workspace's history.`
 }

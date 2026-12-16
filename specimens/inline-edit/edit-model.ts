@@ -1,3 +1,5 @@
+import { countWords } from '../../lib/count-words.ts'
+
 /** How long the made-up server takes to save a value, so that the saving state can be seen. */
 export const SAVE_DELAY_MS = 900
 
@@ -139,7 +141,7 @@ export function judgeDraft(draft: string, rules: EditRules): string | null {
   }
   // A value past its length is refused, not cut
   if (trimmed.length > rules.maxLength) {
-    return `Keep the ${rules.noun} to ${String(rules.maxLength)} characters or fewer.`
+    return `Keep the ${rules.noun} to ${countWords(rules.maxLength, 'character', 'characters')} or fewer.`
   }
   return null
 }
