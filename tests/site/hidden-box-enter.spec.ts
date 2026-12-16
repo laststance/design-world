@@ -111,3 +111,27 @@ for (const width of [1280, 390]) {
     })
   }
 }
+
+// The outline's lists are grids, and a rule of the list outranked the one that hides a closed branch's children: the
+// Workspace branch, whose children are a list, turned its triangle and kept every row below it (design review of #1063)
+test("Enter on the Workspace branch's triangle closes the branch, so that its rows go, and a second Enter opens it again (outline-view--states)", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, '/specimens/outline-view--states')
+  const outline = page.getByRole('radiogroup', { name: 'Workspace outline' })
+  const triangle = outline.getByRole('checkbox', { name: 'Workspace branch' })
+  const projects = outline.getByText('Projects', { exact: true })
+  await triangle.focus()
+
+  // Act
+  await page.keyboard.press('Enter')
+  const isProjectsShownWhenClosed = await projects.isVisible()
+  await page.keyboard.press('Enter')
+
+  // Assert
+  expect(isProjectsShownWhenClosed).toBe(false)
+  await expect(projects).toBeVisible()
+  await expect(triangle).toBeChecked()
+})
