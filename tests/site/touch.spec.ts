@@ -621,9 +621,10 @@ test('on a phone the sweep that asks each target about one window first gives th
   expect(callsOfWindows).toBeLessThan(callsOfSpreading)
 })
 
-// A card: protects = the cut of a page's targets into parts (PARTS_OF_PAGE), which must leave no target out and name a
-// small one wherever it stands; fails_when = a target lies in no part or in two, or a small target goes unnamed;
-// no_claim = how the parts share the work, which the tests' times show.
+// A card: protects = the cut of a page's targets into parts, the one way both sweeps cut a page (PARTS_OF_PAGE here and in
+// pointer-targets.spec.ts), which must leave no target out and name a small one wherever it stands; fails_when = a
+// target lies in no part or in two, or a small target goes unnamed; no_claim = how the parts share the work, which the
+// tests' times show.
 test('on a phone a page measured in four parts of its targets names a link 30 px high among the rows of a long list and a button 30 px wide beside the list, and measures each of its 62 targets once', async ({
   page,
 }) => {

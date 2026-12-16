@@ -987,7 +987,8 @@ function measureInPage(
  * finger unless the caller asks for the 40 px that a mouse's pointer needs (`pointer-targets.spec.ts`). `part`: which
  * part of the targets to measure, its index from 1 of its count, the targets dealt out to the parts one by one in
  * document order, so that a page whose targets cost more than a test's time is measured in parts that hold every
- * target once (the A to Z index's 1,725 targets took 17 s at 768 px on the iPhone, #1061); every target without it.
+ * target once: the one way both sweeps cut a page (the A to Z index's 1,725 targets took 17 s at 768 px on the iPhone,
+ * #1061; the Components index's 418 took 17 to 35 s with a mouse in WebKit on a runner, #928); every target without it.
  * @returns One measurement for each target a finger can press, in document order.
  *
  * @example
