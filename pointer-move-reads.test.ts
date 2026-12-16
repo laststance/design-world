@@ -397,6 +397,44 @@ test("the scan reads a call of a function, or a function handed to the page, as 
   ])
 })
 
+test('the scan goes on after a Promise.all of no calls, lets a loop with no test leave by its break alone, and names a read after a move that a function returns from one branch of ?: or that a parenthesis wraps', () => {
+  // Arrange
+  const wrongSpec = [
+    'const hoverWhen = (enabled) => (enabled ? row.hover() : undefined)',
+    "test('reads after the rest', async ({ page }) => {",
+    '  await row.hover()',
+    '  await Promise.all([])',
+    '  const afterNothing = await panel.innerText()',
+    '  await row.hover()',
+    '  for (;;) {',
+    '    await pageHasAnswered(page)',
+    '    break',
+    '  }',
+    '  const afterLoop = await panel.innerText()',
+    '  await row.hover()',
+    '  while (true) {',
+    '    await pageHasAnswered(page)',
+    '    break',
+    '  }',
+    '  const afterWhile = await panel.textContent()',
+    '  await hoverWhen(true)',
+    '  const afterBranch = await panel.innerText()',
+    '  await (page.mouse).move(2, 2)',
+    '  const afterParenthesis = await panel.innerText()',
+    '})',
+  ].join('\n')
+
+  // Act
+  const found = readsRightAfterAMoveIn('rest.spec.ts', wrongSpec)
+
+  // Assert
+  expect(found).toEqual([
+    'rest.spec.ts:5 reads the page with innerText() right after hover() of line 3',
+    'rest.spec.ts:19 reads the page with innerText() right after hoverWhen() of line 18',
+    'rest.spec.ts:21 reads the page with innerText() right after mouse.move() of line 20',
+  ])
+})
+
 test('the scan names each read of Playwright that reads the page once, right after a hover', () => {
   // Arrange
   const reads = [
@@ -549,7 +587,7 @@ test("the scan in its worker thread names the reads right after a move of each s
   expect(foundInTheTestsThread).toEqual(found)
 })
 
-test('a spec that writes no call that moves the pointer is not parsed though its words name a mouse and a hover, and one that writes such a call, across lines, through an optional chain, with a comment between its words or through an escape too, is, so the scan never misses a move and its cost follows the specs that can matter', () => {
+test('a spec whose text holds neither hover nor dispatchEvent as a word, nor mouse with move or wheel, is not parsed though it says that a mouse hovers, and one that writes a move in any way, across lines, through an optional chain or a parenthesis, with a comment between its words or through an escape, is, so the scan never misses a move and its cost follows the specs that can matter', () => {
   // Arrange
   const wordsAlone =
     "test('a mouse that hovers the row lights it', async ({ page }) => page.goto('/'))"
@@ -566,6 +604,7 @@ test('a spec that writes no call that moves the pointer is not parsed though its
   const blockComment =
     "test('t', async ({ page }) => page.mouse /* the drag */ .move(2, 2))"
   const lineComment = "test('t', async () => row // the row\n  .hover())"
+  const parenthesis = "test('t', async ({ page }) => (page.mouse).move(2, 2))"
 
   // Act
   const areParsed = [
@@ -580,11 +619,13 @@ test('a spec that writes no call that moves the pointer is not parsed though its
     escape,
     blockComment,
     lineComment,
+    parenthesis,
   ].map((text) => mayHold(text, MOVE_WORDS))
 
   // Assert
   expect(areParsed).toEqual([
     false,
+    true,
     true,
     true,
     true,

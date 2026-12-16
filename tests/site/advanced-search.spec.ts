@@ -856,8 +856,9 @@ test('a burst of typing inside the wait is one search: the live region stays qui
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
   // The search settles once the form has held still for 400 ms, a timer of the page, which the test holds and turns 50 ms
-  // after each key: on the wall's clock a stall of 400 ms between two keys settles the search mid-burst, and a clock held
-  // through the typing would put the keys 0 ms apart, where a wait of 30 ms passes too (#1081)
+  // between two keys and then to a millisecond either side of the wait's end: on the wall's clock a stall of 400 ms
+  // between two keys settles the search mid-burst, and a clock held through the typing would put the keys 0 ms apart,
+  // where a wait of 30 ms passes too (#1081)
   await page.clock.install()
   await openEmptySearch(page)
   await expect(page.getByRole('status')).toHaveText(
@@ -883,16 +884,25 @@ test('a burst of typing inside the wait is one search: the live region stays qui
   })
 
   // Act
-  // Each key, 50 ms of the page's clock after the one before it
-  for (const character of 'form') {
+  const keys = [...'form']
+  // Each key, 50 ms of the page's clock after the one before it; the last starts the wait, read to its millisecond
+  for (const [index, character] of keys.entries()) {
     await fieldOf(page, 'All of these words').pressSequentially(character)
-    await turnThePageClock(page, 50)
+    // No turn after the last key: the wait of 400 ms is counted from it
+    if (index < keys.length - 1) {
+      await turnThePageClock(page, 50)
+    }
   }
-  await turnThePageClock(page, 400)
+  await turnThePageClock(page, 399)
+  const saidAMillisecondBeforeTheWaitEnds: unknown = await page.evaluate(() =>
+    Reflect.get(window, 'saidByLiveRegion'),
+  )
+  await turnThePageClock(page, 1)
   await expect(page.getByRole('status')).toHaveText('1 result.')
   await turnThePageClock(page, 600)
 
   // Assert
+  expect(saidAMillisecondBeforeTheWaitEnds).toEqual([])
   expect(
     await page.evaluate(() => Reflect.get(window, 'saidByLiveRegion')),
   ).toEqual(['1 result.'])

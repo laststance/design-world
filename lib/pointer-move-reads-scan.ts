@@ -18,19 +18,15 @@ import ts from 'typescript'
  * (`findings-without-coverage.ts`); the test hands it only the specs whose text holds {@link MOVE_WORDS}.
  */
 
-/** What may stand between two words of a call: white space, and a comment of either kind. */
-const GAP = String.raw`(?:\s|/\*[\s\S]*?\*/|//[^\n]*)*`
-
 /**
- * How a spec writes the calls that move the pointer: `.hover(`, `.dispatchEvent(`, `mouse.move(` and `mouse.wheel(`,
- * with or without white space or a comment between their words, and through an optional chain. A spec whose text holds
- * none, or an escape that may write one (`text-words.ts`), is not parsed. A function of the spec that ends on a move
- * holds one in its own body.
+ * The words of the calls that move the pointer: `hover` or `dispatchEvent` as a word, or `mouse` and `move` or `wheel`
+ * as words anywhere in the spec. A spec whose text holds none, or an escape that may write one (`text-words.ts`), is
+ * not parsed; one that holds them in a comment or a sentence is parsed and finds nothing. Words, and not the shape of
+ * the call, so that no way of writing a call (a line break, an optional chain, a parenthesis, `as`, a comment between
+ * its words) hides it from the scan. A function of the spec that ends on a move holds one in its own body.
  */
-export const MOVE_WORDS = new RegExp(
-  String.raw`\.${GAP}(?:hover|dispatchEvent)\b|\bmouse${GAP}\??\.${GAP}(?:move|wheel)\b`,
-  'u',
-)
+export const MOVE_WORDS =
+  /\b(?:hover|dispatchEvent)\b|^(?=[\s\S]*\bmouse\b)[\s\S]*\b(?:move|wheel)\b/u
 
 /** The calls that read the page once and do not retry: Playwright's reads of a locator, an element or the page. */
 const READS: ReadonlySet<string> = new Set([
@@ -295,6 +291,19 @@ function awaitedCalls(
   if (node === undefined) {
     return calls
   }
+  const returned = isReturned && ts.isExpression(node) ? unwrapped(node) : node
+  // A returned `?:` returns the call of the branch it takes, which the function's caller awaits
+  if (isReturned && ts.isConditionalExpression(returned)) {
+    return [
+      ...awaitedCalls(returned.condition, false),
+      {
+        ways: [
+          awaitedCalls(returned.whenTrue, true),
+          awaitedCalls(returned.whenFalse, true),
+        ],
+      },
+    ]
+  }
   const visit = (child: ts.Node): void => {
     // A function inside the statement is no step of it
     if (ts.isFunctionLike(child)) {
@@ -321,7 +330,6 @@ function awaitedCalls(
     }
   }
   visit(node)
-  const returned = isReturned && ts.isExpression(node) ? unwrapped(node) : node
   // A call returned unawaited runs last, awaited by the function's caller
   if (isReturned && ts.isCallExpression(returned)) {
     calls.push(awaitedStepOf(returned))
@@ -689,13 +697,15 @@ function statesAfterStep(
   walk: FunctionWalk,
   spec: Spec,
 ): PathState[] {
-  // A combinator's calls start together
+  // A combinator's calls start together, and one of no calls changes no path
   if ('together' in step) {
-    return distinct(
-      step.together.flatMap((call) =>
-        statesAfterCall(call, states, walk, spec),
-      ),
-    )
+    return step.together.length === 0
+      ? [...states]
+      : distinct(
+          step.together.flatMap((call) =>
+            statesAfterCall(call, states, walk, spec),
+          ),
+        )
   }
   // Each path takes one of the ways
   if ('ways' in step) {
@@ -704,6 +714,28 @@ function statesAfterStep(
     )
   }
   return statesAfterCall(step, states, walk, spec)
+}
+
+/**
+ * Tells whether a loop's test can end it. A `for` with no test, or a `while` or a `do` whose test is `true`, ends only by
+ * a `break`, a `return` or a `throw`; a `for…of` and a `for…in` end when their list does.
+ *
+ * {@link statesAfterLoop} calls it for each loop.
+ *
+ * @param loop - The loop.
+ * @returns Whether a path leaves the loop where its test fails.
+ */
+function canEndByItsTest(loop: ts.IterationStatement): boolean {
+  const test = ts.isForStatement(loop)
+    ? loop.condition
+    : ts.isWhileStatement(loop) || ts.isDoStatement(loop)
+      ? loop.expression
+      : undefined
+  // A for with no test never ends by it, a for…of or a for…in ends with its list
+  if (test === undefined) {
+    return !ts.isForStatement(loop)
+  }
+  return unwrapped(test).kind !== ts.SyntaxKind.TrueKeyword
 }
 
 /**
@@ -760,6 +792,7 @@ function statesAfterLoop(
 ): PathState[] {
   const { runsOnce, runsBeforeEachTurn, runsAfterEachTurn } = partsOfLoop(loop)
   const isDo = ts.isDoStatement(loop)
+  const endsByItsTest = canEndByItsTest(loop)
   const start = statesAfterCalls(
     awaitedCalls(runsOnce, false),
     states,
@@ -792,19 +825,22 @@ function statesAfterLoop(
       spec,
     )
     // A loop leaves where its test fails: a `do` after each turn, since its body runs first, any other before each body
-    leaving.push(...(isDo ? afterTurn : beforeBody))
+    if (endsByItsTest) {
+      leaving.push(...(isDo ? afterTurn : beforeBody))
+    }
     entering = distinct([...start, ...afterTurn])
   }
   walk.targets.pop()
   // A loop other than a `do` tests once more after its second turn
-  const lastTest = isDo
-    ? []
-    : statesAfterCalls(
-        awaitedCalls(runsBeforeEachTurn, false),
-        entering,
-        walk,
-        spec,
-      )
+  const lastTest =
+    isDo || !endsByItsTest
+      ? []
+      : statesAfterCalls(
+          awaitedCalls(runsBeforeEachTurn, false),
+          entering,
+          walk,
+          spec,
+        )
   return distinct([...leaving, ...lastTest, ...target.breaks])
 }
 
