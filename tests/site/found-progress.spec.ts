@@ -322,6 +322,7 @@ test('the setup wait starts a third full and creeps', async ({ page }) => {
   while (!(await bar.isVisible())) {
     await turnThePageClock(page, 16)
   }
+  await expect(bar).toBeVisible()
 
   // Act
   const first = await bar.getAttribute('aria-valuenow')
