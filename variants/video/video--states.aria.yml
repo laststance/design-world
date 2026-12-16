@@ -5,43 +5,43 @@
   - heading "Poster" [level=2]
   - button "Play"
   - text: Quarterly review 2:00
-  - paragraph: A still picture with one big Play button. Nothing has loaded to play yet.
+  - paragraph: "A picture: a still with one big Play button. Nothing has loaded to play yet. The Playing player is the one to press."
   - heading "Playing" [level=2]
   - text: Playing
   - button "Pause"
   - text: 0:48 of 2:00
   - button "Mute"
-  - paragraph: The button now says Pause. The bar shows how far the clip has run.
+  - paragraph: The live player. The button says Pause while the clip runs, and a press, a tap, Enter or Space pauses it and turns the word to Play. The side button mutes and unmutes the same way. The bar shows how far the clip has run.
   - heading "Paused" [level=2]
   - text: Paused
   - button "Play"
   - text: 0:48 of 2:00
   - button "Mute"
-  - paragraph: Same spot, same bar. The button says Play again.
+  - paragraph: "A picture: same spot, same bar. The button says Play again. Press Pause on the Playing player for the real one."
   - heading "Muted" [level=2]
   - text: "Muted: no sound"
   - button "Pause"
   - text: 0:48 of 2:00
   - button "Unmute"
-  - paragraph: The picture runs, the sound is off. The side button says Unmute.
+  - paragraph: "A picture: the clip runs, the sound is off. The side button says Unmute. Press Mute on the Playing player for the real one."
   - heading "Loading" [level=2]
   - text: Loading
   - button "Play" [disabled]
   - text: 0:00 of 2:00
   - button "Mute"
-  - paragraph: A ring and the word Loading. Play is off until the clip is ready.
+  - paragraph: "A picture: a ring and the word Loading. Play is off until the clip is ready."
   - heading "Ended" [level=2]
   - text: Ended
   - button "Replay"
   - text: 2:00 of 2:00
   - button "Mute"
-  - paragraph: The bar is full. The main button becomes Replay.
+  - paragraph: "A picture: the bar is full. The main button becomes Replay."
   - heading "Error" [level=2]
   - text: "Error: this clip cannot play"
   - button "Retry"
   - text: 0:00 of 2:00
   - button "Mute"
-  - paragraph: A message in words, and Retry as the way out.
+  - paragraph: "A picture: a message in words, and Retry as the way out."
   - heading "Hover (held on)" [level=2]
   - text: Playing
   - button "Pause"
