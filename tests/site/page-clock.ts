@@ -35,16 +35,19 @@ export async function holdThePageClock(page: Page): Promise<void> {
 }
 
 /**
- * Turns the page's held clock on by a time, once the page has run every task it queued before the call.
+ * Turns the page's clock on by a time, once the page has run the scheduler tasks it queued before the call.
  *
  * A step that a timer brings is written by React in a task of its scheduler, and the effect that arms the next timer
- * (`useEffect`) runs in a later task, posted on a `MessageChannel`, which a held clock does not hold. A turn made as soon
- * as the step shows can come before that effect: the timer is then armed at the turn's end, and the turn reaches nothing
- * (#1052: the reconnect overlay stayed Disconnected in WebKit after a turn of 1,500 ms that began 1.5 ms after the step
- * was seen). A message through a channel of the page's own runs after every message queued before it, React's among
- * them, so the turn starts from the page's settled state.
+ * (`useEffect`) runs in a later task, posted on a `MessageChannel`, which a held clock does not hold: React 19 yields
+ * after a commit that asks for a paint, and on a held clock it yields for nothing else. A turn made as soon as the step
+ * shows can come before that effect: the timer is then armed at the turn's end, and the turn reaches nothing (#1052:
+ * the reconnect overlay stayed Disconnected in WebKit after a turn of 1,500 ms that began 1.5 ms after the step was
+ * seen). So the turn first sends a message round a channel of the page's own, twice: no browser promises the order of
+ * messages across two channels, and the second trip, sent from the first's answer, comes after whatever was delivered
+ * with it. It covers an effect that arms the timer one or two tasks after the step, not a longer chain of them.
  *
- * @param page - The page, whose clock {@link holdThePageClock} holds.
+ * @param page - The page, whose clock the test installed: held by {@link holdThePageClock}, or running, where the
+ *   trips add a moment of real time.
  * @param milliseconds - How far to turn the clock; each timer that falls due runs in its turn.
  *
  * @example
@@ -58,15 +61,18 @@ export async function turnThePageClock(
   page: Page,
   milliseconds: number,
 ): Promise<void> {
-  await page.evaluate(
-    async () =>
+  await page.evaluate(async () => {
+    const channel = new MessageChannel()
+    // One trip round the channel: it ends in a task after the messages sent before it
+    const trip = async (): Promise<void> =>
       new Promise<void>((resolve) => {
-        const channel = new MessageChannel()
         channel.port1.onmessage = (): void => {
           resolve()
         }
         channel.port2.postMessage(undefined)
-      }),
-  )
+      })
+    await trip()
+    await trip()
+  })
   await page.clock.runFor(milliseconds)
 }
