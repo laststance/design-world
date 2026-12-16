@@ -539,8 +539,8 @@ Why that many:
    `main` of the schedule or by hand, a green run by hand counting only when its jobs say that each of the five
    projects ran in it, and a red one whatever it ran; for the open issues (a version ships with none); and for the
    merged pull requests, which each `fixedBy` of `reviews/v<N>.json` must be. It names each problem and fails when
-   there is one. A run by hand of `main`'s head shows on both lines of E2E with one address, since the row E2E reads
-   every run of the head. It also fails when `reviews/v<N>.json` is missing, has an open finding, lists no `pages` or
+   there is one. One red run by hand of `main`'s head can show on both lines of E2E with one address, since the row E2E
+   reads every run of the head. It also fails when `reviews/v<N>.json` is missing, has an open finding, lists no `pages` or
    lacks a page of the round, or when its commit or the commit of Page QA's newest run does not stand for `main`'s head
    ("The round's commit", 6). It reads the round's pages from the sitemap of the checkout's local hosted build
    (`pnpm verify` makes it), and fails when that sitemap is missing or lacks a page of the checkout. It cannot see

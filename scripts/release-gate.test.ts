@@ -661,7 +661,7 @@ test('asks GitHub for the jobs of the green runs by hand newest first, and stops
         e2eRunOf(
           49740000001,
           'workflow_dispatch',
-          'failure',
+          'success',
           '2026-12-16T05:00:00Z',
         ),
       ],
@@ -707,6 +707,41 @@ test('asks GitHub for the jobs of the green runs by hand newest first, and stops
   expect(
     calls.filter((call) => call[1] === 'view').map((call) => call[2]),
   ).toEqual(['49740000003', '49740000002'])
+})
+
+test('reads the later of a daily run and a run by hand made in the same second, by their ids, so that a red run by hand of all five projects is not hidden behind a green daily run of that second', () => {
+  // Arrange
+  const gh = ghWithE2eRuns(
+    {
+      schedule: [
+        e2eRunOf(49800000001, 'schedule', 'success', '2026-12-16T15:00:00Z'),
+      ],
+      byHand: [
+        e2eRunOf(
+          49800000002,
+          'workflow_dispatch',
+          'failure',
+          '2026-12-16T15:00:00Z',
+        ),
+      ],
+    },
+    {},
+  )
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-16T16:00:00Z'),
+    row,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'The workflow E2E, the whole run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/49800000002',
+  ])
 })
 
 test('asks GitHub for the jobs of no run by hand that is older than a daily run that says something, however whole and green it is', () => {

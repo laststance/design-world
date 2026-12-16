@@ -381,7 +381,8 @@ const DAY_MS = 24 * 60 * 60 * 1000
  * @param gh - The GitHub command line.
  * @param workflow - The required workflow.
  * @param place - Where its runs that count stand: the branch `main`, or `main`'s head for a row the queue tests.
- * @returns Its newest runs at that place that the row counts, {@link RUNS_READ} at most for each trigger, newest first.
+ * @returns Its newest runs at that place that the row counts, {@link RUNS_READ} at most for each trigger, newest first;
+ * of two runs made in the same second, the later one by its id first, whatever trigger made it.
  * @throws When GitHub does not answer, knows no such workflow, or answers in another shape.
  *
  * @example
@@ -418,8 +419,11 @@ export function workflowRunsOf(
         ),
       ),
     )
-    .toSorted((first, second) =>
-      second.createdAt.localeCompare(first.createdAt),
+    .toSorted(
+      (first, second) =>
+        // A run's time has whole seconds, so two runs of one second stand by their ids, which GitHub gives in order
+        second.createdAt.localeCompare(first.createdAt) ||
+        second.databaseId - first.databaseId,
     )
 }
 
