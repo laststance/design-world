@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { swappedIn } from './page-swap.ts'
 import { islandShowsItsList } from './variants-show-more.ts'
 
 /** What the picture of the page that leaves holds, read as the router swaps the next page in. */
@@ -106,7 +107,7 @@ test('an entry of a few windows leaves as one picture of its whole column', asyn
   await page.evaluate(() => {
     document.querySelector<HTMLAnchorElement>('a[href="/variants"]')?.click()
   })
-  await expect(page).toHaveURL('/variants')
+  await swappedIn(page, '/variants')
   const picture = await leavingPictureOf(page)
 
   // Assert

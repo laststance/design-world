@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { entryStates } from './content-state.ts'
+import { swappedIn } from './page-swap.ts'
 import { recordedVariants } from './recorded-variants.ts'
 import { islandShowsItsList } from './variants-show-more.ts'
 
@@ -32,28 +33,6 @@ async function holdTheIsland(page: Page): Promise<() => void> {
   return (): void => {
     letTheIslandCome()
   }
-}
-
-/**
- * Waits until the router has swapped in the page of a path: the page's own mark of the page on screen (`data-page-path`,
- * which `page-moves-line.ts` writes once the swap has ended), bounded by the test's limit alone. The swap of the Variants
- * index's 635 tiles outran an `expect`'s 5 s on a loaded iPad runner (#1101), so no read waits for it by an `expect`.
- *
- * The tests of a move of the router call it before they read the page it brings.
- *
- * @param page - The browser's page.
- * @param path - The path of the page the router brings.
- *
- * @example
- * ```ts
- * await swappedIn(page, '/variants')
- * ```
- */
-async function swappedIn(page: Page, path: string): Promise<void> {
-  await page.waitForFunction(
-    (expected) => document.documentElement.dataset.pagePath === expected,
-    path,
-  )
 }
 
 /**
