@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import type { ReactElement } from 'react'
 
+import { countWords } from '../../../lib/count-words.ts'
 import {
   CONTROL_ROW,
   FIELD_LABEL,
@@ -99,7 +100,7 @@ function standingOf(
     return `${covered}: they are level.`
   }
   const ahead = percentB > percentA ? nameB : nameA
-  return `${covered}: ${ahead} is ${gap} points ahead.`
+  return `${covered}: ${ahead} is ${countWords(gap, 'point', 'points')} ahead.`
 }
 
 /**

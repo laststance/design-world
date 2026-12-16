@@ -28,7 +28,7 @@
   - paragraph: Four tracks, 38 minutes
   - paragraph: Hover held
   - heading "Travels with the window" [level=2]
-  - paragraph: "Move the window: both ornaments keep their place against its edges and travel with it."
+  - paragraph: "Move the window: both ornaments keep their place against its edges and travel with it. Here the strip keeps to its icons, so that the window it travels with stays whole."
   - group "Move the window":
     - text: Move the window
     - radio "Left"

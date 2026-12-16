@@ -1,3 +1,4 @@
+import { countWords } from '../../lib/count-words.ts'
 import { idForListKey } from '../shared/list-navigation.ts'
 
 /** One option of the cascader: a place in the made-up hierarchy of regions, areas and towns. */
@@ -357,7 +358,7 @@ function expandNode(
     ...state,
     trail,
     focusId: first.id,
-    message: `${node.label} opened, ${String(next?.nodes.length ?? 0)} places.`,
+    message: `${node.label} opened, ${countWords(next?.nodes.length ?? 0, 'place', 'places')}.`,
   }
 }
 
@@ -440,7 +441,7 @@ export function cascaderReducer(
         ...state,
         loadedIds: [...state.loadedIds, action.id],
         loadingId: null,
-        message: `${String(node?.arrivesLater?.length ?? 0)} places arrived in ${node?.label ?? 'the branch'}.`,
+        message: `${countWords(node?.arrivesLater?.length ?? 0, 'place', 'places')} arrived in ${node?.label ?? 'the branch'}.`,
       }
     }
   }

@@ -315,7 +315,7 @@ function settleRefresh(state: RefreshState): RefreshState {
     notices: [...batch, ...state.notices],
     newIds: batch.map((notice) => notice.id),
     nextBatch: state.nextBatch + 1,
-    announcement: `${String(batch.length)} new notices at the top.`,
+    announcement: `${String(batch.length)} new ${batch.length === 1 ? 'notice' : 'notices'} at the top.`,
   }
 }
 

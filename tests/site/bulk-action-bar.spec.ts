@@ -881,3 +881,109 @@ test(
     expect(order).toEqual(['Copy to…', 'Delete 1 pack', 'Clear selection'])
   },
 )
+
+test.describe(
+  'the sticky header with a mouse at 1280 px',
+  { tag: '@desktop' },
+  () => {
+    test.use({ viewport: { width: 1280, height: 800 } })
+
+    // protects=a reader with a mouse who meets the list's rows with no check box and reads the key (#1028); fails_when=the key names no state of a box out of sight while the rows hide theirs, or a row hides its box from the pointer or the keyboard; no_claim=the floating bar's key, which has its own test
+    test("hides a row's check box until the pointer or the keyboard is on the row, and its key names both looks (v1-dr-750)", async ({
+      page,
+    }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await openSpecimen(page, 'sticky-header')
+      const rows = page.locator('li[data-pack]')
+      const firstBox = rows.nth(0).locator('> div').first()
+      const secondBox = rows.nth(1).locator('> div').first()
+
+      // Act
+      const names = await page
+        .locator('section[aria-labelledby="states-heading"] h3')
+        .allTextContents()
+      await expect(firstBox).toHaveCSS('opacity', '0')
+      await rows.nth(0).hover()
+      await expect(firstBox).toHaveCSS('opacity', '1')
+      await page.mouse.move(0, 0)
+      await rows
+        .nth(1)
+        .getByRole('checkbox')
+        .evaluate((box) => {
+          box.focus()
+        })
+
+      // Assert
+      expect(names).toEqual(
+        expect.arrayContaining([
+          'Check box out of sight',
+          'Check box under the pointer',
+        ]),
+      )
+      await expect(firstBox).toHaveCSS('opacity', '0')
+      await expect(secondBox).toHaveCSS('opacity', '1')
+    })
+  },
+)
+
+test.describe('the sticky header with a finger', { tag: '@chromium' }, () => {
+  test.use(PHONE)
+
+  // protects=a finger, which has no hover, sees every row's box at rest (#1028); fails_when=a row hides its box on a touch screen; no_claim=the stage's window, which the phone's describe above reads
+  test("shows every row's check box at rest on a touch screen (v1-dr-750)", async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openSpecimen(page, 'sticky-header')
+
+    // Act
+    const opacities = await page
+      .locator('li[data-pack] > div:first-child')
+      .evaluateAll((cells) =>
+        cells.map((cell) => getComputedStyle(cell).opacity),
+      )
+
+    // Assert
+    expect(opacities.length).toBeGreaterThan(3)
+    expect(new Set(opacities)).toEqual(new Set(['1']))
+  })
+})
+
+// A laptop and a phone, where the key's column is narrowest
+for (const width of [1280, 390]) {
+  // protects=the key's picture of the ticked header matches the live header's one line with Clear (slice-dr-2); fails_when=the sample wraps to two rows or leaves Clear out; no_claim=the live header's own height, which the phone describe reads
+  test(`the sticky header's key draws its ticked header in one line of 58 px at most, its box and its three actions (Copy to…, Delete and Clear) as icons, at ${String(width)} px (slice-dr-2)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 900 })
+    await openSpecimen(page, 'sticky-header')
+    const sample = page
+      .locator('section[aria-labelledby="states-heading"] li')
+      .filter({
+        has: page.getByRole('heading', { name: 'Header while ticked' }),
+      })
+      .locator('[aria-hidden="true"] > div')
+
+    // Act
+    const parts = await sample.evaluate((row) =>
+      [...row.children].map((part) => {
+        const box = part.getBoundingClientRect()
+        return {
+          middle: Math.round(box.top + box.height / 2),
+          isIcon: part.querySelector('svg') !== null,
+        }
+      }),
+    )
+    const height = await sample.evaluate(
+      (row) => row.getBoundingClientRect().height,
+    )
+
+    // Assert
+    expect(new Set(parts.map(({ middle }) => middle)).size).toBe(1)
+    expect(parts.filter(({ isIcon }) => isIcon)).toHaveLength(4)
+    expect(height).toBeLessThanOrEqual(58)
+  })
+}

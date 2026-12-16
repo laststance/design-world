@@ -1,3 +1,5 @@
+import { countWords } from '../../lib/count-words.ts'
+
 /**
  * The rules of a results region that loads in chunks, with no DOM and no clock in them: which rows have arrived, whether
  * the region is marked busy, what a screen reader says about the region in each way of marking it (a row at a time, once
@@ -226,7 +228,10 @@ function finishAnnouncement(model: BusyModel): readonly string[] {
   const failure = model.outcome === 'fails' ? [FAILURE_LINE] : []
   // With the flag taken down the region is read once, as it stands
   if (model.marking === 'cleared') {
-    return [`${String(model.arrived)} results: ${names.join(', ')}`, ...failure]
+    return [
+      `${countWords(model.arrived, 'result', 'results')}: ${names.join(', ')}`,
+      ...failure,
+    ]
   }
   return failure
 }

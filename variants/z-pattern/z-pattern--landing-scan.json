@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-09",
-  "keptBecause": "A four-point sparse landing frame with toggles for the Z scan path and repeating zigzag feature rows, showing that the four anchors keep the corners of the Z on a narrow screen.",
+  "keptBecause": "A four-point sparse landing frame with toggles for the Z scan path and repeating zigzag feature rows, showing the four anchors at the corners of the Z, in the order of the path, in a narrow frame as in a wide one.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

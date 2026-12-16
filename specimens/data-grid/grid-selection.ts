@@ -1,3 +1,5 @@
+import { countWords } from '../../lib/count-words.ts'
+
 /**
  * Selecting rows: one by one with their check boxes, a range with Shift, all of the shown rows with the header's check
  * box, and the count the page shows. Each function is one change of the grid's state, as a plain function from a state
@@ -23,7 +25,7 @@ export function selectionSentence(state: GridState): string {
   // Words for none, and the count for the rest
   return state.selected.size === 0
     ? 'No rows selected.'
-    : `${String(state.selected.size)} of ${String(state.allIds.length)} rows selected.`
+    : `${String(state.selected.size)} of ${countWords(state.allIds.length, 'row', 'rows')} selected.`
 }
 
 /**

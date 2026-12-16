@@ -8,6 +8,13 @@ import type {
   ShiftState,
 } from './keyboard-layouts.ts'
 
+/** What the status line says when a layer key shows its set of keys: the layer's name, then "keys". */
+const LAYER_MESSAGES: Readonly<Record<Layer, string>> = {
+  letters: 'Letters keys.',
+  numbers: 'Numbers keys.',
+  symbols: 'Symbols keys.',
+}
+
 /** The text of every field of the card, by field. */
 type FieldValues = Readonly<Record<FieldId, string>>
 
@@ -336,7 +343,7 @@ function pressKey(
     return {
       ...pressed,
       layer: action.layer,
-      message: `${action.layer.charAt(0).toUpperCase()}${action.layer.slice(1)} keys.`,
+      message: LAYER_MESSAGES[action.layer],
     }
   }
   const outcome = returnOutcome(field, text)

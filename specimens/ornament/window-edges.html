@@ -84,7 +84,7 @@
         only, and the window keeps its whole width.
       </p>
       <div class="room">
-        <div class="across">
+        <div class="across leading">
           <div class="orn side" role="group" aria-label="Sections">
             <button type="button" class="ob">
               <svg
@@ -157,7 +157,7 @@
         to show its labels. The second drawing holds that state on.
       </p>
       <div class="room">
-        <div class="across">
+        <div class="across leading">
           <div
             inert
             class="orn side is-hover"
@@ -233,7 +233,8 @@
       <h2 class="state">Travels with the window</h2>
       <p class="note">
         Move the window: both ornaments keep their place against its edges and
-        travel with it.
+        travel with it. Here the strip keeps to its icons, so that the window it
+        travels with stays whole.
       </p>
       <fieldset class="opts">
         <legend>Move the window</legend>
@@ -824,6 +825,7 @@
   }
   .sp .ob .lab {
     display: block;
+    width: 3.5rem;
     max-width: 0;
     overflow: hidden;
     white-space: nowrap;
@@ -841,13 +843,13 @@
   }
   .sp .orn.side:focus-within .lab,
   .sp .orn.side.is-hover .lab {
-    max-width: 6rem;
+    max-width: 3.5rem;
     opacity: 1;
     translate: 0 0;
   }
   @media (hover: hover) {
     .sp .orn.side:hover .lab {
-      max-width: 6rem;
+      max-width: 3.5rem;
       opacity: 1;
       translate: 0 0;
     }
@@ -878,13 +880,60 @@
       background: transparent;
     }
   }
-  /* The strip of sections keeps the footprint of its icons (one 44px button, its 4px of padding and its border) beside
-     the window, and widens in front of the window's edge: a strip that took its labels' room from the window moved
-     the window, and the playback strip centred under it, 26 to 53px to the side when the focus left the strip for
-     Previous (DESIGN.md, "A press holds in every state of its specimen"; #657) */
+  /* The strip of sections beside its window. An ornament leaves its window whole (the entry's check 3): the strip that
+     took its labels' room from the window narrowed it by 53px (#1030), and one that widened in front of it covered its
+     edge. So on the leading edge the strip stands at the end of a column as wide as the strip with its labels (two
+     borders, two paddings, a button's two paddings, its icon, the gap and the label's one width), against the window,
+     and widens away from it into room the column keeps: the window keeps its width at rest and widened, and stands
+     clear of the strip. */
+  .sp .across.leading {
+    display: grid;
+    grid-template-columns:
+      calc(2 * 1px + 2 * 4px + 2 * 10px + 24px + 8px + 3.5rem)
+      minmax(0, 1fr);
+  }
+  .sp .across.leading .orn.side {
+    justify-self: end;
+  }
+  /* In a card under 17rem the gap gives up 6px, so that the window keeps the width of "Evening" */
+  @container (max-width: 17rem) {
+    .sp .across.leading {
+      gap: 8px;
+    }
+  }
+  /* The strip that travels with the window keeps the footprint of its icons beside it (two borders, two paddings, a
+     button's two paddings and its icon, with no gap for a label it does not show) and keeps to its icons: no room of
+     its card holds its labels beside a window that moves from side to side, and a strip that widened in front of the
+     window covered its edge (#1030). A strip that took its labels' room from the window moved the window, and the
+     playback strip centred under it, 26 to 53px to the side when the focus left the strip for Previous (DESIGN.md, "A
+     press holds in every state of its specimen"; #657). */
+  .sp .moves .orn.side .lab,
+  .sp .moves .orn.side:focus-within .lab {
+    max-width: 0;
+    opacity: 0;
+  }
+  @media (hover: hover) {
+    .sp .moves .orn.side:hover .lab {
+      max-width: 0;
+      opacity: 0;
+    }
+  }
+  .sp .moves .orn.side .ob {
+    gap: 0;
+  }
+  .sp .moves .orn.side:focus-within .ob {
+    justify-content: center;
+  }
+  @media (hover: hover) {
+    .sp .moves .orn.side:hover .ob {
+      justify-content: center;
+    }
+  }
   .sp .moves .assembly {
     display: grid;
-    grid-template-columns: calc(44px + 2 * 4px + 2 * 1px) minmax(0, 1fr);
+    grid-template-columns:
+      calc(2 * 1px + 2 * 4px + 2 * 10px + 24px)
+      minmax(0, 1fr);
     align-items: start;
     gap: 14px;
     width: 80%;
@@ -910,6 +959,21 @@
   }
   .sp .moves:has(#sp-or-right:checked) .assembly {
     translate: 12.5% 0;
+  }
+  /* In a card under 17rem the strip, the gap and the window with its bar need 208px, more than 80% of the room: the
+     assembly is 90% wide and 5% in, and travels a twentieth of its container, an eighteenth of itself, so that the
+     window stays inside the room at Left and Right (the review of the slice, slice-dr-1) */
+  @container (max-width: 17rem) {
+    .sp .moves .assembly {
+      width: 90%;
+      margin-left: 5%;
+    }
+    .sp .moves:has(#sp-or-left:checked) .assembly {
+      translate: calc(-100% / 18) 0;
+    }
+    .sp .moves:has(#sp-or-right:checked) .assembly {
+      translate: calc(100% / 18) 0;
+    }
   }
   .sp .hider:has(#sp-or-hide:checked) .orn {
     opacity: 0;

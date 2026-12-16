@@ -1,10 +1,9 @@
 - main:
   - heading "Small" [level=2]
-  - paragraph: "The base form: one row at 64 px. A navigation icon, a title that stops with an ellipsis, two actions and the overflow."
+  - paragraph: "The base form: one row at 64 px. A navigation icon, a title that stops with an ellipsis, two actions and the overflow. On a narrow phone the second action folds into the overflow, so that a short title stays whole."
   - button "Open menu"
   - paragraph: Inbox
   - button "Search"
-  - button "Notifications"
   - button "More options"
   - heading "Long title" [level=2]
   - paragraph: The small bar stays the same height and loses none of its icons, so a long title ends in an ellipsis where the room runs out.
@@ -32,14 +31,13 @@
   - button "More options"
   - text: "Large: 152 px, then 64 px"
   - heading "Three actions and the overflow" [level=2]
-  - paragraph: "As many as three actions stand in the bar. When the window is narrow the third one folds into the overflow, the one that has the least to lose: below 24rem the Delete action is not drawn here and would be in the overflow menu."
+  - paragraph: "As many as three actions stand in the bar. When the window is narrow the third one folds into the overflow, the one that has the least to lose: below 24rem the Delete action is not drawn here and would be in the overflow menu, and below 19.5rem Mark as favourite joins it."
   - button "Back, three actions"
   - paragraph: Photos
   - button "Share"
-  - button "Mark as favourite"
   - button "More options"
   - 'heading "Contextual: items selected" [level=2]'
-  - paragraph: Selecting an item replaces the bar. The leading icon becomes Cancel selection, the title counts, and the actions act on the selection.
+  - paragraph: Selecting an item replaces the bar. The leading icon becomes Cancel selection, the title counts, and the actions act on the selection. On a narrow phone Delete folds into the overflow, so that the count stays whole.
   - group "List is":
     - text: List is
     - radio "Browsing" [checked]
@@ -49,7 +47,6 @@
   - button "Open menu, files"
   - paragraph: Files
   - button "Search"
-  - button "Notifications"
   - button "More options"
   - heading "Action states" [level=2]
   - paragraph: "An action is a round 44 px target: hover lightens it, Tab draws a ring, a press darkens it, and an action with nothing to act on is off and takes no focus."
@@ -68,5 +65,4 @@
   - button "Open menu, overflow shown"
   - paragraph: Inbox
   - button "Search"
-  - button "Notifications"
   - button "More options"

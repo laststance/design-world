@@ -1640,6 +1640,29 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   the 60-30-10 specimen's "Rare, about 10" painted 3 to 5 percent of its small screen and "On half the screen" 68 (#968,
   `v1-vl-301`), so the rare accent's two parts grew to a tenth, each a share of its column's width, and the loud chip
   says "about 70". `tests/site/specimen-shares-and-hints.spec.ts` measures each choice at 342, 390, 768 and 1280px.
+- **Words that tell a reader what to do, or what a part draws, are true at the reader's width** (#1015, #1026). Where a
+  narrow window folds a control away or lays a part out otherwise, the words name what that window shows: the inset
+  bar's States line sent a phone's reader to Product, which a bar folded into Menu does not show (`v1-wd-803`; the line
+  now reads whether Menu shows, `isBarFolded` of `specimens/floating-navbar/InsetBar.tsx`), and the Z pattern's zigzag
+  line said the eye crosses from side to side where a phone stood the two rows in one column (`v1-vl-653`; the rows keep
+  their two sides at every width). Proof: `tests/site/floating-navbar.spec.ts` reads the line against the bar at 390
+  and 1280px, and `tests/site/scan-and-corner-specimens.spec.ts` the rows' sides against their line at 342 to 1280px.
+- **A part that leaves another whole keeps it whole in every state** (#1030). What tells an ornament from a toolbar is
+  that it leaves its window the whole width and covers none of it (the entry's check 3): the leading strip that widened
+  to show its labels took 53px from its window, at rest 208px and widened 155px at 1280px (`v1-dr-850`). The strip
+  stands at the end of a column as wide as the strip with its labels (each label one width, 3.5rem), against its window,
+  and widens away from it into room the column keeps; the strip that travels with a moving window keeps to its icons, as
+  no room of its card holds its labels beside the window, and the window it travels with stays inside its room at
+  every place (in a phone's stage it ran 16px past the room at Right: the assembly is 90% wide there and travels a
+  twentieth of its card). Proof: `tests/site/ornament-window.spec.ts` reads the window's width and the strip's overlap
+  at rest, under the pointer, with the focus and after a tap, the held copy against its own strip at rest, and the
+  travelling window 13px or more inside its room at Left, Centre and Right at 342 and 390px.
+- **A short title stands whole in a drawn bar, and only a sample whose subject is a long title ends in an ellipsis**
+  (#1029). In a phone's stage of 342px the drawn phone left the app bar's title 64px and cut "Inbox" to "Inb…", so the
+  base form looked like the Long title case (`v1-vl-750`). A drawn bar too narrow for a short title folds an action into
+  the overflow before it cuts the title, as a real bar does: under 19.5rem the app bar's second action folds, the open
+  overflow lists it, and the Long title's bar, whose subject is a bar that keeps all its icons, still cuts. Proof:
+  `tests/site/app-bar-titles.spec.ts` reads each title's drawn width against its own at 342 and 390px.
 - **A set of N equal items stands in a count of columns that divides N** (four contrast pairs: one row, two by two, or one
   column, never three and one).
 - **A disclosure shows whether it is open or closed by a drawn marker** (an inline SVG or a CSS-drawn chevron, never a
@@ -1721,7 +1744,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   positioning's heading "anchor() and anchor-size(): as wide as the field" stood "anchor-" over "size()" in the stage's
   342px (`v1-mi-202`, #955), where no `code` held it. `readBrokenFunctionNames` (`tests/site/specimen-fit.ts`) reads, at
   the same widths, every name of a CSS function written in words outside code (words joined by hyphens and a pair of
-  brackets) that breaks inside itself.
+  brackets) that breaks inside itself. A property or a value has no brackets, and no read of every page meets it: the
+  word break page's heading stood "word-break: break-" over "all chops every word" in the stage's 342px (`v1-mi-700`,
+  #1020), and its names of properties and values are marked whole and read by `tests/site/word-break-specimen.spec.ts`
+  at 342, 390, 768 and 1280px.
 - **A name of several words keeps them on one line** (the review of round 3: "CSS Color" over "4 method" in the colour
   gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
   them with no-break spaces (`&nbsp;`), in every sentence of the specimen that holds it, so that the line breaks before
@@ -2290,7 +2316,17 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   writes takes its noun from a counter style: the product listing's line said "1 products on this page" (`v1-dr-202`,
   #957), and `counter(shown, sp-product-noun)` writes "product" for 1, its one fixed symbol, and "products" for every
   other number, its fallback (`specimens/product-listing-page/catalog.html`; the line at 0, 1 and 2 in
-  `specimens/product-listing-page/catalog.test.ts`).
+  `specimens/product-listing-page/catalog.test.ts`). #957 swept the template strings by hand and left the counts that
+  JSX writes: infinite scroll's end said "1 items" and the property filter "1 replies" and "1 shares" (`v1-dr-852`,
+  `v1-mi-852`, #1032). `specimens/count-nouns.test.ts` holds the rule for every specimen: `valuesBeforeWords` of
+  `specimens/shown-words.ts` reads each value that a template, a JSX element's text or a style sheet's `counter()`
+  writes straight before words, and `specimens/count-nouns-scan.ts` names each one before a plural noun unless the
+  value is fixed (a constant, a number other than 1, a decimal), a condition above it parts one from many (the same
+  value equal or not to 1, over 1 or at most 1, under 2 or at least 2; "at least 1" parts nothing), or the word is a
+  verb of its list. A count takes its noun from `countWords` of `lib/count-words.ts`, the specimen's own noun function or
+  a counter style (the recurring event picker's saved line, `specimens/recurring-event/picker-mode.test.ts`). Its proofs
+  build a module and a style sheet wrong in one way each. It reads the noun straight after the count or after "more",
+  "new" or "other": a count with another word between ("3 unread messages") is beyond it, and no specimen writes one.
 - **A column of figures is set in a face with tabular digits, in cells of one fixed width.** The sort menu's sizes and
   ages (`pr245-mi-4`) were Albert Sans in cells that took the width of their own words, so that the digits of one row
   stood a character off those of the next (a spread of 19.5px at 342). They are Geist Mono at 12px (`font-mono`, which a
@@ -3098,6 +3134,19 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   only them: a state it does not have is not in the key (a page with no check box names no check-box state), and the key
   stands under the stage, not in a sentence (`tests/site/reading-progress.spec.ts`, `bulk-action-bar.spec.ts`,
   `mui-layouts-b.spec.ts`).
+- **A key names the look a part has at rest for each pointer, and a picture of the whole part draws the whole live part**
+  (#1022, #1028). The sticky header's rows hide a row's check box until a mouse is on the row, as the floating bar's do,
+  and its key drew the box at rest and named no box out of sight (`v1-dr-750`): it names "Check box out of sight" and
+  "Check box under the pointer" from the floating bar's own states (`HIDDEN_CHECK_BOX_STATES` of
+  `specimens/bulk-action-bar/pack-states.tsx`). The folding pill's held pills, whose words say "The whole pill", drew one
+  tool fewer than the live pill (`v1-vl-801`, `v1-dr-803`), and in a phone's stage the live pill's fold lay over Undo
+  (`v1-dr-800`): the pill holds five tools, which a phone's stage holds whole, and every held pill draws them. The
+  sticky header's "Header while ticked" drew the shared swapped row, on two lines with no Clear, where the live header
+  holds one line with Clear: it draws the header's one line as a phone shows it, its actions as icons. Proof:
+  `specimens/bulk-action-bar/pack-states.test.tsx` and `tests/site/bulk-action-bar.spec.ts` (the boxes with a mouse,
+  the keyboard and a finger, and the ticked sample's one line at 390 and 1280px); `tests/site/floating-toolbar.spec.ts`
+  reads every held pill's icons against the live pill's, and each live tool under its own centre at 342 and 390px
+  before and after a tap.
 - **A key shared by sibling variants draws each variant's own part, whole** (the review of #268, `pr268-dr-101`,
   `pr268-wd-101` and `pr268-wd-102`). The five image-well variants shared one list of samples, drawn for the two that
   have a well as wide as the page (the gallery and the quick change); the compact, preview and presets variants have a

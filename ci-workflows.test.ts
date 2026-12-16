@@ -3028,6 +3028,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@desktop',
       '@desktop',
       '@desktop',
+      '@desktop',
+      '@chromium',
     ],
     'buttons-specimens.spec.ts': Array.from({ length: 2 }, () => '@chromium'),
     'chart-reading.spec.ts': Array.from({ length: 2 }, () => '@chromium'),
@@ -3099,6 +3101,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'mui-tokens-pages.spec.ts': ['@chromium', '@chromium', '@chromium'],
     'native-controls.spec.ts': ['@desktop', '@desktop', '@desktop'],
     'node-graph.spec.ts': ['@desktop', '@chromium', '@chromium'],
+    'ornament-window.spec.ts': ['@desktop', '@desktop'],
     'page-tree-move.spec.ts': ['@desktop'],
     'page-change-work.spec.ts': ['@chromium', '@chromium'],
     'page-tree.spec.ts': [

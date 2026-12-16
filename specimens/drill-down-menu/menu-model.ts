@@ -1,3 +1,4 @@
+import { countWords } from '../../lib/count-words.ts'
 import { idForListKey } from '../shared/list-navigation.ts'
 
 /** One row of the menu: a made-up supply of an art shop, or a group of them. */
@@ -310,7 +311,7 @@ function activateItem(state: MenuState, item: MenuItem): MenuState {
     trail: [...state.trail, item.id],
     focusId: firstEnabledId(children),
     focusSerial: state.focusSerial + 1,
-    message: `${item.label}, ${String(children.length)} items.`,
+    message: `${item.label}, ${countWords(children.length, 'item', 'items')}.`,
   }
 }
 

@@ -265,6 +265,30 @@ test('a search that matches nothing says so and Clear search brings the notes ba
   expect(rowCount()).toBe(8)
 })
 
+test('a search that matches one note ends the list with "1 item", not "1 items"', async () => {
+  // Arrange
+  await drawSpecimen()
+  const search = container.querySelector<HTMLInputElement>(
+    'input[type="search"]',
+  )
+
+  // Act
+  act(() => {
+    const setValue = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value',
+    )?.set
+    setValue?.call(search, 'map 40')
+    search?.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+
+  // Assert
+  expect(rowCount()).toBe(1)
+  expect(container.querySelector('[data-state="end"]')?.textContent).toBe(
+    'You have reached the end: 1 item.',
+  )
+})
+
 test('after the fifth batch the list says the results end and the Load more button is gone', async () => {
   // Arrange
   await drawSpecimen()

@@ -3,7 +3,12 @@ import { expect, test } from 'vitest'
 import { EMPTY_FORM } from './filter-fields.ts'
 import { EMPTY_QUERY, readForm } from './filter-form.ts'
 import type { Query } from './filter-form.ts'
-import { highlightText, matchCountOf, searchPosts } from './match-posts.ts'
+import {
+  highlightText,
+  matchCountOf,
+  resultCountsLine,
+  searchPosts,
+} from './match-posts.ts'
 import { POSTS } from './posts.ts'
 import { parseQueryLine } from './query-line.ts'
 
@@ -305,4 +310,25 @@ test('a word with a regular-expression mark in it is searched for as written', (
 
   // Assert
   expect(matchCountOf(segments)).toBe(1)
+})
+
+test('the line under a result counts its replies, likes, shares and marked words with each noun in the singular at one', () => {
+  // Arrange
+  const none = { replies: 0, likes: 0, shares: 0 }
+  const one = { replies: 1, likes: 1, shares: 1 }
+  const two = { replies: 2, likes: 2, shares: 2 }
+
+  // Act
+  const lines = [
+    resultCountsLine(none, 0),
+    resultCountsLine(one, 1),
+    resultCountsLine(two, 2),
+  ]
+
+  // Assert
+  expect(lines).toEqual([
+    '0 replies · 0 likes · 0 shares',
+    '1 reply · 1 like · 1 share · 1 word marked',
+    '2 replies · 2 likes · 2 shares · 2 words marked',
+  ])
 })

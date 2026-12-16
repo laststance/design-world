@@ -209,23 +209,43 @@ const NAMED_STATES: readonly NamedState[] = [
   },
 ]
 
+/** The key's line while the bar holds its links in a row, Product's dropdown among them. */
+const WIDE_BAR_INTRO =
+  'The bar and the page above are the real thing. Scroll the page under the bar, point at Product or press it. Each look below is held still beside its name.'
+
 /**
- * The key of the bar's states, drawn under the article: each look held still beside its name and one sentence.
+ * The key's line while the bar has folded its links into Menu: it sends the reader to the controls that bar shows, and
+ * says that the looks below are those of a wider bar (#1026).
+ */
+const FOLDED_BAR_INTRO =
+  'The bar and the page above are the real thing. Scroll the page under the bar, or press Menu for its links. Each look below is held still beside its name, as a wider bar draws it with its links in a row.'
+
+/** What {@link StateKey} draws. */
+interface StateKeyProps {
+  /** Whether the bar above has folded its links into Menu, as it does where it is narrower than 46rem. */
+  readonly isBarFolded: boolean
+}
+
+/**
+ * The key of the bar's states, drawn under the article: each look held still beside its name and one sentence. Its line
+ * names the controls that the bar above shows at the reader's width: Product where the links stand in a row, Menu where
+ * the bar has folded them.
  *
- * The specimen renders it at the end of its page.
+ * The specimen renders it at the end of its page, and tells it whether its bar is folded.
  *
+ * @param props - Whether the bar above is folded.
  * @returns The key's section.
  *
  * @example
  * ```tsx
- * <StateKey />
+ * <StateKey isBarFolded={false} />
  * ```
  */
-export function StateKey(): ReactElement {
+export function StateKey({ isBarFolded }: StateKeyProps): ReactElement {
   return (
     <div className="mx-auto mt-16 w-full max-w-5xl px-4">
       <StateKeyList
-        intro="The bar and the page above are the real thing. Scroll the page under the bar, point at Product or press it. Each look below is held still beside its name."
+        intro={isBarFolded ? FOLDED_BAR_INTRO : WIDE_BAR_INTRO}
         states={NAMED_STATES}
       />
     </div>
