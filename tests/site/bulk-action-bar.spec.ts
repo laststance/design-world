@@ -917,15 +917,22 @@ async function pointsAcross(
 /** What the line above the list says while Delete asks about three packs, before an answer. */
 const ASKED_ABOUT_THREE = 'Delete 3 packs? Confirm or cancel.'
 
-// protects=a reader who knows the floating bulk action bar by its count, its actions and its cross in one bar (#1079); fails_when=the cross drops to a row of its own, or a row other than the first, at 342, 390, 768 or 1280 px, or moves when Delete asks, or a second press at the left edge, the centre or the right edge of where Delete stood confirms the delete; no_claim=the touch target, which the touch screen's test holds
+// protects=a reader who knows the floating bulk action bar by its count, its actions and its cross in one bar (#1079); fails_when=the cross drops to a row of its own, or a row other than the first, at 342, 390, 481 to 640, 768 or 1280 px, or moves when Delete asks, or a second press at the left edge, the centre or the right edge of where Delete stood confirms the delete or answers nothing (from 30rem to about 540 px the question's words pushed the cells to a second row); no_claim=the touch target, which the touch screen's test holds
 test.describe(
   "the floating bar's cross with a mouse",
   { tag: '@desktop' },
   () => {
-    // A phone's stage and a phone, where the bar has two rows, and a tablet and a laptop, where it has one
+    // A phone's stage and a phone, where the bar has two rows, the widths from 30rem where the question's note is wider than
+    // its room, and a tablet and a laptop, where the bar has one row
     for (const { width, beside } of [
       { width: 342, beside: 1 },
       { width: 390, beside: 1 },
+      { width: 481, beside: 3 },
+      { width: 500, beside: 3 },
+      { width: 520, beside: 3 },
+      { width: 560, beside: 3 },
+      { width: 600, beside: 3 },
+      { width: 640, beside: 3 },
       { width: 768, beside: 3 },
       { width: 1280, beside: 3 },
     ]) {
@@ -958,10 +965,10 @@ test.describe(
           ).toBeFocused()
           asking.push(await crossPlace(page))
           await page.mouse.click(point.x, point.y)
-          await expect(status).not.toHaveText(ASKED_ABOUT_THREE)
+          // React writes its answer to a press in the press's own event, so the line says it once the press is done
           const answer = await status.textContent()
           answers.push(answer)
-          // A press that confirmed the delete took the packs and their Delete away: nothing is left to ask again
+          // A press that took the packs away, or that answered nothing, leaves no Delete to ask again
           if (answer !== 'Delete cancelled.') {
             break
           }
