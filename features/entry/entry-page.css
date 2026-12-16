@@ -1454,3 +1454,12 @@
 :root[data-stage-switch] [data-blume-nav-tree] a[aria-current='page']::before {
   view-transition-name: none;
 }
+
+/* Each word of a definition joined by hyphens is a box of its own (Blume's lede, patched for #1103): it moves to the next
+   line whole, so that no line breaks a name such as prefers-reduced-motion at its hyphen, and a word wider than the line
+   still breaks inside its box. */
+#blume-content:has([data-entry-page]) article > h1 + p.text-lg .whole-word {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

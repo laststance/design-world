@@ -367,6 +367,87 @@ for (const width of [342, 390, 768, 1280]) {
   })
 }
 
+/** The entries whose definition holds a CSS name with a hyphen that a phone broke (#1103), with the name. */
+const DEFINITIONS_WITH_NAMES = [
+  ['/atlas/motion/reduced-motion', 'prefers-reduced-motion'],
+  ['/atlas/devices/dark-mode-system-setting', 'prefers-color-scheme'],
+  ['/atlas/devices/viewport-meta', 'device-width'],
+  ['/atlas/color/accent-color', 'accent-color'],
+  ['/atlas/accessibility/focus-visible', 'focus-visible'],
+  ['/atlas/color/outline-color', 'outline-color'],
+] as const
+
+/**
+ * Reads, in the page, every word joined by hyphens of the definition under the title that a line breaks inside, and how
+ * many such words the definition holds. It runs in the page, so it uses nothing outside itself.
+ *
+ * @returns The broken words, and the count of words joined by hyphens.
+ */
+function brokenWordsOfDefinition(): { broken: string[]; count: number } {
+  const lede = document.querySelector('#blume-content article > h1 + p.text-lg')
+  const walker = document.createTreeWalker(
+    lede ?? document.createElement('p'),
+    NodeFilter.SHOW_TEXT,
+  )
+  const broken: string[] = []
+  let count = 0
+  // Each text of the definition, and each word of it joined by hyphens
+  for (
+    let node = walker.nextNode();
+    node instanceof Text;
+    node = walker.nextNode()
+  ) {
+    // Each word joined by hyphens, measured alone
+    for (const word of node.data.matchAll(/[a-z0-9]+(?:-[a-z0-9]+)+/giu)) {
+      const range = document.createRange()
+      range.setStart(node, word.index)
+      range.setEnd(node, word.index + word[0].length)
+      const tops = new Set(
+        Array.from(range.getClientRects(), (box) => Math.round(box.top)),
+      )
+      count += 1
+      broken.push(...(tops.size > 1 ? [word[0]] : []))
+    }
+  }
+  return { broken, count }
+}
+
+// Each width of a phone, from the stage's window to the phone's own
+for (const width of [342, 360, 375, 390]) {
+  test(`at ${String(width)}px no word joined by hyphens of an entry's definition breaks at its hyphen, prefers-reduced-motion and the five other CSS names of #1103 included`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      hasTouch: true,
+      reducedMotion: 'reduce',
+    })
+    const page = await context.newPage()
+    const faults: string[] = []
+
+    // Act
+    // Each entry whose definition holds a name
+    for (const [address, name] of DEFINITIONS_WITH_NAMES) {
+      await page.goto(address)
+      await page.evaluate(async () => {
+        await document.fonts.ready
+      })
+      const { broken, count } = await page.evaluate(brokenWordsOfDefinition)
+      faults.push(
+        ...broken.map((word) => `${address}: "${word}" breaks inside`),
+        ...(count === 0
+          ? [`${address}: the definition holds no ${name} to read`]
+          : []),
+      )
+    }
+    await context.close()
+
+    // Assert
+    expect(faults).toEqual([])
+  })
+}
+
 test('a name with a hyphen in the page headline stays whole where it fits: "Hide-on-scroll" and "Aesthetic-usability" are not broken at their hyphen on a phone', async ({
   browser,
 }) => {
