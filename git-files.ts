@@ -5,8 +5,8 @@ import { devNull } from 'node:os'
  * Runs git in the project's folder with the owner's global ignore file left out, so that what git says is what this
  * project's own `.gitignore` says, on any machine.
  *
- * The root guard tests call it when they ask git what the project holds or ignores ({@link projectFiles} and the
- * ignore checks of `ignored-files.test.ts`).
+ * The root guard tests call it when they ask git what the project holds or ignores ({@link projectFiles} and
+ * `coderabbit.test.ts`).
  *
  * @param args - The git arguments, after the command's name.
  * @param folder - The folder git runs in; the working directory, which is the project's root, unless given.
