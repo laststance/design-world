@@ -71,7 +71,10 @@ export default function BillingBar(): ReactElement {
   )
   const period = periodOf(state.period)
   return (
-    <AppScreen>
+    // The list's bottom scroll padding is the stuck bar's own inset (0), not the document's 64px: Chromium and WebKit
+    // scrolled the pay button out of that padding on each Tab or press, and the list crept 8px under the bar (#1010,
+    // `DESIGN.md`, "A Tab stop lies whole inside the window"). No control of the list lies where the bar could cover it.
+    <AppScreen mainClassName="scroll-pb-0!">
       <div className="flex min-h-full flex-col">
         <div className={SHEET_CLASS}>
           <div className={BENEFITS_CLASS}>
