@@ -316,11 +316,12 @@ test('the setup wait starts a third full and creeps', async ({ page }) => {
   await page.goto('/specimens/progress-bar--setup-wait-with-tip')
   const bar = page.getByRole('progressbar', { name: 'Saving setup' })
   // React reveals the specimen from its Suspense boundary on a timer, which a held clock fires only as far as it is
-  // turned: a frame's 16 ms at a time until the bar shows, so that the wait has crept no further than its first tick
-  for (let frame = 0; frame < 60 && !(await bar.isVisible()); frame += 1) {
+  // turned: a frame's 16 ms at a time until the bar shows, so that the wait has crept no further than its first tick.
+  // The island's code comes on the wall's time, which no count of turns stands for, so only the test's limit bounds the
+  // loop (#1069)
+  while (!(await bar.isVisible())) {
     await turnThePageClock(page, 16)
   }
-  await expect(bar).toBeVisible()
 
   // Act
   const first = await bar.getAttribute('aria-valuenow')
