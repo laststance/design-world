@@ -554,6 +554,29 @@ test.describe('a press or typing on a picture of a state changes nothing in it (
     await expect(mixedY).toHaveAttribute('placeholder', 'Mixed')
   })
 
+  test("Enter on the site header's live skip link sends the next Tab past the Rest bar, as the held skip link's note says it moves the focus to the content", async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'site-header--states')
+    await pressTabToControl(page)
+    const firstStop = await focusedName(page)
+
+    // Act
+    await page.keyboard.press('Enter')
+    await pressTab(page)
+    const cellOfTheNextStop = await page.evaluate(
+      () =>
+        document.activeElement?.closest('section')?.querySelector('h2')
+          ?.textContent,
+    )
+
+    // Assert
+    expect(firstStop).toBe('Skip to content')
+    // The two held strips after the Rest bar take no stop, so the next live bar is the scrolled one
+    expect(cellOfTheNextStop).toBe('Scrolled shadow')
+  })
+
   test("a press on the spinner's Save invoice picture takes no focus", async ({
     page,
   }) => {
