@@ -2851,19 +2851,33 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   rest (the scrim's dialog, open on arrival) is held by a popover that is open when that state is not. An area that
   answers the same press but lies under another part at its centre (the scrim's dark area under its dialog) is a
   `<label>` of that button, not a second button: a button whose centre is covered is a control no press reaches there,
-  and `tests/site/opened-touch-targets.spec.ts` pressed it at its centre until its time ran out. A control drawn as a
-  button is never the label of a check box hidden with `.vh`, which takes Space and no Enter: a tag's, a token's and a
-  pill's cross, a toast's Dismiss, Follow, Like, Save, Copy, Pin note and a diff line's + took no Enter on fourteen
-  pages (#1039). A true toggle in a row keeps its check box in a row marked `data-roving` (the pill page's filter
-  pills). A Restore that brings back several items, and the Post comment and Cancel that clear a review's picked lines,
-  stay the form's `type="reset"`: a button opens or closes one popover, so the specimen host closes every
-  `popover="manual"` of a form with its fields on the form's reset (`closeStatesOnReset`, `specimens/reset-states.ts`).
-  Test: `specimens/check-box-buttons.test.ts` scans every static specimen (`lib/check-box-buttons-scan.ts`) and names
-  each label of a hidden check box drawn as a button by the classes of those fourteen pages (`btn`, `x`, `xb`, `xi`,
-  `add`, `act`, `again`) that stands in no roving row and no picture, proved on markup written wrong in each way;
-  `tests/site/focus-after-press.spec.ts` presses Enter on a cross, a Dismiss and a toggle button. The same control under
-  other classes (a toolbar's Bold, a menu button, a disclosure's triangle, a settings row) stands on fourteen more pages,
-  which #1063 makes buttons, reading "drawn as a button" without a list of classes.
+  and `tests/site/opened-touch-targets.spec.ts` pressed it at its centre until its time ran out. **Enter presses a
+  hidden box's label as Space does, whatever it draws.** A check box and a radio take Space and no Enter in every
+  engine, so a control drawn over one hidden with `.vh` took no Enter: a tag's, a token's and a pill's cross, a toast's
+  Dismiss, Follow, Like, Save, Copy, Pin note and a diff line's + on fourteen pages (#1039), and a toolbar's Bold, a
+  combo button's More save options, an outline's triangle, a settings row and a tour's Next on fourteen more (#1063).
+  The fourteen of #1039 became buttons first and stay buttons, and `specimens/check-box-buttons.test.ts` holds their
+  classes (`btn`, `x`, `xb`, `xi`, `add`, `act`, `again`) to it with `lib/check-box-buttons-scan.ts`. Every other
+  label, whatever it draws (a pick, a segment, a tab, a switch, a check item, a toggle, a disclosure, a row), answers
+  Enter by the specimen host: it presses a live check box or radio hidden with `.vh` on Enter once, as Space does, and
+  stops the key's own work, which in a form would send it (`pressHiddenBoxesOnEnter`, `specimens/hidden-box-enter.ts`).
+  A row marked `data-roving` answers Enter by its own rule (`walkRovingRows`), and a box drawn as itself keeps the
+  browser's keys. No entry's check and no specimen's words say that Enter does anything else to such a box: they say
+  what Space does (the check items' marks, the switch, the weekday squares, the toolbar). A Restore that brings back
+  several items, and the Post comment and Cancel that clear a review's picked lines, stay the form's `type="reset"`: a
+  button opens or closes one popover, so the host closes every `popover="manual"` of a form with its fields on the
+  form's reset (`closeStatesOnReset`, `specimens/reset-states.ts`). Tests: `specimens/hidden-box-enter.test.ts` and
+  `tests/site/hidden-box-enter.spec.ts` (Enter on one control of each kind, in Chromium, Firefox and WebKit), and
+  `tests/site/focus-after-press.spec.ts` (Enter on a cross, a Dismiss and a toggle button).
+- **A static specimen's form sends nothing.** A static specimen runs no script, so nothing answers a form's submit, and
+  a form with no `method` sends itself to its own address: Enter in the search field's live fields, and in the form
+  sections' "Request form with errors", loaded the specimen again at `?`, lost what was typed and dropped the focus to
+  the page's body (#1064, as #677 found on the token field). Every form of a static specimen says `method="dialog"`,
+  which sends nothing outside a dialog, so Enter in a field and a press of a button with no `type` keep the page, what
+  was typed and the focus; a reset still resets. A form whose `action` names a fragment of its own page stays as it is:
+  the full-screen sections' form moves to its next section on purpose. Tests: `specimen-rules.test.ts` reads every
+  form, proved on forms written wrong; `tests/site/static-forms.spec.ts` presses Enter in a live field of each form
+  that holds one, in Chromium, Firefox and WebKit, and reads the address, the field's value and the focus.
 - **A bar keeps what it says on a phone.** Under 640px a bar's controls stand together on one row, and the status line
   takes the row above and ends in an ellipsis: it is never hidden (`menu-bar-extra.spec.ts`).
 
