@@ -53,8 +53,9 @@ async function wordsUnderTheCard(page: Page): Promise<string[]> {
   })
 }
 
-// A phone's stage, a phone, a tablet and a laptop
-for (const width of [342, 390, 768, 1280]) {
+// The document of a phone's stage (310 px, where the card's words take more lines), a phone's stage, a phone, a tablet
+// and a laptop
+for (const width of [310, 342, 390, 768, 1280]) {
   test(`at ${String(width)} px the suggestion card lies over no state of the key when the page is scrolled to its end (#1087)`, async ({
     page,
   }) => {
