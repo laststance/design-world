@@ -728,7 +728,7 @@ test(
 )
 
 test(
-  'the measure of names of code names an ARIA attribute and a CSS name that a sentence breaks at a hyphen, also inside a folded disclosure, and passes the same names kept whole, a name in code, and an English word joined by hyphens that a line breaks (#1072)',
+  'the measure of names of code names an ARIA attribute and a CSS name that a sentence breaks at a hyphen, a pseudo-class written on an element among them, also inside a folded disclosure, and passes the same names kept whole, a name in code, and an English word joined by hyphens that a line breaks (#1072)',
   { tag: '@desktop' },
   async ({ page }) => {
     // Arrange
@@ -736,6 +736,7 @@ test(
     await page.setContent(`<body style="margin: 0; font: 16px sans-serif">
       <p style="width: 6ch">Says aria-sort now</p>
       <p style="width: 6ch">The keep-all value</p>
+      <p style="width: 9ch">Style button:focus-visible now</p>
       <p style="width: 6ch">Says <span style="white-space: nowrap">aria-sort</span> now</p>
       <p style="width: 6ch">Says <code style="font: inherit">aria-sort</code> now</p>
       <p style="width: 6ch">A full-width row</p>
@@ -755,6 +756,7 @@ test(
     expect(faults).toEqual([
       '"aria-sort" in p breaks inside a name of code',
       '"keep-all" in p breaks inside a name of code',
+      '":focus-visible" in p breaks inside a name of code',
       '"aria-expanded" in p breaks inside a name of code',
     ])
     // The disclosure is put back as it was

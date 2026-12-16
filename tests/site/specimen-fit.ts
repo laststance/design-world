@@ -1340,8 +1340,8 @@ export function readBrokenFunctionNames(): string[] {
 
 /**
  * Finds the words joined by hyphens that a text outside code writes and a line breaks inside, a selector's or an
- * at-rule's sign with it (`:focus-visible`), each with the element that holds it and the words of its block, which say
- * whether the word is a name of code there.
+ * at-rule's sign with it (`:focus-visible`, also on an element: `button:focus-visible`), each with the element that holds
+ * it and the words of its block, which say whether the word is a name of code there.
  *
  * @param node - A text node that a reader sees.
  * @returns One line for each broken word: a JSON object with the word, its element and its block's words.
@@ -1353,7 +1353,7 @@ function brokenHyphenatedWordsOf(node: Text): string[] {
   }
   return brokenWordsMatching(
     node,
-    /(?<![\w`/.#@:-])(?::{1,2}|@)?[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w-])/gu,
+    /(?:(?<=[\w\])])::?|(?<![\w`/.#@:-])(?::{1,2}|@)?)[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w-])/gu,
   ).map(({ word, holder }) =>
     JSON.stringify({
       word,

@@ -189,9 +189,13 @@ export function readCssNames(): CssNames {
   return namesOfThePackage
 }
 
-/** A word joined by hyphens that a sentence writes, which no path, address, file or id holds, with a selector's or an at-rule's sign. */
+/**
+ * A word joined by hyphens that a sentence writes, which no path, address, file or id holds, with a selector's or an
+ * at-rule's sign: alone (`:focus-visible`, `@font-face`) or written on an element (the `:focus-visible` of
+ * `button:focus-visible`).
+ */
 const WORD_WITH_HYPHENS =
-  /(?<![\w`/.#@:-])(?::{1,2}|@)?[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w-])/gu
+  /(?:(?<=[\w\])])::?|(?<![\w`/.#@:-])(?::{1,2}|@)?)[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w-])/gu
 
 /** A word joined by hyphens anywhere in a text, in code or a quotation as well: what tells that the text speaks of CSS. */
 const ANY_WORD_WITH_HYPHENS = /[a-z][a-z0-9]*(?:-[a-z0-9]+)+/gu
@@ -253,7 +257,8 @@ function isCssName(word: string, names: CssNames): boolean {
 
 /**
  * Lists the words of CSS that a run of a sentence writes as words: a property, a descriptor, a media feature, a keyword
- * of a value or a function's name, or a selector or an at-rule with its sign (`:focus-visible`), wherever it stands. A
+ * of a value or a function's name, or a selector or an at-rule with its sign (`:focus-visible`, also written on an
+ * element, as in `button:focus-visible`), wherever it stands. A
  * word that English writes too ({@link ENGLISH_TOO}) is one only where its sentence speaks of CSS: "a full-width row"
  * and "right-to-left text" are words, "the `text-transform` values uppercase and full-width" names CSS. A word that CSS
  * does not name ("signed-in") is never one, and neither is a name in a path, an address or a file.

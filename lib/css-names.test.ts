@@ -136,20 +136,26 @@ test('finds a property, a keyword and a function wherever a sentence writes them
   ])
 })
 
-test('finds a selector and an at-rule written with their sign, and leaves the same words with no sign', () => {
+test('finds a selector and an at-rule written with their sign, alone or on an element, and leaves the same words with no sign', () => {
   // Arrange
   const names = readCssNames()
   const signed = 'the :focus-visible rule and the @font-face rule'
+  const onAnElement = 'Style button:focus-visible with a ring.'
   const bare = 'the focus visible criterion and a font face'
 
   // Act
   const found = [
     cssNamesIn(signed, signed, names),
+    cssNamesIn(onAnElement, onAnElement, names),
     cssNamesIn(bare, bare, names),
   ]
 
   // Assert
-  expect(found).toEqual([[':focus-visible', '@font-face'], []])
+  expect(found).toEqual([
+    [':focus-visible', '@font-face'],
+    [':focus-visible'],
+    [],
+  ])
 })
 
 test('finds a word that English writes too only where its sentence speaks of CSS: it names a property or says CSS, a value, a keyword or a function', () => {
