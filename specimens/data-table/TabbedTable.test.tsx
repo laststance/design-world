@@ -145,3 +145,19 @@ test('adds a task at the end with the Add task button', async () => {
     'New task 1',
   )
 })
+
+test("pictures the header box's dash in the key as the header row draws it, beside the header's label TASK and under no row's name (#1090)", () => {
+  // Arrange
+  const state = Array.from(container.querySelectorAll('li')).find(
+    (item) =>
+      item.querySelector('h3')?.textContent === 'Header box, some ticked',
+  )
+
+  // Act
+  const picture = state?.querySelector('[aria-hidden="true"]')
+
+  // Assert
+  expect(picture?.textContent).toBe('Task')
+  expect(picture?.querySelector('svg')).not.toBeNull()
+  expect(picture?.querySelector('span.uppercase')?.textContent).toBe('Task')
+})
