@@ -239,6 +239,80 @@ test('a failed load shows the error with Try again, keeps the eight notes and lo
   expect(rowCount()).toBe(16)
 })
 
+test('a load of the last five notes of a search shows five placeholder rows, and the end and the status both say five while it loads and when it fails (#1099)', async () => {
+  // Arrange
+  await drawSpecimen()
+  const search = container.querySelector<HTMLInputElement>(
+    'input[type="search"]',
+  )
+  act(() => {
+    const setValue = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value',
+    )?.set
+    setValue?.call(search, '1')
+    search?.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  act(() => {
+    container
+      .querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[1]
+      ?.click()
+  })
+  const statusBefore = statusText()
+
+  // Act
+  press('Load more')
+  const loading = container.querySelector('[data-state="loading"]')
+  const whileLoading = {
+    words: loading?.querySelector('p')?.textContent,
+    placeholderRows: loading?.querySelectorAll(':scope > div').length,
+    status: statusText(),
+  }
+  wait(700)
+  const afterFailure = {
+    words: container.querySelector('[data-state="error"] p')?.textContent,
+    status: statusText(),
+  }
+  press('Try again')
+  const placeholderRowsOnRetry = container.querySelectorAll(
+    '[data-state="loading"] > div',
+  ).length
+  wait(700)
+
+  // Assert
+  expect(statusBefore).toBe('13 items match. 8 of 13 items shown.')
+  expect(whileLoading).toEqual({
+    words: 'Loading 5 more items…',
+    placeholderRows: 5,
+    status: 'Loading 5 more items.',
+  })
+  expect(afterFailure).toEqual({
+    words: 'The next 5 items did not load.',
+    status: 'The next 5 items did not load.',
+  })
+  expect(placeholderRowsOnRetry).toBe(5)
+  expect(rowCount()).toBe(13)
+  expect(statusText()).toBe(
+    '5 more items loaded. 13 of 13 items shown. That is the end of the results.',
+  )
+})
+
+test('a full load shows eight placeholder rows, one for each note it brings', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  press('Load more')
+
+  // Assert
+  expect(
+    container.querySelectorAll('[data-state="loading"] > div'),
+  ).toHaveLength(8)
+  expect(
+    container.querySelector('[data-state="loading"] p')?.textContent,
+  ).toBe('Loading 8 more items…')
+})
+
 test('a search that matches nothing says so and Clear search brings the notes back', async () => {
   // Arrange
   await drawSpecimen()

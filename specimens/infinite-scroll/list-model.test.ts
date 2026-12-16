@@ -2,10 +2,13 @@ import { expect, test } from 'vitest'
 
 import {
   endOfListSentence,
+  failedLoadSentence,
   hasMore,
   initialListState,
   listReducer,
+  loadingWords,
   matchesOf,
+  nextLoadCount,
   stateNameOf,
   visibleItems,
 } from './list-model.ts'
@@ -169,6 +172,84 @@ test('a search that matches one note says it in the singular: 1 item matches, 1 
   // Assert
   expect(matchesOf('map 40')).toHaveLength(1)
   expect(one.announcement).toBe('1 item matches. 1 of 1 item shown.')
+})
+
+test('a load of the last five notes of a search counts five while it loads, when it fails and once it is in (#1099)', () => {
+  // Arrange
+  const searched = run([{ type: 'query', query: '1' }])
+
+  // Act
+  const loading = listReducer(searched, { type: 'load', source: 'button' })
+  const failed = run(
+    [
+      { type: 'toggle-failure' },
+      { type: 'load', source: 'button' },
+      { type: 'settle' },
+    ],
+    searched,
+  )
+  const loaded = run(
+    [{ type: 'load', source: 'button' }, { type: 'settle' }],
+    searched,
+  )
+
+  // Assert
+  expect(searched.announcement).toBe('13 items match. 8 of 13 items shown.')
+  expect(nextLoadCount(searched)).toBe(5)
+  expect(loading.announcement).toBe('Loading 5 more items.')
+  expect(failed.announcement).toBe('The next 5 items did not load.')
+  expect(loaded.announcement).toBe(
+    '5 more items loaded. 13 of 13 items shown. That is the end of the results.',
+  )
+})
+
+test('a load of one last note says it in the singular while it loads, when it fails and once it is in', () => {
+  // Arrange
+  const loadOnce: readonly ListAction[] = [
+    { type: 'load', source: 'view' },
+    { type: 'settle' },
+  ]
+  const oneLeft = run([
+    { type: 'query', query: 'c' },
+    ...loadOnce,
+    ...loadOnce,
+  ])
+
+  // Act
+  const loading = listReducer(oneLeft, { type: 'load', source: 'view' })
+  const failed = run(
+    [{ type: 'toggle-failure' }, { type: 'load', source: 'view' }, { type: 'settle' }],
+    oneLeft,
+  )
+  const loaded = run(loadOnce, oneLeft)
+
+  // Assert
+  expect(visibleItems(oneLeft)).toHaveLength(24)
+  expect(nextLoadCount(oneLeft)).toBe(1)
+  expect(loading.announcement).toBe('Loading 1 more item.')
+  expect(failed.announcement).toBe('The next 1 item did not load.')
+  expect(loaded.announcement).toBe(
+    '1 more item loaded. 25 of 25 items shown. That is the end of the results.',
+  )
+})
+
+test('the words of a load and of a failed one name the count they are given, in the singular at one', () => {
+  // Arrange
+  // Act
+  const loading = [1, 5, 8].map(loadingWords)
+  const failed = [1, 5, 8].map(failedLoadSentence)
+
+  // Assert
+  expect(loading).toEqual([
+    'Loading 1 more item',
+    'Loading 5 more items',
+    'Loading 8 more items',
+  ])
+  expect(failed).toEqual([
+    'The next 1 item did not load.',
+    'The next 5 items did not load.',
+    'The next 8 items did not load.',
+  ])
 })
 
 test('the end of the list counts its notes with the noun in the singular at one: 0 items, 1 item, 2 items', () => {
