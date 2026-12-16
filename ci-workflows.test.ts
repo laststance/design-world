@@ -3154,6 +3154,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@desktop',
       '@chromium',
       '@desktop',
+      '@chromium',
+      '@desktop',
       '@desktop',
       '@desktop',
       '@desktop',
