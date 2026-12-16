@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { builtAddresses, pagesDealtOut } from './built-pages.ts'
@@ -81,12 +81,11 @@ function scanStuckBoxes(): StuckBoxScan {
     return { boxes: [], faults: [] }
   }
   const barFoot = bar.getBoundingClientRect().bottom
-  const isScrollport = (element: Element): boolean => {
-    const style = getComputedStyle(element)
-    return [style.overflowX, style.overflowY].some((overflow) =>
-      ['auto', 'scroll', 'hidden'].includes(overflow),
-    )
-  }
+  const isScrollport = (element: Element): boolean =>
+    [
+      getComputedStyle(element).overflowX,
+      getComputedStyle(element).overflowY,
+    ].some((overflow) => ['auto', 'scroll', 'hidden'].includes(overflow))
   const sticksToTheWindow = (element: Element): boolean => {
     // A box that sticks inside a box of its own (the page tree's names, the stage's fades) is no box of the frame
     for (
@@ -101,76 +100,79 @@ function scanStuckBoxes(): StuckBoxScan {
     }
     return true
   }
+  const isDrawnSticky = (box: Element, style: CSSStyleDeclaration): boolean =>
+    style.position === 'sticky' && box.getClientRects().length > 0
+  const sticksUnderTheBar = (box: Element): boolean =>
+    isDrawnSticky(box, getComputedStyle(box)) &&
+    Number.parseFloat(getComputedStyle(box).top) >= barFoot - 1 &&
+    sticksToTheWindow(box)
   const nameOf = (element: Element): string =>
     element.id === ''
       ? `${element.tagName.toLowerCase()}.${[...element.classList].slice(0, 2).join('.')}`
       : `${element.tagName.toLowerCase()}#${element.id}`
-  const boxes: string[] = []
-  const faults: string[] = []
-  // Every element whose computed style makes it stick
-  for (const box of document.querySelectorAll('body *')) {
-    const style = getComputedStyle(box)
-    const place = box.getBoundingClientRect()
-    const isStuckUnderTheBar =
-      style.position === 'sticky' &&
-      Number.parseFloat(style.top) >= barFoot - 1 &&
-      box.getClientRects().length > 0 &&
-      place.height > 0 &&
-      sticksToTheWindow(box)
-    // Only a box that sticks under the bar, drawn at this width, is held to the rule
-    if (!isStuckUnderTheBar) {
-      continue
-    }
-    const name = nameOf(box)
-    boxes.push(name)
-    const cut = style.clipPath.startsWith('inset(')
+  const cutOf = (style: CSSStyleDeclaration): number =>
+    style.clipPath.startsWith('inset(')
       ? Number.parseFloat(style.clipPath.slice('inset('.length))
       : 0
-    const drawnTop = place.top + cut
-    const isCutWhole = drawnTop >= place.bottom - 0.5
-    // A hidden box takes its links out of the Tab order and a focus on them falls to the page's body (#1065)
-    if (style.visibility === 'hidden') {
-      faults.push(`${name}: hidden, its links out of the Tab order`)
-    }
-    // No part of a box is drawn above the bar's foot, where it shows through the glass and takes no press (#883)
-    if (!isCutWhole && drawnTop < barFoot - 0.5) {
-      faults.push(
-        `${name}: drawn from ${String(Math.round(drawnTop))}px, behind a bar to ${String(Math.round(barFoot))}px`,
-      )
-    }
-    const links = [...box.querySelectorAll('a[href], button, summary')]
+  const isInside = (place: DOMRect, box: DOMRect): boolean =>
+    place.height > 0 &&
+    place.top >= box.top - 0.5 &&
+    place.bottom <= box.bottom + 0.5
+  // A link the box's own scroll keeps out of its box is not drawn by it
+  const linksOf = (box: Element): { text: string; place: DOMRect }[] =>
+    [...box.querySelectorAll('a[href], button, summary')]
       .map((link) => ({
         text: link.textContent.trim(),
         place: link.getBoundingClientRect(),
       }))
-      // A link the box's own scroll keeps out of its box is not drawn by it
-      .filter(
-        ({ place: linkPlace }) =>
-          linkPlace.height > 0 &&
-          linkPlace.top >= place.top - 0.5 &&
-          linkPlace.bottom <= place.bottom + 0.5,
-      )
+      .filter(({ place }) => isInside(place, box.getBoundingClientRect()))
+  const isARow = (links: readonly { place: DOMRect }[]): boolean =>
+    links.length > 1 &&
+    Math.max(...links.map(({ place }) => place.top)) -
+      Math.min(...links.map(({ place }) => place.top)) <
+      1
+  const faultsOf = (box: Element): string[] => {
+    const name = nameOf(box)
+    const style = getComputedStyle(box)
+    const place = box.getBoundingClientRect()
+    const cut = cutOf(style)
+    const drawnTop = place.top + cut
+    const isCutWhole = drawnTop >= place.bottom - 0.5
+    const links = linksOf(box)
+    // A hidden box takes its links out of the Tab order and a focus on them falls to the page's body (#1065)
+    const hidden =
+      style.visibility === 'hidden'
+        ? [`${name}: hidden, its links out of the Tab order`]
+        : []
+    // No part of a box is drawn above the bar's foot, where it shows through the glass and takes no press (#883)
+    const behind =
+      !isCutWhole && drawnTop < barFoot - 0.5
+        ? [
+            `${name}: drawn from ${String(Math.round(drawnTop))}px, behind a bar to ${String(Math.round(barFoot))}px`,
+          ]
+        : []
     // Each link is drawn whole or not at all: never its words cut by the cut's edge (#1067)
-    for (const { text, place: linkPlace } of links) {
-      // A link that the cut's edge crosses is drawn in part
-      if (
-        !isCutWhole &&
-        linkPlace.top < drawnTop - 0.5 &&
-        linkPlace.bottom > drawnTop + 0.5
-      ) {
-        faults.push(`${name}: "${text}" drawn in part`)
-      }
-    }
-    const tops = links.map(({ place: linkPlace }) => linkPlace.top)
-    const isARow = links.length > 1 && Math.max(...tops) - Math.min(...tops) < 1
-    // A row of links is there for the reader at the page's end, whole under the bar (#1067)
-    if (isARow && (cut > 0.5 || place.top < barFoot - 0.5)) {
-      faults.push(
-        `${name}: a row not whole under the bar, at ${String(Math.round(place.top))}..${String(Math.round(place.bottom))}px, ${String(Math.round(cut))}px cut`,
+    const inPart = links
+      .filter(
+        ({ place: link }) =>
+          !isCutWhole &&
+          link.top < drawnTop - 0.5 &&
+          link.bottom > drawnTop + 0.5,
       )
-    }
+      .map(({ text }) => `${name}: "${text}" drawn in part`)
+    // A row of links is there for the reader at the page's end, whole under the bar (#1067)
+    const notWhole =
+      isARow(links) && (cut > 0.5 || place.top < barFoot - 0.5)
+        ? [
+            `${name}: a row not whole under the bar, at ${String(Math.round(place.top))}..${String(Math.round(place.bottom))}px, ${String(Math.round(cut))}px cut`,
+          ]
+        : []
+    return [...hidden, ...behind, ...inPart, ...notWhole]
   }
-  return { boxes, faults }
+  const stuck = [...document.querySelectorAll('body *')].filter(
+    sticksUnderTheBar,
+  )
+  return { boxes: stuck.map(nameOf), faults: stuck.flatMap(faultsOf) }
 }
 
 /**
@@ -405,71 +407,30 @@ for (const address of COLUMN_PAGES) {
         await waitForArrivalToEnd(page)
         const firstLink = page.locator('[data-blume-toc] a[href]').first()
         const words = (await firstLink.textContent())?.trim() ?? ''
-        const focusAfter = async (
-          takeToTheEnd: () => Promise<void>,
-        ): Promise<string> => {
-          await page.evaluate(() => {
-            scrollTo({ top: 0, behavior: 'instant' })
-          })
-          await firstLink.focus()
-          await takeToTheEnd()
-          await expect
-            .poll(async () =>
-              page.evaluate(
-                () =>
-                  innerHeight + scrollY >=
-                  document.documentElement.scrollHeight - 1,
-              ),
-            )
-            .toBe(true)
-          return page.evaluate(() =>
-            document.activeElement === document.body
-              ? 'BODY'
-              : (document.activeElement?.textContent.trim() ?? 'nothing'),
-          )
-        }
 
         // Act
-        const afterEnd = await focusAfter(async () => {
-          await page.keyboard.press('End')
-        })
-        const afterPageDown = await focusAfter(async () => {
-          const isAtTheEnd = async (): Promise<boolean> =>
-            page.evaluate(
-              () =>
-                innerHeight + scrollY >=
-                document.documentElement.scrollHeight - 1,
-            )
-          const scrollAtRest = async (): Promise<number> =>
-            page.evaluate(async () => {
-              // The page's scroll stands still for two frames: a Page Down's smooth scroll has ended
-              for (let last = scrollY; ; last = scrollY) {
-                await new Promise((resolve) => requestAnimationFrame(resolve))
-                await new Promise((resolve) => requestAnimationFrame(resolve))
-                // A scroll that moved nothing over the two frames is at rest
-                if (scrollY === last) {
-                  return scrollY
-                }
-              }
-            })
-          // Page Down until the end, each held until the page moves: WebKit scrolls nothing for a key let go at once
-          for (let press = 0; press < 20; press += 1) {
-            const before = await scrollAtRest()
-            // The page at its end, once its scroll has come to rest, takes no more Page Down
-            if (await isAtTheEnd()) {
-              break
-            }
-            await page.keyboard.down('PageDown')
-            await expect
-              .poll(async () => page.evaluate(() => scrollY))
-              .not.toBe(before)
-            await page.keyboard.up('PageDown')
-          }
-        })
-        const afterWheel = await focusAfter(async () => {
-          await page.mouse.move(640, 400)
-          await page.mouse.wheel(0, 20_000)
-        })
+        const afterEnd = await focusAfterGoingToTheEnd(
+          page,
+          firstLink,
+          async () => {
+            await page.keyboard.press('End')
+          },
+        )
+        const afterPageDown = await focusAfterGoingToTheEnd(
+          page,
+          firstLink,
+          async () => {
+            await pageDownToTheEnd(page)
+          },
+        )
+        const afterWheel = await focusAfterGoingToTheEnd(
+          page,
+          firstLink,
+          async () => {
+            await page.mouse.move(640, 400)
+            await page.mouse.wheel(0, 20_000)
+          },
+        )
 
         // Assert
         expect([afterEnd, afterPageDown, afterWheel]).toEqual([
@@ -498,38 +459,18 @@ for (const address of COLUMN_PAGES) {
         await firstLink.focus()
         await page.keyboard.press('End')
         // The page scrolls smoothly to its end: the footer's link is pressed where it then stands
-        await expect
-          .poll(async () =>
-            page.evaluate(
-              () =>
-                innerHeight + scrollY >=
-                document.documentElement.scrollHeight - 1,
-            ),
-          )
-          .toBe(true)
-        const footerLink = page.locator('footer a[href]').first()
-        const box = await footerLink.boundingBox()
-        const x = (box?.x ?? 0) + (box?.width ?? 0) / 2
-        const y = (box?.y ?? 0) + (box?.height ?? 0) / 2
+        await expect.poll(async () => isAtThePageEnd(page)).toBe(true)
+        const point = await middleOfTheFirst(page, 'footer a[href]')
 
         // Act
-        const focusBeforeThePress = await page.evaluate(() =>
-          document.activeElement === document.body
-            ? 'BODY'
-            : (document.activeElement?.textContent.trim() ?? 'nothing'),
-        )
-        const pressedPart = await page.evaluate(
-          ([pointX, pointY]) => {
-            const link = document
-              .elementFromPoint(pointX ?? 0, pointY ?? 0)
-              ?.closest('a')
-            return link?.closest('footer')
-              ? 'a link of the footer'
-              : 'not the footer'
-          },
-          [x, y],
-        )
-        await page.mouse.move(x, y)
+        const focusBeforeThePress = await focusedWords(page)
+        const pressedPart = await page.evaluate(({ x, y }) => {
+          return (document.elementFromPoint(x, y)?.closest('footer a') ??
+            null) === null
+            ? 'not the footer'
+            : 'a link of the footer'
+        }, point)
+        await page.mouse.move(point.x, point.y)
         await page.mouse.down()
         await page.mouse.move(0, 0)
         await page.mouse.up()
@@ -737,44 +678,7 @@ for (const { width, height } of [
 
       // Act
       const reaches = async (): Promise<string> =>
-        page.evaluate(() => {
-          const column = document.querySelector('.decision-contents')
-          const focused = document.activeElement
-          const style = column === null ? null : getComputedStyle(column)
-          // A column with no cut clips nothing
-          if (
-            column === null ||
-            style === null ||
-            focused === null ||
-            !style.clipPath.startsWith('inset(')
-          ) {
-            return 'no cut'
-          }
-          const [top = 0, right = top, bottom = top, left = right] =
-            style.clipPath
-              .slice('inset('.length, -1)
-              .split(' ')
-              .map((value) => Number.parseFloat(value))
-          const box = column.getBoundingClientRect()
-          const link = focused.getBoundingClientRect()
-          const ring =
-            Number.parseFloat(getComputedStyle(focused).outlineWidth) +
-            Number.parseFloat(getComputedStyle(focused).outlineOffset)
-          const drawn = {
-            top: box.top + top,
-            right: box.right - right,
-            bottom: box.bottom - bottom,
-            left: box.left + left,
-          }
-          // "You are here" is a bar 12px left of the column, and the ring reaches past the link on every side
-          const isRingWhole =
-            link.top - ring >= drawn.top - 0.5 &&
-            link.right + ring <= drawn.right + 0.5 &&
-            link.bottom + ring <= drawn.bottom + 0.5 &&
-            link.left - ring >= drawn.left - 0.5
-          const isBarDrawn = box.left - 12 >= drawn.left - 0.5
-          return `ring ${isRingWhole ? 'whole' : 'cut'}, bar ${isBarDrawn ? 'drawn' : 'cut'}`
-        })
+        page.evaluate(ringAndBarOfTheFocus)
       // The cut answers the focus in the frame after it moves, keeping the focused link's ring
       await expect.poll(reaches).toBe('ring whole, bar drawn')
 
@@ -782,4 +686,168 @@ for (const { width, height } of [
       expect(await reaches()).toBe('ring whole, bar drawn')
     },
   )
+}
+
+/**
+ * Says whether the cut of the decision page's column keeps the focused link's ring whole and the bar of "you are here"
+ * drawn: both stand outside the column's box, the ring on every side of the link, the bar 12px left of the column. It
+ * runs in the page, so it uses nothing outside itself.
+ *
+ * @returns "ring whole, bar drawn", what is cut, or that the column holds no cut or the page no focus.
+ */
+function ringAndBarOfTheFocus(): string {
+  const insetsOf = (
+    clip: string,
+  ): { top: number; sides: number; bottom: number } | null => {
+    const [top, sides, bottom] = [...clip.matchAll(/-?[\d.]+px/gu)].map(
+      (length) => Number.parseFloat(length[0]),
+    )
+    return top === undefined || sides === undefined || bottom === undefined
+      ? null
+      : { top, sides, bottom }
+  }
+  const ringOf = (focused: Element): number =>
+    Number.parseFloat(getComputedStyle(focused).outlineWidth) +
+    Number.parseFloat(getComputedStyle(focused).outlineOffset)
+  const isRingInside = (
+    link: DOMRect,
+    ring: number,
+    drawn: { top: number; right: number; bottom: number; left: number },
+  ): boolean =>
+    link.top - ring >= drawn.top - 0.5 &&
+    link.right + ring <= drawn.right + 0.5 &&
+    link.bottom + ring <= drawn.bottom + 0.5 &&
+    link.left - ring >= drawn.left - 0.5
+  const verdictOf = (column: Element, focused: Element): string => {
+    const insets = insetsOf(getComputedStyle(column).clipPath)
+    // A column with no cut clips nothing
+    if (insets === null) {
+      return 'no cut'
+    }
+    const box = column.getBoundingClientRect()
+    const drawn = {
+      top: box.top + insets.top,
+      right: box.right - insets.sides,
+      bottom: box.bottom - insets.bottom,
+      left: box.left + insets.sides,
+    }
+    const isRingWhole = isRingInside(
+      focused.getBoundingClientRect(),
+      ringOf(focused),
+      drawn,
+    )
+    return `ring ${isRingWhole ? 'whole' : 'cut'}, bar ${box.left - 12 >= drawn.left - 0.5 ? 'drawn' : 'cut'}`
+  }
+  const column = document.querySelector('.decision-contents')
+  const focused = document.activeElement
+  return column === null || focused === null
+    ? 'no column or no focus'
+    : verdictOf(column, focused)
+}
+
+/**
+ * Says whether the page stands at its last scroll position.
+ *
+ * @param page - The browser's page.
+ * @returns Whether the window's foot is at the page's end.
+ */
+async function isAtThePageEnd(page: Page): Promise<boolean> {
+  return page.evaluate(
+    () => innerHeight + scrollY >= document.documentElement.scrollHeight - 1,
+  )
+}
+
+/**
+ * Waits for the page's scroll to stand still for two frames, a key's smooth scroll ended, and says where it stands.
+ *
+ * @param page - The browser's page.
+ * @returns The page's scroll at rest, in px.
+ */
+async function scrollAtRest(page: Page): Promise<number> {
+  return page.evaluate(async () => {
+    // Two frames at a time, until two frames have moved nothing
+    for (let last = scrollY; ; last = scrollY) {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      // A scroll that moved nothing over the two frames is at rest
+      if (scrollY === last) {
+        return scrollY
+      }
+    }
+  })
+}
+
+/**
+ * Takes the page to its end by Page Down, each key held until the page moves: WebKit scrolls nothing for a key let go
+ * at once, as Playwright's `press` lets it go.
+ *
+ * @param page - The browser's page.
+ */
+async function pageDownToTheEnd(page: Page): Promise<void> {
+  // As many Page Downs as the page has windows, and no more
+  for (let press = 0; press < 20; press += 1) {
+    const before = await scrollAtRest(page)
+    // The page at its end, once its scroll has come to rest, takes no more Page Down
+    if (await isAtThePageEnd(page)) {
+      return
+    }
+    await page.keyboard.down('PageDown')
+    await expect.poll(async () => page.evaluate(() => scrollY)).not.toBe(before)
+    await page.keyboard.up('PageDown')
+  }
+}
+
+/**
+ * Puts the focus on a link of the column with the page at its top, takes the page to its end the way given, and says
+ * where the focus is once the page stands there.
+ *
+ * @param page - The browser's page.
+ * @param link - The column's link to focus.
+ * @param goToTheEnd - How the reader takes the page to its end: End, Page Down, a wheel.
+ * @returns The focused element's words, or "BODY" when the page's body has the focus.
+ */
+async function focusAfterGoingToTheEnd(
+  page: Page,
+  link: Locator,
+  goToTheEnd: () => Promise<void>,
+): Promise<string> {
+  await page.evaluate(() => {
+    scrollTo({ top: 0, behavior: 'instant' })
+  })
+  await link.focus()
+  await goToTheEnd()
+  await expect.poll(async () => isAtThePageEnd(page)).toBe(true)
+  return focusedWords(page)
+}
+
+/**
+ * Says what has the focus, by its words.
+ *
+ * @param page - The browser's page.
+ * @returns The focused element's words, or "BODY" when the page's body has the focus.
+ */
+async function focusedWords(page: Page): Promise<string> {
+  return page.evaluate(() =>
+    document.activeElement === document.body
+      ? 'BODY'
+      : (document.activeElement?.textContent.trim() ?? 'nothing'),
+  )
+}
+
+/**
+ * Reads where the middle of the first element a selector names stands, for a press there.
+ *
+ * @param page - The browser's page.
+ * @param selector - The element's selector.
+ * @returns The middle of its box, in px from the top left of the window.
+ */
+async function middleOfTheFirst(
+  page: Page,
+  selector: string,
+): Promise<{ readonly x: number; readonly y: number }> {
+  return page.evaluate((query) => {
+    const place =
+      document.querySelector(query)?.getBoundingClientRect() ?? new DOMRect()
+    return { x: place.left + place.width / 2, y: place.top + place.height / 2 }
+  }, selector)
 }

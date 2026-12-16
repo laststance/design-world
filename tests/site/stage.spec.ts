@@ -1152,23 +1152,21 @@ async function tabsOutOfSightOnPage(
   page: Page,
 ): Promise<{ readonly before: number; readonly after: number }> {
   return page.evaluate(() => {
-    const list = document.querySelector('[role="tablist"]')
-    const boxes = [...(list?.querySelectorAll('[role="tab"]') ?? [])].map(
-      (tab) => tab.getBoundingClientRect(),
-    )
-    const track = list?.getBoundingClientRect()
-    const trackLeft = track?.left ?? 0
-    const trackRight = track?.right ?? 0
-    const stepBefore = document
-      .querySelector('[data-tab-step="before"]')
-      ?.getBoundingClientRect()
-    const stepAfter = document
-      .querySelector('[data-tab-step="after"]')
-      ?.getBoundingClientRect()
-    const isCutBefore = boxes.some((box) => box.left < trackLeft - 1)
-    const isCutAfter = boxes.some((box) => box.right > trackRight + 1)
-    const clearLeft = isCutBefore ? (stepBefore?.right ?? trackLeft) : trackLeft
-    const clearRight = isCutAfter ? (stepAfter?.left ?? trackRight) : trackRight
+    const boxOf = (selector: string): DOMRect =>
+      document.querySelector(selector)?.getBoundingClientRect() ?? new DOMRect()
+    const boxes = [
+      ...document.querySelectorAll('[role="tablist"] [role="tab"]'),
+    ].map((tab) => tab.getBoundingClientRect())
+    const track = boxOf('[role="tablist"]')
+    const isCutBefore = boxes.some((box) => box.left < track.left - 1)
+    const isCutAfter = boxes.some((box) => box.right > track.right + 1)
+    // Where a step stands, its own box covers the tabs under it
+    const clearLeft = isCutBefore
+      ? boxOf('[data-tab-step="before"]').right
+      : track.left
+    const clearRight = isCutAfter
+      ? boxOf('[data-tab-step="after"]').left
+      : track.right
     return {
       before: boxes.filter((box) => box.left < clearLeft - 1).length,
       after: boxes.filter((box) => box.right > clearRight + 1).length,

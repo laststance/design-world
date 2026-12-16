@@ -191,10 +191,86 @@ function focusedLineOf(
   }
   const place = focused.getBoundingClientRect()
   const style = browserWindow.getComputedStyle(focused)
-  const ring =
-    (Number.parseFloat(style.outlineWidth) || 0) +
-    Math.max(0, Number.parseFloat(style.outlineOffset) || 0)
+  const ring = pxOf(style.outlineWidth) + Math.max(0, pxOf(style.outlineOffset))
   return { top: place.top, bottom: place.bottom, ring }
+}
+
+/**
+ * Reads a length of a computed style in px, a missing one as 0.
+ *
+ * @param length - The computed value, such as `8px`.
+ * @returns The length, in px.
+ */
+function pxOf(length: string): number {
+  return Number.parseFloat(length) || 0
+}
+
+/**
+ * Measures the room a row of links lacks at its container's end, from where the row and its container stand now
+ * ({@link roomOf}); a row that does not stick at the window's width lacks none.
+ *
+ * {@link giveRowsTheirRoom} calls it for each row.
+ *
+ * @param browserWindow - The window whose page holds the row.
+ * @param row - The row.
+ * @param container - The row's container, which takes the room.
+ * @returns The room the container is to have, in px.
+ */
+function roomOfRow(
+  browserWindow: Window,
+  row: HTMLElement,
+  container: HTMLElement,
+): number {
+  // A row that is static or undrawn at this width is pushed by nothing
+  if (!sticks(browserWindow, row)) {
+    return 0
+  }
+  const page = browserWindow.document
+  const containerStyle = browserWindow.getComputedStyle(container)
+  return roomOf({
+    barFoot: barFootOf(page),
+    rowHeight: row.getBoundingClientRect().height,
+    rowMarginBottom: pxOf(browserWindow.getComputedStyle(row).marginBottom),
+    containerContentBottom:
+      container.getBoundingClientRect().bottom -
+      pxOf(containerStyle.paddingBottom) -
+      pxOf(containerStyle.borderBottomWidth),
+    currentRoom: pxOf(container.style.getPropertyValue('--stuck-room')),
+    scrollToEnd: Math.max(
+      0,
+      page.documentElement.scrollHeight -
+        browserWindow.innerHeight -
+        browserWindow.scrollY,
+    ),
+  })
+}
+
+/**
+ * Writes a container's room where it changed: the mark and the length (`theme.css` lays them out), or neither for no room.
+ *
+ * {@link giveRowsTheirRoom} calls it for each row's container.
+ *
+ * @param container - The container.
+ * @param room - The room it is to have, in px.
+ * @returns Whether the room changed.
+ */
+function writeRoom(container: HTMLElement, room: number): boolean {
+  // Only a change is written, so that a frame that moves nothing lays nothing out again
+  if (
+    Math.abs(room - pxOf(container.style.getPropertyValue('--stuck-room'))) <
+    PLACE_TOLERANCE_PX / 2
+  ) {
+    return false
+  }
+  // A container with no room lacking keeps neither the mark nor the length
+  if (room === 0) {
+    container.removeAttribute(ROOM_MARK)
+    container.style.removeProperty('--stuck-room')
+    return true
+  }
+  container.setAttribute(ROOM_MARK, '')
+  container.style.setProperty('--stuck-room', `${String(room)}px`)
+  return true
 }
 
 /**
@@ -209,54 +285,21 @@ function focusedLineOf(
  * @returns Whether a container's room changed, which moves the rows: the boxes are judged once more in the next frame.
  */
 function giveRowsTheirRoom(browserWindow: Window): boolean {
-  const page = browserWindow.document
-  const barFoot = barFootOf(page)
-  const scrollToEnd = Math.max(
-    0,
-    page.documentElement.scrollHeight -
-      browserWindow.innerHeight -
-      browserWindow.scrollY,
-  )
   let hasChanged = false
   // Each row of links the page holds, of which a width may leave some static or undrawn
-  for (const row of page.querySelectorAll<HTMLElement>(STUCK_ROWS)) {
+  for (const row of browserWindow.document.querySelectorAll<HTMLElement>(
+    STUCK_ROWS,
+  )) {
     const container = row.parentElement
     // A row that is its container's last part could only be given room inside itself, which would make it taller
     if (container === null || container.lastElementChild === row) {
       continue
     }
-    const currentRoom =
-      Number.parseFloat(container.style.getPropertyValue('--stuck-room')) || 0
-    const containerStyle = browserWindow.getComputedStyle(container)
-    const room = sticks(browserWindow, row)
-      ? roomOf({
-          barFoot,
-          rowHeight: row.getBoundingClientRect().height,
-          rowMarginBottom:
-            Number.parseFloat(
-              browserWindow.getComputedStyle(row).marginBottom,
-            ) || 0,
-          containerContentBottom:
-            container.getBoundingClientRect().bottom -
-            (Number.parseFloat(containerStyle.paddingBottom) || 0) -
-            (Number.parseFloat(containerStyle.borderBottomWidth) || 0),
-          currentRoom,
-          scrollToEnd,
-        })
-      : 0
-    // Only a change is written, so that a frame that moves nothing lays nothing out again
-    if (Math.abs(room - currentRoom) < PLACE_TOLERANCE_PX / 2) {
-      continue
-    }
-    hasChanged = true
-    // A container with no room lacking keeps neither the mark nor the length
-    if (room === 0) {
-      container.removeAttribute(ROOM_MARK)
-      container.style.removeProperty('--stuck-room')
-      continue
-    }
-    container.setAttribute(ROOM_MARK, '')
-    container.style.setProperty('--stuck-room', `${String(room)}px`)
+    const hasRoomChanged = writeRoom(
+      container,
+      roomOfRow(browserWindow, row, container),
+    )
+    hasChanged = hasChanged || hasRoomChanged
   }
   return hasChanged
 }
