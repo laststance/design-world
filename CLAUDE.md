@@ -477,9 +477,11 @@ What the agents take from it:
   and `/plan-design-review` where their rule holds); `/pstack:poteto-mode` implements it (the Skill tool does not run
   it: read its `SKILL.md` in the `pstack` plugin and follow it); the reviews of the local build (`/design-review` when the
   branch changes what a page shows, which `pnpm qa:plan` says, `/devex-review`, `/open-code-review-delegate` in one fresh
-  subagent, `/qa`); `/gstack-ship` opens the pull request, which closes the issue (`Closes #n`); `coderabbit-resolver`
-  answers the bot. Then: merge, the closing of every finding, and a version's round and gate. A fix for a review finding
-  follows the same steps, and its issue names the finding's id. The procedure lives there, not here.
+  subagent, `/qa`, and last the CodeRabbit CLI on the branch's commits, `coderabbit review`, in the branch's worktree,
+  with an included review and never `--use-credits`); `/gstack-ship` opens the pull request, which closes the issue
+  (`Closes #n`). The CodeRabbit bot reviews no pull request on its own (`.coderabbit.yaml`). Then: merge, the closing of
+  every finding, and a version's round and gate. A fix for a review finding follows the same steps, and its issue names
+  the finding's id. The procedure lives there, not here.
 - Every review reads a local build of the commit, never the deployed site (the owner, 2026-12-15: the bill for the
   deployed site's CDN passed 40 dollars). A merge to `main` is the production deploy, and nothing judges the deployed
   pages after it: a pull request's reviews run before its merge, a version's round opens a local build of its commit,
