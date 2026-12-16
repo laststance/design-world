@@ -164,6 +164,27 @@ time out instead of taking its token.
   window leaves; the sidebar and the contents column are as high as their words and no higher than the window under the
   bar. Blume gave each the window's height under the bar, which put the footer under it, one footer below the fold, on
   every short page (`/changelog`: 865px in a window of 800).
+- **A stuck list stands whole or is gone whole.** A list of the page's own parts that says where the reader is and
+  sticks under the top bar inside a container that ends before the page does stands whole under the bar or is gone
+  whole, never part behind it: Blume's contents column ("On this page", its aside from 1280px, on every documentation
+  page with headings: About, For agents, the Galleries page and the Licence; on an area index the aside holds the page's
+  actions alone), the decision page's column from 64rem and the band of its row below ("The decision page"). Each sticks
+  inside a container above the footer, and where the footer is taller than the window below the list, the container's
+  end comes up into the list's place before the page ends and pushed it up behind the bar, its title and first links
+  faint through the glass and deaf to a press there: Blume's column stood at -191px on About and -151px on For agents at
+  1280 by 720px under a bar of 0..64px, in the three engines (#1011, the reviews' `v1-wd-600`). One module,
+  `components/stuck-contents.ts`, installed by the top bar's script on every page, judges every such list once a frame
+  while the page scrolls, at a change of the window's size and when the router brings a page (no observer of the page's
+  sizes, which the stage of a decision page forbids, "The stage"): a list more than a pixel above the place it sticks to
+  is `data-stuck-contents="gone"`, one in its place `"whole"` (a mark of the module's own name, so that no other part's
+  state is hidden by its rule), and `theme.css` hides the first whole (`visibility: hidden`, so its links leave the Tab
+  order and take no press), fading it out over `--dur-leave` and back over `--dur-answer` under `no-preference`, at once
+  under `reduce`. A new list of that kind joins the module's selector and nothing else.
+  `tests/site/contents-column-at-the-end.spec.ts` reads Blume's column at the end of every page of the build that draws
+  it and the decision page's column at the end of each decision, at 1024 by 768, 1280 by 720 and 1280 by 900px (gone
+  only when pushed up, never hidden in its place), and each column whole again back in the page, with motion and
+  without; `components/stuck-contents.test.ts` holds the judgment. The page tree, the site's navigation, is no such
+  list: at the page's end it leaves with its page (#991).
 
 ## The page tree
 
@@ -775,12 +796,10 @@ gone whole, never part behind it: it sticks inside the reading part, and on a ph
 (the pager and the site's footer, 760px at 390px) is taller than the window below the band, so the part's end comes up
 into the band's place before the page ends and pushed the band up behind the bar, its pills faint through the glass
 and, in WebKit, deaf to a tap (#883, the reviews' `pr848-wd-102`, `pr848-mi-101`: 10..84px under a bar of 0..64px). While
-the part's end pushes it up, the band is gone (`data-gone`, set by `decision-contents.ts` on each frame the page
-scrolls; it fades out over `--dur-leave` and back over `--dur-answer` under `no-preference`, at once under `reduce`),
+the part's end pushes it up, the band is gone (`data-stuck-contents`, by the rule of every stuck list, "The frame"),
 and the foot takes the presses. `tests/site/scrollspy-row-at-the-end.spec.ts` reads the band against the bar at the
 page's end at 342, 390 and 768px, with motion and without, and presses each pill where the band last stands whole. The
-rule holds for a list of the page's own parts that says where the reader is and sticks under the top bar inside a
-container that ends before the page does: the decision page's row and its column "On this page" from 64rem. The column
+rule holds for the decision page's row and its column "On this page" from 64rem. The column
 sticks 24px under the bar inside the reading part, the page's foot is taller than the window below it, and at the
 page's end it stood at -93px under a bar of 0..64px at 1280px in the three engines, its title and first links under the
 glass (#981, the reviews' `v1-mi-403`). It carries the same mark and is gone whole while the part's end pushes it up
@@ -1947,7 +1966,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   during and after the fill, and what lies under it keeps one distance from the title at 342, 390 and 1280px. The rows still
   to come are drawn as still bars that every reader sees, and pulse only under `no-preference`; a box that holds nothing yet says
   in words, inside it, what it is. Words that say where the list stands ("below") agree with where the line stands. Proof:
-  `tests/site/status-specimens.spec.ts`.
+  `tests/site/status-specimens.spec.ts`. What comes is laid out from the start, unseen until it comes, and each placeholder
+  stands in the box of what it stands for, so that it is that size whatever the words wrap to; a list that a press
+  lengthens keeps one room and scrolls in it, its newest row in view, its edge cutting a row in half and, where no row
+  takes the focus, itself a Tab stop while it scrolls, so that the keyboard brings the older rows back. Five ways to
+  wait's skeleton screen grew 12px when its placeholders came and 44px (110px in WebKit) when the rows replaced them,
+  revealing nested content 61px and a new task 43px, each moving what lay under it (#1036). Proof:
+  `tests/site/five-ways-to-wait-presses.spec.ts`, which reads every card's height and every control's place at each
+  change of the piece's markup, a held clock turned a tick at a time.
 - **A token never breaks inside, a colour specimen's picture carries its own key, and a card grid leaves no empty half
   row.** A hex value, a role or token name, a degree and a step number keep one line (`white-space: nowrap`), never
   `overflow-wrap: anywhere` on a cell; the specimen's spec reads the client rects of every word at 342, 390, 768 and 1280px and
@@ -1972,7 +1998,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   control, never above it, so that the button just pressed is still in its window: each card of Five ways to wait has
   its Start, and the optimistic card its Add a task, under its name and above the picture, the words and the list that a
   press changes, where the words and the picture of a run took the Start 12 to 61px from under the finger and a new task
-  took Add a task 43 to 68px (#975, `tests/site/five-ways-to-wait-presses.spec.ts`). A form whose press shows an error
+  took Add a task 43 to 68px (#975, `tests/site/five-ways-to-wait-presses.spec.ts`). A control whose words carry a count
+  that other presses change keeps the room of the widest count it can show, unseen in the cell of its words, its digits
+  tabular, so that its width never changes: the Variants index's Origin pills lost a digit at a press on Platform and
+  slid the Platform pills on their line 18 to 55px, Web off the pointer (#1037, `tests/site/variants-index.spec.ts`). A form whose press shows an error
   for a box (the providers dialog's Log in) reserves each box's error line before it comes: one line of 20px (`DIALOG_ERROR_ROOM_CLASS`; the two sentences are
   short enough for one line at 320px, and the room takes the place of the boxes' margin so that the dialog still fits a
   576px window); a single answer's message (the OK of `one-thing-per-page`) stands under the button's row, never between
@@ -2813,7 +2842,11 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
 - **Hover stands under `@media (hover: hover)`, and a press state differs from hover.**
 - **A static specimen that must answer a press with no script** uses a `<button popovertarget>` that opens a hidden
   `popover="manual"` element and reads `:popover-open` through `:has()`: it answers a mouse, a finger, Enter and Space
-  (a hidden check box answers no Enter).
+  (a hidden check box answers no Enter, and a label of a shown one is no Tab stop: #1016, #1018). A state that stands at
+  rest (the scrim's dialog, open on arrival) is held by a popover that is open when that state is not. An area that
+  answers the same press but lies under another part at its centre (the scrim's dark area under its dialog) is a
+  `<label>` of that button, not a second button: a button whose centre is covered is a control no press reaches there,
+  and `tests/site/opened-touch-targets.spec.ts` pressed it at its centre until its time ran out.
 - **A bar keeps what it says on a phone.** Under 640px a bar's controls stand together on one row, and the status line
   takes the row above and ends in an ellipsis: it is never hidden (`menu-bar-extra.spec.ts`).
 
@@ -4002,9 +4035,28 @@ no list of exceptions kept in a test.
   inside any held class and inside any `aria-hidden` box (a key's sample too). **A held row is a picture whole:** a row
   that copies a live row beside it to hold one option's state on ("Tab to the first row for the real ring; the second
   row holds it on") is `inert` itself, its other options with it, since a press on one of them changes what the row
-  holds (Small stayed ringed while Medium was chosen; the review of version 1, `v1-vl-104`, #944). Test:
-  `specimen-rules.test.ts` names each live control of a row whose children have the shape of a sibling row's, proved on
-  a page built wrong for it.
+  holds (Small stayed ringed while Medium was chosen; the review of version 1, `v1-vl-104`, #944). **So is a held frame
+  whose live original stands in another cell, and the card of a held field:** a strip or a row that copies a live one
+  anywhere on the page holds no live part either (the site header's two held strips kept every link but the held one
+  live, so a Tab drew a second ring beside the held one, #1031; the tabs' Pressed row chose Billing while Activity stayed
+  pressed, #1033; six more pages, #1035), and a field held in its focus pictures its card whole, the list of recent
+  searches or suggestions the focus brings with it (seven live rows answered nothing, #1014). `inert` stands on the
+  strip, the row or the form. A live sample that a cell sends the reader to ("the first card for the real ring") stands
+  in a row of its own, which copies no held state. Test: `specimen-rules.test.ts` names each live control of a held
+  frame, every element round a held copy that has the tag and the children's shape of an element that holds a live
+  control and no held copy, anywhere on the page, and of the form of a held field, proved on a held strip, a held row
+  and a held field's card built wrong, and on two cells that each hold a live button beside its held copy, which pass.
+  **A frame that pictures a state is a picture whole, or its controls act** (#1024): a frame that draws a state the
+  reader cannot reach there (an open window, an open panel, a failed comment, a reply box) is `inert`, and
+  `aria-hidden` where it draws an open surface, and its note says it is a picture and where the live one is; a control
+  that stays live does what its words say, and no note names a key or a press that does nothing. The corner chat
+  launcher's frames, the comment thread's and the menu bar extra's panels held live buttons that answered nothing, and
+  a note said Escape closed a window that no key closed. The live one is a popover where the thing opens something: the
+  menu bar extra's Rest icon opens its panel in the room its dashed placeholder keeps, so nothing under the card moves
+  (#1023), and the corner launcher opens its window in its frame. Words that name a way in name the keys that work: the
+  overflow fold and the notch island open on a hover, a press, Enter and Space, never on the focus alone, and say so
+  (#1025). Test: `tests/site/held-pictures.spec.ts` holds the whole Tab walk of each page and presses each live control
+  that took a dead one's place.
 - **Every control answers a mouse.** With a mouse, each operable control of a specimen (a button, a summary, a link
   with an address, a tab, a menu item, an option, a switch, an interactive grid header, row, cell or tree item, and the
   label that draws a check box or a radio) shows
@@ -4045,6 +4097,14 @@ no list of exceptions kept in a test.
   (`HELD_HOVER_CLASS`) to measure it the same way; a held press whose specimen holds no hover for it has nothing to be
   measured against. Proof: `tests/site/specimen-feedback.spec.ts` builds a live and a held press drawn on rest's look and
   on the hover's, and finds the two on rest's.
+- **A part of a picture that invites a drag selects no words in any engine** (#1012). `user-select: none` keeps Blink
+  and Gecko from starting a selection in an element, but not WebKit, which starts one there unless the element drags:
+  a drag from the window's title bar (`window--states`) down into its rows selected "Invoice 1041 Paid Invoice 1042" in
+  Safari, and one that ended below the window selected on into the next card. A part a reader would drag (a title bar,
+  a grip) takes `-webkit-user-drag: element` beside `user-select: none`, and its drag image is drawn clear
+  (`:-webkit-drag { opacity: 0 }`), so that the drag shows nothing and selects nothing; Firefox has neither and selects
+  nothing. The page's own words outside the picture stay selectable. Measured in Chromium, Firefox and WebKit at 1280
+  and 390px by `tests/site/window-states.spec.ts`.
 - **A concept's specimen is operated, and a drawn control works or is a picture** (the audit of version 1, issue
   #530). Every entry has a specimen that a reader operates with a mouse, the keyboard and a finger (`PRODUCT_GOAL.md`:
   "見本は mouse、keyboard、touch で操作できる"). Forty entries had only drawings (Ascender, Cap height, Em and the colour
@@ -4061,12 +4121,15 @@ no list of exceptions kept in a test.
   that takes the focus, no hover, no press and no button's fill (Product page's wireframe draws its "Add to cart" region
   with the dashed edge of every region; Picture in picture's cross is part of the drawn player, and the switch's "Closed
   with its cross" is its press). A drawn button beside one that works works too, and an answer does what its words say:
-  the scrim's sample dialog drew a red Delete that took no press beside a Cancel that closed it (#950: Delete is a label
-  of the dialog's box now, as Cancel is), and Modal's Confirmation said the file moves to the bin while its Delete only
+  the scrim's sample dialog drew a red Delete that took no press beside a Cancel that closed it (#950; both are buttons of
+  the dialog's popover now, #1016), and Modal's Confirmation said the file moves to the bin while its Delete only
   closed the dialog, six files still listed (#949: the file leaves the list, its room kept, the count follows and a line
   under the list offers Undo; `tests/site/scrim-dialog.spec.ts`, `tests/site/specimens.spec.ts`). A static view's one
   main button works with no script as "A static specimen that must answer a press with no script" says, a `<button popovertarget>` that toggles a hidden `popover="manual"` element (a hidden check box, tried first,
-  took no Enter: CodeRabbit's review of #1001): open, the view shows what the action brings in the room of what it
+  took no Enter: CodeRabbit's review of #1001; a control drawn as a button is never a label of a check box, since a
+  label of a shown box is no Tab stop and a hidden box takes Space and no Enter: the scrim's Cancel and Delete, which no
+  key reached, #1016, and the live upload, which Enter did not start, #1018, `tests/site/scrim-dialog.spec.ts`,
+  `tests/site/visibility-of-system-status-specimens.spec.ts`): open, the view shows what the action brings in the room of what it
   showed, which it keeps (one grid cell, the face not shown `visibility: hidden`, read by `:has([popover]:popover-open)`),
   the button's words for both states share one cell, and a second press brings the first state back; a field whose
   word a script would change is `readonly` (the empty state's four views, whose buttons and search field answered
@@ -4698,14 +4761,28 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   cut. It fades its edge while more lies past it, and the fade is gone at the end; a column the keyboard brings in from
   that edge stops clear of the fade, so that the focus ring is never under the fade (the review of #564, `pr564-dr-103`:
   in the stage's 1024px window the edge cut the data grid's Shelf column after its heading and its values, "A-01", and
-  Note lay behind it, in three engines). A grid pins its first column only where the scroller holds, beside the pinned
-  columns, each other column whole clear of the fade (and the last whole at the end): on a phone the pinned select box
-  and Item took 216px of 308 or 356px, no column fitted between them and the fade, and a cell the keys brought in lay half
-  under Item (#783) or, before, half under the fade (#684, `pr604-dr-101`). There the first column scrolls with the rest
-  and the switch "Pin first column" keeps the reader's choice, unpressable, until a wider window. Test:
-  `tests/site/data-grid.spec.ts` reads the fade at 1024px and at 390px, at rest, scrolled to the end and with a cell
-  brought in by the keyboard, and each cell the keyboard brings in at 342 and 390px, whole between the pinned columns and
-  the fade.
+  Note lay behind it, in three engines). A grid keeps its first column pinned at every width, as a data grid's check says
+  it does on a 390px screen, and each other column stands whole beside the pinned ones, clear of the fade (and the last
+  whole at the end): on a phone the pinned select box and Item took 216px of 308 or 356px, no column fitted between them
+  and the fade, and a cell the keys brought in lay half under Item (#783) or, before, half under the fade (#684,
+  `pr604-dr-101`). #783 let the first column scroll away there, and the switch "Pin first column" stood greyed out with no
+  word, so a reader who came for the frozen column never saw it on a phone (#1021, `v1-vl-800`). The grid narrows its
+  columns instead, so that the scroller holds each one whole beside the pinned ones (`columnLayoutOf` of
+  `specimens/data-grid/grid-geometry.ts`): the pinned first column gives up what the widest column between it and the
+  last needs at its own width, down to the narrowest a column may be (96px), and each column that scrolls narrows to the
+  room left beside the pinned ones and the fade (the last to that room and the fade's). The state holds only the widths
+  the reader set (`readerWidths`), so a column the reader resized keeps the reader's width, a resize of a column that
+  scrolls moves no other (a dragged edge keeps up with the pointer; the pinned first column the reader widens narrows
+  the columns to its right to the room it leaves), and a resize starts from the width drawn. Only a column the reader
+  widened past that room, or a first column widened until it leaves no room for the narrowest column, makes the pin wait, which keeps the reader's choice and comes back, pressed, once the column is
+  narrowed into the room again; the status panel says why beside the selection count ("Pin first column waits until
+  Category fits beside Item."), in room the panel already holds, so the grid does not move under a dragging finger. A
+  control that cannot be pressed says why in words, before or as it turns off: the Columns list says "One column always
+  stays shown." whenever it is open. Test: `tests/site/data-grid.spec.ts` reads the fade at 1024px and at 390px, at rest,
+  scrolled to the end and with a cell brought in by the keyboard, each cell the keyboard brings in at 342 and 390px, whole
+  between the pinned columns and the fade, the first column and the header in place under a sideways scroll at 342 and
+  390px, the waiting pin's sentence with the grid where it was and the pin back once the column is narrowed, and the
+  Columns list's sentence and height.
 - **A specimen's own sentences and labels write the straight marks** (the visual scan of production, finding
   `v1-scan-S04-14`, and v1 review `v1-dr-8`). `DW3102` judges the pages and the variants' files and `site-marks.test.ts` the chrome's code, and a
   specimen is none of them: 45 files wrote "No results for “invoce”", "window’s title bar", "Archive project “Brand

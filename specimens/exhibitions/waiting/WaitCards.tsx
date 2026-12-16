@@ -1,5 +1,11 @@
-import { useOptimistic, useState, useTransition } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import {
+  useEffect,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from 'react'
+import type { ReactElement, ReactNode, RefObject } from 'react'
 
 import { CheckMark } from '../shared/CheckMark.tsx'
 import { PANEL, PILL, SENTENCE } from '../shared/class-names.ts'
@@ -28,6 +34,14 @@ const ORDER_ROWS = [
 /** The tasks the optimistic card starts with. */
 const FIRST_TASKS = ['Water the plants', 'Back up the notes']
 
+/**
+ * The room of the optimistic card's list, which never grows: three rows of 40px (16px of padding and a line of 24px) with
+ * the 8px under each, and half a fourth row. A save that worked lengthens the list, and a list that grew moved every card
+ * under it 43px (#1036); a longer list scrolls in its room instead, its newest task in view, and its edge cuts a row in
+ * half, which says that more of the list lies past it.
+ */
+const TASK_LIST_ROOM = 'h-[164px]'
+
 /** The stages of the card that reveals nested content: how far along the wait is when each part is ready. */
 const STAGES = [
   { part: 'title', readyAt: 0.25 },
@@ -38,8 +52,11 @@ const STAGES = [
 /** The id of one part of the page that the card reveals. */
 type PartId = (typeof STAGES)[number]['part']
 
-/** A placeholder bar: a grey block in the shape of a line of text. It stands still where motion is not welcome. */
-const BAR = 'h-3 rounded bg-[var(--line-2)] motion-safe:animate-pulse'
+/** A placeholder bar: a grey block in the shape of a line of text. */
+const BAR = 'h-3 rounded bg-[var(--line-2)]'
+
+/** What a placeholder does while it shows: it pulses, and stands still where motion is not welcome. */
+const PULSE = 'motion-safe:animate-pulse'
 
 /** One value for each phase of a wait. */
 interface ByPhase<Value> {
@@ -91,7 +108,8 @@ interface WaitCardProps {
 /**
  * The frame of one card: the name, what starts the wait, the picture of the wait, where the wait is in words, and when
  * this way to wait fits. What starts the wait stands above all that the wait brings, so that a press moves nothing under
- * the finger: the words and the picture of a run change their height, and a new task lengthens the list (#975).
+ * the finger (#975), and the picture and the words keep one height through the run, so that nothing under the card
+ * moves either (#1036).
  *
  * @param props - The card's words and its picture.
  * @returns The card.
@@ -311,58 +329,61 @@ export function ProgressBarCard({ durationMs }: TimedCardProps): ReactElement {
 }
 
 /**
- * The grey placeholders of the skeleton screen: one for each row that is coming, in the shape of the row.
+ * The list a skeleton screen stands in for, in every phase of the wait: before it, the list's room with a line that says
+ * what goes there; while it lasts, a grey placeholder in each row's own box; once it is over, the rows. Each row is laid
+ * out in every phase, unseen until it comes, so that a placeholder is the size of the row it stands for, whatever the
+ * row's words wrap to, and the list is as tall before, during and after the wait: the skeleton card grew 12px when its
+ * placeholders came and 44px (110px in WebKit) when the rows replaced them, and moved what lay under it (#1036).
  *
- * @returns The placeholders, hidden from assistive technology.
+ * @param props - Where the wait is.
+ * @returns The list, the placeholders and the rows hidden from assistive technology until the rows come.
  *
  * @example
  * ```tsx
- * <SkeletonRows />
+ * <OrderList phase="waiting" />
  * ```
  */
-function SkeletonRows(): ReactElement {
+function OrderList({ phase }: { readonly phase: WaitPhase }): ReactElement {
   return (
-    <div aria-hidden="true" className="space-y-3">
-      {ORDER_ROWS.map((row) => (
-        <div className="flex gap-3" key={row.title}>
-          <div className="size-10 rounded-lg bg-[var(--line-2)] motion-safe:animate-pulse" />
-          <div className="flex-1 space-y-2 pt-1">
-            <div className={`${BAR} w-3/4`} />
-            <div className={`${BAR} w-1/2`} />
-          </div>
-        </div>
-      ))}
+    <div className="grid">
+      {/* Before the wait the list's room says what goes there */}
+      {phase === 'idle' && (
+        <p className={`${SENTENCE} [grid-area:1/1]`}>The orders go here.</p>
+      )}
+      <ul
+        className={`space-y-3 [grid-area:1/1] ${phase === 'idle' ? 'invisible' : ''}`}
+      >
+        {ORDER_ROWS.map((row) => (
+          <li className="flex gap-3" key={row.title}>
+            <span
+              aria-hidden="true"
+              className={`size-10 shrink-0 rounded-lg ${byPhase(phase, {
+                idle: '',
+                waiting: `bg-[var(--line-2)] ${PULSE}`,
+                done: 'bg-[var(--s4)]',
+              })}`}
+            />
+            <div className="relative min-w-0 flex-1 text-[16px] leading-snug">
+              {/* Lines of their own that are no paragraphs: the article's margins of a paragraph would part a row's two lines */}
+              <div className={phase === 'done' ? '' : 'invisible'}>
+                <span className="block text-[var(--fg)]">{row.title}</span>
+                <span className="block text-[var(--fg-2)]">{row.detail}</span>
+              </div>
+              {/* While the wait lasts, the bars stand in the box of the row's words */}
+              {phase === 'waiting' && (
+                <div
+                  aria-hidden="true"
+                  className={`absolute inset-0 space-y-2 pt-1 ${PULSE}`}
+                >
+                  <div className={`${BAR} w-3/4`} />
+                  <div className={`${BAR} w-1/2`} />
+                </div>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
-  )
-}
-
-/**
- * The rows that replace the placeholders once the wait is over.
- *
- * @returns The rows.
- *
- * @example
- * ```tsx
- * <OrderRows />
- * ```
- */
-function OrderRows(): ReactElement {
-  return (
-    <ul className="space-y-3">
-      {ORDER_ROWS.map((row) => (
-        <li className="flex gap-3" key={row.title}>
-          <span
-            aria-hidden="true"
-            className="size-10 shrink-0 rounded-lg bg-[var(--s4)]"
-          />
-          <span className="text-[16px] leading-snug text-[var(--fg)]">
-            {row.title}
-            <br />
-            <span className="text-[var(--fg-2)]">{row.detail}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
   )
 }
 
@@ -392,11 +413,7 @@ export function SkeletonCard({ durationMs }: TimedCardProps): ReactElement {
       sentences={Object.values(SKELETON_SAYS)}
       status={byPhase(phase, SKELETON_SAYS)}
     >
-      {byPhase(phase, {
-        idle: <p className={SENTENCE}>The orders go here.</p>,
-        waiting: <SkeletonRows />,
-        done: <OrderRows />,
-      })}
+      <OrderList phase={phase} />
     </WaitCard>
   )
 }
@@ -423,13 +440,47 @@ interface Task {
 function TaskRow({ task }: { readonly task: Task }): ReactElement {
   return (
     <li
-      className={`flex items-center justify-between gap-3 rounded-lg bg-[var(--s3)] px-3 py-2 text-[16px] ${task.isPending ? 'text-[var(--fg-3)]' : 'text-[var(--fg)]'}`}
+      className={`flex items-center justify-between gap-3 rounded-lg bg-[var(--s3)] px-3 py-2 text-[16px] leading-6 ${task.isPending ? 'text-[var(--fg-3)]' : 'text-[var(--fg)]'}`}
       data-pending={task.isPending}
     >
       <span>{task.title}</span>
       {task.isPending && <span className="text-[14px]">Saving…</span>}
     </li>
   )
+}
+
+/**
+ * Keeps a list that scrolls in a room of its own on its newest row: each time a row comes or goes the list shows its
+ * end, where a new row stands, and says whether it holds more than its room, so that the optimistic card's list can take
+ * the keyboard's focus while it scrolls (no row of it takes the focus, and WebKit makes no box that scrolls a Tab stop).
+ *
+ * {@link OptimisticCard} calls it for its list of tasks.
+ *
+ * @param rowCount - How many rows the list shows.
+ * @returns The list's ref, and whether the list holds more than its room.
+ *
+ * @example
+ * ```tsx
+ * const { list, isScrolling } = useNewestRowInView(tasks.length)
+ * ```
+ */
+function useNewestRowInView(rowCount: number): {
+  readonly list: RefObject<HTMLUListElement | null>
+  readonly isScrolling: boolean
+} {
+  const list = useRef<HTMLUListElement>(null)
+  const [isScrolling, setIsScrolling] = useState(false)
+  // A row that comes or goes changes the list's end and whether it scrolls
+  useEffect(() => {
+    const box = list.current
+    // The list is not in the page yet: nothing to scroll
+    if (box === null) {
+      return
+    }
+    box.scrollTo({ top: box.scrollHeight })
+    setIsScrolling(box.scrollHeight > box.clientHeight)
+  }, [rowCount])
+  return { list, isScrolling }
 }
 
 /**
@@ -459,6 +510,7 @@ export function OptimisticCard({ durationMs }: TimedCardProps): ReactElement {
   )
   const nextNumber = savedTasks.length + 1
   const pendingTask = shownTasks.find((task) => task.isPending)
+  const { list, isScrolling } = useNewestRowInView(shownTasks.length)
 
   /** Adds a task: the list shows it at once, then the made-up save answers after the wait length. */
   function addTask(): void {
@@ -524,7 +576,12 @@ export function OptimisticCard({ durationMs }: TimedCardProps): ReactElement {
           : `Saving ${pendingTask.title}. The list already shows it.`
       }
     >
-      <ul className="space-y-2">
+      {/* A Tab stop while it scrolls, in every engine, so that the keyboard's arrows bring the older tasks back */}
+      <ul
+        className={`${TASK_LIST_ROOM} space-y-2 overflow-y-auto`}
+        ref={list}
+        tabIndex={isScrolling ? 0 : undefined}
+      >
         {shownTasks.map((task) => (
           <TaskRow key={task.title} task={task} />
         ))}
@@ -533,86 +590,125 @@ export function OptimisticCard({ durationMs }: TimedCardProps): ReactElement {
   )
 }
 
+/** What one part of the revealed page shows: nothing before the wait, its placeholder until its time, then itself. */
+type PartShows = 'nothing' | 'placeholder' | 'part'
+
 /**
  * One part of the page that the last card reveals: what it shows once it is ready, and the placeholder that holds its
- * place until then.
+ * place until then. Both stand in one cell, laid out in every phase and seen only in their own, so that the part is as
+ * tall with its placeholder as with itself and as tall before the wait (revealing nested content grew 61px in its run,
+ * #1036). What a part shows is lines and no paragraph or list, whose margins in the article would stand the part's words
+ * below the top of the cell where its placeholder stands.
  *
- * @param props - Whether the part is ready, and what stands in each case.
+ * @param props - What the part shows now, and what stands in each case.
  * @returns The part.
  *
  * @example
  * ```tsx
- * <RevealPart isReady={false} placeholder={<div />} ready={<p>Title</p>} />
+ * <RevealPart placeholder={<div />} ready={<p>Title</p>} shows="placeholder" />
  * ```
  */
 function RevealPart({
-  isReady,
+  shows,
   ready,
   placeholder,
 }: {
-  readonly isReady: boolean
+  readonly shows: PartShows
   readonly ready: ReactNode
   readonly placeholder: ReactNode
-}): ReactNode {
-  return isReady ? ready : placeholder
+}): ReactElement {
+  return (
+    <div className="grid">
+      <div className={`[grid-area:1/1] ${shows === 'part' ? '' : 'invisible'}`}>
+        {ready}
+      </div>
+      <div
+        aria-hidden="true"
+        className={`[grid-area:1/1] ${shows === 'placeholder' ? PULSE : 'invisible'}`}
+      >
+        {placeholder}
+      </div>
+    </div>
+  )
 }
 
 /**
- * The page that the last card reveals part by part: the title first, the text after it, the related list last.
+ * The page that the last card reveals part by part: the title first, the text after it, the related list last. Before
+ * the wait its room says what goes there.
  *
- * @param props - Which parts are ready.
+ * @param props - Where the wait is, and which parts are ready.
  * @returns The page.
  *
  * @example
  * ```tsx
- * <RevealedPage readyParts={['title']} />
+ * <RevealedPage phase="waiting" readyParts={['title']} />
  * ```
  */
 function RevealedPage({
+  phase,
   readyParts,
 }: {
+  readonly phase: WaitPhase
   readonly readyParts: readonly PartId[]
 }): ReactElement {
+  // Before the wait no part shows; while it lasts each shows its placeholder until it is ready
+  const showsOf = (part: PartId): PartShows =>
+    byPhase<PartShows>(phase, {
+      idle: 'nothing',
+      waiting: readyParts.includes(part) ? 'part' : 'placeholder',
+      done: 'part',
+    })
   return (
-    <div className="space-y-4" data-ready-parts={readyParts.length}>
-      <RevealPart
-        isReady={readyParts.includes('title')}
-        placeholder={<div aria-hidden="true" className={`${BAR} h-5 w-2/3`} />}
-        ready={
-          <p className="text-[18px] font-medium text-[var(--fg)]">
-            Garden notes
-          </p>
-        }
-      />
-      <RevealPart
-        isReady={readyParts.includes('text')}
-        placeholder={
-          <div aria-hidden="true" className="space-y-2">
-            <div className={`${BAR} w-full`} />
-            <div className={`${BAR} w-5/6`} />
-          </div>
-        }
-        ready={
-          <p className={SENTENCE}>
-            Seeds went in on Monday. The first shoots are a hand high.
-          </p>
-        }
-      />
-      <RevealPart
-        isReady={readyParts.includes('related')}
-        placeholder={
-          <div aria-hidden="true" className="space-y-2">
-            <div className={`${BAR} w-1/3`} />
-            <div className={`${BAR} w-1/4`} />
-          </div>
-        }
-        ready={
-          <ul className={SENTENCE}>
-            <li>Watering plan</li>
-            <li>Seed list</li>
-          </ul>
-        }
-      />
+    <div className="grid">
+      {/* Before the wait the page's room says what goes there */}
+      {phase === 'idle' && (
+        <p className={`${SENTENCE} [grid-area:1/1]`}>
+          The page goes here, part by part.
+        </p>
+      )}
+      <div
+        className="space-y-4 [grid-area:1/1]"
+        data-ready-parts={readyParts.length}
+      >
+        <RevealPart
+          placeholder={<div className={`${BAR} h-5 w-2/3`} />}
+          ready={
+            <span className="block text-[18px] leading-snug font-medium text-[var(--fg)]">
+              Garden notes
+            </span>
+          }
+          shows={showsOf('title')}
+        />
+        <RevealPart
+          placeholder={
+            <div className="space-y-2">
+              <div className={`${BAR} w-full`} />
+              <div className={`${BAR} w-5/6`} />
+            </div>
+          }
+          ready={
+            <span className={`${SENTENCE} block`}>
+              Seeds went in on Monday. The first shoots are a hand high.
+            </span>
+          }
+          shows={showsOf('text')}
+        />
+        <RevealPart
+          placeholder={
+            <div className="space-y-2">
+              <div className={`${BAR} w-1/3`} />
+              <div className={`${BAR} w-1/4`} />
+            </div>
+          }
+          ready={
+            <span className={`${SENTENCE} block`}>
+              <span className="block">Watering plan</span>
+              <span className="block">Seed list</span>
+            </span>
+          }
+          shows={showsOf('related')}
+        />
+      </div>
     </div>
   )
 }
@@ -660,11 +756,7 @@ export function RevealCard({ durationMs }: TimedCardProps): ReactElement {
         done: 'Done. All 3 parts are ready.',
       })}
     >
-      {byPhase(phase, {
-        idle: <p className={SENTENCE}>The page goes here, part by part.</p>,
-        waiting: <RevealedPage readyParts={readyParts} />,
-        done: <RevealedPage readyParts={readyParts} />,
-      })}
+      <RevealedPage phase={phase} readyParts={readyParts} />
     </WaitCard>
   )
 }

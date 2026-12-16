@@ -9,5 +9,5 @@
   "platform": "desktop",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "column-view/states.html"
+  "specimen": "column-view/States.tsx"
 }

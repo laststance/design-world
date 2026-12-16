@@ -107,18 +107,18 @@ export function beginResize(state: GridState, columnId: ColumnId): GridState {
 }
 
 /**
- * Gives a column a width, kept between the narrowest and the widest.
+ * Gives a column the reader's width, kept between the narrowest and the widest.
  *
  * Every move of a dragged handle calls it, with no sentence of its own: a drag would say a new width at each pixel.
  *
  * @param state - The state before.
  * @param columnId - The column.
  * @param widthPx - The width to give.
- * @returns The state with the new width.
+ * @returns The state with the new width among the reader's.
  *
  * @example
  * ```ts
- * resizeColumn(initialGridState(), 'note', 300).widths.note // => 300
+ * resizeColumn(initialGridState(), 'note', 300).readerWidths.note // => 300
  * ```
  */
 export function resizeColumn(
@@ -128,7 +128,7 @@ export function resizeColumn(
 ): GridState {
   return {
     ...state,
-    widths: { ...state.widths, [columnId]: clampWidth(widthPx) },
+    readerWidths: { ...state.readerWidths, [columnId]: clampWidth(widthPx) },
   }
 }
 
@@ -136,14 +136,15 @@ export function resizeColumn(
  * Ends the drag of a handle and says the width the column came to.
  *
  * @param state - The state before.
+ * @param drawnWidthPx - The width the grid draws the column at, which the sentence says for a drag that never moved.
  * @returns The state with no column being resized; the same state when none was.
  *
  * @example
  * ```ts
- * endResize(beginResize(initialGridState(), 'note')).message // => 'Note column is 240 px wide.'
+ * endResize(beginResize(initialGridState(), 'note'), 240).message // => 'Note column is 240 px wide.'
  * ```
  */
-export function endResize(state: GridState): GridState {
+export function endResize(state: GridState, drawnWidthPx: number): GridState {
   const { resizing } = state
   // A pointer that comes up with no drag begun has nothing to end
   if (resizing === null) {
@@ -152,7 +153,7 @@ export function endResize(state: GridState): GridState {
   return {
     ...state,
     resizing: null,
-    message: `${columnById(resizing).title} column is ${String(state.widths[resizing])} px wide.`,
+    message: `${columnById(resizing).title} column is ${String(state.readerWidths[resizing] ?? drawnWidthPx)} px wide.`,
   }
 }
 
@@ -162,26 +163,26 @@ export function endResize(state: GridState): GridState {
  * @param state - The state before.
  * @param columnId - The column.
  * @param deltaPx - How far to move the column's right edge; negative narrows it.
+ * @param fromWidthPx - The width the step starts from: the one the grid draws, which a phone's narrow scroller makes
+ * narrower than the column's own.
  * @returns The state with the new width and a sentence that says it.
  *
  * @example
  * ```ts
- * resizeByStep(initialGridState(), 'item', 16).widths.item // => 236
+ * resizeByStep(initialGridState(), 'item', 16, 168).readerWidths.item // => 184
+ * resizeByStep(initialGridState(), 'item', -16, 96).readerWidths.item // => 96
  * ```
  */
 export function resizeByStep(
   state: GridState,
   columnId: ColumnId,
   deltaPx: number,
+  fromWidthPx: number,
 ): GridState {
-  const resized = resizeColumn(
-    state,
-    columnId,
-    state.widths[columnId] + deltaPx,
-  )
+  const widthPx = clampWidth(fromWidthPx + deltaPx)
   return {
-    ...resized,
-    message: `${columnById(columnId).title} column is ${String(resized.widths[columnId])} px wide.`,
+    ...resizeColumn(state, columnId, widthPx),
+    message: `${columnById(columnId).title} column is ${String(widthPx)} px wide.`,
   }
 }
 

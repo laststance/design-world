@@ -350,8 +350,8 @@ const KEYS: readonly (readonly [
   [
     'notch island',
     NotchIsland,
-    ['Playing', 'Waiting for you', 'Stopped', 'Idle', 'Hover and focus'],
-    ['Hover and focus'],
+    ['Playing', 'Waiting for you', 'Stopped', 'Idle', 'Open'],
+    ['Open'],
   ],
   [
     'overflow fold',
@@ -441,7 +441,7 @@ test('draws the island panel open in the key sample that holds the island open, 
     .map(stateNameOf)
 
   // Assert
-  expect(openIn).toEqual(['Hover and focus'])
+  expect(openIn).toEqual(['Open'])
 })
 
 test('draws the fan of the panel buttons open in the key sample that holds it open, and closed in every other sample', () => {

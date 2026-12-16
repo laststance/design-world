@@ -1,6 +1,6 @@
 - main:
   - heading "Notch island" [level=1]
-  - paragraph: At its far right, the menu bar shrinks into a capsule with a mark and the stop. Hover, press or focus it to open the words and the labelled controls.
+  - paragraph: At its far right, the menu bar shrinks into a capsule with a mark and the stop. Hover or press it, or Enter or Space on it, to open the words and the labelled controls.
   - region "A screen with a menu bar along its top":
     - paragraph: Step 3 of 8 · Renaming invoices
     - button "Playing. Open the controls"
@@ -34,5 +34,5 @@
         - heading "Idle" [level=3]
         - paragraph: "A grey dot and a dimmed stop disc that has nothing to do: the capsule keeps its two places, and the keyboard keeps its place on the disc."
       - listitem:
-        - heading "Hover and focus" [level=3]
-        - paragraph: The island opens below the bar with the words, labelled buttons and a larger stop. It closes when the pointer or the keyboard leaves, and on Escape.
+        - heading "Open" [level=3]
+        - paragraph: A hover, a press, or Enter or Space on the capsule opens the island below the bar with the words, labelled buttons and a larger stop. It closes when the pointer or the keyboard leaves, and on Escape.

@@ -4,9 +4,6 @@ const TICK_MS = 100
 /** The tick at which the job ends by itself, six seconds after it began. */
 export const END_TICK = 60
 
-/** The tick the specimen stands on for a reader who asked for less motion: the new name is half typed. */
-const ARRIVAL_TICK = 16
-
 /** The name the assistant types into the rename dialog. */
 const NEW_NAME = 'Spring seed list'
 
@@ -136,8 +133,10 @@ type TakeoverAction =
   | { readonly type: 'reduced-motion'; readonly isOn: boolean }
 
 /**
- * Gives the state the job starts in: running from the first step, or, for a reader who asked for less motion, standing
- * still at {@link ARRIVAL_TICK} until they press Play.
+ * Gives the state the job starts in: at its first step, running, or, for a reader who asked for less motion, standing
+ * there until they press Play. The page then shows what it held before the assistant began (no dialog, nothing typed),
+ * which the bar's "ready to start" says: a job that stood at its half-typed name under those words drew work already
+ * begun (#1019).
  *
  * The take-over specimen calls it once, when it first renders.
  *
@@ -146,12 +145,12 @@ type TakeoverAction =
  *
  * @example
  * ```ts
- * initialTakeoverState(true).tick // => 16
+ * initialTakeoverState(true).tick // => 0
  * ```
  */
 export function initialTakeoverState(isReducedMotion: boolean): TakeoverState {
   return {
-    tick: isReducedMotion ? ARRIVAL_TICK : 0,
+    tick: 0,
     mode: 'agent',
     isPlaying: !isReducedMotion,
     isHeld: false,

@@ -35,7 +35,7 @@ const STATES: readonly DeskState[] = [
   {
     id: 'fanned-out',
     name: 'Fanned out',
-    text: 'Hovering, pressing or focusing the "more" button fans the three buttons out in a capsule, under it where the bar is narrow and to its left where the bar is wide. Escape folds them back.',
+    text: 'Hovering or pressing the "more" button, or Enter or Space on it, fans the three buttons out in a capsule, under it where the bar is narrow and to its left where the bar is wide. Escape folds them back.',
     phases: ['playing'],
     isHeld: true,
     roomClass: 'pb-14',
@@ -196,7 +196,7 @@ export default function OverflowFold(): ReactElement {
     <AppScreen>
       <Desk
         heading="Overflow fold"
-        intro="The menu bar's panel buttons fold into one more button. Hover, press or focus it to fan them out. The state pill stays in view."
+        intro="The menu bar's panel buttons fold into one more button. Hover or press it, or Enter or Space on it, to fan them out. The state pill stays in view."
         states={STATES}
       >
         {(bar) => <FoldControls bar={bar} />}

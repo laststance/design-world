@@ -85,6 +85,23 @@
   font-weight: 400;
 }
 
+/* The pill's words and, unseen in the same cell, its words with the widest count it can show: the cell is as wide as
+   the widest, so that a count of fewer digits leaves the pill's width, and every pill after it on its line, where they
+   stood (#1037: Web went 55px off the pointer at 1280px). The digits are tabular, so a count is as wide as its number of
+   digits. The words start at the cell's start, where they stood. */
+[data-variants-page] .variants-chip-room {
+  display: grid;
+  justify-items: start;
+}
+
+[data-variants-page] .variants-chip-label {
+  grid-area: 1 / 1;
+}
+
+[data-variants-page] .variants-chip-widest {
+  visibility: hidden;
+}
+
 /* The list of areas takes the pill's shape, type, chevron and 44px touch height from the pill rule (`theme.css`, `select.pill`);
    it only needs room for its longest name, and never more than the window. */
 [data-variants-page] .variants-select {

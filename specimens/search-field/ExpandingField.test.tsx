@@ -131,6 +131,26 @@ test('typing lists the matching pages under the bar and says how many in the sta
   )
 })
 
+test('the still of typing holds the letters the open field starts with and lists the same two pages the field lists for them (#1014)', async () => {
+  // Arrange
+  await drawPage('open')
+
+  // Act
+  const typingState = Array.from(container.querySelectorAll('li')).find(
+    (item) =>
+      item.querySelector('h3')?.textContent === 'Typing, results start below',
+  )
+  const sampleLines = Array.from(
+    typingState?.querySelectorAll('[inert] > div > div:last-child > div') ?? [],
+  ).map((line) => line.textContent)
+
+  // Assert
+  expect(typingState?.querySelector('[inert]')?.textContent).toBe(
+    'seSeed storageSeasonal checklist',
+  )
+  expect(sampleLines).toEqual(['Seed storage', 'Seasonal checklist'])
+})
+
 test('Escape shrinks the bar back to the pill, clears the query and returns the focus to the pill', async () => {
   // Arrange
   await drawPage('closed')
