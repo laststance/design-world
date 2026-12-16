@@ -447,9 +447,10 @@ What the agents take from it:
   `src/core/config-input.ts`, their copies in `dist/cli/chunk-vnr4fm5s.js` and `dist/types/`. An upgrade of Blume needs
   it made anew; `scripts/blume-patch.test.ts` and `tests/site/agents.spec.ts` fail without it.
 - The same Blume patch holds a ninth change, to the page's lede (`src/astro/templates.ts` and its copy in
-  `dist/cli/chunk-yxv8yw3t.js`): each word of a page's `description` joined by hyphens stands in a
-  `<span class="whole-word">`, which `features/entry/entry-page.css` draws as an inline block on an entry page, so
-  that a phone never breaks a CSS name of a definition at its hyphen (#1103). An upgrade of Blume needs it made anew;
+  `dist/cli/chunk-yxv8yw3t.js`): each word of a page's `description` joined by hyphens, with the colon or the at sign
+  of a CSS name before it, stands in a `<span class="whole-word">`, which `features/entry/entry-page.css` keeps whole
+  (`white-space: nowrap`) on an entry page, so that a phone never breaks a CSS name of a definition at its hyphen
+  (#1103). An upgrade of Blume needs it made anew;
   `scripts/blume-patch.test.ts` and `tests/site/frame-fit.spec.ts` fail without it.
 - The MCP server (#474) is a Vercel Function beside the static build, at `/api/mcp` (`api/mcp.ts`), with four read-only
   tools: `search` (the search dialog's own ranking, `searchOf` of `lib/blume-search.ts`), `list_pages`, `get_page` and

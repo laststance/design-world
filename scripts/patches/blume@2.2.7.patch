@@ -249,7 +249,7 @@ index 677151a352814e88dad99f26dd782bb429a5b4b6..3813536278fe67a9000f2ae302663407
      return [route.path, entry];
    }));
 diff --git a/dist/cli/chunk-yxv8yw3t.js b/dist/cli/chunk-yxv8yw3t.js
-index 9e2e0c20ace2e4967772ece08395b2731e414417..e3b55e93003c00385e764593b15d37de1e6b6b49 100644
+index 9e2e0c20ace2e4967772ece08395b2731e414417..360f79feac24f321daede7aedd99e7f0c5642620 100644
 --- a/dist/cli/chunk-yxv8yw3t.js
 +++ b/dist/cli/chunk-yxv8yw3t.js
 @@ -1494,9 +1494,23 @@ export function getStaticPaths() {
@@ -283,8 +283,8 @@ index 9e2e0c20ace2e4967772ece08395b2731e414417..e3b55e93003c00385e764593b15d37de
  >
    {pageChrome && <h1 id={titleId}>{title}</h1>}
 -  {pageChrome && frontmatter.description && <p class="text-lg text-muted-foreground">{frontmatter.description}</p>}
-+  {/* Patched for Design World (#1103): each word joined by hyphens is a box of its own, so that no line breaks a name such as prefers-reduced-motion at its hyphen */}
-+  {pageChrome && frontmatter.description && <p class="text-lg text-muted-foreground">{frontmatter.description.split(/([a-z0-9]+(?:-[a-z0-9]+)+)/i).map((part, index) => index % 2 === 1 ? <span class="whole-word">{part}</span> : part)}</p>}
++  {/* Patched for Design World (#1103): each word joined by hyphens, with the colon or the at sign of a CSS name right before it, stands in a span that a site may keep whole, so that no line breaks a name such as prefers-reduced-motion at its hyphen */}
++  {pageChrome && frontmatter.description && <p class="text-lg text-muted-foreground">{frontmatter.description.split(/((?::{1,2}|@)?[a-z0-9]+(?:-[a-z0-9]+)+)/i).map((part, index) => index % 2 === 1 ? <span class="whole-word">{part}</span> : part)}</p>}
    {narration && (
      <NarrationPlayer
        audioBase={narration.generated ? withMountedBase("/blume-narration/audio/") : undefined}
@@ -730,7 +730,7 @@ index c1ed398cfd07da24543f6ab82bc36136714a95b7..ff4f5246f3c3b6608c0f6ed529c48072
          md === source ? { mdx: source } : { md, mdx: source };
        return [route.path, entry] as const;
 diff --git a/src/astro/templates.ts b/src/astro/templates.ts
-index 7c1527a64892eb29f8a5f53ddfc424dfc08051e0..5ee162a1ab348a6d534fb72d18bb3dd214c77285 100644
+index 7c1527a64892eb29f8a5f53ddfc424dfc08051e0..ddf9d6a57c71b0cd444a57f68616c80a7d77a334 100644
 --- a/src/astro/templates.ts
 +++ b/src/astro/templates.ts
 @@ -2255,9 +2255,23 @@ export function getStaticPaths() {
@@ -764,8 +764,8 @@ index 7c1527a64892eb29f8a5f53ddfc424dfc08051e0..5ee162a1ab348a6d534fb72d18bb3dd2
  >
    {pageChrome && <h1 id={titleId}>{title}</h1>}
 -  {pageChrome && frontmatter.description && <p class="text-lg text-muted-foreground">{frontmatter.description}</p>}
-+  {/* Patched for Design World (#1103): each word joined by hyphens is a box of its own, so that no line breaks a name such as prefers-reduced-motion at its hyphen */}
-+  {pageChrome && frontmatter.description && <p class="text-lg text-muted-foreground">{frontmatter.description.split(/([a-z0-9]+(?:-[a-z0-9]+)+)/i).map((part, index) => index % 2 === 1 ? <span class="whole-word">{part}</span> : part)}</p>}
++  {/* Patched for Design World (#1103): each word joined by hyphens, with the colon or the at sign of a CSS name right before it, stands in a span that a site may keep whole, so that no line breaks a name such as prefers-reduced-motion at its hyphen */}
++  {pageChrome && frontmatter.description && <p class="text-lg text-muted-foreground">{frontmatter.description.split(/((?::{1,2}|@)?[a-z0-9]+(?:-[a-z0-9]+)+)/i).map((part, index) => index % 2 === 1 ? <span class="whole-word">{part}</span> : part)}</p>}
    {narration && (
      <NarrationPlayer
        audioBase={narration.generated ? withMountedBase("/blume-narration/audio/") : undefined}

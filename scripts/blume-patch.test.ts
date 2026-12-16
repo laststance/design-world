@@ -520,7 +520,7 @@ test("Blume's search dialog keeps a status in the page for its miss and failure 
   })
 })
 
-test("Blume's patched lede draws each word of a page's definition joined by hyphens as a box of its own, in the build's code and in its source, so that no line breaks a name such as prefers-reduced-motion at its hyphen (#1103)", () => {
+test("Blume's patched lede puts each word of a page's definition joined by hyphens, with the sign of a CSS name before it, in a span of its own, in the build's code and in its source, so that a page can keep a name such as prefers-reduced-motion whole (#1103)", () => {
   // Arrange
   const files = [
     '../node_modules/blume/dist/cli/chunk-yxv8yw3t.js',
@@ -530,7 +530,7 @@ test("Blume's patched lede draws each word of a page's definition joined by hyph
   // Act
   const ledes = files.map((file) =>
     readFileSync(new URL(file, import.meta.url), 'utf8').includes(
-      '{frontmatter.description.split(/([a-z0-9]+(?:-[a-z0-9]+)+)/i).map((part, index) => index % 2 === 1 ? <span class="whole-word">{part}</span> : part)}',
+      '{frontmatter.description.split(/((?::{1,2}|@)?[a-z0-9]+(?:-[a-z0-9]+)+)/i).map((part, index) => index % 2 === 1 ? <span class="whole-word">{part}</span> : part)}',
     ),
   )
 

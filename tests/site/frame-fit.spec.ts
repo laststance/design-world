@@ -380,8 +380,9 @@ const DEFINITIONS_WITH_NAMES = [
 ] as const
 
 /**
- * Reads, in the page, every word joined by hyphens of the definition under the title that a line breaks inside, and how
- * many such words the definition holds. It runs in the page, so it uses nothing outside itself.
+ * Reads, in the page, every word joined by hyphens of the definition under the title, with the colon or the at sign of
+ * a CSS name right before it, that a line breaks inside, and how many such words the definition holds. It runs in the
+ * page, so it uses nothing outside itself.
  *
  * @returns The broken words, and the count of words joined by hyphens.
  */
@@ -400,7 +401,9 @@ function brokenWordsOfDefinition(): { broken: string[]; count: number } {
     node = walker.nextNode()
   ) {
     // Each word joined by hyphens, measured alone
-    for (const word of node.data.matchAll(/[a-z0-9]+(?:-[a-z0-9]+)+/giu)) {
+    for (const word of node.data.matchAll(
+      /(?::{1,2}|@)?[a-z0-9]+(?:-[a-z0-9]+)+/giu,
+    )) {
       const range = document.createRange()
       range.setStart(node, word.index)
       range.setEnd(node, word.index + word[0].length)
