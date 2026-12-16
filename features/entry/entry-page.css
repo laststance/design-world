@@ -1455,12 +1455,14 @@
   view-transition-name: none;
 }
 
-/* Each word of a definition joined by hyphens, with the colon or the at sign of a CSS name before it, stands in a span
-   that no line breaks inside, so that no phone breaks a name such as prefers-reduced-motion at its hyphen: in Blume's
-   lede (patched for #1103) and in a list of entries that an entry page's block holds, an exhibition's (#1106). An inline
-   span and no inline block: a line may break beside an inline block even before a full stop, which Firefox left alone on
-   the next line after "outline-color". */
+/* Each run of a definition between two spaces that holds a word joined by hyphens is one box, so that no phone breaks a
+   name such as prefers-reduced-motion at its hyphen: in Blume's lede (patched for #1103) and in a list of entries that an
+   entry page's block holds, an exhibition's (#1106). The box moves to the next line whole, and breaks inside only where
+   it is wider than the line, so that no word widens the page. Every mark that touches the word stands in the box (a
+   colon, an equals sign, a full stop), since a line may break beside a box even before a full stop. */
 #blume-content:has([data-entry-page]) article > h1 + p.text-lg .whole-word,
 [data-entry-page] .whole-word {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }

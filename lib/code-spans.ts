@@ -321,47 +321,52 @@ function codeRunAt(
 
 /**
  * A word joined by hyphens, with the colon or the at sign of a CSS name right before it (`prefers-reduced-motion`,
- * `:focus-visible`): what a definition keeps whole on its line. Blume's lede splits an entry's definition by the same
- * pattern, which `scripts/blume-patch.test.ts` holds to this one.
+ * `:focus-visible`): the word that the tests of a line read whole.
  */
 export const WORD_JOINED_BY_HYPHENS = /(?::{1,2}|@)?[a-z0-9]+(?:-[a-z0-9]+)+/iu
 
-/** {@link WORD_JOINED_BY_HYPHENS} in a group of its own, so that a split keeps each such word as a part. */
-const WORD_JOINED_BY_HYPHENS_KEPT = new RegExp(
-  `(${WORD_JOINED_BY_HYPHENS.source})`,
-  WORD_JOINED_BY_HYPHENS.flags,
-)
+/**
+ * The run of characters between two spaces that holds a word joined by hyphens, with every mark that touches it (the
+ * colon of `:focus-visible`, the `=` of `width=device-width`, the full stop or the comma after it): what a definition
+ * keeps whole on its line, as one box. Blume's lede splits an entry's definition by the same pattern, which
+ * `scripts/blume-patch.test.ts` holds to this one.
+ */
+export const WHOLE_WORD = /\S*[a-z0-9]+(?:-[a-z0-9]+)+\S*/iu
 
-/** A run of a definition: words, or one word joined by hyphens that a line keeps whole. */
+/** {@link WHOLE_WORD} in a group of its own, so that a split keeps each such run as a part. */
+const WHOLE_WORD_KEPT = new RegExp(`(${WHOLE_WORD.source})`, WHOLE_WORD.flags)
+
+/** A run of a definition: words, or one run of {@link WHOLE_WORD} that a line keeps whole. */
 interface WholeWordRun {
   readonly text: string
   readonly isWhole: boolean
 }
 
 /**
- * Cuts a definition into its words and its words joined by hyphens, so that a list of entries can keep each of the
- * second whole on its line: a phone broke "prefers-" over "reduced-motion" on `/atlas/motion` at 342px (#1106). The runs
- * join to the definition, so the text of the page is unchanged.
+ * Cuts a definition into its words and its runs that hold a word joined by hyphens with the marks that touch it
+ * ({@link WHOLE_WORD}), so that a list of entries can keep each of the second whole on its line: a phone broke "prefers-"
+ * over "reduced-motion" on `/atlas/motion` at 342px (#1106). The runs join to the definition, so the text of the page is
+ * unchanged.
  *
  * `LinkRows.astro` calls it for each row's note and `ExhibitionPage.astro` for the definition of each entry an exhibition
  * touches; each draws a whole run in `<span class="whole-word">`, which its style keeps on one line. Blume's lede does the
  * same for the definition under an entry's title (#1103).
  *
  * @param definition - A definition, as the catalog gives it.
- * @returns The runs in order: words, and each word joined by hyphens alone.
+ * @returns The runs in order: words, and each run that holds a word joined by hyphens alone.
  *
  * @example
  * ```ts
- * wholeWordRunsOf('Read through the prefers-reduced-motion media feature.')
- * // => [{ text: 'Read through the ', isWhole: false }, { text: 'prefers-reduced-motion', isWhole: true },
- * //     { text: ' media feature.', isWhole: false }]
+ * wholeWordRunsOf('The tag sets width=device-width, as a phone needs.')
+ * // => [{ text: 'The tag sets ', isWhole: false }, { text: 'width=device-width,', isWhole: true },
+ * //     { text: ' as a phone needs.', isWhole: false }]
  * ```
  */
 export function wholeWordRunsOf(definition: string): readonly WholeWordRun[] {
   return (
     definition
-      .split(WORD_JOINED_BY_HYPHENS_KEPT)
-      // A split by a group gives the words at the even places and the words joined by hyphens at the odd ones
+      .split(WHOLE_WORD_KEPT)
+      // A split by a group gives the words at the even places and the runs it keeps at the odd ones
       .map((text, index) => ({ text, isWhole: index % 2 === 1 }))
       // A run of no words (a definition that starts or ends with a whole word) draws nothing
       .filter((run) => run.text !== '')

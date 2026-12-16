@@ -3362,16 +3362,16 @@ an entry and of a decision: "every CSS name that a page draws in a sentence of t
 stood over "all" and "view-" over "transition-name" on a phone (#1072); a name it finds is written in backticks in its
 file, every name of a list of values with it, and `CSS_HYPHENATED_NAMES` holds only the names the entries wrote
 before. An entry's definition is Blume's lede, which reads the `description` that the meta tags, the social cards
-and the search read too, so it takes no backticks: Blume's patch puts each word of it joined by hyphens, with the colon
-or the at sign of a CSS name before it, in a span of its own (`.whole-word`, `white-space: nowrap`), which moves to the
-next line whole, where "prefers-" stood over "reduced-motion" on a phone (#1103). A list of entries draws a definition
-the same way (`wholeWordRunsOf` of `lib/code-spans.ts`, in `LinkRows` and an exhibition's entries, #1106), by the same
-pattern (`WORD_JOINED_BY_HYPHENS`, which `scripts/blume-patch.test.ts` holds the patch to). It is an inline span and no
-inline block: a line may break beside an inline block even before a full stop, which Firefox left alone on a line.
-Such a word never breaks, so none may be wider than a phone's line: the phone's sweep (`tests/site/phone-overflow.spec.ts`)
-fails on a page that one widens, and the longest today is `prefers-reduced-motion`, 22 letters.
-`tests/site/frame-fit.spec.ts` reads six definitions and nine lists at 342, 360, 375 and 390px, for a word broken inside
-and for a full stop parted from its word. A name of
+and the search read too, so it takes no backticks: Blume's patch puts each run of it between two spaces that holds a
+word joined by hyphens in a box of its own (`.whole-word`: an inline block, `max-width: 100%`, `overflow-wrap: anywhere`),
+which moves to the next line whole, where "prefers-" stood over "reduced-motion" on a phone (#1103), and breaks inside
+only where it is wider than the line, so that no word widens the page. Every mark that touches the word stands in the box
+(the colon of `:focus-visible`, the `=` of `width=device-width`, a full stop or a comma after it): a line may break
+beside a box even before a full stop, which Firefox left alone on a line, and after a colon. A list of entries draws a
+definition the same way (`wholeWordRunsOf` of `lib/code-spans.ts`, in `LinkRows` and an exhibition's entries, #1106), by
+the same pattern (`WHOLE_WORD`, which `scripts/blume-patch.test.ts` holds the patch to). `tests/site/frame-fit.spec.ts`
+reads six definitions and nine lists at 342, 360, 375 and 390px, for a word broken inside and for a full stop parted
+from its word, and `tests/site/phone-overflow.spec.ts` puts a word of 90 characters into them. A name of
 a library's code in the sentences of a system page's library (`createTheme`, `theme.spacing(2)`,
 `--mui-palette-primary-main`, written by `features/system/system-libraries.ts`) stands in backticks too and is drawn as
 code (`ProseRuns`), where on a phone "--" ended a line and "--mui-palette-primary-" broke from "main" (#812, the review's

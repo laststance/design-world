@@ -261,10 +261,12 @@ test('cuts a definition into its words and its words joined by hyphens, so that 
   ])
 })
 
-test('keeps the colon of a pseudo-class with its word and leaves a definition with no word joined by hyphens as one run', () => {
+test('keeps every mark that touches a word joined by hyphens in its run, the colon of a pseudo-class, an equals sign and a full stop, and leaves a definition with no such word as one run', () => {
   // Arrange
   const definitions = [
     ':focus-visible shows a focus ring only when the keyboard moved the focus.',
+    'The tag sets width=device-width, as a phone needs.',
+    'A ring drawn in outline-color.',
     'A small label that counts what waits.',
   ]
 
@@ -279,6 +281,15 @@ test('keeps the colon of a pseudo-class with its word and leaves a definition wi
         text: ' shows a focus ring only when the keyboard moved the focus.',
         isWhole: false,
       },
+    ],
+    [
+      { text: 'The tag sets ', isWhole: false },
+      { text: 'width=device-width,', isWhole: true },
+      { text: ' as a phone needs.', isWhole: false },
+    ],
+    [
+      { text: 'A ring drawn in ', isWhole: false },
+      { text: 'outline-color.', isWhole: true },
     ],
     [{ text: 'A small label that counts what waits.', isWhole: false }],
   ])

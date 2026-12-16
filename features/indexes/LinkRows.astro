@@ -109,10 +109,13 @@ const items = linkRowLayouts(rows, columns)
 </div>
 
 <style>
-  /* A word of a note joined by hyphens stands whole on its line, where a phone broke "prefers-" over "reduced-motion"
-     (#1106). An inline span and no inline block: a line may break beside an inline block even before a full stop. */
+  /* A run of a note that holds a word joined by hyphens is one box, with every mark that touches the word: it moves to the
+     next line whole, where a phone broke "prefers-" over "reduced-motion" (#1106), and breaks inside only where it is
+     wider than the line, so that no word widens the page. */
   .whole-word {
-    white-space: nowrap;
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   /* The list reaches 12px past the text on both sides, so that a lifted row's shade frames its words. */
