@@ -347,7 +347,7 @@ const SWAPPED_DELETE_ASKS_STATE: NamedState = {
 const FLOATING_DELETE_ASKS_STATE: NamedState = {
   ...SWAPPED_DELETE_ASKS_STATE,
   description:
-    'Delete turns the bar into a question with Delete and Cancel, Cancel where Delete stood and the cross where it was, and the focus goes to Cancel, the safe answer.',
+    'Delete turns the bar into a question with Delete and Cancel, Cancel where Delete stood, and the focus goes to Cancel, the safe answer.',
 }
 
 /**
