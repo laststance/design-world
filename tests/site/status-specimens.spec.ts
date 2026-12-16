@@ -607,8 +607,12 @@ test.describe('autosave note, Trip note', () => {
     // protects=pressing Retry never leaves the keyboard on nothing; fails_when=the button that goes with the failure
     // takes the focus to the body; no_claim=the keyboard of a phone, which a tap on the box would raise
     // Arrange
+    // Retry saves for the 900 ms of a timer of the page, which the test holds once the save has failed: an expect that
+    // retries on the wall's clock can miss Saving, a state that short, on a loaded runner (#1081)
+    await page.clock.install()
     await openSpecimen(page, AUTOSAVE_PAGE)
     await failWhileOffline(page)
+    await holdThePageClock(page)
 
     // Act
     await page.getByRole('button', { name: 'Retry' }).click()
@@ -624,8 +628,12 @@ test.describe('autosave note, Trip note', () => {
     // protects=the keyboard reader's focus stays on something lit after Retry; fails_when=the focus falls to the body;
     // no_claim=Space, which a button treats as Enter
     // Arrange
+    // Retry saves for the 900 ms of a timer of the page, which the test holds once the save has failed: an expect that
+    // retries on the wall's clock can miss Saving, a state that short, on a loaded runner (#1081)
+    await page.clock.install()
     await openSpecimen(page, AUTOSAVE_PAGE)
     await failWhileOffline(page)
+    await holdThePageClock(page)
     await page.getByRole('button', { name: 'Retry' }).focus()
 
     // Act
@@ -643,6 +651,9 @@ test.describe('autosave note, Trip note', () => {
       // protects=Retry works with a finger; fails_when=a tap on the button does nothing; no_claim=the size of the target,
       // which touch.spec.ts reads on every page
       // Arrange
+      // Retry saves for the 900 ms of a timer of the page, which the test holds once the save has failed: an expect
+      // that retries on the wall's clock can miss Saving, a state that short, on a loaded runner (#1081)
+      await page.clock.install()
       await openSpecimen(page, AUTOSAVE_PAGE, 390)
       await page.getByRole('radio', { name: 'Offline' }).tap()
       await page.locator('#autosave-note').tap()
@@ -651,6 +662,7 @@ test.describe('autosave note, Trip note', () => {
       await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible({
         timeout: 8000,
       })
+      await holdThePageClock(page)
 
       // Act
       await page.getByRole('button', { name: 'Retry' }).tap()
@@ -669,21 +681,27 @@ test.describe('autosave note, Trip note', () => {
       // protects=a reduced-motion reader sees each state at once; fails_when=a fade or a swell still runs under reduce;
       // no_claim=the look of the end states, which the stills hold
       // Arrange
-      await openSpecimen(page, AUTOSAVE_PAGE)
+      // The save lasts the 900 ms of a timer of the page, which the test holds and turns, and the recorder's frames come
+      // with the turns: on the wall's clock a loaded runner drew no frame inside the save, and the frames missed Saving
+      // (#1081)
+      await openSpecimenOnAHeldClock(page, AUTOSAVE_PAGE)
       await startFrames(page, {
         ...AUTOSAVE_SHAPES,
         words: '[role="status"] > span:last-child',
       })
+      // A frame of the note at rest, the shape every change starts from
+      await turnThePageClock(page, 16)
 
       // Act
       await page.locator('#autosave-note').click()
       await page.keyboard.press('End')
       await page.keyboard.type('!')
+      await turnThePageClock(page, AUTOSAVE_PAUSE_MS)
+      await turnThePageClock(page, AUTOSAVE_SAVE_MS)
       await expect(page.getByRole('status')).toHaveText(
         'All changes saved. Version 2.',
-        { timeout: 8000 },
       )
-      await page.waitForTimeout(400)
+      await turnThePageClock(page, 400)
       const frames = await stopFrames(page)
 
       // Assert
