@@ -29,19 +29,19 @@
   - button "Play" [disabled]
   - text: 0:00 of 2:00
   - button "Mute"
-  - paragraph: "A picture: a ring and the word Loading. Play is off until the clip is ready."
+  - paragraph: "A picture: a ring and the word Loading. Play is off until the clip is ready. The Playing player is the one to press."
   - heading "Ended" [level=2]
   - text: Ended
   - button "Replay"
   - text: 2:00 of 2:00
   - button "Mute"
-  - paragraph: "A picture: the bar is full. The main button becomes Replay."
+  - paragraph: "A picture: the bar is full. The main button becomes Replay. The Playing player is the one to press."
   - heading "Error" [level=2]
   - text: "Error: this clip cannot play"
   - button "Retry"
   - text: 0:00 of 2:00
   - button "Mute"
-  - paragraph: "A picture: a message in words, and Retry as the way out."
+  - paragraph: "A picture: a message in words, and Retry as the way out. The Playing player is the one to press."
   - heading "Hover (held on)" [level=2]
   - text: Playing
   - button "Pause"

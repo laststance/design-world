@@ -7,7 +7,7 @@
     - text: Draft saved
     - button "Dismiss"
   - heading "With action" [level=2]
-  - paragraph: One optional action, such as Undo, can sit before the close button.
+  - paragraph: One optional action, such as Undo, can sit before the close button. Undo takes back the copied link and closes the toast, as the cross does.
   - status:
     - text: Link copied
     - button "Undo"
