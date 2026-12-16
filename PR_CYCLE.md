@@ -286,7 +286,9 @@ its own (`reviews.auto_review.enabled: false` in `.coderabbit.yaml`): once its l
    `outcome: "failed"` or a positive `unreviewedFileCount`, reviewed only a part of the diff: run it again. When its
    `error` line says that the diff holds too many files, the same command fails again. Review the diff in parts
    instead, one run for each folder with `--dir <folder>`, until every changed file was in a reviewed part; the
-   `candidates` of that line suggest parts that fit. A last line that holds `reused: true` gives an earlier review of
+   `candidates` of that line suggest parts that fit. A changed file at the root has no folder of its own, and `--dir .`
+   is the whole diff again: when such a file is left, split the pull request. A last line that holds `reused: true`
+   gives an earlier review of
    the same diff, and its findings are handled as a new run's. A run that ends with `action_required` asks for a paid
    review: it is no review, and its `--use-credits` command is never run. Wait for an included review instead.
 6. Judge each finding by the purpose, as every finding of a review is judged. Fix a finding that is right, on the

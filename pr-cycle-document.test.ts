@@ -263,6 +263,7 @@ test('PR_CYCLE.md says, in step 4, how the CodeRabbit CLI reviews a branch befor
     'Pass no `-c`. The CLI finds `.coderabbit.yaml` in the commit it reviews and takes its review policy from it',
     'A run that exits with 1, or whose last line holds `outcome: "failed"` or a positive `unreviewedFileCount`, reviewed only a part of the diff: run it again.',
     'When its `error` line says that the diff holds too many files, the same command fails again. Review the diff in parts instead, one run for each folder with `--dir <folder>`, until every changed file was in a reviewed part',
+    'A changed file at the root has no folder of its own, and `--dir .` is the whole diff again: when such a file is left, split the pull request.',
     "A last line that holds `reused: true` gives an earlier review of the same diff, and its findings are handled as a new run's.",
     'A run that ends with `action_required` asks for a paid review: it is no review, and its `--use-credits` command is never run.',
     'Write each finding you decline, with its reason, in the pull request\'s body under "CodeRabbit CLI".',
