@@ -90,6 +90,6 @@
   - heading "Pressed" [level=2]
   - paragraph: The button darkens and its plus gives while it is held.
   - heading "Lines picked" [level=2]
-  - paragraph: Tick the plus of one line or of several. The comment box opens under the diff and counts them. Cancel puts it away.
+  - paragraph: Press the plus of one line or of several. The comment box opens under the diff and counts them. Cancel puts it away.
   - heading "Folded lines" [level=2]
   - paragraph: Long runs of unchanged lines fold into one row that says how many it holds.
