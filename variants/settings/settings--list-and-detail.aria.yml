@@ -1,6 +1,6 @@
 - main:
   - heading "Rest" [level=2]
-  - paragraph: "A list of sections. Press a row, or Tab to it and press Space: its settings replace the list, with a back button that returns to the list."
+  - paragraph: "A list of sections. Press a row, or Tab to it and press Enter or Space: its settings replace the list, with a back button that returns to the list."
   - group "Fernbook settings, list then detail":
     - form "Sections":
       - text: Sections
