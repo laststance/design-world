@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import type { Locator } from '@playwright/test'
 
 import { openSpecimen } from './specimen-feedback.ts'
 
@@ -10,6 +11,36 @@ import { openSpecimen } from './specimen-feedback.ts'
 
 /** The specimen page of the progress bar's states. */
 const PROGRESS_STATES = '/specimens/progress-bar--states'
+
+/** An element's edges and size in the window, in px. */
+interface Edges {
+  readonly left: number
+  readonly right: number
+  readonly top: number
+  readonly bottom: number
+  readonly width: number
+  readonly height: number
+}
+
+/**
+ * Reads an element's edges and size in the window.
+ *
+ * @param locator - The element.
+ * @returns Its edges, its width and its height.
+ */
+async function edgesOf(locator: Locator): Promise<Edges> {
+  return locator.evaluate((element) => {
+    const box = element.getBoundingClientRect()
+    return {
+      left: box.left,
+      right: box.right,
+      top: box.top,
+      bottom: box.bottom,
+      width: box.width,
+      height: box.height,
+    }
+  })
+}
 
 // A phone's stage, a phone, a tablet and a laptop
 for (const width of [342, 390, 768, 1280]) {
@@ -24,8 +55,8 @@ for (const width of [342, 390, 768, 1280]) {
       .filter({ has: page.getByRole('heading', { name: 'With label' }) })
 
     // Act
-    const number = await cell.getByText('38%', { exact: true }).boundingBox()
-    const bar = await cell.locator('progress').boundingBox()
+    const number = await edgesOf(cell.getByText('38%', { exact: true }))
+    const bar = await edgesOf(cell.locator('progress'))
 
     // Assert
     await expect(
@@ -34,16 +65,8 @@ for (const width of [342, 390, 768, 1280]) {
       ),
     ).toBeVisible()
     // The number stands above the bar, its foot at or over the bar's top
-    expect((number?.y ?? 0) + (number?.height ?? 0)).toBeLessThanOrEqual(
-      bar?.y ?? 0,
-    )
+    expect(number.bottom).toBeLessThanOrEqual(bar.top)
     // Its right edge is the bar's right edge, within a pixel
-    expect(
-      Math.abs(
-        (number?.x ?? 0) +
-          (number?.width ?? 0) -
-          ((bar?.x ?? 0) + (bar?.width ?? 0)),
-      ),
-    ).toBeLessThanOrEqual(1)
+    expect(Math.abs(number.right - bar.right)).toBeLessThanOrEqual(1)
   })
 }

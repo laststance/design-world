@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import type { Locator } from '@playwright/test'
 
 import { openSpecimen } from './specimen-feedback.ts'
 
@@ -10,6 +11,36 @@ import { openSpecimen } from './specimen-feedback.ts'
 
 /** The specimen page of the banner's states. */
 const BANNER_STATES = '/specimens/banner--states'
+
+/** An element's edges and size in the window, in px. */
+interface Edges {
+  readonly left: number
+  readonly right: number
+  readonly top: number
+  readonly bottom: number
+  readonly width: number
+  readonly height: number
+}
+
+/**
+ * Reads an element's edges and size in the window.
+ *
+ * @param locator - The element.
+ * @returns Its edges, its width and its height.
+ */
+async function edgesOf(locator: Locator): Promise<Edges> {
+  return locator.evaluate((element) => {
+    const box = element.getBoundingClientRect()
+    return {
+      left: box.left,
+      right: box.right,
+      top: box.top,
+      bottom: box.bottom,
+      width: box.width,
+      height: box.height,
+    }
+  })
+}
 
 // A phone's stage, a phone, a tablet and a laptop
 for (const width of [342, 390, 768, 1280]) {
@@ -24,31 +55,20 @@ for (const width of [342, 390, 768, 1280]) {
     })
 
     // Act
-    const strip = await banner.boundingBox()
-    const message = await banner
-      .getByText('Team folders are ready.')
-      .boundingBox()
-    const cross = await banner
-      .getByRole('button', { name: 'Close the banner' })
-      .boundingBox()
+    const strip = await edgesOf(banner)
+    const message = await edgesOf(banner.getByText('Team folders are ready.'))
+    const cross = await edgesOf(
+      banner.getByRole('button', { name: 'Close the banner' }),
+    )
 
     // Assert
-    expect(cross?.width).toBe(44)
-    expect(cross?.height).toBe(44)
+    expect([cross.width, cross.height]).toEqual([44, 44])
     // The cross's middle stands within the message's lines, top to bottom: the same row
-    const crossMiddle = (cross?.y ?? 0) + (cross?.height ?? 0) / 2
-    expect(crossMiddle).toBeGreaterThanOrEqual(message?.y ?? 0)
-    expect(crossMiddle).toBeLessThanOrEqual(
-      (message?.y ?? 0) + (message?.height ?? 0),
-    )
+    const crossMiddle = (cross.top + cross.bottom) / 2
+    expect(crossMiddle).toBeGreaterThanOrEqual(message.top)
+    expect(crossMiddle).toBeLessThanOrEqual(message.bottom)
     // It stands right of the message, at the strip's end: its 44px target stops 4px short of the strip's edge
-    expect(cross?.x ?? 0).toBeGreaterThanOrEqual(
-      (message?.x ?? 0) + (message?.width ?? 0),
-    )
-    expect(
-      (strip?.x ?? 0) +
-        (strip?.width ?? 0) -
-        ((cross?.x ?? 0) + (cross?.width ?? 0)),
-    ).toBe(4)
+    expect(cross.left).toBeGreaterThanOrEqual(message.right)
+    expect(strip.right - cross.right).toBe(4)
   })
 }
