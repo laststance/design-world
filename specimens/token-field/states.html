@@ -538,6 +538,11 @@
     background: #262626;
     color: #e5e5e5;
   }
+  /* The read-only field takes no typing, so it starts a finger's width wide and fills what its token's line leaves: at
+     8rem it wrapped under the token at 342 and 390px, and the box held an empty band (#1058) */
+  .sp .ro input {
+    width: 44px;
+  }
   .sp .btn {
     display: inline-flex;
     align-items: center;
