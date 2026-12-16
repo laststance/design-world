@@ -26,13 +26,14 @@
   - group: Position
   - group: Fill (held on)
   - heading "Mixed values" [level=2]
-  - paragraph: With two objects selected, a value they share shows as is. A value that differs says Mixed, not blank.
-  - text: 2 objects X
-  - textbox "X": "24"
-  - text: "Y"
-  - textbox "Y":
-    - /placeholder: Mixed
-  - paragraph: Mixed fill
+  - paragraph: "With two objects selected, a value they share shows as is. A value that differs says Mixed, not blank. A picture: the live inspector in Rest chooses one object at a time."
+  - group "2 objects, mixed values held":
+    - text: 2 objects X
+    - textbox "X": "24"
+    - text: "Y"
+    - textbox "Y":
+      - /placeholder: Mixed
+    - paragraph: Mixed fill
   - heading "Read-only and disabled" [level=2]
   - paragraph: On a locked object, X can be read and selected but not changed. Fill is switched off.
   - text: Card (locked) X
@@ -40,9 +41,10 @@
   - text: Fill
   - textbox "Fill" [disabled]: "#1D3558"
   - heading "Error" [level=2]
-  - paragraph: A value that cannot apply is marked with an icon, a red edge and a sentence under it.
-  - text: Card Width
-  - textbox "Width" [invalid]: "0"
-  - paragraph: Width must be 1 or more.
+  - paragraph: "A value that cannot apply is marked with an icon, a red edge and a sentence under it. A picture: the live inspector in Rest never reaches this state."
+  - group "Card, width error held":
+    - text: Card Width
+    - textbox "Width" [invalid]: "0"
+    - paragraph: Width must be 1 or more.
   - heading "Loading" [level=2]
   - paragraph: The properties are on their way. Grey bars hold the places and a word says what is happening.

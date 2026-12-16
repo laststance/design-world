@@ -27,7 +27,7 @@
         - paragraph: The glyph becomes a check mark in the same cell, the label turns green and the counters keep the figures the job ended with.
       - listitem:
         - heading "Reduced motion, glyph fixed" [level=3]
-        - paragraph: The glyph stands still at three quarters of its size and the label has no light over it. The seconds and the tokens still count, once a reader presses Resume.
+        - paragraph: The glyph stands still at three quarters of its size and the label has no light over it. The seconds and the tokens still count, once a reader presses Play.
       - listitem:
         - heading "Hover, press and focus on a control" [level=3]
         - paragraph: A hovering pointer lightens the control, a press darkens it and its words give a little, and the keyboard draws a white ring.

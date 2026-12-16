@@ -72,6 +72,13 @@ export const SAMPLE_PANEL_CLASS =
   'flex w-max max-w-full overflow-hidden rounded-lg border border-white/15 bg-neutral-900'
 
 /**
+ * The one-list panel pinned on a level for the state key: the live panel's ground and edge, as wide as the key's column
+ * (the live panel is as wide as the window leaves room for, up to 24rem), its parts one under another.
+ */
+export const SAMPLE_DRILL_PANEL_CLASS =
+  'w-full overflow-hidden rounded-lg border border-white/15 bg-neutral-900 text-neutral-100'
+
+/**
  * A sample field pinned for the state key: the look of the field without its button. The key's cell gives it 9.5rem
  * (152 px), and "Choose a place" (about 100 px) with the chevron (14 px) must stand on one line there, as it does in the
  * live field: a gap of 8 px and a padding of 10 px leave 8 px to spare, where 12 and 12 left 4.

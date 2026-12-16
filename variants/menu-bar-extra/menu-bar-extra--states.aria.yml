@@ -20,9 +20,9 @@
   - checkbox "Time tracker"
   - text: Time tracker Focus, held on
   - heading "Empty panel" [level=2]
-  - paragraph: "A picture: nothing is running yet, so the panel offers the one action that starts something."
+  - paragraph: "A picture: nothing is running yet, so the panel offers the one action that starts something. Press the icon in Rest to open the real panel."
   - heading "Error panel" [level=2]
-  - paragraph: "A picture: when the app cannot reach its server, the panel says so in words and offers a retry."
+  - paragraph: "A picture: when the app cannot reach its server, the panel says so in words and offers a retry. Press the icon in Rest to open the real panel."
   - heading "Icon states" [level=2]
   - paragraph: The icon is the status. Each state has its own shape, so colour is never the only sign.
   - list:

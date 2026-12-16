@@ -79,6 +79,41 @@ export const SAMPLE_TREE: readonly CascaderNode[] = [
 /** The words of the field before anything is chosen. */
 export const FIELD_PLACEHOLDER = 'Choose a place'
 
+/**
+ * The name of the first list, the top places, which no option opened: the one-list panel's heading there, the place its
+ * Back returns to from the second level, and the name of the first column.
+ */
+export const FIRST_LIST_NAME = 'Places'
+
+/**
+ * What a list says in place of its options while they are on their way. The panel and the state key's pictures of a
+ * list that loads read it, so that the two say the same.
+ */
+export const LOADING_NOTE = 'Loading places…'
+
+/**
+ * What a list says in place of its options when it has none. The panel and the state key's pictures of an empty list
+ * read it, so that the two say the same.
+ */
+export const EMPTY_NOTE = 'Nothing here yet.'
+
+/**
+ * Writes the words of the one-list panel's Back button, which name the list it returns to.
+ *
+ * The one-list panel and the state key's pictures of it write them, so that the two say the same.
+ *
+ * @param listName - The name of the list before: the option that opened it, or {@link FIRST_LIST_NAME}.
+ * @returns The button's words.
+ *
+ * @example
+ * ```ts
+ * backWordsOf('Highmoor') // => 'Back to Highmoor'
+ * ```
+ */
+export function backWordsOf(listName: string): string {
+  return `Back to ${listName}`
+}
+
 /** How long a branch that arrives later takes to come, in milliseconds. */
 export const LOAD_MS = 800
 

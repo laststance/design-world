@@ -1,12 +1,7 @@
 import { useEffect, useRef } from 'react'
-import type { ReactElement, RefObject } from 'react'
+import type { RefObject } from 'react'
 
-import {
-  ACTION_CLASS,
-  BAR_NOTE_CLASS,
-  COUNT_CLASS,
-  DANGER_ACTION_CLASS,
-} from './class-names.ts'
+import { handFocusWherePressed } from '../shared/hand-focus.ts'
 
 /** What {@link useDeleteQuestionFocus} gives a bar or a header that asks before it deletes. */
 interface DeleteQuestionRefs {
@@ -18,9 +13,14 @@ interface DeleteQuestionRefs {
 
 /**
  * Looks after the focus around a delete question: while the question stands the focus is on Cancel, the safe answer, and
- * when it is put away without a delete the focus goes back to the Delete button that asked.
+ * when it is put away without a delete the focus goes back to the Delete button that asked. After a press the focus
+ * moves with no scroll and no keyboard ring; after a key the browser brings it into view with the ring
+ * ({@link handFocusWherePressed}). A bare `focus()` made WebKit reveal Cancel with the specimen's 64 px scroll padding
+ * around it: in the entry page's stage, where the floating bar's Cancel stands 25 px over the frame's foot, the entry
+ * page scrolled 35 to 38 px under the pointer, and a second press where Delete stood landed on a row (tlwp-dr-1).
  *
- * The parcel list's bar and every bulk-selection variant's actions call it.
+ * The parcel list's bar and every bulk-selection variant's actions call it, each with Cancel in the cell where Delete
+ * stood.
  *
  * @param isConfirming - Whether the question is on the bar.
  * @returns The refs of the Delete and Cancel buttons.
@@ -40,94 +40,14 @@ export function useDeleteQuestionFocus(
     // The question is on: Cancel has the focus
     if (isConfirming) {
       hasAsked.current = true
-      cancelRef.current?.focus()
+      handFocusWherePressed(cancelRef.current)
       return
     }
     // The question was put away without a delete: the focus goes back to Delete
     if (hasAsked.current) {
       hasAsked.current = false
-      deleteRef.current?.focus()
+      handFocusWherePressed(deleteRef.current)
     }
   }, [isConfirming])
   return { deleteRef, cancelRef }
-}
-
-/** What {@link DeleteQuestion} draws. */
-interface DeleteQuestionProps {
-  /** The question in words: `Delete 3 parcels?`. */
-  readonly question: string
-  /** The words of the Delete button: `Delete 3`. */
-  readonly confirmLabel: string
-  /** The sentence that says what the delete will do, or what it will leave alone. */
-  readonly note: string
-  /** The Cancel button's ref, from {@link useDeleteQuestionFocus}. */
-  readonly cancelRef: RefObject<HTMLButtonElement | null>
-  /** Called when the reader answers Cancel. */
-  readonly onCancel: () => void
-  /** Called when the reader answers Delete. */
-  readonly onConfirm: () => void
-  /**
-   * Whether the words (the question and the note) are drawn by the caller, in a place of their own, and only the two
-   * buttons are drawn here; not by default. The two buttons then stand Delete first and Cancel second, in the places of
-   * the two actions they replace, so that a second press where Delete stood answers Cancel: in the swapped row the
-   * confirming Delete came under the pointer that had just pressed Delete (#657).
-   */
-  readonly isTextApart?: boolean
-}
-
-/**
- * The question that takes the place of a bar's actions when Delete is pressed: the question, Cancel, Delete, and a note.
- *
- * The parcel list's bar and every bulk-selection variant's actions draw it.
- *
- * @param props - The question, the label of Delete, the note, the Cancel ref, the two answers and whether the words are
- *   drawn elsewhere.
- * @returns The question's parts, for a row that wraps.
- *
- * @example
- * ```tsx
- * <DeleteQuestion cancelRef={cancelRef} confirmLabel="Delete 3" note="..." onCancel={cancel} onConfirm={confirm} question="Delete 3 packs?" />
- * ```
- */
-export function DeleteQuestion({
-  question,
-  confirmLabel,
-  note,
-  cancelRef,
-  onCancel,
-  onConfirm,
-  isTextApart = false,
-}: DeleteQuestionProps): ReactElement {
-  const cancel = (
-    <button
-      className={ACTION_CLASS}
-      onClick={onCancel}
-      ref={cancelRef}
-      type="button"
-    >
-      Cancel
-    </button>
-  )
-  const confirm = (
-    <button className={DANGER_ACTION_CLASS} onClick={onConfirm} type="button">
-      {confirmLabel}
-    </button>
-  )
-  // Buttons whose words stand apart take the actions' places, Cancel where Delete was
-  if (isTextApart) {
-    return (
-      <>
-        {confirm}
-        {cancel}
-      </>
-    )
-  }
-  return (
-    <>
-      <p className={COUNT_CLASS}>{question}</p>
-      {cancel}
-      {confirm}
-      <p className={BAR_NOTE_CLASS}>{note}</p>
-    </>
-  )
 }

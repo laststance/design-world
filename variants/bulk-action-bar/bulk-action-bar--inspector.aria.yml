@@ -69,7 +69,7 @@
         - paragraph: With two or more packs selected, the panel says how many, lists them with a cross each, and holds the actions.
       - listitem:
         - heading "Delete asks again" [level=3]
-        - paragraph: Delete turns the panel's actions into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.
+        - paragraph: Delete turns the panel's heading into a question and its actions into Delete and Cancel, Cancel where Delete stood, and the focus goes to Cancel, the safe answer.
       - listitem:
         - heading "Panel as a sheet on a phone" [level=3]
         - paragraph: Below 768 px the panel stays at the foot of the window, over the list, so that the result of a tap is where the finger is. It is at most half the window high.

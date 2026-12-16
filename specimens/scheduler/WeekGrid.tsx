@@ -13,6 +13,7 @@ import {
   SCHEDULER_BOARD_CLASS,
   SCHEDULER_BUTTON_CLASS,
   SCHEDULER_GRID_CLASS,
+  SCHEDULER_KEY_ROOM_CLASS,
   SCHEDULER_LAYOUT_CLASS,
   SCHEDULER_NEAR_RIDGE_CLASS,
   SCHEDULER_RAIL_CLASS,
@@ -210,7 +211,10 @@ export default function WeekGrid({
         }}
         phase={state.suggestion}
       />
-      <div className="bg-neutral-950 px-4 py-5">
+      {/* While the card stands, the key keeps room under its last state, so that the card lies over no state at the end */}
+      <div
+        className={`bg-neutral-950 px-4 pt-5 ${state.suggestion === 'dismissed' ? 'pb-5' : SCHEDULER_KEY_ROOM_CLASS}`}
+      >
         <SchedulerKey />
       </div>
     </AppScreen>

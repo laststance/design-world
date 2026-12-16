@@ -91,7 +91,7 @@
         - paragraph: Move has a dashed border while a held parcel is ticked, and a sentence in the bar says why. The keyboard can still reach it.
       - listitem:
         - heading "Delete asks again" [level=3]
-        - paragraph: Delete turns the bar into a question with Cancel and Delete. The focus goes to Cancel, the safe answer.
+        - paragraph: Delete turns the bar into a question with Delete and Cancel, Cancel where Delete stood. The focus goes to Cancel, the safe answer.
       - listitem:
         - heading "Row action while the bar shows" [level=3]
         - paragraph: Each row has its own Details button, which is off while the bar is showing, so that one row is not acted on by mistake.

@@ -34,7 +34,7 @@
         - paragraph: When the panel opens again, each option of the chosen path is bold.
       - listitem:
         - heading "Disabled option" [level=3]
-        - paragraph: An option that cannot be chosen says Unavailable in words and does nothing when pressed.
+        - paragraph: An option that cannot be chosen says Unavailable in words. A press on it opens nothing and chooses nothing, and the panel stays open.
       - listitem:
         - heading "Loading column" [level=3]
         - paragraph: A branch that has to be fetched shows Loading places while the list is on its way.

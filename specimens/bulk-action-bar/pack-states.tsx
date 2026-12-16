@@ -9,6 +9,7 @@ import {
   COUNT_CLASS,
   DANGER_ACTION_CLASS,
   EMPTY_CLASS,
+  PAIRED_CELL_CLASS,
   SAMPLE_BAR_CLASS,
   SAMPLE_PANEL_CLASS,
   SAMPLE_REMOVE_CLASS,
@@ -148,22 +149,7 @@ const ACTION_STATES: readonly NamedState[] = [
   },
 ]
 
-/** The question that Delete asks in the bar of the variants that have one, and in the sticky header's row. */
-const BAR_DELETE_ASKS_STATE: NamedState = {
-  id: 'delete-asks',
-  name: 'Delete asks again',
-  description:
-    'Delete turns the bar into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.',
-  sample: (
-    <div className={SAMPLE_BAR_CLASS}>
-      <p className={COUNT_CLASS}>Delete 3 packs?</p>
-      <SampleAction label="Cancel" pinned="rest" />
-      <SampleAction isDanger label="Delete 3" pinned="rest" />
-    </div>
-  ),
-}
-
-/** The names of the four packs the several-selected panel's sample lists. */
+/** The names of the four packs the several-selected panel's samples list. */
 const SELECTED_NAMES: readonly string[] = [
   'Oak timeline',
   'Pebble budget',
@@ -171,9 +157,74 @@ const SELECTED_NAMES: readonly string[] = [
   'Sage handbook',
 ]
 
+/**
+ * The list of the four selected packs in a sample panel, each with its cross, as the live panel lists them.
+ *
+ * The samples of the panel with several packs and of its question draw it.
+ *
+ * @returns The list.
+ *
+ * @example
+ * ```tsx
+ * <SampleSelectedPacks />
+ * ```
+ */
+function SampleSelectedPacks(): ReactElement {
+  return (
+    <ul className="flex flex-col">
+      {SELECTED_NAMES.map((name) => (
+        <li
+          className="flex items-center justify-between gap-2 py-1 text-sm text-neutral-100"
+          key={name}
+        >
+          {name}
+          <span className={SAMPLE_REMOVE_CLASS}>
+            <CrossIcon className="size-3.5" />
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** What {@link SampleAnswerCell} draws. */
+interface SampleAnswerCellProps {
+  /** The action that the answer replaces while Delete asks, held unseen to keep its room. */
+  readonly action: ReactElement
+  /** The answer: the Delete that confirms, or Cancel. */
+  readonly answer: ReactElement
+}
+
+/**
+ * An answer of Delete's question held still in the cell it shares with the action it replaces, as the live panel draws
+ * it ({@link PAIRED_CELL_CLASS}): as wide as the wider of the two, the action unseen. Drawn as wide as its words, Cancel
+ * stood beside a Clear that the live panel keeps under it.
+ *
+ * The inspector's sample of the question draws its two answers so.
+ *
+ * @param props - The action and the answer that takes its place.
+ * @returns The cell.
+ *
+ * @example
+ * ```tsx
+ * <SampleAnswerCell action={<SampleAction label="Copy to…" pinned="rest" />} answer={<SampleAction isDanger label="Delete 4" pinned="rest" />} />
+ * ```
+ */
+function SampleAnswerCell({
+  action,
+  answer,
+}: SampleAnswerCellProps): ReactElement {
+  return (
+    <span className={PAIRED_CELL_CLASS}>
+      <span className="invisible">{action}</span>
+      {answer}
+    </span>
+  )
+}
+
 /** What {@link SamplePanel} draws. */
 interface SamplePanelProps {
-  /** The panel's heading: the pack's name, or how many are selected. */
+  /** The panel's heading: the pack's name, how many are selected, or Delete's question, which takes its place. */
   readonly title: string
   /** Whether the panel is the sheet at the foot of a phone's window, which has a shadow over the list. */
   readonly isSheet?: boolean
@@ -271,7 +322,8 @@ const EMPTY_LIST_STATE: NamedState = {
 
 /**
  * The question that Delete asks in the swapped row and the sticky header, whose words stand apart: Delete, then Cancel
- * where Delete stood.
+ * where Delete stood. The floating bar's key draws the same picture in its own words
+ * ({@link FLOATING_DELETE_ASKS_STATE}).
  */
 const SWAPPED_DELETE_ASKS_STATE: NamedState = {
   id: 'delete-asks',
@@ -285,6 +337,17 @@ const SWAPPED_DELETE_ASKS_STATE: NamedState = {
       <SampleAction label="Cancel" pinned="rest" />
     </div>
   ),
+}
+
+/**
+ * The question that Delete asks in the floating bar: the swapped row's picture, Delete then Cancel, in words of the
+ * bar, whose question takes the count's place, whose answers take the actions' cells and whose cross stays where it
+ * was (#1079).
+ */
+const FLOATING_DELETE_ASKS_STATE: NamedState = {
+  ...SWAPPED_DELETE_ASKS_STATE,
+  description:
+    'Delete turns the bar into a question with Delete and Cancel, Cancel where Delete stood, and the focus goes to Cancel, the safe answer.',
 }
 
 /**
@@ -434,7 +497,7 @@ export const FLOATING_BAR_STATES: readonly NamedState[] = [
       </kbd>
     ),
   },
-  ...sharedStates(BAR_DELETE_ASKS_STATE),
+  ...sharedStates(FLOATING_DELETE_ASKS_STATE),
 ]
 
 /**
@@ -582,19 +645,7 @@ export const INSPECTOR_STATES: readonly NamedState[] = [
     sample: (
       <SamplePanel title="4 packs selected">
         <p className={PACK_META_CLASS}>Across all shelves</p>
-        <ul className="flex flex-col">
-          {SELECTED_NAMES.map((name) => (
-            <li
-              className="flex items-center justify-between gap-2 py-1 text-sm text-neutral-100"
-              key={name}
-            >
-              {name}
-              <span className={SAMPLE_REMOVE_CLASS}>
-                <CrossIcon className="size-3.5" />
-              </span>
-            </li>
-          ))}
-        </ul>
+        <SampleSelectedPacks />
         <SamplePanelActions deleteLabel="Delete 4 packs" />
       </SamplePanel>
     ),
@@ -603,14 +654,27 @@ export const INSPECTOR_STATES: readonly NamedState[] = [
     id: 'inspector-delete-asks',
     name: 'Delete asks again',
     description:
-      "Delete turns the panel's actions into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.",
+      "Delete turns the panel's heading into a question and its actions into Delete and Cancel, Cancel where Delete stood, and the focus goes to Cancel, the safe answer.",
     sample: (
-      <SamplePanel title="4 packs selected">
+      <SamplePanel title="Delete 4 packs?">
+        {/* Pebble budget, one of the four, is locked: the live question says so, and its Delete leaves it out */}
+        <p className={PACK_META_CLASS}>1 pack locked will be skipped.</p>
+        <SampleSelectedPacks />
         <div className="flex flex-wrap items-center gap-2">
-          <p className={COUNT_CLASS}>Delete 4 packs?</p>
-          <SampleAction label="Cancel" pinned="focus" />
-          <SampleAction isDanger label="Delete 4" pinned="rest" />
-          <p className={BAR_NOTE_CLASS}>This takes 4 packs out of the list.</p>
+          <SampleAnswerCell
+            action={<SampleAction label="Copy to…" pinned="rest" />}
+            answer={<SampleAction isDanger label="Delete 3" pinned="rest" />}
+          />
+          <SampleAnswerCell
+            action={
+              <SampleAction isDanger label="Delete 4 packs" pinned="rest" />
+            }
+            answer={<SampleAction label="Cancel" pinned="focus" />}
+          />
+          <span className={PACK_SAMPLE_CLEAR_CLASS}>
+            Clear
+            <span className={PACK_KEY_HINT_CLASS}>Esc</span>
+          </span>
         </div>
       </SamplePanel>
     ),

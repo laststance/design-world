@@ -437,6 +437,28 @@ function keepFocusOnLink(link: HTMLAnchorElement, view: Window): void {
   timer = view.setTimeout(giveBack, HASHCHANGE_WAIT_MS)
 }
 
+/** The places that take the focus when a jump lands on them: one with a `tabindex`, and the controls that take it alone. */
+const TAKES_THE_FOCUS =
+  '[tabindex], a[href], button, input, select, textarea, summary'
+
+/**
+ * Hands the focus to the place of a fragment link pressed again, with no scroll. The host calls off a jump to the fragment
+ * already in the address, which would change nothing in `:target`, and so the browser never ran the jump that hands the
+ * focus to a place that takes it: the site header's skip link moved the focus past its bar once, and a second Enter left
+ * it on the link (#1112). A place that takes no focus keeps the focus where it is, as the jump would.
+ *
+ * {@link holdFragmentLinks} calls it when it calls off such a press.
+ *
+ * @param target - The place the fragment names.
+ */
+function focusPlaceThatTakesIt(target: Element): void {
+  const place = target.closest<HTMLElement>(TAKES_THE_FOCUS)
+  // Only the place itself takes the focus, never a box round it
+  if (place === target) {
+    place.focus({ preventScroll: true })
+  }
+}
+
 /**
  * Keeps a press on a link that leads inside a specimen from scrolling the page, and says how it answers the press.
  *
@@ -488,12 +510,15 @@ export function holdFragmentLinks(view: Window): () => void {
     if (target === null) {
       return
     }
-    // The page's own top holds the link, or the fragment is already active: nothing changes in `:target`, so call off the jump
-    if (
-      (isTopOfPage(target, view.document) && target.contains(link)) ||
-      (link.hash !== '' && link.hash === view.location.hash)
-    ) {
+    // The page's own top holds the link: nothing changes in `:target`, so call off the jump
+    if (isTopOfPage(target, view.document) && target.contains(link)) {
       event.preventDefault()
+      return
+    }
+    // The fragment is already active: nothing changes in `:target`, so call off the jump, and hand the focus over as it would
+    if (link.hash !== '' && link.hash === view.location.hash) {
+      event.preventDefault()
+      focusPlaceThatTakesIt(target)
       return
     }
     // Cancel any previous jump's watch before starting a new one

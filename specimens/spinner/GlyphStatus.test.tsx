@@ -189,3 +189,56 @@ test('Stop ends the job with its figures and dims Stop, and Run again starts fro
   expect(stopIsDimmed).toBe('true')
   expect(liveLine().counters).toBe('(0s ·0 tokens)')
 })
+
+/**
+ * Reads the sentence of one state of the key under the block, by the state's name.
+ *
+ * @param name - The state's name, its heading in the key.
+ * @returns The sentence under the heading.
+ * @throws When the key has no state of that name.
+ */
+function keySentence(name: string): string {
+  const heading = Array.from(container.querySelectorAll('h3')).find(
+    (title) => title.textContent === name,
+  )
+  // A key with no such state is a mistake of the test
+  if (heading === undefined) {
+    throw new Error(`The key has no state "${name}".`)
+  }
+  return heading.nextElementSibling?.textContent ?? ''
+}
+
+test('the key names the control that a reader who asked for less motion is shown at rest, Play, where it named Resume, which only a pause brings (#1096)', async () => {
+  // Arrange
+  await render(true)
+
+  // Act
+  const controlAtRest = control('Play').textContent
+  const sentence = keySentence('Reduced motion, glyph fixed')
+
+  // Assert
+  expect(controlAtRest).toBe('Play')
+  expect(sentence).toBe(
+    'The glyph stands still at three quarters of its size and the label has no light over it. The seconds and the tokens still count, once a reader presses Play.',
+  )
+})
+
+test('with no preference about motion the key names Resume for a paused job, the words the control says once Pause is pressed (#1096)', async () => {
+  // Arrange
+  await render(false)
+  const controlWhileRunning = control('Pause').textContent
+
+  // Act
+  await act(async () => {
+    control('Pause').click()
+  })
+  const controlWhilePaused = control('Resume').textContent
+  const sentence = keySentence('Paused')
+
+  // Assert
+  expect(controlWhileRunning).toBe('Pause')
+  expect(controlWhilePaused).toBe('Resume')
+  expect(sentence).toBe(
+    'The glyph and the light stop, the counters stand where they were and the label says it is paused. The control says Resume.',
+  )
+})

@@ -811,6 +811,122 @@ test("the scan of held-on copies takes a row in a disabled fieldset for no live 
   ])
 })
 
+test('the scan of held-on copies names each live control of a frame whose own name says it is held, whatever draws its state: a row lit by a class outside the held list and a card of a field held in its error, and passes both made inert and a live frame whose name only holds the letters (#1085, #1092)', () => {
+  // Arrange
+  const rowLitByAnotherClass = `
+    <fieldset class="rate">
+      <legend>Rate this recipe</legend>
+      <div class="stars"><label class="star"><input type="radio" name="a" value="1"> 1 star</label><label class="star"><input type="radio" name="a" value="2"> 2 stars</label></div>
+    </fieldset>
+    <fieldset class="rate">
+      <legend>Rate this recipe, hover held at two</legend>
+      <div class="stars is-preview-2"><label class="star"><input type="radio" name="b" value="1"> 1 star</label><label class="star"><input type="radio" name="b" value="2"> 2 stars</label></div>
+    </fieldset>
+  `
+  const cardOfAFieldHeldInItsError = `
+    <div class="pane lone" role="group" aria-label="Card, width error held">
+      <label class="fld bad"><span>Width</span><input type="text" value="0" aria-invalid="true"></label>
+      <p class="err">Width must be 1 or more.</p>
+    </div>
+    <section aria-labelledby="t"><h2 id="t">Plot focus, held on</h2><button type="button">Sales</button></section>
+  `
+  const bothMadeInert = `
+    <fieldset inert class="rate">
+      <legend>Rate this recipe, hover held at two</legend>
+      <div class="stars is-preview-2"><label class="star"><input type="radio" name="b" value="1"> 1 star</label></div>
+    </fieldset>
+    <div inert class="pane lone" role="group" aria-label="Card, width error held">
+      <label class="fld bad"><span>Width</span><input type="text" value="0" aria-invalid="true"></label>
+    </div>
+  `
+  const liveFrameWhoseNameOnlyHoldsTheLetters = `
+    <fieldset class="vote"><legend>Motions upheld this year</legend><label><input type="checkbox"> Budget</label></fieldset>
+    <div role="group" aria-label="Hold to record"><button type="button">Record</button></div>
+  `
+
+  // Act
+  const foundInTheRow = focusableHeldCopies(
+    rowLitByAnotherClass,
+    'specimens/wrong/row.html',
+  )
+  const foundInTheCard = focusableHeldCopies(
+    cardOfAFieldHeldInItsError,
+    'specimens/wrong/card.html',
+  )
+  const foundInert = focusableHeldCopies(bothMadeInert, 'n.html')
+  const foundInALiveFrame = focusableHeldCopies(
+    liveFrameWhoseNameOnlyHoldsTheLetters,
+    'o.html',
+  )
+
+  // Assert
+  expect(foundInTheRow).toEqual([
+    'specimens/wrong/row.html: the frame named "Rate this recipe, hover held at two" <fieldset class="rate"> holds a live <input>',
+    'specimens/wrong/row.html: the frame named "Rate this recipe, hover held at two" <fieldset class="rate"> holds a live <input>',
+  ])
+  expect(foundInTheCard).toEqual([
+    'specimens/wrong/card.html: the frame named "Card, width error held" <div class="pane lone"> holds a live <input>',
+    'specimens/wrong/card.html: the frame named "Plot focus, held on" <section class=""> holds a live <button>',
+  ])
+  expect(foundInert).toEqual([])
+  expect(foundInALiveFrame).toEqual([])
+  // A specimen whose only mark is a frame's name is parsed too
+  expect(HELD_COPY_WORDS.test(cardOfAFieldHeldInItsError)).toBe(true)
+})
+
+test("the scan of held-on copies reads a frame's name written with a character reference, or split by an element inside its legend, as the name it stands for, in a legend, an aria-label and the element an aria-labelledby names (CodeRabbit CLI review of #1085, review of #1122)", () => {
+  // Arrange
+  const legendWithAReference =
+    '<fieldset><legend><span>Size, hover h&#101;ld</span></legend><input type="radio"></fieldset>'
+  const legendSplitByMarkup =
+    '<fieldset><legend>Hover, he<span>ld</span></legend><button type="button">Stop</button></fieldset>'
+  const labelWithAReference =
+    '<div role="group" aria-label="Bar, focus h&#x65;ld"><button type="button">Stop</button></div>'
+  const labelledByAReference =
+    '<section aria-labelledby="t"><h2 id="t">Plot, h&#101;ld on</h2><button type="button">Sales</button></section>'
+  const labelledByNothing =
+    '<div role="group" aria-labelledby="" aria-label="Bar, press held"><button type="button">Stop</button></div>'
+  const labelledEmpty =
+    '<fieldset aria-label=" "><legend>Size, hover held</legend><input type="radio"></fieldset>'
+
+  // Act
+  const foundInTheLegend = focusableHeldCopies(legendWithAReference, 'p.html')
+  const foundInASplitLegend = focusableHeldCopies(legendSplitByMarkup, 'u.html')
+  const foundInTheLabel = focusableHeldCopies(labelWithAReference, 'q.html')
+  const foundThroughTheLabelledBy = focusableHeldCopies(
+    labelledByAReference,
+    'r.html',
+  )
+  const foundBesideAnEmptyLabelledBy = focusableHeldCopies(
+    labelledByNothing,
+    's.html',
+  )
+  const foundBesideAnEmptyLabel = focusableHeldCopies(labelledEmpty, 't.html')
+
+  // Assert
+  expect(foundInTheLegend).toEqual([
+    'p.html: the frame named "Size, hover held" <fieldset class=""> holds a live <input>',
+  ])
+  // A legend whose word markup splits is parsed too, and read as its words (the review of #1122)
+  expect(foundInASplitLegend).toEqual([
+    'u.html: the frame named "Hover, held" <fieldset class=""> holds a live <button>',
+  ])
+  expect(foundInTheLabel).toEqual([
+    'q.html: the frame named "Bar, focus held" <div class=""> holds a live <button>',
+  ])
+  expect(foundThroughTheLabelledBy).toEqual([
+    'r.html: the frame named "Plot, held on" <section class=""> holds a live <button>',
+  ])
+  // An aria-labelledby that names nothing gives way to the aria-label, as it does for a reader
+  expect(foundBesideAnEmptyLabelledBy).toEqual([
+    's.html: the frame named "Bar, press held" <div class=""> holds a live <button>',
+  ])
+  // An empty aria-label gives way to the legend (the CodeRabbit CLI review of #1085)
+  expect(foundBesideAnEmptyLabel).toEqual([
+    't.html: the frame named "Size, hover held" <fieldset class=""> holds a live <input>',
+  ])
+})
+
 test('no specimen animates a layout property unless it says that property is its subject, so that a movement is drawn by the graphics processor and never lays the page out on every frame', () => {
   // Arrange
   const staticFindings = staticSpecimensOnce().flatMap(

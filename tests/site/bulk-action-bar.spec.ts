@@ -802,6 +802,501 @@ test.describe(
   },
 )
 
+/** Where the floating bar's cross stands, read against the rows of the bar. */
+interface CrossPlace {
+  /** The cross's box, in whole CSS pixels of the window: left, top, width and height. */
+  readonly box: readonly number[]
+  /** Where the cross stands among the rows: its row's place, whether it ends it, and how many parts share it. */
+  readonly words: string
+}
+
+/**
+ * Lists the parts of the floating bar as they stand in its rows: its children, and the children of a part that lays
+ * them out in the bar's own row (`display: contents`).
+ *
+ * @param bar - The bar.
+ * @returns The parts' boxes.
+ */
+async function barParts(
+  bar: Locator,
+): Promise<{ bottom: number; right: number }[]> {
+  return bar.evaluate((region) =>
+    [...region.children]
+      .flatMap((child) =>
+        getComputedStyle(child).display === 'contents'
+          ? [...child.children]
+          : [child],
+      )
+      .map((part) => {
+        const box = part.getBoundingClientRect()
+        return { bottom: Math.round(box.bottom), right: box.right }
+      }),
+  )
+}
+
+/**
+ * Reads an element's box in the window.
+ *
+ * @param locator - The element.
+ * @returns Its box.
+ * @throws When the element has no box.
+ */
+async function boxOf(
+  locator: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> {
+  const box = await locator.boundingBox()
+  // An element with no box is a mistake of the test
+  if (box === null) {
+    throw new Error('The element has no box.')
+  }
+  return box
+}
+
+/**
+ * Reads where the floating bar's cross stands: its box, and its row among the bar's rows. The bar sets each part at the
+ * foot of its row, so the parts of one row share their foot, and the first row has the highest.
+ *
+ * @param page - The page, with the bar on it and done entering.
+ * @returns The cross's box and words that place it.
+ */
+async function crossPlace(page: Page): Promise<CrossPlace> {
+  const bar = page.getByRole('region', { name: 'Actions for the ticked packs' })
+  const parts = await barParts(bar)
+  const cross = await boxOf(
+    bar.getByRole('button', { name: 'Clear selection' }),
+  )
+  const crossBottom = Math.round(cross.y + cross.height)
+  const firstRowBottom = Math.min(...parts.map((part) => part.bottom))
+  const itsRow = parts.filter(
+    (part) => Math.abs(part.bottom - crossBottom) <= 1,
+  )
+  const endsItsRow = itsRow.every(
+    (part) => part.right <= cross.x + cross.width + 0.5,
+  )
+  const row = Math.abs(crossBottom - firstRowBottom) <= 1 ? 'first' : 'a later'
+  return {
+    box: [cross.x, cross.y, cross.width, cross.height].map((length) =>
+      Math.round(length),
+    ),
+    words: `${row} row, ${endsItsRow ? 'at its end' : 'not at its end'}, beside ${String(itsRow.length - 1)}`,
+  }
+}
+
+/**
+ * Waits until the floating bar has done entering: its fade and its rise end together, on its own timeline.
+ *
+ * @param page - The page, with packs ticked.
+ */
+async function barHasEntered(page: Page): Promise<void> {
+  const bar = page.getByRole('region', { name: 'Actions for the ticked packs' })
+  await expect(bar).toBeVisible()
+  await bar.evaluate(async (region) => {
+    await Promise.all(region.getAnimations().map(async (run) => run.finished))
+  })
+}
+
+/**
+ * Reads the three points of an element where a reader's second press lands at its sides and its middle: a pixel inside
+ * its left edge, its centre and a pixel inside its right edge, each at the height of its centre.
+ *
+ * @param locator - The element.
+ * @returns The three points in the window, left to right.
+ */
+async function pointsAcross(
+  locator: Locator,
+): Promise<{ x: number; y: number }[]> {
+  const box = await boxOf(locator)
+  const middle = box.y + box.height / 2
+  return [
+    { x: box.x + 1, y: middle },
+    { x: box.x + box.width / 2, y: middle },
+    { x: box.x + box.width - 1, y: middle },
+  ]
+}
+
+/** What the line above the list says while Delete asks about three packs, before an answer. */
+const ASKED_ABOUT_THREE = 'Delete 3 packs? Confirm or cancel.'
+
+// protects=a reader who knows the floating bulk action bar by its count, its actions and its cross in one bar (#1079); fails_when=the cross drops to a row of its own, or a row other than the first, at 342, 390, 481 to 640, 768 or 1280 px, or moves when Delete asks, or a second press at the left edge, the centre or the right edge of where Delete stood confirms the delete or answers nothing (from 30rem to about 540 px the question's words pushed the cells to a second row); no_claim=the touch target, which the touch screen's test holds
+test.describe(
+  "the floating bar's cross with a mouse",
+  { tag: '@desktop' },
+  () => {
+    // A phone's stage and a phone, where the bar has two rows, the widths from 30rem where the question's note is wider than
+    // its room, and a tablet and a laptop, where the bar has one row
+    for (const { width, beside } of [
+      { width: 342, beside: 1 },
+      { width: 390, beside: 1 },
+      { width: 481, beside: 3 },
+      { width: 500, beside: 3 },
+      { width: 520, beside: 3 },
+      { width: 560, beside: 3 },
+      { width: 600, beside: 3 },
+      { width: 640, beside: 3 },
+      { width: 768, beside: 3 },
+      { width: 1280, beside: 3 },
+    ]) {
+      test(`at ${String(width)} px the cross ends the bar's first row and stays where it stood while Delete asks, and a second press at either edge or the centre of where Delete stood answers Cancel (#1079)`, async ({
+        page,
+      }) => {
+        // Arrange
+        await page.setViewportSize({ width, height: 900 })
+        await openSpecimen(page, 'floating-bar')
+        // The first three packs, none of them locked
+        for (const name of ['Aster ledger', 'Birch notes', 'Cedar planner']) {
+          await page.getByRole('checkbox', { name: `Select ${name}` }).click()
+        }
+        await barHasEntered(page)
+        const ticked = await crossPlace(page)
+        const deleteButton = page.getByRole('button', {
+          name: 'Delete 3 packs',
+        })
+        const whereDeleteStood = await pointsAcross(deleteButton)
+        const status = page.getByRole('status')
+        const asking: CrossPlace[] = []
+        const answers: (string | null)[] = []
+
+        // Act
+        // Delete asks again before each second press: a pixel inside its left edge, at its centre, a pixel inside its right edge
+        for (const point of whereDeleteStood) {
+          await deleteButton.click()
+          await expect(
+            page.getByRole('button', { name: 'Cancel' }),
+          ).toBeFocused()
+          asking.push(await crossPlace(page))
+          await page.mouse.click(point.x, point.y)
+          // React writes its answer to a press in the press's own event, so the line says it once the press is done
+          const answer = await status.textContent()
+          answers.push(answer)
+          // A press that took the packs away, or that answered nothing, leaves no Delete to ask again
+          if (answer !== 'Delete cancelled.') {
+            break
+          }
+        }
+
+        // Assert
+        expect(answers).toEqual([
+          'Delete cancelled.',
+          'Delete cancelled.',
+          'Delete cancelled.',
+        ])
+        expect(ticked.words).toBe(
+          `first row, at its end, beside ${String(beside)}`,
+        )
+        expect(asking.map(({ words }) => words)).toEqual([
+          `first row, at its end, beside ${String(beside)}`,
+          `first row, at its end, beside ${String(beside)}`,
+          `first row, at its end, beside ${String(beside)}`,
+        ])
+        expect(asking.map(({ box }) => box)).toEqual([
+          ticked.box,
+          ticked.box,
+          ticked.box,
+        ])
+      })
+    }
+  },
+)
+
+// protects=a reader with a finger, who presses the cross at the end of the bar's first row (#1079); fails_when=the cross is under 44 by 44 px, drops to a row of its own, or moves when Delete asks, or a second tap at the left edge, the centre or the right edge of where Delete stood confirms the delete; no_claim=a mouse, which the test above holds
+for (const { label, options } of [
+  { label: 'on a phone (390 px, touch)', options: PHONE },
+  { label: "in the stage's 342 px window (touch)", options: STAGE_PHONE },
+] as const) {
+  test.describe(
+    `the floating bar's cross ${label}`,
+    { tag: '@chromium' },
+    () => {
+      test.use(options)
+
+      test('the cross is a 44 by 44 px target at the end of the first row, beside the count, and stays where it stood while Delete asks, and a second tap at either edge or the centre of where Delete stood answers Cancel (#1079)', async ({
+        page,
+      }) => {
+        // Arrange
+        await openSpecimen(page, 'floating-bar')
+        // The first three packs, none of them locked
+        for (const name of ['Aster ledger', 'Birch notes', 'Cedar planner']) {
+          await page.getByRole('checkbox', { name: `Select ${name}` }).tap()
+        }
+        await barHasEntered(page)
+        const ticked = await crossPlace(page)
+        const deleteButton = page.getByRole('button', {
+          name: 'Delete 3 packs',
+        })
+        const whereDeleteStood = await pointsAcross(deleteButton)
+        const status = page.getByRole('status')
+        const asking: CrossPlace[] = []
+        const answers: (string | null)[] = []
+
+        // Act
+        // Delete asks again before each second tap: a pixel inside its left edge, at its centre, a pixel inside its right edge
+        for (const point of whereDeleteStood) {
+          await deleteButton.tap()
+          await expect(
+            page.getByRole('button', { name: 'Cancel' }),
+          ).toBeFocused()
+          asking.push(await crossPlace(page))
+          await page.touchscreen.tap(point.x, point.y)
+          await expect(status).not.toHaveText(ASKED_ABOUT_THREE)
+          const answer = await status.textContent()
+          answers.push(answer)
+          // A tap that confirmed the delete took the packs and their Delete away: nothing is left to ask again
+          if (answer !== 'Delete cancelled.') {
+            break
+          }
+        }
+
+        // Assert
+        expect(answers).toEqual([
+          'Delete cancelled.',
+          'Delete cancelled.',
+          'Delete cancelled.',
+        ])
+        expect(ticked.words).toBe('first row, at its end, beside 1')
+        expect(ticked.box.slice(2)).toEqual([44, 44])
+        expect(asking.map(({ words }) => words)).toEqual([
+          'first row, at its end, beside 1',
+          'first row, at its end, beside 1',
+          'first row, at its end, beside 1',
+        ])
+        expect(asking.map(({ box }) => box)).toEqual([
+          ticked.box,
+          ticked.box,
+          ticked.box,
+        ])
+      })
+    },
+  )
+}
+
+/**
+ * Reads the five points of an element where a reader's second press reaches its very edges and its middle: a pixel
+ * inside its left, top, bottom and right edges, each at the middle of that edge, and its centre. A corner is no such
+ * point: a button's rounded corner leaves the pixel that is a pixel inside two of its edges outside the button.
+ *
+ * @param locator - The element.
+ * @returns The five points in the window: its left edge, its top edge, its centre, its bottom edge and its right edge.
+ */
+async function pointsAtItsEdges(
+  locator: Locator,
+): Promise<{ x: number; y: number }[]> {
+  const box = await boxOf(locator)
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  return [
+    { x: box.x + 1, y: centre.y },
+    { x: centre.x, y: box.y + 1 },
+    centre,
+    { x: centre.x, y: box.y + box.height - 1 },
+    { x: box.x + box.width - 1, y: centre.y },
+  ]
+}
+
+// protects=a reader who presses Delete twice in a row in any variant of the entry, and is asked before the packs or the parcels go (#1104, #1111); fails_when=a second press a pixel inside the left, top, bottom or right edge of where Delete stood, or at its centre, confirms the delete or answers nothing, at 342, 390, 768 or 1280 px (the parcel list and the inspector drew their answers after the question's words, each as wide as its own words, and below 768 px the sticky header's answers stood 3.5 px over where its actions stood); no_claim=a finger, whose controls are 4 px taller and share their rows with a mouse's
+test.describe(
+  'the second press where Delete stood, with a mouse',
+  { tag: '@desktop' },
+  () => {
+    // A phone's stage and a phone, where the actions take a line of their own or are icons, and a tablet and a laptop, where they show their words
+    for (const width of [342, 390, 768, 1280]) {
+      // Every variant of the entry: each asks before it deletes
+      for (const variant of VARIANTS) {
+        test(`${variant} at ${String(width)} px: a second press a pixel inside each edge of where Delete stood, or at its centre, answers Cancel (#1104, #1111)`, async ({
+          page,
+        }) => {
+          // Arrange
+          await page.setViewportSize({ width, height: 900 })
+          await openSpecimen(page, variant)
+          // The parcel list ticks three parcels that are not held, and the inspector, which has no check box, selects three packs with its switch
+          if (variant === 'parcel-list') {
+            // Each parcel in turn
+            for (const name of ['Parcel 2041', 'Parcel 2042', 'Parcel 2044']) {
+              await page
+                .getByRole('checkbox', { name: `Select ${name}` })
+                .click()
+            }
+          } else if (variant === 'inspector') {
+            await page
+              .getByRole('button', { name: 'Tap adds to selection' })
+              .click()
+            // Each pack in turn
+            for (const name of [
+              /Aster ledger/u,
+              /Birch notes/u,
+              /Cedar planner/u,
+            ]) {
+              await page.getByRole('option', { name }).click()
+            }
+          } else {
+            // The first three packs, none of them locked
+            for (const name of [
+              'Aster ledger',
+              'Birch notes',
+              'Cedar planner',
+            ]) {
+              await page
+                .getByRole('checkbox', { name: `Select ${name}` })
+                .click()
+            }
+          }
+          // A bar that rises in is read where it comes to rest, on its own timeline
+          await page.evaluate(async () => {
+            await Promise.allSettled(
+              document.getAnimations().map(async (run) => run.finished),
+            )
+          })
+          const deleteButton = page.getByRole('button', {
+            name: variant === 'parcel-list' ? 'Delete' : 'Delete 3 packs',
+            exact: true,
+          })
+          // The mouse presses Delete where the reader sees it: the scroll of Playwright's own click moved Firefox's window
+          // 76 px under the inspector's sheet at 390 px, away from where Delete was read
+          await expect(deleteButton).toBeInViewport({ ratio: 1 })
+          const deleteBox = await boxOf(deleteButton)
+          const whereDeleteIs = {
+            x: deleteBox.x + deleteBox.width / 2,
+            y: deleteBox.y + deleteBox.height / 2,
+          }
+          const whereDeleteStood = await pointsAtItsEdges(deleteButton)
+          const status = page.getByRole('status')
+          const answers: (string | null)[] = []
+
+          // Act
+          // Delete asks again before each second press: a pixel inside its left edge, its top edge, at its centre, a pixel inside its bottom edge and its right edge
+          for (const point of whereDeleteStood) {
+            await page.mouse.click(whereDeleteIs.x, whereDeleteIs.y)
+            await expect(
+              page.getByRole('button', { name: 'Cancel' }),
+            ).toBeFocused()
+            await page.mouse.click(point.x, point.y)
+            // React writes its answer to a press in the press's own event, so the line says it once the press is done
+            const answer = await status.textContent()
+            answers.push(answer)
+            // A press that took the packs away, or that answered nothing, leaves no Delete to ask again
+            if (answer !== 'Delete cancelled.') {
+              break
+            }
+          }
+
+          // Assert
+          expect(answers).toEqual([
+            'Delete cancelled.',
+            'Delete cancelled.',
+            'Delete cancelled.',
+            'Delete cancelled.',
+            'Delete cancelled.',
+          ])
+        })
+      }
+    }
+  },
+)
+
+/** Where the entry page and the floating bar's cross stand in the window, read once a frame has been drawn. */
+interface EntryPagePlace {
+  /** How far the entry page is scrolled, in CSS pixels. */
+  readonly scroll: number
+  /** The cross's box in the window, in whole CSS pixels: left, top, width and height. */
+  readonly cross: readonly number[]
+}
+
+/**
+ * Reads how far the entry page is scrolled and where the floating bar's cross stands in its stage, once the page has
+ * drawn two frames: WebKit brings a focused control into view a frame or more after the focus.
+ *
+ * @param page - The entry page, with the bar in its stage.
+ * @param cross - The floating bar's cross, in the stage's frame.
+ * @returns The scroll and the cross's box.
+ */
+async function entryPageAfterNextFrame(
+  page: Page,
+  cross: Locator,
+): Promise<EntryPagePlace> {
+  await page.evaluate(
+    async () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(resolve)
+        })
+      }),
+  )
+  const box = await boxOf(cross)
+  return {
+    scroll: await page.evaluate(() => window.scrollY),
+    cross: [box.x, box.y, box.width, box.height].map((length) =>
+      Math.round(length),
+    ),
+  }
+}
+
+// protects=a reader of the entry page who presses Delete in the floating bar of its stage and presses again where Delete stood (tlwp-dr-1); fails_when=the focus that Delete's question hands to Cancel scrolls the entry page, so that the bar and its cross move from under the pointer (WebKit scrolled it 35 to 38 px); no_claim=the specimen's own page, which no frame holds
+test.describe(
+  "the floating bar in the entry page's stage, with a mouse",
+  { tag: '@desktop' },
+  () => {
+    // A phone's stage and a phone, and a laptop whose window ends where the stage ends
+    for (const { width, height } of [
+      { width: 342, height: 800 },
+      { width: 390, height: 844 },
+      { width: 1280, height: 720 },
+    ]) {
+      test(`at ${String(width)} px a press on Delete leaves the entry page and the cross where they stood, and a second press where Delete stood answers Cancel (tlwp-dr-1)`, async ({
+        page,
+      }) => {
+        // Arrange
+        await page.setViewportSize({ width, height })
+        await page.goto(
+          '/atlas/components/bulk-action-bar?variant=bulk-action-bar--floating-bar',
+        )
+        const view = page.locator('.stage-view')
+        await expect(view).toHaveAttribute('data-phase', 'ready')
+        await page.getByRole('button', { name: 'Operate the specimen' }).click()
+        await expect(view).toHaveAttribute('data-entered', '')
+        const frame = page.frameLocator('iframe.stage-frame')
+        // The first three packs, none of them locked
+        for (const name of ['Aster ledger', 'Birch notes', 'Cedar planner']) {
+          await frame.getByRole('checkbox', { name: `Select ${name}` }).click()
+        }
+        const bar = frame.getByRole('region', {
+          name: 'Actions for the ticked packs',
+        })
+        await expect(bar).toBeVisible()
+        await bar.evaluate(async (region) => {
+          await Promise.all(
+            region.getAnimations().map(async (run) => run.finished),
+          )
+        })
+        const cross = frame.getByRole('button', { name: 'Clear selection' })
+        const deleteButton = frame.getByRole('button', {
+          name: 'Delete 3 packs',
+        })
+        // The mouse presses Delete where the reader sees it: a scroll of Playwright's before the press would bring it out
+        // of the band at the frame's foot that the specimen's scroll padding keeps, and hide the scroll the press makes
+        await expect(deleteButton).toBeInViewport({ ratio: 1 })
+        const deleteBox = await boxOf(deleteButton)
+        const centre = {
+          x: deleteBox.x + deleteBox.width / 2,
+          y: deleteBox.y + deleteBox.height / 2,
+        }
+        const before = await entryPageAfterNextFrame(page, cross)
+
+        // Act
+        await page.mouse.click(centre.x, centre.y)
+        await expect(
+          frame.getByRole('button', { name: 'Cancel' }),
+        ).toBeFocused()
+        const asking = await entryPageAfterNextFrame(page, cross)
+        await page.mouse.click(centre.x, centre.y)
+        // React writes its answer to a press in the press's own event, so the line says it once the press is done
+        const answer = await frame.getByRole('status').textContent()
+
+        // Assert
+        expect(asking).toEqual(before)
+        expect(answer).toBe('Delete cancelled.')
+      })
+    }
+  },
+)
+
 test.describe('the parcel list bar', { tag: '@desktop' }, () => {
   test.use({ viewport: { width: 1280, height: 900 } })
 

@@ -34,9 +34,10 @@
     <section class="cell">
       <h2 class="state">Inside a button</h2>
       <p class="note">
-        Left: ready. Right: busy, so a second press does nothing.
+        A picture: Save invoice is ready, and Saving… is busy, so a second press
+        does nothing.
       </p>
-      <div class="row">
+      <div inert class="row">
         <button type="button" class="btn">Save invoice</button>
         <button type="button" class="btn" aria-disabled="true" aria-busy="true">
           <span class="spin-ring sm" aria-hidden="true"></span>Saving…

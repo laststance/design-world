@@ -4,6 +4,7 @@ import type { Locator, Page } from '@playwright/test'
 import { openSpecimen } from './specimen-feedback.ts'
 import { restingTop, scrollUnderBar, walkFaultsOf } from './stuck-bars.ts'
 import type { StuckBar } from './stuck-bars.ts'
+import { pressTab } from './tab-key.ts'
 
 /**
  * The floating navbar's two specimens, where the reviews of 2026-12-11 found a keyboard reader and a Safari reader losing
@@ -88,6 +89,40 @@ async function openProductOverScrolledArticle(page: Page): Promise<{
     articleTop: async () => article.evaluate((scroller) => scroller.scrollTop),
   }
 }
+
+// protects=the inset bar's words, which say its dropdown opens on a hover, a press, a tap, Enter or Space (#1086); fails_when=a Tab onto Product opens the panel, which the words no longer name, or Enter or Space does not; no_claim=the hover, the press and the tap, which specimens/floating-navbar/BarDropdown.test.tsx holds
+test(
+  "a Tab onto the inset bar's Product opens nothing, and Enter and Space open its dropdown, as the variant's words say, at 1280 px",
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await openSpecimen(page, '/specimens/floating-navbar--inset-blurred-bar')
+    const product = page.getByRole('button', { name: 'Product' })
+    await product.focus()
+    await pressTab(page, 'back')
+
+    // Act
+    await pressTab(page)
+    const isProductFocusedByTab = await product.evaluate(
+      (element) => element === document.activeElement,
+    )
+    const expandedOnTab = await product.getAttribute('aria-expanded')
+    await page.keyboard.press('Enter')
+    const expandedOnEnter = await product.getAttribute('aria-expanded')
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('Space')
+    const expandedOnSpace = await product.getAttribute('aria-expanded')
+    await page.keyboard.press('Escape')
+
+    // Assert
+    expect(isProductFocusedByTab).toBe(true)
+    expect(expandedOnTab).toBe('false')
+    expect(expandedOnEnter).toBe('true')
+    expect(expandedOnSpace).toBe('true')
+    await expect(product).toHaveAttribute('aria-expanded', 'false')
+  },
+)
 
 // protects=a keyboard reader who has scrolled the article under the inset bar walks the open Product dropdown down and back up to Product with the panel open and the article where they left it (#875, pr838-mi-101); fails_when=the ArrowUp that gives Product the focus back scrolls the article (the bar is sticky, and Chromium and WebKit scroll a stuck control out of the document's 64px scroll padding), which closes the panel; no_claim=the article at its top, which the ArrowDown test holds
 test(

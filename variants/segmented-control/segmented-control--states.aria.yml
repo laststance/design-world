@@ -58,7 +58,7 @@
     - text: Week
     - radio "Month"
     - text: Month
-  - paragraph: Pressed, held on, Week.
+  - paragraph: "A picture: the press held on Week. Press a segment of the bar under Rest and selected to see it live."
   - heading "One segment disabled" [level=2]
   - paragraph: The locked segment is dimmed and dashed, and takes no focus.
   - group "Range with a locked segment":

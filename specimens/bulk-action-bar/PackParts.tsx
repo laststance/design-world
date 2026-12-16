@@ -17,14 +17,17 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
   ACTION_CLASS,
+  BAR_QUESTION_NOTE_CLASS,
   CHECKBOX_CLASS,
   COUNT_CLASS,
   DANGER_ACTION_CLASS,
   EMPTY_CLASS,
+  FLOATING_BAR_WORDS_CLASS,
   MARK_CLASS,
   LIST_BUTTON_CLASS,
+  PAIRED_CELL_CLASS,
 } from './class-names.ts'
-import { DeleteQuestion, useDeleteQuestionFocus } from './delete-question.tsx'
+import { useDeleteQuestionFocus } from './delete-question.tsx'
 import {
   PACK_CHECK_CELL_CLASS,
   PACK_CHECK_HIDDEN_CLASS,
@@ -38,6 +41,7 @@ import {
   PACK_NAME_CLASS,
   PACK_PAGE_CLASS,
   PACK_ROW_CLASS,
+  PACK_STICKY_HEADER_SPACER_CLASS,
   PACK_SWAP_ACTIONS_CLASS,
   PACK_SWAP_COUNT_CLASS,
   PACK_SWAP_NOTE_CLASS,
@@ -289,11 +293,11 @@ interface SelectionActionsProps {
   readonly dispatch: PackDispatch
   /**
    * Whether the two actions are icons below 768 px (a copy mark and a bin, 44 px each), where a header has one line and no
-   * room for the words; the words stay as the buttons' names and show from 768 px. Not by default.
+   * room for the words; the words stay as the buttons' names and show from 768 px. Below 768 px a cell holds only what
+   * shows, so that the icons stay 44 px and the answers as wide as their words: Cancel, wider than the bin, ends where the
+   * bin ended. Not by default.
    */
   readonly isCompact?: boolean
-  /** Whether the words of the delete question are drawn by the caller and only the two buttons here; not by default. */
-  readonly isTextApart?: boolean
 }
 
 /** The words of the delete question for the ticked packs. */
@@ -309,7 +313,9 @@ interface DeleteWords {
 /**
  * Writes the delete question for the ticked packs: how many it asks about, how many will go and what it leaves alone.
  *
- * {@link SelectionActions} and {@link SwapRowText} write the question from it, so that the words and the buttons agree.
+ * {@link SelectionActions} writes its confirming button from it, and every part that draws the question's words
+ * ({@link FloatingBarWords}, {@link HeaderDeleteWords}, {@link SwapRowText} and the inspector's panel) the words, so
+ * that the words and the buttons agree.
  *
  * @param state - The list's state.
  * @returns The question, the label of the confirming button and the note.
@@ -319,7 +325,7 @@ interface DeleteWords {
  * deleteWordsOf(state).question // => 'Delete 3 packs?'
  * ```
  */
-function deleteWordsOf(state: PackState): DeleteWords {
+export function deleteWordsOf(state: PackState): DeleteWords {
   const count = state.selectedIds.length
   const locked = lockedInSelection(state)
   return {
@@ -337,11 +343,16 @@ function deleteWordsOf(state: PackState): DeleteWords {
  * asks a second question in place, with the focus on the safe answer, and the question says how many locked packs the
  * delete will leave alone. The focus returns to Delete when the question is put away.
  *
- * Every variant puts it where its bar, its header or its inspector keeps the actions.
+ * The question's words stand apart ({@link deleteWordsOf}), and each action shares a cell with the answer that takes its
+ * place while Delete asks, the one not shown `invisible`: Copy to… with the Delete that confirms, and Delete with Cancel.
+ * A cell is as wide as the wider of its two, so that Cancel covers every point Delete covered and a second press
+ * anywhere Delete stood answers Cancel (#1079, #1104, #1111).
  *
- * @param props - The list's state, its dispatcher, whether the actions are icons below 768 px and whether the question's
- *   words are drawn elsewhere.
- * @returns The buttons, or the question that takes their place.
+ * The toolbar swap and the smart select draw it in their swapped row ({@link SwapRowActions}), the sticky header in its
+ * header, the floating bar in its bar and the inspector in its panel.
+ *
+ * @param props - The list's state, its dispatcher and whether the actions are icons below 768 px.
+ * @returns The two cells that pair the actions with their answers.
  *
  * @example
  * ```tsx
@@ -352,56 +363,63 @@ export function SelectionActions({
   state,
   dispatch,
   isCompact = false,
-  isTextApart = false,
 }: SelectionActionsProps): ReactElement {
   const count = state.selectedIds.length
   const { isConfirmingDelete } = state
   const { deleteRef, cancelRef } = useDeleteQuestionFocus(isConfirmingDelete)
-  // The question stands where the actions were
-  if (isConfirmingDelete) {
-    const words = deleteWordsOf(state)
-    return (
-      <DeleteQuestion
-        cancelRef={cancelRef}
-        confirmLabel={words.confirmLabel}
-        isTextApart={isTextApart}
-        note={words.note}
-        onCancel={() => {
-          dispatch({ type: 'cancelDelete' })
-        }}
-        onConfirm={() => {
-          dispatch({ type: 'confirmDelete' })
-        }}
-        question={words.question}
-      />
-    )
-  }
   // An icon below 768 px keeps the words as the button's name, hidden from the eye
   const iconClass = isCompact ? 'max-md:w-11 max-md:px-0' : ''
   const wordsClass = isCompact ? 'max-md:sr-only tabular-nums' : 'tabular-nums'
+  // Of an action and its answer, the one not shown keeps its room unseen, and below 768 px a compact row's takes none
+  const unseenClass = isCompact ? 'invisible max-md:hidden' : 'invisible'
+  const actionLook = isConfirmingDelete ? unseenClass : ''
+  const answerLook = isConfirmingDelete ? '' : unseenClass
   return (
     <>
-      <button
-        className={`${ACTION_CLASS} ${iconClass}`}
-        onClick={() => {
-          dispatch({ type: 'copy' })
-        }}
-        type="button"
-      >
-        {isCompact ? <CopyIcon className="size-5 md:hidden" /> : null}
-        <span className={wordsClass}>Copy to…</span>
-      </button>
-      <button
-        className={`${DANGER_ACTION_CLASS} ${iconClass}`}
-        onClick={() => {
-          dispatch({ type: 'askDelete' })
-        }}
-        ref={deleteRef}
-        type="button"
-      >
-        {isCompact ? <TrashIcon className="size-5 md:hidden" /> : null}
-        <span className={wordsClass}>Delete {packsIn(count)}</span>
-      </button>
+      <div className={PAIRED_CELL_CLASS}>
+        <button
+          className={`${ACTION_CLASS} ${iconClass} ${actionLook}`}
+          onClick={() => {
+            dispatch({ type: 'copy' })
+          }}
+          type="button"
+        >
+          {isCompact ? <CopyIcon className="size-5 md:hidden" /> : null}
+          <span className={wordsClass}>Copy to…</span>
+        </button>
+        <button
+          className={`${DANGER_ACTION_CLASS} ${answerLook}`}
+          onClick={() => {
+            dispatch({ type: 'confirmDelete' })
+          }}
+          type="button"
+        >
+          {deleteWordsOf(state).confirmLabel}
+        </button>
+      </div>
+      <div className={PAIRED_CELL_CLASS}>
+        <button
+          className={`${DANGER_ACTION_CLASS} ${iconClass} ${actionLook}`}
+          onClick={() => {
+            dispatch({ type: 'askDelete' })
+          }}
+          ref={deleteRef}
+          type="button"
+        >
+          {isCompact ? <TrashIcon className="size-5 md:hidden" /> : null}
+          <span className={wordsClass}>Delete {packsIn(count)}</span>
+        </button>
+        <button
+          className={`${ACTION_CLASS} ${answerLook}`}
+          onClick={() => {
+            dispatch({ type: 'cancelDelete' })
+          }}
+          ref={cancelRef}
+          type="button"
+        >
+          Cancel
+        </button>
+      </div>
     </>
   )
 }
@@ -572,6 +590,40 @@ interface StateOnlyProps {
 }
 
 /**
+ * The words of the floating bar, in a block of a control's height where the count stands: the count, or, while Delete
+ * asks, its question over what the delete will do. The answers take the actions' places (Delete, then Cancel where
+ * Delete stood, as {@link SelectionActions} draws them) and the cross keeps its own, so a press on Delete moves no
+ * control of the bar and a second press there answers Cancel (#1079).
+ *
+ * The floating bar draws it first in its bar.
+ *
+ * @param props - The list's state.
+ * @returns The block of words.
+ *
+ * @example
+ * ```tsx
+ * <FloatingBarWords state={state} />
+ * ```
+ */
+export function FloatingBarWords({ state }: StateOnlyProps): ReactElement {
+  // While Delete asks, its question and what it will do take the count's place
+  if (state.isConfirmingDelete) {
+    const words = deleteWordsOf(state)
+    return (
+      <div className={FLOATING_BAR_WORDS_CLASS}>
+        <p className={COUNT_CLASS}>{words.question}</p>
+        <p className={BAR_QUESTION_NOTE_CLASS}>{words.note}</p>
+      </div>
+    )
+  }
+  return (
+    <div className={FLOATING_BAR_WORDS_CLASS}>
+      <p className={COUNT_CLASS}>{state.selectedIds.length} selected</p>
+    </div>
+  )
+}
+
+/**
  * The count of a swapped bar or header: "3 selected", or nothing while a delete is being asked, which has its own words.
  *
  * @param props - The list's state.
@@ -611,10 +663,11 @@ function FilterContext({ state }: StateOnlyProps): ReactElement | null {
 
 /**
  * The words of Delete's question in a header row whose buttons take the actions' places (Delete, then Cancel where
- * Delete stood, as {@link SelectionActions} draws them with `isTextApart`): the question and what the delete will do.
- * From 768 px they stand in the row before the buttons; below it the buttons keep the row's end, where the icons were,
- * and the words take a line of their own under the row, so that a second press where Delete stood answers Cancel
- * (#657).
+ * Delete stood, as {@link SelectionActions} draws them): the question and what the delete will do. From 768 px they
+ * stand in the row before the buttons; below it the buttons keep the row's end, where the icons were, and the words
+ * take a line of their own under the row, so that a second press where Delete stood answers Cancel (#657). The empty
+ * part of the row below 768 px keeps the row as tall as it stood ({@link PACK_STICKY_HEADER_SPACER_CLASS}): with the
+ * words on a line of their own, the row closed up to its buttons and Cancel stood 3.5 px over where Delete stood (#1111).
  *
  * The sticky header draws it in place of its count while Delete asks.
  *
@@ -636,8 +689,8 @@ export function HeaderDeleteWords({
   const words = deleteWordsOf(state)
   return (
     <>
-      {/* Below 768 px an empty part of the row keeps the buttons at its end */}
-      <span aria-hidden="true" className="flex-1 md:hidden" />
+      {/* Below 768 px an empty part of the row keeps the buttons at its end, and the row as tall as it stood */}
+      <span aria-hidden="true" className={PACK_STICKY_HEADER_SPACER_CLASS} />
       <div className="flex min-w-0 flex-col max-md:order-last max-md:basis-full max-md:px-1 md:flex-1">
         <p className={PACK_SWAP_COUNT_CLASS}>{words.question}</p>
         <p className={PACK_SWAP_NOTE_CLASS}>{words.note}</p>
@@ -714,7 +767,7 @@ export function SwapRowActions({
 }: SelectionActionsProps): ReactElement {
   return (
     <div className={PACK_SWAP_ACTIONS_CLASS}>
-      <SelectionActions dispatch={dispatch} isTextApart state={state} />
+      <SelectionActions dispatch={dispatch} state={state} />
       <ClearButton className="ml-auto" dispatch={dispatch} isIcon />
     </div>
   )

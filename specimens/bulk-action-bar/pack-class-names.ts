@@ -75,6 +75,16 @@ export const PACK_LEAD_CLASS = 'max-w-[38rem] text-base text-neutral-300'
 export const PACK_STICKY_HEADER_CLASS =
   'sticky top-14 z-10 flex min-h-14 flex-wrap items-center gap-2 border-b border-white/10 bg-neutral-950 px-2 py-1'
 
+/**
+ * The empty part of the sticky header's row while Delete asks below 768 px: it keeps the answers at the row's end, and
+ * the row's first line as tall as the header's one line at rest ({@link PACK_STICKY_HEADER_CLASS}: its 56 px less its
+ * 4 px of padding at either side and its 1 px line), so that the answers stand where the actions stood. With the
+ * question's words on a line of their own under it, the first line closed up to its buttons, and Cancel stood 3.5 px
+ * over where Delete stood, 1.5 px on a touch screen (#1111).
+ */
+export const PACK_STICKY_HEADER_SPACER_CLASS =
+  'min-h-[calc(3.5rem-9px)] flex-1 md:hidden'
+
 /** The toolbar that stays at the top of the scroll area, over the sticky header. */
 export const PACK_STICKY_TOOLBAR_CLASS =
   'sticky top-0 z-20 flex h-14 items-center gap-2 bg-neutral-950'

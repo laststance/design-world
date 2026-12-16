@@ -76,12 +76,21 @@ export const SCHEDULER_DATE_CLASS =
 export const SCHEDULER_TODAY_DATE_CLASS = `${SCHEDULER_DATE_CLASS} bg-white text-slate-900`
 
 /**
- * Room that a control keeps under it when the browser scrolls it into view: 12rem, which clears the suggestion card (162
- * px high, 16 px from the window's foot). The card is fixed over the board, so a control that the Tab key reached under
- * it stood in plain sight and covered (`tests/site/specimen-keyboard.spec.ts`); with the margin the browser brings the
- * control above the card. The controls that can come to its place carry it: the events and the calendars' check boxes.
+ * Room that a control keeps under it when the browser scrolls it into view: 14rem, which clears the suggestion card (162
+ * px high, 183 px in a phone's stage of 310 px, where its words take more lines, and 16 px from the window's foot). The
+ * card is fixed over the board, so a control that the Tab key reached under it stood in plain sight and covered
+ * (`tests/site/specimen-keyboard.spec.ts`); with the margin the browser brings the control above the card. The controls
+ * that can come to its place carry it: the events and the calendars' check boxes.
  */
-const SCROLL_ABOVE_THE_CARD_CLASS = 'scroll-mb-48'
+const SCROLL_ABOVE_THE_CARD_CLASS = 'scroll-mb-56'
+
+/**
+ * The room the States key keeps under its last state while the suggestion card stands: 14rem, as much as the controls
+ * keep above the card ({@link SCROLL_ABOVE_THE_CARD_CLASS}), which clears the card's 183 px at its tallest and the 16 px
+ * under it. The key stands last in the scroller, and at its end the card lay over the key's last state at every width
+ * (#1087); 12rem left the last words of the key 4 to 6 px under the card in a phone's stage (the design review of #1087).
+ */
+export const SCHEDULER_KEY_ROOM_CLASS = 'pb-56'
 
 /** The block of an event: it fills its slot, with the title and, for an hour or more, the time. */
 export const SCHEDULER_EVENT_CLASS = `block size-full ${SCROLL_ABOVE_THE_CARD_CLASS} cursor-pointer overflow-hidden rounded-md px-1.5 py-0.5 text-left hover:brightness-110 active:brightness-[0.82] aria-pressed:ring-2 aria-pressed:ring-white focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`

@@ -4194,10 +4194,20 @@ no list of exceptions kept in a test.
   pressed, #1033; six more pages, #1035), and a field held in its focus pictures its card whole, the list of recent
   searches or suggestions the focus brings with it (seven live rows answered nothing, #1014). `inert` stands on the
   strip, the row or the form. A live sample that a cell sends the reader to ("the first card for the real ring") stands
-  in a row of its own, which copies no held state. Test: `specimen-rules.test.ts` names each live control of a held
+  in a row of its own, which copies no held state. **A frame named held is a picture whole, whatever draws its state**
+  (#1085, #1092): a frame whose own name says it holds a state on (its `aria-label`, `aria-labelledby` or legend: "Rate
+  this recipe, hover held at four") holds no live part. The rating's hover preview row, lit by a class outside the held
+  list, took a press that chose five stars under its held four, and so did the segmented control's three held bars and
+  the five HUD panels' fifteen; a card that pictures a state of a part that stands live in another cell (the
+  inspector's Error and Mixed values cards, whose fields took typing under words they then denied) takes such a name,
+  with `inert`, and its note says it is a picture. The scan knows such a card only by its name: one that pictures a
+  state and carries no name escapes it, as the inspector's cards did, so every such card carries one. Test: `specimen-rules.test.ts` names each live control of a held
   frame, every element round a held copy that has the tag and the children's shape of an element that holds a live
-  control and no held copy, anywhere on the page, and of the form of a held field, proved on a held strip, a held row
-  and a held field's card built wrong, and on two cells that each hold a live button beside its held copy, which pass.
+  control and no held copy, anywhere on the page, of the form of a held field and of a frame named held, proved on a
+  held strip, a held row, a held field's card, a row lit by a class outside the list and a card of a field held in its
+  error built wrong, and on two cells that each hold a live button beside its held copy, which pass;
+  `tests/site/held-pictures.spec.ts` walks the rating's and the inspector's pages and presses the held row and the
+  cards.
   **A frame that pictures a state is a picture whole, or its controls act** (#1024): a frame that draws a state the
   reader cannot reach there (an open window, an open panel, a failed comment, a reply box) is `inert`, and
   `aria-hidden` where it draws an open surface, and its note says it is a picture and where the live one is; a control

@@ -6,24 +6,35 @@ import { HELD_STATE_CLASSES, HELD_STATE_SELECTOR } from './held-states.ts'
 /**
  * The scan of the held-on copies of `specimen-rules.test.ts`: it reads a static specimen's markup with happy-dom's
  * parser and names each copy of a state that a reader's Tab can still reach, and each live control of a held frame (a
- * held row, a held strip, the card of a held field). It is a module of its own so that the test
- * can run it in a worker thread, where V8's coverage does not run (`findings-without-coverage.ts`): under the coverage of
- * CI the parser took 75 % of the test's time, up to 1.8 s (#567).
+ * held row, a held strip, the card of a held field, a frame whose own name says it is held). It is a module of its own
+ * so that the test can run it in a worker thread, where V8's coverage does not run (`findings-without-coverage.ts`):
+ * under the coverage of CI the parser took 75 % of the test's time, up to 1.8 s (#567).
  */
 
 /** The window whose parser reads every specimen's markup: a window of its own for each specimen cost more. */
 const PARSING_WINDOW = new Window()
 
 /**
+ * The word with which a frame's own name says that the frame holds a state on: "Rate this recipe, hover held at four",
+ * "Sections with focus held", "Hover, held on". A whole word, so that "upheld" names no held frame.
+ */
+const HELD_NAME_WORD = /\bheld\b/iu
+
+/**
  * The words that a specimen with a held-on copy of a state holds: the class of any held state
  * ({@link HELD_STATE_CLASSES}: `is-hover`, `is-focus`, `is-active`, `is-pressed` and the others), in any letter case (a
- * page with no doctype is in quirks mode, where a class selector ignores the case), or a class attribute that holds a
- * character reference, which the parser reads as the characters it stands for (`is&#45;focus`). A specimen whose markup
- * holds neither has no copy for the parser to find, so it is not parsed: the parser is the cost of the scan, and under
- * coverage it took 2.4 s of the test's 5 on a runner of CI.
+ * page with no doctype is in quirks mode, where a class selector ignores the case), a class attribute that holds a
+ * character reference, which the parser reads as the characters it stands for (`is&#45;focus`), the word with which a
+ * frame's name says it is held ({@link HELD_NAME_WORD}), or a name whose word the raw markup may not hold whole: an
+ * `aria-label`'s value with a character reference (`h&#101;ld`, the CodeRabbit CLI review of #1085), a legend whose
+ * words hold a reference or an element (`he<span>ld</span>`, the review of #1122), or an `aria-labelledby`, whose words
+ * stand elsewhere. Those three are each way markup can write a name (an attribute's value holds no element), and the
+ * last two add 10 of the 440 static specimens to the 235 the rest parse; parsing every page with a fieldset or a label
+ * (404) found nothing more. A specimen whose markup holds none of them has no copy for the parser to find, so it is not
+ * parsed: the parser is the cost of the scan, and under coverage it took 2.4 s of the test's 5 on a runner of CI.
  */
 export const HELD_COPY_WORDS = new RegExp(
-  `${HELD_STATE_CLASSES.join('|')}|class\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)`,
+  `${HELD_STATE_CLASSES.join('|')}|class\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)|${HELD_NAME_WORD.source}|aria-label\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)|<legend\\b[^>]*>(?:(?!</legend>)[^&<])*(?:&|<(?!/legend>))|aria-labelledby`,
   'iu',
 )
 
@@ -217,13 +228,60 @@ function heldFramesOf(copy: Element, shapes: ShapesOfAPage): Element[] {
 }
 
 /**
+ * Reads the name a frame gives itself, as a reader hears it: its `aria-labelledby` (the words of each element it names),
+ * else its `aria-label`, else, for a fieldset, the words of its first `legend`.
+ *
+ * @param frame - An element of the page.
+ * @returns The frame's own name, with its spaces folded, or an empty string when it gives itself none.
+ */
+function ownNameOf(frame: Element): string {
+  const labelledBy = (frame.getAttribute('aria-labelledby') ?? '')
+    .split(/\s+/u)
+    .map((id) => frame.ownerDocument.getElementById(id)?.textContent ?? '')
+    .join(' ')
+    .trim()
+  const legend =
+    frame.localName === 'fieldset'
+      ? frame.querySelector(':scope > legend')
+      : null
+  const label = (frame.getAttribute('aria-label') ?? '').trim()
+  // An aria-labelledby that names no element's words gives way to the aria-label, and an empty aria-label to the
+  // legend, as they do for a reader
+  const name =
+    labelledBy === ''
+      ? label === ''
+        ? (legend?.textContent ?? '')
+        : label
+      : labelledBy
+  return name.replace(/\s+/gu, ' ').trim()
+}
+
+/**
+ * Lists the frames whose own name says that they hold a state on ({@link HELD_NAME_WORD}): "Rate this recipe, hover
+ * held at four" (the rating's second row, whose stars a class outside the held list lights, #1085), "Card, width error
+ * held" (the inspector's card of a field held in its error, #1092). The name is the mark the site writes on a held
+ * frame whatever draws its state, so such a frame is a picture whole: a press on one of its parts changes what it holds
+ * or does nothing (the class of #944).
+ *
+ * @param document - The page.
+ * @returns Each frame named held, in the page's order.
+ */
+function namedHeldFrames(document: Document): Element[] {
+  return [
+    ...document.querySelectorAll('[aria-labelledby], [aria-label], fieldset'),
+  ].filter((frame) => HELD_NAME_WORD.test(ownNameOf(frame)))
+}
+
+/**
  * Names the copies of a state held on by a class ({@link HELD_STATE_SELECTOR}: the hover, the focus, the press, the
  * drag) that a reader's Tab or press can still reach: the copy is, or holds, a focusable control that nothing made
  * inert. A held-on state is a picture, whichever state it is; a copy that can take the focus is a Tab stop that does
  * nothing (the review of round 3, `pr218-wd-101`: 138 files held a live hover or press, and only `is-focus` was read).
  * It also names each live control of a held frame ({@link heldFramesOf}): the copy of a live row or strip, anywhere on
  * the page, whose one part holds a state on, and the card of a held field, are pictures whole (the review of version 1,
- * `v1-vl-104`, #944; its second look, #1014, #1031, #1033). Each control is named once, by the innermost frame round it.
+ * `v1-vl-104`, #944; its second look, #1014, #1031, #1033), and so is a frame whose own name says it is held
+ * ({@link namedHeldFrames}), whatever draws its state (its third look, #1085, #1092). Each control is named once, by the
+ * innermost frame round it.
  *
  * @param markup - The specimen's markup, with its style blocks taken out.
  * @param file - The specimen's path, which each finding names.
@@ -233,6 +291,8 @@ function heldFramesOf(copy: Element, shapes: ShapesOfAPage): Element[] {
  * ```ts
  * focusableHeldCopies('<button class="btn is-focus">Focus held</button>', 'a.html')
  * // => ['a.html: <button class="btn is-focus"> holds <button>']
+ * focusableHeldCopies('<fieldset><legend>Size, hover held</legend><input type="radio"></fieldset>', 'b.html')
+ * // => ['b.html: the frame named "Size, hover held" <fieldset class=""> holds a live <input>']
  * ```
  */
 export function focusableHeldCopies(markup: string, file: string): string[] {
@@ -253,9 +313,14 @@ export function focusableHeldCopies(markup: string, file: string): string[] {
     ),
   )
   const shapes = new ShapesOfAPage(document)
+  const copiedFrames = new Set(
+    copies.flatMap((copy) => heldFramesOf(copy, shapes)),
+  )
   const frameOfControl = new Map<Element, Element>()
-  // Each live control is named once, by the innermost held frame that holds it
-  for (const frame of copies.flatMap((copy) => heldFramesOf(copy, shapes))) {
+  // Each live control is named once, by the innermost held frame that holds it: the deepest frames claim theirs first
+  for (const frame of [
+    ...new Set([...copiedFrames, ...namedHeldFrames(document)]),
+  ].sort((one, other) => depthOf(other) - depthOf(one))) {
     // A control inside a copy itself is named above
     for (const control of reachableIn(frame).filter(
       (reachable) => reachable.closest(HELD_STATE_SELECTOR) === null,
@@ -268,9 +333,47 @@ export function focusableHeldCopies(markup: string, file: string): string[] {
   }
   const framesHoldingControls = [...frameOfControl].map(
     ([control, frame]) =>
-      `${file}: the held ${frame.localName === 'form' ? 'form' : 'row'} <${frame.localName} class="${frame.getAttribute('class') ?? ''}"> holds a live <${control.localName}>`,
+      `${file}: ${frameWords(frame, copiedFrames)} <${frame.localName} class="${frame.getAttribute('class') ?? ''}"> holds a live <${control.localName}>`,
   )
   return [...copiesHoldingControls, ...framesHoldingControls]
+}
+
+/**
+ * Counts an element's ancestors, so that the frames of a page can be taken innermost first.
+ *
+ * @param element - An element of the page.
+ * @returns How many elements stand round it.
+ */
+function depthOf(element: Element): number {
+  let depth = 0
+  // Each ancestor up to the page's root adds one
+  for (
+    let ancestor = element.parentElement;
+    ancestor !== null;
+    ancestor = ancestor.parentElement
+  ) {
+    depth += 1
+  }
+  return depth
+}
+
+/**
+ * Words a finding with the kind of its held frame: the form of a held field, the held row, strip or card that copies a
+ * live one, and else the frame that its own name says is held.
+ *
+ * @param frame - The held frame.
+ * @param copiedFrames - The page's frames found round a held copy: the forms of held fields and the copies of live ones.
+ * @returns The words that come before the frame's tag in the finding.
+ */
+function frameWords(
+  frame: Element,
+  copiedFrames: ReadonlySet<Element>,
+): string {
+  // A frame that a held copy's shape found keeps the words it had before frames were read by their names
+  if (copiedFrames.has(frame)) {
+    return `the held ${frame.localName === 'form' ? 'form' : 'row'}`
+  }
+  return `the frame named "${ownNameOf(frame)}"`
 }
 
 /**
