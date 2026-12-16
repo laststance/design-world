@@ -38,7 +38,7 @@
     - button "Settings"
     - button "Stop"
   - heading "Press" [level=2]
-  - paragraph: While Stop is held down it darkens. One press stops the session, with no question asked.
+  - paragraph: "While Stop is held down it darkens: press it in the first bar to see it. The second bar holds the press on. On a real bar one press stops the session, with no question asked."
   - group "Cueboard bar, menu press live":
     - text: Running
     - button "Show transcript"
