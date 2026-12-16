@@ -696,6 +696,84 @@ test.describe("the video's Playing player pauses, plays, mutes and unmutes, as i
     // Poster, Playing, Paused, Muted, Loading, Ended, Error, Hover and Focus held on
     expect(reachable).toEqual([0, 2, 0, 0, 0, 0, 0, 0, 0])
   })
+
+  test('the note of every picture of a state says it is a picture and sends the reader to the Playing player', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'video--states')
+
+    // Act
+    const notes = await page.locator('.sp .cell').evaluateAll((cells) =>
+      cells
+        .filter(
+          (cell) =>
+            cell.querySelector('.vid[inert]') !== null &&
+            !(cell.querySelector('h2')?.textContent ?? '').includes('held on'),
+        )
+        .map((cell) => {
+          const note = (cell.querySelector('.note')?.textContent ?? '')
+            .replace(/\s+/g, ' ')
+            .trim()
+          return [
+            cell.querySelector('h2')?.textContent?.trim(),
+            note.startsWith('A picture') && note.includes('Playing player'),
+          ]
+        }),
+    )
+
+    // Assert
+    expect(notes).toEqual([
+      ['Poster', true],
+      ['Paused', true],
+      ['Muted', true],
+      ['Loading', true],
+      ['Ended', true],
+      ['Error', true],
+    ])
+  })
+
+  test("the live player's badge is drawn round the word it shows, as wide as the pictures' badge of the same state", async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'video--states')
+    const player = playingPlayer(page)
+    const buttons = player.locator('.row .btn')
+    const shownBadgeWidth = async (): Promise<number[]> =>
+      player
+        .locator('.badge')
+        .evaluate((badge) =>
+          [badge, ...badge.querySelectorAll('span')]
+            .filter(
+              (part) =>
+                getComputedStyle(part).visibility === 'visible' &&
+                getComputedStyle(part).borderTopWidth !== '0px',
+            )
+            .map((part) => Math.round(part.getBoundingClientRect().width)),
+        )
+    const pictureBadgeWidth = async (word: string): Promise<number> =>
+      page
+        .locator('.sp .vid[inert] .badge')
+        .filter({ hasText: new RegExp(`^${word}$`) })
+        .first()
+        .evaluate((badge) => Math.round(badge.getBoundingClientRect().width))
+
+    // Act
+    const playing = await shownBadgeWidth()
+    await buttons.first().click()
+    const paused = await shownBadgeWidth()
+    await buttons.first().click()
+    await buttons.last().click()
+    const muted = await shownBadgeWidth()
+
+    // Assert
+    expect([playing, paused, muted]).toEqual([
+      [await pictureBadgeWidth('Playing')],
+      [await pictureBadgeWidth('Paused')],
+      [await pictureBadgeWidth('Muted: no sound')],
+    ])
+  })
 })
 
 test.describe('on a phone, the video', () => {
