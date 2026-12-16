@@ -882,6 +882,8 @@ test("the scan of held-on copies reads a frame's name written with a character r
     '<div role="group" aria-label="Bar, focus h&#x65;ld"><button type="button">Stop</button></div>'
   const labelledByAReference =
     '<section aria-labelledby="t"><h2 id="t">Plot, h&#101;ld on</h2><button type="button">Sales</button></section>'
+  const labelledByNothing =
+    '<div role="group" aria-labelledby="" aria-label="Bar, press held"><button type="button">Stop</button></div>'
 
   // Act
   const foundInTheLegend = focusableHeldCopies(legendWithAReference, 'p.html')
@@ -889,6 +891,10 @@ test("the scan of held-on copies reads a frame's name written with a character r
   const foundThroughTheLabelledBy = focusableHeldCopies(
     labelledByAReference,
     'r.html',
+  )
+  const foundBesideAnEmptyLabelledBy = focusableHeldCopies(
+    labelledByNothing,
+    's.html',
   )
 
   // Assert
@@ -900,6 +906,10 @@ test("the scan of held-on copies reads a frame's name written with a character r
   ])
   expect(foundThroughTheLabelledBy).toEqual([
     'r.html: the frame named "Plot, held on" <section class=""> holds a live <button>',
+  ])
+  // An aria-labelledby that names nothing gives way to the aria-label, as it does for a reader
+  expect(foundBesideAnEmptyLabelledBy).toEqual([
+    's.html: the frame named "Bar, press held" <div class=""> holds a live <button>',
   ])
 })
 

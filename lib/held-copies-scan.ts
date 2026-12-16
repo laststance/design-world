@@ -233,20 +233,20 @@ function heldFramesOf(copy: Element, shapes: ShapesOfAPage): Element[] {
  * @returns The frame's own name, with its spaces folded, or an empty string when it gives itself none.
  */
 function ownNameOf(frame: Element): string {
-  const labelledBy = frame.getAttribute('aria-labelledby')
+  const labelledBy = (frame.getAttribute('aria-labelledby') ?? '')
+    .split(/\s+/u)
+    .map((id) => frame.ownerDocument.getElementById(id)?.textContent ?? '')
+    .join(' ')
+    .trim()
   const legend =
     frame.localName === 'fieldset'
       ? frame.querySelector(':scope > legend')
       : null
+  // An aria-labelledby that names no element's words gives way to the aria-label, as it does for a reader
   const name =
-    labelledBy === null
+    labelledBy === ''
       ? (frame.getAttribute('aria-label') ?? legend?.textContent ?? '')
       : labelledBy
-          .split(/\s+/u)
-          .map(
-            (id) => frame.ownerDocument.getElementById(id)?.textContent ?? '',
-          )
-          .join(' ')
   return name.replace(/\s+/gu, ' ').trim()
 }
 
