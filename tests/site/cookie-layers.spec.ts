@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { JSHandle, Page } from '@playwright/test'
 
-import { holdThePageClock } from './page-clock.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import {
   readControlsCoveredByLayers,
   readFirstLayerButtonsOnTop,
@@ -514,9 +514,9 @@ for (const slug of NOTICE_SLUGS) {
       { isClockHeld: true },
     )
     const standsBeforeItsTime = await layer.count()
-    await page.clock.runFor(150)
+    await turnThePageClock(page, 150)
     const standsAt150 = await layer.count()
-    await page.clock.runFor(170)
+    await turnThePageClock(page, 170)
     // By 320 ms the timer has run and the layer is gone
     await expect(layer).toHaveCount(0)
     // Cookie settings brings it back: it is drawn out of its place for one frame, and the frame comes with the next turn
@@ -525,7 +525,7 @@ for (const slug of NOTICE_SLUGS) {
       region,
       async () => {
         await pressButtonNamed(page, '^Cookie settings$')
-        await page.clock.runFor(16)
+        await turnThePageClock(page, 16)
       },
       { isClockHeld: true },
     )

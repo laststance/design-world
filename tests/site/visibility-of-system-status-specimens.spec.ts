@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { holdThePageClock } from './page-clock.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** How Cancel is drawn: the ground of its box, the colour of its words, and whether it says it is disabled. */
@@ -91,7 +91,7 @@ async function sampleCancel(page: Page, state: string): Promise<CancelLook> {
 async function runJobFor(page: Page, totalMs: number): Promise<void> {
   // Each step is its own run of the clock
   for (let elapsed = 0; elapsed < totalMs; elapsed += 100) {
-    await page.clock.runFor(100)
+    await turnThePageClock(page, 100)
   }
 }
 
@@ -260,7 +260,7 @@ async function momentsOfTheJob(page: Page): Promise<TakeoverMoment[]> {
   const moments: TakeoverMoment[] = []
   // Each step of the clock, and the moment it draws
   for (let elapsed = 0; elapsed < 6200; elapsed += 100) {
-    await page.clock.runFor(100)
+    await turnThePageClock(page, 100)
     moments.push(await takeoverMoment(page))
   }
   return moments
@@ -283,7 +283,7 @@ test('under reduced motion the take-over job that waits for Play says in its bar
   })
 
   // Act
-  await page.clock.runFor(9000)
+  await turnThePageClock(page, 9000)
   const tone = await window.getAttribute('data-tone')
   const waiting = await takeoverMoment(page)
   await holdThePageClock(page)
@@ -327,7 +327,7 @@ test('with motion the take-over job runs through its steps from its first and it
   })
   // React reveals the specimen on a timer of the held clock (304 ms), turned a frame at a time until the window shows
   for (let frame = 0; frame < 60 && !(await window.isVisible()); frame += 1) {
-    await page.clock.runFor(16)
+    await turnThePageClock(page, 16)
   }
 
   // Act

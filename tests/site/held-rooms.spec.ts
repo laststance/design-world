@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { holdThePageClock } from './page-clock.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 
 /**
  * A list whose removed items leave their rooms (the hook of `specimens/shared/use-held-rooms.ts`) lets the rooms
@@ -120,7 +120,7 @@ test.describe('with a finger in a phone window', () => {
       await expect(page.locator('[data-room]')).toHaveCount(1)
 
       // Act
-      await page.clock.runFor(LONG_PAUSE_MS)
+      await turnThePageClock(page, LONG_PAUSE_MS)
       const roomsAfterPause = await page.locator('[data-room]').count()
       const nextAfterPause = await topOf(list.next(page))
       const statesBefore = await topOf(states)

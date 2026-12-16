@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { holdThePageClock } from './page-clock.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** A phone's window, with a touch screen: a coarse pointer and no hover, as Page QA opens its 390 px width. */
@@ -700,7 +700,7 @@ for (const { label, reducedMotion } of [
         // Assert
         await expect(bar).toHaveAttribute('data-leaving', '')
         await expect(bar).toHaveAttribute('inert', '')
-        await page.clock.runFor(150)
+        await turnThePageClock(page, 150)
         await expect(bar).toHaveCount(0)
       })
 

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { hitAreaOf } from './hit-area.ts'
-import { holdThePageClock } from './page-clock.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
 import { touchDrag, touchPointers } from './touch-gesture.ts'
@@ -637,7 +637,7 @@ test('Reload image shows the loading state with the controls waiting, and a load
   await expect(grab(page, 'move')).toHaveCount(0)
 
   // Act
-  await page.clock.runFor(900)
+  await turnThePageClock(page, 900)
 
   // Assert
   await expect(phaseOf(page)).toHaveText('Error')
@@ -648,7 +648,7 @@ test('Reload image shows the loading state with the controls waiting, and a load
   // Act
   await page.getByRole('button', { name: 'Retry' }).click()
   await expect(phaseOf(page)).toHaveText('Loading')
-  await page.clock.runFor(900)
+  await turnThePageClock(page, 900)
 
   // Assert
   await expect(phaseOf(page)).toHaveText('Idle')

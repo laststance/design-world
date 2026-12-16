@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
-import { holdThePageClock } from './page-clock.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the advanced search specimen, which the tests open on its own. */
@@ -908,7 +908,7 @@ test('after a change the results area shows the wait and stays busy, the live re
   )
 
   // Act
-  await page.clock.runFor(1_000)
+  await turnThePageClock(page, 1_000)
 
   // Assert
   await expect(page.locator('[data-search-phase]')).toHaveText('Results')

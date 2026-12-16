@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { holdThePageClock } from './page-clock.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 
 /**
@@ -155,22 +155,22 @@ test.describe('the undo toast, with a mouse on a laptop', () => {
         await page
           .getByRole('button', { name: 'Move to trash: Orchard' })
           .click()
-        await page.clock.runFor(16)
+        await turnThePageClock(page, 16)
       },
       { isClockHeld: true },
     )
-    await page.clock.runFor(300)
+    await turnThePageClock(page, 300)
     const crossing = await filmOfTransitionsWhile(
       page,
       '[data-kind]',
       async () => {
         await page.getByRole('button', { name: 'Restore' }).click()
-        await page.clock.runFor(16)
+        await turnThePageClock(page, 16)
       },
       { isClockHeld: true },
     )
     const standsBeforeItsTime = await page.locator('[data-kind]').count()
-    await page.clock.runFor(250)
+    await turnThePageClock(page, 250)
 
     // Assert
     const opacitiesIn = comingIn.flatMap((picture) =>
@@ -214,7 +214,7 @@ test.describe('the undo toast, with a mouse on a laptop', () => {
       { isClockHeld: true },
     )
     const standsBeforeItsTime = await page.locator('[data-kind]').count()
-    await page.clock.runFor(250)
+    await turnThePageClock(page, 250)
 
     // Assert
     const opacities = leaving.flatMap((picture) =>

@@ -3,7 +3,7 @@ import { gzipSync } from 'node:zlib'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { holdThePageClock } from './page-clock.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 
 /** The address of the file the dialog fetches beside its index: the table of word vectors and the entries' vectors. */
 const MEANING_FILE = '/search-meaning.bin.gz'
@@ -127,7 +127,7 @@ async function askOnTheHeldClock(
 ): Promise<void> {
   await holdThePageClock(page)
   await dialog.getByRole('combobox').fill(question)
-  await page.clock.runFor(FIELD_REST_MS)
+  await turnThePageClock(page, FIELD_REST_MS)
   await answerIsShown(dialog)
   await letTheHeldPageSettle(page)
 }
@@ -150,7 +150,7 @@ async function answerIsShown(dialog: Locator): Promise<void> {
  * @param page - The page, with its clock held.
  */
 async function letTheHeldPageSettle(page: Page): Promise<void> {
-  await page.clock.runFor(100)
+  await turnThePageClock(page, 100)
   await page.evaluate(async () => Promise.resolve())
 }
 
@@ -461,7 +461,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     const dialog = await askInDialogOnTheHeldClock(page, SWITCH_QUESTION)
     const wordsRows = await rowsOf(dialog)
     // The page's clock runs on for a second and a half, and then the file arrives
-    await page.clock.runFor(1_500)
+    await turnThePageClock(page, 1_500)
 
     // Act
     release()

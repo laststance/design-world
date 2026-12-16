@@ -7,7 +7,7 @@ import type {
   Page,
 } from '@playwright/test'
 
-import { holdThePageClock } from './page-clock.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { openSpecimen } from './specimen-feedback.ts'
 
 /**
@@ -435,7 +435,7 @@ for (const way of WAYS) {
     // Assert
     await expect(loadMore).toHaveCount(0)
     await expectFocusSaysWhose(list, way)
-    await page.clock.runFor(700)
+    await turnThePageClock(page, 700)
     const firstNewNote = page
       .getByRole('listitem')
       .filter({ hasText: 'Harbour recipe 9' })

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { holdThePageClock } from './page-clock.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Typewriter specimen, which the tests open on its own. */
@@ -192,7 +192,7 @@ async function typeUntil(page: Page, length: number): Promise<void> {
     if (((await typedText(page).textContent())?.length ?? 0) >= length) {
       return
     }
-    await page.clock.runFor(TYPING_TICK_MS)
+    await turnThePageClock(page, TYPING_TICK_MS)
   }
   throw new Error(`The headline did not type ${String(length)} characters`)
 }
@@ -214,7 +214,7 @@ test('Pause holds the text where it is with a solid caret and says so, and Play 
   // Act
   await page.getByRole('button', { name: 'Pause' }).click()
   const atPause = await typedText(page).textContent()
-  await page.clock.runFor(600)
+  await turnThePageClock(page, 600)
   const later = await typedText(page).textContent()
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await typeUntil(page, (atPause?.length ?? 0) + 1)

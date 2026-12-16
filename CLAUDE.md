@@ -1033,7 +1033,7 @@ no-preference`.
   `browser-packages-ubuntu-24.04-<browser>-`, the newest entry) and puts them into apt's own cache before the first try:
   apt still chooses each version from the archive's lists and takes that version's file from there when its size is
   the list's (the archive never issues a second file under a version), so the cache changes where the bytes come from
-  and never which package apt installs; a restore whose segment stalls a minute is a miss. One job of each browser in a run of the schedule or by hand
+  and never which package apt installs; a restore whose segment is not done within a minute is a miss. One job of each browser in a run of the schedule or by hand
   keeps them again when they changed, named by their files; no pull request or merge group writes the cache (#1050). A
   `parallel` group starts its one step that uses an action last: the runner writes the
   event's file (`GITHUB_EVENT_PATH`) anew as each step starts, and an install that started beside the download emptied
@@ -1120,8 +1120,11 @@ no-preference`.
   a moment of a timer or a fade: a runner stalls for a second around an action, and a state that lasts 500 ms falls
   between two frames. `tests/site/transition-film.ts` holds each CSS transition at its first frame and reads it at every
   40 ms (`isClockHeld` where the test holds the page's clock); a test of a timer holds the clock and turns it a tick at a
-  time (`holdThePageClock` of `tests/site/page-clock.ts`, `runFor`). A spec holds a page's clock through that helper alone
-  (`page-clock-holds.test.ts` fails on a `pauseAt` of its own): it pauses a second past a time the page's own clock gives,
+  time (`holdThePageClock` and `turnThePageClock` of `tests/site/page-clock.ts`). A spec holds and turns a page's clock
+  through those helpers alone (`page-clock-holds.test.ts` fails on a `pauseAt` or `runFor` of its own). A turn first lets
+  the page run what it queued, a round trip on a `MessageChannel`, which no held clock stops: React writes a timer's step
+  in a task of its scheduler and arms the next timer in an effect of a later task, and a turn made as soon as the step
+  showed reached nothing (#1052, the reconnect overlay in WebKit). The hold pauses a second past a time the page's own clock gives,
   never one of the test's process, and before the time the test reads begins, since the second's jump fires the timers
   due in it; `pauseAt` refuses a time in the page clock's past, and its call took 55 ms on a loaded runner, past the 50 ms
   that a time of the test's process gave it (#1051). A press that must fall in a run that is going holds the run part
@@ -1138,7 +1141,8 @@ no-preference`.
   `file-picker-holds.test.ts` fails on a spec that asks for a picker any other way), since Playwright turns its hold on
   with a message it does not wait for and a key pressed at once can reach the browser first; a test that only asks whether each target is enough measures with
   `stopWhenEnough`; and a sweep that runs near the test's limit of 30 s is cut into parts, each a test of its own
-  (`header-clearance.spec.ts`).
+  (`header-clearance.spec.ts`; the data table's pager walk, one test for each width, whose three widths took 29.9 s of
+  30 on an iPhone's engine with no call over 1.1 s, #1052).
 - What a loaded runner does to a read of a state that does not last (#716): a state the page leaves on a timer (Blume's
   "Copied!", a loop's phase) is read in the task that brings it, where its fades end (each fade's last keyframe: WebKit
   draws an icon back where it started when another transition is finished), or on a clock held from before the page

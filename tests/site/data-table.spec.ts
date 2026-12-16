@@ -722,21 +722,22 @@ async function pagerMovesAt(page: Page, width: number): Promise<string[]> {
 }
 
 // protects=a reader in a wide window who picks how many rows show, or goes to a page, finds the control they used where it stood from side to side as well as up and down (#930, v1-dr-14: 5 rows per page made six page buttons and the page size field went 88px to the left at 1280px, and 272px to the right at 768px as the buttons wrapped); fails_when=a choice of rows or a press of a page button, Previous or Next moves that control in the window by more than 1px; no_claim=the controls the reader did not use, which a new count of page buttons may move
-test('in a wide window, choosing how many rows show and going to any page leave the pager control used where it stood, at 1280, 1024 and 768 px', async ({
-  page,
-}) => {
-  // Arrange
-  const moves: string[] = []
+// The walk at each width is a test of its own: the three in one test took 29.9 s of its 30 on an iPhone's engine on a
+// loaded runner, 397 calls with none over 1.1 s, and ran out in its last press (#1052)
+for (const width of [1280, 1024, 768]) {
+  test(`in a wide window, choosing how many rows show and going to any page leave the pager control used where it stood, at ${String(width)} px`, async ({
+    page,
+  }) => {
+    // Arrange
+    // A laptop's width, a small laptop's or a tablet's on its side, or a tablet's
 
-  // Act
-  // A laptop's width, a small laptop's or a tablet's on its side, and a tablet's
-  for (const width of [1280, 1024, 768]) {
-    moves.push(...(await pagerMovesAt(page, width)))
-  }
+    // Act
+    const moves = await pagerMovesAt(page, width)
 
-  // Assert
-  expect(moves).toEqual([])
-})
+    // Assert
+    expect(moves).toEqual([])
+  })
+}
 
 // A finger in a phone's window, in every project: the press sweep read the page size field 480px up there in WebKit
 test.describe('with a finger in a phone window', () => {
