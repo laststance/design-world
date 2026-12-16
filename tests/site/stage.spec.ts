@@ -1766,22 +1766,27 @@ test.describe('on a phone', () => {
 // protects=the later step of the bulk action bar at 768px under a mouse says three later variants, where its third tab
 // ends 6.7px before a step of 41px (#1066, the third look of part O: it said 4); fails_when=the count takes the room a
 // revealed tab keeps (56px) for the step's own box; no_claim=a touch screen's wider step, which the phone's tests read
-test('the later step counts against its own width under a mouse: the bulk action bar at 768 px says three later variants (#1066)', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 768, height: 1024 })
-  await page.goto('/atlas/components/bulk-action-bar')
-  await expect(page.getByRole('tablist')).toHaveAttribute('data-more-after', '')
-  const step = page.locator('[data-tab-step="after"]')
+test(
+  'the later step counts against its own width under a mouse: the bulk action bar at 768 px says three later variants (#1066)',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await page.goto('/atlas/components/bulk-action-bar')
+    await expect(page.getByRole('tablist')).toHaveAttribute(
+      'data-more-after',
+      '',
+    )
+    const step = page.locator('[data-tab-step="after"]')
 
-  // Act
-  const out = await tabsOutOfSightOnPage(page)
-  const name = await step.getAttribute('aria-label')
+    // Act
+    const out = await tabsOutOfSightOnPage(page)
+    const name = await step.getAttribute('aria-label')
 
-  // Assert
-  expect([out.after, name]).toEqual([3, 'Show 3 later variants'])
-})
+    // Assert
+    expect([out.after, name]).toEqual([3, 'Show 3 later variants'])
+  },
+)
 
 test('an address naming an unknown variant replaces the URL with the shown first variant while keeping clean entry URLs unchanged', async ({
   page,

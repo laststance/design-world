@@ -3379,7 +3379,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'stage-keyboard.spec.ts': ['@desktop'],
     'stage-more-below.spec.ts': ['@desktop'],
     'stage.spec.ts': [
-      ...Array.from({ length: 4 }, () => '@desktop'),
+      ...Array.from({ length: 5 }, () => '@desktop'),
       '@firefox',
     ],
     'stuck-bars.spec.ts': ['@desktop', '@desktop'],

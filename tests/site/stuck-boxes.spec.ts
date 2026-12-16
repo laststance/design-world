@@ -114,18 +114,41 @@ function scanStuckBoxes(): StuckBoxScan {
     style.clipPath.startsWith('inset(')
       ? Number.parseFloat(style.clipPath.slice('inset('.length))
       : 0
-  const isInside = (place: DOMRect, box: DOMRect): boolean =>
-    place.height > 0 &&
-    place.top >= box.top - 0.5 &&
-    place.bottom <= box.bottom + 0.5
-  // A link the box's own scroll keeps out of its box is not drawn by it
+  // The part of a place that a box which clips lets show, top to bottom: the cut and the bar's foot are edges across
+  const withinTheClip = (place: DOMRect, clip: DOMRect): DOMRect => {
+    const top = Math.max(place.top, clip.top)
+    return new DOMRect(
+      place.left,
+      top,
+      place.width,
+      Math.max(0, Math.min(place.bottom, clip.bottom) - top),
+    )
+  }
+  // What of a link shows past every box around it that clips, up to the stuck box: a row scrolled part out of the page
+  // tree's own list shows in part by that list and never by the cut, and a link that runs out of a box that clips
+  // nothing shows whole (#1067)
+  const drawnPlaceOf = (link: Element, box: Element): DOMRect => {
+    let place = link.getBoundingClientRect()
+    // Each box from the link's parent up to the stuck box itself that scrolls or clips takes what lies past it
+    for (
+      let around = link.parentElement;
+      around !== null && box.contains(around);
+      around = around.parentElement
+    ) {
+      place = isScrollport(around)
+        ? withinTheClip(place, around.getBoundingClientRect())
+        : place
+    }
+    return place
+  }
+  // A link that the boxes which clip keep wholly out of sight is not drawn
   const linksOf = (box: Element): { text: string; place: DOMRect }[] =>
     [...box.querySelectorAll('a[href], button, summary')]
       .map((link) => ({
         text: link.textContent.trim(),
-        place: link.getBoundingClientRect(),
+        place: drawnPlaceOf(link, box),
       }))
-      .filter(({ place }) => isInside(place, box.getBoundingClientRect()))
+      .filter(({ place }) => place.height > 0)
   const isARow = (links: readonly { place: DOMRect }[]): boolean =>
     links.length > 1 &&
     Math.max(...links.map(({ place }) => place.top)) -
@@ -167,7 +190,14 @@ function scanStuckBoxes(): StuckBoxScan {
             `${name}: a row not whole under the bar, at ${String(Math.round(place.top))}..${String(Math.round(place.bottom))}px, ${String(Math.round(cut))}px cut`,
           ]
         : []
-    return [...hidden, ...behind, ...inPart, ...notWhole]
+    // The cut takes only what the bar's foot crosses or what stands above it: a link wholly below the bar stays drawn
+    const overCut = links
+      .filter(
+        ({ place: link }) =>
+          link.top >= barFoot - 0.5 && link.top < drawnTop - 0.5,
+      )
+      .map(({ text }) => `${name}: "${text}" cut away below the bar's foot`)
+    return [...hidden, ...behind, ...inPart, ...overCut, ...notWhole]
   }
   const stuck = [...document.querySelectorAll('body *')].filter(
     sticksUnderTheBar,
@@ -198,10 +228,16 @@ async function openAtTheEnd(page: Page, address: string): Promise<void> {
     const stuck = [...document.querySelectorAll('body *')].filter(
       (element) => getComputedStyle(element).position === 'sticky',
     )
-    await Promise.all(
+    // A transition that the page cancels meanwhile rejects: it is over all the same
+    await Promise.allSettled(
       stuck
         .flatMap((box) => box.getAnimations({ subtree: true }))
-        .filter((animation) => animation instanceof CSSTransition)
+        .filter(
+          (animation) =>
+            animation instanceof CSSTransition &&
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.target?.checkVisibility() === true,
+        )
         .map(async (animation) => animation.finished),
     )
   })

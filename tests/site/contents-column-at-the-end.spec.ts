@@ -89,6 +89,8 @@ interface ColumnReading {
   readonly cut: number
   /** Whether a link of the column is drawn in part, cut through by the cut's edge. */
   readonly isALinkCut: boolean
+  /** Whether the cut hides a link that stands wholly below the bar's foot, which it is never to take. */
+  readonly isALinkHiddenBelowTheBar: boolean
   /** The column's top and bottom, in px from the top of the window. */
   readonly top: number
   readonly bottom: number
@@ -126,7 +128,8 @@ function shownColumnVerdict(reading: ColumnReading): string {
   // A column whose drawn part starts at the bar's foot or below it, or that is cut whole, shows nothing behind the bar
   if (
     (drawnTop >= reading.barFoot - 0.5 || drawnTop >= reading.bottom - 0.5) &&
-    !reading.isALinkCut
+    !reading.isALinkCut &&
+    !reading.isALinkHiddenBelowTheBar
   ) {
     return 'cut at the bar’s foot'
   }
@@ -169,11 +172,22 @@ async function columnAgainstTheTopBar(
           )
         },
       )
+      const isALinkHiddenBelowTheBar = [
+        ...box.querySelectorAll('a[href], button'),
+      ].some((link) => {
+        const linkPlace = link.getBoundingClientRect()
+        return (
+          linkPlace.height > 0 &&
+          linkPlace.top >= foot - 0.5 &&
+          linkPlace.top < drawnTop - 0.5
+        )
+      })
       return {
         isDrawn: place.height > 0,
         isHidden: style.visibility === 'hidden',
         cut,
         isALinkCut,
+        isALinkHiddenBelowTheBar,
         top: place.top,
         bottom: place.bottom,
         stuckTop: Number.parseFloat(style.top),

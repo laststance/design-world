@@ -82,9 +82,9 @@ for (const { width, reducedMotion, shows } of AT_THE_PAGE_END) {
   // protects=the row that says where the reader is never hangs half behind the top bar at the page's end (#883, the
   // visual reviews' pr848-wd-102 and pr848-mi-101: at 342 and 390px the row stood at 10..84px under a bar of 0..64px, its
   // pills faint through the glass, and in WebKit they took no tap); fails_when=the row's sticky box rides up with the end
-  // of the reading part and stops part behind the bar; no_claim=the row's place above the page's end, which
-  // decision-page.spec.ts reads
-  test(`at the page’s end the Scrollspy row stands whole under the top bar or is gone whole, never part behind it: ${String(width)}px, motion ${reducedMotion} (#883)`, async ({
+  // of the reading part and stops part behind the bar, or leaves the reader at the page's end; no_claim=the row's place
+  // above the page's end, which decision-page.spec.ts reads
+  test(`at the page’s end the Scrollspy row stands whole under the top bar, never part behind it and never gone: ${String(width)}px, motion ${reducedMotion} (#883, #1067)`, async ({
     page,
   }) => {
     // Arrange
@@ -96,10 +96,8 @@ for (const { width, reducedMotion, shows } of AT_THE_PAGE_END) {
     // Act
     await page.keyboard.press('End')
     await expect.poll(async () => isAtThePageEnd(page)).toBe(true)
-    // The row settles once the scroll has ended: poll until it stands whole or is gone, and keep what it shows then
-    await expect
-      .poll(async () => rowAgainstTheTopBar(page))
-      .toMatch(/^(whole under the top bar|gone)$/u)
+    // The row settles once the scroll has ended: poll until it shows what it is to show, and keep what it shows then
+    await expect.poll(async () => rowAgainstTheTopBar(page)).toBe(shows)
     const atTheEnd = await rowAgainstTheTopBar(page)
 
     // Assert
