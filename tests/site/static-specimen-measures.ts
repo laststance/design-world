@@ -184,6 +184,130 @@ function cutsAround(readings: readonly ElementReading[]): RingCut[] {
   })
 }
 
+/** The steps of a walk through a part that one test reads, counted from the part's first stop. */
+interface WalkSteps {
+  /** The first step read, from 1: the steps before it are pressed and not read. */
+  readonly first: number
+  /** The last step read; `Infinity` reads on until the walk leaves the part. */
+  readonly last: number
+}
+
+/** Every step of a walk, read until it leaves the part. */
+const EVERY_STEP: WalkSteps = { first: 1, last: Number.POSITIVE_INFINITY }
+
+/** A part has a few dozen stops at the most: the bound ends a walk that never leaves the part. */
+const MOST_STEPS = 80
+
+/**
+ * Waits for the frame the browser draws next, and the one after it, so that what a move of the focus scrolls has been
+ * scrolled: WebKit scrolls a focused control into view in the next rendering of the page and not in the task of the key.
+ *
+ * {@link readSteps} calls it after each Tab it reads, and {@link tabPast} once after the Tabs it presses.
+ *
+ * @param page - The page.
+ */
+async function twoFrames(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve()
+        })
+      })
+    })
+  })
+}
+
+/**
+ * Says whether the focus stands inside the part.
+ *
+ * Runs in the page, called by {@link tabPast} after each Tab it presses.
+ *
+ * @param scope - A selector for the part.
+ * @returns Whether the part holds the focused element.
+ */
+function holdsFocusIn(scope: string): boolean {
+  return (
+    document.querySelector(scope)?.contains(document.activeElement) ?? false
+  )
+}
+
+/**
+ * Presses Tab past the steps before the first one a share of a walk reads, and reads none of them: the same keys bring
+ * the focus to the same stop as a whole walk does, and the frames each step would wait for are waited for once, after
+ * the last, so that the share's first step finds the part as the whole walk found it. A Tab is only a key and a look at
+ * where the focus went; the frames are what each step read costs.
+ *
+ * {@link ringCutsOf} calls it before {@link readSteps}.
+ *
+ * @param page - The page, its focus on the marker before the part.
+ * @param scope - A selector for the part.
+ * @param steps - How many Tabs to press; none for a walk read from its first step.
+ * @throws When the walk leaves the part before the share's first step, where a Tab more would bring the focus round to
+ * the part again: the share would read no stop of its own.
+ */
+async function tabPast(
+  page: Page,
+  scope: string,
+  steps: number,
+): Promise<void> {
+  // Each step the share does not read
+  for (let step = 1; step <= steps; step += 1) {
+    await pressTab(page)
+    // A walk that leaves the part before the share's first step leaves the share nothing to read
+    if (!(await page.evaluate(holdsFocusIn, scope))) {
+      throw new Error(
+        `The walk of ${scope} left the part at step ${String(step)}, before step ${String(steps + 1)}, the share's first: the share would read no stop.`,
+      )
+    }
+  }
+  // The frames that the steps passed would each have waited for, once
+  if (steps > 0) {
+    await twoFrames(page)
+  }
+}
+
+/**
+ * Presses Tab through the steps of a walk that a test reads and judges the rings at each ({@link cutsAround}), up to the
+ * last step or until the walk leaves the part.
+ *
+ * {@link ringCutsOf} calls it once the focus stands before the first step it reads.
+ *
+ * @param page - The page.
+ * @param scope - A selector for the part.
+ * @param steps - The steps to read.
+ * @returns The cuts of the steps read, and how many stops of the part they were.
+ */
+async function readSteps(
+  page: Page,
+  scope: string,
+  steps: WalkSteps,
+): Promise<{ readonly cuts: RingCut[]; readonly stops: number }> {
+  const cuts: RingCut[] = []
+  let stops = 0
+  // Each step read, up to the last or to the bound of a walk that never leaves the part
+  for (
+    let step = steps.first;
+    step <= Math.min(steps.last, MOST_STEPS);
+    step += 1
+  ) {
+    await pressTab(page)
+    // The rings are read in the frame the browser draws once the focus has moved, and the one after it: WebKit scrolls
+    // a focused control into view in the next rendering of the page and not in the task of the key, and a read between
+    // the two found the Rest window of sticky-headings still scrolled to the stop before, its button cut by 5.78px at
+    // the window's foot (iPad, #853)
+    await twoFrames(page)
+    const readings = await page.evaluate(readElementsOf, scope)
+    // The part holds the focus while its own reading says so; once it does not, the walk is over
+    if (!readings[0]?.holdsFocus) {
+      break
+    }
+    cuts.push(...cutsAround(readings))
+    stops += 1
+  }
+  return { cuts, stops }
+}
+
 /**
  * Presses Tab through the stops inside one part of a page and reports each focus ring that an ancestor's `overflow`
  * cuts: the ring's box (the box of what draws the outline, grown by its width and offset) against the padding box of
@@ -194,18 +318,27 @@ function cutsAround(readings: readonly ElementReading[]): RingCut[] {
  * ring stands outside a control that runs to the window's edge. Called by the specs of the static specimens
  * (`settings.spec.ts`, `dashboard.spec.ts`, `recurring-event.spec.ts`).
  *
+ * A walk of many stops may be read in shares, each a test of its own: each step read waits for two frames, which at
+ * 1280 px on CI's iPhone cost the Rest window of sticky-headings up to 24.9 s of its test's 30 s (#1061). A share walks
+ * from the part's first stop like a whole walk, by the same Tabs, and reads only its own steps ({@link tabPast}).
+ *
  * @param page - The specimen page, with its fragment on it.
  * @param scope - A selector for the part to Tab through (`.cell.wide`, the Rest card, or `.phone`).
+ * @param steps - The steps to read; every step when it is left out.
  * @returns One entry for each stop whose ring is cut by more than half a pixel; none when no ring is cut.
+ * @throws When a share whose first step is not the first reads no stop: the walk left the part before that step or at
+ * it ({@link tabPast}), and the share would pass on nothing.
  *
  * @example
  * ```ts
  * expect(await ringCutsOf(page, '.cell.wide')).toEqual([])
+ * expect(await ringCutsOf(page, '.cell.wide', { first: 6, last: 10 })).toEqual([])
  * ```
  */
 export async function ringCutsOf(
   page: Page,
   scope: string,
+  steps: WalkSteps = EVERY_STEP,
 ): Promise<RingCut[]> {
   // The focus starts before the part, so that the first Tab lands on its first stop
   await page.evaluate((scopeSelector) => {
@@ -215,33 +348,17 @@ export async function ringCutsOf(
     document.querySelector(scopeSelector)?.prepend(marker)
     marker.focus()
   }, scope)
-  const cuts: RingCut[] = []
-  // A part has a few dozen stops at the most: the bound ends a walk that never leaves the part
-  for (let step = 0; step < 80; step += 1) {
-    await pressTab(page)
-    // The rings are read in the frame the browser draws once the focus has moved, and the one after it: WebKit scrolls
-    // a focused control into view in the next rendering of the page and not in the task of the key, and a read between
-    // the two found the Rest window of sticky-headings still scrolled to the stop before, its button cut by 5.78px at
-    // the window's foot (iPad, #853)
-    await page.evaluate(async () => {
-      await new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            resolve()
-          })
-        })
-      })
-    })
-    const readings = await page.evaluate(readElementsOf, scope)
-    // The part holds the focus while its own reading says so; once it does not, the walk is over
-    if (!readings[0]?.holdsFocus) {
-      break
-    }
-    cuts.push(...cutsAround(readings))
-  }
+  await tabPast(page, scope, steps.first - 1)
+  const { cuts, stops } = await readSteps(page, scope, steps)
   await page.evaluate(() => {
     document.querySelector('[data-ring-start]')?.remove()
   })
+  // A share that reads no stop would pass on nothing
+  if (stops === 0 && steps.first > 1) {
+    throw new Error(
+      `The walk of ${scope} left the part at step ${String(steps.first)}, the share's first: the share read no stop.`,
+    )
+  }
   return cuts
 }
 

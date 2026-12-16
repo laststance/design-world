@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { turnThePageClock } from './page-clock.ts'
 
 /** The eight specimen pages of the layout group, which this file operates. */
 const GROUPED = '/specimens/sidebar-layout--grouped-collapsible-sidebar'
@@ -861,11 +862,13 @@ test('the message of a removal goes after eight seconds and is held while the po
   await expect(undo).toBeVisible()
 
   // Act
+  // Each turn waits for the page's answer to the pointer: React writes a hover and a leave in a later task, and a turn
+  // made at once came before the leave, which arms the eight seconds (#1061)
   await undo.hover()
-  await page.clock.fastForward(12_000)
+  await turnThePageClock(page, 12_000)
   await expect(undo).toBeVisible()
   await page.mouse.move(5, 5)
-  await page.clock.fastForward(9_000)
+  await turnThePageClock(page, 9_000)
 
   // Assert
   await expect(undo).toBeHidden()

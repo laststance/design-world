@@ -12,7 +12,7 @@
         Two labelled fields, one link, one main button. Tab order: Email,
         Password, Forgot password, Sign in.
       </p>
-      <form class="f" aria-label="Sign in, empty" novalidate>
+      <form method="dialog" class="f" aria-label="Sign in, empty" novalidate>
         <div class="fl">
           <label for="si-a-em">Email</label
           ><input id="si-a-em" type="email" autocomplete="username" value="" />
@@ -34,6 +34,7 @@
       <h2 class="state">Hover and focus</h2>
       <p class="note">Email holds focus on. The button holds hover on.</p>
       <form
+        method="dialog"
         class="f"
         aria-label="Sign in, held on"
         novalidate
@@ -71,6 +72,7 @@
         it.
       </p>
       <form
+        method="dialog"
         class="f"
         aria-label="Sign in, error"
         novalidate
@@ -129,6 +131,7 @@
         allowed.
       </p>
       <form
+        method="dialog"
         class="f"
         aria-label="Sign in, loading"
         aria-busy="true"

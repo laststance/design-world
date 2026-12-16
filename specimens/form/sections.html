@@ -33,7 +33,11 @@
       <p class="note">
         Every section is open, stacked, each under its own heading.
       </p>
-      <form class="frm" aria-label="Plain sections request form">
+      <form
+        method="dialog"
+        class="frm"
+        aria-label="Plain sections request form"
+      >
         <fieldset class="sec">
           <legend>
             <span class="num" aria-hidden="true">1</span>About you
@@ -88,7 +92,7 @@
         The summary names every problem and each line leads to its field; each
         field says what is wrong beside it.
       </p>
-      <form class="frm" aria-label="Request form with errors">
+      <form method="dialog" class="frm" aria-label="Request form with errors">
         <div class="summary" role="group" aria-labelledby="e-sum">
           <p class="st" id="e-sum">2 things need fixing</p>
           <ul>
@@ -156,7 +160,7 @@
         One section at a time. Pick the step; the arrow keys move between the
         steps and the fields of the open one stay in order.
       </p>
-      <form class="frm" aria-label="Steps request form">
+      <form method="dialog" class="frm" aria-label="Steps request form">
         <fieldset class="stepnav">
           <legend class="cap">Step <span class="stepof"></span></legend>
           <div class="row steps">
@@ -234,6 +238,7 @@
         says it in words.
       </p>
       <form
+        method="dialog"
         class="frm"
         aria-label="Request form while sending"
         aria-busy="true"
@@ -260,7 +265,7 @@
         Native details elements that share a name: opening one closes the
         others.
       </p>
-      <form class="frm" aria-label="Accordion request form">
+      <form method="dialog" class="frm" aria-label="Accordion request form">
         <details class="acc" name="sp-acc" open>
           <summary>
             <span class="num" aria-hidden="true">1</span>About you

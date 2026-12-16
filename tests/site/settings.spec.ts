@@ -28,6 +28,48 @@ const VARIANTS = [
 type Variant = (typeof VARIANTS)[number]
 
 /**
+ * The variants whose walk through the Rest window at 1280 px is read in shares of {@link STOPS_PER_SHARE} stops, each a
+ * test of its own, with the number of shares. Each stop read waits two frames, and on CI's iPhone, which draws 1280 px
+ * at three device pixels to one, the walk took up to 24.9 s of its 30 s for sticky-headings (15 stops) and 18.4 s for
+ * disclosure (10 stops), against 11.2 s at the most for the three others (#1061).
+ */
+const RING_WALK_SHARES: Readonly<Partial<Record<Variant, number>>> = {
+  'sticky-headings': 3,
+  disclosure: 2,
+}
+
+/** How many stops of the Rest window's walk a share reads; the last share reads on to the walk's end. */
+const STOPS_PER_SHARE = 5
+
+/**
+ * The steps of the Rest window's walk that one share reads: {@link STOPS_PER_SHARE} of them, and the last share's on to
+ * the walk's end, so that every stop is read once whatever the count of the variant's stops.
+ *
+ * The test of the Rest window's rings calls it for each share of each variant.
+ *
+ * @param share - The share, from 1.
+ * @param shares - How many shares the variant's walk is read in; 1 for a walk read whole.
+ * @returns The first and the last step the share reads.
+ *
+ * @example
+ * ```ts
+ * stepsOfShare(2, 3) // => { first: 6, last: 10 }
+ * stepsOfShare(3, 3) // => { first: 11, last: Infinity }
+ * stepsOfShare(1, 1) // => { first: 1, last: Infinity }
+ * ```
+ */
+function stepsOfShare(
+  share: number,
+  shares: number,
+): { readonly first: number; readonly last: number } {
+  return {
+    first: (share - 1) * STOPS_PER_SHARE + 1,
+    // The last share reads on until the walk leaves the window
+    last: share === shares ? Number.POSITIVE_INFINITY : share * STOPS_PER_SHARE,
+  }
+}
+
+/**
  * Opens one settings specimen on its own page and waits until its fragment is on it.
  *
  * @param page - The page.
@@ -177,19 +219,27 @@ test.describe('on a laptop and a tablet', () => {
       expect(share).toBeGreaterThanOrEqual(0.9)
     })
 
-    test(`at 1280 px no focus ring of the Rest window of ${variant} is cut by the window's edge`, async ({
-      page,
-    }) => {
-      // Arrange
-      await page.setViewportSize({ width: 1280, height: 900 })
-      await openSpecimen(page, variant)
+    const shares = RING_WALK_SHARES[variant] ?? 1
+    // Each share of the walk through the Rest window, a test of its own
+    for (let share = 1; share <= shares; share += 1) {
+      test(`at 1280 px no focus ring of the Rest window of ${variant}${shares === 1 ? '' : ` (share ${String(share)} of ${String(shares)} of its stops)`} is cut by the window's edge`, async ({
+        page,
+      }) => {
+        // Arrange
+        await page.setViewportSize({ width: 1280, height: 900 })
+        await openSpecimen(page, variant)
 
-      // Act
-      const cuts = await ringCutsOf(page, '.cell.wide')
+        // Act
+        const cuts = await ringCutsOf(
+          page,
+          '.cell.wide',
+          stepsOfShare(share, shares),
+        )
 
-      // Assert
-      expect(cuts).toEqual([])
-    })
+        // Assert
+        expect(cuts).toEqual([])
+      })
+    }
 
     test(`the hover of ${variant} answers a pointer only, so that a tap on a touch screen leaves nothing lit`, async ({
       page,
