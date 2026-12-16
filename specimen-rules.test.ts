@@ -2085,13 +2085,42 @@ export const SUCCESS_TITLE_CLASS =
 /** A start tag's attributes, read with the quotes of their values, so that a `>` inside a value ends no tag. */
 const TAG_ATTRIBUTES = String.raw`((?:[^>"']|"[^"]*"|'[^']*')*)`
 
-/** An attribute that names a method of `dialog`, read as a whole name (not `data-method`), in any case. */
-const DIALOG_METHOD =
-  /(?:^|\s)method\s*=\s*(?:"dialog"|'dialog'|dialog(?=\s|$))/iu
+/** One attribute of a start tag: its name, and its value in double quotes, in single quotes or bare. */
+const ATTRIBUTE =
+  /([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/gu
 
-/** An attribute of a button or an input that sends its form another way than the form says. */
-const SENDING_OVERRIDE =
-  /(?:^|\s)(?:formaction\s*=|formmethod\s*=\s*(?!["']?dialog\b))/iu
+/**
+ * Reads a start tag's attributes into their names, in lower case, and their whole values, so that a word inside a value
+ * (`aria-label='use method="dialog"'`) is never read as an attribute of its own.
+ *
+ * @param attributes - The text of the tag between its name and its end.
+ * @returns Each attribute's value by its name; an attribute with no value has an empty one.
+ */
+function attributesOf(attributes: string): Map<string, string> {
+  return new Map(
+    [...attributes.matchAll(ATTRIBUTE)].map(
+      ([, name = '', doubled, single, bare]) => [
+        name.toLowerCase(),
+        doubled ?? single ?? bare ?? '',
+      ],
+    ),
+  )
+}
+
+/**
+ * Tells whether a control sends its form another way than the form says: a `formaction`, or a `formmethod` whose whole
+ * value is not `dialog` (an unknown value sends the form by get).
+ *
+ * @param attributes - The control's attributes.
+ * @returns Whether it would send its form.
+ */
+function sendsItsForm(attributes: Map<string, string>): boolean {
+  const method = attributes.get('formmethod')
+  return (
+    attributes.has('formaction') ||
+    (method !== undefined && method.toLowerCase() !== 'dialog')
+  )
+}
 
 /**
  * Names each form of a static specimen that can send itself, and each control that sends its form another way. A
@@ -2110,14 +2139,17 @@ function formsThatSendThemselves(markup: string, file: string): Findings {
   const forms = [
     ...markup.matchAll(new RegExp(`<form\\b${TAG_ATTRIBUTES}>`, 'giu')),
   ]
-    .filter(([, attributes = '']) => !DIALOG_METHOD.test(attributes))
+    .filter(
+      ([, attributes = '']) =>
+        attributesOf(attributes).get('method')?.toLowerCase() !== 'dialog',
+    )
     .map(([tag]) => `${file}: ${tag.replace(/\s+/gu, ' ')}`)
   const overrides = [
     ...markup.matchAll(
       new RegExp(`<(?:button|input)\\b${TAG_ATTRIBUTES}>`, 'giu'),
     ),
   ]
-    .filter(([, attributes = '']) => SENDING_OVERRIDE.test(attributes))
+    .filter(([, attributes = '']) => sendsItsForm(attributesOf(attributes)))
     .map(([tag]) => `${file}: ${tag.replace(/\s+/gu, ' ')}`)
   return [...forms, ...overrides]
 }
@@ -2138,7 +2170,7 @@ test('no form of a static specimen sends itself: Enter in its field or a press o
   expect(found).toEqual([])
 })
 
-test('the scan of forms names a form with no method, one sent by get or post, one sent to another page or to a fragment of its own, one whose method only a data attribute names, and a button that sends its form, and passes method="dialog" in any case and a > inside a value (#1064)', () => {
+test('the scan of forms names a form with no method, one sent by get or post, one sent to another page or to a fragment of its own, one whose method only a data attribute or the value of another attribute names, and a button that sends its form, and passes method="dialog" in any case and a > inside a value (#1064)', () => {
   // Arrange
   const markup = `
     <form class="sf" role="search"><input type="search"></form>
@@ -2152,7 +2184,9 @@ test('the scan of forms names a form with no method, one sent by get or post, on
       method="dialog"
     ><input></form>
     <form method='DIALOG'><input></form>
-    <form aria-label="a > b" method="dialog"><button formmethod="dialog">Close</button></form>`
+    <form aria-label="a > b" method="dialog"><button formmethod="dialog">Close</button></form>
+    <form aria-label='use method="dialog" here'><input></form>
+    <form method="dialog"><button formmethod="dialog-invalid">Send</button></form>`
 
   // Act
   const found = formsThatSendThemselves(markup, 'specimens/wrong/states.html')
@@ -2164,7 +2198,9 @@ test('the scan of forms names a form with no method, one sent by get or post, on
     'specimens/wrong/states.html: <form method="POST" action="/search">',
     'specimens/wrong/states.html: <form action="#sp-s3">',
     'specimens/wrong/states.html: <form data-method="dialog">',
+    'specimens/wrong/states.html: <form aria-label=\'use method="dialog" here\'>',
     'specimens/wrong/states.html: <button formmethod="get">',
     'specimens/wrong/states.html: <input type="submit" formaction="/elsewhere">',
+    'specimens/wrong/states.html: <button formmethod="dialog-invalid">',
   ])
 })

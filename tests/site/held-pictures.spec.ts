@@ -659,13 +659,23 @@ test.describe("the video's Playing player pauses, plays, mutes and unmutes, as i
     await buttons.first().focus()
     await page.keyboard.press('Enter')
     const pausedBadge = await player.locator('.badge').innerText()
+    const isMainFocusedWhenPaused = await buttons
+      .first()
+      .evaluate((button) => button === document.activeElement)
     await page.keyboard.press('Space')
     const playingBadge = await player.locator('.badge').innerText()
+    const isMainFocusedWhenPlaying = await buttons
+      .first()
+      .evaluate((button) => button === document.activeElement)
     await buttons.last().focus()
     await page.keyboard.press('Enter')
 
     // Assert
     expect([pausedBadge, playingBadge]).toEqual(['Paused', 'Playing'])
+    expect([isMainFocusedWhenPaused, isMainFocusedWhenPlaying]).toEqual([
+      true,
+      true,
+    ])
     await expect(player.locator('.badge')).toHaveText('Muted: no sound', {
       useInnerText: true,
     })
