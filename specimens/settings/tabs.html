@@ -835,6 +835,10 @@
     padding: 0 28px 0 8px;
     mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   }
+  /* The row is no Tab stop (#1102), but a press on its gap and a key give it the focus: its ring stands inside it */
+  .sp .tabrow:focus-visible {
+    outline-offset: -3px;
+  }
   .sp .tb {
     position: relative;
     display: inline-flex;

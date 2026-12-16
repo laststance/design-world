@@ -772,6 +772,10 @@
     overflow: auto;
     scroll-padding-top: 44px;
   }
+  /* The list is no Tab stop (#1102), but a press on its gap and a key give it the focus: its ring stands inside it */
+  .sp .scroller:focus-visible {
+    outline-offset: -3px;
+  }
   .sp .scroller.held {
     max-height: none;
     overflow: hidden;
