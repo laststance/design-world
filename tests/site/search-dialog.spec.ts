@@ -5,7 +5,7 @@ import { AREA_IDS, AREA_LABELS } from '../../lib/schemas.ts'
 
 import { entryStates } from './content-state.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
-import { pageHasAnswered } from './page-clock.ts'
+import { holdThePageClock, pageHasAnswered } from './page-clock.ts'
 import { contrastOutside } from './page-contrast.ts'
 import { colourAt, paintedPictureOf } from './painted-picture.ts'
 import { pressTab } from './tab-key.ts'
@@ -3633,7 +3633,11 @@ for (const [width, height] of [
       }) => {
         // Arrange
         await refuseTheClipboard(page)
+        // Blume's flash of the label stands for a timer of 1.5 s, which the test holds from the page's first moment: on
+        // the wall's clock a stall of a second and a gap of an expect's looks can pass the flash (#716, #1081)
+        await page.clock.install()
         await page.goto('/atlas/components/drawer')
+        await holdThePageClock(page)
         const markdown = await (
           await page.request.get('/atlas/components/drawer.md')
         ).text()

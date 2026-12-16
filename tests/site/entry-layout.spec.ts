@@ -4,6 +4,7 @@ import type { JSHandle, Locator, Page } from '@playwright/test'
 import { pagesInParts } from './built-pages.ts'
 import { entryStates } from './content-state.ts'
 import { hitAreaOf } from './hit-area.ts'
+import { holdThePageClock } from './page-clock.ts'
 
 // The rules that review round 1 found broken on the entry page and that can be measured: where the stage starts on a
 // phone, how large a specimen's text is drawn, the measure, the sizes of type, the edges, the markers, the facts and the
@@ -654,7 +655,11 @@ test.describe('on a phone with a touch screen', () => {
     page,
   }) => {
     // Arrange
+    // Blume's flash of the label stands for a timer of 1.5 s, which the test holds from the page's first moment: on
+    // the wall's clock a stall of a second and a gap of an expect's looks can pass the flash (#716, #1081)
+    await page.clock.install()
     await page.goto('/atlas/components/drawer')
+    await holdThePageClock(page)
     const measure = async (): Promise<{ width: number; reportLeft: number }> =>
       page.evaluate(() => ({
         width: Math.round(
@@ -686,7 +691,11 @@ test.describe('on a phone with a touch screen', () => {
     await page.route('**/atlas/components/drawer.md', async (route) => {
       await route.fulfill({ status: 500, body: '' })
     })
+    // Blume's flash of the label stands for a timer of 1.5 s, which the test holds from the page's first moment: on
+    // the wall's clock a stall of a second and a gap of an expect's looks can pass the flash (#716, #1081)
+    await page.clock.install()
     await page.goto('/atlas/components/drawer')
+    await holdThePageClock(page)
     const measure = async (): Promise<{ width: number; reportLeft: number }> =>
       page.evaluate(() => ({
         width: Math.round(
@@ -909,7 +918,11 @@ test('after a copy that failed, "Copy page" keeps its copy icon with "Copy faile
   await page.route('**/atlas/components/drawer.md', async (route) => {
     await route.fulfill({ status: 500, body: '' })
   })
+  // Blume's flash of the label stands for a timer of 1.5 s, which the test holds from the page's first moment: on
+  // the wall's clock a stall of a second and a gap of an expect's looks can pass the flash (#716, #1081)
+  await page.clock.install()
   await page.goto('/atlas/components/drawer')
+  await holdThePageClock(page)
   const copyButton = page.locator('[data-blume-copy-page]')
   await copyButton.scrollIntoViewIfNeeded()
 
@@ -929,7 +942,11 @@ test('for a reader who asked for less motion the icons of "Copy page" swap at on
   // Arrange
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 1280, height: 800 })
+  // Blume's flash of the label stands for a timer of 1.5 s, which the test holds from the page's first moment: on
+  // the wall's clock a stall of a second and a gap of an expect's looks can pass the flash (#716, #1081)
+  await page.clock.install()
   await page.goto('/atlas/components/drawer')
+  await holdThePageClock(page)
 
   // Act
   await page.locator('[data-blume-copy-page]').click()
