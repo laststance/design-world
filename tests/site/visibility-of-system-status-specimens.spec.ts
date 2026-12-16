@@ -325,8 +325,10 @@ test('with motion the take-over job runs through its steps from its first and it
   const window = page.getByRole('region', {
     name: 'Browser window the assistant is working in',
   })
-  // React reveals the specimen on a timer of the held clock (304 ms), turned a frame at a time until the window shows
-  for (let frame = 0; frame < 60 && !(await window.isVisible()); frame += 1) {
+  // React reveals the specimen on a timer of the held clock (304 ms), turned a frame at a time until the window shows.
+  // The island's code comes on the wall's time, which no count of turns stands for: a loaded Mac turned sixty frames
+  // before the island ran, and the walk began over a page with no window, so only the test's limit bounds the loop
+  while (!(await window.isVisible())) {
     await turnThePageClock(page, 16)
   }
 
