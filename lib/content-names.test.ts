@@ -248,6 +248,14 @@ function textsDrawnWithCode(catalog: Catalog): DrawnText[] {
       lookFor(exhibition.file, exhibition.read),
     ),
     ...catalog.picks.flatMap((pick) => lookFor(pick.file, pick.findIn)),
+    ...catalog.galleries.flatMap((gallery) => [
+      prose(`galleries ${gallery.name} goodFor`, gallery.goodFor, gallery.name),
+      prose(
+        `galleries ${gallery.name} openWhen`,
+        gallery.openWhen,
+        gallery.name,
+      ),
+    ]),
     ...catalog.systems.flatMap((system) =>
       system.tokens.map((token) => prose(`${system.file} tokens`, token.says)),
     ),
