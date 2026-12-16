@@ -3451,50 +3451,61 @@ for (const [width, height] of [
         expect(atTheEnd.reds[1]?.from).toBeGreaterThanOrEqual(lastChipEnd)
       })
 
-      // protects=the keyboard brings each chip whole into view with its double ring clear of both fades (pr610-vl-102: the
-      // fades reached 44px in while a chip's ring stopped 32px from the edge, so the fade's end dimmed the ring and the chip);
-      // fails_when=a chip that Tab or Shift+Tab reaches has its ring under a painted fade; no_claim=a finger's row, which has
-      // no Tab key
-      test(`at ${String(width)}px every chip that Tab or Shift+Tab brings into view has its ring clear of the painted fades`, async ({
-        page,
-      }) => {
-        // Arrange
-        await page.goto('/')
-        await page.keyboard.press('Control+k')
-        const dialog = page.getByRole('dialog', { name: 'Search Design World' })
-        // "a" is in nearly every page, so that its chips are more than the row shows
-        await dialog.getByRole('combobox').fill('a')
-        const row = dialog.locator('[data-blume-search-filters]')
-        await expect(row.getByRole('button').nth(5)).toBeAttached()
-        const count = await row.getByRole('button').count()
-        await row.getByRole('button').first().focus()
-
-        // Act
-        const overlaps: (string | null)[] = []
-        // The fades are painted alike wherever the row stands alike, so each place of the row is photographed once
-        const fadesAtPlace = new Map<number, ColumnRun[]>()
-        // Each chip in turn to the last, then back to the first
-        for (let step = 1; step < count * 2 - 1; step += 1) {
-          await pressTab(page, step < count ? 'on' : 'back')
-          const span = await row.evaluate(ringSpanOf, {
-            selector: null,
-            reach: null,
+      // Each way through the row, a test of its own: Tab from the first chip to the last, and Shift+Tab from the last back
+      // to the first, which walked one after the other in one test took 22.3 s of its 30 s in WebKit at 1280px (#1061)
+      for (const { key, from, keyWords } of [
+        { key: 'on', from: 'first', keyWords: 'Tab' },
+        { key: 'back', from: 'last', keyWords: 'Shift+Tab' },
+      ] as const) {
+        // protects=the keyboard brings each chip whole into view with its double ring clear of both fades (pr610-vl-102:
+        // the fades reached 44px in while a chip's ring stopped 32px from the edge, so the fade's end dimmed the ring and
+        // the chip); fails_when=a chip that Tab, or Shift+Tab in the other test, reaches has its ring under a painted
+        // fade; no_claim=a finger's row, which has no Tab key
+        test(`at ${String(width)}px every chip that ${keyWords} brings into view from the ${from} chip on has its ring clear of the painted fades`, async ({
+          page,
+        }) => {
+          // Arrange
+          await page.goto('/')
+          await page.keyboard.press('Control+k')
+          const dialog = page.getByRole('dialog', {
+            name: 'Search Design World',
           })
-          const place = await row.evaluate((element) => element.scrollLeft)
-          const reds =
-            fadesAtPlace.get(place) ?? (await paintedFadesOf(page, row)).reds
-          fadesAtPlace.set(place, reds)
-          overlaps.push(
-            span === null
-              ? `step ${String(step)}: no chip`
-              : overlapOf(span, reds),
-          )
-        }
+          // "a" is in nearly every page, so that its chips are more than the row shows
+          await dialog.getByRole('combobox').fill('a')
+          const row = dialog.locator('[data-blume-search-filters]')
+          const chips = row.getByRole('button')
+          await expect(chips.nth(5)).toBeAttached()
+          const count = await chips.count()
+          // The walk starts on the chip at its own end of the row, as a walk there and back turned at the last chip
+          await (from === 'first' ? chips.first() : chips.last()).focus()
 
-        // Assert
-        expect(count).toBeGreaterThan(5)
-        expect(overlaps.filter((overlap) => overlap !== null)).toEqual([])
-      })
+          // Act
+          const overlaps: (string | null)[] = []
+          // The fades are painted alike wherever the row stands alike, so each place of the row is photographed once
+          const fadesAtPlace = new Map<number, ColumnRun[]>()
+          // Each chip in turn to the other end of the row
+          for (let step = 1; step < count; step += 1) {
+            await pressTab(page, key)
+            const span = await row.evaluate(ringSpanOf, {
+              selector: null,
+              reach: null,
+            })
+            const place = await row.evaluate((element) => element.scrollLeft)
+            const reds =
+              fadesAtPlace.get(place) ?? (await paintedFadesOf(page, row)).reds
+            fadesAtPlace.set(place, reds)
+            overlaps.push(
+              span === null
+                ? `step ${String(step)}: no chip`
+                : overlapOf(span, reds),
+            )
+          }
+
+          // Assert
+          expect(count).toBeGreaterThan(5)
+          expect(overlaps.filter((overlap) => overlap !== null)).toEqual([])
+        })
+      }
 
       // protects=a press on a chip cut by a fade brings it whole into view, clear of the fade with the room of its ring
       // (pr610-vl-102: after a press Components 27 stood 32px from the edge, under the fade's end); fails_when=the chip

@@ -1104,20 +1104,20 @@ test.describe('with a finger', () => {
   })
 })
 
-// protects=the menu bar and the meter fit their window: no horizontal scroll at the stage's 342 px window, a phone, a
-// tablet and a laptop, also with the widest menu open; fails_when=a menu or a line is wider than the window;
-// no_claim=the height
-test('the menu bar and the meter never scroll sideways at 342, 390, 768 and 1280 px', async ({
-  page,
-}) => {
-  // Arrange
-  const wide: string[] = []
-
-  // Each width reads the menu bar, then the meter
-  for (const size of WIDTHS) {
+// Each width, a test of its own, so that the width that fails names itself and no test runs near its time limit: the
+// four widths in one test took 21.4 s of its 30 s on the iPhone (#1061)
+for (const size of WIDTHS) {
+  // protects=the menu bar and the meter fit their window: no horizontal scroll at the stage's 342 px window, a phone, a
+  // tablet and a laptop, also with the widest menu open; fails_when=a menu or a line is wider than the window;
+  // no_claim=the height
+  test(`the menu bar and the meter never scroll sideways at ${String(size.width)} px`, async ({
+    page,
+  }) => {
+    // Arrange
     await page.setViewportSize(size)
 
     // Act
+    // The menu bar, with its widest menu open, then the meter
     await openSpecimen(page, MENU_BAR_PAGE)
     await openMenu(page, 'View')
     const withMenu = await page.evaluate(
@@ -1127,17 +1127,18 @@ test('the menu bar and the meter never scroll sideways at 342, 390, 768 and 1280
     const withMeter = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     )
-    // A page wider than its window is named with its width
-    if (withMenu > 0 || withMeter > 0) {
-      wide.push(
-        `${String(size.width)}: menu ${String(withMenu)}, meter ${String(withMeter)}`,
-      )
-    }
-  }
 
-  // Assert
-  expect(wide).toEqual([])
-})
+    // Assert
+    expect(
+      withMenu,
+      'how far the menu bar with View open reaches past the window, in px',
+    ).toBeLessThanOrEqual(0)
+    expect(
+      withMeter,
+      'how far the meter reaches past the window, in px',
+    ).toBeLessThanOrEqual(0)
+  })
+}
 
 /** What the meter's sampler notes at each frame. */
 interface MeterSample {

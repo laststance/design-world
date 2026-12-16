@@ -43,19 +43,21 @@ async function pageAt(browser: Browser, width: number): Promise<Page> {
   return context.newPage()
 }
 
-test('the pills of an exhibition and of a system stand in one capsule on one row at 390, 640, 768, 1023 and 1280px, where loose pills wrapped to a second row from 640 to 1023px', async ({
-  browser,
-}) => {
-  // Arrange
-  const pages = [
-    ...EXHIBITIONS.map((slug) => `/exhibitions/${slug}`),
-    ...SYSTEMS.map((slug) => `/systems/${slug}`),
-  ]
-  const faults: string[] = []
-
-  // Act
-  for (const width of [390, 640, 768, 1023, 1280]) {
+// Each width, a test of its own, so that the width that fails names itself and no test runs near its time limit: the
+// five widths in one test took 27.5 s of its 30 s on the iPhone (#1061)
+for (const width of [390, 640, 768, 1023, 1280]) {
+  test(`at ${String(width)}px the pills of an exhibition and of a system stand in one capsule on one row, where loose pills wrapped to a second row from 640 to 1023px`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const pages = [
+      ...EXHIBITIONS.map((slug) => `/exhibitions/${slug}`),
+      ...SYSTEMS.map((slug) => `/systems/${slug}`),
+    ]
+    const faults: string[] = []
     const page = await pageAt(browser, width)
+
+    // Act
     // Each page of the exhibitions and the systems
     for (const address of pages) {
       await page.goto(address)
@@ -92,11 +94,11 @@ test('the pills of an exhibition and of a system stand in one capsule on one row
       }
     }
     await page.context().close()
-  }
 
-  // Assert
-  expect(faults).toEqual([])
-})
+    // Assert
+    expect(faults).toEqual([])
+  })
+}
 
 test('the principles and the tokens of every system stand in rows of equal cards at 390, 768 and 1280px: no card is alone on the last row', async ({
   browser,
