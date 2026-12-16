@@ -597,16 +597,19 @@ test('the palette menu by keyboard: Enter opens it, the arrow keys move through 
   // Act
   await trigger.focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('menuitemradio', { name: 'Auto' })).toBeVisible()
+  // The arrow keys and Enter are the menu's own, heard where the focus is inside it, and Base UI moves the focus to its
+  // first row a frame after the menu shows: keys sent before that frame reach the trigger
+  await expect(page.getByRole('menuitemradio', { name: 'Auto' })).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
-  const afterChoosing = await page.getByRole('status').textContent()
+  // Two rows down from Auto stands Greys, the palette that Enter chooses; the line says so once the page has answered
+  await expect(page.getByRole('status')).toHaveText(/^Palette: Greys\./u)
   await page.keyboard.press('Enter')
   await page.keyboard.press('Escape')
 
   // Assert
-  expect(afterChoosing).toContain('Palette:')
+  await expect(page.getByRole('status')).toHaveText(/^Palette: Greys\./u)
   await expect(page.getByRole('menuitemradio', { name: 'Auto' })).toHaveCount(0)
   await expect(trigger).toBeFocused()
 })

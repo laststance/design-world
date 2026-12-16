@@ -459,6 +459,11 @@ test('combo button: the arrow half opens the options inside the main area, and c
   await page.keyboard.press('Enter')
   const menu = page.locator('main [role="menu"]')
   await expect(menu).toBeVisible()
+  // The arrow keys and Enter are the menu's own, heard where the focus is inside it, and Base UI moves the focus to the
+  // first option a frame after the menu shows: keys sent before that frame reach the arrow half, and Enter closes the menu
+  await expect(
+    menu.getByRole('menuitemradio', { name: /^Publish now/u }),
+  ).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
 
