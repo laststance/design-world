@@ -36,9 +36,10 @@
       <h2 class="state">Empty</h2>
       <p class="note">
         Type here: the clear control appears. Press Down for the native
-        suggestion list.
+        suggestion list. Enter would run the search; this page sends nothing, so
+        what you typed stays.
       </p>
-      <form class="sf" role="search" aria-label="Search, empty">
+      <form method="dialog" class="sf" role="search" aria-label="Search, empty">
         <label for="sf-empty">Search invoices</label>
         <div class="field">
           <svg class="mag" aria-hidden="true"><use href="#sp-mag" /></svg>
@@ -66,7 +67,12 @@
         The clear control shows because the field holds text. Here it puts the
         sample text back; in the empty field it empties it.
       </p>
-      <form class="sf" role="search" aria-label="Search, with text">
+      <form
+        method="dialog"
+        class="sf"
+        role="search"
+        aria-label="Search, with text"
+      >
         <label for="sf-text">Search invoices</label>
         <div class="field">
           <svg class="mag" aria-hidden="true"><use href="#sp-mag" /></svg>
@@ -88,7 +94,13 @@
       <p class="note">
         Tab into the Empty field to see the real ring. This one holds it on.
       </p>
-      <form inert class="sf" role="search" aria-label="Search, focus held on">
+      <form
+        method="dialog"
+        inert
+        class="sf"
+        role="search"
+        aria-label="Search, focus held on"
+      >
         <label for="sf-focus">Search invoices</label>
         <div class="field">
           <svg class="mag" aria-hidden="true"><use href="#sp-mag" /></svg>
@@ -110,7 +122,13 @@
       <p class="note">
         Focus on an empty field lists what was searched before.
       </p>
-      <form inert class="sf" role="search" aria-label="Search, recent searches">
+      <form
+        method="dialog"
+        inert
+        class="sf"
+        role="search"
+        aria-label="Search, recent searches"
+      >
         <label for="sf-recent">Search invoices</label>
         <div class="field">
           <svg class="mag" aria-hidden="true"><use href="#sp-mag" /></svg>
@@ -136,7 +154,13 @@
     <section class="cell">
       <h2 class="state">Suggestions (held on)</h2>
       <p class="note">Typing lists matches. The typed part is bold.</p>
-      <form inert class="sf" role="search" aria-label="Search, suggestions">
+      <form
+        method="dialog"
+        inert
+        class="sf"
+        role="search"
+        aria-label="Search, suggestions"
+      >
         <label for="sf-sug">Search invoices</label>
         <div class="field">
           <svg class="mag" aria-hidden="true"><use href="#sp-mag" /></svg>
@@ -170,7 +194,12 @@
       <p class="note">
         The field keeps the text and a message says nothing matched.
       </p>
-      <form class="sf" role="search" aria-label="Search, no result">
+      <form
+        method="dialog"
+        class="sf"
+        role="search"
+        aria-label="Search, no result"
+      >
         <label for="sf-none">Search invoices</label>
         <div class="field">
           <svg class="mag" aria-hidden="true"><use href="#sp-mag" /></svg>
@@ -197,7 +226,12 @@
       <p class="note">
         Search is off while the list syncs. The field cannot take focus.
       </p>
-      <form class="sf" role="search" aria-label="Search, disabled">
+      <form
+        method="dialog"
+        class="sf"
+        role="search"
+        aria-label="Search, disabled"
+      >
         <label for="sf-off">Search invoices</label>
         <div class="field">
           <svg class="mag" aria-hidden="true"><use href="#sp-mag" /></svg>

@@ -24,11 +24,10 @@
     - strong: Error
     - text: Use digits only, for example 2041.
   - heading "Dismissible" [level=2]
-  - checkbox "Dismiss the message"
   - text: Storage plan
   - textbox "Storage plan": Team, 50 GB
   - paragraph:
     - strong: Information
     - text: Plans renew on the first of the month.
-  - text: Close the message
-  - paragraph: Press the close icon, or Tab to it and press Space. A hidden checkbox stands in for the close button.
+  - button "Close the message"
+  - paragraph: Press the close icon, or Tab to it and press Enter or Space.

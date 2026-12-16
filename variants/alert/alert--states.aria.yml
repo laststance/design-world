@@ -14,11 +14,10 @@
   - link "Try again":
     - /url: "#sp-top"
   - heading "Dismissible" [level=2]
-  - checkbox "Dismiss the alert"
   - heading "Success" [level=3]
   - paragraph: Backup finished at 09:30.
-  - text: Close the alert
-  - paragraph: Press the close icon, or Tab to it and press Space. With no script, a hidden checkbox stands in for the close button.
+  - button "Close the alert"
+  - paragraph: Press the close icon, or Tab to it and press Enter or Space.
   - heading "Dismissed" [level=2]
   - paragraph: "Nothing here: the alert was closed."
   - paragraph: "Invoice list: 4 open, 1 late"

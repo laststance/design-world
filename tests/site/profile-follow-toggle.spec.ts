@@ -36,7 +36,8 @@ for (const size of WINDOWS) {
     // Arrange
     await page.setViewportSize(size)
     await openProfile(page)
-    const toggle = page.locator('label.btn').first()
+    // The toggle's name follows its words, Follow and then Following, so it is found by the start they share
+    const toggle = page.getByRole('button', { name: /^Follow/u }).first()
 
     // Act
     const wordsAtRest = (await toggle.innerText()).trim()
@@ -59,5 +60,34 @@ for (const size of WINDOWS) {
     const tickMiddle = (pressed.tick?.y ?? 0) + (pressed.tick?.height ?? 0) / 2
     const toggleMiddle = (pressed.box?.y ?? 0) + (pressed.box?.height ?? 0) / 2
     expect(Math.abs(tickMiddle - toggleMiddle)).toBeLessThan(3)
+  })
+}
+
+// Each window in turn, in every project
+for (const size of WINDOWS) {
+  test(`a press on each of the three Follow toggles leaves it where it stood and as wide as it was, so that nothing moves from under the pointer, at ${String(size.width)}px`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize(size)
+    await openProfile(page)
+    const toggles = page.getByRole('button', { name: /^Follow/u })
+    const boxesAtRest = []
+    const boxesPressed = []
+
+    // Act
+    // Each profile's toggle in turn, read before and after its press
+    for (let index = 0; index < 3; index += 1) {
+      const toggle = toggles.nth(index)
+      // The toggle is in the window before it is read, so that the click scrolls nothing between the two reads
+      await toggle.scrollIntoViewIfNeeded()
+      boxesAtRest.push(await toggle.boundingBox())
+      await toggle.click()
+      await expect(toggle).toHaveText('Following', { useInnerText: true })
+      boxesPressed.push(await toggle.boundingBox())
+    }
+
+    // Assert
+    expect(boxesPressed).toEqual(boxesAtRest)
   })
 }

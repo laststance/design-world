@@ -1,6 +1,6 @@
 - main:
   - heading "Empty" [level=2]
-  - paragraph: "Type here: the clear control appears. Press Down for the native suggestion list."
+  - paragraph: "Type here: the clear control appears. Press Down for the native suggestion list. Enter would run the search; this page sends nothing, so what you typed stays."
   - search "Search, empty":
     - text: Search invoices
     - combobox "Search invoices"
