@@ -122,7 +122,7 @@
       </div>
       <p class="note">
         A picture: a ring and the word Loading. Play is off until the clip is
-        ready.
+        ready. The Playing player is the one to press.
       </p>
     </section>
     <section class="cell">
@@ -141,7 +141,8 @@
         </div>
       </div>
       <p class="note">
-        A picture: the bar is full. The main button becomes Replay.
+        A picture: the bar is full. The main button becomes Replay. The Playing
+        player is the one to press.
       </p>
     </section>
     <section class="cell">
@@ -163,7 +164,8 @@
         </div>
       </div>
       <p class="note">
-        A picture: a message in words, and Retry as the way out.
+        A picture: a message in words, and Retry as the way out. The Playing
+        player is the one to press.
       </p>
     </section>
     <section class="cell">
@@ -560,6 +562,19 @@
   }
   .sp .faces > span {
     grid-area: 1 / 1;
+  }
+  /* The live badge draws its capsule round the word it shows, not round the room its three words share, so that
+     "Playing" stands in a capsule as snug as the pictures' badges (the design review of #1045) */
+  .sp .badge.faces {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .sp .badge.faces > span {
+    padding: 4px 10px;
+    border: 1px solid #8a8a8a;
+    border-radius: 999px;
+    background: #0a0a0a;
   }
   .sp .player .when-paused,
   .sp .player .when-muted,
