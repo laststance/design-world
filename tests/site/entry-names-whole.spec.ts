@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { builtAddresses, pagesInParts } from './built-pages.ts'
 
 /**
@@ -113,12 +114,23 @@ function topsOfSystemNames(): SystemNameTops[] {
 function systemNameFaults(names: readonly SystemNameTops[]): string[] {
   return names.flatMap(({ name, words, arrowTops }) => [
     ...words
-      .filter(({ tops }) => new Set(tops).size > 1)
+      .filter(({ tops }) => !isOneLine(tops))
       .map(({ word }) => `${name}: "${word}" is cut inside`),
-    ...(arrowTops.every((top) => words.at(-1)?.tops.includes(top) === true)
+    ...(isOneLine([...arrowTops, ...(words.at(-1)?.tops ?? [])])
       ? []
       : [`${name}: its arrow stands apart from its last word`]),
   ])
+}
+
+/**
+ * Tells whether boxes stand on one line: their tops lie closer than a line's step, which the rounding of a box that
+ * the page's arrival is still moving never reaches.
+ *
+ * @param tops - The boxes' rounded tops.
+ * @returns Whether they stand on one line.
+ */
+function isOneLine(tops: readonly number[]): boolean {
+  return Math.max(...tops) - Math.min(...tops) < NEW_LINE_PX
 }
 
 /**
@@ -135,7 +147,11 @@ function lettersOfTitle(start: string): Letter[] {
   const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT)
   const letters: Letter[] = []
   // Each text of the title
-  for (let node = walker.nextNode(); node instanceof Text; node = walker.nextNode()) {
+  for (
+    let node = walker.nextNode();
+    node instanceof Text;
+    node = walker.nextNode()
+  ) {
     // Each letter of it, measured alone
     for (let index = 0; index < node.data.length; index += 1) {
       const range = document.createRange()
@@ -172,7 +188,8 @@ function linesOf(letters: readonly Letter[]): string[] {
 }
 
 /**
- * Opens a page and waits for its faces, so that its lines are the lines a reader sees.
+ * Opens a page and waits for its faces and for its arrival to end, so that its lines are the lines a reader sees and no
+ * block still rises while they are read.
  *
  * @param page - The browser's page.
  * @param address - The page's address.
@@ -182,6 +199,7 @@ async function openWithItsFaces(page: Page, address: string): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready
   })
+  await waitForArrivalToEnd(page)
 }
 
 /**
@@ -273,9 +291,9 @@ test.describe('on a phone', () => {
     // Each width breaks the name, every line but the last ending in a mark of the name
     for (const lines of linesAtEachWidth) {
       expect(lines.length).toBeGreaterThan(1)
-      expect(lines.slice(0, -1).every((line) => ENDS_IN_A_MARK.test(line))).toBe(
-        true,
-      )
+      expect(
+        lines.slice(0, -1).every((line) => ENDS_IN_A_MARK.test(line)),
+      ).toBe(true)
       expect(lines.join('')).toBe(ORNAMENT_TITLE)
     }
   })
