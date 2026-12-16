@@ -181,8 +181,9 @@ function placeOf(browserWindow: Window, heading: HTMLElement): PlacedHeading {
  * Makes the contents of a decision page a scrollspy: the link of the part on screen carries `aria-current="location"`,
  * which `decision-page.css` draws as the page tree draws "you are here", and it follows the page as a wheel, a finger or
  * the keyboard scrolls it. Below 64rem the contents are a row stuck under the top bar, which scrolls sideways to keep its
- * marked link in view as the mark moves ({@link revealMarkInTheRow}); `components/stuck-contents.ts` keeps the column and
- * the row whole under the top bar or gone whole. A press on a link marks that link at once and holds the mark there while
+ * marked link in view as the mark moves ({@link revealMarkInTheRow}); `components/stuck-contents.ts` holds the row whole
+ * under the top bar and cuts the column at the bar's foot, line by line (`DESIGN.md`, "The frame"). A press on a link
+ * marks that link at once and holds the mark there while
  * the page scrolls to its part, so that the mark does not run through the parts in between (the Scrollspy entry's
  * checks); the hold ends once the part's heading has arrived at its line, or at the reader's own wheel, finger, key or
  * Back, whichever comes first.

@@ -164,27 +164,67 @@ time out instead of taking its token.
   window leaves; the sidebar and the contents column are as high as their words and no higher than the window under the
   bar. Blume gave each the window's height under the bar, which put the footer under it, one footer below the fold, on
   every short page (`/changelog`: 865px in a window of 800).
-- **A stuck list stands whole or is gone whole.** A list of the page's own parts that says where the reader is and
-  sticks under the top bar inside a container that ends before the page does stands whole under the bar or is gone
-  whole, never part behind it: Blume's contents column ("On this page", its aside from 1280px, on every documentation
-  page with headings: About, For agents, the Galleries page and the Licence; on an area index the aside holds the page's
-  actions alone), the decision page's column from 64rem and the band of its row below ("The decision page"). Each sticks
-  inside a container above the footer, and where the footer is taller than the window below the list, the container's
-  end comes up into the list's place before the page ends and pushed it up behind the bar, its title and first links
-  faint through the glass and deaf to a press there: Blume's column stood at -191px on About and -151px on For agents at
-  1280 by 720px under a bar of 0..64px, in the three engines (#1011, the reviews' `v1-wd-600`). One module,
-  `components/stuck-contents.ts`, installed by the top bar's script on every page, judges every such list once a frame
-  while the page scrolls, at a change of the window's size and when the router brings a page (no observer of the page's
-  sizes, which the stage of a decision page forbids, "The stage"): a list more than a pixel above the place it sticks to
-  is `data-stuck-contents="gone"`, one in its place `"whole"` (a mark of the module's own name, so that no other part's
-  state is hidden by its rule), and `theme.css` hides the first whole (`visibility: hidden`, so its links leave the Tab
-  order and take no press), fading it out over `--dur-leave` and back over `--dur-answer` under `no-preference`, at once
-  under `reduce`. A new list of that kind joins the module's selector and nothing else.
-  `tests/site/contents-column-at-the-end.spec.ts` reads Blume's column at the end of every page of the build that draws
-  it and the decision page's column at the end of each decision, at 1024 by 768, 1280 by 720 and 1280 by 900px (gone
-  only when pushed up, never hidden in its place), and each column whole again back in the page, with motion and
-  without; `components/stuck-contents.test.ts` holds the judgment. The page tree, the site's navigation, is no such
-  list: at the page's end it leaves with its page (#991).
+- **A stuck list is never drawn behind the top bar, and never out of reach.** Every box that sticks under the top bar
+  inside a container that ends before the page does meets the end of its container at the page's end: Blume's contents
+  column ("On this page", its aside from 1280px on every documentation page with headings: About, For agents, the
+  Galleries page and the Licence; on an area index the aside holds the page's actions alone), the page tree from 64rem
+  ("The page tree"), the decision page's column from 64rem and its band below ("The decision page"), and the section
+  track ("Section track") of an exhibition and of a system from 40rem. Where the page's foot is taller than the window
+  below the box, the container's end comes up into the box's place before the page ends and pushed the box up behind
+  the bar, its links faint through the glass and deaf to a press there, a press on a pill's top opening the bar's link:
+  Blume's column at -191px on About at 1280 by 720px, the decision page's column at -93px, its band at 10..84px on a
+  phone, the section track at 40..94px on an exhibition and a system at 1280 by 720px (#883, #981, #1011, #1067, #1075).
+  Hiding such a box whole (#1043) took its links out of the Tab order, dropped a focus on one of them to the page's body
+  and took "Scroll to top" and "Copy page" from a mouse (#1065). So nothing is hidden, and each box keeps one of two
+  shapes:
+  - **A row of links holds whole at the bar's foot** (every `.section-nav`: the section track, the decision page's
+    band): it rides up into the gap under the bar at most and stays there to the page's end while the page's foot passes
+    under it, so its pills are whole and take a press at the page's end. Its container is given the room it lacks at its
+    end (`data-stuck-room`, `--stuck-room`: padding at the foot of the container's last part that the container's own
+    negative margin takes back, `theme.css`), so that nothing on the page moves and the browser's own sticky positioning
+    holds the row in the frame of the scroll. At the very end of the page a held row covers what follows its container
+    where the window is short: with a mouse at 768 by 700px a track covers the pager's padding (96..118px) and none of
+    its cards, the band its cards' padding (122..134px, their words from 135px); in a touch window of 768 by 700px, and
+    on a phone of 342 by 740px, the pager's first card comes up under it (its label, at 342 by 740px most of the card),
+    which a scroll back of a line brings out, as it brings out anything the bar's own band covers.
+  - **A column of links is cut at the bar's foot, line by line** (Blume's column, the page tree, the decision page's
+    column): it rides up with its container's end, and each line of it (a link, a control, a line of words) that the
+    bar's foot crosses or that stands above it is cut away whole (`data-stuck-cut`, `--stuck-cut`: `clip-path`, so it is
+    neither drawn nor pressed), the rest drawn; a column with no line left is cut whole. Only its top is cut: what it
+    draws past its sides and its foot (a focused link's ring, the decision page's "you are here" bar 12px left of the
+    column) stays drawn. Every link keeps its place in the Tab order: End, Page Down or a wheel leave the focus on a
+    link where it was, and a Tab onto a cut link brings it into view whole, 8px clear of the cut (the page's scroll
+    padding), the focused link's ring never cut, and the line above it whole under the bar or cut away whole: the lines
+    stand with no gap between them and the ring reaches 4px into the line above, so the page comes down until that line
+    stands under the bar, never with its foot alone drawn. At the end of About at 1280 by 720px the column shows its
+    last links, "Scroll to top" and "Copy page".
+    One module, `components/stuck-contents.ts`, installed by the top bar's script on every page, gives the rows their
+    room when a page arrives, when the window changes size and once a frame while the page scrolls (written only when it
+    changes), and cuts the columns once a frame while the page or a box of it scrolls (the page tree's own list moves
+    its lines), when the focus moves and when the router brings a page (no observer of the page's sizes, which the stage
+    of a decision page forbids, "The stage"). The cut is written a frame after the scroll, so for that frame a line that
+    reaches the bar's foot is drawn behind it, at most one frame's scroll of it. It also brings a focused link into view
+    when it, its ring or the line its ring reaches into stands partly behind the bar, by scrolling the page back as far
+    as they lack: Firefox leaves such a link where it is when the keyboard reaches it, and its `scrollIntoView` moves no
+    page for a line of a sticky box (About at 1280 by 900px: at 45px, under a bar of 0..64px). It does so only for a box
+    whose top stands behind the bar, and for a box that sticks no farther than its container's end pushed it up: a box
+    in its place does not move with the page, and a scroll would only jump the words beside it (a press on the page
+    tree's stuck name, a row of its own list scrolled up under the name, scrolled the page 24px); a section track below
+    40rem scrolls with the page and comes down with it as far as its pill lacks. Only a focus the keyboard gave
+    (`:focus-visible`) moves the page, and an outline of style `none` is no ring, whatever width a browser reports for
+    it: Chromium focuses a link at a press, and a page moved before the press ends slides the link from under the
+    pointer, so that the click goes to the line above (as on the section tracks, #989). A new box of either
+    shape joins the module's selector (`STUCK_ROWS` or `STUCK_COLUMNS`) and nothing else. Proof:
+    `tests/site/stuck-boxes.spec.ts` finds every box that sticks under the bar by its computed style alone, on every
+    page of the build (of a folder of more than ten pages, its first and its last), at 1280 by 700, 768 by 700 and 390
+    by 844px at the page's end, and fails on any part drawn above the bar's foot, a link drawn in part, a hidden box or a
+    row not whole, so that no box of the kind is left out; it walks the columns of About, For agents, the Galleries page
+    and the Licence with Tab and back up with Shift+Tab (no link of a stuck box drawn in part at any stop), presses their
+    actions, takes their pages to the end by End, Page Down and a wheel with a column's link focused, and presses every
+    pill of the section tracks at the end in the low windows, and reads a focused link's ring whole at a decision page's
+    end.
+    `tests/site/contents-column-at-the-end.spec.ts` and `tests/site/scrollspy-row-at-the-end.spec.ts` read the columns
+    and the band against the bar at the end, and `components/stuck-contents.test.ts` holds the cut and the room.
 
 ## The page tree
 
@@ -791,22 +831,20 @@ it in its middle (`scrollLeftToCentreMark` of `features/decision/decision-conten
 changes size. While the row stands, the page's own `scroll-padding-top` takes the band in (80px more than the theme's),
 so that a heading or the switch that a link or an address brings up, and a link the keyboard's focus reaches, lands
 under the band and never behind it (a scroll margin on the headings alone left a focused link at 72px, under the row:
-the review of the pull request); the scrollspy reads the same line. The band stands whole under the top bar or is
-gone whole, never part behind it: it sticks inside the reading part, and on a phone the page's foot under that part
-(the pager and the site's footer, 760px at 390px) is taller than the window below the band, so the part's end comes up
-into the band's place before the page ends and pushed the band up behind the bar, its pills faint through the glass
-and, in WebKit, deaf to a tap (#883, the reviews' `pr848-wd-102`, `pr848-mi-101`: 10..84px under a bar of 0..64px). While
-the part's end pushes it up, the band is gone (`data-stuck-contents`, by the rule of every stuck list, "The frame"),
-and the foot takes the presses. `tests/site/scrollspy-row-at-the-end.spec.ts` reads the band against the bar at the
-page's end at 342, 390 and 768px, with motion and without, and presses each pill where the band last stands whole. The
-rule holds for the decision page's row and its column "On this page" from 64rem. The column
-sticks 24px under the bar inside the reading part, the page's foot is taller than the window below it, and at the
-page's end it stood at -93px under a bar of 0..64px at 1280px in the three engines, its title and first links under the
-glass (#981, the reviews' `v1-mi-403`). It carries the same mark and is gone whole while the part's end pushes it up
-from its place, and whole again once the reader goes back into the article;
-`tests/site/contents-column-at-the-end.spec.ts` reads it at the end of each decision page at 1024 by 768, 1280 by 720
-and 1280 by 900px. The page tree, the site's navigation, is no such list: at the page's end it leaves with its page as
-the content does, which is no fault (#991). The contents are a scrollspy, as Blume's own "On this page" is: the link of the
+the review of the pull request); the scrollspy reads the same line. The band is never drawn behind the top
+bar: it sticks inside the reading part, and on a phone the page's foot under that part (the pager and the site's
+footer, 760px at 390px) is taller than the window below the band, so the part's end comes up into the band's place
+before the page ends and pushed the band up behind the bar, its pills faint through the glass and, in WebKit, deaf to a
+tap (#883, the reviews' `pr848-wd-102`, `pr848-mi-101`: 10..84px under a bar of 0..64px). The band is a row of links:
+it holds whole at the bar's foot to the page's end, and its pills take a press there ("The frame", where it was gone
+on a phone and out of reach of a reader at Used for, the last part it names). `tests/site/scrollspy-row-at-the-end.spec.ts`
+reads the band against the bar at the page's end at 342, 390 and 768px, with motion and without, and presses each pill
+near the end. The column "On this page" from 64rem sticks 24px under the bar inside the reading part, the page's foot is
+taller than the window below it, and at the page's end it stood at -93px under a bar of 0..64px at 1280px in the three
+engines, its title and first links under the glass (#981, the reviews' `v1-mi-403`). It is a column of links: it is cut
+at the bar's foot line by line while the part's end pushes it up from its place, every link kept in the Tab order, and
+whole again once the reader goes back into the article; `tests/site/contents-column-at-the-end.spec.ts` reads it at
+the end of each decision page at 1024 by 768, 1280 by 720 and 1280 by 900px. The contents are a scrollspy, as Blume's own "On this page" is: the link of the
 part on screen is `aria-current="location"`, white, weight 600 and with the page tree's white bar of 2px beside it, 12px
 left of the column, never told by its colour alone (`features/decision/decision-contents.ts`). A part is on screen once
 its heading has come up to the line a press on its link scrolls it to (the page's `scroll-padding-top` and the heading's
@@ -1415,7 +1453,10 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   counts the tabs a reader cannot read whole: the one the edge cuts, those past it and those under the step. A step is
   as high as a tab (32px, with a 40px press through its `::after` under a mouse; 44px each way on a touch screen), and
   draws only on a side that holds tabs. A press on it takes the row a page on (the first tab out of sight becomes the
-  first clear one), and never switches the stage. The steps follow the tab list in the Tab order, so that a keyboard
+  first clear one), and never switches the stage. Out of sight means one thing for the number and the press, the
+  step's own box or the edge (`tabsOutOfSight`, `scrollLeftForStep`): a press that chose its tab by the 56px a revealed
+  tab keeps brought in a tab the number did not count, and the bulk action bar's step at 768px said 3 before a press and
+  3 after it (#1066). The steps follow the tab list in the Tab order, so that a keyboard
   reader can look at the other tabs without switching the stage (the arrow keys of the tab list select as they move); a
   step that goes, because the end of the row is reached, hands its focus to the selected tab when that tab lies whole
   in the track and clear of the step that remains, and else to the step at the other end of the track, which is in sight
@@ -3052,7 +3093,11 @@ takes no press where the track is not) and `section-track` (`theme.css`).
   control that scrolls sideways and moves a control on its focus takes the same rule.
 - Every page that uses `.section-nav` (systems and exhibitions alike) keeps the track static below 40rem and sticks it
   (`position: sticky; top: calc(var(--header-height) + var(--space-12))`) only from `@media (min-width: 40rem)`, so the
-  capsule never floats over phone content or clips behind the fixed header (`tests/site/frame-fit.spec.ts`). The track
+  capsule never floats over phone content (`tests/site/frame-fit.spec.ts`). At the page's end it never clips behind the
+  fixed header: it is a row of links, which holds whole at the bar's foot while the page's foot passes under it ("The
+  frame"), where at the end of an exhibition and of a system in a window 720px high or less it stood at 40..94px under a
+  bar of 0..64px, its pills cut and a press on their tops opening the bar's Variants, Atlas or Systems (#1067, #1075;
+  `tests/site/stuck-boxes.spec.ts`). The track
   itself says nothing of `position` or `z-index`. The one track that sticks on a phone is a decision page's contents
   below 64rem, which is a scrollspy and stands on a band of the top bar's own ground right under it ("The decision
   page").
