@@ -1062,7 +1062,12 @@ no-preference`.
   An `astro-island` without `ssr` says only that React has the work (`@astrojs/react` hydrates in `startTransition`),
   not that it has rendered or run an effect: a test that reads what an island does to the page's own HTML waits for
   that island's own mark (the Variants index takes its head line's marks off `<html>` in the moment it shows its list,
-  `islandShowsItsList` of `tests/site/variants-show-more.ts`; #710, #720).
+  `islandShowsItsList` of `tests/site/variants-show-more.ts`; #710, #720). A test asks the search dialog a question
+  once the dialog has built its index, by the page's own mark (`searchIsBuilt` of `tests/site/search-index.ts`), the
+  test's limit its only bound: sixteen Firefox browsers built it in 3.3 to 4.8 s each on the release Mac, and the
+  answer missed a read's 5 s (#1110). A local run gives three quarters of the cores to workers (`workers` of
+  `playwright.config.ts`, 12 on the release Mac): every core stretched the heaviest tests of the five projects past
+  their own limits (#1110).
 - The walker: `pnpm walk` (`playwright.walk.config.ts`, specs in `tests/walk/`) follows a seeded sample of what a reader
   can do (thirteen actions: tabs, skip links, Back, Forward, links, entering and leaving a specimen) in
   Chromium, Firefox and WebKit, without motion and with it. After every action it compares the page with a model, once
