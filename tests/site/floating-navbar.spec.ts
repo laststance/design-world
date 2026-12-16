@@ -294,27 +294,28 @@ const NARROW_PILL_BAR: StuckBar = {
 /** Every bar of the entry that is stuck over a box of its own. */
 const STUCK_BARS: readonly StuckBar[] = [INSET_BAR, PILL_BAR, NARROW_PILL_BAR]
 
-// protects=a keyboard reader who has scrolled the page under a floating bar reaches the bar's controls and still sees the page where they left it, the bar over it (#929, v1-dr-13); fails_when=a Tab or Shift+Tab into a stuck bar scrolls the box under it (Chromium and WebKit scrolled a control of the stuck bar out of the box's 64px top padding: the inset bar's article went from 600 to 238 and 0); no_claim=a stop under the bar, which neither page holds
-test(
-  "with the page scrolled under a floating bar, a Tab or Shift+Tab into the bar's controls leaves the page where it is, at 1280, 768 and 390 px",
-  { tag: '@desktop' },
-  async ({ page }) => {
-    // Arrange
-    const faults: string[] = []
+// Each stuck bar of the entry, a test of its own, so that the bar that fails names itself and no test runs near its time
+// limit: the three bars in one test took 26.3 s of its 30 s in WebKit (#1061)
+for (const stuck of STUCK_BARS) {
+  // protects=a keyboard reader who has scrolled the page under a floating bar reaches the bar's controls and still sees the page where they left it, the bar over it (#929, v1-dr-13); fails_when=a Tab or Shift+Tab into a stuck bar scrolls the box under it (Chromium and WebKit scrolled a control of the stuck bar out of the box's 64px top padding: the inset bar's article went from 600 to 238 and 0); no_claim=a stop under the bar, which neither page holds
+  test(
+    `with the page scrolled under the floating ${stuck.name}, a Tab or Shift+Tab into the bar's controls leaves the page where it is, at 1280, 768 and 390 px`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      const faults: string[] = []
 
-    // Act
-    // A laptop's width, a tablet's and a phone's
-    for (const width of [1280, 768, 390]) {
-      // Each stuck bar of the entry
-      for (const stuck of STUCK_BARS) {
+      // Act
+      // A laptop's width, a tablet's and a phone's
+      for (const width of [1280, 768, 390]) {
         faults.push(...(await walkFaultsOf(page, stuck, width)))
       }
-    }
 
-    // Assert
-    expect(faults).toEqual([])
-  },
-)
+      // Assert
+      expect(faults).toEqual([])
+    },
+  )
+}
 
 // protects=a mouse reader who presses a control of a floating bar over the scrolled page sees the page stay where it was (#929, the third review: Product took the inset bar's article from 600 to 238 in Chromium and WebKit); fails_when=the focus that the press gives the control scrolls the box under the bar; no_claim=what the opened dropdown or sheet shows
 test(

@@ -14,7 +14,8 @@ import type {
 /**
  * The states a specimen's presses are read in, and the two places a specimen runs: its own page, and the stage of its
  * entry page (`DESIGN.md`, "A press moves nothing under the pointer", which holds in every state of a specimen; issue
- * #657). {@link readPressStates} reads one specimen page in all of them, with one mouse or one finger.
+ * #657). {@link readArrivalPresses} reads one specimen page on arrival and in its entry's stage, and
+ * {@link readInTurnPresses} in turn, each with one mouse or one finger.
  */
 
 /** The time the entry page's stage has to show its running specimen: the page, the specimen's frame and its script. */
@@ -105,7 +106,7 @@ async function untilMarked(
  * Opens a specimen page and waits until its specimen runs ({@link untilMarked}): what `specimen-feedback.ts` does to open
  * one, without the half second that its `expect` loses on each load.
  *
- * {@link readPressStates} calls it for each load of a specimen's own page.
+ * {@link readArrivalPresses} and {@link readInTurnPresses} call it for each load of a specimen's own page.
  *
  * @param page - The browser's page.
  * @param address - The specimen's page.
@@ -241,7 +242,7 @@ async function openStage(
  * page and at its scale; a scroll that the specimen's own reads carry out to the page is put back; and a point that a
  * part of the page around the frame covers is no press on the specimen.
  *
- * {@link readPressStates} reads the entry's stage through it, and `specimen-presses.spec.ts` a page it builds around a
+ * {@link readArrivalPresses} reads the entry's stage through it, and `specimen-presses.spec.ts` a page it builds around a
  * frame of the same class.
  *
  * @param page - The browser's page, which shows the entry page.
@@ -295,15 +296,18 @@ interface StateRead {
 }
 
 /**
- * Reads the presses of one specimen page in every state of {@link PressState}, on its own page and in its entry's
- * stage, with one mouse or one finger.
+ * Reads the presses of one specimen page on arrival (the `'arrival'` state of {@link PressState}), on its own page and
+ * in its entry's stage, with one mouse or one finger.
  *
- * - On its own page: the links and the controls on arrival, and the controls in turn.
+ * - On its own page: the links and the controls on arrival.
  * - In the stage, whose frame is a window of its own inside the entry page: the links that lead to a place (the
  *   specimen's own top is called off), and the controls whose press sent the focus elsewhere, on arrival: those are the
- *   presses a browser answers with a scroll, which in a frame it carries out to the page.
+ *   presses a browser answers with a scroll, which in a frame it carries out to the page. Which they are, the reads on
+ *   the page say, so the stage is read after them, in the same test.
  *
- * `specimen-presses.spec.ts` calls it for each page of a part.
+ * Each read opens its page afresh, so the reads of a page in turn ({@link readInTurnPresses}) stand in a test of their
+ * own: the two in one test took up to 162 s of the 200 s of a part of five pages in WebKit on CI, the tea shelf's walk
+ * in turn alone 49 s on the development machine (#1061). `specimen-presses.spec.ts` calls it for each page of a part.
  *
  * @param page - The browser's page, in the window and with the touch screen the mode needs.
  * @param address - The specimen's page, from the build's own files.
@@ -313,11 +317,11 @@ interface StateRead {
  *
  * @example
  * ```ts
- * await readPressStates(page, '/specimens/alert--states', 'mouse')
+ * await readArrivalPresses(page, '/specimens/alert--states', 'mouse')
  * // => ['/specimens/alert--states (mouse, page, arrival): pressing button.x "Dismiss" scrolls ...']
  * ```
  */
-export async function readPressStates(
+export async function readArrivalPresses(
   page: Page,
   address: string,
   mode: PressMode,
@@ -337,20 +341,9 @@ export async function readPressStates(
     'arrival',
     { kind: 'every' },
   )
-  const inTurn = await readPresses(
-    onPage,
-    openPage,
-    'controls',
-    mode,
-    'in-turn',
-    { kind: 'every' },
-  )
   return [
     ...[...links.faults, ...controls.faults].map(
       (fault) => `${address} (${mode}, page, arrival): ${fault}`,
-    ),
-    ...inTurn.faults.map(
-      (fault) => `${address} (${mode}, page, in-turn): ${fault}`,
     ),
     ...(await readStage(page, address, mode, {
       placeLinks: links.placeLinks,
@@ -360,11 +353,51 @@ export async function readPressStates(
 }
 
 /**
+ * Reads the presses of one specimen page in turn (the `'in-turn'` state of {@link PressState}) on its own page, with
+ * one mouse or one finger: each control on the page the presses before it left, a group of choices there and back,
+ * and what a press brings next.
+ *
+ * The walk opens the page afresh and needs nothing of the reads on arrival ({@link readArrivalPresses}), so it is a
+ * test of its own. `specimen-presses.spec.ts` calls it for each page of a part.
+ *
+ * @param page - The browser's page, in the window and with the touch screen the mode needs.
+ * @param address - The specimen's page, from the build's own files.
+ * @param mode - A mouse or a finger.
+ * @returns One line for each fault, with the address, the device, the place and the state; none for a specimen whose
+ * presses move nothing.
+ *
+ * @example
+ * ```ts
+ * await readInTurnPresses(page, '/specimens/list--resource-list-with-undo', 'mouse')
+ * // => ['/specimens/list--resource-list-with-undo (mouse, page, in-turn): pressing button "Undo" moves ...']
+ * ```
+ */
+export async function readInTurnPresses(
+  page: Page,
+  address: string,
+  mode: PressMode,
+): Promise<string[]> {
+  const inTurn = await readPresses(
+    pageSurface(page),
+    async (): Promise<void> => {
+      await openSpecimenPage(page, address)
+    },
+    'controls',
+    mode,
+    'in-turn',
+    { kind: 'every' },
+  )
+  return inTurn.faults.map(
+    (fault) => `${address} (${mode}, page, in-turn): ${fault}`,
+  )
+}
+
+/**
  * Reads the presses of one specimen in its entry's stage: the links that lead to a place, and the controls whose press
  * sent the focus elsewhere on its own page, on arrival. Those are the presses a browser answers with a scroll, which in
  * a frame it carries out to the page around it.
  *
- * {@link readPressStates} calls it after the page's own states.
+ * {@link readArrivalPresses} calls it after the reads on the page.
  *
  * @param page - The browser's page.
  * @param address - The specimen's page.

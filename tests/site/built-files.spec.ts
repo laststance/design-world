@@ -177,8 +177,6 @@ test('generates machine-folder needles with and without trailing slashes and sca
   } finally {
     build.cleanup()
   }
-  const distScan = findInBuiltFiles(PRODUCTION_OUTPUT, needles)
-  const hostedScan = findInBuiltFiles(HOSTED_OUTPUT, needles)
 
   // Assert
   expect(
@@ -190,8 +188,71 @@ test('generates machine-folder needles with and without trailing slashes and sca
     'og/leaked-token.png: leaked-token',
     'sitemap.xml: leaked-token',
   ])
-  expect(distScan.fileCount).toBeGreaterThan(0)
-  expect(distScan.found).toEqual([])
-  expect(hostedScan.fileCount).toBeGreaterThan(0)
-  expect(hostedScan.found).toEqual([])
 })
+
+// A card: protects = the cut of a build's scan into parts, which must leave no file out and scan none twice;
+// fails_when = a file stands in no part or in two, or a part's findings name a file of another part; no_claim = how the
+// parts share the time, which the tests' times show.
+test("a build's files scanned in three parts are each scanned once: the parts' findings are the whole scan's, with no file in two parts", () => {
+  // Arrange
+  const build = makeTempBuild({
+    'a.html': '<p>leaked-token</p>',
+    'b.json': '{"leaked":"leaked-token"}',
+    'c.txt': 'leaked-token',
+    'd/e.md': 'leaked-token',
+    'og/leaked-token.png': 'PNG-placeholder',
+  })
+
+  // Act
+  let parts: { readonly fileCount: number; readonly found: readonly string[] }[]
+  try {
+    parts = [1, 2, 3].map((index) =>
+      findInBuiltFiles(build.dir, ['leaked-token'], { index, count: 3 }),
+    )
+  } finally {
+    build.cleanup()
+  }
+
+  // Assert
+  expect(parts.map((part) => part.fileCount)).toEqual([2, 2, 1])
+  expect(parts.flatMap((part) => part.found).toSorted()).toEqual([
+    'a.html: leaked-token',
+    'b.json: leaked-token',
+    'c.txt: leaked-token',
+    'd/e.md: leaked-token',
+    'og/leaked-token.png: leaked-token',
+  ])
+})
+
+/**
+ * How many parts each build's scan for the checkout's folder is cut into, each a test of its own. The two builds whole in
+ * one test took 54 to 66 s on CI's runners, past its 30 s, and its body never let the time run out (#1061); a part
+ * holds an eighth of that work, some 8 s on the slowest runner.
+ */
+const SCAN_PARTS = 4
+
+// Each build, the production one and the hosted one (which alone writes a sitemap and the social cards)
+for (const [build, output] of [
+  ['production build', PRODUCTION_OUTPUT],
+  ['hosted build', HOSTED_OUTPUT],
+] as const) {
+  // Each part of the build's files, a test of its own
+  for (let part = 1; part <= SCAN_PARTS; part += 1) {
+    test(`no file of part ${String(part)} of ${String(SCAN_PARTS)} of the ${build} holds the checkout's folder, with or without a trailing slash`, () => {
+      // Arrange
+      const needles = machineFolderNeedles(
+        fileURLToPath(new URL('../..', import.meta.url)),
+      )
+
+      // Act
+      const scan = findInBuiltFiles(output, needles, {
+        index: part,
+        count: SCAN_PARTS,
+      })
+
+      // Assert
+      expect(scan.fileCount).toBeGreaterThan(0)
+      expect(scan.found).toEqual([])
+    })
+  }
+}
