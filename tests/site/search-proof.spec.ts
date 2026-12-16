@@ -104,9 +104,12 @@ for (let part = 1; part <= QUESTION_PARTS; part += 1) {
         routes.slice(0, 3).join(' ') !== result.top3.join(' ') ||
         rankInDialog !== rankRecorded
       ) {
-        disagreements.push(
-          `${result.entry}:${result.language} recorded rank ${result.rank} and ${result.top3.join(', ')}; the box gave rank ${rankInDialog} and ${routes.slice(0, 3).join(', ')}`,
-        )
+        const disagreement = `${result.entry}:${result.language} recorded rank ${result.rank} and ${result.top3.join(', ')}; the box gave rank ${rankInDialog} and ${routes.slice(0, 3).join(', ')}`
+        disagreements.push(disagreement)
+        // A wrong answer costs its waits, so a part of many runs out of its time: the report still lists each one found
+        test
+          .info()
+          .annotations.push({ type: 'disagreement', description: disagreement })
       }
     }
 
