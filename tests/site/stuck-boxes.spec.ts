@@ -434,9 +434,20 @@ for (const address of COLUMN_PAGES) {
           await page.keyboard.press('End')
         })
         const afterPageDown = await focusAfter(async () => {
-          // Page Down, as many times as the page is windows high
-          for (let press = 0; press < 12; press += 1) {
-            await page.keyboard.press('PageDown')
+          const isAtTheEnd = async (): Promise<boolean> =>
+            page.evaluate(
+              () =>
+                innerHeight + scrollY >=
+                document.documentElement.scrollHeight - 1,
+            )
+          const scrollOf = async (): Promise<number> =>
+            page.evaluate(() => scrollY)
+          // Page Down until the end, each held until the page moves: WebKit scrolls nothing for a key let go at once
+          for (let press = 0; press < 20 && !(await isAtTheEnd()); press += 1) {
+            const before = await scrollOf()
+            await page.keyboard.down('PageDown')
+            await expect.poll(scrollOf).not.toBe(before)
+            await page.keyboard.up('PageDown')
           }
         })
         const afterWheel = await focusAfter(async () => {

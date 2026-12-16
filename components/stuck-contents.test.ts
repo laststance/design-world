@@ -382,21 +382,28 @@ test('judges the boxes of a page the router brings in, and nothing more once the
 })
 
 // protects=a link of a column that takes the focus partly behind the bar is brought into view, where Firefox leaves it
-// (About at 1280x700: at 62px under a bar of 0..64px, cut and its focus unseen); fails_when=such a link is left where it
-// is, or a link already in view is scrolled to; no_claim=where the browser puts it, which the page's scroll padding says
-test('brings a column’s link that takes the focus partly behind the bar into view, and leaves one in view where it is', async () => {
+// (About at 1280x900: at 45px under a bar of 0..64px, cut and its focus unseen); fails_when=such a link is left where it
+// is, or the page is scrolled for a link already in view; no_claim=how far the browser scrolls, which the page's scroll
+// padding says
+test('scrolls the page back for a column’s link that takes the focus partly behind the bar, and not for one in view', async () => {
   // Arrange
   topBar()
   const { links, moveTo } = blumesColumn()
   const stop = installStuckContents(window)
   onTestFinished(stop)
-  const scrolled: string[] = []
-  // Each link notes it when it is scrolled to, which happy-dom does not do
-  for (const link of links) {
-    link.scrollIntoView = vi.fn(() => {
-      scrolled.push(link.textContent ?? '')
+  document.documentElement.style.scrollPaddingTop = '72px'
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty('scroll-padding-top')
+  })
+  const scrolls: number[] = []
+  const scrollBy = vi
+    .spyOn(window, 'scrollBy')
+    .mockImplementation((options?: ScrollToOptions | number) => {
+      scrolls.push(typeof options === 'number' ? options : (options?.top ?? 0))
     })
-  }
+  onTestFinished(() => {
+    scrollBy.mockRestore()
+  })
   moveTo(14)
 
   // Act
@@ -406,5 +413,5 @@ test('brings a column’s link that takes the focus partly behind the bar into v
   await new Promise((resolve) => requestAnimationFrame(resolve))
 
   // Assert
-  expect(scrolled).toEqual(['first'])
+  expect(scrolls).toEqual([-34])
 })
