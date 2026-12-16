@@ -710,3 +710,76 @@ test(
     ])
   },
 )
+
+// Each window at which the decision page's column stands beside the article and its container's end cuts it
+for (const { width, height } of [
+  { width: 1280, height: 900 },
+  { width: 1024, height: 768 },
+] as const) {
+  // protects=the focused link of a decision page's column at the page's end shows its whole ring, and "you are here" its
+  // bar, both drawn outside the column's box (the review of the pull request: the cut's sides clipped them; DESIGN.md,
+  // the focus mark: "No frame cuts it"); fails_when=the cut clips the column's sides or its foot; no_claim=the ring's
+  // look, which the focus mark's own tests read
+  test(
+    `at a decision page’s end the cut of its column takes only its top: a focused link keeps its whole ring and “you are here” its bar: ${String(width)}x${String(height)} (#1065)`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await page.setViewportSize({ width, height })
+      await openAtTheEnd(page, '/decisions/contents-beside-or-sections-folded')
+      const lastLink = page.locator('.decision-contents a[href]').last()
+      await lastLink.evaluate((link) => {
+        // The link takes the focus where it stands, as a Tab onto it from the article would leave it at the end
+        if (link instanceof HTMLElement) {
+          link.focus({ preventScroll: true })
+        }
+      })
+
+      // Act
+      const reaches = async (): Promise<string> =>
+        page.evaluate(() => {
+          const column = document.querySelector('.decision-contents')
+          const focused = document.activeElement
+          const style = column === null ? null : getComputedStyle(column)
+          // A column with no cut clips nothing
+          if (
+            column === null ||
+            style === null ||
+            focused === null ||
+            !style.clipPath.startsWith('inset(')
+          ) {
+            return 'no cut'
+          }
+          const [top = 0, right = top, bottom = top, left = right] =
+            style.clipPath
+              .slice('inset('.length, -1)
+              .split(' ')
+              .map((value) => Number.parseFloat(value))
+          const box = column.getBoundingClientRect()
+          const link = focused.getBoundingClientRect()
+          const ring =
+            Number.parseFloat(getComputedStyle(focused).outlineWidth) +
+            Number.parseFloat(getComputedStyle(focused).outlineOffset)
+          const drawn = {
+            top: box.top + top,
+            right: box.right - right,
+            bottom: box.bottom - bottom,
+            left: box.left + left,
+          }
+          // "You are here" is a bar 12px left of the column, and the ring reaches past the link on every side
+          const isRingWhole =
+            link.top - ring >= drawn.top - 0.5 &&
+            link.right + ring <= drawn.right + 0.5 &&
+            link.bottom + ring <= drawn.bottom + 0.5 &&
+            link.left - ring >= drawn.left - 0.5
+          const isBarDrawn = box.left - 12 >= drawn.left - 0.5
+          return `ring ${isRingWhole ? 'whole' : 'cut'}, bar ${isBarDrawn ? 'drawn' : 'cut'}`
+        })
+      // The cut answers the focus in the frame after it moves, keeping the focused link's ring
+      await expect.poll(reaches).toBe('ring whole, bar drawn')
+
+      // Assert
+      expect(await reaches()).toBe('ring whole, bar drawn')
+    },
+  )
+}

@@ -93,10 +93,11 @@ function blumesColumn(): {
 }
 
 /**
- * Sends a scroll and waits for the frame in which the boxes are judged.
+ * Sends a scroll of the page, which a browser fires at the document, and waits for the frame in which the boxes are
+ * judged.
  */
 async function scrollAndWaitAFrame(): Promise<void> {
-  window.dispatchEvent(new Event('scroll'))
+  document.dispatchEvent(new Event('scroll'))
   await new Promise((resolve) => requestAnimationFrame(resolve))
 }
 
@@ -154,6 +155,21 @@ test('a line that the bar’s foot crosses is cut whole, down to its foot', () =
 
   // Assert
   expect(cut).toBe(72)
+})
+
+// protects=a line that stands a fraction of a pixel above the bar's foot is drawn, as the reveal of a focused line takes
+// it for one in view (the review of the pull request: a focused link at 63.5px was cut whole and never brought into
+// view); fails_when=the cut and the reveal read the bar's foot by two thresholds; no_claim=the browser's rounding
+test('a line a fraction of a pixel above the bar’s foot is not cut away', () => {
+  // Arrange
+  const column = { top: -200, bottom: 300 }
+  const lines = [{ top: 63.5, bottom: 103.5 }]
+
+  // Act
+  const cut = cutOf(column, lines, 64, null)
+
+  // Assert
+  expect(cut).toBe(264)
 })
 
 // protects=a box whose every line is cut leaves no strip of its ground under the bar (a section track's capsule left 7px
@@ -332,6 +348,25 @@ test('gives a section track’s container the room it lacks at its end, and take
     [true, '24px'],
     false,
   ])
+})
+
+// protects=a scroll of the page tree's own list at the page's end cuts again the rows it moves, which a scroll of a box
+// never brings to the window (the review of the pull request: a row drawn in part at the cut's edge after a wheel over
+// the tree); fails_when=only the window's scroll is heard; no_claim=the tree's own scrolling
+test('cuts a column again when a box inside the page scrolls, as when the window does', async () => {
+  // Arrange
+  topBar()
+  const { column, moveTo } = blumesColumn()
+  const stop = installStuckContents(window)
+  onTestFinished(stop)
+
+  // Act
+  moveTo(8)
+  column.dispatchEvent(new Event('scroll'))
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect(column.style.getPropertyValue('--stuck-cut')).toBe('56px')
 })
 
 // protects=a column that a window's width does not draw is left alone; fails_when=an undrawn box, whose place reads as 0,

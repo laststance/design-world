@@ -839,7 +839,11 @@ body > a[href='#blume-content']:focus {
    column is cut at the bar's foot, line by line: the length cut from its top is `--stuck-cut`, and what is cut is
    neither drawn nor pressed, while every link keeps its place in the Tab order. */
 [data-stuck-cut] {
-  clip-path: inset(var(--stuck-cut) 0 0 0);
+  /* Only the top is cut: a focused link's ring and the "you are here" bar beside the decision page's column stand
+     outside the box, at its sides and its foot, and stay drawn there (DESIGN.md, the focus mark: "No frame cuts it") */
+  clip-path: inset(
+    var(--stuck-cut) calc(-1 * var(--space-24)) calc(-1 * var(--space-24))
+  );
 }
 
 /* A row of links holds whole at the bar's foot: its container is given the room it lacks at its end (`--stuck-room`),

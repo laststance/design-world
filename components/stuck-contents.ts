@@ -98,7 +98,10 @@ export function cutOf(
   const edge = Math.max(
     barFoot,
     ...lines
-      .filter((line) => line.top < barFoot && line.bottom > barFoot)
+      .filter(
+        (line) =>
+          line.top < barFoot - PLACE_TOLERANCE_PX && line.bottom > barFoot,
+      )
       .map((line) => line.bottom),
   )
   const isAnyLineLeft = lines.some(
@@ -141,7 +144,8 @@ export function roomOf(row: RowAtTheEnd): number {
     row.containerContentBottom - row.currentRoom - row.scrollToEnd
   const lacking =
     row.barFoot + row.rowHeight + row.rowMarginBottom - contentBottomAtTheEnd
-  return Math.max(0, lacking)
+  // A whole pixel, so that a row never stands a fraction of one behind the bar
+  return Math.max(0, Math.ceil(lacking))
 }
 
 /**
@@ -392,13 +396,18 @@ export function installStuckContents(browserWindow: Window): () => void {
       }
     })
   }
-  // A scroll moves the boxes, and a change of size moves them and draws or hides them
-  for (const type of ['scroll', 'resize']) {
-    browserWindow.addEventListener(type, judgeInTheNextFrame, {
-      passive: true,
-      signal: listeners.signal,
-    })
-  }
+  // A change of size moves the boxes and draws or hides them
+  browserWindow.addEventListener('resize', judgeInTheNextFrame, {
+    passive: true,
+    signal: listeners.signal,
+  })
+  // A scroll of the page moves the boxes, and a scroll inside one (the page tree's own list) moves its lines: a scroll of
+  // a box reaches the window in no phase, so the document hears every scroll as it goes down to its box
+  browserWindow.document.addEventListener('scroll', judgeInTheNextFrame, {
+    capture: true,
+    passive: true,
+    signal: listeners.signal,
+  })
   browserWindow.document.addEventListener(
     'focusin',
     () => {
