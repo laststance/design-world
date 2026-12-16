@@ -221,8 +221,9 @@ time out instead of taking its token.
     row not whole, so that no box of the kind is left out; it walks the columns of About, For agents, the Galleries page
     and the Licence with Tab and back up with Shift+Tab (no link of a stuck box drawn in part at any stop), presses their
     actions, takes their pages to the end by End, Page Down and a wheel with a column's link focused, and presses every
-    pill of the section tracks at the end in the low windows, and reads a focused link's ring whole at a decision page's
-    end.
+    pill of the section tracks at the end in the low windows, presses the middle of each pager card's title at the end of
+    every exhibition, system and decision at 768 by 700px with a mouse (the held row covers none of it, #1118), and
+    reads a focused link's ring whole at a decision page's end.
     `tests/site/contents-column-at-the-end.spec.ts` and `tests/site/scrollspy-row-at-the-end.spec.ts` read the columns
     and the band against the bar at the end, and `components/stuck-contents.test.ts` holds the cut and the room.
 
@@ -1476,8 +1477,9 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   row (the browser moves that by itself) and for a pinch it is the page's, so that a reader is never held by the row.
   The steps ease in and out over `--dur-hint`, only under `prefers-reduced-motion: no-preference`; under
   reduced motion they are states. The fades follow the scroll itself, for every reader. `tests/site/stage.spec.ts` reads the number against the tabs, a wheel in the middle and
-  at the end, the keyboard through every page of tabs to the end, the 40px and 44px targets and the easing;
-  `features/entry/stage/tab-scroll.test.ts` holds the arithmetic.
+  at the end, the keyboard through every page of tabs to the end, the 40px and 44px targets, the easing and the presses
+  of the later step (the bulk action bar's at 768px under a mouse says 3, then 1, and goes at the row's end: #1066,
+  #1117); `features/entry/stage/tab-scroll.test.ts` holds the arithmetic.
 - **The tools keep one place.** "Accessibility tree", "Open in a new tab" and "All variants" stand at the bar's right
   edge, in the tabs' row, from a stage 640px wide (the width where Used for stands beside the checks); the tabs shrink
   and scroll in what is left. Under 640px they are one row of their own under the tabs, at the left. "All variants" is

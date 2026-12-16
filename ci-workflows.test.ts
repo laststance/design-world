@@ -3390,11 +3390,11 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'stage-keyboard.spec.ts': ['@desktop'],
     'stage-more-below.spec.ts': ['@desktop'],
     'stage.spec.ts': [
-      ...Array.from({ length: 5 }, () => '@desktop'),
+      ...Array.from({ length: 6 }, () => '@desktop'),
       '@firefox',
     ],
     'stuck-bars.spec.ts': ['@desktop', '@desktop'],
-    'stuck-boxes.spec.ts': Array.from({ length: 8 }, () => '@desktop'),
+    'stuck-boxes.spec.ts': Array.from({ length: 9 }, () => '@desktop'),
     'systems.spec.ts': ['@desktop'],
     'ten-foot-ui.spec.ts': [
       '@desktop',

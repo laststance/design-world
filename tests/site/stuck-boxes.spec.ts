@@ -709,6 +709,55 @@ for (const { width, height } of TRACK_WINDOWS) {
   }
 }
 
+/** The pages of #1118: every exhibition, system and decision of the build, each of which holds a row under the top bar. */
+const PAGER_PAGES = builtAddresses('.html').filter((address) =>
+  /^\/(?:exhibitions|systems|decisions)\/[^/]+$/u.test(address),
+)
+
+/** The two cards of a pager, by their place among the pager's links: the page before this one, then the page after. */
+const PAGER_CARDS = [
+  { side: 'Previous', place: 1 },
+  { side: 'Next', place: 2 },
+] as const
+
+// Each page and each of its two cards is a test of its own, each opening two pages, under the test's time limit in a
+// loaded browser
+for (const address of PAGER_PAGES) {
+  // Each card of the page's pager
+  for (const { side, place } of PAGER_CARDS) {
+    // protects=at the end of an exhibition, a system page or a decision page in a window of 768 by 700px with a mouse,
+    // the section track or the band held at the bar's foot covers no pager card's title: a press on the middle of the
+    // title goes to that card (#1118; DESIGN.md, "The frame"); fails_when=a held row stands so much lower than the bar's
+    // foot, or is so much taller, or the page's foot so much taller, that the row lies over the middle of a title (the
+    // press then meets the row, and the address stays); no_claim=a row that covers only the upper part of a title (the
+    // gap to the middle is 43px at the band and 59px at a track), a touch window and a phone, where the row covers the
+    // first card's label, and whether the row is whole, which the scan and the pills' presses above read
+    test(
+      `at the end of ${address} a press on the middle of the ${side} card’s title in the pager goes to that card, under the row held at the bar’s foot: 768x700 with a mouse (#1118)`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        await page.setViewportSize({ width: 768, height: 700 })
+        await openAtTheEnd(page, address)
+        const card = `nav[aria-label="Pagination"] > a:nth-of-type(${String(place)})`
+        const destination =
+          (await page.locator(card).getAttribute('href')) ?? ''
+        const title = await middleOfTheFirst(page, `${card} span.font-medium`)
+        const met = await whatLiesAt(page, title)
+
+        // Act
+        await page.mouse.click(title.x, title.y)
+
+        // Assert
+        await expect(
+          page,
+          `a press at ${String(Math.round(title.x))}, ${String(Math.round(title.y))} met ${met}`,
+        ).toHaveURL(destination)
+      },
+    )
+  }
+}
+
 // protects=the keyboard reaches each pill of the section track whole in the window, and at the page's end a pill that
 // takes the focus stands whole under the bar without a scroll (#1067); fails_when=a pill is out of the Tab order, or takes
 // the focus cut or behind the bar; no_claim=the fades of a track that scrolls, which section-track-keyboard.spec.ts reads
@@ -959,4 +1008,26 @@ async function middleOfTheFirst(
       document.querySelector(query)?.getBoundingClientRect() ?? new DOMRect()
     return { x: place.left + place.width / 2, y: place.top + place.height / 2 }
   }, selector)
+}
+
+/**
+ * Says what a press at a point of the window would meet: the element on top there, by its tag, its first two classes
+ * and its first words, so that a press that goes nowhere says what took it.
+ *
+ * The pager's press test reads it before it presses, and prints it when the address stays.
+ *
+ * @param page - The browser's page.
+ * @param point - Where the press would fall, in px from the window's top left.
+ * @returns The element, as `a.pill "Behaviour"`, or "nothing" outside every element.
+ */
+async function whatLiesAt(
+  page: Page,
+  point: { readonly x: number; readonly y: number },
+): Promise<string> {
+  return page.evaluate(({ x, y }) => {
+    const element = document.elementFromPoint(x, y)
+    return element === null
+      ? 'nothing'
+      : `${element.tagName.toLowerCase()}.${[...element.classList].slice(0, 2).join('.')} "${element.textContent.trim().slice(0, 24)}"`
+  }, point)
 }
