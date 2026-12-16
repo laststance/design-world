@@ -1014,14 +1014,16 @@ no-preference`.
   for each): the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
   (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for a
   longer limit (the 18 minutes of a job's tests, a limit of their own step after the browser's install, which has 10 of
-  its own, Walk's three browsers 30: #717). The Chromium project runs in 40 jobs (#861: in 36 the slowest took 17.1
-  of its 18 minutes), which start beside a pull request's 26 other jobs, 66 against the 60 the account runs at once
-  (GitHub Team since 2026-12-10; 20 under GitHub Free), so six wait at most for the quick checks to end. Each job runs
+  its own, Walk's three browsers 30: #717). The Chromium project runs in 48 jobs (#861: in 36 the slowest took 17.1
+  of its 18 minutes; #1082: in 40 the slowest of five daily runs took 13.6, past two thirds of the 18), which start
+  beside a pull request's 26 other jobs, 74 against the 60 the account runs at once (GitHub Team since 2026-12-10; 20
+  under GitHub Free), so 14 wait at most for the quick checks to end. Each job runs
   2 workers on the runner's 4 cores (`E2E_WORKERS: '2'`, which `workers` of `playwright.config.ts` reads; 4 workers
   failed six tests on their own time limits and wall-clock windows and 3 failed one, #637), and
   installs Chromium's headless shell alone (`playwright install --only-shell`): a test never names a `channel` or runs
   headed, which would need the full browser (`ci-workflows.test.ts`). The other four projects take 2 workers, half the
-  cores, and keep their numbers of jobs (#624). Each job that installs a browser with its system libraries (E2E, Walk,
+  cores, in 43 (Firefox), 57 (WebKit), 38 (iPhone) and 30 (iPad) jobs, so that each project's slowest test step stays
+  under two thirds of its 18 minutes (#624, #1082). Each job that installs a browser with its system libraries (E2E, Walk,
   Page QA) first moves every apt list but Ubuntu's own (`ubuntu.sources`) out of apt's reach: `--with-deps`
   updates every list of the image, and a 403 from packages.microsoft.com, which no library comes from, failed two
   installs on 2026-12-11; a failed install is tried again whole, update included, up to three times, since in another
@@ -1094,13 +1096,14 @@ no-preference`.
   entry in Chromium, 179 against 29 µs in WebKit (#644). So the sweep deals the build's pages out to its parts one by
   one (`pagesDealtOut`), as the shard reporter deals tests to jobs, and a part never holds ten pages of the costliest
   kind; and a target that its own scroll area places (a row of the page tree) is measured with the page left where it
-  is, since WebKit pays a style and layout pass for each scroll of the page. The mouse's sweep
-  (`tests/site/pointer-targets.spec.ts`) cuts the Components index into six parts, each a test of its own
-  (`PARTS_OF_PAGE`, `dealPieces`: the page's pieces, a long list's rows each, dealt out in turn, and no control cut):
-  its 418 targets took 61,940 hit tests at about 200 µs in WebKit 27.2, 13.5 s on the release Mac (10.9 s in the WebKit
-  of Playwright 1.65.2) and 17 to 35 s on a runner, against the test's 30 s (#928). A piece is a call of its own, which
-  costs WebKit some 25 ms, so a part holds about 70 targets; a proof builds a page cut into four parts and wants each of
-  its 63 targets once.
+  is, since WebKit pays a style and layout pass for each scroll of the page. A page whose targets cost more than a
+  test's time is measured in parts of its targets, each a test of its own, the targets dealt out to the parts one by one
+  in the page's order (`part` of `measureHitAreas`), the one way both sweeps cut a page (`PARTS_OF_PAGE` of each,
+  #1083): the mouse's sweep (`tests/site/pointer-targets.spec.ts`) cuts the Components index into six parts, whose 418
+  targets took 61,940 hit tests at about 200 µs in WebKit 27.2, 13.5 s on the release Mac (10.9 s in the WebKit of
+  Playwright 1.65.2) and 17 to 35 s on a runner, against the test's 30 s (#928); the finger's sweep cuts the A to Z
+  index and the Components index into six each, out of its parts of ten pages (#1061). A proof in `touch.spec.ts` builds
+  a page cut into four parts and wants each of its 62 targets once.
 - Phone overflow: `tests/site/phone-overflow.spec.ts` opens every built page, the specimens' pages too, as a phone (390
   px, `isMobile`, `hasTouch`) and fails on any page wider than its window, naming the element that reaches furthest. A
   desktop window of that width has a fine pointer and hides what a coarse one shows (a link made a 44px target is a flex
@@ -1124,11 +1127,16 @@ no-preference`.
   a moment of a timer or a fade: a runner stalls for a second around an action, and a state that lasts 500 ms falls
   between two frames. `tests/site/transition-film.ts` holds each CSS transition at its first frame and reads it at every
   40 ms (`isClockHeld` where the test holds the page's clock); a test of a timer holds the clock and turns it a tick at a
-  time (`holdThePageClock` and `turnThePageClock` of `tests/site/page-clock.ts`). A spec holds and turns a page's clock
-  through those helpers alone (`page-clock-holds.test.ts` fails on a `pauseAt` or `runFor` of its own). A turn first lets
-  the page run what it queued, a round trip on a `MessageChannel`, which no held clock stops: React writes a timer's step
-  in a task of its scheduler and arms the next timer in an effect of a later task, and a turn made as soon as the step
-  showed reached nothing (#1052, the reconnect overlay in WebKit). A hold waits behind a long task the page runs, while
+  time (`holdThePageClock`, `turnThePageClock` and `walkThePageClock` of `tests/site/page-clock.ts`). A spec of
+  `tests/site/` or `tests/walk/` moves or holds a page's clock through those helpers alone (`page-clock-holds.test.ts`
+  fails on a `pauseAt`, `runFor`, `fastForward`, `setFixedTime`, `setSystemTime` or `resume` of its own). Each first lets
+  the page answer the test's last action, a round trip on a `MessageChannel`, which no held clock stops: React writes a
+  pointer's move, a hover and a timer's step in a task of its scheduler and arms the next timer in an effect of a later
+  task, and a turn made as soon as the step showed reached nothing (#1052, the reconnect overlay in WebKit), as a
+  fast-forward made right after the pointer left a message did (#1061). A run to an end that the page's own timers
+  chain (an upgrade's log, a creeping bar) is one walk, never a loop of short turns: a walk's own timer beats every
+  millisecond of the page's clock, so the chain runs on in one call; 150 turns paid a trip and a call each, some 200 ms
+  on an iPhone's engine on a runner, and ran out of the test's 30 s (#1061). A hold waits behind a long task the page runs, while
   the page's clock runs on, so a test holds where none is under way (the search dialog's tests hold once the index is
   built, `meaningIsAsked`). The hold pauses a second past a time the page's own clock gives,
   never one of the test's process, and before the time the test reads begins, since the second's jump fires the timers
@@ -1139,6 +1147,23 @@ no-preference`.
   The film's look also gives the drawn box's edges, the background colour and the length of the transition on each
   element (a slide by `translate`, as the meter's fill makes: a sampler of the iPad's frames saw one frame of its 200 ms
   and called it a jump, #913).
+- A proof in one project says nothing of another. A pull request runs the Chromium project alone, so a change to a spec
+  or a helper of `tests/site/` runs on runners, through a `diag/` branch, in every project its tests belong to before it
+  merges, as often as its claim needs: #1053's turn was proved once in WebKit and ran two walks out of their 30 s in the
+  iPhone project, whose engine draws a phone's page at three device pixels to one, the slowest for a page that draws as
+  it goes (#1061). The daily run is some 47,000 tests in 216 jobs with no retry, so a class of fault that fails one test
+  in twenty thousand shows twice a run under new names: a fix holds a class (a test near its limit, a clock moved before
+  the page answered), never the names one run gave.
+- A test stays under two thirds of its own limit in every project's longest run: the five daily runs of 2026-12-13 to
+  2026-12-16 held 15 tests nearer, of which 12 were cut into parts (a width, a bar, a share of a walk or of a sweep to a
+  test), the data table's pager walk was cut before (#1052), and the two walks of a clock became a call each; none was
+  given a longer limit, and a diag run of the cut specs in every project found none nearer (#1061). A share of a walk
+  walks to its first step by the same keys and reads only its own steps (`ringCutsOf`), so that each stop it reads is
+  brought into view by a Tab, as a reader's is: its proof holds the shares' cuts equal to the whole walk's in a box that
+  scrolls. A sweep deals its heaviest pages first, so that no part holds two of them (`specimen-presses.spec.ts`: the
+  pages with the most controls in their recorded trees). A test whose body is one synchronous scan never lets its limit
+  fire, so its time is read from the report: the scan of the two builds took 54 to 66 s against its 30 s and passed,
+  and runs in eight parts.
 - What a loaded runner does to a test's own actions (#622, #637): a press aimed at a part that is still growing in waits
   for its own animations to end (`settled` of `menu-bar-extra.spec.ts`), since Playwright's stable box passes on a runner
   that stalls and the press lands beside the part; a drag is judged by where it is let go, never by its speed, since its
