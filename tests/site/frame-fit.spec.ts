@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
+import { WORD_JOINED_BY_HYPHENS } from '../../lib/code-spans.ts'
+
 import { linesOf, readTitleLetters } from './name-lines.ts'
 
 // The details of the site's own frame and pages that a scan of every page found wrong at a width: a row of pills that
@@ -369,52 +371,128 @@ for (const width of [342, 390, 768, 1280]) {
   })
 }
 
-/** The entries whose definition holds a CSS name with a hyphen that a phone broke (#1103), with the name. */
+/**
+ * The entries whose definition holds a CSS name with a hyphen that a phone broke (#1103): `prefers-reduced-motion`,
+ * `prefers-color-scheme`, `device-width`, `accent-color`, `:focus-visible` and `outline-color`.
+ */
 const DEFINITIONS_WITH_NAMES = [
-  ['/atlas/motion/reduced-motion', 'prefers-reduced-motion'],
-  ['/atlas/devices/dark-mode-system-setting', 'prefers-color-scheme'],
-  ['/atlas/devices/viewport-meta', 'device-width'],
-  ['/atlas/color/accent-color', 'accent-color'],
-  ['/atlas/accessibility/focus-visible', 'focus-visible'],
-  ['/atlas/color/outline-color', 'outline-color'],
+  '/atlas/motion/reduced-motion',
+  '/atlas/devices/dark-mode-system-setting',
+  '/atlas/devices/viewport-meta',
+  '/atlas/color/accent-color',
+  '/atlas/accessibility/focus-visible',
+  '/atlas/color/outline-color',
 ] as const
 
 /**
- * Reads, in the page, every word joined by hyphens of the definition under the title, with the colon or the at sign of
- * a CSS name right before it, that a line breaks inside, and how many such words the definition holds. It runs in the
- * page, so it uses nothing outside itself.
- *
- * @returns The broken words, and the count of words joined by hyphens.
+ * The lists of entries whose definitions a phone broke at a hyphen (#1106): areas' indexes, the two exhibitions that
+ * touch Reduced motion and a pick whose parts it is among.
  */
-function brokenWordsOfDefinition(): { broken: string[]; count: number } {
-  const lede = document.querySelector('#blume-content article > h1 + p.text-lg')
-  const walker = document.createTreeWalker(
-    lede ?? document.createElement('p'),
-    NodeFilter.SHOW_TEXT,
-  )
+const LISTS_WITH_NAMES = [
+  '/atlas/motion',
+  '/atlas/devices',
+  '/atlas/color',
+  '/atlas/accessibility',
+  '/atlas/layout',
+  '/atlas/typography',
+  '/exhibitions/easing-twelve-curves',
+  '/exhibitions/five-ways-to-wait',
+  '/galleries/picks/motion-that-explains-where-a-thing-went',
+] as const
+
+/** The pages whose headings of one word Firefox cut on a touch screen (#1105): "Addresses", "Galleries" and the rest. */
+const PAGES_WITH_ONE_WORD_HEADINGS = [
+  '/agents',
+  '/galleries',
+  '/exhibitions/five-ways-to-wait',
+  '/exhibitions/liquid-glass-layer-by-layer',
+] as const
+
+/** What to read of a page: the parts a selector names, and the words of them a pattern finds. */
+interface WordsToRead {
+  readonly selector: string
+  readonly pattern: string
+}
+
+/**
+ * Reads, in the page, every word that the pattern finds in the parts that the selector names, and names each word that a
+ * line breaks inside, with how many words it read. It runs in the page, so it uses nothing outside itself.
+ *
+ * @param words - The parts and the pattern of their words.
+ * @returns The broken words, and the count of words read.
+ */
+function brokenWordsIn({ selector, pattern }: WordsToRead): {
+  broken: string[]
+  count: number
+} {
   const broken: string[] = []
   let count = 0
-  // Each text of the definition, and each word of it joined by hyphens
-  for (
-    let node = walker.nextNode();
-    node instanceof Text;
-    node = walker.nextNode()
-  ) {
-    // Each word joined by hyphens, measured alone
-    for (const word of node.data.matchAll(
-      /(?::{1,2}|@)?[a-z0-9]+(?:-[a-z0-9]+)+/giu,
-    )) {
-      const range = document.createRange()
-      range.setStart(node, word.index)
-      range.setEnd(node, word.index + word[0].length)
-      const tops = new Set(
-        Array.from(range.getClientRects(), (box) => Math.round(box.top)),
-      )
-      count += 1
-      broken.push(...(tops.size > 1 ? [word[0]] : []))
+  // Each part the selector names
+  for (const part of document.querySelectorAll(selector)) {
+    const walker = document.createTreeWalker(part, NodeFilter.SHOW_TEXT)
+    // Each text of the part
+    for (
+      let node = walker.nextNode();
+      node instanceof Text;
+      node = walker.nextNode()
+    ) {
+      // Each word the pattern finds, measured alone: a word of more than one line is broken inside
+      for (const word of node.data.matchAll(new RegExp(pattern, 'giu'))) {
+        const range = document.createRange()
+        range.setStart(node, word.index)
+        range.setEnd(node, word.index + word[0].length)
+        const tops = new Set(
+          Array.from(range.getClientRects())
+            .filter((box) => box.width > 0)
+            .map((box) => Math.round(box.top)),
+        )
+        count += 1
+        broken.push(...(tops.size > 1 ? [word[0]] : []))
+      }
     }
   }
   return { broken, count }
+}
+
+/**
+ * Opens each page in a window of the width with a touch screen and names each word of the parts to read that a line
+ * breaks inside, and each page that holds no such word to read (a selector gone stale).
+ *
+ * @param browser - The project's browser.
+ * @param width - The window's width in CSS px.
+ * @param addresses - The pages to open.
+ * @param words - The parts and the pattern of their words.
+ * @returns One fault for each broken word and each page with nothing to read.
+ */
+async function faultsOfWords(
+  browser: Browser,
+  width: number,
+  addresses: readonly string[],
+  words: WordsToRead,
+): Promise<string[]> {
+  const context = await browser.newContext({
+    viewport: { width, height: 900 },
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  })
+  const page = await context.newPage()
+  const faults: string[] = []
+  // Each page, read once its fonts have come
+  for (const address of addresses) {
+    await page.goto(address)
+    await page.evaluate(async () => {
+      await document.fonts.ready
+    })
+    const { broken, count } = await page.evaluate(brokenWordsIn, words)
+    faults.push(
+      ...broken.map((word) => `${address}: "${word}" breaks inside`),
+      ...(count === 0
+        ? [`${address}: nothing to read in ${words.selector}`]
+        : []),
+    )
+  }
+  await context.close()
+  return faults
 }
 
 // Each width of a phone, from the stage's window to the phone's own
@@ -423,30 +501,63 @@ for (const width of [342, 360, 375, 390]) {
     browser,
   }) => {
     // Arrange
-    const context = await browser.newContext({
-      viewport: { width, height: 900 },
-      hasTouch: true,
-      reducedMotion: 'reduce',
-    })
-    const page = await context.newPage()
-    const faults: string[] = []
+    const definition = {
+      selector: '#blume-content article > h1 + p.text-lg',
+      pattern: WORD_JOINED_BY_HYPHENS.source,
+    }
 
     // Act
-    // Each entry whose definition holds a name
-    for (const [address, name] of DEFINITIONS_WITH_NAMES) {
-      await page.goto(address)
-      await page.evaluate(async () => {
-        await document.fonts.ready
-      })
-      const { broken, count } = await page.evaluate(brokenWordsOfDefinition)
-      faults.push(
-        ...broken.map((word) => `${address}: "${word}" breaks inside`),
-        ...(count === 0
-          ? [`${address}: the definition holds no ${name} to read`]
-          : []),
-      )
+    const faults = await faultsOfWords(
+      browser,
+      width,
+      DEFINITIONS_WITH_NAMES,
+      definition,
+    )
+
+    // Assert
+    expect(faults).toEqual([])
+  })
+
+  test(`at ${String(width)}px no word joined by hyphens of a definition in a list of entries breaks at its hyphen: an area's index, an exhibition's entries and a pick's parts (#1106)`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const definitionsOfAList = {
+      selector: '.link-rows li > p, .entry-variant .entry-used-for',
+      pattern: WORD_JOINED_BY_HYPHENS.source,
     }
-    await context.close()
+
+    // Act
+    const faults = await faultsOfWords(
+      browser,
+      width,
+      LISTS_WITH_NAMES,
+      definitionsOfAList,
+    )
+
+    // Assert
+    expect(faults).toEqual([])
+  })
+}
+
+// The two widths of a phone that #1105 names
+for (const width of [342, 390]) {
+  test(`at ${String(width)}px with a touch screen no heading of an article breaks inside a word: "Addresses" on /agents and "Galleries" on /galleries stand whole (#1105)`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const headings = {
+      selector: '#blume-content article :is(h2, h3) .blume-heading-anchor',
+      pattern: '\\S+',
+    }
+
+    // Act
+    const faults = await faultsOfWords(
+      browser,
+      width,
+      PAGES_WITH_ONE_WORD_HEADINGS,
+      headings,
+    )
 
     // Assert
     expect(faults).toEqual([])

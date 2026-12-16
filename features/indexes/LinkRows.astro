@@ -11,7 +11,8 @@
  * ever pass live areas and entries the build publishes. {@link LicenceLinks} renders it too, for the licence page's
  * links, which lead out of the site, and so do the Galleries page's two lists and a pick's list of parts (`details`
  * give a gallery's row its two further lines, and `category` its kind, which the Galleries page's filter reads). {@link AgentAddresses} uses it for the files an agent reads, which a
- * row marks `isFile` so that the client router leaves them to the browser.
+ * row marks `isFile` so that the client router leaves them to the browser. A word of a note joined by hyphens (a CSS name
+ * of a definition) stands whole on its line ({@link wholeWordRunsOf}, #1106).
  *
  * @example
  * ```astro
@@ -20,6 +21,7 @@
  * </LinkRows>
  * ```
  */
+import { wholeWordRunsOf } from '../../lib/code-spans.ts'
 import { linkRowLayouts, NOTHING_PUBLISHED } from './index-lists.ts'
 
 interface Props {
@@ -79,7 +81,15 @@ const items = linkRowLayouts(rows, columns)
                   : row.title}
               </span>
             </a>
-            <p>{row.note}</p>
+            <p>
+              {wholeWordRunsOf(row.note).map((run) =>
+                run.isWhole ? (
+                  <span class="whole-word">{run.text}</span>
+                ) : (
+                  run.text
+                ),
+              )}
+            </p>
             {row.meta !== undefined && <p class="meta">{row.meta}</p>}
             {row.details?.map((detail) => (
               <p class="detail">
@@ -96,6 +106,12 @@ const items = linkRowLayouts(rows, columns)
 </div>
 
 <style>
+  /* A word of a note joined by hyphens stands whole on its line, where a phone broke "prefers-" over "reduced-motion"
+     (#1106). An inline span and no inline block: a line may break beside an inline block even before a full stop. */
+  .whole-word {
+    white-space: nowrap;
+  }
+
   /* The list reaches 12px past the text on both sides, so that a lifted row's shade frames its words. */
   .link-rows {
     margin: var(--space-24) calc(-1 * var(--space-12)) 0;

@@ -13,6 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { expect, test } from 'vitest'
 
+import { WORD_JOINED_BY_HYPHENS } from '../lib/code-spans.ts'
 import { decodePng } from '../lib/png-pixels.ts'
 import type { PngPixels } from '../lib/png-pixels.ts'
 
@@ -536,4 +537,8 @@ test("Blume's patched lede puts each word of a page's definition joined by hyphe
 
   // Assert
   expect(ledes).toEqual([true, true])
+  // The lede and the site's lists of entries keep the same words whole (#1106)
+  expect(WORD_JOINED_BY_HYPHENS.source).toBe(
+    '(?::{1,2}|@)?[a-z0-9]+(?:-[a-z0-9]+)+',
+  )
 })

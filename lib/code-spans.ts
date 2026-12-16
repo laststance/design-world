@@ -319,6 +319,55 @@ function codeRunAt(
   }
 }
 
+/**
+ * A word joined by hyphens, with the colon or the at sign of a CSS name right before it (`prefers-reduced-motion`,
+ * `:focus-visible`): what a definition keeps whole on its line. Blume's lede splits an entry's definition by the same
+ * pattern, which `scripts/blume-patch.test.ts` holds to this one.
+ */
+export const WORD_JOINED_BY_HYPHENS = /(?::{1,2}|@)?[a-z0-9]+(?:-[a-z0-9]+)+/iu
+
+/** {@link WORD_JOINED_BY_HYPHENS} in a group of its own, so that a split keeps each such word as a part. */
+const WORD_JOINED_BY_HYPHENS_KEPT = new RegExp(
+  `(${WORD_JOINED_BY_HYPHENS.source})`,
+  WORD_JOINED_BY_HYPHENS.flags,
+)
+
+/** A run of a definition: words, or one word joined by hyphens that a line keeps whole. */
+interface WholeWordRun {
+  readonly text: string
+  readonly isWhole: boolean
+}
+
+/**
+ * Cuts a definition into its words and its words joined by hyphens, so that a list of entries can keep each of the
+ * second whole on its line: a phone broke "prefers-" over "reduced-motion" on `/atlas/motion` at 342px (#1106). The runs
+ * join to the definition, so the text of the page is unchanged.
+ *
+ * `LinkRows.astro` calls it for each row's note and `ExhibitionPage.astro` for the definition of each entry an exhibition
+ * touches; each draws a whole run in `<span class="whole-word">`, which its style keeps on one line. Blume's lede does the
+ * same for the definition under an entry's title (#1103).
+ *
+ * @param definition - A definition, as the catalog gives it.
+ * @returns The runs in order: words, and each word joined by hyphens alone.
+ *
+ * @example
+ * ```ts
+ * wholeWordRunsOf('Read through the prefers-reduced-motion media feature.')
+ * // => [{ text: 'Read through the ', isWhole: false }, { text: 'prefers-reduced-motion', isWhole: true },
+ * //     { text: ' media feature.', isWhole: false }]
+ * ```
+ */
+export function wholeWordRunsOf(definition: string): readonly WholeWordRun[] {
+  return (
+    definition
+      .split(WORD_JOINED_BY_HYPHENS_KEPT)
+      // A split by a group gives the words at the even places and the words joined by hyphens at the odd ones
+      .map((text, index) => ({ text, isWhole: index % 2 === 1 }))
+      // A run of no words (a definition that starts or ends with a whole word) draws nothing
+      .filter((run) => run.text !== '')
+  )
+}
+
 /** A piece of a source's title, and whether a line may break right before it: `<wbr>` in {@link EntrySources}. */
 interface NamePiece {
   readonly text: string
@@ -341,16 +390,18 @@ const AFTER_A_MARK = /(?<=[\p{L}\p{N})\]}][([{:.,]+)(?=[\p{L}\p{N}])/u
  * line breaks after a colon, a bracket or a dot, and never inside a word ("conte" over "ntAlignment" at 390px, #1089). A
  * title of words, or a word with no mark of code, is one piece. The pieces join to the title, so a copy of it is the name.
  *
- * `EntrySources.astro` calls it for the title of each row of Read and See, and puts a `<wbr>` between the pieces.
+ * `EntrySources.astro` calls it for the title of each row of Read and See, and puts a `<wbr>` before each piece that
+ * says a line may break there.
  *
  * @param title - A source's title, as the content file writes it.
- * @returns The pieces in order, each ending in its mark; the title alone when it is no name of code.
+ * @returns The pieces in order, each ending in its mark, and whether a line may break right before it (every piece but
+ * the first); the title alone when it is no name of code.
  *
  * @example
  * ```ts
- * namePiecesOf('ornament(visibility:contentAlignment:ornament:)')
- * // => ['ornament(', 'visibility:', 'contentAlignment:', 'ornament:)']
- * namePiecesOf('Hanging punctuation') // => ['Hanging punctuation']
+ * namePiecesOf('Element.scrollIntoView()')
+ * // => [{ text: 'Element.', mayBreakBefore: false }, { text: 'scrollIntoView()', mayBreakBefore: true }]
+ * namePiecesOf('Hanging punctuation') // => [{ text: 'Hanging punctuation', mayBreakBefore: false }]
  * ```
  */
 export function namePiecesOf(title: string): readonly NamePiece[] {

@@ -1456,9 +1456,11 @@
 }
 
 /* Each word of a definition joined by hyphens, with the colon or the at sign of a CSS name before it, stands in a span
-   of Blume's lede (patched for #1103) that no line breaks inside, so that no phone breaks a name such as
-   prefers-reduced-motion at its hyphen. An inline span and no inline block: a line may break beside an inline block even
-   before a full stop, which Firefox left alone on the next line after "outline-color". */
-#blume-content:has([data-entry-page]) article > h1 + p.text-lg .whole-word {
+   that no line breaks inside, so that no phone breaks a name such as prefers-reduced-motion at its hyphen: in Blume's
+   lede (patched for #1103) and in a list of entries that an entry page's block holds, an exhibition's (#1106). An inline
+   span and no inline block: a line may break beside an inline block even before a full stop, which Firefox left alone on
+   the next line after "outline-color". */
+#blume-content:has([data-entry-page]) article > h1 + p.text-lg .whole-word,
+[data-entry-page] .whole-word {
   white-space: nowrap;
 }

@@ -6,6 +6,7 @@ import {
   holdSiteFigures,
   namePiecesOf,
   proseRunsOf,
+  wholeWordRunsOf,
 } from './code-spans.ts'
 
 test('draws each name between backticks as code and keeps the words around it plain, so that a CSS name never breaks at its hyphen', () => {
@@ -236,5 +237,49 @@ test('keeps a quotation mark before and after a name in code with it, so that no
     { text: ' and the entry ', isCode: false },
     { text: 'aria-atomic', isCode: true, punctuation: '",', opening: '"' },
     { text: ' the attribute', isCode: false },
+  ])
+})
+
+test('cuts a definition into its words and its words joined by hyphens, so that a list of entries keeps prefers-reduced-motion whole on a phone (#1106)', () => {
+  // Arrange
+  const definition =
+    'Reduced motion is a user setting, read by a page through the prefers-reduced-motion media feature, that asks for less non-essential animation.'
+
+  // Act
+  const runs = wholeWordRunsOf(definition)
+
+  // Assert
+  expect(runs).toEqual([
+    {
+      text: 'Reduced motion is a user setting, read by a page through the ',
+      isWhole: false,
+    },
+    { text: 'prefers-reduced-motion', isWhole: true },
+    { text: ' media feature, that asks for less ', isWhole: false },
+    { text: 'non-essential', isWhole: true },
+    { text: ' animation.', isWhole: false },
+  ])
+})
+
+test('keeps the colon of a pseudo-class with its word and leaves a definition with no word joined by hyphens as one run', () => {
+  // Arrange
+  const definitions = [
+    ':focus-visible shows a focus ring only when the keyboard moved the focus.',
+    'A small label that counts what waits.',
+  ]
+
+  // Act
+  const runs = definitions.map((definition) => wholeWordRunsOf(definition))
+
+  // Assert
+  expect(runs).toEqual([
+    [
+      { text: ':focus-visible', isWhole: true },
+      {
+        text: ' shows a focus ring only when the keyboard moved the focus.',
+        isWhole: false,
+      },
+    ],
+    [{ text: 'A small label that counts what waits.', isWhole: false }],
   ])
 })
