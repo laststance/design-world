@@ -1,7 +1,8 @@
 ---
 /**
  * One of an entry page's source sections, Read or See: each source as a row with its publisher and kind, its title
- * as a link out, and what to look for in it.
+ * as a link out, and what to look for in it. A title that is one long name of code may break after each of its marks
+ * ({@link namePiecesOf}), never inside a word (#1089).
  *
  * Rendered by {@link EntryPage} for each section that has a source; an empty section is never passed in.
  *
@@ -10,6 +11,7 @@
  * <EntrySources section={{ heading: 'Read', id: 'read', count: '3 sources', rows }} />
  * ```
  */
+import { namePiecesOf } from '../../lib/code-spans.ts'
 import type { SourceSection } from './entry-view.ts'
 import ProseRuns from './ProseRuns.astro'
 
@@ -35,7 +37,9 @@ const { section } = Astro.props
         </p>
         <div>
           <a class="entry-source-title" href={row.url}>
-            {row.title}
+            {namePiecesOf(row.title).flatMap((piece, index) =>
+              index === 0 ? [piece] : [<wbr />, piece],
+            )}
             <span aria-hidden="true">&nbsp;↗</span>
           </a>
           <p class="entry-look-for">

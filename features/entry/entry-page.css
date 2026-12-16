@@ -174,7 +174,10 @@
    link is stretched over the row, so the row is the target. */
 [data-entry-page] .entry-systems {
   display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  /* The names' column is never narrower than its longest word with its arrow, and the systems' column takes what is
+     left and wraps between a system's words: a name that fits a line moves whole and is never cut inside, where
+     "UnderlinePanels" stood "UnderlinePane" over "ls" on a phone beside a system's name (#1089) */
+  grid-template-columns: minmax(0, max-content) minmax(min-content, 1fr);
   border-top: 1px solid var(--line);
 }
 
@@ -194,8 +197,11 @@
   font-size: var(--type-ui);
 }
 
+/* A name counts its words whole in the column's least width (`break-word`, where the page's `anywhere` counts one
+   letter), so that the column holds its longest word, and its arrow stays joined to it by a no-break space (#1089) */
 .entry-page[data-entry-page] .entry-systems a {
   font-weight: 500;
+  overflow-wrap: break-word;
 }
 
 /* A system read to have no equivalent of the thing (#833): its row says so in the second grey, with no link, so that it

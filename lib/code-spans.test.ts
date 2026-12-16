@@ -4,6 +4,7 @@ import {
   bindCodePunctuationInMdx,
   codeSpansOf,
   holdSiteFigures,
+  namePiecesOf,
   proseRunsOf,
 } from './code-spans.ts'
 
@@ -139,4 +140,49 @@ test('binds compiled MDX inline code spans to trailing punctuation without alter
       '] });',
     ].join('\n'),
   )
+})
+
+test('cuts a source title that is one long name of code after each of its marks, so that a phone breaks the API name there and never inside a word (#1089)', () => {
+  // Arrange
+  const title =
+    'ornament(visibility:attachmentAnchor:contentAlignment:ornament:)'
+
+  // Act
+  const pieces = namePiecesOf(title)
+
+  // Assert
+  expect(pieces).toEqual([
+    'ornament(',
+    'visibility:',
+    'attachmentAnchor:',
+    'contentAlignment:',
+    'ornament:)',
+  ])
+  expect(pieces.join('')).toBe(title)
+})
+
+test('leaves a title of words, a word with no mark of code and a version number as one piece, so that only a name of code gains places to break', () => {
+  // Arrange
+  const titles = [
+    'Understanding Success Criterion 2.3.3: Animation from Interactions',
+    'Sans-serif',
+    'word-break CSS property',
+  ]
+
+  // Act
+  const pieces = titles.map((title) => namePiecesOf(title))
+
+  // Assert
+  expect(pieces).toEqual(titles.map((title) => [title]))
+})
+
+test('breaks a member name after its dot and keeps its closing brackets with the last word', () => {
+  // Arrange
+  const title = 'Element.scrollIntoView()'
+
+  // Act
+  const pieces = namePiecesOf(title)
+
+  // Assert
+  expect(pieces).toEqual(['Element.', 'scrollIntoView()'])
 })

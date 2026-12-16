@@ -292,6 +292,34 @@ export function proseRunsOf(sentence: string): readonly ProseRun[] {
   return runs
 }
 
+/** A title that is one name of code: no space, and a bracket, a colon, a dot or a comma in it. */
+const ONE_NAME_OF_CODE = /^(?=\S*[([{:.,])\S+$/u
+
+/** The place after a mark of a name of code and before a letter or a digit: where the name may break. */
+const AFTER_A_MARK = /(?<=[([{:.,])(?=[\p{L}\p{N}])/u
+
+/**
+ * Cuts a source's title that is one long name of code (`ornament(visibility:attachmentAnchor:contentAlignment:ornament:)`,
+ * `Element.scrollIntoView()`) after each of its marks, so that a page can offer a break there: a name wider than its
+ * line breaks after a colon, a bracket or a dot, and never inside a word ("conte" over "ntAlignment" at 390px, #1089). A
+ * title of words, or a word with no mark of code, is one piece. The pieces join to the title, so a copy of it is the name.
+ *
+ * `EntrySources.astro` calls it for the title of each row of Read and See, and puts a `<wbr>` between the pieces.
+ *
+ * @param title - A source's title, as the content file writes it.
+ * @returns The pieces in order, each ending in its mark; the title alone when it is no name of code.
+ *
+ * @example
+ * ```ts
+ * namePiecesOf('ornament(visibility:contentAlignment:ornament:)')
+ * // => ['ornament(', 'visibility:', 'contentAlignment:', 'ornament:)']
+ * namePiecesOf('Hanging punctuation') // => ['Hanging punctuation']
+ * ```
+ */
+export function namePiecesOf(title: string): readonly string[] {
+  return ONE_NAME_OF_CODE.test(title) ? title.split(AFTER_A_MARK) : [title]
+}
+
 /**
  * Wraps compiled MDX inline `<code>` elements together with any immediately following punctuation inside
  * `<span class="code-punct">` so `display: inline-block` code spans on `/agents`, `/changelog` and other MDX pages
