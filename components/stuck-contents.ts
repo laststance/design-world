@@ -418,11 +418,12 @@ function topsOfLinesInTheRing(
  * `scrollIntoView` moves no page for a line of a sticky box, so that a link at 45px under a bar of 0..64px was cut and
  * the focus on it unseen (About at 1280x900). The page is scrolled back until the highest of them stands at the bar's
  * foot, and the focused line at the page's scroll padding (the bar and 8px) at least: its ring whole, and the line above
- * it whole under the bar, never its foot alone, which the cut would leave drawn while it spares the ring. A column that
- * its container's end pushes up comes down with the page as far as that, and no farther than its push: past it the box
- * stands in its place and moves no more. A box in its place, or one that does not stick at the window's width, is left
- * alone: the page's scroll would not move it, only jump the words beside it (a press on the page tree's stuck name, a row
- * of its own list scrolled up under the name, scrolled the page 24px: /gstack-ship's review of #1065).
+ * it whole under the bar, never its foot alone, which the cut would leave drawn while it spares the ring. Only a box whose
+ * top stands behind the bar comes down: a box at the bar's foot or below it shows whole, and one that sticks there does
+ * not move with the page, so a scroll would only jump the words beside it (a press on the page tree's stuck name, a row
+ * of its own list scrolled up under the name, scrolled the page 24px: /gstack-ship's review of #1065). A column that its
+ * container's end pushes up comes down as far as that and no farther than its push, past which it stands in its place; a
+ * box that scrolls with the page (a section track below 40rem) comes down with it as far as the line lacks.
  *
  * {@link installStuckContents} calls it in the frame after the focus moves.
  *
@@ -438,8 +439,9 @@ function revealFocusedLine(browserWindow: Window): void {
   }
   const barFoot = barFootOf(page)
   const boxTop = box.getBoundingClientRect().top
-  // Only a box that its container's end has pushed up behind the bar comes down when the page scrolls back
-  if (!sticks(browserWindow, box) || boxTop >= barFoot - PLACE_TOLERANCE_PX) {
+  // Only a box whose top stands behind the bar comes down when the page scrolls back: one at the bar's foot or below it
+  // shows whole, and one that sticks there does not move with the page
+  if (boxTop >= barFoot - PLACE_TOLERANCE_PX) {
     return
   }
   const top = focused.getBoundingClientRect().top
@@ -456,12 +458,11 @@ function revealFocusedLine(browserWindow: Window): void {
     Number.parseFloat(
       browserWindow.getComputedStyle(page.documentElement).scrollPaddingTop,
     ) || barFoot
+  const lack = Math.min(shownFrom - barFoot, top - scrollPadding)
   browserWindow.scrollBy({
-    // No farther back than the push: past it the box stands in its place, and only the words beside it would move
-    top: Math.max(
-      boxTop - barFoot,
-      Math.min(shownFrom - barFoot, top - scrollPadding),
-    ),
+    // A box that sticks comes down no farther than its push, past which it stands in its place and only the words beside
+    // it would move; a box that scrolls with the page comes down with it as far as the line lacks
+    top: sticks(browserWindow, box) ? Math.max(boxTop - barFoot, lack) : lack,
   })
 }
 

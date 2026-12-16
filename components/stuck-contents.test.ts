@@ -649,6 +649,50 @@ test('scrolls the page back no farther than a stuck box was pushed up, however f
   expect(scrolls).toEqual([-10])
 })
 
+// protects=a pill of a section track that scrolls with the page (below 40rem) and takes the focus behind the bar comes
+// into view as far as it lacks: the page's scroll moves the whole track; fails_when=only a box that sticks is brought
+// down, or a track that scrolls with the page is held to a sticky box's push (/gstack-ship's review); why_new=every other
+// reveal test reads a box that sticks; seam=none; no_claim=whether the browser scrolls the pill itself, which Firefox
+// does not
+test('scrolls the page back for a pill of a section track that scrolls with the page and takes the focus behind the bar, as far as the pill lacks', async () => {
+  // Arrange
+  topBar()
+  const track = document.createElement('nav')
+  track.className = 'section-nav'
+  const pill = document.createElement('a')
+  pill.href = '#read'
+  pill.textContent = 'Read'
+  track.append(pill)
+  placeAt(track, { top: 20, height: 54 })
+  placeAt(pill, { top: 20, height: 40 })
+  document.body.append(track)
+  onTestFinished(() => {
+    track.remove()
+  })
+  const stop = installStuckContents(window)
+  onTestFinished(stop)
+  document.documentElement.style.scrollPaddingTop = '72px'
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty('scroll-padding-top')
+  })
+  const scrolls: number[] = []
+  const scrollBy = vi
+    .spyOn(window, 'scrollBy')
+    .mockImplementation((options?: ScrollToOptions | number) => {
+      scrolls.push(typeof options === 'number' ? options : (options?.top ?? 0))
+    })
+  onTestFinished(() => {
+    scrollBy.mockRestore()
+  })
+
+  // Act
+  pill.focus()
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect(scrolls).toEqual([-52])
+})
+
 // protects=a column's link whose focus ring, and the line above it, stand whole under the bar leaves the page where it is
 // (DESIGN.md, "The frame"); fails_when=the page scrolls for a link that shows whole with all around it; no_claim=a link
 // behind the bar, which the tests above read

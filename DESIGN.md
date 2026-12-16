@@ -207,9 +207,10 @@ time out instead of taking its token.
     when it, its ring or the line its ring reaches into stands partly behind the bar, by scrolling the page back as far
     as they lack: Firefox leaves such a link where it is when the keyboard reaches it, and its `scrollIntoView` moves no
     page for a line of a sticky box (About at 1280 by 900px: at 45px, under a bar of 0..64px). It does so only for a box
-    that its container's end has pushed up, and no farther than the push: a box in its place does not move with the
-    page, and a scroll would only jump the words beside it (a press on the page tree's stuck name, a row of its own list
-    scrolled up under the name, scrolled the page 24px). A new box of either
+    whose top stands behind the bar, and for a box that sticks no farther than its container's end pushed it up: a box
+    in its place does not move with the page, and a scroll would only jump the words beside it (a press on the page
+    tree's stuck name, a row of its own list scrolled up under the name, scrolled the page 24px); a section track below
+    40rem scrolls with the page and comes down with it as far as its pill lacks. A new box of either
     shape joins the module's selector (`STUCK_ROWS` or `STUCK_COLUMNS`) and nothing else. Proof:
     `tests/site/stuck-boxes.spec.ts` finds every box that sticks under the bar by its computed style alone, on every
     page of the build (of a folder of more than ten pages, its first and its last), at 1280 by 700, 768 by 700 and 390
