@@ -156,6 +156,10 @@
         <span class="dots" aria-hidden="true"></span>Loading more
       </p>
       <p class="end">You are all caught up. Check back later.</p>
+      <p class="note">
+        For you is still loading more. Following has no more to load, so its end
+        says you are all caught up.
+      </p>
     </section>
     <section class="cell">
       <h2 class="state">Composer states</h2>
@@ -510,9 +514,18 @@ A very long post that went past the limit of the box, so the counter turns to a 
   .sp .acts:has(> :popover-open) > .like .on {
     display: inline;
   }
+  /* A feed's end shows one state at a time: For you is still fetching posts, and Following, which has shown its last
+     post, says it is all caught up (#1055) */
+  .sp .more,
+  .sp:has(#ff:checked) .end {
+    display: flex;
+  }
+  .sp .end,
+  .sp:has(#ff:checked) .more {
+    display: none;
+  }
   .sp .more,
   .sp .end {
-    display: flex;
     align-items: center;
     gap: 8px;
     padding-top: 10px;
