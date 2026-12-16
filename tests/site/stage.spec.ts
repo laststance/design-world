@@ -1722,6 +1722,7 @@ test.describe('on a phone', () => {
         '',
       )
       const step = page.locator('[data-tab-step="after"]')
+      await expect(step).toBeVisible()
 
       // Act
       const out = await tabsOutOfSightOnPage(page)
@@ -1778,6 +1779,7 @@ test(
       '',
     )
     const step = page.locator('[data-tab-step="after"]')
+    await expect(step).toBeVisible()
 
     // Act
     const out = await tabsOutOfSightOnPage(page)

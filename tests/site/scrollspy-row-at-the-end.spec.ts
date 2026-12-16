@@ -8,10 +8,10 @@ const PAGE_DECISION_ADDRESS = '/decisions/contents-beside-or-sections-folded'
 
 /**
  * Says where the Scrollspy row stands against the top bar: whole under it, gone (hidden, or wholly out of the window),
- * or with a part behind it, which a reader sees through the bar's glass.
+ * cut by a clip, or with a part behind it, which a reader sees through the bar's glass.
  *
  * @param page - The decision page.
- * @returns "whole under the top bar", "gone", or where the row and the bar stand.
+ * @returns "whole under the top bar", "gone", the clip that cuts the row, or where the row and the bar stand.
  */
 async function rowAgainstTheTopBar(page: Page): Promise<string> {
   return page.evaluate(() => {
@@ -29,6 +29,10 @@ async function rowAgainstTheTopBar(page: Page): Promise<string> {
       box.bottom <= 0
     ) {
       return 'gone'
+    }
+    // A row that a clip cuts shows a part of itself or none of it, wherever it stands
+    if (getComputedStyle(row).clipPath !== 'none') {
+      return `cut by ${getComputedStyle(row).clipPath}`
     }
     // A row that starts at the bar's foot or below it stands whole under the bar
     if (box.top >= barBottom - 0.5) {

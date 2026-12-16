@@ -18,11 +18,16 @@ const SCAN_WINDOWS = [
   { width: 390, height: 844 },
 ] as const
 
-/** A folder of the build with more pages than this is one kind of page: the scan opens its first page alone. */
+/**
+ * A folder of the build with more pages than this is one kind of page: the scan opens its first and last page alone.
+ */
 const PAGES_OF_ONE_KIND = 10
 
-/** How many pages one test of the scan opens in one window, so that a test stays well under its time limit. */
-const PAGES_PER_SCAN_PART = 8
+/**
+ * How many pages one test of the scan opens in one window, so that a test stays well under its time limit: eight ran
+ * past 30 s in Firefox on a loaded Mac, where a page's load, arrival and end took about 3 s.
+ */
+const PAGES_PER_SCAN_PART = 4
 
 /**
  * Picks the pages the scan opens: every page of the build, but only the first and the last of a folder below the root
@@ -81,11 +86,12 @@ function scanStuckBoxes(): StuckBoxScan {
     return { boxes: [], faults: [] }
   }
   const barFoot = bar.getBoundingClientRect().bottom
-  const isScrollport = (element: Element): boolean =>
-    [
-      getComputedStyle(element).overflowX,
-      getComputedStyle(element).overflowY,
-    ].some((overflow) => ['auto', 'scroll', 'hidden'].includes(overflow))
+  const isScrollport = (element: Element): boolean => {
+    const style = getComputedStyle(element)
+    return [style.overflowX, style.overflowY].some((overflow) =>
+      ['auto', 'scroll', 'hidden'].includes(overflow),
+    )
+  }
   const sticksToTheWindow = (element: Element): boolean => {
     // A box that sticks inside a box of its own (the page tree's names, the stage's fades) is no box of the frame
     for (
@@ -141,9 +147,10 @@ function scanStuckBoxes(): StuckBoxScan {
     }
     return place
   }
-  // A link that the boxes which clip keep wholly out of sight is not drawn
+  // A link with no box (a row of a closed group) or that the boxes which clip keep wholly out of sight is not drawn
   const linksOf = (box: Element): { text: string; place: DOMRect }[] =>
     [...box.querySelectorAll('a[href], button, summary')]
+      .filter((link) => link.getClientRects().length > 0)
       .map((link) => ({
         text: link.textContent.trim(),
         place: drawnPlaceOf(link, box),
@@ -183,11 +190,11 @@ function scanStuckBoxes(): StuckBoxScan {
           link.bottom > drawnTop + 0.5,
       )
       .map(({ text }) => `${name}: "${text}" drawn in part`)
-    // A row of links is there for the reader at the page's end, whole under the bar (#1067)
+    // A row of links is there for the reader at the page's end, whole under the bar and cut by no clip on any side (#1067)
     const notWhole =
-      isARow(links) && (cut > 0.5 || place.top < barFoot - 0.5)
+      isARow(links) && (style.clipPath !== 'none' || place.top < barFoot - 0.5)
         ? [
-            `${name}: a row not whole under the bar, at ${String(Math.round(place.top))}..${String(Math.round(place.bottom))}px, ${String(Math.round(cut))}px cut`,
+            `${name}: a row not whole under the bar, at ${String(Math.round(place.top))}..${String(Math.round(place.bottom))}px, clip ${style.clipPath}`,
           ]
         : []
     // The cut takes only what the bar's foot crosses or what stands above it: a link wholly below the bar stays drawn
@@ -273,42 +280,63 @@ for (const { width, height } of SCAN_WINDOWS) {
   }
 }
 
-// protects=the scan reaches the boxes it is for: Blume's column and the page tree, the decision page's column and band,
-// and the section track of an exhibition and of a system, each found by its computed style alone (#1067, #1075);
-// fails_when=the scan finds none of a kind, which would leave every test of it green; no_claim=whether they keep the rule,
-// which the tests above read
-test('the scan finds, by their computed style, every box that sticks under the top bar on the pages that have one', async ({
-  page,
-}) => {
-  // Arrange
-  const pages = [
-    { address: '/about', width: 1280, height: 700 },
-    { address: '/atlas/components/drawer', width: 1280, height: 700 },
-    { address: '/decisions/skeleton-or-spinner', width: 1280, height: 700 },
-    { address: '/decisions/skeleton-or-spinner', width: 390, height: 844 },
-    { address: '/exhibitions/five-ways-to-wait', width: 768, height: 700 },
-    { address: '/systems/airbnb', width: 1280, height: 700 },
-  ]
-  const found: string[] = []
-
-  // Act
-  for (const { address, width, height } of pages) {
+// Each page and window is a test of its own, under the test's time limit in a loaded browser
+for (const { address, width, height, boxes } of [
+  {
+    address: '/about',
+    width: 1280,
+    height: 700,
+    boxes: 'aside#blume-nav-drawer, aside.sticky.top-16',
+  },
+  {
+    address: '/atlas/components/drawer',
+    width: 1280,
+    height: 700,
+    boxes: 'aside#blume-nav-drawer',
+  },
+  {
+    address: '/decisions/skeleton-or-spinner',
+    width: 1280,
+    height: 700,
+    boxes: 'nav.decision-contents.not-prose',
+  },
+  {
+    address: '/decisions/skeleton-or-spinner',
+    width: 390,
+    height: 844,
+    boxes: 'nav.decision-contents-row.section-nav',
+  },
+  {
+    address: '/exhibitions/five-ways-to-wait',
+    width: 768,
+    height: 700,
+    boxes: 'nav.exhibition-pills.section-nav',
+  },
+  {
+    address: '/systems/airbnb',
+    width: 1280,
+    height: 700,
+    boxes: 'nav.system-nav.section-nav',
+  },
+]) {
+  // protects=the scan reaches the boxes it is for: Blume's column and the page tree, the decision page's column and
+  // band, and the section track of an exhibition and of a system, each found by its computed style alone (#1067, #1075);
+  // fails_when=the scan finds none of a kind, which would leave every test of it green; no_claim=whether they keep the
+  // rule, which the tests above read
+  test(`the scan finds, by their computed style, every box that sticks under the top bar: ${address} at ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    // Arrange
     await page.setViewportSize({ width, height })
     await openAtTheEnd(page, address)
-    const { boxes } = await page.evaluate(scanStuckBoxes)
-    found.push(`${address} ${String(width)}: ${boxes.join(', ')}`)
-  }
 
-  // Assert
-  expect(found).toEqual([
-    '/about 1280: aside#blume-nav-drawer, aside.sticky.top-16',
-    '/atlas/components/drawer 1280: aside#blume-nav-drawer',
-    '/decisions/skeleton-or-spinner 1280: nav.decision-contents.not-prose',
-    '/decisions/skeleton-or-spinner 390: nav.decision-contents-row.section-nav',
-    '/exhibitions/five-ways-to-wait 768: nav.exhibition-pills.section-nav',
-    '/systems/airbnb 1280: nav.system-nav.section-nav',
-  ])
-})
+    // Act
+    const found = await page.evaluate(scanStuckBoxes)
+
+    // Assert
+    expect(found.boxes.join(', ')).toBe(boxes)
+  })
+}
 
 /** The folder the build writes its pages into (`pnpm build`). */
 const BUILD = new URL('../../dist/', import.meta.url)
@@ -519,9 +547,10 @@ for (const address of COLUMN_PAGES) {
       },
     )
 
-    // protects=a mouse at the end of About or For agents presses "Scroll to top" and "Copy page" (#1065: both were drawn
-    // away with the column); fails_when=either is not drawn at the end, or something else takes a press at its middle;
-    // no_claim=what Copy page copies, which tests/site/agents.spec.ts reads
+    // protects=a mouse at the end of About or For agents presses "Scroll to top" and "Copy page", and each does its work
+    // there (#1065: both were drawn away with the column); fails_when=either is not drawn at the end, something else takes
+    // a press at its middle, or a press on it does nothing; no_claim=what Copy page copies, which
+    // tests/site/markdown-copy.spec.ts reads
     test(
       `at the page’s end a mouse presses Scroll to top and Copy page: ${address} at ${String(width)}x${String(height)} (#1065)`,
       { tag: '@desktop' },
@@ -549,6 +578,11 @@ for (const address of COLUMN_PAGES) {
             return `${selector}: ${hit !== null && action.contains(hit) ? 'pressed' : 'covered'}`
           })
         }, actions)
+        await page.locator('[data-blume-toc] [data-blume-copy-page]').click()
+        // Copy page says "Copied!" for a moment once the page's Markdown is on the clipboard
+        await expect(
+          page.locator('[data-blume-toc] [data-blume-copy-label]'),
+        ).toHaveText('Copied!')
         await page.locator('[data-blume-toc] [data-blume-scroll-top]').click()
         await expect.poll(async () => page.evaluate(() => scrollY)).toBe(0)
 
@@ -574,25 +608,26 @@ const TRACK_WINDOWS = [
   { width: 768, height: 700 },
 ] as const
 
-// Each window is a test of its own
+// Each window and each page is a test of its own, under the test's time limit in a loaded browser
 for (const { width, height } of TRACK_WINDOWS) {
-  // protects=at an exhibition's or a system's end in a low window the section track is there whole, and a press near the
-  // top, the middle and the foot of each pill presses that pill, never a link of the top bar (#1067: a press on a pill's
-  // top opened Variants or Atlas; #1075); fails_when=a pill stands part behind the bar, or something else takes a press on
-  // it; no_claim=the section a press brings, which section-track-press.spec.ts reads
-  test(
-    `at the end of an exhibition and of a system every pill of the section track takes a press over its whole height, and a click on one goes to its section: ${String(width)}x${String(height)} (#1067, #1075)`,
-    { tag: '@desktop' },
-    async ({ page }) => {
-      // Arrange
-      await page.setViewportSize({ width, height })
-      const missed: string[] = []
-      const reached: string[] = []
-
-      // Act
-      for (const address of TRACK_PAGES) {
+  // Each page with a section track
+  for (const address of TRACK_PAGES) {
+    // protects=at an exhibition's or a system's end in a low window the section track is there whole, and a press near
+    // the top, the middle and the foot of each pill presses that pill, never a link of the top bar (#1067: a press on a
+    // pill's top opened Variants or Atlas; #1075); fails_when=a pill stands part behind the bar, or something else takes a
+    // press on it; no_claim=the section a press brings, which section-track-press.spec.ts reads
+    test(
+      `at the end of ${address} every pill of the section track takes a press over its whole height, and a click on one goes to its section: ${String(width)}x${String(height)} (#1067, #1075)`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        await page.setViewportSize({ width, height })
         await openAtTheEnd(page, address)
-        const presses = await page.evaluate(() =>
+        const firstPill = page.locator('.section-nav a[href]').first()
+        const target = (await firstPill.getAttribute('href')) ?? ''
+
+        // Act
+        const missed = await page.evaluate(() =>
           [...document.querySelectorAll('.section-nav a[href]')].flatMap(
             (pill) => {
               const place = pill.getBoundingClientRect()
@@ -621,22 +656,18 @@ for (const { width, height } of TRACK_WINDOWS) {
             },
           ),
         )
-        missed.push(...presses.map((press) => `${address}: ${press}`))
-        const firstPill = page.locator('.section-nav a[href]').first()
-        const target = (await firstPill.getAttribute('href')) ?? ''
         const box = await firstPill.boundingBox()
         await page.mouse.click(
           (box?.x ?? 0) + (box?.width ?? 0) / 2,
           (box?.y ?? 0) + 4,
         )
-        await expect.poll(() => new URL(page.url()).hash).toBe(target)
-        reached.push(address)
-      }
 
-      // Assert
-      expect([missed, reached]).toEqual([[], TRACK_PAGES])
-    },
-  )
+        // Assert
+        expect(missed).toEqual([])
+        await expect.poll(() => new URL(page.url()).hash).toBe(target)
+      },
+    )
+  }
 }
 
 // protects=the keyboard reaches each pill of the section track whole in the window, and at the page's end a pill that
