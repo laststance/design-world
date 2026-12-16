@@ -169,7 +169,9 @@ export default function TouchScreen({
                 <h3 className="px-4 text-base font-semibold">
                   {ROW_LABELS[row]}
                 </h3>
-                <div className={RAIL_CLASS}>
+                {/* A row scrolls sideways, and Firefox makes a box that scrolls a Tab stop of its own before the tiles in
+                    it: the tiles are the stops (#1102) */}
+                <div className={RAIL_CLASS} tabIndex={-1}>
                   {tilesOfRow(row).map((tile) => (
                     <button
                       aria-disabled={tile.isDisabled ? 'true' : undefined}

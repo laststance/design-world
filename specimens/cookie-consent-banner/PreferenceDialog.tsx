@@ -83,7 +83,9 @@ export function PreferenceDialog({
           ref={popupRef}
           style={place}
         >
-          <div className={DIALOG_BODY_CLASS}>
+          {/* The body scrolls in a short window, and Firefox makes a box that scrolls a Tab stop of its own before the
+              controls in it: the controls are the stops (#1102) */}
+          <div className={DIALOG_BODY_CLASS} tabIndex={-1}>
             <div className="flex items-start justify-between gap-3">
               <Dialog.Title className={DIALOG_TITLE_CLASS}>
                 Manage cookies

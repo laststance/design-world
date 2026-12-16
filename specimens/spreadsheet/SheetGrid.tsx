@@ -116,6 +116,9 @@ export function SheetGrid({
       data-range-mode={state.isRangeMode ? '' : undefined}
       data-specimen-overlay=""
       ref={scrollerRef}
+      // The grid scrolls sideways on a phone, and Firefox makes a box that scrolls a Tab stop of its own before the grid
+      // in it: the grid is the stop (#1102)
+      tabIndex={-1}
       {...handlers}
     >
       <div

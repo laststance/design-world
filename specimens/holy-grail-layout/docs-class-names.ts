@@ -31,11 +31,11 @@ export const FOLD_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 flex
  * through its letters and read as part of the menu), and the article under it is dimmed ({@link OPEN_PANEL_SCRIM_CLASS}).
  * Beside the page it fades its last 2.5rem, so that a list cut at its foot reads as one that goes on (`DESIGN.md`, "A
  * scroll area shows that more lies beyond its edge": in the stage's 1024 by 576px window it ended on a whole row); its
- * room at the foot is wider than the fade. Firefox makes the scrolling tree a Tab stop of its own, and a mask cuts the
- * ring drawn round it, so the tree drops the fade while it has the focus.
+ * room at the foot is wider than the fade. The tree is no Tab stop of its own, though it scrolls (`tabIndex={-1}`: Firefox
+ * makes a box that scrolls one, #1102), so its links are the stops and no ring is drawn round it.
  */
 export const TREE_CLASS =
-  'flex-col gap-0.5 overflow-y-auto border-white/10 bg-slate-950 p-3 text-sm text-slate-200 max-[55.99rem]:absolute max-[55.99rem]:inset-x-0 max-[55.99rem]:top-0 max-[55.99rem]:z-20 max-[55.99rem]:max-h-full max-[55.99rem]:border-b-2 max-[55.99rem]:border-white/30 max-[55.99rem]:bg-slate-900 max-[55.99rem]:shadow-[0_20px_40px_rgb(0_0_0/0.5)] min-[56rem]:w-[16.5rem] min-[56rem]:shrink-0 min-[56rem]:border-r min-[56rem]:pb-36 min-[56rem]:[mask-image:linear-gradient(to_bottom,#000_calc(100%-2.5rem),transparent)] min-[56rem]:focus-visible:[mask-image:none]'
+  'flex-col gap-0.5 overflow-y-auto border-white/10 bg-slate-950 p-3 text-sm text-slate-200 max-[55.99rem]:absolute max-[55.99rem]:inset-x-0 max-[55.99rem]:top-0 max-[55.99rem]:z-20 max-[55.99rem]:max-h-full max-[55.99rem]:border-b-2 max-[55.99rem]:border-white/30 max-[55.99rem]:bg-slate-900 max-[55.99rem]:shadow-[0_20px_40px_rgb(0_0_0/0.5)] min-[56rem]:w-[16.5rem] min-[56rem]:shrink-0 min-[56rem]:border-r min-[56rem]:pb-36 min-[56rem]:[mask-image:linear-gradient(to_bottom,#000_calc(100%-2.5rem),transparent)]'
 
 /** The outline: a column from 896 px; below it a panel that lies over the article while it is open, with the edge of {@link TREE_CLASS}. */
 export const OUTLINE_CLASS =

@@ -15,7 +15,7 @@
         <div class="wh">Settings</div>
         <fieldset class="tl">
           <legend class="vh">Settings sections</legend>
-          <div class="tabrow">
+          <div class="tabrow" tabindex="-1">
             <label class="tb"
               ><input
                 class="vh"
@@ -201,7 +201,7 @@
       >
         <fieldset class="tl">
           <legend class="vh">Settings sections, narrow</legend>
-          <div class="tabrow">
+          <div class="tabrow" tabindex="-1">
             <label class="tb"
               ><input
                 class="vh"
@@ -834,9 +834,6 @@
     scrollbar-width: thin;
     padding: 0 28px 0 8px;
     mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-  }
-  .sp .tabrow:focus-visible {
-    outline-offset: -3px;
   }
   .sp .tb {
     position: relative;
