@@ -874,6 +874,35 @@ test('the scan of held-on copies names each live control of a frame whose own na
   expect(HELD_COPY_WORDS.test(cardOfAFieldHeldInItsError)).toBe(true)
 })
 
+test("the scan of held-on copies reads a frame's name written with a character reference as the name it stands for, in a legend, an aria-label and the element an aria-labelledby names (CodeRabbit CLI review of #1085)", () => {
+  // Arrange
+  const legendWithAReference =
+    '<fieldset><legend><span>Size, hover h&#101;ld</span></legend><input type="radio"></fieldset>'
+  const labelWithAReference =
+    '<div role="group" aria-label="Bar, focus h&#x65;ld"><button type="button">Stop</button></div>'
+  const labelledByAReference =
+    '<section aria-labelledby="t"><h2 id="t">Plot, h&#101;ld on</h2><button type="button">Sales</button></section>'
+
+  // Act
+  const foundInTheLegend = focusableHeldCopies(legendWithAReference, 'p.html')
+  const foundInTheLabel = focusableHeldCopies(labelWithAReference, 'q.html')
+  const foundThroughTheLabelledBy = focusableHeldCopies(
+    labelledByAReference,
+    'r.html',
+  )
+
+  // Assert
+  expect(foundInTheLegend).toEqual([
+    'p.html: the frame named "Size, hover held" <fieldset class=""> holds a live <input>',
+  ])
+  expect(foundInTheLabel).toEqual([
+    'q.html: the frame named "Bar, focus held" <div class=""> holds a live <button>',
+  ])
+  expect(foundThroughTheLabelledBy).toEqual([
+    'r.html: the frame named "Plot, held on" <section class=""> holds a live <button>',
+  ])
+})
+
 test('no specimen animates a layout property unless it says that property is its subject, so that a movement is drawn by the graphics processor and never lays the page out on every frame', () => {
   // Arrange
   const staticFindings = staticSpecimensOnce().flatMap(

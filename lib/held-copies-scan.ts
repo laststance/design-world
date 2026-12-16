@@ -24,13 +24,15 @@ const HELD_NAME_WORD = /\bheld\b/iu
  * The words that a specimen with a held-on copy of a state holds: the class of any held state
  * ({@link HELD_STATE_CLASSES}: `is-hover`, `is-focus`, `is-active`, `is-pressed` and the others), in any letter case (a
  * page with no doctype is in quirks mode, where a class selector ignores the case), a class attribute that holds a
- * character reference, which the parser reads as the characters it stands for (`is&#45;focus`), or the word with which
- * a frame's name says it is held ({@link HELD_NAME_WORD}). A specimen whose markup holds none of them has no copy for
+ * character reference, which the parser reads as the characters it stands for (`is&#45;focus`), the word with which a
+ * frame's name says it is held ({@link HELD_NAME_WORD}), or a name that holds a character reference, which can write
+ * that word: an `aria-label`'s value or a legend's words that hold one, or an `aria-labelledby` on a page that holds one
+ * anywhere (`h&#101;ld`, the CodeRabbit CLI review of #1085). A specimen whose markup holds none of them has no copy for
  * the parser to find, so it is not parsed: the parser is the cost of the scan, and under coverage it took 2.4 s of the
  * test's 5 on a runner of CI.
  */
 export const HELD_COPY_WORDS = new RegExp(
-  `${HELD_STATE_CLASSES.join('|')}|class\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)|${HELD_NAME_WORD.source}`,
+  `${HELD_STATE_CLASSES.join('|')}|class\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)|${HELD_NAME_WORD.source}|aria-label\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)|<legend\\b(?:(?!</legend>)[\\s\\S])*&|aria-labelledby[\\s\\S]*&|&[\\s\\S]*aria-labelledby`,
   'iu',
 )
 
