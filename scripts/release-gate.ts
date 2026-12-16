@@ -245,6 +245,14 @@ interface RequiredWorkflow {
   /** How many days old its newest run may be; any age when not given. */
   readonly maxAgeDays?: number
   /**
+   * The projects that a green run by hand (`workflow_dispatch`) must have run to count, which its jobs say: each
+   * project's jobs are named for it (`iphone 3/32`), and a project that the run's `projects` input leaves out has no
+   * job named for it. A green run by hand of fewer says nothing of the whole and is passed over, as a cancelled run is;
+   * a red one counts whatever it ran, since a project red in part of a run is red in the whole run of its commit
+   * ({@link saysSomething}). When not given, a run by hand counts as any other run does.
+   */
+  readonly projects?: readonly string[]
+  /**
    * Set when the workflow runs on `merge_group` and not on a push: the runs that count are then those of the commit at
    * `main`'s head (the run of the merge group that became that commit, or a schedule's or a run by hand of the same
    * commit), not the newest runs on the branch `main`, where no push starts it.
@@ -265,25 +273,35 @@ const PAGE_QA: RequiredWorkflow = {
 }
 
 /**
+ * E2E's whole run: the newest run on `main` of the schedule or by hand, a green run by hand counting once its jobs say
+ * that each of the five projects ran (`projects`). Before a version it is started by hand beside Page QA's run, and a
+ * green one must stand for `main`'s head, as Page QA's run must ({@link versionRoundProblems}, #1080).
+ */
+const E2E_WHOLE_RUN: RequiredWorkflow = {
+  file: 'e2e.yml',
+  name: 'E2E, the whole run of all five projects',
+  events: ['schedule', 'workflow_dispatch'],
+  projects: ['chromium', 'firefox', 'webkit', 'iphone', 'ipad'],
+}
+
+/**
  * The workflows that must be green on `main` before a version's tag: every file of `.github/workflows/`, since
  * `PRODUCT_GOAL.md` (Proof) asks for every workflow of `main`, and a pull request runs only some of what they judge.
  * The eight that the merge queue runs (`merge_group`) run on no push: a commit reaches `main` only as the head of a
  * merge group, whose runs tested that very commit, so their rows read the runs of `main`'s head (`testedByTheQueue`).
  * A workflow whose runs differ by what started them has a row for each kind that must be green: E2E runs Chromium
- * alone on a merge group and all five projects on its daily schedule, so a green partial run never hides a red whole
- * one. A weekly run must also be recent: the link check, so that a source that died since its last run does not ship,
- * and Page QA, which a run by hand before a version renews. `release-gate.test.ts` fails when
+ * alone on a merge group and all five projects on its daily schedule and by hand, so a green partial run never hides a
+ * red whole one. Its whole run is the newest run on `main` of the schedule or by hand, a green run by hand counting
+ * once its jobs say that each of the five projects ran (`projects`), so that a run by hand before a version counts and
+ * a red one is seen. A weekly run must also be recent: the link check, so that a source that died since its last run
+ * does not ship, and Page QA, which a run by hand before a version renews. `release-gate.test.ts` fails when
  * a file of the folder has no row here, or a row no file, and when the rows tested by the queue are not the files that
  * run on `merge_group`.
  */
 export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
   { file: 'build.yml', name: 'Build', testedByTheQueue: true },
   { file: 'e2e.yml', name: 'E2E', testedByTheQueue: true },
-  {
-    file: 'e2e.yml',
-    name: 'E2E, the daily run of all five projects',
-    events: ['schedule'],
-  },
+  E2E_WHOLE_RUN,
   { file: 'fallow.yml', name: 'Fallow', testedByTheQueue: true },
   { file: 'format.yml', name: 'Format', testedByTheQueue: true },
   { file: 'lint.yml', name: 'Lint', testedByTheQueue: true },
@@ -334,7 +352,7 @@ function mainHead(gh: GitHubCli): string {
   )
 }
 
-/** The runs of one workflow, as `gh run list` gives them. */
+/** The runs of one workflow, as `gh run list` gives them: `event` says what started each, `databaseId` is its id. */
 const WORKFLOW_RUNS = z.array(
   z.object({
     status: z.string(),
@@ -342,6 +360,8 @@ const WORKFLOW_RUNS = z.array(
     createdAt: z.string(),
     url: z.string(),
     headSha: COMMIT_SHA,
+    event: z.string(),
+    databaseId: z.int(),
   }),
 )
 
@@ -368,7 +388,8 @@ const DAY_MS = 24 * 60 * 60 * 1000
  * @param gh - The GitHub command line.
  * @param workflow - The required workflow.
  * @param place - Where its runs that count stand: the branch `main`, or `main`'s head for a row the queue tests.
- * @returns Its newest runs at that place that the row counts, {@link RUNS_READ} at most for each trigger, newest first.
+ * @returns Its newest runs at that place that the row counts, {@link RUNS_READ} at most for each trigger, newest first;
+ * of two runs made in the same second, the later one by its id first, whatever trigger made it.
  * @throws When GitHub does not answer, knows no such workflow, or answers in another shape.
  *
  * @example
@@ -400,33 +421,133 @@ export function workflowRunsOf(
             '--limit',
             String(RUNS_READ),
             '--json',
-            'status,conclusion,createdAt,url,headSha',
+            'status,conclusion,createdAt,url,headSha,event,databaseId',
           ]),
         ),
       ),
     )
-    .toSorted((first, second) =>
-      second.createdAt.localeCompare(first.createdAt),
+    .toSorted(
+      (first, second) =>
+        // A run's time has whole seconds, so two runs of one second stand by their ids, which GitHub gives in order
+        second.createdAt.localeCompare(first.createdAt) ||
+        second.databaseId - first.databaseId,
     )
+}
+
+/** The names of a run's jobs, as {@link projectsRanBy} asks `gh run view` for them. */
+const JOB_NAMES = z.array(z.string())
+
+/**
+ * The name of a job of one project's matrix in `e2e.yml`, which writes it
+ * `${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}` (`iphone 3/32`): the project, then the job's number
+ * among the project's jobs.
+ */
+const PROJECT_JOB_NAME = /^(?<project>\S+) \d+\/\d+$/u
+
+/**
+ * Asks GitHub which projects a run ran: those that a job of the run is named for ({@link PROJECT_JOB_NAME}). A project
+ * that a run by hand leaves out of its `projects` input has its jobs skipped before they are named, and a skipped job
+ * keeps the name as `e2e.yml` writes it, `${{ matrix.project }} …`, so no job is named for that project.
+ *
+ * {@link saysSomething} calls it for a run by hand of a row that names its projects, once the run has ended green.
+ *
+ * @param gh - The GitHub command line.
+ * @param runId - The run's id (`databaseId`).
+ * @returns The projects that a job of the run is named for.
+ * @throws When GitHub does not answer, or answers in another shape.
+ *
+ * @example
+ * ```ts
+ * projectsRanBy(gh, 49723437078) // => Set { 'ipad', 'iphone', 'chromium', 'firefox', 'webkit' }
+ * ```
+ */
+function projectsRanBy(gh: GitHubCli, runId: number): ReadonlySet<string> {
+  const names = JOB_NAMES.parse(
+    JSON.parse(
+      gh([
+        'run',
+        'view',
+        String(runId),
+        '--json',
+        'jobs',
+        '--jq',
+        '[.jobs[].name]',
+      ]),
+    ),
+  )
+  return new Set(
+    names
+      .map((name) => PROJECT_JOB_NAME.exec(name)?.groups?.project)
+      .filter((project) => project !== undefined),
+  )
+}
+
+/**
+ * Says whether a run says anything of the code for its row, so that the newest run that does stands for the row
+ * ({@link workflowProblem}). A run that was called off or had nothing to do says nothing ({@link SAYS_NOTHING}). For a
+ * row that names its projects, a green run by hand says nothing either unless each of them ran in it
+ * ({@link projectsRanBy}): a green run of some projects says nothing of the whole. A red run by hand counts whatever it
+ * ran, since a project red in part of a run is red in the whole run of its commit, and a run by hand still going is
+ * still running, whatever it runs. The schedule runs every project, so a scheduled run is never asked about. So the
+ * jobs are read only of a green run by hand, and a fault in reading them can only pass over a green run, never hide a
+ * red one.
+ *
+ * @param gh - The GitHub command line, asked only for the jobs of a green run by hand of a row that names its projects.
+ * @param workflow - The required workflow.
+ * @param run - One of its runs.
+ * @returns Whether the run says something of the code.
+ * @throws When GitHub does not answer ({@link projectsRanBy}).
+ *
+ * @example
+ * ```ts
+ * saysSomething(gh, { file: 'walk.yml', name: 'Walk' }, cancelledRun) // => false
+ * ```
+ */
+function saysSomething(
+  gh: GitHubCli,
+  workflow: RequiredWorkflow,
+  run: WorkflowRun,
+): boolean {
+  // A run that was called off or had nothing to do says nothing of the code
+  if (SAYS_NOTHING.includes(run.conclusion)) {
+    return false
+  }
+  const { projects } = workflow
+  // A row that names no projects counts every run, the schedule runs them all, and a run by hand still going or red
+  // speaks whatever it ran
+  if (
+    projects === undefined ||
+    run.event !== 'workflow_dispatch' ||
+    run.conclusion !== 'success'
+  ) {
+    return true
+  }
+  const ran = projectsRanBy(gh, run.databaseId)
+  return projects.every((project) => ran.has(project))
 }
 
 /**
  * Says what keeps one required workflow from counting as green at its place. The newest run that says something stands
- * for the workflow (a run that was cancelled or skipped says nothing of the code).
+ * for the workflow ({@link saysSomething}: a run that was cancelled or skipped says nothing of the code, nor does a
+ * green run by hand of some of the projects that the row names). The runs are read newest first and the reading stops
+ * at that run, so a run by hand's jobs are asked only while no newer run has spoken.
  *
+ * @param gh - The GitHub command line, which {@link saysSomething} asks for a green run by hand's jobs.
  * @param workflow - The required workflow.
  * @param place - Where its runs stand ({@link workflowRunsOf}): a sentence names `main`, or its head by a short SHA.
  * @param runs - Its newest runs at that place, newest first ({@link workflowRunsOf}).
  * @param now - The moment the gate runs, against which the age of the run is measured.
  * @returns One sentence when the workflow has no run, no run that says something, a run still going, a red run, or a
  * run older than its greatest age; nothing when it is green.
+ * @throws When GitHub does not answer ({@link saysSomething}).
  *
  * @example
  * ```ts
- * workflowProblem({ file: 'walk.yml', name: 'Walk' }, { branch: 'main' }, [], new Date()) // => 'The workflow Walk (walk.yml) has no run on main.'
+ * workflowProblem(gh, { file: 'walk.yml', name: 'Walk' }, { branch: 'main' }, [], new Date()) // => 'The workflow Walk (walk.yml) has no run on main.'
  * ```
  */
 function workflowProblem(
+  gh: GitHubCli,
   workflow: RequiredWorkflow,
   place: RunsPlace,
   runs: readonly WorkflowRun[],
@@ -447,10 +568,15 @@ function workflowProblem(
         : ''
     return `The workflow ${name} (${file}) has no run ${where}${why}.`
   }
-  const newest = runs.find((run) => !SAYS_NOTHING.includes(run.conclusion))
+  const newest = runs.find((run) => saysSomething(gh, workflow, run))
   // Runs that were all called off or skipped have shown nothing either
   if (newest === undefined) {
-    return `The workflow ${name} (${file}) has no run ${where} that says anything: its newest ${runs.length} were cancelled or skipped.`
+    // A row that names its projects has passed over its green runs by hand of some of them as well
+    const passedOver =
+      workflow.projects === undefined
+        ? ''
+        : ', or green runs by hand of some of its projects'
+    return `The workflow ${name} (${file}) has no run ${where} that says anything: its newest ${runs.length} were cancelled or skipped${passedOver}.`
   }
   // A run still going is not green yet
   if (newest.status !== 'completed') {
@@ -472,7 +598,8 @@ function workflowProblem(
 
 /**
  * Asks GitHub for the runs of each required workflow, on `main` or of its head for a workflow the merge queue tests,
- * and lists the ones that are not green.
+ * and for the jobs of a run by hand where a row needs them ({@link saysSomething}), and lists the ones that are not
+ * green.
  *
  * `qa:release` calls it, since `main` must be all green when a version is tagged (`PRODUCT_GOAL.md`, Proof).
  *
@@ -480,7 +607,7 @@ function workflowProblem(
  * @param now - The moment the gate runs.
  * @param required - The workflows to ask about; {@link REQUIRED_WORKFLOWS} unless given.
  * @returns One sentence for each workflow that is not green, in the order of the list; none when `main` is all green.
- * @throws When GitHub does not answer ({@link mainHead}, {@link workflowRunsOf}).
+ * @throws When GitHub does not answer ({@link mainHead}, {@link workflowRunsOf}, {@link saysSomething}).
  *
  * @example
  * ```ts
@@ -500,6 +627,7 @@ export function requiredWorkflowProblems(
         ? { head: (head ??= mainHead(gh)) }
         : { branch: 'main' }
     const problem = workflowProblem(
+      gh,
       workflow,
       place,
       workflowRunsOf(gh, workflow, place),
@@ -542,16 +670,25 @@ function comparisonOf(
   )
 }
 
+/** What to do when files beyond the version's record stand between the round's commit, or Page QA's run, and the head. */
+const LOOK_AGAIN =
+  "look again at the pages they changed, on main's head (PR_CYCLE.md, step 8)"
+
+/** What to do when files beyond the version's record stand between the commit of E2E's whole run and the head. */
+const START_THE_WHOLE_RUN =
+  "start E2E's whole run on main's head (gh workflow run e2e.yml --ref main)"
+
 /**
  * Says what keeps a commit from standing for `main`'s head, the commit to be tagged: the head is the commit, or follows
  * it with the version's own record alone between them (`CHANGELOG.md` and `reviews/v<N>.json`, which change the page
  * `/changelog` by the version's row and no other page).
  *
  * @param gh - The GitHub command line.
- * @param what - What the commit is, for the sentence: the round, or Page QA's newest run.
+ * @param what - What the commit is, for the sentence: the round, Page QA's newest run, or E2E's whole run by its address.
  * @param commit - The commit.
  * @param head - `main`'s head.
  * @param version - The version, whose record's files may differ.
+ * @param remedy - What to do when other files stand between ({@link LOOK_AGAIN}, {@link START_THE_WHOLE_RUN}).
  * @returns One sentence when the head does not follow the commit or differs from it by other files; nothing when it
  * stands for the head.
  */
@@ -561,6 +698,7 @@ function standsForHeadProblem(
   commit: string,
   head: string,
   version: number,
+  remedy: string,
 ): string | undefined {
   const where = `${what} stands on ${commit.slice(0, SHORT_SHA_LENGTH)} and main's head is ${head.slice(0, SHORT_SHA_LENGTH)}`
   const { status, files } = comparisonOf(gh, commit, head)
@@ -570,18 +708,20 @@ function standsForHeadProblem(
   }
   const recordFiles = ['CHANGELOG.md', `reviews/v${version}.json`]
   const others = files.filter((path) => !recordFiles.includes(path))
-  // Only the version's own record may stand between: any other file changed pages that the round did not see
+  // Only the version's own record may stand between: any other file changed what the commit's checks did not see
   if (others.length > 0) {
-    return `${where}, with files beyond the version's record between them (${namedAndCounted(others)}): look again at the pages they changed, on main's head (PR_CYCLE.md, step 8).`
+    return `${where}, with files beyond the version's record between them (${namedAndCounted(others)}): ${remedy}.`
   }
   return undefined
 }
 
 /**
  * Says what keeps a version's round from standing for the commit to be tagged: the pages of its file
- * ({@link roundPageProblems}), the commit its round looked at, and the commit of Page QA's newest run (a run that was
- * called off says nothing), each of which `main`'s head must be or follow with the version's record alone
- * between them ({@link standsForHeadProblem}).
+ * ({@link roundPageProblems}), the commit its round looked at, the commit of Page QA's newest run (a run that was
+ * called off says nothing) and the commit of E2E's whole run that counts when it is green ({@link E2E_WHOLE_RUN}: a red
+ * or a going one is named by the workflows' problems, whatever its commit), each of which `main`'s head must be or
+ * follow with the version's record alone between them ({@link standsForHeadProblem}). Without it, a green whole run of
+ * an older commit would pass a version whose five projects never ran on the commit to be tagged (#1080).
  *
  * `qa:release` calls it for the version it is asked about.
  *
@@ -610,6 +750,9 @@ export function versionRoundProblems(
   const pageQaRun = workflowRunsOf(gh, PAGE_QA, {
     branch: 'main',
   }).find((run) => !SAYS_NOTHING.includes(run.conclusion))
+  const wholeRun = workflowRunsOf(gh, E2E_WHOLE_RUN, {
+    branch: 'main',
+  }).find((run) => saysSomething(gh, E2E_WHOLE_RUN, run))
   return [
     ...roundPageProblems(versionFile, roundPages),
     standsForHeadProblem(
@@ -618,6 +761,7 @@ export function versionRoundProblems(
       record.commit,
       head,
       record.version,
+      LOOK_AGAIN,
     ),
     // A Page QA that never ran is named by the workflows' problems
     pageQaRun === undefined
@@ -628,7 +772,19 @@ export function versionRoundProblems(
           pageQaRun.headSha,
           head,
           record.version,
+          LOOK_AGAIN,
         ),
+    // A green whole run counts for the tag only on its commit; a red or a going one is named by the workflows' problems
+    wholeRun?.conclusion === 'success'
+      ? standsForHeadProblem(
+          gh,
+          `E2E's whole run ${wholeRun.url}`,
+          wholeRun.headSha,
+          head,
+          record.version,
+          START_THE_WHOLE_RUN,
+        )
+      : undefined,
   ].filter((problem) => problem !== undefined)
 }
 

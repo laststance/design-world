@@ -273,6 +273,9 @@ test('pager tour: the arrow keys move the tour, Next on the last step goes round
   await page.keyboard.press('Enter')
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByText('1 of 3')).toBeVisible()
+  // The arrow keys are the tour's own keys, heard where the focus is inside it, and Base UI moves the focus to Next step
+  // a frame after the tour shows: an arrow sent before that frame reaches the trigger and moves nothing
+  await expect(dialog.getByRole('button', { name: 'Next step' })).toBeFocused()
 
   // Act
   await page.keyboard.press('ArrowRight')
