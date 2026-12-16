@@ -305,14 +305,13 @@ export function focusableHeldCopies(markup: string, file: string): string[] {
     ),
   )
   const shapes = new ShapesOfAPage(document)
-  const namedFrames = new Set(namedHeldFrames(document))
+  const copiedFrames = new Set(
+    copies.flatMap((copy) => heldFramesOf(copy, shapes)),
+  )
   const frameOfControl = new Map<Element, Element>()
   // Each live control is named once, by the innermost held frame that holds it: the deepest frames claim theirs first
   for (const frame of [
-    ...new Set([
-      ...copies.flatMap((copy) => heldFramesOf(copy, shapes)),
-      ...namedFrames,
-    ]),
+    ...new Set([...copiedFrames, ...namedHeldFrames(document)]),
   ].sort((one, other) => depthOf(other) - depthOf(one))) {
     // A control inside a copy itself is named above
     for (const control of reachableIn(frame).filter(
@@ -326,7 +325,7 @@ export function focusableHeldCopies(markup: string, file: string): string[] {
   }
   const framesHoldingControls = [...frameOfControl].map(
     ([control, frame]) =>
-      `${file}: ${frameWords(frame, namedFrames)} <${frame.localName} class="${frame.getAttribute('class') ?? ''}"> holds a live <${control.localName}>`,
+      `${file}: ${frameWords(frame, copiedFrames)} <${frame.localName} class="${frame.getAttribute('class') ?? ''}"> holds a live <${control.localName}>`,
   )
   return [...copiesHoldingControls, ...framesHoldingControls]
 }
@@ -351,19 +350,22 @@ function depthOf(element: Element): number {
 }
 
 /**
- * Words a finding with the kind of its held frame: the frame named held by its name, the form of a held field, and the
- * held row, strip or card that copies a live one.
+ * Words a finding with the kind of its held frame: the form of a held field, the held row, strip or card that copies a
+ * live one, and else the frame that its own name says is held.
  *
  * @param frame - The held frame.
- * @param namedFrames - The page's frames named held.
+ * @param copiedFrames - The page's frames found round a held copy: the forms of held fields and the copies of live ones.
  * @returns The words that come before the frame's tag in the finding.
  */
-function frameWords(frame: Element, namedFrames: ReadonlySet<Element>): string {
-  // A frame that names itself held is found by its name, whatever else it is
-  if (namedFrames.has(frame)) {
-    return `the frame named "${ownNameOf(frame)}"`
+function frameWords(
+  frame: Element,
+  copiedFrames: ReadonlySet<Element>,
+): string {
+  // A frame that a held copy's shape found keeps the words it had before frames were read by their names
+  if (copiedFrames.has(frame)) {
+    return `the held ${frame.localName === 'form' ? 'form' : 'row'}`
   }
-  return `the held ${frame.localName === 'form' ? 'form' : 'row'}`
+  return `the frame named "${ownNameOf(frame)}"`
 }
 
 /**
