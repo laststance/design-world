@@ -97,6 +97,9 @@ export default function Columns(): ReactElement {
             data-open={state.held === null ? undefined : ''}
             data-specimen-overlay=""
             ref={boardRef}
+            // The board scrolls sideways on a phone, and Firefox makes a box that scrolls a Tab stop of its own before
+            // the cards in it: the cards are the stops (#1102)
+            tabIndex={-1}
           >
             <div className={COLUMNS_CLASS}>
               {state.columns.map((column) => (

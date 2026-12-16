@@ -369,3 +369,58 @@ test('Close is no longer aria-disabled while a screen shows, so that a press of 
   // Assert
   expect(buttonNamed('Close').getAttribute('aria-disabled')).not.toBe('true')
 })
+
+/**
+ * Finds a poster tile by its id, and puts a box on it and on its row, since happy-dom lays nothing out.
+ *
+ * @param tileId - The id of the tile.
+ * @param tileBox - The tile's box in the window: its left edge and its width, in px.
+ * @param calls - Where the tile's `scrollIntoView` notes each call it gets, with its options.
+ * @returns The tile.
+ * @throws When the page has no such tile.
+ */
+function tileInRow(
+  tileId: string,
+  tileBox: { readonly left: number; readonly width: number },
+  calls: string[],
+): HTMLElement {
+  const tile = container.querySelector<HTMLElement>(
+    `button[data-tile="${tileId}"]`,
+  )
+  const row = tile?.parentElement
+  // A tile the page does not have, or one outside a row, is a mistake of the test
+  if (
+    tile === null ||
+    tile === undefined ||
+    row === null ||
+    row === undefined
+  ) {
+    throw new Error(`The page has no tile ${tileId} in a row.`)
+  }
+  row.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 356, 112)
+  tile.getBoundingClientRect = (): DOMRect =>
+    new DOMRect(tileBox.left, 0, tileBox.width, 112)
+  tile.scrollIntoView = (options?: boolean | ScrollIntoViewOptions): void => {
+    calls.push(`${tileId} ${JSON.stringify(options)}`)
+  }
+  return tile
+}
+
+test("a tile that the keyboard brings in past its row's edge scrolls to its own start, where the row snaps it whole, and a tile that stands whole moves nothing (#1114)", async () => {
+  // Arrange
+  await drawSpecimen()
+  const calls: string[] = []
+  const whole = tileInRow('continue-1', { left: 172, width: 144 }, calls)
+  const cut = tileInRow('continue-3', { left: 220, width: 144 }, calls)
+
+  // Act
+  act(() => {
+    whole.focus()
+  })
+  act(() => {
+    cut.focus()
+  })
+
+  // Assert
+  expect(calls).toEqual(['continue-3 {"block":"nearest","inline":"start"}'])
+})

@@ -38,9 +38,10 @@ export const BELL_COUNT_CLASS =
 /**
  * The track of the segmented tabs: a rounded grey bar that scrolls sideways on a phone, and fades its last 2.5rem so that
  * a segment cut at the edge reads as one of more (`DESIGN.md`, "A scroll area shows that more lies beyond its edge"). Its
- * end room is as wide as the fade, so the last segment stands clear of it once the bar is scrolled to its end. Firefox
- * makes the bar a Tab stop of its own, and a mask cuts the ring drawn round it, so the bar drops the fade while it has
- * the focus.
+ * end room is as wide as the fade, so the last segment stands clear of it once the bar is scrolled to its end. The bar
+ * is no Tab stop of its own, though it scrolls (`tabIndex={-1}`: Firefox makes a box that scrolls one, #1102), so its
+ * chosen tab is its one stop. A press on its gap still gives it the focus, and a key then draws the keyboard's ring
+ * round it, which the mask would cut, so the bar drops the fade while it has the focus.
  */
 export const TAB_TRACK_CLASS =
   'flex gap-1 overflow-x-auto rounded-xl bg-neutral-200 p-1 pe-10 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] focus-visible:[mask-image:none]'
