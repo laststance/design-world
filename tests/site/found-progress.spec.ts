@@ -226,8 +226,11 @@ test('the working pill stops by the keyboard alone: Stop says Stopping, then Res
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
+  // Stopping lasts the 900 ms of a timer of the page, which the test holds and turns: on a clock that ran, an expect
+  // that retries on the wall's clock could miss a state that short on a loaded runner (#1081)
   await page.clock.install()
   await openSpecimen(page, 'live-activity--agent-working-pill')
+  await holdThePageClock(page)
   const pill = page.getByRole('group', { name: 'Brindle status' })
 
   // Act
@@ -345,12 +348,25 @@ test('the glyph status line pauses, stops with its final figures and runs again,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
+  // Each second of the line stands for the 1 s of a timer of the page, which the test holds from before the page opens
+  // and turns: on a clock that ran, the line had counted on from its first second by the time the test read it, and an
+  // expect that retries on the wall's clock can miss a state of 1 s on a loaded runner (#1081)
   await page.clock.install()
-  await openSpecimen(page, 'spinner--breathing-glyph-status')
+  await holdThePageClock(page)
+  await page.goto('/specimens/spinner--breathing-glyph-status')
   const label = page.getByRole('status').first()
+  // React reveals the specimen from its Suspense boundary on a timer, which a held clock fires only as far as it is
+  // turned: a frame's 16 ms at a time until the line shows, so that it stands on its first second. The island's code
+  // comes on the wall's time, which no count of turns stands for, so only the test's limit bounds the loop (#1069)
+  while (!(await label.isVisible())) {
+    await turnThePageClock(page, 16)
+  }
 
   // Act
-  await turnThePageClock(page, 3000)
+  // Each second arms the next a task after it is drawn, so the clock turns one second at a time
+  for (let second = 0; second < 3; second += 1) {
+    await turnThePageClock(page, 1000)
+  }
   await expect(page.getByText('(16s')).toBeVisible()
   await page.getByRole('button', { name: 'Pause' }).click()
   await expect(label).toHaveText('Indexing notes, paused')
