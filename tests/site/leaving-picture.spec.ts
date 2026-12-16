@@ -110,6 +110,7 @@ test('an entry of a few windows leaves as one picture of its whole column', asyn
     document.querySelector<HTMLAnchorElement>('a[href="/variants"]')?.click()
   })
   await swappedIn(page, '/variants')
+  await expect(page).toHaveURL('/variants')
   const picture = await leavingPictureOf(page)
 
   // Assert

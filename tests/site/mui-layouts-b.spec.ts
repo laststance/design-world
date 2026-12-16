@@ -245,6 +245,8 @@ interface WheelAfterEscape {
   readonly fadeMs: readonly number[]
   /** The opacity each item's transition goes to. */
   readonly fadesTo: readonly string[]
+  /** Each item's opacity with its fade sought to the middle of its length: between its ends for a fade, at one for a jump. */
+  readonly halfwayOpacity: readonly number[]
 }
 
 /**
@@ -295,6 +297,23 @@ async function wheelAfterEscape(page: Page): Promise<WheelAfterEscape> {
                     ? String(fade.effect.getKeyframes().at(-1)?.opacity ?? '')
                     : '',
                 ),
+                halfwayOpacity: fades.map((fade) => {
+                  const item =
+                    fade?.effect instanceof KeyframeEffect
+                      ? fade.effect.target
+                      : null
+                  // An item with no fade has no middle to read
+                  if (fade === undefined || !(item instanceof Element)) {
+                    return -1
+                  }
+                  // The fade is sought to its middle on its own timeline, read, and given back its place
+                  const startedAt = fade.currentTime
+                  fade.currentTime =
+                    Number(fade.effect?.getTiming().duration ?? 0) / 2
+                  const opacity = Number(getComputedStyle(item).opacity)
+                  fade.currentTime = startedAt
+                  return opacity
+                }),
               })
             }
             channel.port2.postMessage(null)
@@ -398,7 +417,14 @@ test.describe('the wheel closing where motion is welcome', () => {
       isMenuInert: true,
       fadeMs: [200, 200, 200, 200, 200, 200],
       fadesTo: ['0', '0', '0', '0', '0', '0'],
+      halfwayOpacity: expect.any(Array),
     })
+    // Each item halfway through its fade stands between its ends, as a fade does and a jump at its end does not
+    expect(
+      atTheKey.halfwayOpacity.filter(
+        (opacity) => !(opacity > 0.02 && opacity < 0.98),
+      ),
+    ).toEqual([])
     expect(afterOneFrame).toBe(1)
     expect(after150Ms).toBe(1)
     await expect(menu).toHaveCount(0)

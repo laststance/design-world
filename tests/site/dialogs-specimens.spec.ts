@@ -557,6 +557,8 @@ test.describe('the confirmation dialog', () => {
       'Deleting the project. This takes a moment.',
     )
     await turnThePageClock(page, 1200)
+    // The work ends at its 1.2 s of the page's time and says so then, which bounds it as the wall's 3 s did
+    await expect(pageStatus(page)).toContainText('Harbor Notes was deleted.')
     // The dialog leaves by Base UI's exit, which waits for frames of the held clock: a frame at a time until it is gone,
     // bounded by the test's limit alone (#1069)
     while (await dialog.isVisible()) {
@@ -564,7 +566,6 @@ test.describe('the confirmation dialog', () => {
     }
     await expect(dialog).toBeHidden({ timeout: WORK_WAIT_MS })
     await expect(opener).toBeFocused()
-    await expect(pageStatus(page)).toContainText('Harbor Notes was deleted.')
   })
 
   test('Remove all members keeps its confirm off until the box is ticked, and the whole row of the box takes the press', async ({

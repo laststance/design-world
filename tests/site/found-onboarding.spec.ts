@@ -388,15 +388,16 @@ test('name and phrase: a press on Delete keeps what was typed, says Deleting and
     dialog.getByText('Deleting ledger-notes. Please wait.'),
   ).toBeVisible()
   await turnThePageClock(page, 1200)
+  // The work ends at its 1.2 s of the page's time and says so then, which bounds it as the wall's clock did
+  await expect(
+    page.getByText('ledger-notes was deleted.').first(),
+  ).toBeVisible()
   // The dialog leaves by Base UI's exit, which waits for frames of the held clock: a frame at a time until it is gone,
   // bounded by the test's limit alone (#1069)
   while (await dialog.isVisible()) {
     await turnThePageClock(page, 16)
   }
   await expect(dialog).toBeHidden()
-  await expect(
-    page.getByText('ledger-notes was deleted.').first(),
-  ).toBeVisible()
   await expect(
     page.getByRole('button', { name: 'Bring the project back' }),
   ).toBeVisible()
