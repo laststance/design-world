@@ -3396,7 +3396,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'ten-foot-ui.spec.ts': [
       '@desktop',
       '@chromium',
-      ...Array.from({ length: 5 }, () => '@desktop'),
+      ...Array.from({ length: 6 }, () => '@desktop'),
     ],
     'text-scramble.spec.ts': ['@desktop'],
     'the-three-dots.spec.ts': ['@chromium'],
@@ -3405,6 +3405,12 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'typewriter.spec.ts': ['@desktop'],
     'visual-effect-material.spec.ts': ['@chromium'],
     'waffle-menu.spec.ts': ['@desktop', '@desktop'],
+    'wheel-picker-states.spec.ts': [
+      '@desktop',
+      '@desktop',
+      '@desktop',
+      '@desktop',
+    ],
     'window-states.spec.ts': ['@desktop', '@desktop'],
   })
 })

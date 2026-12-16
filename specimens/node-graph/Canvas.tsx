@@ -188,6 +188,9 @@ export default function Canvas(): ReactElement {
           data-open={isInProgress(state) ? '' : undefined}
           data-specimen-overlay=""
           ref={scrollerRef}
+          // The canvas scrolls sideways on a phone, and Firefox makes a box that scrolls a Tab stop of its own before the
+          // nodes in it: the nodes and ports are the stops (#1102)
+          tabIndex={-1}
         >
           <div
             className={CANVAS_CLASS}

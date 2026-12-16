@@ -191,6 +191,39 @@ test('a focused tab that lies beyond the right edge of its list scrolls the list
   expect(list.scrollLeft).toBe(168)
 })
 
+test('the row, the column and the centred row of tabs each take one Tab stop, the chosen tab, and their box that scrolls takes none, which Firefox would otherwise make a stop before the first tab (#1097)', () => {
+  // Arrange
+  const lists = Array.from(
+    container.querySelectorAll<HTMLElement>('[role="tablist"]'),
+  )
+
+  // Act
+  const stopsOfEachList = lists.map((list) => ({
+    name: list.getAttribute('aria-label'),
+    boxTabIndex: list.getAttribute('tabindex'),
+    tabsInTabOrder: Array.from(
+      list.querySelectorAll<HTMLElement>('[role="tab"]'),
+    )
+      .filter((tab) => tab.tabIndex >= 0)
+      .map((tab) => tab.textContent),
+  }))
+
+  // Assert
+  expect(stopsOfEachList).toEqual([
+    {
+      name: 'Harbour sections',
+      boxTabIndex: '-1',
+      tabsInTabOrder: ['Overview'],
+    },
+    {
+      name: 'Account sections',
+      boxTabIndex: '-1',
+      tabsInTabOrder: ['Profile'],
+    },
+    { name: 'Tide range', boxTabIndex: '-1', tabsInTabOrder: ['Day'] },
+  ])
+})
+
 test('a press on the disabled Archive tab opens nothing, and the chosen tab stays chosen', async () => {
   // Arrange
   const archive = tabNamed('Archive')

@@ -928,3 +928,82 @@ test.describe('the touched screen, by mouse', () => {
     },
   )
 })
+
+/**
+ * Reads how far a poster tile that holds the focus reaches past its row's edge, once the row has stopped scrolling.
+ *
+ * It runs in the page. Firefox scrolls a focused control into its scroller only until a part of it shows, so the row
+ * may still be moving when the Tab key's focus lands: the read waits until its scroll has held still for three frames,
+ * or a second at most.
+ *
+ * @param tile - The tile that holds the focus; its parent is the row that scrolls.
+ * @returns One line naming the tile and its overhang when it reaches more than 1px past an edge of its row, none when
+ * it stands whole inside.
+ */
+async function readOverhang(tile: Element): Promise<string[]> {
+  const row = tile.parentElement
+  // A tile outside a row is a mistake of the test
+  if (row === null) {
+    return ['the tile stands in no row']
+  }
+  await new Promise<void>((resolve) => {
+    let still = 0
+    let last = Number.NaN
+    const giveUp = setTimeout(resolve, 1_000)
+    const frame = (): void => {
+      still = row.scrollLeft === last ? still + 1 : 0
+      last = row.scrollLeft
+      // Three frames with the row where it was end the wait
+      if (still >= 3) {
+        clearTimeout(giveUp)
+        resolve()
+        return
+      }
+      requestAnimationFrame(frame)
+    }
+    frame()
+  })
+  const rowBox = row.getBoundingClientRect()
+  const box = tile.getBoundingClientRect()
+  const overhang = Math.max(rowBox.left - box.left, box.right - rowBox.right)
+  return overhang > 1
+    ? [
+        `${tile.getAttribute('data-tile') ?? 'a tile'} stands ${overhang.toFixed(0)}px past its row`,
+      ]
+    : []
+}
+
+test.describe(
+  'the touched screen, by keyboard, in each window',
+  { tag: '@desktop' },
+  () => {
+    // A phone's stage, a phone, a tablet and a laptop
+    for (const width of [...PHONE_WIDTHS, ...DESKTOP_WIDTHS]) {
+      test(`a Tab brings each poster tile wholly into its row at ${String(width)}px (#1114)`, async ({
+        page,
+      }) => {
+        // protects=a keyboard reader sees each tile that takes the focus whole, with its name; fails_when=a tile takes the
+        // focus partly past its row's edge (Firefox scrolled it only until a part of it showed: 37px at 768 and 1280px);
+        // no_claim=where a finger's swipe leaves the row
+        // Arrange
+        await page.setViewportSize({ width, height: 900 })
+        await openSpecimen(page, TOUCHED)
+        const tiles = page.locator('[data-tile]')
+        const count = await tiles.count()
+        const overhangs: string[] = []
+
+        // Act
+        // Each tile in the page's order, which is the Tab key's
+        for (let index = 0; index < count; index += 1) {
+          const tile = tiles.nth(index)
+          await tabTo(page, tile)
+          overhangs.push(...(await tile.evaluate(readOverhang)))
+        }
+
+        // Assert
+        expect(count).toBeGreaterThan(8)
+        expect(overhangs).toEqual([])
+      })
+    }
+  },
+)

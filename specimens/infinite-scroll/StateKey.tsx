@@ -31,7 +31,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'loading',
     name: 'Loading',
     description:
-      'Placeholder rows keep the room the next notes will take, so nothing below jumps.',
+      'Placeholder rows, one for each note to come, stand where the notes will appear while they load.',
     sample: (
       <div className={SAMPLE_FRAME_CLASS}>
         <div className={SKELETON_ROW_CLASS} />

@@ -14,7 +14,7 @@
       </p>
       <div class="win" role="group" aria-label="Fernbook settings, one list">
         <div class="wh">Settings</div>
-        <div class="scroller">
+        <div class="scroller" tabindex="-1">
           <section class="sec">
             <h3 class="sh">Application</h3>
             <label class="row"
@@ -772,8 +772,14 @@
     overflow: auto;
     scroll-padding-top: 44px;
   }
+  /* The list is no Tab stop (#1102), but a press on its gap and a key give it the focus: its window draws the ring
+     whole, since the sticky heading would cover the top of a ring drawn inside the list */
   .sp .scroller:focus-visible {
-    outline-offset: -3px;
+    outline: none;
+  }
+  .sp .win:has(> .scroller:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
   }
   .sp .scroller.held {
     max-height: none;

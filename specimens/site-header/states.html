@@ -12,7 +12,7 @@
         marked. At a phone's width the strip scrolls sideways. Press Tab: the
         first stop is the skip link.
       </p>
-      <div class="bar">
+      <div class="bar" tabindex="-1">
         <a class="skip" href="#sp-after-header">Skip to content</a>
         <a class="logo" href="#sp-top">Tallybox</a>
         <nav aria-label="Main, rest">
@@ -80,7 +80,7 @@
         Once the page has scrolled, a shadow and a brighter edge show that
         content passes under the strip.
       </p>
-      <div class="bar is-scrolled">
+      <div class="bar is-scrolled" tabindex="-1">
         <a class="logo" href="#sp-top">Tallybox</a>
         <nav aria-label="Main, scrolled">
           <ul>
@@ -110,7 +110,7 @@
         tabindex="0"
         aria-label="Page preview, scroll to test the sticky bar"
       >
-        <div class="bar stick">
+        <div class="bar stick" tabindex="-1">
           <a class="logo" href="#sp-top">Tallybox</a>
           <nav aria-label="Main, sticky">
             <ul>

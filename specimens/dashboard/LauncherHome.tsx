@@ -149,7 +149,13 @@ export default function LauncherHome(): ReactElement {
           value={state.tabId}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Tabs.List aria-label="Home sections" className={TAB_TRACK_CLASS}>
+            {/* The track scrolls sideways on a phone, and Firefox makes a box that scrolls a Tab stop of its own before
+                the tabs in it: the chosen tab is the track's one stop (#1102) */}
+            <Tabs.List
+              aria-label="Home sections"
+              className={TAB_TRACK_CLASS}
+              tabIndex={-1}
+            >
               {TABS.map((tab) => (
                 <Tabs.Tab className={TAB_CLASS} key={tab.id} value={tab.id}>
                   {tab.label}

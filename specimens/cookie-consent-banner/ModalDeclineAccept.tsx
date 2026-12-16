@@ -78,7 +78,9 @@ function DeclineAcceptDialog({ consent }: NoticeProps): ReactElement {
           ref={popupRef}
           style={place}
         >
-          <div className={DIALOG_BODY_CLASS}>
+          {/* The body scrolls in a short window, and Firefox makes a box that scrolls a Tab stop of its own before the
+              controls in it: the controls are the stops (#1102) */}
+          <div className={DIALOG_BODY_CLASS} tabIndex={-1}>
             <div className="flex items-center gap-2">
               <CookieMark className="size-7 shrink-0 text-neutral-900" />
               <Dialog.Title className={DIALOG_TITLE_CLASS}>

@@ -353,7 +353,7 @@ test.describe('the Tab walk of each page stops only on controls that act, never 
 
     // Assert
     expect(stops).toEqual([
-      // The page's own box that runs the ring and the bar
+      // The page's own box that runs the ring alone: the bar stands still at its time (#1116)
       'Play',
       // The Playing player
       'Pause',

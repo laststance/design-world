@@ -142,7 +142,9 @@ export function NoticePanel({
           </div>
         </div>
       ) : (
-        <ul className={LIST_CLASS}>
+        // The list scrolls, and Firefox makes a box that scrolls a Tab stop of its own before the rows in it: the rows
+        // are the stops (#1102)
+        <ul className={LIST_CLASS} tabIndex={-1}>
           {slots.map((slot) =>
             // A room stands where a removed row stood, as tall as the row was
             slot.type === 'room' ? (

@@ -1907,6 +1907,23 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   in by `scrollIntoView({ block: 'nearest' })`, which counts the 64px padding in every engine. The focus a key moves goes
   through `handFocus` ("A focus that a script hands on says whose it is"): after a press on an article, Firefox gave a
   plain `focus()` the press's lack of a ring. `tests/site/feed.spec.ts` holds the three in Chromium, Firefox and WebKit.
+  A row that snaps each tile to its start snaps the browser's own scroll to a focused tile back to where it was, which
+  left the ten-foot screen's tiles cut by 8px at a phone's width and by 37px in Firefox at a laptop's (#1114): a tile
+  that the keyboard brings in past the row's edge is scrolled to its own start, a snap position where it stands whole
+  (`revealTileInRow` of `specimens/ten-foot-ui/TouchScreen.tsx`; `tests/site/ten-foot-ui.spec.ts`).
+  The scrollable tabs' row and column were two more such boxes (#1097): Firefox stopped on each before its first tab,
+  and the keyboard walk passed them, since it judged a stop by its mark, its place and its cover, and Firefox's own ring
+  round the box is a mark, the box lies in the window and its centre shows one of its tabs. So the walk
+  (`tests/site/specimen-keyboard.spec.ts`) reads the boxes round every stop, the stop among them, and names one that
+  scrolls with no `tabindex`, in every engine: a pull request's Chromium run finds the next one, where Chromium and WebKit
+  never stop on such a box. A box that scrolls round controls takes `tabIndex={-1}` (`tabindex="-1"` in a static
+  specimen), as `AppScreen`'s `main` does; a box that holds no control, whose words the keys must scroll, takes
+  `tabindex="0"`, a stop its author made (Chromium and Firefox stop on such a box, and `-1` would leave its words out of
+  the keys' reach).
+  The check named fourteen more such boxes on its first run, rows of tabs and tiles, a dialog's body, a docs tree, a
+  grid's strip, lists and bars (#1102). In Chromium and WebKit such a box still takes the focus from a press on its gap,
+  and a key then draws its ring, so a box keeps the style that draws that ring whole: inside its edge, clear of its
+  fade's mask, and on its window where a sticky heading would cover it.
 - **A card or a bar fixed over the specimen never covers a control that the keyboard reaches.** A floating card (the
   scheduler's suggestion, the bulk action bar) lies over the part of the window that scrolls, and a control that the Tab
   key brought into view under it stands in plain sight and covered. The controls that can come to its place keep room
