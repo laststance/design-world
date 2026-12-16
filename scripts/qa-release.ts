@@ -24,7 +24,7 @@ import {
   reviewRecordProblems,
 } from '../lib/review-record.ts'
 
-import { runGitHubCli } from './github-cli.ts'
+import { askedOnce, runGitHubCli } from './github-cli.ts'
 import { hostedSitemapOf, planCatalogOf } from './page-plan.ts'
 import {
   fixesOf,
@@ -79,15 +79,17 @@ function gate(): void {
     console.log(roundPages.join('\n'))
     return
   }
+  // One state of GitHub for every check of this run: the round's check and the rows read the same runs
+  const gh = askedOnce(runGitHubCli)
   const problems = releaseProblems({
     recordProblems: reviewRecordProblems(process.cwd(), version),
-    roundProblems: versionRoundProblems(runGitHubCli, versionFile, roundPages),
+    roundProblems: versionRoundProblems(gh, versionFile, roundPages),
     fixProblems: unmergedFixProblems(
       fixesOf(records),
-      mergedPullRequestNumbers(runGitHubCli),
+      mergedPullRequestNumbers(gh),
     ),
-    workflows: requiredWorkflowProblems(runGitHubCli, new Date()),
-    issues: openIssues(runGitHubCli),
+    workflows: requiredWorkflowProblems(gh, new Date()),
+    issues: openIssues(gh),
   })
   console.log(gateReport(problems))
   process.exitCode = problems.length === 0 ? 0 : 1

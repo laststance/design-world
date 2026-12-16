@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { parse } from 'yaml'
 
-import { runGitHubCli } from './github-cli.ts'
+import { askedOnce, runGitHubCli } from './github-cli.ts'
 import {
   fixesOf,
   gateAsked,
@@ -1394,6 +1394,120 @@ test('gives what a tool printed, and names the tool and what it said on its stan
   expect(printed).toBe('answer')
   expect(failing).toThrow('-e failed: refused')
   expect(missing).toThrow('a-tool-nobody-installed could not start')
+})
+
+test('asks GitHub each question once in one run of the gate, giving a question asked again its first answer, and asks again a question whose first asking failed', () => {
+  // Arrange
+  const asked: string[] = []
+  const gh = askedOnce((args: readonly string[]): string => {
+    asked.push(args.join(' '))
+    // The first question about issues, the third question, fails, as a network can
+    if (asked.length === 3) {
+      throw new Error('gh issue failed: timeout')
+    }
+    return `answer ${asked.length}`
+  })
+
+  // Act
+  const first = gh(['run', 'list', '--workflow', 'e2e.yml'])
+  const again = gh(['run', 'list', '--workflow', 'e2e.yml'])
+  const other = gh(['run', 'list', '--workflow', 'walk.yml'])
+  let failure = ''
+  // The failed question throws as GitHub's error did
+  try {
+    gh(['issue', 'list'])
+  } catch (error) {
+    failure = error instanceof Error ? error.message : ''
+  }
+  const retried = gh(['issue', 'list'])
+
+  // Assert
+  expect([first, again, other, failure, retried]).toEqual([
+    'answer 1',
+    'answer 1',
+    'answer 2',
+    'gh issue failed: timeout',
+    'answer 4',
+  ])
+  expect(asked).toEqual([
+    'run list --workflow e2e.yml',
+    'run list --workflow walk.yml',
+    'issue list',
+    'issue list',
+  ])
+})
+
+test("judges E2E's whole run on one state of GitHub in one run of the gate, so that a whole run of an older commit that turns green between the round's check and the row is not passed unseen (#1080)", () => {
+  // Arrange
+  const round = 'a'.repeat(40)
+  const head = 'b'.repeat(40)
+  const older = 'f'.repeat(40)
+  let byHandAsked = 0
+  const goingThenGreen = (args: readonly string[]): string => {
+    const path = args[1] ?? ''
+    // main's head
+    if (path === 'repos/{owner}/{repo}/commits/main') {
+      return head
+    }
+    const compared = /compare\/(?<base>[0-9a-f]+)\.\.\./u.exec(path)?.groups
+      ?.base
+    // A comparison answers for its earlier commit
+    if (compared !== undefined) {
+      return JSON.stringify(
+        compared === round
+          ? { status: 'ahead', files: ['CHANGELOG.md', 'reviews/v1.json'] }
+          : { status: 'ahead', files: ['specimens/toast/States.tsx'] },
+      )
+    }
+    // A run's jobs name all five projects
+    if (path === 'view') {
+      return JSON.stringify([
+        'E2E build',
+        'ipad 13/28',
+        'iphone 9/32',
+        'chromium 1/40',
+        'firefox 2/36',
+        'webkit 2/40',
+        'Report',
+      ])
+    }
+    // Page QA and the schedule have no run; the run by hand of the older commit goes at first and is green after
+    if (!args.includes('workflow_dispatch')) {
+      return JSON.stringify([])
+    }
+    byHandAsked += 1
+    return JSON.stringify([
+      {
+        ...e2eRunOf(
+          49900000002,
+          'workflow_dispatch',
+          byHandAsked === 1 ? '' : 'success',
+          '2026-12-17T09:00:00Z',
+        ),
+        headSha: older,
+      },
+    ])
+  }
+  const gh = askedOnce(goingThenGreen)
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Act
+  const roundProblems = versionRoundProblems(gh, versionFileOf(round, ['/']), [
+    '/',
+  ])
+  const rowProblems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-17T09:30:00Z'),
+    row,
+  )
+
+  // Assert
+  expect([...roundProblems, ...rowProblems]).toEqual([
+    'The workflow E2E, the whole run of all five projects is still running on main: https://github.com/o/r/actions/runs/49900000002',
+  ])
+  expect(byHandAsked).toBe(1)
 })
 
 test("reads --round beside the version, and refuses --round with no version, since a round is a version's", () => {

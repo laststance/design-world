@@ -275,7 +275,7 @@ const PAGE_QA: RequiredWorkflow = {
 /**
  * E2E's whole run: the newest run on `main` of the schedule or by hand, a green run by hand counting once its jobs say
  * that each of the five projects ran (`projects`). Before a version it is started by hand beside Page QA's run, and a
- * green one must stand on the round's commit, as Page QA's run must ({@link versionRoundProblems}, #1080).
+ * green one must stand for `main`'s head, as Page QA's run must ({@link versionRoundProblems}, #1080).
  */
 const E2E_WHOLE_RUN: RequiredWorkflow = {
   file: 'e2e.yml',
