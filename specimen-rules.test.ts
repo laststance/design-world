@@ -874,10 +874,12 @@ test('the scan of held-on copies names each live control of a frame whose own na
   expect(HELD_COPY_WORDS.test(cardOfAFieldHeldInItsError)).toBe(true)
 })
 
-test("the scan of held-on copies reads a frame's name written with a character reference as the name it stands for, in a legend, an aria-label and the element an aria-labelledby names (CodeRabbit CLI review of #1085)", () => {
+test("the scan of held-on copies reads a frame's name written with a character reference, or split by an element inside its legend, as the name it stands for, in a legend, an aria-label and the element an aria-labelledby names (CodeRabbit CLI review of #1085, review of #1122)", () => {
   // Arrange
   const legendWithAReference =
     '<fieldset><legend><span>Size, hover h&#101;ld</span></legend><input type="radio"></fieldset>'
+  const legendSplitByMarkup =
+    '<fieldset><legend>Hover, he<span>ld</span></legend><button type="button">Stop</button></fieldset>'
   const labelWithAReference =
     '<div role="group" aria-label="Bar, focus h&#x65;ld"><button type="button">Stop</button></div>'
   const labelledByAReference =
@@ -889,6 +891,7 @@ test("the scan of held-on copies reads a frame's name written with a character r
 
   // Act
   const foundInTheLegend = focusableHeldCopies(legendWithAReference, 'p.html')
+  const foundInASplitLegend = focusableHeldCopies(legendSplitByMarkup, 'u.html')
   const foundInTheLabel = focusableHeldCopies(labelWithAReference, 'q.html')
   const foundThroughTheLabelledBy = focusableHeldCopies(
     labelledByAReference,
@@ -903,6 +906,10 @@ test("the scan of held-on copies reads a frame's name written with a character r
   // Assert
   expect(foundInTheLegend).toEqual([
     'p.html: the frame named "Size, hover held" <fieldset class=""> holds a live <input>',
+  ])
+  // A legend whose word markup splits is parsed too, and read as its words (the review of #1122)
+  expect(foundInASplitLegend).toEqual([
+    'u.html: the frame named "Hover, held" <fieldset class=""> holds a live <button>',
   ])
   expect(foundInTheLabel).toEqual([
     'q.html: the frame named "Bar, focus held" <div class=""> holds a live <button>',
