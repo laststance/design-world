@@ -90,9 +90,10 @@
     <section class="cell">
       <h2 class="state">Accessible name</h2>
       <p class="note">
-        There is no text, so the name is supplied: an aria-label, or visually
-        hidden text inside the button. Say what the press does, Delete note, not
-        what the picture shows.
+        There is no text, so the name is supplied: an
+        <span class="whole">aria-label</span>, or visually hidden text inside
+        the button. Say what the press does, Delete note, not what the picture
+        shows.
       </p>
       <div class="row">
         <button type="button" class="ib out" aria-label="Delete note">
@@ -111,8 +112,8 @@
       <h2 class="state">Tooltip</h2>
       <p class="note">
         Hover or focus shows the same name for sighted people. A touch screen
-        has no hover, so the aria-label stays the real name. The second copy
-        holds the tooltip on.
+        has no hover, so the <span class="whole">aria-label</span> stays the
+        real name. The second copy holds the tooltip on.
       </p>
       <div class="row">
         <span class="tipwrap">
@@ -352,6 +353,11 @@
     font-size: 0.875rem;
     line-height: 1.4;
     color: #b3b3b3;
+  }
+
+  /* A name of code in a sentence stands whole on its line (#1072) */
+  .sp .whole {
+    white-space: nowrap;
   }
   .sp .cap {
     font-size: 0.8125rem;

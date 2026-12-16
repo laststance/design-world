@@ -52,6 +52,34 @@ test('the sentences of a key keep each number with its unit, so that "14 px" nev
   ])
 })
 
+test('the sentences of a key hold an ARIA attribute name whole in a span no line breaks, so that "aria-sort" never stands as "aria-" over "sort" at 390px (#1072)', async () => {
+  // Arrange
+  const states = [
+    {
+      id: 'sorted',
+      name: 'Sorted ascending',
+      description: 'Its header says aria-sort ascending.',
+      sample: <span>sample</span>,
+    },
+  ]
+
+  // Act
+  await act(async () => {
+    root.render(
+      <StateKeyList intro={'Each says aria-current="page".'} states={states} />,
+    )
+  })
+
+  // Assert
+  const names = [...container.querySelectorAll('p span.whitespace-nowrap')].map(
+    (name) => name.textContent,
+  )
+  expect(names).toEqual(['aria-current="page"', 'aria-sort'])
+  expect(container.querySelectorAll('p')[1]?.textContent).toBe(
+    'Its header says aria-sort ascending.',
+  )
+})
+
 test('the sample of a state is a picture that Tab and a press never reach, so that a live control drawn in it is no stop', async () => {
   // Arrange
   const states = [

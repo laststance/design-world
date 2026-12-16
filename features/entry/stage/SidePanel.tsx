@@ -14,10 +14,11 @@ import type { FirstScreenView } from './first-screen-view.ts'
 function renderProse(sentence: string): ReactNode[] {
   return proseRunsOf(sentence).map((run, index) => {
     const key = `${String(index)}-${run.text}`
-    // Code span with trailing punctuation kept together inside `.code-punct`
-    if (run.isCode && run.punctuation) {
+    // Code span with a quotation mark before or punctuation after, kept together inside `.code-punct`
+    if (run.isCode && (run.punctuation ?? run.opening) !== undefined) {
       return (
         <span className="code-punct" key={key}>
+          {run.opening}
           <code>{run.text}</code>
           {run.punctuation}
         </span>

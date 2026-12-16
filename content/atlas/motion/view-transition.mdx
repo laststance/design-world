@@ -62,7 +62,7 @@ notTheSameAs:
     difference: 'a transition animates a property of one element when its style changes; a view transition animates the whole change from one state of the page to another'
 usedFor: 'A gallery that grows a thumbnail into its detail view, a list that turns into a page and a move between two pages of one site use it. The element both states share, such as the thumbnail, seems to travel and grow into its new place while the rest fades. A browser without it, and a person who asked for less motion, get the plain change.'
 checks:
-  - 'An element that exists in both states, given the same view-transition-name in each, moves and resizes from its old place to its new one.'
+  - 'An element that exists in both states, given the same `view-transition-name` in each, moves and resizes from its old place to its new one.'
   - 'Only one element holds a given name at a time, because two with the same name cancel the transition.'
   - 'A browser without document.startViewTransition still shows the new state, with a plain swap.'
   - 'With less motion asked for, the state changes at once and nothing animates.'
@@ -77,7 +77,7 @@ read:
     url: 'https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API'
     publisher: 'MDN Web Docs'
     kind: 'Documentation'
-    lookFor: 'same-document and cross-document transitions and how view-transition-name puts an element in its own snapshot'
+    lookFor: 'same-document and cross-document transitions and how `view-transition-name` puts an element in its own snapshot'
   - title: 'Same-document view transitions for single-page applications'
     url: 'https://developer.chrome.com/docs/web-platform/view-transitions/same-document'
     publisher: 'Chrome for Developers'

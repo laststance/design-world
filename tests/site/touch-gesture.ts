@@ -1,5 +1,7 @@
 import type { CDPSession, Page } from '@playwright/test'
 
+import { turnThePageClock } from './page-clock.ts'
+
 /** A place on the screen, in the page's CSS pixels. */
 export interface TouchPoint {
   /** Horizontal distance from the viewport's left edge, in CSS pixels. */
@@ -503,19 +505,23 @@ export async function touchEventSwipe(
 }
 
 /**
- * Holds a finger down (a touch down, an optional move, a wait, a lift): through Chromium's own touch input in the
- * `chromium` project, and as `TouchEvent`s from the page's script elsewhere.
+ * Holds a finger down (a touch down, an optional move, a turn of the page's held clock, a lift): through Chromium's own
+ * touch input in the `chromium` project, and as `TouchEvent`s from the page's script elsewhere.
  *
- * Called by long-press specs (such as Base UI `ContextMenu` touch long-press and move-cancellation).
+ * The long press is a timer of the page (Base UI's `ContextMenu` opens at 500 ms), so the hold is a turn of the page's
+ * clock, which the caller holds ({@link holdThePageClock} of `page-clock.ts`): a wait of the wall let a loaded machine fire the timer after
+ * the finger had lifted, or not at all (#1113). Called by the long-press specs (`lists-specimens.spec.ts`: Base UI
+ * `ContextMenu`'s touch long press and its call-off by a sliding finger).
  *
- * @param page - The Playwright page, opened with a touch screen (`hasTouch`).
+ * @param page - The Playwright page, opened with a touch screen (`hasTouch`) and its clock held.
  * @param point - Point where the finger touches down, in viewport CSS pixels.
- * @param holdMs - How long to hold before lifting, in milliseconds.
+ * @param holdMs - How long of the page's clock to hold before lifting, in milliseconds.
  * @param options - Optional destination point to test cancellation when the finger slides.
  * @returns Nothing, once the finger has lifted.
  *
  * @example
  * ```ts
+ * await holdThePageClock(page)
  * await touchEventHold(page, { x: 100, y: 150 }, 700)
  * ```
  */
@@ -531,6 +537,6 @@ export async function touchEventHold(
   if (options.moveTo !== undefined) {
     await finger.move([options.moveTo])
   }
-  await page.waitForTimeout(holdMs)
+  await turnThePageClock(page, holdMs)
   await finger.up()
 }

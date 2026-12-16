@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { searchIsBuilt } from './search-index.ts'
+
 /** What the page measures: the width of five 1s and of five 0s, in one place of the page and one face. */
 interface DigitWidths {
   readonly ones: number
@@ -290,6 +292,7 @@ test('live numeric counters across Home, Galleries, Variants, Search, and Liquid
   await checkNumeric('Variants total count', '.variants-count')
 
   await page.keyboard.press('Control+k')
+  await searchIsBuilt(page)
   const dialog = page.getByRole('dialog', { name: 'Search Design World' })
   await dialog.getByRole('combobox').fill('drawer')
   await expect(

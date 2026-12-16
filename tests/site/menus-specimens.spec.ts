@@ -256,6 +256,8 @@ test('Options opens by mouse, a letter jumps to the item that starts with it, an
   // Act
   await options.click()
   await expect(page.getByRole('menu')).toBeVisible()
+  // A press opens the menu with the focus on the menu itself, a frame after it shows: the letter waits for it
+  await expect(page.getByRole('menu')).toBeFocused()
   await page.keyboard.press('d')
   await expect(
     page.getByRole('menuitem', { name: /^Duplicate/u }),

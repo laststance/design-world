@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
+import { searchIsBuilt } from './search-index.ts'
 
 /** The shade of a pressed control: `--press-brightness`, as the browser computes the filter. */
 const PRESSED_FILTER = 'brightness(0.82)'
@@ -503,6 +504,7 @@ test(
 
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     await dialog.getByRole('combobox').fill('drawer')
     const searchChip = dialog
