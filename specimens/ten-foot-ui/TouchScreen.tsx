@@ -1,6 +1,6 @@
 import { Button } from '@base-ui/react/button'
 import { useReducer } from 'react'
-import type { ReactElement } from 'react'
+import type { FocusEvent, ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 import {
@@ -171,7 +171,13 @@ export default function TouchScreen({
                 </h3>
                 {/* A row scrolls sideways, and Firefox makes a box that scrolls a Tab stop of its own before the tiles in
                     it: the tiles are the stops (#1102) */}
-                <div className={RAIL_CLASS} tabIndex={-1}>
+                <div
+                  className={RAIL_CLASS}
+                  onFocus={(event) => {
+                    revealTileInRow(event)
+                  }}
+                  tabIndex={-1}
+                >
                   {tilesOfRow(row).map((tile) => (
                     <button
                       aria-disabled={tile.isDisabled ? 'true' : undefined}
@@ -290,4 +296,34 @@ export default function TouchScreen({
       </div>
     </AppScreen>
   )
+}
+
+/**
+ * Brings a poster tile that the keyboard gave the focus wholly into its row, at the tile's own snap position, when a part
+ * of it lies past the row's edge (#1114).
+ *
+ * A row snaps each tile to its start, so the browser's own scroll to a focused tile, which goes only as far as the
+ * nearest edge, snapped back and left a tile cut: by 8px at a phone's width in every engine, by 37px in Firefox at a
+ * laptop's. A scroll to the tile's start lands on a snap position, where the tile stands whole (`DESIGN.md`, "a row that
+ * a key brings into it stands whole"). A tile that stands whole already, and a focus that a mouse or a finger set going
+ * (no ring), move nothing.
+ *
+ * Each row of the touched screen calls it on every focus inside it.
+ *
+ * @param event - The focus event the row received; its target is the tile that took the focus.
+ */
+function revealTileInRow(event: FocusEvent<HTMLDivElement>): void {
+  const row = event.currentTarget
+  const tile = event.target
+  // Only the keyboard's focus on a tile of the row moves the row
+  if (tile === row || !tile.matches(':focus-visible')) {
+    return
+  }
+  const rowBox = row.getBoundingClientRect()
+  const tileBox = tile.getBoundingClientRect()
+  // A tile wholly inside its row is where the reader sees it already
+  if (tileBox.left >= rowBox.left && tileBox.right <= rowBox.right) {
+    return
+  }
+  tile.scrollIntoView({ block: 'nearest', inline: 'start' })
 }
