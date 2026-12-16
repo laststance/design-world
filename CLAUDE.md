@@ -1195,7 +1195,13 @@ no-preference`.
   the bottom sheet at the height of the window before (#852). A read that changes the page to read it puts it back with
   no transition started: the fit read opens each folded section with the folds held still (`holdFoldsStill` of
   `specimen-fit.ts`), since the fold of `::details-content` is no animation that `getAnimations()` lists, and a section
-  put back opening over 200ms was read cut by the next read (#854).
+  put back opening over 200ms was read cut by the next read (#854). A state that a timer of the page ends (a copy's
+  400 ms, a load's 900 ms, a clock's second) is read on a clock held from before the action that arms the timer and
+  turned past it, never after frames or time of the wall's clock, since an expect that retries polls every 500 ms after
+  its first checks and no scan finds such a read (one found 5 of 55, #1081): a gap a test is named for is turned between
+  its actions (keys 50 ms apart, `advanced-search.spec.ts`), and a wait for the browser's own frames under the held
+  clock, which fakes `requestAnimationFrame`, waits on an animation of the document's timeline (`topInTheWindow` of
+  `five-ways-to-wait-presses.spec.ts`).
 - A sampler of a move starts once the move before it has ended, its starting style gone and its transitions settled
   (`waitForMenuToHaveEntered` of `accordion-meter-menu-bar.spec.ts`): Base UI takes a popup's starting style off a frame
   after it comes and React writes that a task later, so a loaded runner began a menu's opening fade as late as the
