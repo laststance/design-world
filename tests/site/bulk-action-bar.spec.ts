@@ -1069,40 +1069,101 @@ for (const { label, options } of [
   )
 }
 
-// protects=a reader who presses Delete twice in a row in the toolbar swap, the smart select or the sticky header, and is asked before the packs go (#1104); fails_when=a second press at the left edge, the centre or the right edge of where Delete stood confirms the delete or answers nothing, at 342, 390, 768 or 1280 px; no_claim=the floating bar, which the tests of its cross read, and a finger, whose controls are as wide as a mouse's
+/**
+ * Reads the five points of an element where a reader's second press reaches its very edges and its middle: a pixel
+ * inside its left, top, bottom and right edges, each at the middle of that edge, and its centre. A corner is no such
+ * point: a button's rounded corner leaves the pixel that is a pixel inside two of its edges outside the button.
+ *
+ * @param locator - The element.
+ * @returns The five points in the window: its left edge, its top edge, its centre, its bottom edge and its right edge.
+ */
+async function pointsAtItsEdges(
+  locator: Locator,
+): Promise<{ x: number; y: number }[]> {
+  const box = await boxOf(locator)
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  return [
+    { x: box.x + 1, y: centre.y },
+    { x: centre.x, y: box.y + 1 },
+    centre,
+    { x: centre.x, y: box.y + box.height - 1 },
+    { x: box.x + box.width - 1, y: centre.y },
+  ]
+}
+
+// protects=a reader who presses Delete twice in a row in any variant of the entry, and is asked before the packs or the parcels go (#1104, #1111); fails_when=a second press a pixel inside the left, top, bottom or right edge of where Delete stood, or at its centre, confirms the delete or answers nothing, at 342, 390, 768 or 1280 px (the parcel list and the inspector drew their answers after the question's words, each as wide as its own words, and below 768 px the sticky header's answers stood 3.5 px over where its actions stood); no_claim=a finger, whose controls are 4 px taller and share their rows with a mouse's
 test.describe(
-  'the second press where Delete stood in a row or a header, with a mouse',
+  'the second press where Delete stood, with a mouse',
   { tag: '@desktop' },
   () => {
     // A phone's stage and a phone, where the actions take a line of their own or are icons, and a tablet and a laptop, where they show their words
     for (const width of [342, 390, 768, 1280]) {
-      // The three variants whose row or header asks in place of its actions
-      for (const variant of [
-        'toolbar-swap',
-        'smart-select',
-        'sticky-header',
-      ] as const) {
-        test(`${variant} at ${String(width)} px: a second press at either edge or the centre of where Delete stood answers Cancel (#1104)`, async ({
+      // Every variant of the entry: each asks before it deletes
+      for (const variant of VARIANTS) {
+        test(`${variant} at ${String(width)} px: a second press a pixel inside each edge of where Delete stood, or at its centre, answers Cancel (#1104, #1111)`, async ({
           page,
         }) => {
           // Arrange
           await page.setViewportSize({ width, height: 900 })
           await openSpecimen(page, variant)
-          // The first three packs, none of them locked
-          for (const name of ['Aster ledger', 'Birch notes', 'Cedar planner']) {
-            await page.getByRole('checkbox', { name: `Select ${name}` }).click()
+          // The parcel list ticks three parcels that are not held, and the inspector, which has no check box, selects three packs with its switch
+          if (variant === 'parcel-list') {
+            // Each parcel in turn
+            for (const name of ['Parcel 2041', 'Parcel 2042', 'Parcel 2044']) {
+              await page
+                .getByRole('checkbox', { name: `Select ${name}` })
+                .click()
+            }
+          } else if (variant === 'inspector') {
+            await page
+              .getByRole('button', { name: 'Tap adds to selection' })
+              .click()
+            // Each pack in turn
+            for (const name of [
+              /Aster ledger/u,
+              /Birch notes/u,
+              /Cedar planner/u,
+            ]) {
+              await page.getByRole('option', { name }).click()
+            }
+          } else {
+            // The first three packs, none of them locked
+            for (const name of [
+              'Aster ledger',
+              'Birch notes',
+              'Cedar planner',
+            ]) {
+              await page
+                .getByRole('checkbox', { name: `Select ${name}` })
+                .click()
+            }
           }
-          const deleteButton = page.getByRole('button', {
-            name: 'Delete 3 packs',
+          // A bar that rises in is read where it comes to rest, on its own timeline
+          await page.evaluate(async () => {
+            await Promise.allSettled(
+              document.getAnimations().map(async (run) => run.finished),
+            )
           })
-          const whereDeleteStood = await pointsAcross(deleteButton)
+          const deleteButton = page.getByRole('button', {
+            name: variant === 'parcel-list' ? 'Delete' : 'Delete 3 packs',
+            exact: true,
+          })
+          // The mouse presses Delete where the reader sees it: the scroll of Playwright's own click moved Firefox's window
+          // 76 px under the inspector's sheet at 390 px, away from where Delete was read
+          await expect(deleteButton).toBeInViewport({ ratio: 1 })
+          const deleteBox = await boxOf(deleteButton)
+          const whereDeleteIs = {
+            x: deleteBox.x + deleteBox.width / 2,
+            y: deleteBox.y + deleteBox.height / 2,
+          }
+          const whereDeleteStood = await pointsAtItsEdges(deleteButton)
           const status = page.getByRole('status')
           const answers: (string | null)[] = []
 
           // Act
-          // Delete asks again before each second press: a pixel inside its left edge, at its centre, a pixel inside its right edge
+          // Delete asks again before each second press: a pixel inside its left edge, its top edge, at its centre, a pixel inside its bottom edge and its right edge
           for (const point of whereDeleteStood) {
-            await deleteButton.click()
+            await page.mouse.click(whereDeleteIs.x, whereDeleteIs.y)
             await expect(
               page.getByRole('button', { name: 'Cancel' }),
             ).toBeFocused()
@@ -1118,6 +1179,8 @@ test.describe(
 
           // Assert
           expect(answers).toEqual([
+            'Delete cancelled.',
+            'Delete cancelled.',
             'Delete cancelled.',
             'Delete cancelled.',
             'Delete cancelled.',
