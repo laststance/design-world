@@ -21,6 +21,8 @@ import {
   COUNT_CLASS,
   DANGER_ACTION_CLASS,
   EMPTY_CLASS,
+  FLOATING_BAR_NOTE_CLASS,
+  FLOATING_BAR_WORDS_CLASS,
   MARK_CLASS,
   LIST_BUTTON_CLASS,
 } from './class-names.ts'
@@ -569,6 +571,40 @@ export function MasterCheckbox({
 interface StateOnlyProps {
   /** The list's state. */
   readonly state: PackState
+}
+
+/**
+ * The words of the floating bar, in a block of a control's height where the count stands: the count, or, while Delete
+ * asks, its question over what the delete will do. The answers take the actions' places (Delete, then Cancel where
+ * Delete stood, as {@link SelectionActions} draws them with `isTextApart`) and the cross keeps its own, so a press on
+ * Delete moves no control of the bar and a second press there answers Cancel (#1079).
+ *
+ * The floating bar draws it first in its bar.
+ *
+ * @param props - The list's state.
+ * @returns The block of words.
+ *
+ * @example
+ * ```tsx
+ * <FloatingBarWords state={state} />
+ * ```
+ */
+export function FloatingBarWords({ state }: StateOnlyProps): ReactElement {
+  // While Delete asks, its question and what it will do take the count's place
+  if (state.isConfirmingDelete) {
+    const words = deleteWordsOf(state)
+    return (
+      <div className={FLOATING_BAR_WORDS_CLASS}>
+        <p className={COUNT_CLASS}>{words.question}</p>
+        <p className={FLOATING_BAR_NOTE_CLASS}>{words.note}</p>
+      </div>
+    )
+  }
+  return (
+    <div className={FLOATING_BAR_WORDS_CLASS}>
+      <p className={COUNT_CLASS}>{state.selectedIds.length} selected</p>
+    </div>
+  )
 }
 
 /**

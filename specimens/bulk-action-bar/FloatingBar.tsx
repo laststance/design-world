@@ -3,17 +3,22 @@ import type { KeyboardEvent, ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 
-import { BAR_CLASS, LIST_FOCUS_CLASS } from './class-names.ts'
+import {
+  FLOATING_BAR_ACTIONS_CLASS,
+  FLOATING_BAR_CLASS,
+  FLOATING_BAR_CROSS_CLASS,
+  LIST_FOCUS_CLASS,
+} from './class-names.ts'
 import { PACK_TOOLBAR_CLASS } from './pack-class-names.ts'
 import { FLOATING_BAR_STATES } from './pack-states.tsx'
 import {
   ClearButton,
+  FloatingBarWords,
   PackListMessage,
   PackPage,
   PackRows,
   PackSearchFields,
   PackSection,
-  SelectedCount,
   SelectionActions,
 } from './PackParts.tsx'
 import { useBarExit } from './use-bar-exit.ts'
@@ -35,7 +40,10 @@ function packIdOf(target: EventTarget): string | null {
  * Bulk action bar, Floating bar: a list of made-up packs with its search on top that never changes. A row shows its
  * check box only while the pointer is on it, the keyboard is inside it or the pack is ticked, and a touch screen shows
  * them all. Ticking a pack makes a bar rise at the bottom centre with the count, Copy to… and Delete with the count in
- * the verb and a cross, and the end of the list keeps room for it. The bar leaves as it came, sinking and fading over
+ * the verb and a cross, and the end of the list keeps room for it. Below 30rem the count and the cross share the bar's
+ * first row and the two actions its second. While Delete asks, its question and what it will do take the count's place,
+ * its answers the actions' places (Delete, then Cancel where Delete stood) and the cross keeps its own, so that the
+ * press moves no control of the bar (#1079). The bar leaves as it came, sinking and fading over
  * the same 150 ms (with no motion it is gone at once), and is out of reach while it goes; the list takes the focus back
  * from a button of the bar that goes. The x key ticks or unticks the row under the pointer, or the row the keyboard is
  * in. Shift-pressing a second box ticks a range, Ctrl or Command with A ticks every shown pack and Escape puts the bar
@@ -99,14 +107,25 @@ export default function FloatingBar(): ReactElement {
           {barState === null ? null : (
             <div
               aria-label="Actions for the ticked packs"
-              className={BAR_CLASS}
+              className={FLOATING_BAR_CLASS}
               data-leaving={isLeaving ? '' : undefined}
               inert={isLeaving}
               role="region"
             >
-              <SelectedCount state={barState} />
-              <SelectionActions dispatch={dispatch} state={barState} />
-              <ClearButton dispatch={dispatch} isIcon />
+              <FloatingBarWords state={barState} />
+              {/* While Delete asks, its answers take the actions' places, Cancel where Delete stood, and the cross keeps its own */}
+              <div className={FLOATING_BAR_ACTIONS_CLASS}>
+                <SelectionActions
+                  dispatch={dispatch}
+                  isTextApart
+                  state={barState}
+                />
+              </div>
+              <ClearButton
+                className={FLOATING_BAR_CROSS_CLASS}
+                dispatch={dispatch}
+                isIcon
+              />
             </div>
           )}
         </PackSection>

@@ -111,7 +111,7 @@ export function CascaderField({
           {state.message}
         </p>
       </section>
-      <StateKey />
+      <StateKey layout={layout} />
     </PickerPage>
   )
 }

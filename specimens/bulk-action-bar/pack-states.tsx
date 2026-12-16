@@ -148,17 +148,20 @@ const ACTION_STATES: readonly NamedState[] = [
   },
 ]
 
-/** The question that Delete asks in the bar of the variants that have one, and in the sticky header's row. */
-const BAR_DELETE_ASKS_STATE: NamedState = {
+/**
+ * The question that Delete asks in the floating bar, whose words take the count's place: Delete, then Cancel where Delete
+ * stood, with the cross where it was (#1079).
+ */
+const FLOATING_DELETE_ASKS_STATE: NamedState = {
   id: 'delete-asks',
   name: 'Delete asks again',
   description:
-    'Delete turns the bar into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.',
+    'Delete turns the bar into a question with Delete and Cancel, Cancel where Delete stood and the cross where it was, and the focus goes to Cancel, the safe answer.',
   sample: (
     <div className={SAMPLE_BAR_CLASS}>
       <p className={COUNT_CLASS}>Delete 3 packs?</p>
-      <SampleAction label="Cancel" pinned="rest" />
       <SampleAction isDanger label="Delete 3" pinned="rest" />
+      <SampleAction label="Cancel" pinned="rest" />
     </div>
   ),
 }
@@ -434,7 +437,7 @@ export const FLOATING_BAR_STATES: readonly NamedState[] = [
       </kbd>
     ),
   },
-  ...sharedStates(BAR_DELETE_ASKS_STATE),
+  ...sharedStates(FLOATING_DELETE_ASKS_STATE),
 ]
 
 /**

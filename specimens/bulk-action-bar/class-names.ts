@@ -76,6 +76,36 @@ export const BAR_CLASS =
   'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-center gap-2 rounded-[15px] border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0 data-leaving:translate-y-2 data-leaving:opacity-0'
 
 /**
+ * The floating bar: {@link BAR_CLASS}'s ground, place and motion, with each part at the foot of its row (`items-end`).
+ * The bar stands on the window's foot and grows upward, so a row that grows (a question whose note takes a second
+ * line) moves no control: the cross stays where it stood (#1079).
+ */
+export const FLOATING_BAR_CLASS =
+  'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-end gap-2 rounded-[15px] border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0 data-leaving:translate-y-2 data-leaving:opacity-0'
+
+/**
+ * The floating bar's words, the count or Delete's question over its note, in a block of a control's height (40 px, 44
+ * on a touch screen) whose words stand at its middle. Below 30rem, where the count, the two actions and the cross do
+ * not fit one row, the words and the cross take the first row ({@link FLOATING_BAR_CROSS_CLASS}) and the actions the
+ * second ({@link FLOATING_BAR_ACTIONS_CLASS}): the cross had dropped to a row of its own there (#1079).
+ */
+export const FLOATING_BAR_WORDS_CLASS =
+  'mr-auto flex min-h-10 min-w-0 flex-col justify-center any-pointer-coarse:min-h-11 max-[30rem]:-order-2 max-[30rem]:basis-[calc(100%-3.25rem)]'
+
+/** The sentence under Delete's question in the floating bar: what the delete will do. */
+export const FLOATING_BAR_NOTE_CLASS = 'text-xs text-neutral-300'
+
+/**
+ * The floating bar's actions: parts of the bar's own row from 30rem, and below it a second row that they share, each
+ * growing to half of it, where Cancel takes Delete's half while Delete asks.
+ */
+export const FLOATING_BAR_ACTIONS_CLASS =
+  'contents max-[30rem]:flex max-[30rem]:basis-full max-[30rem]:gap-2 max-[30rem]:*:grow'
+
+/** The floating bar's cross: at the end of the bar's one row, and below 30rem at the end of its first. */
+export const FLOATING_BAR_CROSS_CLASS = 'max-[30rem]:-order-1'
+
+/**
  * The floating bar's list as the place the focus goes back to when the bar leaves: no Tab stop, with the site's ring.
  */
 export const LIST_FOCUS_CLASS =
