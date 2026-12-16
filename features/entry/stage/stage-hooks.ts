@@ -17,7 +17,12 @@ import {
   scrollLeftToReveal,
   tabsOutOfSight,
 } from './tab-scroll.ts'
-import type { TabBox, TabSide, TabsOutOfSight } from './tab-scroll.ts'
+import type {
+  StepReach,
+  TabBox,
+  TabSide,
+  TabsOutOfSight,
+} from './tab-scroll.ts'
 import {
   askedVariantId,
   keepSamePageHistoryInPlace,
@@ -179,6 +184,36 @@ function tabBoxesOf(track: HTMLElement): TabBox[] {
     }))
 }
 
+/**
+ * How far each step of a track reaches into it from the track's edge: its inset and its own width, as the page lays the
+ * step out (laid out while hidden too). A step that has no box yet is left to {@link tabsOutOfSight}'s own reach.
+ *
+ * @param track - The track, whose steps stand beside it in the switch's capsule.
+ * @returns Each step's reach, or nothing while a step has no box.
+ */
+function stepReachOf(track: HTMLElement): StepReach | undefined {
+  const trackPlace = track.getBoundingClientRect()
+  const stepPlace = (side: TabSide): DOMRect | undefined =>
+    track.parentElement
+      ?.querySelector(`[data-tab-step="${side}"]`)
+      ?.getBoundingClientRect()
+  const before = stepPlace('before')
+  const after = stepPlace('after')
+  // A step not yet laid out has no reach of its own to measure
+  if (
+    before === undefined ||
+    after === undefined ||
+    before.width === 0 ||
+    after.width === 0
+  ) {
+    return undefined
+  }
+  return {
+    before: before.right - trackPlace.left,
+    after: trackPlace.right - after.left,
+  }
+}
+
 /** What {@link useScrollingTabs} gives the tab list. */
 interface ScrollingTabs {
   /** The number each step shows: the last count above 0 of its side, so that a step that is going keeps its number. */
@@ -233,7 +268,11 @@ export function useScrollingTabs(
       return undefined
     }
     const mark = (): void => {
-      const outOfSight = tabsOutOfSight(element, tabBoxesOf(element))
+      const outOfSight = tabsOutOfSight(
+        element,
+        tabBoxesOf(element),
+        stepReachOf(element),
+      )
       // The steps' numbers are drawn before the marks that show the steps, so that a step never comes in for a frame
       // with the number it had before, or 0 the first time (#645)
       flushSync(() => {

@@ -51,20 +51,29 @@ async function isAtThePageEnd(page: Page): Promise<boolean> {
 }
 
 /**
- * What the row shows at the page's end in each window, with motion and without: on a phone the page's foot is taller
- * than the window below the row, so the end of the reading part reaches the row's place, and the row is gone; at 768px
- * the foot is shorter and the row stands whole under the bar. Each is a test of its own, under the test's time limit.
+ * What the row shows at the page's end in each window, with motion and without: a row of links holds whole at the bar's
+ * foot while the page's foot passes under it (`DESIGN.md`, "The frame"), where it was gone on a phone, out of reach of a
+ * reader at the page's last part, Used for, which it names (#1065, #1067). Each is a test of its own, under the test's
+ * time limit.
  */
 const AT_THE_PAGE_END = [
-  { width: 342, reducedMotion: 'no-preference', shows: 'gone' },
-  { width: 390, reducedMotion: 'no-preference', shows: 'gone' },
+  {
+    width: 342,
+    reducedMotion: 'no-preference',
+    shows: 'whole under the top bar',
+  },
+  {
+    width: 390,
+    reducedMotion: 'no-preference',
+    shows: 'whole under the top bar',
+  },
   {
     width: 768,
     reducedMotion: 'no-preference',
     shows: 'whole under the top bar',
   },
-  { width: 342, reducedMotion: 'reduce', shows: 'gone' },
-  { width: 390, reducedMotion: 'reduce', shows: 'gone' },
+  { width: 342, reducedMotion: 'reduce', shows: 'whole under the top bar' },
+  { width: 390, reducedMotion: 'reduce', shows: 'whole under the top bar' },
   { width: 768, reducedMotion: 'reduce', shows: 'whole under the top bar' },
 ] as const
 

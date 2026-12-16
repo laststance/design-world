@@ -1,58 +1,93 @@
 // @vitest-environment happy-dom
-import { expect, onTestFinished, test } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 
-import {
-  installStuckContents,
-  isPushedUp,
-  showStuckContentsWholeOrNone,
-} from './stuck-contents.ts'
+import { cutOf, installStuckContents, roomOf } from './stuck-contents.ts'
 
 /**
- * Builds a stuck box of the page's contents, stuck where its `top` says, at a top the test sets, and removes it when the
- * test ends. happy-dom lays nothing out: the box stands where the test puts it, and its one box is that rectangle, or
- * none while the test says it is not drawn.
- *
- * @param tag - The element, as the page's markup has it: Blume's aside, or the decision page's `nav`.
- * @param marks - The box's attribute or class that the page gives it.
- * @param stuckTop - The top the box sticks to, in px.
- * @returns The box, and functions that move it and that undraw it.
+ * Puts the top bar on the page, its foot at 64px, and takes it off when the test ends. happy-dom lays nothing out: the
+ * bar stands where the test says.
  */
-function stuckBox(
-  tag: 'aside' | 'nav',
-  marks: { readonly attribute?: string; readonly className?: string },
-  stuckTop: number,
-): {
-  readonly box: HTMLElement
-  readonly moveTo: (top: number) => void
-  readonly undraw: () => void
-} {
-  const box = document.createElement(tag)
-  box.className = marks.className ?? ''
-  // Blume marks its aside by an attribute of its own, the decision page its boxes by a class
-  if (marks.attribute !== undefined) {
-    box.setAttribute(marks.attribute, '')
-  }
-  box.style.top = `${String(stuckTop)}px`
-  let top = stuckTop
-  let isDrawn = true
-  box.getBoundingClientRect = () => new DOMRect(0, top, 240, 400)
-  box.getClientRects = () => {
-    const boxes = isDrawn ? [new DOMRect(0, top, 240, 400)] : []
+function topBar(): void {
+  const bar = document.createElement('header')
+  bar.className = 'site-header'
+  bar.getBoundingClientRect = () => new DOMRect(0, 0, 1280, 64)
+  document.body.append(bar)
+  onTestFinished(() => {
+    bar.remove()
+  })
+}
+
+/**
+ * Gives an element the box the test says, and a box of its own while it is drawn.
+ *
+ * @param element - The element.
+ * @param place - Its top, its height and its width.
+ * @param isDrawn - Whether it has a box at all.
+ */
+function placeAt(
+  element: Element,
+  place: { readonly top: number; readonly height: number },
+  isDrawn = (): boolean => true,
+): void {
+  element.getBoundingClientRect = () =>
+    new DOMRect(0, place.top, 240, place.height)
+  element.getClientRects = () => {
+    const boxes = isDrawn()
+      ? [new DOMRect(0, place.top, 240, place.height)]
+      : []
     return Object.assign(boxes, {
       item: (index: number) => boxes[index] ?? null,
     })
   }
-  document.body.append(box)
+}
+
+/**
+ * Builds Blume's column "On this page" stuck under the bar, with three links 32px apart, at a top the test moves, and
+ * removes it when the test ends.
+ *
+ * @returns The column, its links, and a function that moves the column and its links together.
+ */
+function blumesColumn(): {
+  readonly column: HTMLElement
+  readonly links: readonly HTMLAnchorElement[]
+  readonly moveTo: (top: number) => void
+} {
+  const column = document.createElement('aside')
+  column.setAttribute('data-blume-toc', '')
+  column.style.position = 'sticky'
+  column.style.top = '64px'
+  const links = ['first', 'second', 'third'].map((name) => {
+    const link = document.createElement('a')
+    link.href = `#${name}`
+    link.textContent = name
+    column.append(link)
+    return link
+  })
+  let top = 64
+  placeAt(column, {
+    get top() {
+      return top
+    },
+    height: 120,
+  })
+  // Each link stands 24px under the column's top and 32px under the one before it
+  for (const [index, link] of links.entries()) {
+    placeAt(link, {
+      get top() {
+        return top + 24 + index * 32
+      },
+      height: 32,
+    })
+  }
+  document.body.append(column)
   onTestFinished(() => {
-    box.remove()
+    column.remove()
   })
   return {
-    box,
+    column,
+    links,
     moveTo: (next): void => {
       top = next
-    },
-    undraw: (): void => {
-      isDrawn = false
     },
   }
 }
@@ -65,161 +100,311 @@ async function scrollAndWaitAFrame(): Promise<void> {
   await new Promise((resolve) => requestAnimationFrame(resolve))
 }
 
-// protects=a stuck list is gone, never half behind the top bar, once the end of its container pushes it up (#883: the
-// band at 10..84px under a bar of 0..64px at the end of a decision page on a phone); fails_when=a box a pixel's fraction
-// off its place, or one still in the page's flow below it, counts as pushed, or one pushed up does not; no_claim=where
-// the box stands, which the browser lays out
-test('a stuck box counts as pushed up only while it stands higher than its place under the top bar, by more than a fraction of a pixel', () => {
+// protects=a column in its place under the bar is drawn whole (#1011); fails_when=a column at the bar's foot, or below it
+// still in the page's flow, is cut; no_claim=where the column stands, which the browser lays out
+test('a column that stands at the bar’s foot or below it is not cut', () => {
   // Arrange
-  const stuckTop = 64
+  const lines = [
+    { top: 88, bottom: 120 },
+    { top: 120, bottom: 152 },
+  ]
 
   // Act
-  const pushedUp = isPushedUp(10, stuckTop)
-  const aFractionOff = isPushedUp(63.4, stuckTop)
-  const inItsPlace = isPushedUp(64, stuckTop)
-  const stillInTheFlow = isPushedUp(900, stuckTop)
+  const atTheFoot = cutOf({ top: 64, bottom: 531 }, lines, 64, null)
+  const aFractionHigher = cutOf({ top: 63.4, bottom: 530.4 }, lines, 64, null)
+  const inTheFlow = cutOf({ top: 900, bottom: 1367 }, lines, 64, null)
 
   // Assert
-  expect([pushedUp, aFractionOff, inItsPlace, stillInTheFlow]).toEqual([
-    true,
-    false,
-    false,
+  expect([atTheFoot, aFractionHigher, inTheFlow]).toEqual([0, 0, 0])
+})
+
+// protects=at the end of About at 1280x720 the column's links that the grid's end pushed behind the bar are cut away at
+// its foot, and "Scroll to top" and "Copy page" stay drawn (#1065); fails_when=the cut goes past the bar's foot into the
+// lines below it, or stops short of it; no_claim=how the cut is drawn, which tests/site/stuck-boxes.spec.ts reads
+test('a column pushed up behind the bar is cut at the bar’s foot, and the lines below it stay drawn', () => {
+  // Arrange
+  const column = { top: -191, bottom: 276 }
+  const lines = [
+    { top: -167, bottom: -147 },
+    { top: -3, bottom: 29 },
+    { top: 29, bottom: 61 },
+    { top: 154, bottom: 186 },
+    { top: 196, bottom: 228 },
+  ]
+
+  // Act
+  const cut = cutOf(column, lines, 64, null)
+
+  // Assert
+  expect(cut).toBe(255)
+})
+
+// protects=no link of a stuck column is drawn in part at the bar's foot, its words cut by the bar's edge (#1067's cut
+// pills); fails_when=the cut stops at the bar's foot inside a line it crosses; no_claim=the lines' own places
+test('a line that the bar’s foot crosses is cut whole, down to its foot', () => {
+  // Arrange
+  const column = { top: 0, bottom: 300 }
+  const lines = [
+    { top: 40, bottom: 72 },
+    { top: 72, bottom: 104 },
+  ]
+
+  // Act
+  const cut = cutOf(column, lines, 64, null)
+
+  // Assert
+  expect(cut).toBe(72)
+})
+
+// protects=a box whose every line is cut leaves no strip of its ground under the bar (a section track's capsule left 7px
+// of its foot in the first sketch); fails_when=such a box keeps a part below the bar's foot; no_claim=a row that holds,
+// which is never cut
+test('a box with no line left under the cut is cut whole', () => {
+  // Arrange
+  const track = { top: 40, bottom: 94 }
+  const pills = [
+    { top: 47, bottom: 87 },
+    { top: 47, bottom: 87 },
+  ]
+
+  // Act
+  const cut = cutOf(track, pills, 64, null)
+
+  // Assert
+  expect(cut).toBe(54)
+})
+
+// protects=a link that takes the focus under the bar's foot shows its whole focus ring (DESIGN.md, the focus mark: 2px
+// and 2px off); fails_when=the cut at the foot of the line before it cuts the top of the ring; no_claim=the ring's look
+test('the focused line keeps its ring: the cut stops short of it', () => {
+  // Arrange
+  const column = { top: 24, bottom: 400 }
+  const lines = [
+    { top: 40, bottom: 72 },
+    { top: 72, bottom: 104 },
+  ]
+  const focused = { top: 72, bottom: 104, ring: 4 }
+
+  // Act
+  const cut = cutOf(column, lines, 64, focused)
+
+  // Assert
+  expect(cut).toBe(44)
+})
+
+// protects=at an exhibition's end at 1280x720 the section track lacks 24px at its container's end, where it stood at
+// 40..94px under a bar of 0..64px (#1067); fails_when=the room leaves the row above the bar's foot, or holds it lower;
+// no_claim=how the browser holds it, which tests/site/stuck-boxes.spec.ts reads
+test('a row whose container ends too high at the page’s end lacks the room that holds it at the bar’s foot', () => {
+  // Arrange
+  const row = {
+    barFoot: 64,
+    rowHeight: 54,
+    rowMarginBottom: 0,
+    containerContentBottom: 394,
+    currentRoom: 0,
+    scrollToEnd: 300,
+  }
+
+  // Act
+  const room = roomOf(row)
+
+  // Assert
+  expect(room).toBe(24)
+})
+
+// protects=the room is measured the same with the room given as without it, so that it is written once and not again on
+// each frame; fails_when=the room already given is counted twice; no_claim=the layout it makes
+test('a row keeps the room it was given: the room already in its container is taken back before it is measured', () => {
+  // Arrange
+  const row = {
+    barFoot: 64,
+    rowHeight: 70,
+    rowMarginBottom: 0,
+    containerContentBottom: 134,
+    currentRoom: 85,
+    scrollToEnd: 0,
+  }
+
+  // Act
+  const room = roomOf(row)
+
+  // Assert
+  expect(room).toBe(85)
+})
+
+// protects=a row that stands whole at the page's end gets no room, and a row's margin under it counts; fails_when=a row
+// that needs none gets some, or its margin is left out; no_claim=the layout it makes
+test('a row that stands whole at the page’s end lacks no room, and a margin under a row counts', () => {
+  // Arrange
+  const tall = {
+    barFoot: 64,
+    rowHeight: 54,
+    rowMarginBottom: 0,
+    containerContentBottom: 900,
+    currentRoom: 0,
+    scrollToEnd: 300,
+  }
+  const withAMargin = {
+    barFoot: 64,
+    rowHeight: 54,
+    rowMarginBottom: 8,
+    containerContentBottom: 94,
+    currentRoom: 0,
+    scrollToEnd: 0,
+  }
+
+  // Act
+  const rooms = [roomOf(tall), roomOf(withAMargin)]
+
+  // Assert
+  expect(rooms).toEqual([0, 32])
+})
+
+// protects=at the end of About the column is cut at the bar's foot in the frame after the scroll, never hidden, and whole
+// again in its place (#1065); fails_when=the column is hidden, or keeps no cut while pushed, or keeps one in its place;
+// no_claim=how the cut is drawn, which tests/site/stuck-boxes.spec.ts reads in three engines
+test('cuts Blume’s column at the bar’s foot in the frame after a scroll pushes it up, never hides it, and draws it whole again in its place', async () => {
+  // Arrange
+  topBar()
+  const { column, moveTo } = blumesColumn()
+  const stop = installStuckContents(window)
+  onTestFinished(stop)
+  const whenInstalled = column.getAttribute('data-stuck-cut')
+
+  // Act
+  moveTo(8)
+  await scrollAndWaitAFrame()
+  const pushedUp = [
+    column.hasAttribute('data-stuck-cut'),
+    column.style.getPropertyValue('--stuck-cut'),
+    column.style.visibility,
+  ]
+  moveTo(64)
+  await scrollAndWaitAFrame()
+
+  // Assert
+  expect([
+    whenInstalled,
+    pushedUp,
+    column.hasAttribute('data-stuck-cut'),
+  ]).toEqual([null, [true, '56px', ''], false])
+})
+
+// protects=at an exhibition's end the section track's container gets the room that holds the track at the bar's foot,
+// and a track that no longer sticks (below 40rem) gives it back (#1067); fails_when=the room is missing, wrong, or kept
+// once the row is static; no_claim=how theme.css lays the room out
+test('gives a section track’s container the room it lacks at its end, and takes it back once the track no longer sticks', () => {
+  // Arrange
+  topBar()
+  Object.defineProperty(document.documentElement, 'scrollHeight', {
+    configurable: true,
+    value: window.innerHeight + 300,
+  })
+  onTestFinished(() => {
+    Reflect.deleteProperty(document.documentElement, 'scrollHeight')
+  })
+  const container = document.createElement('div')
+  const track = document.createElement('nav')
+  track.className = 'section-nav'
+  track.style.position = 'sticky'
+  const article = document.createElement('div')
+  container.append(track, article)
+  placeAt(container, { top: -2000, height: 2394 })
+  placeAt(track, { top: 76, height: 54 })
+  document.body.append(container)
+  onTestFinished(() => {
+    container.remove()
+  })
+
+  // Act
+  const stop = installStuckContents(window)
+  onTestFinished(stop)
+  const given = [
+    container.hasAttribute('data-stuck-room'),
+    container.style.getPropertyValue('--stuck-room'),
+  ]
+  track.style.position = 'static'
+  document.dispatchEvent(new Event('astro:page-load'))
+
+  // Assert
+  expect([given, container.hasAttribute('data-stuck-room')]).toEqual([
+    [true, '24px'],
     false,
   ])
 })
 
-// protects=a reader at the end of About or For agents at 1280px sees Blume's column "On this page" whole under the top
-// bar or not at all, and its title and first links never lie behind the bar's glass (#1011: the column at -191px under a
-// bar of 0..64px at 1280x720); fails_when=the column keeps no mark while the end of the grid pushes it up, or keeps the
-// mark once it stands in its place again; no_claim=how the mark is drawn, which contents-column-at-the-end.spec.ts reads
-// in three engines
-test('marks Blume’s column gone in the frame after a scroll pushes it up behind the top bar, and in its place again once it stands there', async () => {
+// protects=a column that a window's width does not draw is left alone; fails_when=an undrawn box, whose place reads as 0,
+// is cut from that place; no_claim=what the page shows at that width, which Blume's layout decides
+test('leaves a stuck box that is not drawn at the window’s width uncut', async () => {
   // Arrange
-  const { box, moveTo } = stuckBox('aside', { attribute: 'data-blume-toc' }, 64)
+  topBar()
+  const column = document.createElement('aside')
+  column.setAttribute('data-blume-toc', '')
+  column.style.position = 'sticky'
+  placeAt(column, { top: -191, height: 467 }, () => false)
+  document.body.append(column)
+  onTestFinished(() => {
+    column.remove()
+  })
   const stop = installStuckContents(window)
   onTestFinished(stop)
-  const whenInstalled = box.getAttribute('data-stuck-contents')
 
   // Act
-  moveTo(-191)
-  await scrollAndWaitAFrame()
-  const pushedUp = box.getAttribute('data-stuck-contents')
-  moveTo(64)
   await scrollAndWaitAFrame()
 
   // Assert
-  expect([
-    whenInstalled,
-    pushedUp,
-    box.getAttribute('data-stuck-contents'),
-  ]).toEqual(['whole', 'gone', 'whole'])
+  expect(column.hasAttribute('data-stuck-cut')).toBe(false)
 })
 
-// protects=a reader at the end of a decision page at 1280px sees its column "On this page" whole or not at all (#981: the
-// column at -93px under a bar of 0..64px); fails_when=the column, whose place is 24px under the bar, keeps no mark while
-// pushed up, or keeps it once it stands in its place again; no_claim=how the mark is drawn, which
-// contents-column-at-the-end.spec.ts reads in three engines
-test('marks the decision page’s column gone in the frame after a scroll pushes it up from its place 24px under the top bar, and in its place again once it stands there', async () => {
-  // Arrange
-  const { box, moveTo } = stuckBox(
-    'nav',
-    { className: 'decision-contents' },
-    88,
-  )
-  const stop = installStuckContents(window)
-  onTestFinished(stop)
-  const whenInstalled = box.getAttribute('data-stuck-contents')
-
-  // Act
-  moveTo(-93)
-  await scrollAndWaitAFrame()
-  const pushedUp = box.getAttribute('data-stuck-contents')
-  moveTo(88)
-  await scrollAndWaitAFrame()
-
-  // Assert
-  expect([
-    whenInstalled,
-    pushedUp,
-    box.getAttribute('data-stuck-contents'),
-  ]).toEqual(['whole', 'gone', 'whole'])
-})
-
-// protects=a reader at the end of a decision page on a phone sees the band of its row whole under the top bar or not at
-// all, its pills never half behind the bar's glass (#883); fails_when=the band keeps no mark while the end of the reading
-// part pushes it up, or keeps it once it stands in its place again; no_claim=how the mark is drawn, which
-// scrollspy-row-at-the-end.spec.ts reads in three engines
-test('marks the decision page’s band gone in the frame after a scroll pushes it up behind the top bar, and in its place again once it stands there', async () => {
-  // Arrange
-  const { box, moveTo } = stuckBox(
-    'nav',
-    { className: 'decision-contents-row' },
-    64,
-  )
-  const stop = installStuckContents(window)
-  onTestFinished(stop)
-  const whenInstalled = box.getAttribute('data-stuck-contents')
-
-  // Act
-  moveTo(10)
-  await scrollAndWaitAFrame()
-  const pushedUp = box.getAttribute('data-stuck-contents')
-  moveTo(64)
-  await scrollAndWaitAFrame()
-
-  // Assert
-  expect([
-    whenInstalled,
-    pushedUp,
-    box.getAttribute('data-stuck-contents'),
-  ]).toEqual(['whole', 'gone', 'whole'])
-})
-
-// protects=a column that a narrower window does not draw keeps the mark it had, so that it comes back as it was judged
-// until the next frame judges it again; fails_when=an undrawn box, whose place reads as 0, is marked gone or in its place
-// from that place; no_claim=what the page shows at that width, which Blume's layout decides
-test('leaves a stuck box that is not drawn at the window’s width with the mark it had', () => {
-  // Arrange
-  const { box, moveTo, undraw } = stuckBox(
-    'aside',
-    { attribute: 'data-blume-toc' },
-    64,
-  )
-  moveTo(-191)
-  showStuckContentsWholeOrNone(window)
-  undraw()
-  moveTo(64)
-
-  // Act
-  showStuckContentsWholeOrNone(window)
-
-  // Assert
-  expect(box.getAttribute('data-stuck-contents')).toBe('gone')
-})
-
-// protects=a page the router brings in at its end (Back to a page left at its end) shows its column whole or gone from
-// its first frame; fails_when=the new page's column stays unjudged until the reader scrolls, or the listeners still
-// judge after they were removed; no_claim=the router's own swap of the page
+// protects=a page the router brings in at its end shows its column cut from its first frame; fails_when=the new page's
+// column stays uncut until the reader scrolls, or the listeners still judge after they were removed; no_claim=the
+// router's own swap of the page
 test('judges the boxes of a page the router brings in, and nothing more once the listeners are removed', () => {
   // Arrange
+  topBar()
   const stop = installStuckContents(window)
-  const { box: broughtIn, moveTo } = stuckBox(
-    'aside',
-    { attribute: 'data-blume-toc' },
-    64,
-  )
-  moveTo(-111)
+  const { column, moveTo } = blumesColumn()
+  moveTo(8)
 
   // Act
   document.dispatchEvent(new Event('astro:page-load'))
-  const onArrival = broughtIn.getAttribute('data-stuck-contents')
+  const onArrival = column.style.getPropertyValue('--stuck-cut')
   stop()
   moveTo(64)
   document.dispatchEvent(new Event('astro:page-load'))
 
   // Assert
-  expect([onArrival, broughtIn.getAttribute('data-stuck-contents')]).toEqual([
-    'gone',
-    'gone',
+  expect([onArrival, column.style.getPropertyValue('--stuck-cut')]).toEqual([
+    '56px',
+    '56px',
   ])
+})
+
+// protects=a link of a column that takes the focus partly behind the bar is brought into view, where Firefox leaves it
+// (About at 1280x700: at 62px under a bar of 0..64px, cut and its focus unseen); fails_when=such a link is left where it
+// is, or a link already in view is scrolled to; no_claim=where the browser puts it, which the page's scroll padding says
+test('brings a column’s link that takes the focus partly behind the bar into view, and leaves one in view where it is', async () => {
+  // Arrange
+  topBar()
+  const { links, moveTo } = blumesColumn()
+  const stop = installStuckContents(window)
+  onTestFinished(stop)
+  const scrolled: string[] = []
+  // Each link notes it when it is scrolled to, which happy-dom does not do
+  for (const link of links) {
+    link.scrollIntoView = vi.fn(() => {
+      scrolled.push(link.textContent ?? '')
+    })
+  }
+  moveTo(14)
+
+  // Act
+  links[0]?.focus()
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+  links[2]?.focus()
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect(scrolled).toEqual(['first'])
 })

@@ -42,13 +42,13 @@ const WINDOWS_OF_BLUMES_COLUMN = [
     width: 1280,
     height: 720,
     atTheStart: 'whole under the top bar',
-    atTheEnd: /^(whole under the top bar|gone)$/u,
+    atTheEnd: /^(whole under the top bar|cut at the bar’s foot)$/u,
   },
   {
     width: 1280,
     height: 900,
     atTheStart: 'whole under the top bar',
-    atTheEnd: /^(whole under the top bar|gone)$/u,
+    atTheEnd: /^(whole under the top bar|cut at the bar’s foot)$/u,
   },
 ] as const
 
@@ -85,6 +85,10 @@ interface ColumnReading {
   readonly isDrawn: boolean
   /** Whether the column is hidden (`visibility: hidden`). */
   readonly isHidden: boolean
+  /** How much of the column is cut from its top at the bar's foot (`clip-path: inset(…)`), in px. */
+  readonly cut: number
+  /** Whether a link of the column is drawn in part, cut through by the cut's edge. */
+  readonly isALinkCut: boolean
   /** The column's top and bottom, in px from the top of the window. */
   readonly top: number
   readonly bottom: number
@@ -95,42 +99,47 @@ interface ColumnReading {
 }
 
 /**
- * Says what a hidden column is: gone, when the end of its container has pushed it up from the place it sticks to, or a
- * fault, when it is hidden in its place, where it would stand whole.
+ * Says what a hidden column is: a fault wherever it stands, since a hidden column takes its links out of the Tab order and
+ * a focus on one of them falls to the page's body (#1065, the third look's `v1-mi-900`).
  *
  * @param reading - Where the column stands.
- * @returns "gone", or where the hidden column stands.
+ * @returns Where the hidden column stands.
  */
 function hiddenColumnVerdict(reading: ColumnReading): string {
-  // A box more than a pixel above its place has been pushed up; a scroll can leave a fraction of one
-  if (reading.top < reading.stuckTop - 1) {
-    return 'gone'
-  }
-  return `hidden in its place: the column at ${String(Math.round(reading.top))}px, its place at ${String(reading.stuckTop)}px`
+  return `hidden, its links out of the Tab order: the column at ${String(Math.round(reading.top))}px, its place at ${String(reading.stuckTop)}px`
 }
 
 /**
- * Says what a shown column is: whole under the top bar, or with a part behind it, which a reader sees through the bar's
- * glass and cannot press.
+ * Says what a shown column is: whole under the top bar; cut at the bar's foot, line by line, while the end of its
+ * container pushes it up (nothing of it drawn above the bar's foot, no link drawn in part); or with a part behind the bar,
+ * which a reader sees through the bar's glass and cannot press.
  *
  * @param reading - Where the column stands.
- * @returns "whole under the top bar", or where the column and the bar stand.
+ * @returns "whole under the top bar", "cut at the bar’s foot", or where the column and the bar stand.
  */
 function shownColumnVerdict(reading: ColumnReading): string {
+  const drawnTop = reading.top + reading.cut
   // A column that starts at the bar's foot or below it stands whole under the bar
-  if (reading.top >= reading.barFoot - 0.5) {
+  if (reading.cut < 0.5 && reading.top >= reading.barFoot - 0.5) {
     return 'whole under the top bar'
   }
-  return `part behind the top bar: the column at ${String(Math.round(reading.top))}..${String(Math.round(reading.bottom))}px, the bar to ${String(Math.round(reading.barFoot))}px`
+  // A column whose drawn part starts at the bar's foot or below it, or that is cut whole, shows nothing behind the bar
+  if (
+    (drawnTop >= reading.barFoot - 0.5 || drawnTop >= reading.bottom - 0.5) &&
+    !reading.isALinkCut
+  ) {
+    return 'cut at the bar’s foot'
+  }
+  return `part behind the top bar: the column at ${String(Math.round(reading.top))}..${String(Math.round(reading.bottom))}px, drawn from ${String(Math.round(drawnTop))}px, the bar to ${String(Math.round(reading.barFoot))}px`
 }
 
 /**
- * Says where a column "On this page" stands against the top bar: not drawn at this width, whole under the bar, gone
- * (hidden while pushed up from its place), or a fault (a part behind the bar, or hidden in its place).
+ * Says where a column "On this page" stands against the top bar: not drawn at this width, whole under the bar, cut at
+ * the bar's foot while pushed up from its place, or a fault (a part behind the bar, a link drawn in part, or hidden).
  *
  * @param page - The page.
  * @param column - The column's selector.
- * @returns "not drawn", "whole under the top bar", "gone", or what is wrong.
+ * @returns "not drawn", "whole under the top bar", "cut at the bar’s foot", or what is wrong.
  */
 async function columnAgainstTheTopBar(
   page: Page,
@@ -145,9 +154,26 @@ async function columnAgainstTheTopBar(
     .evaluate((box, foot): ColumnReading => {
       const place = box.getBoundingClientRect()
       const style = getComputedStyle(box)
+      const cut = style.clipPath.startsWith('inset(')
+        ? Number.parseFloat(style.clipPath.slice('inset('.length))
+        : 0
+      const drawnTop = place.top + cut
+      const isALinkCut = [...box.querySelectorAll('a[href], button')].some(
+        (link) => {
+          const linkPlace = link.getBoundingClientRect()
+          return (
+            linkPlace.height > 0 &&
+            linkPlace.top < drawnTop - 0.5 &&
+            linkPlace.bottom > drawnTop + 0.5 &&
+            drawnTop < place.bottom - 0.5
+          )
+        },
+      )
       return {
         isDrawn: place.height > 0,
         isHidden: style.visibility === 'hidden',
+        cut,
+        isALinkCut,
         top: place.top,
         bottom: place.bottom,
         stuckTop: Number.parseFloat(style.top),
@@ -184,14 +210,14 @@ for (const address of DECISION_ADDRESSES) {
     // first links under the glass while the reader was at Read and Used for); fails_when=the column's sticky box rides
     // up with the end of the reading part and stops part behind the bar, or is hidden where it stands in its place;
     // no_claim=the phone's row, which scrollspy-row-at-the-end.spec.ts reads
-    test(`at the page’s end the column “On this page” is gone whole, never part behind the top bar: ${address} at ${String(width)}x${String(height)} (#981)`, async ({
+    test(`at the page’s end the column “On this page” is cut at the bar’s foot, never part behind the top bar and never hidden: ${address} at ${String(width)}x${String(height)} (#981, #1065)`, async ({
       page,
     }) => {
       // Arrange
       await page.setViewportSize({ width, height })
       await page.goto(address)
       await waitForArrivalToEnd(page)
-      // The column is drawn beside the article, so that "gone" at the end is the column's own answer
+      // The column is drawn beside the article, so that its cut at the end is the column's own answer
       await expect(page.locator(DECISION_COLUMN)).toBeVisible()
 
       // Act
@@ -199,10 +225,10 @@ for (const address of DECISION_ADDRESSES) {
       await expect.poll(async () => isAtThePageEnd(page)).toBe(true)
 
       // Assert
-      // The column is gone once the scroll has ended and its fade with it; part behind the bar it never settles
+      // The column is cut at the bar's foot once the scroll has ended; part behind the bar it never settles
       await expect
         .poll(async () => columnAgainstTheTopBar(page, DECISION_COLUMN))
-        .toBe('gone')
+        .toBe('cut at the bar’s foot')
     })
   }
 }
@@ -235,9 +261,11 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       .toBe('whole under the top bar')
     const inTheArticle = await columnAgainstTheTopBar(page, DECISION_COLUMN)
     await page.keyboard.press('End')
+    // The column is read once the page stands at its end: a scroll still on its way moves it a frame before its cut
+    await expect.poll(async () => isAtThePageEnd(page)).toBe(true)
     await expect
       .poll(async () => columnAgainstTheTopBar(page, DECISION_COLUMN))
-      .toBe('gone')
+      .toBe('cut at the bar’s foot')
     await page.evaluate((top) => {
       scrollTo({ top: top + 400, behavior: 'instant' })
     }, readingTop)
@@ -282,7 +310,7 @@ for (const address of PAGES_WITH_BLUMES_COLUMN) {
     // under a bar of 0..64px in the three engines, its title and first links faint through the glass); fails_when=the
     // aside rides up with the end of the grid it sticks in and stops part behind the bar, or is hidden where it stands
     // in its place; no_claim=the disclosure below 1280px, which does not stick, and the page tree (#991)
-    test(`at the page’s end Blume’s column “On this page” stands whole under the top bar or is gone whole, never part behind it: ${address} at ${String(width)}x${String(height)} (#1011)`, async ({
+    test(`at the page’s end Blume’s column “On this page” stands whole under the top bar or is cut at its foot, never part behind it and never hidden: ${address} at ${String(width)}x${String(height)} (#1011, #1065)`, async ({
       page,
     }) => {
       // Arrange
@@ -299,7 +327,7 @@ for (const address of PAGES_WITH_BLUMES_COLUMN) {
       await expect.poll(async () => isAtThePageEnd(page)).toBe(true)
 
       // Assert
-      // Once the scroll and the fade have ended the column is whole or gone; part behind the bar it never settles
+      // Once the scroll has ended the column is whole or cut at the bar's foot; part behind the bar it never settles
       await expect
         .poll(async () => columnAgainstTheTopBar(page, BLUMES_COLUMN))
         .toMatch(atTheEnd)
@@ -313,7 +341,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   // protects=Blume's column stays in view while the reader reads, and comes back whole when the reader goes up from the
   // page's end (#1011); fails_when=the column is hidden while it stands in its place, or stays hidden once the reader has
   // gone back into the page; no_claim=which link the column marks, which is Blume's own
-  test(`Blume’s column “On this page” stands whole under the top bar while the reader reads About, is gone at its end and whole again back in the page: motion ${reducedMotion} (#1011)`, async ({
+  test(`Blume’s column “On this page” stands whole under the top bar while the reader reads About, is cut at the bar’s foot at its end and whole again back in the page: motion ${reducedMotion} (#1011, #1065)`, async ({
     page,
   }) => {
     // Arrange
@@ -331,9 +359,11 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       .toBe('whole under the top bar')
     const inThePage = await columnAgainstTheTopBar(page, BLUMES_COLUMN)
     await page.keyboard.press('End')
+    // The column is read once the page stands at its end: a scroll still on its way moves it a frame before its cut
+    await expect.poll(async () => isAtThePageEnd(page)).toBe(true)
     await expect
       .poll(async () => columnAgainstTheTopBar(page, BLUMES_COLUMN))
-      .toBe('gone')
+      .toBe('cut at the bar’s foot')
     const atTheEnd = await columnAgainstTheTopBar(page, BLUMES_COLUMN)
     await page.evaluate(() => {
       scrollTo({ top: 400, behavior: 'instant' })
@@ -346,7 +376,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     // Assert
     expect([inThePage, atTheEnd, backInThePage]).toEqual([
       'whole under the top bar',
-      'gone',
+      'cut at the bar’s foot',
       'whole under the top bar',
     ])
   })

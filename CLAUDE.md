@@ -528,9 +528,10 @@ What the agents take from it:
   the content uses (`EntryPage`, `DecisionPage`, `HomePage`, `AtlasAreas`, `AreaEntries`,
   `LicenceLinks`, `GalleryRows`, `PickRows`, `PickPage`). A file under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
 - `components/`: the site's chrome. `SiteHeader.astro` is the top bar, and its script installs what every page shares, the
-  picture of a long page that leaves among it (`leaving-parts.ts`, #900), and the rule that keeps each list of the page's
-  own parts stuck under the bar (Blume's column "On this page", the decision page's column and band) whole or gone whole
-  at the page's end (`stuck-contents.ts`, `DESIGN.md` "The frame", #1011). `MobileNav.astro` is the full-screen menu below
+  picture of a long page that leaves among it (`leaving-parts.ts`, #900), and the rule that keeps every box stuck under
+  the bar from being drawn behind it at the page's end: a row of links (the section track, the decision page's band)
+  holds whole at the bar's foot, a column (Blume's column "On this page", the page tree, the decision page's column) is
+  cut at the bar's foot line by line, nothing hidden (`stuck-contents.ts`, `DESIGN.md` "The frame", #1065, #1067). `MobileNav.astro` is the full-screen menu below
   64rem, the width at which Blume's drawer becomes the sidebar: use that width, never 1024px, for what goes with it.
   `SiteFooter.astro` is the footer of every page (columns of links, then the licence line; `footer-view.ts`; `DESIGN.md`,
   "The footer"). `SiteLayout.astro` is the shell of a page under `pages/`: Blume's `RootLayout` with the site's `Header`,

@@ -1,92 +1,364 @@
 /**
- * The boxes that stick under the top bar and list the page's own parts, saying where the reader is: Blume's column "On
- * this page" beside a documentation page (its aside, which also holds the page's actions), and the decision page's own
- * column beside its reading part and, below 64rem, the band of its row. Each sticks inside a container that ends before
- * the page does, above the site's footer.
+ * The boxes that stick under the top bar as a column of links beside the page's words: Blume's column "On this page"
+ * (its aside, which also holds the page's actions), the page tree (Blume's sidebar from 64rem) and the decision page's
+ * column. Each sticks inside a container that ends before the page does, above the site's footer.
  */
-const STUCK_CONTENTS =
-  '[data-blume-toc], .decision-contents, .decision-contents-row'
+const STUCK_COLUMNS =
+  '[data-blume-toc], [data-blume-nav-drawer], .decision-contents'
 
 /**
- * The mark of a stuck box once it has been judged: "gone" while the end of its container has pushed it up from its place,
- * "whole" while it stands in its place. `theme.css` draws it. The name is the module's own, so that no other part of a
- * page that carries a mark of its state (an exhibition's piece, a part of the home page) is hidden by its rule.
+ * The boxes that stick under the top bar as one row of links: the section track ("Section track") of an exhibition and
+ * of a system, and the decision page's band below 64rem, which is a section track too.
  */
-const STUCK_MARK = 'data-stuck-contents'
+const STUCK_ROWS = '.section-nav'
+
+/** What a box's lines are: its links and controls, and its lines of words. Each is drawn whole or not at all. */
+const BOX_LINES = 'a, button, summary, p, h2, h3, h4'
+
+/** The top bar, whose foot is the line that no stuck box is drawn above. */
+const TOP_BAR = '.site-header'
+
+/**
+ * The mark of a box cut at the bar's foot, with the length cut from its top in `--stuck-cut`. `theme.css` draws it. The
+ * name is the module's own, so that no other part of a page is cut by its rule.
+ */
+const CUT_MARK = 'data-stuck-cut'
+
+/**
+ * The mark of a row's container that is given room at its end, the length in `--stuck-room`. `theme.css` lays it out.
+ */
+const ROOM_MARK = 'data-stuck-room'
 
 /** The router's event once a page is in place, the first load included. */
 const PAGE_LOAD_EVENT = 'astro:page-load'
 
-/** How far above its place a box may stand and still count as there: a scroll can leave a fraction of a pixel. */
+/** How far a box may stand off a line and still count as on it: a scroll can leave a fraction of a pixel. */
 const PLACE_TOLERANCE_PX = 1
 
-/**
- * Says whether a stuck box stands above the place it sticks to: the box sticks inside a container, and where the page's
- * foot under that container is taller than the window below the box, the container's end comes up into the box's place
- * before the page ends and pushes it up behind the top bar. On a phone the decision page's band stood at 10..84px under a
- * bar of 0..64px, its pills faint through the glass and, in WebKit, deaf to a tap (#883); at 1280px the decision page's
- * column stood at -93px (#981), and Blume's column at -111px on About and -71px on For agents (#1011), their titles and
- * first links under the glass.
- *
- * {@link showStuckContentsWholeOrNone} calls it for each box it judges.
- *
- * @param boxTop - The box's top, in px from the top of the window.
- * @param stuckTop - The top the box sticks to: the foot of the top bar for Blume's column and the band, 24px under it for
- * the decision page's column.
- * @returns Whether the box stands higher than its place, by more than the fraction of a pixel a scroll can leave.
- *
- * @example
- * ```ts
- * isPushedUp(10, 64) // => true
- * isPushedUp(64, 64) // => false
- * isPushedUp(900, 88) // => false: the box still stands in the page's flow, below its place
- * ```
- */
-export function isPushedUp(boxTop: number, stuckTop: number): boolean {
-  return boxTop < stuckTop - PLACE_TOLERANCE_PX
+/** Where a box or one of its lines stands, in px from the top of the window. */
+interface LineBox {
+  readonly top: number
+  readonly bottom: number
+}
+
+/** The focused line of a box, and how far its focus ring reaches above it, in px. */
+interface FocusedLine extends LineBox {
+  readonly ring: number
+}
+
+/** Where a row of links and its container stand, in px, which {@link roomOf} reads. */
+interface RowAtTheEnd {
+  /** The foot of the top bar, from the top of the window. */
+  readonly barFoot: number
+  /** The row's own height. */
+  readonly rowHeight: number
+  /** The row's margin under it, which its sticky box keeps inside the container too. */
+  readonly rowMarginBottom: number
+  /** Where the container's content ends now, from the top of the window, with the room it has been given. */
+  readonly containerContentBottom: number
+  /** The room the container has been given so far. */
+  readonly currentRoom: number
+  /** How much farther the page scrolls before its end. */
+  readonly scrollToEnd: number
 }
 
 /**
- * Marks each stuck box of the page's contents gone while the end of its container pushes it up from its place under the
- * top bar, and in its place again once it stands whole there: a box part behind the bar showed its links through the
- * bar's glass and took no press there. A box that is not drawn at the window's width keeps its mark.
+ * Works out how much of a column to cut from its top at the bar's foot: the end of its container pushes it up behind the
+ * bar at the page's end, where its links showed faint through the bar's glass and took no press there (#883, #981,
+ * #1011). The cut ends at the bar's foot, or at the foot of a line that the bar's foot crosses, so that no line is drawn
+ * in part; a box with no line left under the cut is cut whole. The focused line's ring is never cut.
  *
- * {@link installStuckContents} calls it once a frame while the page scrolls, when the window changes size and when the
- * router brings a page.
+ * {@link cutStuckBoxes} calls it for each box it judges, once a frame while the page scrolls.
  *
- * @param browserWindow - The window whose page holds the boxes.
+ * @param box - Where the box stands.
+ * @param lines - Where each of its lines stands; a line with no height is left out by the caller.
+ * @param barFoot - The foot of the top bar.
+ * @param focused - The box's focused line, when the focus is in the box, or `null`.
+ * @returns The length to cut from the box's top, in px: 0 for a box in its place, the box's height for one cut whole.
  *
  * @example
  * ```ts
- * showStuckContentsWholeOrNone(window) // Blume's column at -191px under a bar of 0..64px => data-stuck-contents="gone"
+ * cutOf({ top: 64, bottom: 531 }, lines, 64, null) // => 0: the column stands in its place
+ * cutOf({ top: -191, bottom: 276 }, [{ top: 154, bottom: 186 }], 64, null) // => 255: cut at the bar's foot
+ * cutOf({ top: 0, bottom: 300 }, [{ top: 40, bottom: 72 }, { top: 72, bottom: 104 }], 64, null) // => 72
  * ```
  */
-export function showStuckContentsWholeOrNone(browserWindow: Window): void {
-  // Each stuck list the page holds, of which a width may leave some undrawn
-  for (const box of browserWindow.document.querySelectorAll(STUCK_CONTENTS)) {
-    // A box that is not drawn at this width stands nowhere
-    if (box.getClientRects().length === 0) {
+export function cutOf(
+  box: LineBox,
+  lines: readonly LineBox[],
+  barFoot: number,
+  focused: FocusedLine | null,
+): number {
+  const height = box.bottom - box.top
+  // A box at the bar's foot or below it is drawn whole
+  if (box.top >= barFoot - PLACE_TOLERANCE_PX) {
+    return 0
+  }
+  // A line that the bar's foot crosses is cut whole, so the cut goes down to its foot
+  const edge = Math.max(
+    barFoot,
+    ...lines
+      .filter((line) => line.top < barFoot && line.bottom > barFoot)
+      .map((line) => line.bottom),
+  )
+  const isAnyLineLeft = lines.some(
+    (line) => line.top >= edge - PLACE_TOLERANCE_PX,
+  )
+  // A box whose every line is cut is cut whole: no strip of its ground stays under the bar
+  if (!isAnyLineLeft) {
+    return height
+  }
+  // The focused line keeps its ring, which reaches above it into the line before
+  const ringEdge =
+    focused !== null && focused.top >= barFoot
+      ? Math.max(barFoot, focused.top - focused.ring)
+      : edge
+  return Math.min(height, Math.min(edge, ringEdge) - box.top)
+}
+
+/**
+ * Works out the room a row of links lacks at the end of its container, so that at the page's end the row holds whole at
+ * the bar's foot while the page's foot passes under it: the end of its container pushed the section track up behind the
+ * bar at an exhibition's and a system's end in a window 720px high or less, its pills cut and a press on their tops
+ * opening a link of the bar (#1067, #1075). Measured at any place of the scroll: the container's content ends as much
+ * higher at the page's end as the page has still to scroll.
+ *
+ * {@link giveRowsTheirRoom} calls it for each row that sticks, when a page arrives, when the window changes size and once
+ * a frame while the page scrolls.
+ *
+ * @param row - Where the row and its container stand, and the room given so far.
+ * @returns The room to give the container, in px: 0 for a row that stands whole at the page's end without any.
+ *
+ * @example
+ * ```ts
+ * // An exhibition at 1280x720: its container's content ends at 94px at the page's end, under a bar of 0..64px
+ * roomOf({ barFoot: 64, rowHeight: 54, rowMarginBottom: 0, containerContentBottom: 394, currentRoom: 0, scrollToEnd: 300 }) // => 24
+ * roomOf({ barFoot: 64, rowHeight: 54, rowMarginBottom: 0, containerContentBottom: 900, currentRoom: 0, scrollToEnd: 300 }) // => 0
+ * ```
+ */
+export function roomOf(row: RowAtTheEnd): number {
+  const contentBottomAtTheEnd =
+    row.containerContentBottom - row.currentRoom - row.scrollToEnd
+  const lacking =
+    row.barFoot + row.rowHeight + row.rowMarginBottom - contentBottomAtTheEnd
+  return Math.max(0, lacking)
+}
+
+/**
+ * Reads the line of the top bar's foot, which no stuck box is drawn above.
+ *
+ * @param page - The page.
+ * @returns The bar's foot, in px from the top of the window; 0 on a page with no bar.
+ */
+function barFootOf(page: Document): number {
+  return page.querySelector(TOP_BAR)?.getBoundingClientRect().bottom ?? 0
+}
+
+/**
+ * Says whether a box sticks at the window's width: it is drawn and its position is sticky (a track is static below
+ * 40rem, the band is not drawn from 64rem).
+ *
+ * @param browserWindow - The window whose page holds the box.
+ * @param box - The box.
+ * @returns Whether the box is drawn and sticks.
+ */
+function sticks(browserWindow: Window, box: Element): boolean {
+  return (
+    box.getClientRects().length > 0 &&
+    browserWindow.getComputedStyle(box).position === 'sticky'
+  )
+}
+
+/**
+ * Reads where a box's focused line stands and how far its focus ring reaches above it (the outline and its offset).
+ *
+ * @param browserWindow - The window whose page holds the box.
+ * @param box - The box.
+ * @returns The focused line, or `null` when the focus is not in the box.
+ */
+function focusedLineOf(
+  browserWindow: Window,
+  box: Element,
+): FocusedLine | null {
+  const focused = browserWindow.document.activeElement
+  // Only a focus inside the box has a ring that the box could cut
+  if (focused === null || !box.contains(focused) || focused === box) {
+    return null
+  }
+  const place = focused.getBoundingClientRect()
+  const style = browserWindow.getComputedStyle(focused)
+  const ring =
+    (Number.parseFloat(style.outlineWidth) || 0) +
+    Math.max(0, Number.parseFloat(style.outlineOffset) || 0)
+  return { top: place.top, bottom: place.bottom, ring }
+}
+
+/**
+ * Gives each row of links that sticks the room its container lacks at its end, and takes it back from a row that no
+ * longer sticks. The room is padding at the foot of the container's last child, taken back by the container's negative
+ * margin (`theme.css`), so that nothing on the page moves and the browser's own sticky positioning holds the row, in the
+ * frame of the scroll.
+ *
+ * {@link judgeStuckBoxes} calls it before it cuts the boxes.
+ *
+ * @param browserWindow - The window whose page holds the rows.
+ * @returns Whether a container's room changed, which moves the rows: the boxes are judged once more in the next frame.
+ */
+function giveRowsTheirRoom(browserWindow: Window): boolean {
+  const page = browserWindow.document
+  const barFoot = barFootOf(page)
+  const scrollToEnd = Math.max(
+    0,
+    page.documentElement.scrollHeight -
+      browserWindow.innerHeight -
+      browserWindow.scrollY,
+  )
+  let hasChanged = false
+  // Each row of links the page holds, of which a width may leave some static or undrawn
+  for (const row of page.querySelectorAll<HTMLElement>(STUCK_ROWS)) {
+    const container = row.parentElement
+    // A row that is its container's last part could only be given room inside itself, which would make it taller
+    if (container === null || container.lastElementChild === row) {
       continue
     }
-    const isGone = isPushedUp(
-      box.getBoundingClientRect().top,
-      Number.parseFloat(browserWindow.getComputedStyle(box).top),
-    )
-    const mark = isGone ? 'gone' : 'whole'
-    // Only a change is written, so that a frame that moves nothing writes nothing
-    if (box.getAttribute(STUCK_MARK) !== mark) {
-      box.setAttribute(STUCK_MARK, mark)
+    const currentRoom =
+      Number.parseFloat(container.style.getPropertyValue('--stuck-room')) || 0
+    const containerStyle = browserWindow.getComputedStyle(container)
+    const room = sticks(browserWindow, row)
+      ? roomOf({
+          barFoot,
+          rowHeight: row.getBoundingClientRect().height,
+          rowMarginBottom:
+            Number.parseFloat(
+              browserWindow.getComputedStyle(row).marginBottom,
+            ) || 0,
+          containerContentBottom:
+            container.getBoundingClientRect().bottom -
+            (Number.parseFloat(containerStyle.paddingBottom) || 0) -
+            (Number.parseFloat(containerStyle.borderBottomWidth) || 0),
+          currentRoom,
+          scrollToEnd,
+        })
+      : 0
+    // Only a change is written, so that a frame that moves nothing lays nothing out again
+    if (Math.abs(room - currentRoom) < PLACE_TOLERANCE_PX / 2) {
+      continue
+    }
+    hasChanged = true
+    // A container with no room lacking keeps neither the mark nor the length
+    if (room === 0) {
+      container.removeAttribute(ROOM_MARK)
+      container.style.removeProperty('--stuck-room')
+      continue
+    }
+    container.setAttribute(ROOM_MARK, '')
+    container.style.setProperty('--stuck-room', `${String(room)}px`)
+  }
+  return hasChanged
+}
+
+/**
+ * Cuts each box that sticks under the bar at the bar's foot while the end of its container pushes it up behind the bar,
+ * line by line ({@link cutOf}), and draws it whole again once it stands under the bar. A box that is not drawn, or does
+ * not stick, at the window's width is left uncut.
+ *
+ * {@link judgeStuckBoxes} calls it after it has given the rows their room.
+ *
+ * @param browserWindow - The window whose page holds the boxes.
+ */
+function cutStuckBoxes(browserWindow: Window): void {
+  const page = browserWindow.document
+  const barFoot = barFootOf(page)
+  // Every box is read first and written after, so that no write makes the next read lay the page out again
+  const cuts = [
+    ...page.querySelectorAll<HTMLElement>(`${STUCK_COLUMNS}, ${STUCK_ROWS}`),
+  ].map((box) => {
+    const place = box.getBoundingClientRect()
+    const isPushedUp =
+      sticks(browserWindow, box) && place.top < barFoot - PLACE_TOLERANCE_PX
+    // Only a box pushed up behind the bar has lines to read: a row held at the bar's foot never is, once it has its room
+    return {
+      box,
+      cut: isPushedUp
+        ? cutOf(
+            place,
+            [...box.querySelectorAll(BOX_LINES)]
+              .map((line) => line.getBoundingClientRect())
+              .filter((line) => line.height > 0),
+            barFoot,
+            focusedLineOf(browserWindow, box),
+          )
+        : 0,
+    }
+  })
+  // Each box's cut, where it changed
+  for (const { box, cut } of cuts) {
+    const next = `${String(cut)}px`
+    // Only a change is written, so that a frame that moves nothing draws nothing again
+    if (cut === 0 && box.hasAttribute(CUT_MARK)) {
+      box.removeAttribute(CUT_MARK)
+      box.style.removeProperty('--stuck-cut')
+    } else if (cut > 0 && box.style.getPropertyValue('--stuck-cut') !== next) {
+      box.setAttribute(CUT_MARK, '')
+      box.style.setProperty('--stuck-cut', next)
     }
   }
 }
 
 /**
- * Keeps every stuck list of the page's own parts whole under the top bar or gone whole, never part behind it
- * (`DESIGN.md`, "The frame"): each frame the page scrolls, each change of the window's size and each page the router
- * brings in, the boxes are judged once ({@link showStuckContentsWholeOrNone}). No observer of the page's sizes runs: a
- * decision page holds the stage, whose frame Firefox lays out unstyled before each turn of one (`DESIGN.md`, "No observer
- * of the page's sizes runs while the stage's frame loads its specimen page"), and no page with a stuck list grows or
- * shrinks near its end with no scroll.
+ * Judges every box that sticks under the top bar once: gives the rows their room, then cuts what a container's end pushes
+ * behind the bar.
+ *
+ * {@link installStuckContents} calls it once a frame while the page scrolls, when the window changes size, when the
+ * focus moves and when the router brings a page.
+ *
+ * @param browserWindow - The window whose page holds the boxes.
+ * @returns Whether a row's room changed, so that the boxes are to be judged once more in the next frame.
+ */
+function judgeStuckBoxes(browserWindow: Window): boolean {
+  const hasRoomChanged = giveRowsTheirRoom(browserWindow)
+  cutStuckBoxes(browserWindow)
+  return hasRoomChanged
+}
+
+/**
+ * Brings the focused line of a stuck box into view when it stands partly behind the bar: Firefox leaves a link that lies
+ * inside the window where it is when the keyboard reaches it, so that a link at 62px under a bar of 0..64px was cut and
+ * the focus on it unseen (About at 1280x700), and its `nearest` takes such a link for one in view. The line is brought to
+ * the top of the window, which the page's scroll padding (the bar and 8px) keeps clear.
+ *
+ * {@link installStuckContents} calls it in the frame after the focus moves.
+ *
+ * @param browserWindow - The window whose page holds the boxes.
+ */
+function revealFocusedLine(browserWindow: Window): void {
+  const page = browserWindow.document
+  const focused = page.activeElement
+  // Only a line of a stuck box is brought into view: any other focus is the browser's own to place
+  if (
+    focused === null ||
+    focused.closest(`${STUCK_COLUMNS}, ${STUCK_ROWS}`) === null
+  ) {
+    return
+  }
+  // A line that stands at the bar's foot or below it is in view already
+  if (
+    focused.getBoundingClientRect().top >=
+    barFootOf(page) - PLACE_TOLERANCE_PX
+  ) {
+    return
+  }
+  focused.scrollIntoView({ block: 'start' })
+}
+
+/**
+ * Keeps every box that sticks under the top bar from being drawn behind it (`DESIGN.md`, "The frame"): a row of links
+ * holds whole at the bar's foot to the page's end, and a column is cut line by line at the bar's foot while the end of
+ * its container pushes it up. Nothing is hidden, so every link keeps its place in the Tab order and the focus is never
+ * lost. Each frame the page scrolls, each change of the window's size, each move of the focus and each page the router
+ * brings in, the boxes are judged once ({@link judgeStuckBoxes}). No observer of the page's sizes runs: a decision page
+ * holds the stage, whose frame Firefox lays out unstyled before each turn of one (`DESIGN.md`, "No observer of the
+ * page's sizes runs while the stage's frame loads its specimen page").
  *
  * `SiteHeader.astro`'s script runs it once, on the first page: the listeners on the window and the document hear every
  * page the router brings in after it.
@@ -103,14 +375,17 @@ export function installStuckContents(browserWindow: Window): () => void {
   const listeners = new AbortController()
   let isJudgeAsked = false
   const judgeInTheNextFrame = (): void => {
-    // One judgment a frame, however many scroll events the frame brings
+    // One judgment a frame, however many events the frame brings
     if (isJudgeAsked) {
       return
     }
     isJudgeAsked = true
     browserWindow.requestAnimationFrame(() => {
       isJudgeAsked = false
-      showStuckContentsWholeOrNone(browserWindow)
+      // A row's new room moves it: its cut is judged again where it then stands
+      if (judgeStuckBoxes(browserWindow)) {
+        judgeInTheNextFrame()
+      }
     })
   }
   // A scroll moves the boxes, and a change of size moves them and draws or hides them
@@ -121,13 +396,30 @@ export function installStuckContents(browserWindow: Window): () => void {
     })
   }
   browserWindow.document.addEventListener(
-    PAGE_LOAD_EVENT,
+    'focusin',
     () => {
-      showStuckContentsWholeOrNone(browserWindow)
+      // The focused line keeps its ring, and comes into view in the frame after the browser has placed it
+      judgeInTheNextFrame()
+      browserWindow.requestAnimationFrame(() => {
+        revealFocusedLine(browserWindow)
+      })
     },
     { signal: listeners.signal },
   )
-  showStuckContentsWholeOrNone(browserWindow)
+  browserWindow.document.addEventListener(
+    PAGE_LOAD_EVENT,
+    () => {
+      // A page the router brings in is judged at once, and again where its rows' room has moved them
+      if (judgeStuckBoxes(browserWindow)) {
+        judgeInTheNextFrame()
+      }
+    },
+    { signal: listeners.signal },
+  )
+  // The first page is judged at once, and again where its rows' room has moved them
+  if (judgeStuckBoxes(browserWindow)) {
+    judgeInTheNextFrame()
+  }
   return (): void => {
     listeners.abort()
   }
