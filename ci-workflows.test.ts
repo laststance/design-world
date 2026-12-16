@@ -3160,6 +3160,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@desktop',
       '@desktop',
       '@desktop',
+      '@desktop',
+      '@desktop',
       '@chromium',
     ],
     'buttons-specimens.spec.ts': Array.from({ length: 2 }, () => '@chromium'),

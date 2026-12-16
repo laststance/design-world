@@ -1062,6 +1062,171 @@ for (const { label, options } of [
   )
 }
 
+// protects=a reader who presses Delete twice in a row in the toolbar swap, the smart select or the sticky header, and is asked before the packs go (#1104); fails_when=a second press at the left edge, the centre or the right edge of where Delete stood confirms the delete or answers nothing, at 342, 390, 768 or 1280 px; no_claim=the floating bar, which the tests of its cross read, and a finger, whose controls are as wide as a mouse's
+test.describe(
+  'the second press where Delete stood in a row or a header, with a mouse',
+  { tag: '@desktop' },
+  () => {
+    // A phone's stage and a phone, where the actions take a line of their own or are icons, and a tablet and a laptop, where they show their words
+    for (const width of [342, 390, 768, 1280]) {
+      // The three variants whose row or header asks in place of its actions
+      for (const variant of [
+        'toolbar-swap',
+        'smart-select',
+        'sticky-header',
+      ] as const) {
+        test(`${variant} at ${String(width)} px: a second press at either edge or the centre of where Delete stood answers Cancel (#1104)`, async ({
+          page,
+        }) => {
+          // Arrange
+          await page.setViewportSize({ width, height: 900 })
+          await openSpecimen(page, variant)
+          // The first three packs, none of them locked
+          for (const name of ['Aster ledger', 'Birch notes', 'Cedar planner']) {
+            await page.getByRole('checkbox', { name: `Select ${name}` }).click()
+          }
+          const deleteButton = page.getByRole('button', {
+            name: 'Delete 3 packs',
+          })
+          const whereDeleteStood = await pointsAcross(deleteButton)
+          const status = page.getByRole('status')
+          const answers: (string | null)[] = []
+
+          // Act
+          // Delete asks again before each second press: a pixel inside its left edge, at its centre, a pixel inside its right edge
+          for (const point of whereDeleteStood) {
+            await deleteButton.click()
+            await expect(
+              page.getByRole('button', { name: 'Cancel' }),
+            ).toBeFocused()
+            await page.mouse.click(point.x, point.y)
+            // React writes its answer to a press in the press's own event, so the line says it once the press is done
+            const answer = await status.textContent()
+            answers.push(answer)
+            // A press that took the packs away, or that answered nothing, leaves no Delete to ask again
+            if (answer !== 'Delete cancelled.') {
+              break
+            }
+          }
+
+          // Assert
+          expect(answers).toEqual([
+            'Delete cancelled.',
+            'Delete cancelled.',
+            'Delete cancelled.',
+          ])
+        })
+      }
+    }
+  },
+)
+
+/** Where the entry page and the floating bar's cross stand in the window, read once a frame has been drawn. */
+interface EntryPagePlace {
+  /** How far the entry page is scrolled, in CSS pixels. */
+  readonly scroll: number
+  /** The cross's box in the window, in whole CSS pixels: left, top, width and height. */
+  readonly cross: readonly number[]
+}
+
+/**
+ * Reads how far the entry page is scrolled and where the floating bar's cross stands in its stage, once the page has
+ * drawn two frames: WebKit brings a focused control into view a frame or more after the focus.
+ *
+ * @param page - The entry page, with the bar in its stage.
+ * @param cross - The floating bar's cross, in the stage's frame.
+ * @returns The scroll and the cross's box.
+ */
+async function entryPageAfterNextFrame(
+  page: Page,
+  cross: Locator,
+): Promise<EntryPagePlace> {
+  await page.evaluate(
+    async () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(resolve)
+        })
+      }),
+  )
+  const box = await boxOf(cross)
+  return {
+    scroll: await page.evaluate(() => window.scrollY),
+    cross: [box.x, box.y, box.width, box.height].map((length) =>
+      Math.round(length),
+    ),
+  }
+}
+
+// protects=a reader of the entry page who presses Delete in the floating bar of its stage and presses again where Delete stood (tlwp-dr-1); fails_when=the focus that Delete's question hands to Cancel scrolls the entry page, so that the bar and its cross move from under the pointer (WebKit scrolled it 35 to 38 px); no_claim=the specimen's own page, which no frame holds
+test.describe(
+  "the floating bar in the entry page's stage, with a mouse",
+  { tag: '@desktop' },
+  () => {
+    // A phone's stage and a phone, and a laptop whose window ends where the stage ends
+    for (const { width, height } of [
+      { width: 342, height: 800 },
+      { width: 390, height: 844 },
+      { width: 1280, height: 720 },
+    ]) {
+      test(`at ${String(width)} px a press on Delete leaves the entry page and the cross where they stood, and a second press where Delete stood answers Cancel (tlwp-dr-1)`, async ({
+        page,
+      }) => {
+        // Arrange
+        await page.setViewportSize({ width, height })
+        await page.goto(
+          '/atlas/components/bulk-action-bar?variant=bulk-action-bar--floating-bar',
+        )
+        const view = page.locator('.stage-view')
+        await expect(view).toHaveAttribute('data-phase', 'ready')
+        await page.getByRole('button', { name: 'Operate the specimen' }).click()
+        await expect(view).toHaveAttribute('data-entered', '')
+        const frame = page.frameLocator('iframe.stage-frame')
+        // The first three packs, none of them locked
+        for (const name of ['Aster ledger', 'Birch notes', 'Cedar planner']) {
+          await frame.getByRole('checkbox', { name: `Select ${name}` }).click()
+        }
+        const bar = frame.getByRole('region', {
+          name: 'Actions for the ticked packs',
+        })
+        await expect(bar).toBeVisible()
+        await bar.evaluate(async (region) => {
+          await Promise.all(
+            region.getAnimations().map(async (run) => run.finished),
+          )
+        })
+        const cross = frame.getByRole('button', { name: 'Clear selection' })
+        const deleteButton = frame.getByRole('button', {
+          name: 'Delete 3 packs',
+        })
+        // The mouse presses Delete where the reader sees it: a scroll of Playwright's before the press would bring it out
+        // of the band at the frame's foot that the specimen's scroll padding keeps, and hide the scroll the press makes
+        await expect(deleteButton).toBeInViewport({ ratio: 1 })
+        const deleteBox = await boxOf(deleteButton)
+        const centre = {
+          x: deleteBox.x + deleteBox.width / 2,
+          y: deleteBox.y + deleteBox.height / 2,
+        }
+        const before = await entryPageAfterNextFrame(page, cross)
+
+        // Act
+        await page.mouse.click(centre.x, centre.y)
+        await expect(
+          frame.getByRole('button', { name: 'Cancel' }),
+        ).toBeFocused()
+        const asking = await entryPageAfterNextFrame(page, cross)
+        await page.mouse.click(centre.x, centre.y)
+        // React writes its answer to a press in the press's own event, so the line says it once the press is done
+        const answer = await frame.getByRole('status').textContent()
+
+        // Assert
+        expect(asking).toEqual(before)
+        expect(answer).toBe('Delete cancelled.')
+      })
+    }
+  },
+)
+
 test.describe('the parcel list bar', { tag: '@desktop' }, () => {
   test.use({ viewport: { width: 1280, height: 900 } })
 
