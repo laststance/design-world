@@ -1790,6 +1790,63 @@ test(
   },
 )
 
+/**
+ * Reads what the later step of the stage's row of tabs says to a reader: its number and its name, or that it has gone
+ * once the row is at its end (a step that has gone stays in the page, hidden, with the last number it showed).
+ *
+ * The press test of the bulk action bar below reads it after each press.
+ *
+ * @param step - The later step, `[data-tab-step="after"]`.
+ * @returns The number and the name, as "3: Show 3 later variants", or "no step" while the step is hidden.
+ */
+async function whatTheLaterStepSays(step: Locator): Promise<string> {
+  // A step that has gone keeps its last number in the page, which no reader sees
+  if (!(await step.isVisible())) {
+    return 'no step'
+  }
+  return `${(await step.innerText()).trim()}: ${(await step.getAttribute('aria-label')) ?? ''}`
+}
+
+// protects=a press on the later step of the bulk action bar at 768px under a mouse takes the row to a tab that the
+// step's number counts, so that the number falls and the step goes at the row's end: 3, then 1, then no step (#1066,
+// #1117: a press that chose its tab by the 56px a revealed tab keeps left the step saying 3 after the press, as before
+// it); fails_when=the press stops choosing its tab by the step's own box (`stepReachOf(element)` in `useScrollingTabs`),
+// so that the number and the press mean different tabs; no_claim=where the row stops in px (it differs by a pixel
+// between the engines), the earlier step's press, and the ease of the scroll, which reduced motion leaves out
+test(
+  'a press on the later step of the bulk action bar at 768 px brings in a tab that its number counts: it says 3, then 1, and goes at the row’s end (#1066, #1117)',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/atlas/components/bulk-action-bar')
+    await expect(page.getByRole('tablist')).toHaveAttribute(
+      'data-more-after',
+      '',
+    )
+    const step = page.locator('[data-tab-step="after"]')
+    await expect(step).toBeVisible()
+    const saysNow = async (): Promise<string> => whatTheLaterStepSays(step)
+    // Before any press the step says what the #1066 test above reads
+    await expect.poll(saysNow).toBe('3: Show 3 later variants')
+
+    // Act
+    await step.click()
+
+    // Assert
+    // One tab is left out of sight: a press that chose its tab by 56px brought in a tab the step did not count
+    await expect.poll(saysNow).toBe('1: Show 1 later variant')
+
+    // Act
+    await step.click()
+
+    // Assert
+    // The row is at its end, with nothing past it, so the step goes
+    await expect.poll(saysNow).toBe('no step')
+  },
+)
+
 test('an address naming an unknown variant replaces the URL with the shown first variant while keeping clean entry URLs unchanged', async ({
   page,
 }) => {

@@ -1476,8 +1476,9 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   row (the browser moves that by itself) and for a pinch it is the page's, so that a reader is never held by the row.
   The steps ease in and out over `--dur-hint`, only under `prefers-reduced-motion: no-preference`; under
   reduced motion they are states. The fades follow the scroll itself, for every reader. `tests/site/stage.spec.ts` reads the number against the tabs, a wheel in the middle and
-  at the end, the keyboard through every page of tabs to the end, the 40px and 44px targets and the easing;
-  `features/entry/stage/tab-scroll.test.ts` holds the arithmetic.
+  at the end, the keyboard through every page of tabs to the end, the 40px and 44px targets, the easing and the presses
+  of the later step (the bulk action bar's at 768px under a mouse says 3, then 1, and goes at the row's end: #1066,
+  #1117); `features/entry/stage/tab-scroll.test.ts` holds the arithmetic.
 - **The tools keep one place.** "Accessibility tree", "Open in a new tab" and "All variants" stand at the bar's right
   edge, in the tabs' row, from a stage 640px wide (the width where Used for stands beside the checks); the tabs shrink
   and scroll in what is left. Under 640px they are one row of their own under the tabs, at the left. "All variants" is
