@@ -2,7 +2,11 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { openOnAHeldClock } from './held-clock-opening.ts'
-import { holdThePageClock, turnThePageClock } from './page-clock.ts'
+import {
+  holdThePageClock,
+  turnThePageClock,
+  walkThePageClock,
+} from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Typewriter specimen, which the tests open on its own. */
@@ -17,11 +21,17 @@ const LAST_LINE = 'Ship it before Friday.'
 /** How long a finished line rests whole before it is deleted: `REST_MS` (1.6 s) of the specimen's model. */
 const REST_MS = 1_600
 
-/** How long one deleted character takes: `DELETING_MS` (35 ms) of the specimen's model. */
-const DELETING_TICK_MS = 35
+/** The second line, which the typewriter types in the place of the first. */
+const SECOND_LINE = 'Share the list with the whole crew.'
 
-/** How long the empty line rests before the next line is typed: `GAP_MS` (450 ms) of the specimen's model. */
-const GAP_MS = 450
+/**
+ * How long a walk of the page's clock runs from the first line's deleting into the rest of the second line, whole: the
+ * 26 characters left at `DELETING_MS` (35 ms) of the specimen's model, the empty line's `GAP_MS` (450 ms) and the 35
+ * characters of the second line at `TYPING_MS` (70 ms) come to 3,810 ms, and the whole line rests `REST_MS` (1.6 s). A
+ * walk lands each step within a millisecond of its own time (walks of 1.2 to 7.5 s in three engines), so 4.5 s stands
+ * 690 ms after the line is whole and 910 ms before its deleting.
+ */
+const DELETE_TO_SECOND_LINE_MS = 4_500
 
 /**
  * Opens the specimen and waits until its island has run.
@@ -305,31 +315,21 @@ test('a finished line rests, is deleted, and the next line is typed in its place
   await openOnAHeldClock(page, TYPEWRITER_PAGE)
 
   // Act
+  // The line is read the moment it is whole, so its characters are turned one at a time to that moment
   await typeUntil(page, FIRST_LINE.length)
   await expect(typedText(page)).toHaveText(FIRST_LINE)
   const whenWhole = await stateName(page).textContent()
   // The whole line rests 1.6 s, and the deleting begins
   await turnThePageClock(page, REST_MS + 50)
   await expect(stateName(page)).toHaveText('Deleting')
-  // The characters go a tick of 35 ms at a time, each tick's timer armed once the one before has drawn
-  for (let turn = 0; turn < MOST_TURNS; turn += 1) {
-    await settle(page)
-    // The line is gone
-    if (((await typedText(page).textContent()) ?? '') === '') {
-      break
-    }
-    await turnThePageClock(page, DELETING_TICK_MS)
-  }
-  // The empty line rests 450 ms, and the next line types its first character
-  await turnThePageClock(page, GAP_MS)
-  await typeUntil(page, 1)
+  // The deleting, the empty line's rest and the second line's typing, a chain of the page's timers walked in one call
+  // into the rest of the second line
+  await walkThePageClock(page, DELETE_TO_SECOND_LINE_MS)
 
   // Assert
   expect(whenWhole).toBe('Caret at rest')
   await expect(page.locator('[data-effect-detail]')).toHaveText('Line 2 of 3')
-  await expect
-    .poll(async () => (await typedText(page).textContent())?.startsWith('S'))
-    .toBe(true)
+  await expect(typedText(page)).toHaveText(SECOND_LINE)
 })
 
 test('a reader who asked for less motion gets the first line whole with a steady caret, nothing typed, and the controls off', async ({
