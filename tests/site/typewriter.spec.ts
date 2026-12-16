@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { holdThePageClock, turnThePageClock } from './page-clock.ts'
+import {
+  holdThePageClock,
+  turnThePageClock,
+  walkThePageClock,
+} from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Typewriter specimen, which the tests open on its own. */
@@ -256,7 +260,11 @@ test('Skip to end shows the last line whole at once and keeps the focus, and Rep
   // Arrange
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 800 })
+  // Replay empties the line for the 520 ms of the page's timers (the gap and the first character), which the test holds:
+  // an expect that retries on the wall's clock can miss a state that short on a loaded runner (#1081)
+  await page.clock.install()
   await openTypewriter(page)
+  await holdThePageClock(page)
   const skip = page.getByRole('button', { name: 'Skip to end' })
 
   // Act
@@ -288,18 +296,34 @@ test('a finished line rests, is deleted, and the next line is typed in its place
   // Arrange
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 800 })
-  await openTypewriter(page)
+  // A whole line rests for 1.6 s and is deleted in 945 ms, on the page's timers, which the test holds from before the
+  // page opens and turns: on the wall's clock a loaded runner read past the rest and the deleting, and the next of each
+  // came seconds later. The clock is held before the typing starts, so that it types only as far as the test turns it
+  // (#1081)
+  await page.clock.install()
+  await holdThePageClock(page)
+  await page.goto(TYPEWRITER_PAGE)
+  // React reveals the specimen from its Suspense boundary on a timer, which a held clock fires only as far as it is
+  // turned: a frame's 16 ms at a time until the state's name shows, so that the typewriter has moved no further than its
+  // first gap. The island's code comes on the wall's time, which no count of turns stands for, so only the test's limit
+  // bounds the loop (#1069)
+  while (!(await stateName(page).isVisible())) {
+    await turnThePageClock(page, 16)
+  }
 
   // Act
-  await expect(typedText(page)).toHaveText(FIRST_LINE, { timeout: 4000 })
+  await typeUntil(page, FIRST_LINE.length)
+  const lineWhenWhole = await typedText(page).textContent()
   const whenWhole = await stateName(page).textContent()
-  await expect(stateName(page)).toHaveText('Deleting', { timeout: 3000 })
+  await turnThePageClock(page, 1_600)
+  await expect(stateName(page)).toHaveText('Deleting')
+  // Each deleted character, the gap and each typed one arm the next a task after they are drawn: one walk runs them
+  await walkThePageClock(page, 2_000)
 
   // Assert
+  expect(lineWhenWhole).toBe(FIRST_LINE)
   expect(whenWhole).toBe('Caret at rest')
-  await expect(page.locator('[data-effect-detail]')).toHaveText('Line 2 of 3', {
-    timeout: 4000,
-  })
+  await expect(page.locator('[data-effect-detail]')).toHaveText('Line 2 of 3')
   await expect
     .poll(async () => (await typedText(page).textContent())?.startsWith('S'))
     .toBe(true)
