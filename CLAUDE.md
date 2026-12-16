@@ -1146,6 +1146,14 @@ no-preference`.
   iPhone project, whose engine is the slowest of the five (#1061). The daily run is some 47,000 tests in 177 jobs with
   no retry, so a class of fault that fails one test in twenty thousand shows twice a run under new names: a fix holds a
   class (a test near its limit, a clock moved before the page answered), never the names one run gave.
+- A test stays under two thirds of its own limit in every project's longest run: the five daily runs of 2026-12-12 to
+  2026-12-16 held 14 tests nearer, and each was cut into parts (a width, a bar, a share of a walk or of a sweep to a
+  test), never given a longer limit (#1061). A share of a walk walks to its first step by the same keys and reads only
+  its own steps (`ringCutsOf`), so that each stop it reads is brought into view by a Tab, as a reader's is: its proof
+  holds the shares' cuts equal to the whole walk's in a box that scrolls. A sweep deals its heaviest pages first, so
+  that no part holds two of them (`specimen-presses.spec.ts`: the pages with the most controls in their recorded trees).
+  A test whose body is one synchronous scan never lets its limit fire, so its time is read from the report: the scan of
+  the two builds took 54 to 66 s against its 30 s and passed, and runs in eight parts.
 - What a loaded runner does to a test's own actions (#622, #637): a press aimed at a part that is still growing in waits
   for its own animations to end (`settled` of `menu-bar-extra.spec.ts`), since Playwright's stable box passes on a runner
   that stalls and the press lands beside the part; a drag is judged by where it is let go, never by its speed, since its
