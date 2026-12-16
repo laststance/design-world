@@ -395,8 +395,14 @@ export function useScrollingTabs(
     if (element === null) {
       return
     }
+    // The press reads out of sight as the steps' numbers do, so that it always brings in a tab the number counts
     element.scrollTo({
-      left: scrollLeftForStep(element, tabBoxesOf(element), side),
+      left: scrollLeftForStep(
+        element,
+        tabBoxesOf(element),
+        side,
+        stepReachOf(element),
+      ),
     })
   }
   return { counts, step }

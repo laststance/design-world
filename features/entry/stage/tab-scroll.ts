@@ -182,11 +182,17 @@ export function scrollLeftToReveal(
  * Works out where a press on a step takes a track of tabs: one page on, so that the first tab out of sight on that side
  * becomes the first clear tab at the other end (the step of the side it came from stands over its start).
  *
- * The stage's tab list calls it when a reader presses a step. A track that has no such tab goes to its end.
+ * The stage's tab list calls it when a reader presses a step. A tab is out of sight by the rule of the step's number
+ * ({@link tabsOutOfSight}: under the step's own box or past the edge), so that a press always brings in a tab the number
+ * counts and the number falls: chosen by the room a revealed tab keeps (56px), a press on the bulk action bar's step at
+ * 768px brought in a tab the step did not count, and its number said 3 before the press and 3 after it (#1066). The tab
+ * brought in still stops that room from the edge. A track that has no such tab goes to its end.
  *
  * @param track - The track's scroll position and sizes.
  * @param tabs - Every tab's place, in order.
  * @param side - The step pressed: `after` goes on to later tabs, `before` back to earlier ones.
+ * @param steps - How far each step reaches into the track from its edge, as {@link tabsOutOfSight} reads it; a step not
+ * yet laid out reaches as far as a revealed tab keeps clear of it.
  * @returns The scroll position to go to, never past an end of the track.
  *
  * @example
@@ -194,17 +200,19 @@ export function scrollLeftToReveal(
  * const tabs = [{ left: 4, width: 120 }, { left: 126, width: 120 }, { left: 248, width: 120 }, { left: 370, width: 120 }]
  * scrollLeftForStep({ scrollLeft: 0, clientWidth: 342, scrollWidth: 494 }, tabs, 'after') // => 152
  * scrollLeftForStep({ scrollLeft: 152, clientWidth: 342, scrollWidth: 494 }, tabs, 'before') // => 0
+ * const bulkActionBar = [{ left: 207, width: 103 }, { left: 312, width: 164.6 }]
+ * scrollLeftForStep({ scrollLeft: 0, clientWidth: 362, scrollWidth: 678 }, bulkActionBar, 'after', { before: 45, after: 45 }) // => 256
  * ```
  */
 export function scrollLeftForStep(
   track: TabTrackSizes,
   tabs: readonly TabBox[],
   side: TabSide,
+  steps: StepReach = UNMEASURED_STEP_REACH,
 ): number {
-  // Going on: the first tab that is out of sight and can be brought to the start's margin by moving on
+  // Going on: the first tab that the later step's number counts and that can be brought to the start's margin
   if (side === 'after') {
-    const clearRight =
-      track.scrollLeft + track.clientWidth - TAB_REVEAL_MARGIN_PX
+    const clearRight = track.scrollLeft + track.clientWidth - steps.after
     const next = tabs.find(
       (tab) =>
         tab.left + tab.width > clearRight + SCROLL_POSITION_TOLERANCE_PX &&
@@ -216,8 +224,8 @@ export function scrollLeftForStep(
       ? end
       : Math.min(end, next.left - TAB_REVEAL_MARGIN_PX)
   }
-  // Going back: the last tab that is out of sight and can be brought to the end's margin by moving back
-  const clearLeft = track.scrollLeft + TAB_REVEAL_MARGIN_PX
+  // Going back: the last tab that the earlier step's number counts and that can be brought to the end's margin
+  const clearLeft = track.scrollLeft + steps.before
   const earlier = tabs.findLast(
     (tab) =>
       tab.left < clearLeft - SCROLL_POSITION_TOLERANCE_PX &&

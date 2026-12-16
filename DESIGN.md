@@ -1446,7 +1446,10 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   counts the tabs a reader cannot read whole: the one the edge cuts, those past it and those under the step. A step is
   as high as a tab (32px, with a 40px press through its `::after` under a mouse; 44px each way on a touch screen), and
   draws only on a side that holds tabs. A press on it takes the row a page on (the first tab out of sight becomes the
-  first clear one), and never switches the stage. The steps follow the tab list in the Tab order, so that a keyboard
+  first clear one), and never switches the stage. Out of sight means one thing for the number and the press, the
+  step's own box or the edge (`tabsOutOfSight`, `scrollLeftForStep`): a press that chose its tab by the 56px a revealed
+  tab keeps brought in a tab the number did not count, and the bulk action bar's step at 768px said 3 before a press and
+  3 after it (#1066). The steps follow the tab list in the Tab order, so that a keyboard
   reader can look at the other tabs without switching the stage (the arrow keys of the tab list select as they move); a
   step that goes, because the end of the row is reached, hands its focus to the selected tab when that tab lies whole
   in the track and clear of the step that remains, and else to the step at the other end of the track, which is in sight

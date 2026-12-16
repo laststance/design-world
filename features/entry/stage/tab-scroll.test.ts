@@ -303,6 +303,150 @@ test('takes a track no further back than its start on a press on the earlier ste
   expect(scrollLeft).toBe(0)
 })
 
+// protects=a press on the later step lowers the number it shows, the tab it brings into sight being one the step counted
+// (the bulk action bar at 768px under a mouse said 3 before a press and 3 after it, the choice cards at 390px 1 and 1);
+// fails_when=the press picks its tab by the room of a revealed tab (56px) while the count reads each step's own reach
+// (#1066), so that it brings in a tab the count took as in sight; why_new=each test of the press reads where it scrolls
+// and each test of the count reads one place of the track, so none held the two together; seam=none; no_claim=the
+// tabs' places and the steps' widths, which the browser lays out and the stage measures
+test('brings into sight a tab that the later step counts on a press on it, so that the step’s number falls: the bulk action bar at 768 px and the choice cards at 390 px', () => {
+  // Arrange
+  const bulkActionBarTrack = {
+    scrollLeft: 0,
+    clientWidth: 362,
+    scrollWidth: 677.6,
+  }
+  const bulkActionBar = [
+    { left: 4, width: 88.2 },
+    { left: 94.2, width: 110.8 },
+    { left: 207, width: 103 },
+    { left: 312, width: 164.6 },
+    { left: 478.6, width: 86.8 },
+    { left: 567.4, width: 106.2 },
+  ]
+  const stepOfAMouse = { before: 45, after: 45 }
+  const choiceCardsTrack = {
+    scrollLeft: 0,
+    clientWidth: 342,
+    scrollWidth: 485.3,
+  }
+  const choiceCards = [
+    { left: 4, width: 146.2 },
+    { left: 152.2, width: 135.3 },
+    { left: 289.5, width: 191.8 },
+  ]
+  const stepOfATouchScreen = { before: 48, after: 48 }
+
+  // Act
+  const bulkActionBarBeforeThePress = tabsOutOfSight(
+    bulkActionBarTrack,
+    bulkActionBar,
+    stepOfAMouse,
+  ).after
+  const bulkActionBarPressedTo = scrollLeftForStep(
+    bulkActionBarTrack,
+    bulkActionBar,
+    'after',
+    stepOfAMouse,
+  )
+  const bulkActionBarAfterThePress = tabsOutOfSight(
+    { ...bulkActionBarTrack, scrollLeft: bulkActionBarPressedTo },
+    bulkActionBar,
+    stepOfAMouse,
+  ).after
+  const choiceCardsBeforeThePress = tabsOutOfSight(
+    choiceCardsTrack,
+    choiceCards,
+    stepOfATouchScreen,
+  ).after
+  const choiceCardsPressedTo = scrollLeftForStep(
+    choiceCardsTrack,
+    choiceCards,
+    'after',
+    stepOfATouchScreen,
+  )
+  const choiceCardsAfterThePress = tabsOutOfSight(
+    { ...choiceCardsTrack, scrollLeft: choiceCardsPressedTo },
+    choiceCards,
+    stepOfATouchScreen,
+  ).after
+
+  // Assert
+  expect({
+    bulkActionBar: bulkActionBarAfterThePress < bulkActionBarBeforeThePress,
+    choiceCards: choiceCardsAfterThePress < choiceCardsBeforeThePress,
+  }).toEqual({ bulkActionBar: true, choiceCards: true })
+})
+
+// protects=a press on the later step brings the first tab its number counts to the start's margin, so the bulk action
+// bar's step at 768px under a mouse says 3, then 1, then goes at the end; fails_when=the press picks a tab the number
+// took as in sight (its third tab, whole beside the step), and lands at 151px with the number still 3 (#1066);
+// why_new=the test above holds only that the number falls; seam=none; no_claim=the smooth scroll between two places
+test('takes the bulk action bar’s row at 768 px under a mouse from 3 later variants to 1 on a press, and to its end on the next', () => {
+  // Arrange
+  const track = { scrollLeft: 0, clientWidth: 362, scrollWidth: 678 }
+  const bulkActionBar = [
+    { left: 4, width: 88.2 },
+    { left: 94.2, width: 110.8 },
+    { left: 207, width: 103 },
+    { left: 312, width: 164.6 },
+    { left: 478.6, width: 86.8 },
+    { left: 567.4, width: 106.2 },
+  ]
+  const stepOfAMouse = { before: 45, after: 45 }
+
+  // Act
+  const firstPress = scrollLeftForStep(
+    track,
+    bulkActionBar,
+    'after',
+    stepOfAMouse,
+  )
+  const secondPress = scrollLeftForStep(
+    { ...track, scrollLeft: firstPress },
+    bulkActionBar,
+    'after',
+    stepOfAMouse,
+  )
+  const laterNumbers = [0, firstPress, secondPress].map(
+    (scrollLeft) =>
+      tabsOutOfSight({ ...track, scrollLeft }, bulkActionBar, stepOfAMouse)
+        .after,
+  )
+
+  // Assert
+  expect([firstPress, secondPress, laterNumbers]).toEqual([256, 316, [3, 1, 0]])
+})
+
+// protects=a press on the earlier step brings the last tab its number counts to the end's margin, by the same rule as the
+// number; fails_when=the press takes the fourth tab, whole 50px from the edge beside a 45px step, for out of sight, and
+// lands at 170.6px with the number still 3; why_new=every other test of the earlier step's press reads tracks whose steps
+// were not measured; seam=none; no_claim=the smooth scroll between two places
+test('brings in every earlier tab of the bulk action bar’s row on a press on the earlier step when the tab beside the step is whole: 3 earlier variants, then none', () => {
+  // Arrange
+  const track = { scrollLeft: 262, clientWidth: 362, scrollWidth: 678 }
+  const bulkActionBar = [
+    { left: 4, width: 88.2 },
+    { left: 94.2, width: 110.8 },
+    { left: 207, width: 103 },
+    { left: 312, width: 164.6 },
+    { left: 478.6, width: 86.8 },
+    { left: 567.4, width: 106.2 },
+  ]
+  const stepOfAMouse = { before: 45, after: 45 }
+
+  // Act
+  const press = scrollLeftForStep(track, bulkActionBar, 'before', stepOfAMouse)
+  const earlierNumbers = [262, press].map(
+    (scrollLeft) =>
+      tabsOutOfSight({ ...track, scrollLeft }, bulkActionBar, stepOfAMouse)
+        .before,
+  )
+
+  // Assert
+  expect([press, earlierNumbers]).toEqual([4, [3, 0]])
+})
+
 test('hands the focus of a step that went at the end of the row to the step at the other end when the selected tab is out of sight, so that the keyboard reader still sees it', () => {
   // Arrange
   const trackAtItsEnd = { scrollLeft: 762, clientWidth: 342 }
