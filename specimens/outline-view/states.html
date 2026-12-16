@@ -461,7 +461,10 @@
     border-radius: 12px;
     background: #101010;
   }
-  .sp .ov ul {
+  /* The outline's lists are grids, but a branch's children follow its triangle: a rule of every list outranked the one
+     that hides a closed branch's, so the Workspace branch, whose children are a list, closed and kept its rows
+     (the design review of #1063) */
+  .sp .ov ul:not(.kids) {
     display: grid;
     gap: 2px;
   }
