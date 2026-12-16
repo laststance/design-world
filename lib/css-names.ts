@@ -86,7 +86,11 @@ function keywordsReachedFrom(
   const named = new Set<string>()
   const toRead = [...grammars]
   // Each grammar once, with those it names after it
-  for (let grammar = toRead.pop(); grammar !== undefined; grammar = toRead.pop()) {
+  for (
+    let grammar = toRead.pop();
+    grammar !== undefined;
+    grammar = toRead.pop()
+  ) {
     // Each type, function or property value it names, read once
     for (const [, name = ''] of grammar.matchAll(GRAMMAR_REFERENCE)) {
       // A name already read adds nothing

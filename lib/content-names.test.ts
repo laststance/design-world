@@ -237,14 +237,12 @@ function textsDrawnWithCode(catalog: Catalog): DrawnText[] {
       system.tokens.map((token) => prose(`${system.file} tokens`, token.says)),
     ),
     ...catalog.exhibitions.flatMap((exhibition) =>
-      exhibition.pieces.map(
-        (piece): DrawnText => ({
-          where: `${exhibition.file} tryThis`,
-          text: piece.tryThis,
-          context: piece.tryThis,
-          drawnBy: 'code spans',
-        }),
-      ),
+      exhibition.pieces.map((piece): DrawnText => ({
+        where: `${exhibition.file} tryThis`,
+        text: piece.tryThis,
+        context: piece.tryThis,
+        drawnBy: 'code spans',
+      })),
     ),
   ]
 }

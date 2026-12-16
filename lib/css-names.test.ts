@@ -23,9 +23,7 @@ test("reads a property's, a descriptor's and a media feature's name as CSS's own
       },
       {
         name: '@font-face',
-        descriptors: [
-          { name: 'font-display', syntax: 'auto | block | swap' },
-        ],
+        descriptors: [{ name: 'font-display', syntax: 'auto | block | swap' }],
       },
     ],
     types: [
@@ -38,7 +36,7 @@ test("reads a property's, a descriptor's and a media feature's name as CSS's own
     functions: [
       {
         name: 'cubic-bezier()',
-        syntax: "cubic-bezier( [ <number [0,1]>, <number> ]#{2} )",
+        syntax: 'cubic-bezier( [ <number [0,1]>, <number> ]#{2} )',
       },
     ],
   }
