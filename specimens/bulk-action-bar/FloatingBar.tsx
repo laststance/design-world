@@ -4,6 +4,7 @@ import type { KeyboardEvent, ReactElement } from 'react'
 import { AppScreen } from '../shared/AppScreen.tsx'
 
 import {
+  FLOATING_BAR_ACTIONS_CLASS,
   FLOATING_BAR_CLASS,
   FLOATING_BAR_CROSS_CLASS,
   LIST_FOCUS_CLASS,
@@ -12,13 +13,13 @@ import { PACK_TOOLBAR_CLASS } from './pack-class-names.ts'
 import { FLOATING_BAR_STATES } from './pack-states.tsx'
 import {
   ClearButton,
-  FloatingBarActions,
   FloatingBarWords,
   PackListMessage,
   PackPage,
   PackRows,
   PackSearchFields,
   PackSection,
+  SelectionActions,
 } from './PackParts.tsx'
 import { useBarExit } from './use-bar-exit.ts'
 import { usePackList } from './use-pack-list.ts'
@@ -114,7 +115,13 @@ export default function FloatingBar(): ReactElement {
             >
               <FloatingBarWords state={barState} />
               {/* While Delete asks, its answers take the actions' cells, Cancel where Delete stood, and the cross keeps its own */}
-              <FloatingBarActions dispatch={dispatch} state={barState} />
+              <div className={FLOATING_BAR_ACTIONS_CLASS}>
+                <SelectionActions
+                  dispatch={dispatch}
+                  isTextApart
+                  state={barState}
+                />
+              </div>
               <ClearButton
                 className={FLOATING_BAR_CROSS_CLASS}
                 dispatch={dispatch}

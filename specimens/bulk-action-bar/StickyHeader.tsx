@@ -102,8 +102,9 @@ export default function StickyHeader(): ReactElement {
             ) : (
               <>
                 <SelectedCount state={state} />
-                {/* Delete's question stands its words apart, and its buttons take the actions' places, Cancel where
-                    Delete stood: the confirming Delete came under the finger that had just pressed Delete (#657) */}
+                {/* Delete's question stands its words apart, and each answer shares a cell with the action it replaces,
+                    Cancel in Delete's from 768 px; below it the icons stay 44 px and Cancel, wider than the bin, ends where
+                    the bin ended: the confirming Delete came under the pointer that had just pressed Delete (#657, #1104) */}
                 <HeaderDeleteWords state={state} />
                 <SelectionActions
                   dispatch={dispatch}
