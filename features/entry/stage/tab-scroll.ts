@@ -35,6 +35,19 @@ export type TabSide = 'before' | 'after'
 /** Which of the two steps of a track stand over its ends now. */
 type ShownSteps = Readonly<Record<TabSide, boolean>>
 
+/**
+ * How far the step at each end of a track reaches into the track from the track's edge, in px: the step's inset and its
+ * own width, which the stage's tab list measures (40px under a mouse, 44px on a touch screen, wider for a number of two
+ * digits).
+ */
+export type StepReach = Readonly<Record<TabSide, number>>
+
+/** What a step that has no box yet reaches: the room that a tab brought into view keeps from the track's edge. */
+const UNMEASURED_STEP_REACH: StepReach = {
+  before: TAB_REVEAL_MARGIN_PX,
+  after: TAB_REVEAL_MARGIN_PX,
+}
+
 /** What takes the focus of a step that has just gone: the selected tab, or the step at the other end of the track. */
 type FocusHandOver = 'selected-tab' | 'other-step'
 
@@ -42,23 +55,28 @@ type FocusHandOver = 'selected-tab' | 'other-step'
  * Counts the tabs that lie out of sight on each side of a track of tabs, which the steps at its ends show and name.
  *
  * The stage's tab list calls it whenever the track scrolls or changes size. A tab is out of sight when the track's
- * edge cuts it or lies past it; a side that holds one has a step standing over its end, which hides the tabs under it
- * too, so those count as well. A track whose tabs all fit has none on either side.
+ * edge cuts it or lies past it; a side that holds one has a step standing over its end, which covers the tabs under it,
+ * so a tab that the step covers in part counts as well, and a tab that ends before the step's own box does not: the
+ * choice cards' second tab at 390px ends 6.5px before the step and was counted, so the step said "2" where one tab was
+ * out of sight (#1066). A track whose tabs all fit has none on either side.
  *
  * @param track - The track's scroll position and width.
  * @param tabs - Every tab's place, in order.
+ * @param steps - How far each step reaches into the track from its edge; a step not yet laid out reaches as far as a
+ * revealed tab keeps clear of it.
  * @returns How many tabs are out of sight before the first one in view and after the last one.
  *
  * @example
  * ```ts
- * const tabs = [{ left: 4, width: 120 }, { left: 126, width: 120 }, { left: 248, width: 120 }, { left: 370, width: 120 }]
- * tabsOutOfSight({ scrollLeft: 0, clientWidth: 342 }, tabs) // => { before: 0, after: 2 }
- * tabsOutOfSight({ scrollLeft: 150, clientWidth: 342 }, tabs) // => { before: 2, after: 0 }
+ * const tabs = [{ left: 4, width: 146 }, { left: 152, width: 135 }, { left: 290, width: 192 }]
+ * tabsOutOfSight({ scrollLeft: 0, clientWidth: 342 }, tabs, { before: 48, after: 48 }) // => { before: 0, after: 1 }
+ * tabsOutOfSight({ scrollLeft: 140, clientWidth: 342 }, tabs, { before: 48, after: 48 }) // => { before: 2, after: 0 }
  * ```
  */
 export function tabsOutOfSight(
   track: Pick<TabTrackSizes, 'scrollLeft' | 'clientWidth'>,
   tabs: readonly TabBox[],
+  steps: StepReach = UNMEASURED_STEP_REACH,
 ): TabsOutOfSight {
   const viewLeft = track.scrollLeft
   const viewRight = track.scrollLeft + track.clientWidth
@@ -69,9 +87,9 @@ export function tabsOutOfSight(
   const isCutAfter = tabs.some(
     (tab) => tab.left + tab.width > viewRight + SCROLL_POSITION_TOLERANCE_PX,
   )
-  // Where a step stands, it hides what is under it
-  const clearLeft = viewLeft + (isCutBefore ? TAB_REVEAL_MARGIN_PX : 0)
-  const clearRight = viewRight - (isCutAfter ? TAB_REVEAL_MARGIN_PX : 0)
+  // Where a step stands, it covers what is under its own box
+  const clearLeft = viewLeft + (isCutBefore ? steps.before : 0)
+  const clearRight = viewRight - (isCutAfter ? steps.after : 0)
   return {
     before: tabs.filter(
       (tab) => tab.left < clearLeft - SCROLL_POSITION_TOLERANCE_PX,
@@ -164,11 +182,17 @@ export function scrollLeftToReveal(
  * Works out where a press on a step takes a track of tabs: one page on, so that the first tab out of sight on that side
  * becomes the first clear tab at the other end (the step of the side it came from stands over its start).
  *
- * The stage's tab list calls it when a reader presses a step. A track that has no such tab goes to its end.
+ * The stage's tab list calls it when a reader presses a step. A tab is out of sight by the rule of the step's number
+ * ({@link tabsOutOfSight}: under the step's own box or past the edge), so that a press always brings in a tab the number
+ * counts and the number falls: chosen by the room a revealed tab keeps (56px), a press on the bulk action bar's step at
+ * 768px brought in a tab the step did not count, and its number said 3 before the press and 3 after it (#1066). The tab
+ * brought in still stops that room from the edge. A track that has no such tab goes to its end.
  *
  * @param track - The track's scroll position and sizes.
  * @param tabs - Every tab's place, in order.
  * @param side - The step pressed: `after` goes on to later tabs, `before` back to earlier ones.
+ * @param steps - How far each step reaches into the track from its edge, as {@link tabsOutOfSight} reads it; a step not
+ * yet laid out reaches as far as a revealed tab keeps clear of it.
  * @returns The scroll position to go to, never past an end of the track.
  *
  * @example
@@ -176,17 +200,19 @@ export function scrollLeftToReveal(
  * const tabs = [{ left: 4, width: 120 }, { left: 126, width: 120 }, { left: 248, width: 120 }, { left: 370, width: 120 }]
  * scrollLeftForStep({ scrollLeft: 0, clientWidth: 342, scrollWidth: 494 }, tabs, 'after') // => 152
  * scrollLeftForStep({ scrollLeft: 152, clientWidth: 342, scrollWidth: 494 }, tabs, 'before') // => 0
+ * const bulkActionBar = [{ left: 207, width: 103 }, { left: 312, width: 164.6 }]
+ * scrollLeftForStep({ scrollLeft: 0, clientWidth: 362, scrollWidth: 678 }, bulkActionBar, 'after', { before: 45, after: 45 }) // => 256
  * ```
  */
 export function scrollLeftForStep(
   track: TabTrackSizes,
   tabs: readonly TabBox[],
   side: TabSide,
+  steps: StepReach = UNMEASURED_STEP_REACH,
 ): number {
-  // Going on: the first tab that is out of sight and can be brought to the start's margin by moving on
+  // Going on: the first tab that the later step's number counts and that can be brought to the start's margin
   if (side === 'after') {
-    const clearRight =
-      track.scrollLeft + track.clientWidth - TAB_REVEAL_MARGIN_PX
+    const clearRight = track.scrollLeft + track.clientWidth - steps.after
     const next = tabs.find(
       (tab) =>
         tab.left + tab.width > clearRight + SCROLL_POSITION_TOLERANCE_PX &&
@@ -198,8 +224,8 @@ export function scrollLeftForStep(
       ? end
       : Math.min(end, next.left - TAB_REVEAL_MARGIN_PX)
   }
-  // Going back: the last tab that is out of sight and can be brought to the end's margin by moving back
-  const clearLeft = track.scrollLeft + TAB_REVEAL_MARGIN_PX
+  // Going back: the last tab that the earlier step's number counts and that can be brought to the end's margin
+  const clearLeft = track.scrollLeft + steps.before
   const earlier = tabs.findLast(
     (tab) =>
       tab.left < clearLeft - SCROLL_POSITION_TOLERANCE_PX &&

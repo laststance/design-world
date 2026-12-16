@@ -273,6 +273,9 @@ export function DocsTree({
       data-specimen-overlay=""
       id="docs-tree"
       onKeyDown={onEscape}
+      // The tree scrolls, and Firefox makes a box that scrolls a Tab stop of its own before the links in it: the links
+      // are the stops (#1102)
+      tabIndex={-1}
     >
       <div className="flex shrink-0 flex-col gap-0.5" ref={roomRef}>
         {DOCS_SECTIONS.map((section) => (

@@ -4,7 +4,7 @@ import type { JSHandle, Page } from '@playwright/test'
 import { HELD_STATE_SELECTOR } from '../../lib/held-states.ts'
 
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
-import { pressTab } from './tab-key.ts'
+import { AUTHORED_TAB_ORDER, pressTab } from './tab-key.ts'
 
 /**
  * Every specimen page is a document of its own, outside the site's frame, so the site's rule of the focus mark
@@ -496,13 +496,92 @@ function readHiddenScrollProblems(
 }
 
 /**
+ * Finds the box round a Tab stop, the stop itself among them, that scrolls and whose place in the Tab order its author
+ * left unset: Firefox makes
+ * such a box a Tab stop of its own, before the controls in it, where Chromium and WebKit leave a box that holds a control
+ * out (`DESIGN.md`, "A box of a specimen that scrolls is no Tab stop of its own"). Firefox's own ring round the box is a
+ * mark, the box lies in the window and its centre shows one of its own controls, so its stop passed every other test of
+ * the walk (#1097). Read round every stop, the box is found in each engine, so that a pull request's Chromium run fails
+ * on it and not the daily run of Firefox alone.
+ *
+ * It runs in the page. The boxes go up to the page's body: the page itself scrolls in the window, and its scroller is no
+ * box of the specimen.
+ *
+ * @param stop - The element that holds the focus.
+ * @param authoredTabOrder - The selector of the elements whose place in the Tab order their author set
+ * ({@link AUTHORED_TAB_ORDER}: read in the test, since a function that runs in the page uses nothing outside itself).
+ * @returns The innermost such box, or `null` when none stands round the stop.
+ */
+function scrollingBoxOf(
+  stop: Element,
+  authoredTabOrder: string,
+): Element | null {
+  const boxes: Element[] = []
+  // Each box from the stop up to the page's body
+  for (
+    let box: Element | null = stop;
+    box !== null && box !== document.body;
+    box = box.parentElement
+  ) {
+    boxes.push(box)
+  }
+  return (
+    boxes.find((box) => {
+      const style = getComputedStyle(box)
+      const ranges: [string, number][] = [
+        [style.overflowX, box.scrollWidth - box.clientWidth],
+        [style.overflowY, box.scrollHeight - box.clientHeight],
+      ]
+      // A box scrolls on an axis that lets the reader scroll it and whose content is longer than the box
+      const scrolls = ranges.some(
+        ([overflow, range]) => /^(?:auto|scroll)$/u.test(overflow) && range > 0,
+      )
+      return scrolls && !box.matches(authoredTabOrder)
+    }) ?? null
+  )
+}
+
+/**
+ * Says what is wrong with the box round a Tab stop that scrolls and whose place in the Tab order its author left unset,
+ * once for each box of a
+ * walk: the stops inside it share the one fault.
+ *
+ * @param element - The element that holds the focus.
+ * @param namedBoxes - The boxes the walk has named already; a box named now is added to it.
+ * @returns The problem, as a line, or `null` when no such box stands round the stop or the walk has named it.
+ */
+async function scrollingBoxProblemOf(
+  element: JSHandle<Element>,
+  namedBoxes: JSHandle<Element>[],
+): Promise<string | null> {
+  const box = (
+    await element.evaluateHandle(scrollingBoxOf, AUTHORED_TAB_ORDER)
+  ).asElement()
+  // No box of that kind stands round the stop, or one stop in it has named it
+  if (
+    box === null ||
+    (await box.evaluate((found, before) => before.includes(found), namedBoxes))
+  ) {
+    return null
+  }
+  namedBoxes.push(box)
+  const identity = await box.evaluate(readIdentity, {
+    label: null,
+    heldSelector: HELD_STATE_SELECTOR,
+  })
+  return `the box ${nameOf(identity)} round it scrolls and its author set no place for it in the Tab order: Firefox stops on that box before the controls in it (give it tabindex="-1", or tabindex="0" when it holds no control and the keys must scroll it)`
+}
+
+/**
  * Judges one stop the focus has just reached: its mark, its place, its cover, whether it is a held-on copy, whether
- * the Tab scrolled the page for it, and whether it scrolled any `overflow: hidden` ancestor.
+ * the Tab scrolled the page for it, whether it scrolled any `overflow: hidden` ancestor, and whether a box round it
+ * scrolls with no Tab stop an author made.
  *
  * @param page - The page.
  * @param element - The element that holds the focus.
  * @param scrollBefore - The page's scroll position before the Tab, in px.
  * @param hiddenBefore - The `overflow: hidden` boxes recorded before the Tab.
+ * @param namedBoxes - The boxes that scroll with no Tab stop an author made, which the walk has named already.
  * @returns Whether the stop is a guard of the page's own (no stop of the reader's), its name and what is wrong with it.
  */
 async function examineStop(
@@ -510,6 +589,7 @@ async function examineStop(
   element: JSHandle<Element>,
   scrollBefore: number,
   hiddenBefore: JSHandle<HiddenBoxScroll[]>,
+  namedBoxes: JSHandle<Element>[],
 ): Promise<{ isGuard: boolean; name: string; found: string[] }> {
   await element.evaluate(waitUntilSettled)
   const label = await element.evaluateHandle(labelOf)
@@ -558,6 +638,11 @@ async function examineStop(
   if (hiddenScrolled.length > 0) {
     found.push(...hiddenScrolled)
   }
+  const scrollingBox = await scrollingBoxProblemOf(element, namedBoxes)
+  // A box round the stop that scrolls, and whose place in the Tab order its author left unset, is a stop in Firefox
+  if (scrollingBox !== null) {
+    found.push(scrollingBox)
+  }
   // A box that is off the screen or covered shows no mark whatever it draws, and its picture would say no more
   if (found.length === 0 && !(await showsAMark(page, element))) {
     found.push('the focus changes nothing that the page draws')
@@ -583,6 +668,7 @@ async function walkTabStops(
   page: Page,
 ): Promise<{ stops: number; problems: string[] }> {
   const visited: JSHandle<Element>[] = []
+  const namedBoxes: JSHandle<Element>[] = []
   const problems: string[] = []
   let stops = 0
   // One Tab for each stop, up to the most a specimen has
@@ -595,7 +681,13 @@ async function walkTabStops(
       await hiddenBefore.dispose()
       return { stops, problems }
     }
-    const stop = await examineStop(page, element, scrollBefore, hiddenBefore)
+    const stop = await examineStop(
+      page,
+      element,
+      scrollBefore,
+      hiddenBefore,
+      namedBoxes,
+    )
     await hiddenBefore.dispose()
     // A guard is no stop of the reader's, and counts for nothing
     if (!stop.isGuard) {
@@ -775,6 +867,35 @@ test('the walk reports a Tab stop that something covers, a stop outside the view
     ),
     'stop 2 <button#far> "Far": its centre is outside the page',
     'stop 3 <input#lonely.vh> "Lonely": it is hidden and no label draws it',
+  ])
+})
+
+test('the walk reports a box that scrolls round its controls with no tabindex of its own, which Firefox stops on before them, once, and passes the same box with tabindex="-1" and a box of words with tabindex="0" (#1097)', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 800, height: 600 })
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      .box { width: 240px; height: 80px; overflow-y: auto; margin-bottom: 16px; }
+      button { display: block; height: 40px; margin: 4px; }
+      button:focus-visible, .box:focus-visible { outline: 3px solid #7cb7ff; outline-offset: -3px; }
+    </style>
+    <div id="bare-box" class="box"><button id="first">First</button><button id="second">Second</button><button id="third">Third</button></div>
+    <div id="quiet-box" class="box" tabindex="-1"><button id="fourth">Fourth</button><button id="fifth">Fifth</button><button id="sixth">Sixth</button></div>
+    <div id="words-box" class="box" tabindex="0" aria-label="Terms"><p>One line of terms.</p><p>Another line of terms.</p><p>A third line of terms.</p><p>A fourth line of terms.</p></div>
+  `)
+
+  // Act
+  const walked = await walkTabStops(page)
+
+  // Assert
+  // Firefox stops on the bare box itself first, Chromium and WebKit on its first button: either stop names the box
+  expect(walked.problems).toEqual([
+    expect.stringMatching(
+      /^stop 1 <(?:div#bare-box\.box|button#first)> "(?:FirstSecondThird|First)": the box <div#bare-box\.box> "FirstSecondThird" round it scrolls and its author set no place for it in the Tab order: Firefox stops on that box before the controls in it \(give it tabindex="-1", or tabindex="0" when it holds no control and the keys must scroll it\)$/u,
+    ),
   ])
 })
 

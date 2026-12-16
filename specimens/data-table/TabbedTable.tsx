@@ -101,7 +101,11 @@ export default function TabbedTable(): ReactElement {
               }}
               value={state.tabId}
             >
-              <Tabs.List aria-label="Task views" className={TAB_TRACK_CLASS}>
+              <Tabs.List
+                aria-label="Task views"
+                className={TAB_TRACK_CLASS}
+                tabIndex={-1}
+              >
                 {TABS.map((tab) => (
                   <Tabs.Tab
                     className={TAB_CLASS}

@@ -35,7 +35,7 @@
         - paragraph: The list rests with more to load, and the button is the keyboard's way to the next batch.
       - listitem:
         - heading "Loading" [level=3]
-        - paragraph: Placeholder rows keep the room the next notes will take, so nothing below jumps.
+        - paragraph: Placeholder rows, one for each note to come, stand where the notes will appear while they load.
       - listitem:
         - heading "Error, with Try again" [level=3]
         - paragraph: The notes already on the page stay; the end says what failed and offers one way to retry.

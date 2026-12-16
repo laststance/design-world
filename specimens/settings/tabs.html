@@ -15,7 +15,7 @@
         <div class="wh">Settings</div>
         <fieldset class="tl">
           <legend class="vh">Settings sections</legend>
-          <div class="tabrow">
+          <div class="tabrow" tabindex="-1">
             <label class="tb"
               ><input
                 class="vh"
@@ -201,7 +201,7 @@
       >
         <fieldset class="tl">
           <legend class="vh">Settings sections, narrow</legend>
-          <div class="tabrow">
+          <div class="tabrow" tabindex="-1">
             <label class="tb"
               ><input
                 class="vh"
@@ -835,8 +835,11 @@
     padding: 0 28px 0 8px;
     mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   }
+  /* The row is no Tab stop (#1102), but a press on its gap and a key give it the focus: its ring stands inside it, and
+     the row drops its fade while ringed, so that the fade does not cut the ring's end */
   .sp .tabrow:focus-visible {
     outline-offset: -3px;
+    mask-image: none;
   }
   .sp .tb {
     position: relative;

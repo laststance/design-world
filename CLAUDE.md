@@ -530,9 +530,10 @@ What the agents take from it:
   the content uses (`EntryPage`, `DecisionPage`, `HomePage`, `AtlasAreas`, `AreaEntries`,
   `LicenceLinks`, `GalleryRows`, `PickRows`, `PickPage`). A file under `specimens/` never goes in it (`component-registry.test.ts` fails if one does).
 - `components/`: the site's chrome. `SiteHeader.astro` is the top bar, and its script installs what every page shares, the
-  picture of a long page that leaves among it (`leaving-parts.ts`, #900), and the rule that keeps each list of the page's
-  own parts stuck under the bar (Blume's column "On this page", the decision page's column and band) whole or gone whole
-  at the page's end (`stuck-contents.ts`, `DESIGN.md` "The frame", #1011). `MobileNav.astro` is the full-screen menu below
+  picture of a long page that leaves among it (`leaving-parts.ts`, #900), and the rule that keeps every box stuck under
+  the bar from being drawn behind it at the page's end: a row of links (the section track, the decision page's band)
+  holds whole at the bar's foot, a column (Blume's column "On this page", the page tree, the decision page's column) is
+  cut at the bar's foot line by line, nothing hidden (`stuck-contents.ts`, `DESIGN.md` "The frame", #1065, #1067). `MobileNav.astro` is the full-screen menu below
   64rem, the width at which Blume's drawer becomes the sidebar: use that width, never 1024px, for what goes with it.
   `SiteFooter.astro` is the footer of every page (columns of links, then the licence line; `footer-view.ts`; `DESIGN.md`,
   "The footer"). `SiteLayout.astro` is the shell of a page under `pages/`: Blume's `RootLayout` with the site's `Header`,
@@ -943,7 +944,9 @@ no-preference`.
   missing file.
 - `tests/site/specimen-keyboard.spec.ts` Tabs through every specimen page in a laptop (1280x720) and a phone (390x844)
   window. Each real stop must change what the viewport shows when it takes the focus, lie inside the viewport, and show
-  at its own centre, and a Tab must not scroll the page for a stop that lay in view already. A copy of a state held on
+  at its own centre, and a Tab must not scroll the page for a stop that lay in view already. No box round a stop may
+  scroll with no `tabindex` of its own: Firefox stops on such a box before the controls in it (`DESIGN.md`, "A box of a
+  specimen that scrolls is no Tab stop of its own"). A copy of a state held on
   by a class (`.is-focus`) is a picture, never a Tab stop: it is `inert`, as a bad example, such as a button with no
   ring, is a picture (`aria-hidden`, nothing focusable). A check box hidden with `.vh` fills its
   container (`.sp input.vh`), because a browser scrolls to the box and not to what draws it, and `SpecimenDocument.astro`

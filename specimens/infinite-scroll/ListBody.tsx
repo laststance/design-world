@@ -11,10 +11,12 @@ import {
   TAIL_CLASS,
 } from './class-names.ts'
 import {
-  BATCH_SIZE,
   endOfListSentence,
+  failedLoadSentence,
   hasMore,
+  loadingWords,
   matchesOf,
+  nextLoadCount,
   visibleItems,
 } from './list-model.ts'
 import type { ListState } from './list-model.ts'
@@ -108,15 +110,18 @@ function ListTail({
   total,
   onLoadByButton,
 }: ListTailProps): ReactElement {
-  // While a load is on its way, the end shows placeholder rows that keep the room
+  // The load on its way, or the one that failed, brings this many notes: the status line counts from the same place
+  const count = nextLoadCount(state)
+  // While a load is on its way, the end shows a placeholder row for each note to come, which keeps their room
   if (state.phase === 'loading') {
     return (
       // A box of its own (flow-root), so that the first row's margin stays inside it and the tail starts where Load more stood
       <div className="flow-root" data-state="loading">
-        <div className={SKELETON_ROW_CLASS} />
-        <div className={SKELETON_ROW_CLASS} />
+        {Array.from({ length: count }, (_, row) => (
+          <div className={SKELETON_ROW_CLASS} key={row} />
+        ))}
         <p className="px-3 pb-3 text-center text-sm text-neutral-200">
-          Loading {BATCH_SIZE} more items…
+          {loadingWords(count)}…
         </p>
       </div>
     )
@@ -125,7 +130,7 @@ function ListTail({
   if (state.phase === 'error') {
     return (
       <div className={ERROR_CLASS} data-state="error">
-        <p>The next {BATCH_SIZE} items did not load.</p>
+        <p>{failedLoadSentence(count)}</p>
         <button className={BUTTON_CLASS} onClick={onLoadByButton} type="button">
           Try again
         </button>
