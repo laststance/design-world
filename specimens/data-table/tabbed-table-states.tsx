@@ -5,6 +5,7 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
   BOX_CLASS,
+  FILLED_BOX_CLASS,
   HEAD_WORDS_CLASS,
   STATUS_PILL_CLASS,
   STATUS_PILL_SHAPE_CLASS,
@@ -28,7 +29,7 @@ function RowSample({
         <ScreenIcon className="size-5" name="grip" />
       </span>
       <span
-        className={`${BOX_CLASS} ${isChecked ? 'border-white bg-white' : ''} ${isFocused ? 'outline-2 outline-offset-2 outline-white' : ''}`}
+        className={`${isChecked ? FILLED_BOX_CLASS : BOX_CLASS} ${isFocused ? 'outline-2 outline-offset-2 outline-white' : ''}`}
       >
         {isChecked ? <ScreenIcon className="size-3.5" name="check" /> : null}
       </span>
@@ -48,7 +49,7 @@ function HeaderSample(): ReactElement {
   return (
     <div className="flex items-center gap-3 border-b border-white/10 px-2 py-2">
       <span className="size-9" />
-      <span className={`${BOX_CLASS} border-white bg-white`}>
+      <span className={FILLED_BOX_CLASS}>
         <ScreenIcon className="size-3.5" name="minus" />
       </span>
       <span className={`flex-1 ${HEAD_WORDS_CLASS}`}>Task</span>

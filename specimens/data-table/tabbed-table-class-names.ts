@@ -93,3 +93,11 @@ export const STATUS_PILL_SHAPE_CLASS =
  */
 export const BOX_CLASS =
   'grid size-5 place-items-center rounded-md border border-neutral-400 bg-neutral-950 text-neutral-950 peer-hover:border-white peer-hover:bg-neutral-800 peer-checked:border-white peer-checked:bg-white peer-checked:peer-hover:bg-neutral-200 peer-indeterminate:border-white peer-indeterminate:bg-white peer-indeterminate:peer-hover:bg-neutral-200 peer-active:brightness-[0.82] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white motion-safe:transition-[background-color,border-color,filter] motion-safe:duration-150'
+
+/**
+ * The drawn box filled white, as the native box draws it once it is ticked or shows the dash: the key's pictures of a
+ * ticked row and of the header box hold it on with no input beside them, and one string keeps the base colours of
+ * {@link BOX_CLASS} out, so that no order of the rules hides the white.
+ */
+export const FILLED_BOX_CLASS =
+  'grid size-5 place-items-center rounded-md border border-white bg-white text-neutral-950'

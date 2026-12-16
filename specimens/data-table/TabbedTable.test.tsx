@@ -158,6 +158,7 @@ test("pictures the header box's dash in the key as the header row draws it, besi
 
   // Assert
   expect(picture?.textContent).toBe('Task')
-  expect(picture?.querySelector('svg')).not.toBeNull()
+  // The dash, the drawing of the minus: a tick would be another path
+  expect(picture?.querySelector('svg path')?.getAttribute('d')).toBe('M6 12h12')
   expect(picture?.querySelector('span.uppercase')?.textContent).toBe('Task')
 })
