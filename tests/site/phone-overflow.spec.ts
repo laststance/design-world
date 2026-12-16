@@ -396,8 +396,10 @@ test.describe('the read of the names of In design systems', () => {
     // Assert
     expect(faults).toEqual([
       '/a-wrong-page at 390px: UnderlinePanels: "UnderlinePanels" is cut inside',
+      '/a-wrong-page at 390px: UnderlinePanels: its arrow stands apart from its last word',
       '/a-wrong-page at 390px: Tabs: its arrow stands apart from its last word',
       '/a-wrong-page at 342px: UnderlinePanels: "UnderlinePanels" is cut inside',
+      '/a-wrong-page at 342px: UnderlinePanels: its arrow stands apart from its last word',
       '/a-wrong-page at 342px: Tabs: its arrow stands apart from its last word',
     ])
   })
