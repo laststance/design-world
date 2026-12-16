@@ -4048,7 +4048,8 @@ no list of exceptions kept in a test.
   list, took a press that chose five stars under its held four, and so did the segmented control's three held bars and
   the five HUD panels' fifteen; a card that pictures a state of a part that stands live in another cell (the
   inspector's Error and Mixed values cards, whose fields took typing under words they then denied) takes such a name,
-  with `inert`, and its note says it is a picture. Test: `specimen-rules.test.ts` names each live control of a held
+  with `inert`, and its note says it is a picture. The scan knows such a card only by its name: one that pictures a
+  state and carries no name escapes it, as the inspector's cards did, so every such card carries one. Test: `specimen-rules.test.ts` names each live control of a held
   frame, every element round a held copy that has the tag and the children's shape of an element that holds a live
   control and no held copy, anywhere on the page, of the form of a held field and of a frame named held, proved on a
   held strip, a held row, a held field's card, a row lit by a class outside the list and a card of a field held in its
