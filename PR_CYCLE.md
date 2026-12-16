@@ -41,8 +41,8 @@ that is open already and needs more work does not file a second issue: it goes o
 ## The chain of skills
 
 Each skill is a file: read `~/.claude/skills/<name>/SKILL.md` and the sections it tells you to read, and follow it. The
-Skill tool may not run it for you. One row is no skill: `coderabbit review` is the command of the CodeRabbit CLI (step 4,
-"The CodeRabbit CLI").
+Skill tool may not run it for you. One row is no skill: `coderabbit review` is the command of the CodeRabbit CLI
+(step 4, "The CodeRabbit CLI").
 
 | Skill or command             | Step | When it runs                                                                                                                                                                 |
 | ---------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -294,8 +294,9 @@ its own (`reviews.auto_review.enabled: false` in `.coderabbit.yaml`): once its l
 6. Judge each finding by the purpose, as every finding of a review is judged. Fix a finding that is right, on the
    branch. Write each finding you decline, with its reason, in the pull request's body under "CodeRabbit CLI". A real
    finding that is not the branch's own is filed as step 7 says.
-7. The last run reviews the head that is pushed. A later commit of the branch's own that changes code (a fix of a
-   finding, of CI or of the ship step) gets one more run on the new head before its push. That run takes no `--fresh`,
+7. The last run reviews the head that is pushed. A later commit of the branch's own, of code, a document or a
+   configuration (a fix of a finding or of CI, or an edit of the ship step's documentation audit), gets one more run on
+   the new head before its push. That run takes no `--fresh`,
    so that it reviews what changed. A merge of `origin/main` that needed no hand resolution changes nothing that the
    CLI reviews.
 

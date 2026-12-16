@@ -243,7 +243,7 @@ test("PR_CYCLE.md holds the owner's chain of twelve steps, in order, each with i
   )
 })
 
-test('PR_CYCLE.md says, in step 4, how the CodeRabbit CLI reviews a branch before its pull request opens: in its worktree, after coderabbit usage, never paid, the whole diff first, the policy of .coderabbit.yaml with no -c, a part review run again, a diff of too many files in parts and a paid one never, each finding fixed or declined in the body, one more run after a later fix, and the plain review chosen over --deep with its measure (#1084)', () => {
+test("PR_CYCLE.md says, in step 4, how the CodeRabbit CLI reviews a branch before its pull request opens: in its worktree, after coderabbit usage, never paid, the whole diff first, the policy of .coderabbit.yaml with no -c, a part review run again, a diff of too many files in parts and a paid one never, each finding fixed or declined in the body, one more run after each later commit of the branch's own, and the plain review chosen over --deep with its measure (#1084)", () => {
   // Arrange
   const review = sectionOf(
     readFileSync('PR_CYCLE.md', 'utf8'),
@@ -267,7 +267,7 @@ test('PR_CYCLE.md says, in step 4, how the CodeRabbit CLI reviews a branch befor
     "A last line that holds `reused: true` gives an earlier review of the same diff, and its findings are handled as a new run's.",
     'A run that ends with `action_required` asks for a paid review: it is no review, and its `--use-credits` command is never run.',
     'Write each finding you decline, with its reason, in the pull request\'s body under "CodeRabbit CLI".',
-    "The last run reviews the head that is pushed. A later commit of the branch's own that changes code (a fix of a finding, of CI or of the ship step) gets one more run on the new head before its push.",
+    "The last run reviews the head that is pushed. A later commit of the branch's own, of code, a document or a configuration (a fix of a finding or of CI, or an edit of the ship step's documentation audit), gets one more run on the new head before its push.",
     'The step runs the plain review, not `--deep`, which takes the policy that CodeRabbit uses for a pull request. Both ran once on the diff of #1084 itself',
     'The plain review took 6.3 minutes and made one finding, which the branch fixed. `--deep` took 6.1 minutes and made none.',
     'The finding decided, by the rule written before the runs: fewer included reviews spent, then more findings that the branch fixes, then the shorter run.',
@@ -402,7 +402,7 @@ test('the pull request template asks for each step of the chain, DESIGN.md read,
     '`/open-code-review-delegate` in one fresh subagent',
     '`/qa` on the local build',
     'No review opened the deployed site.',
-    "CodeRabbit CLI: `coderabbit review` reviewed the branch's commits last, in its worktree, with an included review and no `--use-credits`, and once more after each later fix that changed code (`PR_CYCLE.md`, step 4).",
+    "CodeRabbit CLI: `coderabbit review` reviewed the branch's commits last, in its worktree, with an included review and no `--use-credits`, and once more after each later commit of the branch's own (`PR_CYCLE.md`, step 4).",
     '## CodeRabbit CLI',
     'A skill of the chain that did not run gets one line here',
   ].filter((words) => !template.includes(words))

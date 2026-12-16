@@ -646,9 +646,9 @@ changes what a page shows, `/open-code-review-delegate`, `/qa`, and last the Cod
 `coderabbit review`), `/gstack-ship` opens the pull request that closes the issue, with its checklist
 (`.github/pull_request_template.md`) and screenshots at 390, 768 and 1280 px; then merge once every check of its CI is
 green ("The branch rule of main") and the diff is read. The CodeRabbit bot reviews no pull request on its own
-(`.coderabbit.yaml`). Every review reads a local build of the commit, never the deployed site: each request to it is billed
-(over 40 dollars by 2026-12-15), and nothing judges the deployed pages after a merge. A finding that is a class of fault
-changes `DESIGN.md` in the pull request that fixes it.
+(`.coderabbit.yaml`). Every review reads a local build of the commit, never the deployed site: each request to it is
+billed (over 40 dollars by 2026-12-15), and nothing judges the deployed pages after a merge. A finding that is a class
+of fault changes `DESIGN.md` in the pull request that fixes it.
 
 Page QA is the mechanical check of every page: `pnpm qa:pages`, after `pnpm build:e2e`, serves the build on its own
 port and opens every address of the hosted build's sitemap and every specimen page in Chromium, Firefox and WebKit in
