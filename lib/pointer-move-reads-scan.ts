@@ -18,13 +18,19 @@ import ts from 'typescript'
  * (`findings-without-coverage.ts`); the test hands it only the specs whose text holds {@link MOVE_WORDS}.
  */
 
+/** What may stand between two words of a call: white space, and a comment of either kind. */
+const GAP = String.raw`(?:\s|/\*[\s\S]*?\*/|//[^\n]*)*`
+
 /**
  * How a spec writes the calls that move the pointer: `.hover(`, `.dispatchEvent(`, `mouse.move(` and `mouse.wheel(`,
- * with or without spaces and an optional chain. A spec whose text holds none, or an escape that may write one
- * (`text-words.ts`), is not parsed. A function of the spec that ends on a move holds one in its own body.
+ * with or without white space or a comment between their words, and through an optional chain. A spec whose text holds
+ * none, or an escape that may write one (`text-words.ts`), is not parsed. A function of the spec that ends on a move
+ * holds one in its own body.
  */
-export const MOVE_WORDS =
-  /\.\s*(?:hover|dispatchEvent)\b|\bmouse\s*\??\.\s*(?:move|wheel)\b/u
+export const MOVE_WORDS = new RegExp(
+  String.raw`\.${GAP}(?:hover|dispatchEvent)\b|\bmouse${GAP}\??\.${GAP}(?:move|wheel)\b`,
+  'u',
+)
 
 /** The calls that read the page once and do not retry: Playwright's reads of a locator, an element or the page. */
 const READS: ReadonlySet<string> = new Set([
@@ -64,6 +70,15 @@ const PAGE_FUNCTIONS: ReadonlySet<string> = new Set([
   '$$eval',
 ])
 
+/** The methods that move the pointer, or stand for its move, whatever they are called on: a locator, an element, the page. */
+const MOVES_OF_ANY_OWNER: ReadonlySet<string> = new Set([
+  'hover',
+  'dispatchEvent',
+])
+
+/** The methods of the mouse that move the pointer. */
+const MOVES_OF_THE_MOUSE: ReadonlySet<string> = new Set(['move', 'wheel'])
+
 /** A pointer's move whose answer the page may not have drawn yet: the call that made it, and its line. */
 interface Move {
   readonly call: string
@@ -84,6 +99,26 @@ interface FunctionWalk {
   readonly exits: PathState[]
   /** Whether the function is the block of an `expect` that retries it (`toPass()`, `expect.poll()`), so its reads retry. */
   readonly isRetried: boolean
+  /** The statements the walk is inside that a jump leaves for, the innermost last. */
+  readonly targets: JumpTarget[]
+}
+
+/**
+ * A statement that paths jump to the end of, or into, with the states of the paths that jumped: a loop or a `switch`
+ * that a `break` leaves, a loop whose next turn a `continue` starts, a labelled statement that a `break` of its label
+ * leaves, and the block of a `try` or its `catch`, from any point of which a throw leaves for the `catch` or the
+ * `finally`.
+ */
+interface JumpTarget {
+  readonly kind: 'loop' | 'switch' | 'label' | 'try'
+  /** The labels written before the statement. */
+  readonly labels: readonly string[]
+  /** The states of the paths that a `break` sent past the statement's end. */
+  readonly breaks: PathState[]
+  /** The states of the paths that a `continue` sent to the loop's next turn. */
+  readonly continues: PathState[]
+  /** The states from which a throw may have left the block. */
+  readonly throws: PathState[]
 }
 
 /** What the walk of one spec keeps: its file, its tree, its functions by name, and each function's walk once made. */
@@ -156,25 +191,76 @@ function distinct(states: readonly PathState[]): PathState[] {
   return [...byKey.values()]
 }
 
+/**
+ * A call that a statement awaits, the calls that a combinator of promises starts together, or the ways a part that runs
+ * on some paths only can go, of which each path takes one (`shouldWait && (await pageHasAnswered(page))` waits or not).
+ */
+type AwaitedStep =
+  | ts.CallExpression
+  | { readonly together: readonly ts.CallExpression[] }
+  | { readonly ways: readonly (readonly AwaitedStep[])[] }
+
+/** The operators whose right side runs on some paths only: `&&`, `||`, `??` and the assignments they make. */
+const SHORT_CIRCUITS: ReadonlySet<ts.SyntaxKind> = new Set([
+  ts.SyntaxKind.AmpersandAmpersandToken,
+  ts.SyntaxKind.BarBarToken,
+  ts.SyntaxKind.QuestionQuestionToken,
+  ts.SyntaxKind.AmpersandAmpersandEqualsToken,
+  ts.SyntaxKind.BarBarEqualsToken,
+  ts.SyntaxKind.QuestionQuestionEqualsToken,
+])
+
+/**
+ * Gives the ways a part of a statement can go: the right side of `&&`, `||` or `??` runs or does not, and one branch
+ * of `?:` runs, each after the part that always runs first.
+ *
+ * {@link awaitedCalls} calls it for each part of a statement it visits.
+ *
+ * @param node - A part of a statement.
+ * @returns The part that runs first and the ways after it, `undefined` standing for a way that runs nothing; `undefined`
+ *   for a part with one way.
+ *
+ * @example
+ * ```ts
+ * waysOf(shouldWaitAndWait) // => { first: shouldWait, ways: [(await pageHasAnswered(page)), undefined] }
+ * ```
+ */
+function waysOf(
+  node: ts.Node,
+):
+  | { readonly first: ts.Node; readonly ways: readonly (ts.Node | undefined)[] }
+  | undefined {
+  // `a && b`, `a || b` and `a ?? b` run their right side on some paths
+  if (
+    ts.isBinaryExpression(node) &&
+    SHORT_CIRCUITS.has(node.operatorToken.kind)
+  ) {
+    return { first: node.left, ways: [node.right, undefined] }
+  }
+  return ts.isConditionalExpression(node)
+    ? { first: node.condition, ways: [node.whenTrue, node.whenFalse] }
+    : undefined
+}
+
 /** The combinators of promises whose array of calls a statement awaits as steps of its own. */
 const PROMISE_COMBINATORS = new Set(['all', 'allSettled', 'any', 'race'])
 
 /**
- * Gives the calls that one awaited call stands for: each call in the array of a combinator of promises
- * (`Promise.all([panel.innerText(), panel.boundingBox()])` reads the page twice, and waits for nothing between), or the
- * call itself.
+ * Gives what one awaited call stands for: the calls in the array of a combinator of promises, which start together and
+ * none of which waits for another (`Promise.all([panel.innerText(), panel.boundingBox()])` reads the page twice, both
+ * before the page answers), or the call itself.
  *
- * {@link awaitedCalls} calls it for each call a statement awaits.
+ * {@link awaitedCalls} calls it for each call a statement awaits, and for a call a function returns.
  *
- * @param call - An awaited call.
- * @returns The calls it stands for, in the order they are written.
+ * @param call - An awaited or returned call.
+ * @returns The call, or the combinator's calls as one step.
  *
  * @example
  * ```ts
- * callsItStandsFor(promiseAllOfTwoReads) // => [the first read, the second read]
+ * awaitedStepOf(promiseAllOfTwoReads) // => { together: [the first read, the second read] }
  * ```
  */
-function callsItStandsFor(call: ts.CallExpression): ts.CallExpression[] {
+function awaitedStepOf(call: ts.CallExpression): AwaitedStep {
   const callee = unwrapped(call.expression)
   const [first] = call.arguments
   const isCombinator =
@@ -182,17 +268,18 @@ function callsItStandsFor(call: ts.CallExpression): ts.CallExpression[] {
     ts.isIdentifier(callee.expression) &&
     callee.expression.text === 'Promise' &&
     PROMISE_COMBINATORS.has(callee.name.text)
-  // A combinator's array holds the calls that run; anything else is the call alone
+  // A combinator's array holds the calls that start together; anything else is the call alone
   return isCombinator &&
     first !== undefined &&
     ts.isArrayLiteralExpression(first)
-    ? first.elements.map(unwrapped).filter(ts.isCallExpression)
-    : [call]
+    ? { together: first.elements.map(unwrapped).filter(ts.isCallExpression) }
+    : call
 }
 
 /**
  * Lists the calls that a statement awaits, in the order they run: an awaited call after the awaited calls inside it,
- * and a call that a function returns without awaiting it last, since its caller awaits it.
+ * a part that runs on some paths only as its ways ({@link waysOf}), and a call that a function returns without awaiting
+ * it last, since its caller awaits it.
  *
  * @param node - A statement, or the expression a function returns; nothing for a `return` with no value.
  * @param isReturned - Whether the node is what a function returns.
@@ -202,11 +289,26 @@ function callsItStandsFor(call: ts.CallExpression): ts.CallExpression[] {
 function awaitedCalls(
   node: ts.Node | undefined,
   isReturned: boolean,
-): ts.CallExpression[] {
-  const calls: ts.CallExpression[] = []
+): AwaitedStep[] {
+  const calls: AwaitedStep[] = []
+  // A return with no value awaits nothing
+  if (node === undefined) {
+    return calls
+  }
   const visit = (child: ts.Node): void => {
     // A function inside the statement is no step of it
     if (ts.isFunctionLike(child)) {
+      return
+    }
+    const branching = waysOf(child)
+    // A part that runs on some paths only: what runs first, then the ways, of which each path takes one
+    if (branching !== undefined) {
+      visit(branching.first)
+      const ways = branching.ways.map((way) => awaitedCalls(way, false))
+      // Ways that await nothing change no path
+      if (ways.some((way) => way.length > 0)) {
+        calls.push({ ways })
+      }
       return
     }
     ts.forEachChild(child, visit)
@@ -215,18 +317,14 @@ function awaitedCalls(
       : undefined
     // An awaited call runs once the calls inside it have run
     if (awaited !== undefined && ts.isCallExpression(awaited)) {
-      calls.push(...callsItStandsFor(awaited))
+      calls.push(awaitedStepOf(awaited))
     }
-  }
-  // A return with no value awaits nothing
-  if (node === undefined) {
-    return calls
   }
   visit(node)
   const returned = isReturned && ts.isExpression(node) ? unwrapped(node) : node
   // A call returned unawaited runs last, awaited by the function's caller
   if (isReturned && ts.isCallExpression(returned)) {
-    calls.push(returned)
+    calls.push(awaitedStepOf(returned))
   }
   return calls
 }
@@ -269,6 +367,52 @@ function holdsADispatch(node: ts.Node): boolean {
 }
 
 /**
+ * Gives the functions that a name stands for where the spec writes it, as JavaScript finds them: those of the innermost
+ * scope around the name that declares it (`prepare()` of one test, and not the `prepare()` of another test).
+ *
+ * {@link stepOf} calls it for a call of a function of the spec, and {@link dispatchesInThePage} for a function handed to
+ * the page by its name.
+ *
+ * @param name - The name, where the spec writes it.
+ * @param spec - The spec, with its functions by name.
+ * @returns The functions; none when no scope around the name declares one (an import).
+ */
+function functionsNamed(
+  name: ts.Identifier,
+  spec: Spec,
+): readonly FunctionNode[] {
+  const declared = spec.functions.get(name.text) ?? []
+  let scope: ts.Node | undefined = name.parent
+  // The scopes around the name, from the innermost out
+  while (scope !== undefined) {
+    const around = scope
+    const inScope = declared.filter(
+      (functionNode) => scopeOf(functionNode) === around,
+    )
+    // The innermost scope that declares the name is the one it stands for
+    if (inScope.length > 0) {
+      return inScope
+    }
+    scope = scope.parent
+  }
+  return []
+}
+
+/**
+ * Gives the scope that declares a function of the spec under its name: the block or the file whose statement declares
+ * it.
+ *
+ * @param functionNode - A function that {@link namedFunctionOf} names: a declaration, or a variable's arrow or function.
+ * @returns The block, the clause or the file that holds the declaring statement.
+ */
+function scopeOf(functionNode: FunctionNode): ts.Node {
+  // function prepare() {} stands in its block; const prepare = () => {} stands in the block of its statement
+  return ts.isFunctionDeclaration(functionNode)
+    ? functionNode.parent
+    : functionNode.parent.parent.parent.parent
+}
+
+/**
  * Tells whether a function that a call runs in the page dispatches an event: a function written in the call, or one of
  * the spec named there.
  *
@@ -281,7 +425,7 @@ function dispatchesInThePage(call: ts.CallExpression, spec: Spec): boolean {
     const given = unwrapped(argument)
     // A function of the spec handed to the page by its name
     if (ts.isIdentifier(given)) {
-      return (spec.functions.get(given.text) ?? []).some(holdsADispatch)
+      return functionsNamed(given, spec).some(holdsADispatch)
     }
     return isFunction(given) && holdsADispatch(given)
   })
@@ -321,21 +465,10 @@ function stepOfMethod(
   spec: Spec,
 ): Step {
   const name = callee.name.text
-  const owner = unwrapped(callee.expression)
-  const isMouse =
-    (ts.isIdentifier(owner) && owner.text === 'mouse') ||
-    (ts.isPropertyAccessExpression(owner) && owner.name.text === 'mouse')
-  // A hover, or an event dispatched by a locator, an element or the page
-  if (name === 'hover' || name === 'dispatchEvent') {
-    return { kind: 'move', call: `${name}()` }
-  }
-  // A move or a wheel of the mouse
-  if ((name === 'move' || name === 'wheel') && isMouse) {
-    return { kind: 'move', call: `mouse.${name}()` }
-  }
-  // A function run in the page that dispatches an event
-  if (PAGE_FUNCTIONS.has(name) && dispatchesInThePage(call, spec)) {
-    return { kind: 'move', call: `dispatchEvent() in ${name}()` }
+  const move = moveOfMethod(callee, call, spec)
+  // A call that moves the pointer
+  if (move !== undefined) {
+    return { kind: 'move', call: move }
   }
   // The wall's clock, which no page answers
   if (name === 'waitForTimeout') {
@@ -345,6 +478,53 @@ function stepOfMethod(
   const isRead =
     READS.has(name) && !(PAGE_FUNCTIONS.has(name) && isDropped(call))
   return isRead ? { kind: 'read', call: `${name}()` } : { kind: 'other' }
+}
+
+/**
+ * Names the move that a call of a method makes, if it makes one: `hover()` or `dispatchEvent()` of a locator, an
+ * element or the page, `move()` or `wheel()` of the mouse, or a function run in the page that dispatches an event.
+ *
+ * {@link stepOfMethod} calls it first for each call of a method.
+ *
+ * @param callee - The method's access, `owner.name`.
+ * @param call - The call.
+ * @param spec - The spec, whose functions a function handed to the page may name.
+ * @returns The move as the findings name it; `undefined` for a call that moves nothing.
+ */
+function moveOfMethod(
+  callee: ts.PropertyAccessExpression,
+  call: ts.CallExpression,
+  spec: Spec,
+): string | undefined {
+  const name = callee.name.text
+  // A hover, or an event dispatched by a locator, an element or the page
+  if (MOVES_OF_ANY_OWNER.has(name)) {
+    return `${name}()`
+  }
+  // A move or a wheel of the mouse
+  if (MOVES_OF_THE_MOUSE.has(name) && isTheMouse(callee.expression)) {
+    return `mouse.${name}()`
+  }
+  // A function run in the page that dispatches an event
+  return PAGE_FUNCTIONS.has(name) && dispatchesInThePage(call, spec)
+    ? `dispatchEvent() in ${name}()`
+    : undefined
+}
+
+/**
+ * Tells whether the owner of a method is the mouse: `mouse`, or `page.mouse` and any other `….mouse`.
+ *
+ * @param owner - What the method is called on.
+ * @returns Whether it is the mouse.
+ */
+function isTheMouse(owner: ts.Expression): boolean {
+  const inner = unwrapped(owner)
+  const name = ts.isIdentifier(inner)
+    ? inner.text
+    : ts.isPropertyAccessExpression(inner)
+      ? inner.name.text
+      : undefined
+  return name === 'mouse'
 }
 
 /**
@@ -359,8 +539,8 @@ function stepOf(call: ts.CallExpression, spec: Spec): Step {
   const callee = unwrapped(call.expression)
   // A function of the spec, called by its name
   if (ts.isIdentifier(callee)) {
-    const endsOnAMove = (spec.functions.get(callee.text) ?? []).some(
-      (declared) => walkOf(declared, spec).exits.some((exit) => exit !== null),
+    const endsOnAMove = functionsNamed(callee, spec).some((declared) =>
+      walkOf(declared, spec).exits.some((exit) => exit !== null),
     )
     return endsOnAMove
       ? { kind: 'move', call: `${callee.text}()` }
@@ -391,6 +571,8 @@ function statesAfterCall(
   if (states.length === 0) {
     return []
   }
+  // A call may throw before it has done what it does, into the catch or the finally of a try around it
+  noteThrowFrom(states, walk)
   const step = stepOf(call, spec)
   // A move: from here on, every path waits for its answer
   if (step.kind === 'move') {
@@ -414,6 +596,59 @@ function statesAfterCall(
 }
 
 /**
+ * Hands states from which a throw may leave to the innermost `try` block or `catch` that the walk is in, whose `catch`
+ * or `finally` the throw enters. Outside every `try`, a throw ends its path.
+ *
+ * {@link statesAfterCall} calls it before each call, since any call may throw, and {@link statesAfterStatement} for a
+ * `throw`.
+ *
+ * @param states - The states.
+ * @param walk - The walk, with the statements it is inside.
+ */
+function noteThrowFrom(states: readonly PathState[], walk: FunctionWalk): void {
+  walk.targets
+    .findLast((target) => target.kind === 'try')
+    ?.throws.push(...states)
+}
+
+/**
+ * Makes a statement that jumps leave for, with no path in it yet.
+ *
+ * @param kind - What the statement is.
+ * @param labels - The labels written before it.
+ * @returns The target.
+ */
+function jumpTarget(
+  kind: JumpTarget['kind'],
+  labels: readonly string[] = [],
+): JumpTarget {
+  return { kind, labels, breaks: [], continues: [], throws: [] }
+}
+
+/**
+ * Finds the statement that a `break` or a `continue` leaves for: the one its label names, or else the innermost loop,
+ * and for a `break` the innermost loop or `switch`.
+ *
+ * {@link statesAfterStatement} calls it for each `break` and `continue`.
+ *
+ * @param jump - The `break` or the `continue`.
+ * @param targets - The statements the walk is inside, the innermost last.
+ * @returns The statement; `undefined` for none in the function, which valid code never writes.
+ */
+function jumpTargetOf(
+  jump: ts.BreakOrContinueStatement,
+  targets: readonly JumpTarget[],
+): JumpTarget | undefined {
+  const label = jump.label?.text
+  const isBreak = ts.isBreakStatement(jump)
+  return targets.findLast((target) =>
+    label === undefined
+      ? target.kind === 'loop' || (isBreak && target.kind === 'switch')
+      : target.labels.includes(label),
+  )
+}
+
+/**
  * Gives the states after the awaited calls of a statement, in the order they run.
  *
  * @param calls - The calls ({@link awaitedCalls}).
@@ -423,27 +658,97 @@ function statesAfterCall(
  * @returns The states of the paths after the last; the same states when there is no call.
  */
 function statesAfterCalls(
-  calls: readonly ts.CallExpression[],
+  calls: readonly AwaitedStep[],
   states: readonly PathState[],
   walk: FunctionWalk,
   spec: Spec,
 ): PathState[] {
   let current = [...states]
-  // Each call in the order it runs
-  for (const call of calls) {
-    current = statesAfterCall(call, current, walk, spec)
+  // Each step in the order it runs
+  for (const step of calls) {
+    current = statesAfterStep(step, current, walk, spec)
   }
   return current
 }
 
 /**
+ * Gives the states after one step of a statement: a call, the calls that a combinator of promises starts together,
+ * each of which meets the states from before it since none waits for another, or the ways of which each path takes one.
+ *
+ * {@link statesAfterCalls} calls it for each step.
+ *
+ * @param step - The step.
+ * @param states - The states of the paths that reach it.
+ * @param walk - The walk of the function it is in, which takes the findings.
+ * @param spec - The spec.
+ * @returns The states of the paths that leave it.
+ */
+function statesAfterStep(
+  step: AwaitedStep,
+  states: readonly PathState[],
+  walk: FunctionWalk,
+  spec: Spec,
+): PathState[] {
+  // A combinator's calls start together
+  if ('together' in step) {
+    return distinct(
+      step.together.flatMap((call) =>
+        statesAfterCall(call, states, walk, spec),
+      ),
+    )
+  }
+  // Each path takes one of the ways
+  if ('ways' in step) {
+    return distinct(
+      step.ways.flatMap((way) => statesAfterCalls(way, states, walk, spec)),
+    )
+  }
+  return statesAfterCall(step, states, walk, spec)
+}
+
+/**
+ * Gives the parts of a loop that run besides its body: once before the first turn (a `for`'s initializer, the list of a
+ * `for…of` or a `for…in`), before each turn (a `for`'s or a `while`'s test), and after each turn (a `for`'s update, a
+ * `do`'s test).
+ *
+ * {@link statesAfterLoop} calls it for each loop.
+ *
+ * @param loop - The loop.
+ * @returns Each part; `undefined` for a part the loop does not have.
+ */
+function partsOfLoop(loop: ts.IterationStatement): {
+  readonly runsOnce: ts.Node | undefined
+  readonly runsBeforeEachTurn: ts.Node | undefined
+  readonly runsAfterEachTurn: ts.Node | undefined
+} {
+  // A for loop has all three parts
+  if (ts.isForStatement(loop)) {
+    return {
+      runsOnce: loop.initializer,
+      runsBeforeEachTurn: loop.condition,
+      runsAfterEachTurn: loop.incrementor,
+    }
+  }
+  return {
+    runsOnce:
+      ts.isForOfStatement(loop) || ts.isForInStatement(loop)
+        ? loop.expression
+        : undefined,
+    runsBeforeEachTurn: ts.isWhileStatement(loop) ? loop.expression : undefined,
+    runsAfterEachTurn: ts.isDoStatement(loop) ? loop.expression : undefined,
+  }
+}
+
+/**
  * Gives the states after a loop, which runs its body no time, once, or again from where the body ended. Two turns of
- * the body reach every state that more turns could: a state is a move of the loop's own or one it started with.
+ * the body reach every state that more turns could: a state is a move of the loop's own or one it started with. A
+ * `continue` goes on to the next turn and a `break` leaves the loop, each from where it stands.
  *
  * @param loop - A `for`, `for…of`, `for…in`, `while` or `do` statement.
  * @param states - The states of the paths that reach the loop.
  * @param walk - The walk of the function it is in.
  * @param spec - The spec.
+ * @param labels - The labels written before the loop, which a `break` or a `continue` may name.
  * @returns The states of the paths that leave it.
  */
 function statesAfterLoop(
@@ -451,28 +756,18 @@ function statesAfterLoop(
   states: readonly PathState[],
   walk: FunctionWalk,
   spec: Spec,
+  labels: readonly string[] = [],
 ): PathState[] {
-  const runsOnce = ts.isForStatement(loop)
-    ? loop.initializer
-    : ts.isForOfStatement(loop) || ts.isForInStatement(loop)
-      ? loop.expression
-      : undefined
-  const runsBeforeEachTurn = ts.isForStatement(loop)
-    ? loop.condition
-    : ts.isWhileStatement(loop)
-      ? loop.expression
-      : undefined
-  const runsAfterEachTurn = ts.isForStatement(loop)
-    ? loop.incrementor
-    : ts.isDoStatement(loop)
-      ? loop.expression
-      : undefined
+  const { runsOnce, runsBeforeEachTurn, runsAfterEachTurn } = partsOfLoop(loop)
+  const isDo = ts.isDoStatement(loop)
   const start = statesAfterCalls(
     awaitedCalls(runsOnce, false),
     states,
     walk,
     spec,
   )
+  const target = jumpTarget('loop', labels)
+  walk.targets.push(target)
   const leaving: PathState[] = []
   let entering = start
   // The first turn, then a turn from where the first ended
@@ -483,24 +778,43 @@ function statesAfterLoop(
       walk,
       spec,
     )
-    const afterTurn = statesAfterCalls(
-      awaitedCalls(runsAfterEachTurn, false),
-      statesAfterStatement(loop.statement, beforeBody, walk, spec),
+    const afterBody = statesAfterStatement(
+      loop.statement,
+      beforeBody,
       walk,
       spec,
     )
-    leaving.push(...beforeBody, ...afterTurn)
+    // A continue goes on to the end of the turn, as the end of the body does
+    const afterTurn = statesAfterCalls(
+      awaitedCalls(runsAfterEachTurn, false),
+      distinct([...afterBody, ...target.continues]),
+      walk,
+      spec,
+    )
+    // A loop leaves where its test fails: a `do` after each turn, since its body runs first, any other before each body
+    leaving.push(...(isDo ? afterTurn : beforeBody))
     entering = distinct([...start, ...afterTurn])
   }
-  return distinct(leaving)
+  walk.targets.pop()
+  // A loop other than a `do` tests once more after its second turn
+  const lastTest = isDo
+    ? []
+    : statesAfterCalls(
+        awaitedCalls(runsBeforeEachTurn, false),
+        entering,
+        walk,
+        spec,
+      )
+  return distinct([...leaving, ...lastTest, ...target.breaks])
 }
 
 /**
- * Gives the states after a `try`: its block, then its `catch` from anywhere in the block, then its `finally`.
+ * Gives the states after a `try`: its block; its `catch`, entered from wherever the block threw; and its `finally`,
+ * which every path runs, the paths that returned and the paths that threw too.
  *
  * @param statement - The `try` statement.
  * @param states - The states of the paths that reach it.
- * @param walk - The walk of the function it is in.
+ * @param walk - The walk of the function it is in, which takes its findings, its exits and the throws that go on.
  * @param spec - The spec.
  * @returns The states of the paths that leave it.
  */
@@ -511,24 +825,38 @@ function statesAfterTry(
   spec: Spec,
 ): PathState[] {
   const exitsBefore = walk.exits.length
+  const inBlock = jumpTarget('try')
+  walk.targets.push(inBlock)
   const afterBlock = statesAfterStatement(
     statement.tryBlock,
     states,
     walk,
     spec,
   )
+  walk.targets.pop()
+  // A throw leaves the block from where it was thrown, or from before the block's first call
+  const thrownInBlock = distinct([...states, ...inBlock.throws])
+  const inCatch = jumpTarget('try')
+  walk.targets.push(inCatch)
   const afterCatch =
     statement.catchClause === undefined
       ? []
       : statesAfterStatement(
           statement.catchClause.block,
-          distinct([...states, ...afterBlock]),
+          thrownInBlock,
           walk,
           spec,
         )
+  walk.targets.pop()
+  // With no catch the block's throws go on, and with one the catch's own throws do
+  const thrown =
+    statement.catchClause === undefined
+      ? thrownInBlock
+      : distinct(inCatch.throws)
   const beforeFinally = distinct([...afterBlock, ...afterCatch])
-  // A try with no finally leaves as its block and its catch leave
+  // A try with no finally leaves as its block and its catch leave, and its throws go on to a try around it
   if (statement.finallyBlock === undefined) {
+    noteThrowFrom(thrown, walk)
     return beforeFinally
   }
   // A path that returned in the try or its catch runs the finally too, and leaves the function at the finally's end
@@ -536,11 +864,23 @@ function statesAfterTry(
   walk.exits.push(
     ...statesAfterStatement(statement.finallyBlock, returned, walk, spec),
   )
+  // A path that threw runs the finally on its way out, while its test fails: a read there turns no passing test red, so
+  // it is no finding, and the path goes on throwing from the finally's end to a try around it
+  noteThrowFrom(
+    statesAfterStatement(
+      statement.finallyBlock,
+      thrown,
+      { ...walk, findings: [] },
+      spec,
+    ),
+    walk,
+  )
   return statesAfterStatement(statement.finallyBlock, beforeFinally, walk, spec)
 }
 
 /**
- * Gives the states after a `switch`: one clause runs, or none when there is no `default`.
+ * Gives the states after a `switch`: a path enters a clause by its case, or from the clause before it when that one
+ * ends with no `break`, and leaves at a `break` or the last clause's end; with no `default`, a path may run no clause.
  *
  * @param statement - The `switch` statement.
  * @param states - The states of the paths that reach it.
@@ -562,12 +902,58 @@ function statesAfterSwitch(
   )
   const clauses = statement.caseBlock.clauses
   const hasDefault = clauses.some(ts.isDefaultClause)
+  const target = jumpTarget('switch')
+  walk.targets.push(target)
+  let fallingThrough: PathState[] = []
+  // Each clause in turn, entered by its case or by the clause before it falling through
+  for (const clause of clauses) {
+    fallingThrough = statesAfterStatements(
+      clause.statements,
+      distinct([...atTest, ...fallingThrough]),
+      walk,
+      spec,
+    )
+  }
+  walk.targets.pop()
   return distinct([
-    ...clauses.flatMap((clause) =>
-      statesAfterStatements(clause.statements, atTest, walk, spec),
-    ),
+    ...fallingThrough,
+    ...target.breaks,
     ...(hasDefault ? [] : atTest),
   ])
+}
+
+/**
+ * Gives the states after a labelled statement: a labelled loop takes the `break` and the `continue` of its labels
+ * itself, and any other statement is left by a `break` of its label from where that stands.
+ *
+ * @param statement - The labelled statement.
+ * @param states - The states of the paths that reach it.
+ * @param walk - The walk of the function it is in.
+ * @param spec - The spec.
+ * @returns The states of the paths that leave it.
+ */
+function statesAfterLabelled(
+  statement: ts.LabeledStatement,
+  states: readonly PathState[],
+  walk: FunctionWalk,
+  spec: Spec,
+): PathState[] {
+  const labels: string[] = []
+  let inner: ts.Statement = statement
+  // Labels written one after another all name the statement after the last
+  while (ts.isLabeledStatement(inner)) {
+    labels.push(inner.label.text)
+    inner = inner.statement
+  }
+  // A labelled loop takes its labels' jumps itself
+  if (ts.isIterationStatement(inner, false)) {
+    return statesAfterLoop(inner, states, walk, spec, labels)
+  }
+  const target = jumpTarget('label', labels)
+  walk.targets.push(target)
+  const after = statesAfterStatement(inner, states, walk, spec)
+  walk.targets.pop()
+  return distinct([...after, ...target.breaks])
 }
 
 /**
@@ -636,13 +1022,40 @@ function statesAfterStatement(
   if (ts.isSwitchStatement(statement)) {
     return statesAfterSwitch(statement, states, walk, spec)
   }
-  // A label changes nothing of the statement it names
+  // A label names its statement for the jumps inside it
   if (ts.isLabeledStatement(statement)) {
-    return statesAfterStatement(statement.statement, states, walk, spec)
+    return statesAfterLabelled(statement, states, walk, spec)
   }
+  return statesAfterPlainStatement(statement, states, walk, spec)
+}
+
+/**
+ * Gives the states after a statement with no statements of its own: a declaration of a function or a class, which runs
+ * nothing; a `break` or a `continue`, which jumps; a `return` or a `throw`, which ends its path; and any other statement,
+ * which runs the calls it awaits.
+ *
+ * {@link statesAfterStatement} calls it for each such statement.
+ *
+ * @param statement - The statement.
+ * @param states - The states of the paths that reach it; none when no path does.
+ * @param walk - The walk of the function it is in, which takes its findings, its exits and its jumps.
+ * @param spec - The spec.
+ * @returns The states of the paths that leave it; none after a jump, a `return` or a `throw`.
+ */
+function statesAfterPlainStatement(
+  statement: ts.Statement,
+  states: readonly PathState[],
+  walk: FunctionWalk,
+  spec: Spec,
+): PathState[] {
   // A function or a class declared here runs nothing until it is called
   if (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) {
     return [...states]
+  }
+  // A break leaves for the end of its loop, its switch or its labelled statement, and a continue for its loop's next turn
+  if (ts.isBreakOrContinueStatement(statement)) {
+    jump(statement, states, walk)
+    return []
   }
   const isReturn = ts.isReturnStatement(statement)
   const after = statesAfterCalls(
@@ -651,11 +1064,38 @@ function statesAfterStatement(
     walk,
     spec,
   )
-  // A return ends its path where what it returns has run, and so does a throw
+  // A return ends its path where what it returns has run
   if (isReturn) {
     walk.exits.push(...after)
   }
+  // A throw ends its path there too, and a try around it takes the path into its catch or its finally
+  if (ts.isThrowStatement(statement)) {
+    noteThrowFrom(after, walk)
+  }
   return isReturn || ts.isThrowStatement(statement) ? [] : after
+}
+
+/**
+ * Sends the paths of a `break` to the end of the statement it leaves, and those of a `continue` to its loop's next turn.
+ *
+ * {@link statesAfterPlainStatement} calls it for each `break` and `continue`.
+ *
+ * @param statement - The `break` or the `continue`.
+ * @param states - The states of the paths that reach it.
+ * @param walk - The walk, with the statements it is inside.
+ */
+function jump(
+  statement: ts.BreakOrContinueStatement,
+  states: readonly PathState[],
+  walk: FunctionWalk,
+): void {
+  const target = jumpTargetOf(statement, walk.targets)
+  // A break goes past its statement's end, a continue to its loop's next turn
+  if (ts.isBreakStatement(statement)) {
+    target?.breaks.push(...states)
+  } else {
+    target?.continues.push(...states)
+  }
 }
 
 /**
@@ -715,7 +1155,7 @@ function walkOf(functionNode: FunctionNode, spec: Spec): FunctionWalk {
   // A function walked before has its walk; one walking now is a call of itself
   if (known !== undefined) {
     return known === 'walking'
-      ? { findings: [], exits: [null], isRetried: false }
+      ? { findings: [], exits: [null], isRetried: false, targets: [] }
       : known
   }
   spec.walks.set(functionNode, 'walking')
@@ -723,6 +1163,7 @@ function walkOf(functionNode: FunctionNode, spec: Spec): FunctionWalk {
     findings: [],
     exits: [],
     isRetried: isRetried(functionNode),
+    targets: [],
   }
   const body = functionNode.body
   // A body of statements, or an expression the function returns

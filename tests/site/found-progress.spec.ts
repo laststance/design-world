@@ -363,10 +363,8 @@ test('the glyph status line pauses, stops with its final figures and runs again,
   }
 
   // Act
-  // Each second arms the next a task after it is drawn, so the clock turns one second at a time
-  for (let second = 0; second < 3; second += 1) {
-    await turnThePageClock(page, 1000)
-  }
+  // Each second arms the next a task after it is drawn, a chain that one walk of the clock runs to its third second
+  await walkThePageClock(page, 3000)
   await expect(page.getByText('(16s')).toBeVisible()
   await page.getByRole('button', { name: 'Pause' }).click()
   await expect(label).toHaveText('Indexing notes, paused')

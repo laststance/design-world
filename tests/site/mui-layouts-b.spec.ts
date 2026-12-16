@@ -250,15 +250,20 @@ interface WheelAfterEscape {
 }
 
 /**
- * Presses Escape on the open wheel and reads the menu a task after the key: whether it is in the page and inert, and the
- * fade of each item from its own timeline (the length of its opacity transition and the opacity it goes to), so that
- * the answer does not depend on how far a slow machine has drawn the fade by then.
+ * Presses Escape on the open wheel and reads the menu in the key's own task, as soon as React has written the close:
+ * whether it is in the page and inert, and the fade of each item from its own timeline (the length of its opacity
+ * transition, the opacity it goes to and the opacity halfway), so that the answer does not depend on how far a slow
+ * machine has drawn the fade by then.
+ *
+ * A `MutationObserver` reads it: its callback is a microtask of the task that wrote the close, which no frame and no
+ * stall of the runner comes before, where a read a task later could find a fade that the document's timeline, which no
+ * held clock holds, had ended in a stall (#1081).
  *
  * The test of the wheel's closing calls it with the page's clock held, so that the menu's timer of 200 ms waits for the
  * test's turns.
  *
  * @param page - The page, its wheel open ({@link openWheel}).
- * @returns The wheel a task after the key.
+ * @returns The wheel as the key leaves it.
  */
 async function wheelAfterEscape(page: Page): Promise<WheelAfterEscape> {
   // The reader stands in the page before the key is pressed (this call has returned): the key travels to the page by
@@ -268,58 +273,71 @@ async function wheelAfterEscape(page: Page): Promise<WheelAfterEscape> {
       window,
       'wheelAfterEscape',
       new Promise<WheelAfterEscape>((resolve) => {
-        addEventListener(
-          'keydown',
-          () => {
-            const channel = new MessageChannel()
-            // A task of the page's own after the key's, which no held clock stops, so that React has drawn the close
-            channel.port1.onmessage = (): void => {
-              const menu = document.querySelector('[role="menu"]')
-              const fades = Array.from(
-                menu?.querySelectorAll('[role="menuitem"]') ?? [],
-              ).map((item) =>
-                item
-                  .getAnimations()
-                  .find(
-                    (animation) =>
-                      animation instanceof CSSTransition &&
-                      animation.transitionProperty === 'opacity',
-                  ),
-              )
-              resolve({
-                isMenuInPage: menu !== null,
-                isMenuInert: menu?.hasAttribute('inert') ?? false,
-                fadeMs: fades.map((fade) =>
-                  Number(fade?.effect?.getTiming().duration ?? 0),
-                ),
-                fadesTo: fades.map((fade) =>
-                  fade?.effect instanceof KeyframeEffect
-                    ? String(fade.effect.getKeyframes().at(-1)?.opacity ?? '')
-                    : '',
-                ),
-                halfwayOpacity: fades.map((fade) => {
-                  const item =
-                    fade?.effect instanceof KeyframeEffect
-                      ? fade.effect.target
-                      : null
-                  // An item with no fade has no middle to read
-                  if (fade === undefined || !(item instanceof Element)) {
-                    return -1
-                  }
-                  // The fade is sought to its middle on its own timeline, read, and given back its place
-                  const startedAt = fade.currentTime
-                  fade.currentTime =
-                    Number(fade.effect?.getTiming().duration ?? 0) / 2
-                  const opacity = Number(getComputedStyle(item).opacity)
-                  fade.currentTime = startedAt
-                  return opacity
-                }),
-              })
-            }
-            channel.port2.postMessage(null)
-          },
-          { capture: true, once: true },
-        )
+        const menu = document.querySelector('[role="menu"]')
+        // With no menu open there is no close to read
+        if (menu === null) {
+          resolve({
+            isMenuInPage: false,
+            isMenuInert: false,
+            fadeMs: [],
+            fadesTo: [],
+            halfwayOpacity: [],
+          })
+          return
+        }
+        const observer = new MutationObserver(() => {
+          // Only the draw that makes the menu inert, or takes it out of the page, is the close
+          if (menu.isConnected && !menu.hasAttribute('inert')) {
+            return
+          }
+          observer.disconnect()
+          const fades = Array.from(
+            menu.querySelectorAll('[role="menuitem"]'),
+          ).map((item) =>
+            item
+              .getAnimations()
+              .find(
+                (animation) =>
+                  animation instanceof CSSTransition &&
+                  animation.transitionProperty === 'opacity',
+              ),
+          )
+          resolve({
+            isMenuInPage: menu.isConnected,
+            isMenuInert: menu.hasAttribute('inert'),
+            fadeMs: fades.map((fade) =>
+              Number(fade?.effect?.getTiming().duration ?? 0),
+            ),
+            fadesTo: fades.map((fade) =>
+              fade?.effect instanceof KeyframeEffect
+                ? String(fade.effect.getKeyframes().at(-1)?.opacity ?? '')
+                : '',
+            ),
+            halfwayOpacity: fades.map((fade) => {
+              const item =
+                fade?.effect instanceof KeyframeEffect
+                  ? fade.effect.target
+                  : null
+              // An item with no fade has no middle to read
+              if (fade === undefined || !(item instanceof Element)) {
+                return -1
+              }
+              // The fade is sought to its middle on its own timeline, read, and given back its place
+              const startedAt = fade.currentTime
+              fade.currentTime =
+                Number(fade.effect?.getTiming().duration ?? 0) / 2
+              const opacity = Number(getComputedStyle(item).opacity)
+              fade.currentTime = startedAt
+              return opacity
+            }),
+          })
+        })
+        // The menu's own attributes and its items', and the page's children, where a menu taken out would go
+        observer.observe(document.body, {
+          attributes: true,
+          childList: true,
+          subtree: true,
+        })
       }),
     )
   })

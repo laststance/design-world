@@ -207,9 +207,10 @@ test('the scan follows a move into a try, its catch and its finally, a case of a
   ])
 })
 
-test('the scan names the reads of a Promise.all, a Promise.race and a Promise.allSettled right after a move, and a read in a finally that runs after the try returned on a move', () => {
+test('the scan names every read of a Promise.all, a Promise.race and a Promise.allSettled right after a move, since they start together, a read after a function that returns a Promise.all of a hover, and a read in a finally that runs after the try returned on a move', () => {
   // Arrange
   const wrongSpec = [
+    'const hoverAll = () => Promise.all([row.hover()])',
     "test('reads at once after moves', async ({ page }) => {",
     '  await row.hover()',
     '  const [text, box] = await Promise.all([panel.innerText(), panel.boundingBox()])',
@@ -217,6 +218,8 @@ test('the scan names the reads of a Promise.all, a Promise.race and a Promise.al
     "  await Promise.race([list.count(), page.locator('[data-phase]').textContent()])",
     '  await page.mouse.wheel(0, 90)',
     '  await Promise.allSettled([list.evaluate((element) => element.scrollTop)])',
+    '  await hoverAll()',
+    '  const after = await panel.innerText()',
     '})',
     'async function leaveOnAMove(page) {',
     '  try {',
@@ -233,10 +236,164 @@ test('the scan names the reads of a Promise.all, a Promise.race and a Promise.al
 
   // Assert
   expect(found).toEqual([
-    'combined.spec.ts:3 reads the page with innerText() right after hover() of line 2',
-    'combined.spec.ts:5 reads the page with count() right after mouse.move() of line 4',
-    'combined.spec.ts:7 reads the page with evaluate() right after mouse.wheel() of line 6',
-    'combined.spec.ts:14 reads the page with isVisible() right after mouse.move() of line 11',
+    'combined.spec.ts:4 reads the page with innerText() right after hover() of line 3',
+    'combined.spec.ts:4 reads the page with boundingBox() right after hover() of line 3',
+    'combined.spec.ts:6 reads the page with count() right after mouse.move() of line 5',
+    'combined.spec.ts:6 reads the page with textContent() right after mouse.move() of line 5',
+    'combined.spec.ts:8 reads the page with evaluate() right after mouse.wheel() of line 7',
+    'combined.spec.ts:10 reads the page with innerText() right after hoverAll() of line 9',
+    'combined.spec.ts:17 reads the page with isVisible() right after mouse.move() of line 14',
+  ])
+})
+
+test('the scan follows a break to the end of its loop, its switch or its labelled block, a continue to the next turn of its loop or of the loop its label names, and a case that falls through to the next, and lets a do loop leave only after its body', () => {
+  // Arrange
+  const wrongSpec = [
+    "test('reads after jumps', async ({ page }) => {",
+    '  for (const row of rows) {',
+    '    // A wide row is the last one hovered',
+    '    if (row.isWide) {',
+    '      await row.hover()',
+    '      break',
+    '    }',
+    '    await pageHasAnswered(page)',
+    '  }',
+    '  const afterBreak = await panel.innerText()',
+    '  for (const row of rows) {',
+    '    // A wide row goes on to the next turn at once',
+    '    if (row.isWide) {',
+    '      await row.hover()',
+    '      continue',
+    '    }',
+    '    await pageHasAnswered(page)',
+    '  }',
+    '  const afterContinue = await panel.innerText()',
+    '  outer: for (const list of lists) {',
+    '    for (const row of list) {',
+    '      await row.hover()',
+    '      continue outer',
+    '    }',
+    '    await pageHasAnswered(page)',
+    '  }',
+    '  const afterLabel = await panel.textContent()',
+    '  done: {',
+    '    await row.hover()',
+    '    // A wide row leaves the block at once',
+    '    if (row.isWide) {',
+    '      break done',
+    '    }',
+    '    await pageHasAnswered(page)',
+    '  }',
+    '  const afterBlock = await panel.innerText()',
+    '  switch (kind) {',
+    "    case 'list':",
+    '      await row.hover()',
+    '    default:',
+    '      await panel.innerText()',
+    '  }',
+    '  await row.hover()',
+    '  do {',
+    '    await pageHasAnswered(page)',
+    '  } while (again)',
+    '  const afterDo = await panel.innerText()',
+    '})',
+  ].join('\n')
+
+  // Act
+  const found = readsRightAfterAMoveIn('jumps.spec.ts', wrongSpec)
+
+  // Assert
+  expect(found).toEqual([
+    'jumps.spec.ts:10 reads the page with innerText() right after hover() of line 5',
+    'jumps.spec.ts:19 reads the page with innerText() right after hover() of line 14',
+    'jumps.spec.ts:27 reads the page with textContent() right after hover() of line 22',
+    'jumps.spec.ts:36 reads the page with innerText() right after hover() of line 29',
+    'jumps.spec.ts:41 reads the page with innerText() right after hover() of line 39',
+  ])
+})
+
+test('the scan names a read after a wait that a path may skip, on the right of && or in one branch of ?:, and a read in a catch that a throw after a move enters, but no read in a catch that a throw before the move enters', () => {
+  // Arrange
+  const wrongSpec = [
+    "test('reads after ways and throws', async ({ page }) => {",
+    '  await row.hover()',
+    '  shouldWait && (await pageHasAnswered(page))',
+    '  const afterMaybe = await panel.innerText()',
+    '  await row.hover()',
+    '  const answered = isSlow ? await pageHasAnswered(page) : undefined',
+    '  const afterEither = await panel.textContent()',
+    '  try {',
+    "    await page.locator('li').hover()",
+    "    throw new Error('the row moved')",
+    '  } catch {',
+    '    const caught = await panel.innerText()',
+    '  }',
+    '  try {',
+    '    // A row that cannot be hovered is said at once',
+    '    if (!row.isShown) {',
+    "      throw new Error('no row')",
+    '    }',
+    '    await row.hover()',
+    '  } catch {',
+    '    const reason = await panel.innerText()',
+    '  }',
+    '  const afterTry = await panel.innerText()',
+    '})',
+  ].join('\n')
+
+  // Act
+  const found = readsRightAfterAMoveIn('paths.spec.ts', wrongSpec)
+
+  // Assert
+  expect(found).toEqual([
+    'paths.spec.ts:4 reads the page with innerText() right after hover() of line 2',
+    'paths.spec.ts:7 reads the page with textContent() right after hover() of line 5',
+    'paths.spec.ts:12 reads the page with innerText() right after hover() of line 9',
+    'paths.spec.ts:23 reads the page with innerText() right after hover() of line 19',
+  ])
+})
+
+test("the scan reads a call of a function, or a function handed to the page, as the one its own test declares under the name, and not as another test's function of the same name", () => {
+  // Arrange
+  const wrongSpec = [
+    "test('one', async ({ page }) => {",
+    '  const prepare = async () => {',
+    '    await row.hover()',
+    '  }',
+    '  await prepare()',
+    '  const text = await panel.innerText()',
+    '})',
+    "test('two', async ({ page }) => {",
+    '  const prepare = async () => {',
+    '    await row.hover()',
+    '    await pageHasAnswered(page)',
+    '  }',
+    '  await prepare()',
+    '  const text = await panel.innerText()',
+    '})',
+    "test('three', async ({ page }) => {",
+    '  function poke() {',
+    "    document.body.dispatchEvent(new Event('pointermove'))",
+    '  }',
+    '  await page.evaluate(poke)',
+    '  const text = await panel.innerText()',
+    '})',
+    "test('four', async ({ page }) => {",
+    '  function poke() {',
+    '    document.body.focus()',
+    '  }',
+    '  await page.evaluate(poke)',
+    '  const text = await panel.innerText()',
+    '})',
+  ].join('\n')
+
+  // Act
+  const found = readsRightAfterAMoveIn('scopes.spec.ts', wrongSpec)
+
+  // Assert
+  expect(found).toEqual([
+    'scopes.spec.ts:6 reads the page with innerText() right after prepare() of line 5',
+    'scopes.spec.ts:21 reads the page with innerText() right after dispatchEvent() in evaluate() of line 20',
   ])
 })
 
@@ -392,7 +549,7 @@ test("the scan in its worker thread names the reads right after a move of each s
   expect(foundInTheTestsThread).toEqual(found)
 })
 
-test('a spec that writes no call that moves the pointer is not parsed though its words name a mouse and a hover, and one that writes such a call, across lines, through an optional chain or an escape too, is, so the scan never misses a move and its cost follows the specs that can matter', () => {
+test('a spec that writes no call that moves the pointer is not parsed though its words name a mouse and a hover, and one that writes such a call, across lines, through an optional chain, with a comment between its words or through an escape too, is, so the scan never misses a move and its cost follows the specs that can matter', () => {
   // Arrange
   const wordsAlone =
     "test('a mouse that hovers the row lights it', async ({ page }) => page.goto('/'))"
@@ -406,6 +563,9 @@ test('a spec that writes no call that moves the pointer is not parsed though its
     "test('t', async ({ page }) => page\n  .locator('li')\n  .hover())"
   const optionalChain = "test('t', async ({ page }) => page?.mouse?.move(2, 2))"
   const escape = "test('t', async () => row.ho\\u0076er())"
+  const blockComment =
+    "test('t', async ({ page }) => page.mouse /* the drag */ .move(2, 2))"
+  const lineComment = "test('t', async () => row // the row\n  .hover())"
 
   // Act
   const areParsed = [
@@ -418,11 +578,15 @@ test('a spec that writes no call that moves the pointer is not parsed though its
     acrossLines,
     optionalChain,
     escape,
+    blockComment,
+    lineComment,
   ].map((text) => mayHold(text, MOVE_WORDS))
 
   // Assert
   expect(areParsed).toEqual([
     false,
+    true,
+    true,
     true,
     true,
     true,
