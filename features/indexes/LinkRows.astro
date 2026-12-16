@@ -12,7 +12,8 @@
  * links, which lead out of the site, and so do the Galleries page's two lists and a pick's list of parts (`details`
  * give a gallery's row its two further lines, and `category` its kind, which the Galleries page's filter reads). {@link AgentAddresses} uses it for the files an agent reads, which a
  * row marks `isFile` so that the client router leaves them to the browser. A word of a note joined by hyphens (a CSS name
- * of a definition) stands whole on its line ({@link wholeWordRunsOf}, #1106).
+ * of a definition) stands whole on its line ({@link wholeWordRunsOf}, #1106), and a detail is drawn as every Look for line
+ * is, a name in backticks as code ({@link ProseRuns}): a library's own pages on a system page are its rows.
  *
  * @example
  * ```astro
@@ -22,6 +23,7 @@
  * ```
  */
 import { wholeWordRunsOf } from '../../lib/code-spans.ts'
+import ProseRuns from '../entry/ProseRuns.astro'
 import { linkRowLayouts, NOTHING_PUBLISHED } from './index-lists.ts'
 
 interface Props {
@@ -93,7 +95,8 @@ const items = linkRowLayouts(rows, columns)
             {row.meta !== undefined && <p class="meta">{row.meta}</p>}
             {row.details?.map((detail) => (
               <p class="detail">
-                <span class="detail-label">{detail.label}</span> {detail.text}
+                <span class="detail-label">{detail.label}</span>{' '}
+                <ProseRuns text={detail.text} />
               </p>
             ))}
           </li>
