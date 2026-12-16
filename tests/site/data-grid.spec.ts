@@ -230,7 +230,8 @@ test('one Tab goes from the toolbar into the grid, lands on a single cell, and t
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
   await openGrid(page)
-  await page.getByRole('button', { name: 'Reload' }).focus()
+  // Clear selection, the toolbar's last stop, stays on the Tab path with nothing to do (#1042)
+  await page.getByRole('button', { name: 'Clear selection' }).focus()
 
   // Act
   await pressTab(page)
@@ -259,7 +260,9 @@ test('Shift and Tab leaves the grid and Tab comes back to the cell the arrow key
   // Act
   await pressTab(page, 'back')
   const outside = await focusedCell(page)
-  await expect(page.getByRole('button', { name: 'Reload' })).toBeFocused()
+  await expect(
+    page.getByRole('button', { name: 'Clear selection' }),
+  ).toBeFocused()
   await pressTab(page)
   const afterReturn = await focusedCell(page)
 
@@ -943,6 +946,29 @@ test('a check box selects its row, Shift and a check box selects the range from 
   ).toBeEnabled()
 })
 
+test('Enter on Clear selection clears the rows and leaves the focus on the button, which stays on the Tab path with the reason beside it', async ({
+  page,
+}) => {
+  // protects=#1042: the button turned disabled under its own keyboard press and the focus fell to the page body, in three engines; fails_when=the focus is anywhere but the button after Enter
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openGrid(page)
+  await cellOf(page, 'PT-0001', 'select').locator('input').click()
+  const clear = page.getByRole('button', { name: 'Clear selection' })
+  await clear.focus()
+
+  // Act
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expect(page.locator('[data-selection-count]')).toHaveText(
+    'No rows selected.',
+  )
+  await expect(clear).toBeFocused()
+  await expect(clear).toHaveAttribute('aria-disabled', 'true')
+  await expect(page.locator('[data-selection-count]')).toBeVisible()
+})
+
 test('a click on a check box keeps the grid one Tab stop and leaves the arrow keys working from that row', async ({
   page,
 }) => {
@@ -1494,7 +1520,25 @@ test('the right edge of the grid fades while columns lie past it, in the stage w
   await expect(fade).toHaveCSS('opacity', '1')
 })
 
-// The stage's phone window and a phone, where the scroller has no room to pin Item beside a column and the fade
+test('a window widened from a phone to a laptop draws the columns at their own widths and fades the right edge again, where more lies past it', async ({
+  page,
+}) => {
+  // protects=the CLI review of #1047: the edge was read before the wider columns were drawn, and the fade stayed off
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openGrid(page)
+  const fade = page.locator('[data-edge-fade]')
+  await expect(fade).toHaveAttribute('data-shown', '')
+
+  // Act
+  await page.setViewportSize({ width: 1280, height: 800 })
+
+  // Assert
+  await expect(headerOf(page, 'item')).toHaveCSS('width', '168px')
+  await expect(fade).toHaveAttribute('data-shown', '')
+})
+
+// The stage's phone window and a phone, where the grid narrows its columns so that each stands whole beside the pinned Item
 for (const width of [342, 390]) {
   test(`at ${String(width)} px each cell the arrow keys bring in from the right is whole on screen, clear of the pinned columns and of the fade, and the last one at the end of the grid`, async ({
     page,
@@ -1571,36 +1615,115 @@ for (const width of [342, 390]) {
   })
 }
 
-test('at 390 px the grid scrolls sideways inside itself with its header and its pinned select column in place, the first column scrolling with the rest where the grid has no room to pin it, and the page does not move', async ({
+// The stage's phone window and a phone, each as a touch screen: check 5 of the entry says the first column stays there
+for (const { width, height } of [
+  { width: 342, height: 576 },
+  { width: 390, height: 844 },
+]) {
+  test(`at ${String(width)} px a sideways scroll of the grid leaves its header and its first column in place, the pin pressed and pressable, and the page does not move`, async ({
+    browser,
+  }) => {
+    // protects=#1021: on a phone Item scrolled from x 77 to x -183 with the rest and "Pin first column" stood disabled with no word, against the entry's check 5; fails_when=the first column or the header moves with a sideways scroll at 342 or 390 px, or the switch is disabled; no_claim=a column the reader widened past the room, where the pin waits and says why
+    // Arrange
+    const context = await browser.newContext({
+      viewport: { width, height },
+      hasTouch: true,
+    })
+    const page = await context.newPage()
+    await openGrid(page)
+    const grid = gridOf(page)
+    const selectBefore = await boxOf(headerOf(page, 'select'))
+    const itemBefore = await boxOf(headerOf(page, 'item'))
+    const itemCellBefore = await boxOf(cellOf(page, 'PT-0001', 'item'))
+    const skuBefore = await boxOf(headerOf(page, 'sku'))
+
+    // Act
+    await grid.evaluate((element) => {
+      element.scrollLeft = 260
+    })
+    const scrollLeft = await grid.evaluate((element) => element.scrollLeft)
+    const selectAfter = await boxOf(headerOf(page, 'select'))
+    const itemAfter = await boxOf(headerOf(page, 'item'))
+    const itemCellAfter = await boxOf(cellOf(page, 'PT-0001', 'item'))
+    const skuAfter = await boxOf(headerOf(page, 'sku'))
+    const pageOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    )
+
+    // Assert
+    expect(scrollLeft).toBe(260)
+    expect(selectAfter).toEqual(selectBefore)
+    expect(itemAfter).toEqual(itemBefore)
+    expect(itemCellAfter.x).toBe(itemCellBefore.x)
+    expect(skuAfter.x).toBe(skuBefore.x - 260)
+    expect(pageOverflow).toBeLessThanOrEqual(0)
+    const pin = page.getByRole('button', { name: 'Pin first column' })
+    await expect(pin).toBeEnabled()
+    await expect(pin).toHaveAttribute('aria-pressed', 'true')
+    await context.close()
+  })
+}
+
+test('in the 342 px stage a column widened past the room beside the pinned first column lets the pin wait, the status panel says why while the grid stays where it was, and narrowing it back brings the pin back pressed', async ({
+  browser,
+}) => {
+  // Arrange
+  const context = await browser.newContext({
+    viewport: { width: 342, height: 576 },
+    hasTouch: true,
+  })
+  const page = await context.newPage()
+  await openGrid(page)
+  const pin = page.getByRole('button', { name: 'Pin first column' })
+  const gridTop = async (): Promise<number> => (await boxOf(gridOf(page))).y
+  const topBefore = await gridTop()
+  await headerOf(page, 'category').focus()
+
+  // Act
+  // The grid draws Category at 124 px beside the pinned Item in the stage's window: one step of 16 px is too wide
+  await page.keyboard.press('Shift+ArrowRight')
+  await expect(statusOf(page)).toHaveText('Category column is 140 px wide.')
+  const topWhileWaiting = await gridTop()
+  const reason = page.getByText(
+    'Pin first column waits until Category fits beside Item.',
+  )
+  await expect(reason).toBeVisible()
+  await expect(pin).toBeDisabled()
+  await page.keyboard.press('Shift+ArrowLeft')
+
+  // Assert
+  expect(topWhileWaiting).toBe(topBefore)
+  await expect(statusOf(page)).toHaveText('Category column is 124 px wide.')
+  await expect(pin).toBeEnabled()
+  await expect(pin).toHaveAttribute('aria-pressed', 'true')
+  await expect(reason).toHaveCount(0)
+  await expect(headerOf(page, 'item')).toHaveCSS('position', 'sticky')
+  await context.close()
+})
+
+test('at 390 px the Columns list says from the start that one column always stays shown, and keeps its height when the last box turns disabled', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 390, height: 844 })
   await openGrid(page)
-  const grid = gridOf(page)
-  const selectBefore = await boxOf(headerOf(page, 'select'))
-  const itemBefore = await boxOf(headerOf(page, 'item'))
+  await page.getByRole('button', { name: /^Columns/u }).click()
+  const list = page.locator('#data-grid-columns')
+  const rule = list.getByText('One column always stays shown.')
+  await expect(rule).toBeVisible()
+  const heightBefore = (await boxOf(list)).height
+  const boxes = list.getByRole('checkbox')
 
   // Act
-  await grid.evaluate((element) => {
-    element.scrollLeft = 300
-    element.scrollTop = 500
-  })
-  const selectAfter = await boxOf(headerOf(page, 'select'))
-  const itemAfter = await boxOf(headerOf(page, 'item'))
-  const scrollLeft = await grid.evaluate((element) => element.scrollLeft)
-  const pageOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - innerWidth,
-  )
+  // Every column but Item hidden: Item's box turns disabled
+  for (const index of [1, 2, 3, 4, 5, 6, 7]) {
+    await boxes.nth(index).uncheck()
+  }
 
   // Assert
-  expect(scrollLeft).toBe(300)
-  expect(selectAfter).toEqual(selectBefore)
-  expect(itemAfter.x).toBe(itemBefore.x - 300)
-  expect(pageOverflow).toBeLessThanOrEqual(0)
-  await expect(
-    page.getByRole('button', { name: 'Pin first column' }),
-  ).toBeDisabled()
+  await expect(boxes.nth(0)).toBeDisabled()
+  await expect(rule).toBeVisible()
+  expect((await boxOf(list)).height).toBe(heightBefore)
 })
 
 test.describe('with a touch screen', () => {
@@ -1665,9 +1788,15 @@ test.describe('with a touch screen', () => {
     // Assert
     expect(area?.hit.width).toBeGreaterThanOrEqual(44)
     expect(area?.hit.height).toBeGreaterThanOrEqual(44)
-    expect(before).toBe(168)
-    await expect(statusOf(page)).toHaveText('Item column is 228 px wide.')
-    expect((await boxOf(headerOf(page, 'item'))).width).toBe(228)
+    // At 390 px the grid draws the pinned Item at 118 px, narrowed so that each other column stands whole beside it, and
+    // a drag starts from the width drawn
+    expect(before).toBe(118)
+    await expect(statusOf(page)).toHaveText('Item column is 178 px wide.')
+    expect((await boxOf(headerOf(page, 'item'))).width).toBe(178)
+    // 178 px of Item leave 90 px beside it, under the narrowest column: the pin waits and says that Item is the cause
+    await expect(
+      page.getByText('Pin first column waits until Item is narrower.'),
+    ).toBeVisible()
   })
 })
 

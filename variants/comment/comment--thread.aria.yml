@@ -62,7 +62,7 @@
                         - time: 1 hour ago
                         - paragraph: Replying to Priya Lindqvist
                         - paragraph: Plain text is fine. Bold is for changes.
-  - paragraph: Each reply steps in by one level, up to three. The fifth comment stays at the third level and names who it answers, so a deep thread never squeezes its text on a phone.
+  - paragraph: "Each reply steps in by one level, up to three. The fifth comment stays at the third level and names who it answers, so a deep thread never squeezes its text on a phone. The thread is a picture: hover, press or Tab to the actions of the resting comment to see their states."
   - heading "Sending" [level=2]
   - article:
     - heading "Tomas Reyes" [level=3]
@@ -77,7 +77,7 @@
     - group "What to do with the comment that failed":
       - button "Retry"
       - button "Discard"
-  - paragraph: The icon, the words and the colour all say that sending failed. Retry and Discard replace the usual actions.
+  - paragraph: "The icon, the words and the colour all say that sending failed. Retry and Discard replace the usual actions. The card is a picture: hover, press or Tab to the actions of the resting comment to see their states."
   - 'heading "Deleted: a tombstone" [level=2]'
   - list:
     - listitem:
@@ -121,4 +121,4 @@
   - textbox "Reply to Noor Haddad"
   - button "Post reply"
   - button "Cancel"
-  - paragraph: Reply opens a box under the comment. The label names who is answered, and focus belongs in the box.
+  - paragraph: A picture of a reply box, open under the comment it answers. The label names who is answered, and the focus belongs in the box. Hover, press or Tab to the actions of the resting comment to see their states.

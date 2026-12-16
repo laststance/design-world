@@ -6,16 +6,63 @@
     each frame stands for the window, so every state can be seen at once.
   </p>
   <div class="grid">
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Rest</h2>
-      <div class="site">
-        <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
-        <button type="button" class="lau" aria-label="Chat with Help desk">
-          <svg class="chat" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 5h16v11H9l-5 4z" />
-          </svg>
+      <div class="site tall live">
+        <div class="bars" aria-hidden="true">
+          <i></i><i></i><i></i><span class="cards"><b></b><b></b></span>
+        </div>
+        <button type="button" class="lau" popovertarget="sp-window">
+          <span class="vh t-closed">Chat with Help desk</span
+          ><span class="vh t-open">Close chat</span>
+          <span class="glyphs" aria-hidden="true">
+            <svg class="chat g-closed" viewBox="0 0 24 24">
+              <path d="M4 5h16v11H9l-5 4z" />
+            </svg>
+            <svg class="chat g-open" viewBox="0 0 24 24">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </span>
         </button>
+        <div
+          class="panel"
+          id="sp-window"
+          popover
+          role="group"
+          aria-labelledby="sp-window-title"
+        >
+          <header class="ph">
+            <h3 id="sp-window-title">Help desk</h3>
+            <p>We reply in a few minutes.</p>
+          </header>
+          <ol class="msgs">
+            <li class="them">Hello! How can we help today?</li>
+            <li class="me">My export will not start.</li>
+            <li class="hint">Pick a question below for an answer.</li>
+            <li class="them ans a">
+              Exports stop at 200&nbsp;MB. Split the file.
+            </li>
+            <li class="them ans b">It stays grey until the file has saved.</li>
+          </ol>
+          <div class="qs" role="radiogroup" aria-label="Suggested questions">
+            <label class="q"
+              ><input class="vh" type="radio" name="sp-q" value="a" />Is my file
+              too large?</label
+            >
+            <label class="q"
+              ><input class="vh" type="radio" name="sp-q" value="b" />Why is
+              Export grey?</label
+            >
+          </div>
+        </div>
       </div>
+      <p class="note">
+        Press the launcher, or Enter or Space on it: the window opens above it
+        and the launcher turns into its close button, Close chat. Pick a
+        question in the window to see the Help desk's answer. Escape, a press
+        outside or the launcher again closes it. The other frames are pictures
+        of its states.
+      </p>
     </section>
     <section class="cell">
       <h2 class="state">Hover (held)</h2>
@@ -67,7 +114,7 @@
     </section>
     <section class="cell">
       <h2 class="state">With a greeting</h2>
-      <div class="site">
+      <div class="site" inert>
         <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
         <p class="greet">Hi, need a hand?</p>
         <button type="button" class="lau" aria-label="Chat with Help desk">
@@ -79,7 +126,7 @@
     </section>
     <section class="cell">
       <h2 class="state">With unread replies</h2>
-      <div class="site">
+      <div class="site" inert>
         <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
         <button
           type="button"
@@ -94,7 +141,7 @@
       </div>
       <p class="note">The count is part of the button's name.</p>
     </section>
-    <section class="cell wide">
+    <section class="cell">
       <h2 class="state">Nobody there</h2>
       <div class="site">
         <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -114,36 +161,38 @@
     </section>
     <section class="cell wide">
       <h2 class="state">Open</h2>
-      <div class="site tall">
-        <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
-        <section class="panel" aria-labelledby="sp-panel-title">
+      <div class="site tall" inert aria-hidden="true">
+        <div class="bars">
+          <i></i><i></i><i></i><span class="cards"><b></b><b></b></span>
+        </div>
+        <div class="panel pic-panel">
           <header class="ph">
-            <h3 id="sp-panel-title">Help desk</h3>
+            <h3>Help desk</h3>
             <p>We reply in a few minutes.</p>
           </header>
           <ol class="msgs">
             <li class="them">Hello! How can we help today?</li>
             <li class="me">My export will not start.</li>
+            <li class="hint">Pick a question below for an answer.</li>
+            <li class="them ans a">
+              Exports stop at 200&nbsp;MB. Split the file.
+            </li>
+            <li class="them ans b">It stays grey until the file has saved.</li>
           </ol>
-          <div class="compose">
-            <label class="vh" for="sp-msg">Message</label>
-            <input
-              id="sp-msg"
-              type="text"
-              placeholder="Message"
-              autocomplete="off"
-            />
-            <button type="button" class="send">Send</button>
+          <div class="qs">
+            <span class="q">Is my file too large?</span>
+            <span class="q">Why is Export grey?</span>
           </div>
-        </section>
-        <button type="button" class="lau shut" aria-label="Close chat">
-          <svg class="chat" viewBox="0 0 24 24" aria-hidden="true">
+        </div>
+        <span class="lau shut">
+          <svg class="chat" viewBox="0 0 24 24">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
-        </button>
+        </span>
       </div>
       <p class="note">
-        The launcher becomes the close button, and its name changes with it.
+        A picture of the window that the launcher in Rest opens. There the
+        launcher becomes the close button and its name changes with it, and
         Escape closes the window and puts the focus back on the launcher.
       </p>
     </section>
@@ -152,7 +201,7 @@
       <div class="pair">
         <div class="tagged">
           <p class="tag">Desktop: bottom right, 16&nbsp;px in</p>
-          <div class="site">
+          <div class="site" inert>
             <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
             <button
               type="button"
@@ -169,6 +218,7 @@
           <p class="tag">Phone: above the page's own button</p>
           <div
             class="site phone-site"
+            inert
             data-own-shape="a phone's own corner, which belongs to the device"
           >
             <div class="bars" aria-hidden="true"><i></i><i></i></div>
@@ -205,7 +255,7 @@
       </div>
       <p class="note">
         On a phone the launcher keeps clear of the bottom button and the home
-        indicator. The last frame is a picture of the mistake.
+        indicator. The last frame shows the mistake.
       </p>
     </section>
   </div>
@@ -287,6 +337,20 @@
     white-space: nowrap;
     border: 0;
   }
+  /* A hidden radio fills the chip that draws it, so that a browser scrolls to the chip and not to a point of it */
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
 
   /* The made-up site: a frame that stands for the window, with the page's own lines behind the launcher. */
   .sp .site {
@@ -298,8 +362,21 @@
     border-radius: 16px;
     background: #0f0f0f;
   }
+  /* A site that holds the open window is as tall as the window above the launcher needs, at rest too, so that opening
+     it moves nothing; the window takes its width from the site (`cqw`), in the top layer as in the picture. The cell
+     measures the site's width: under the window's 18rem and the 34px beside it the window's lines wrap, and the site
+     grows to hold it. */
+  .sp .cell.wide {
+    container-type: inline-size;
+  }
   .sp .site.tall {
-    height: 25rem;
+    height: 26.5rem;
+    container-type: inline-size;
+  }
+  @container (width < 20.125rem) {
+    .sp .site.tall {
+      height: 30.5rem;
+    }
   }
   .sp .site.phone-site {
     width: min(100%, 12rem);
@@ -323,6 +400,23 @@
   }
   .sp .bars i:nth-child(3) {
     width: 45%;
+  }
+  /* A site that holds the window is a page whose content fills it down to the launcher's row, so that the window opens
+     over the page's content and never over a blank band (#504, #581) */
+  .sp .site.tall .bars {
+    height: 100%;
+    grid-template-rows: 8px 8px 8px minmax(0, 1fr);
+    padding-bottom: 88px;
+  }
+  .sp .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .sp .cards b {
+    border-radius: 8px;
+    background: #1c1c1c;
   }
 
   /* The launcher: a 56 px circle fixed to the corner of the frame. */
@@ -376,17 +470,21 @@
     box-shadow: none;
     cursor: not-allowed;
   }
-  .sp .lau.shut {
+  /* The launcher while its window is open is the close button: grey, with the cross */
+  .sp .lau.shut,
+  .sp .live:has(> .panel:popover-open) > .lau {
     background: #3a3a3a;
     color: #f5f5f5;
   }
   @media (hover: hover) {
-    .sp .lau.shut:hover {
+    .sp .lau.shut:hover,
+    .sp .live:has(> .panel:popover-open) > .lau:hover {
       background: #4a4a4a;
     }
   }
   /* The shut launcher's press darkens a step under its own grey: 0.82 of the hover's #4a4a4a was rest's #3a3a3a again (#769) */
-  .sp .lau.shut:active {
+  .sp .lau.shut:active,
+  .sp .live:has(> .panel:popover-open) > .lau:active {
     background: #2a2a2a;
   }
   .sp .chat {
@@ -397,6 +495,30 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  /* The live launcher's two names and two glyphs: the bubble and its name while the window is shut, the cross and
+     Close chat while it is open. The names swap whole; the glyphs share one cell and cross-fade. */
+  .sp .live .t-open {
+    display: none;
+  }
+  .sp .live:has(> .panel:popover-open) .t-open {
+    display: block;
+  }
+  .sp .live:has(> .panel:popover-open) .t-closed {
+    display: none;
+  }
+  .sp .glyphs {
+    display: grid;
+  }
+  .sp .glyphs > * {
+    grid-area: 1 / 1;
+  }
+  .sp .g-open,
+  .sp .live:has(> .panel:popover-open) .g-closed {
+    opacity: 0;
+  }
+  .sp .live:has(> .panel:popover-open) .g-open {
+    opacity: 1;
   }
   .sp .count {
     position: absolute;
@@ -437,23 +559,75 @@
     color: #d4d4d4;
   }
 
-  /* The open window above the launcher. */
+  /* The window above the launcher: the live one is a popover in Rest, the picture stands in Open, and both stand 8 px
+     above the launcher from its right edge, as wide as the site leaves them. */
   .sp .panel {
-    position: absolute;
-    right: 16px;
-    bottom: 84px;
-    display: grid;
     grid-template-rows: auto 1fr auto;
-    width: min(calc(100% - 32px), 18rem);
-    height: 18.5rem;
+    width: min(calc(100cqw - 32px), 18rem);
+    padding: 0;
     overflow: hidden;
     border: 1px solid #4a4a4a;
     border-radius: 14px;
     background: #181818;
+    color: #f5f5f5;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
   }
+  .sp .pic-panel {
+    position: absolute;
+    right: 16px;
+    bottom: 80px;
+    display: grid;
+  }
+  /* The live window is a popover: the launcher opens it, and Escape, a press outside it or the launcher again closes
+     it, with no script of its own. Where the browser cannot place a box by the launcher, it stands in the middle of the
+     window. It fades in and out where it stands, as one box. */
+  .sp .live > .panel {
+    position: fixed;
+    inset: 0;
+    max-height: calc(100dvh - 16px);
+    margin: auto;
+    overflow: auto;
+    opacity: 1;
+  }
+  .sp .live > .panel:popover-open {
+    display: grid;
+  }
+  .sp .live > .panel:not(:popover-open) {
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .live > .panel:popover-open {
+      opacity: 0;
+    }
+  }
+  /* A browser that places a box by an anchor stands the window above the launcher from its right edge, inside the
+     window wherever the reader has scrolled the launcher to, as the HUD panel's surfaces stand by their bar. The options
+     go in order: above where that side has 12rem, below where that side has 12rem (`flip-block`), and last above with
+     whatever room it has. In each the window is as tall as its content and its area allow, and scrolls inside itself
+     where its content is taller: in the stage's 576px window a launcher in the middle has 260px on each side, under the
+     window's 326px, and a window laid out whole there lay over the launcher. */
+  @position-try --sp-window-shortest-above {
+    position-area: top span-left;
+    max-height: calc(100% - 16px);
+    min-height: 0;
+    margin: 8px 0;
+  }
+  @supports (anchor-name: --sp-launcher) {
+    .sp .live > .lau {
+      anchor-name: --sp-launcher;
+    }
+    .sp .live > .panel {
+      position-anchor: --sp-launcher;
+      position-area: top span-left;
+      position-try-fallbacks: flip-block, --sp-window-shortest-above;
+      inset: auto;
+      max-height: calc(100% - 16px);
+      min-height: 12rem;
+      margin: 8px 0;
+    }
+  }
   .sp .ph {
-    padding: 12px 16px;
+    padding: 10px 14px;
     border-bottom: 1px solid #333333;
     background: #202020;
   }
@@ -470,14 +644,13 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
-    gap: 8px;
-    padding: 12px 16px;
+    gap: 6px;
+    padding: 10px 14px;
     list-style: none;
-    overflow: hidden;
   }
   .sp .msgs li {
-    max-width: 85%;
-    padding: 8px 12px;
+    max-width: 88%;
+    padding: 6px 10px;
     border-radius: 12px;
     font-size: 0.875rem;
     line-height: 1.35;
@@ -492,55 +665,74 @@
     background: #26324a;
     color: #f5f5f5;
   }
-  .sp .compose {
-    display: flex;
-    gap: 8px;
-    padding: 14px;
+  /* The hint and the two answers share one place in the conversation, the tallest deciding its height, so that a
+     chosen question shows its answer in the hint's place and moves nothing: what is not chosen is hidden */
+  .sp .msgs .hint,
+  .sp .msgs .ans {
+    grid-row: 3;
+    grid-column: 1;
+  }
+  .sp .msgs .hint {
+    justify-self: center;
+    max-width: none;
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+  .sp .msgs .ans,
+  .sp .live > .panel:has(.q input:checked) .hint {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .sp .live > .panel:has(input[value='a']:checked) .ans.a,
+  .sp .live > .panel:has(input[value='b']:checked) .ans.b {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* The suggested questions: chips that draw hidden radios. */
+  .sp .qs {
+    display: grid;
+    gap: 6px;
+    padding: 10px 14px 14px;
     border-top: 1px solid #333333;
   }
-  /* A field's own width comes from the machine (twenty of its letters, which each machine measures its own way), and a
-     window that is as wide as its content widened with it: the field is set to a width */
-  .sp .compose input {
-    flex: 1;
-    width: 7rem;
-    min-width: 0;
+  .sp .q {
+    display: flex;
+    align-items: center;
     min-height: 44px;
     padding: 0 12px;
     border: 1px solid #808080;
     border-radius: 10px;
-    background: #0f0f0f;
+    background: #1f1f1f;
     color: #f5f5f5;
-    font: inherit;
     font-size: 0.875rem;
-  }
-  .sp .compose input::placeholder {
-    color: #b3b3b3;
-  }
-  .sp .compose input:focus-visible {
-    outline: 3px solid #7cb7ff;
-    outline-offset: 2px;
-  }
-  .sp .send {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 14px;
-    border: 1px solid #f5f5f5;
-    border-radius: 10px;
-    background: #f5f5f5;
-    color: #0a0a0a;
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 500;
+    line-height: 1.3;
     cursor: pointer;
   }
-  @media (hover: hover) {
-    .sp .send:hover {
-      background: #ffffff;
-    }
+  /* The chosen question: the reader's own blue, and a bar at its start that says so without the colour */
+  .sp .q:has(input:checked) {
+    border-color: #7a95c8;
+    background: #26324a;
+    box-shadow: inset 4px 0 0 #a9c4ff;
   }
-  .sp .send:focus-visible {
+  .sp .q:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .sp .q:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .q:has(input:checked):hover {
+      border-color: #a9c4ff;
+      background: #31405e;
+    }
+  }
+  .sp .q:active {
+    filter: brightness(0.82);
   }
 
   /* Desktop and phone side by side, and the phone's own button under the launcher. */
@@ -582,15 +774,6 @@
     font-weight: 600;
     cursor: pointer;
   }
-  @media (hover: hover) {
-    .sp .own:hover {
-      background: #2c2c2c;
-    }
-  }
-  .sp .own:focus-visible {
-    outline: 3px solid #7cb7ff;
-    outline-offset: 2px;
-  }
   .sp .home {
     position: absolute;
     left: 50%;
@@ -611,18 +794,27 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .lau,
-    .sp .send,
-    .sp .own {
+    .sp .q {
       transition:
         background-color 0.15s ease,
-        box-shadow 0.15s ease;
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        filter 0.15s ease;
     }
-  }
-
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
-
-  .sp button.send:active:not(:disabled, [aria-disabled='true']),
-  .sp button.own:active:not(:disabled, [aria-disabled='true']) {
-    filter: brightness(0.82);
+    /* The glyph and the answer cross-fade over 150ms */
+    .sp .glyphs > *,
+    .sp .msgs .hint,
+    .sp .msgs .ans {
+      transition:
+        opacity 150ms ease-out,
+        visibility 150ms;
+    }
+    /* The window fades in where it stands over 150ms, and fades out the same way */
+    .sp .live > .panel {
+      transition:
+        opacity 150ms ease-out,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
+    }
   }
 </style>

@@ -683,6 +683,134 @@ test('the scan of held-on copies names each live option of a held row, the copy 
   expect(foundBesideALiveButton).toEqual([])
 })
 
+test('the scan of held-on copies names each live control of a held strip, a held row of tabs and the card of a held field whose live original stands in another cell, and passes cells that each hold a live button beside its held copy and a row that copies only a disabled row (#1014, #1031, #1033)', () => {
+  // Arrange
+  const heldStripInAnotherCell = `
+    <section class="cell">
+      <div class="bar"><a href="#top" class="logo">Logo</a>
+        <ul><li><a href="#top">Projects</a></li><li><a href="#top">Tasks</a></li><li><a href="#top">Team</a></li></ul>
+      </div>
+    </section>
+    <section class="cell">
+      <div class="bar"><a href="#top" class="logo">Logo</a>
+        <ul><li><a href="#top">Projects</a></li><li><a inert href="#top" class="is-focus">Tasks</a></li><li><a href="#top">Team</a></li></ul>
+      </div>
+    </section>
+  `
+  const heldTabsInAnotherCell = `
+    <section class="cell">
+      <div class="tl">
+        <label class="tb"><input type="radio" name="a" checked> Overview</label>
+        <label class="tb"><input type="radio" name="a"> Activity</label>
+      </div>
+    </section>
+    <section class="cell">
+      <div class="tl">
+        <label class="tb"><input type="radio" name="b" checked> Overview</label>
+        <label inert class="tb is-pressed"><input type="radio" name="b"> Activity</label>
+      </div>
+    </section>
+  `
+  const heldFieldCard = `
+    <form class="sf" role="search">
+      <input inert type="search" class="is-focus">
+      <ul class="sug">
+        <li><button type="button">invoice 1041</button></li>
+        <li><button type="button">overdue invoices</button></li>
+      </ul>
+    </form>
+  `
+  const liveButtonsBesideTheirHeldCopiesInTwoCells = `
+    <section class="cell">
+      <div class="stage"><button class="btn">Send</button><button inert class="btn is-hover">Send</button></div>
+    </section>
+    <section class="cell">
+      <div class="stage"><button class="btn">Send</button><button inert class="btn is-pressed">Send</button></div>
+    </section>
+  `
+  const rowCopyingOnlyADisabledRow = `
+    <div class="cards">
+      <label class="cd"><input type="radio" name="a" disabled> Starter</label>
+      <label class="cd"><input type="radio" name="a" disabled> Team</label>
+    </div>
+    <div class="cards">
+      <label class="cd"><input type="radio" name="b"> Starter</label>
+      <label inert class="cd is-hover"><input type="radio" name="c"> Team</label>
+    </div>
+  `
+
+  // Act
+  const foundInTheStrip = focusableHeldCopies(
+    heldStripInAnotherCell,
+    'specimens/wrong/strip.html',
+  )
+  const foundInTheTabs = focusableHeldCopies(
+    heldTabsInAnotherCell,
+    'specimens/wrong/tabs.html',
+  )
+  const foundInTheCard = focusableHeldCopies(
+    heldFieldCard,
+    'specimens/wrong/card.html',
+  )
+  const foundBesideHeldCopies = focusableHeldCopies(
+    liveButtonsBesideTheirHeldCopiesInTwoCells,
+    'k.html',
+  )
+  const foundCopyingADisabledRow = focusableHeldCopies(
+    rowCopyingOnlyADisabledRow,
+    'l.html',
+  )
+
+  // Assert
+  expect(foundInTheStrip).toEqual([
+    'specimens/wrong/strip.html: the held row <ul class=""> holds a live <a>',
+    'specimens/wrong/strip.html: the held row <ul class=""> holds a live <a>',
+    'specimens/wrong/strip.html: the held row <div class="bar"> holds a live <a>',
+  ])
+  expect(foundInTheTabs).toEqual([
+    'specimens/wrong/tabs.html: the held row <div class="tl"> holds a live <input>',
+  ])
+  expect(foundInTheCard).toEqual([
+    'specimens/wrong/card.html: the held form <form class="sf"> holds a live <button>',
+    'specimens/wrong/card.html: the held form <form class="sf"> holds a live <button>',
+  ])
+  expect(foundBesideHeldCopies).toEqual([])
+  expect(foundCopyingADisabledRow).toEqual([])
+})
+
+test("the scan of held-on copies takes a row in a disabled fieldset for no live original, and a control in that fieldset's first legend for a live one (CodeRabbit CLI review of #1048)", () => {
+  // Arrange
+  const rowCopyingARowOfADisabledFieldset = `
+    <fieldset disabled>
+      <legend>Off</legend>
+      <div class="row"><button>A</button><button>B</button></div>
+    </fieldset>
+    <div class="row"><button inert class="is-focus">A</button><button>B</button></div>
+  `
+  const rowCopyingALegendsRow = `
+    <fieldset disabled>
+      <legend><span class="row"><button>A</button><button>B</button></span></legend>
+    </fieldset>
+    <span class="row"><button inert class="is-focus">A</button><button>B</button></span>
+  `
+
+  // Act
+  const foundCopyingADisabledFieldset = focusableHeldCopies(
+    rowCopyingARowOfADisabledFieldset,
+    'm.html',
+  )
+  const foundCopyingALegend = focusableHeldCopies(
+    rowCopyingALegendsRow,
+    'specimens/wrong/legend.html',
+  )
+
+  // Assert
+  expect(foundCopyingADisabledFieldset).toEqual([])
+  expect(foundCopyingALegend).toEqual([
+    'specimens/wrong/legend.html: the held row <span class="row"> holds a live <button>',
+  ])
+})
+
 test('no specimen animates a layout property unless it says that property is its subject, so that a movement is drawn by the graphics processor and never lays the page out on every frame', () => {
   // Arrange
   const staticFindings = staticSpecimensOnce().flatMap(

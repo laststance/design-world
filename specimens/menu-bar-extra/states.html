@@ -8,37 +8,66 @@
     <section class="cell">
       <h2 class="state">Rest</h2>
       <p class="note">
-        The icon sits among the system icons, next to the clock. Press it to
-        open its panel.
+        The icon sits among the system icons, next to the clock. Press it, or
+        Enter or Space on it, to open its panel. Escape, a press elsewhere, the
+        icon again or Open app closes it (the app's own window is not on this
+        page), and Pause holds the timer.
       </p>
-      <div class="stg">
+      <div class="stg rest">
         <div class="mb">
           <span class="sig" aria-hidden="true"></span
           ><span class="bat" aria-hidden="true"></span
-          ><label class="xi"
-            ><input class="vh" type="checkbox" /><span
-              class="gl"
-              aria-hidden="true"
-            ></span
-            ><span class="vh">Time tracker</span></label
+          ><button type="button" class="xi" popovertarget="mbe-panel">
+            <span class="gl t run" aria-hidden="true"></span
+            ><span class="gl p paused" aria-hidden="true"></span
+            ><span class="vh">Time tracker</span></button
           ><span class="clk">Tue 9:41</span>
         </div>
         <span class="gh" aria-hidden="true">The panel opens here</span>
+        <div class="pn" id="mbe-panel" popover>
+          <p class="pt">Time tracker</p>
+          <p class="ps">
+            <span class="sw"
+              ><span class="gl t run" aria-hidden="true"></span
+              ><span class="gl p paused" aria-hidden="true"></span></span
+            ><span class="sw"
+              ><span class="run">Tracking Invoice work</span
+              ><span class="paused">Paused</span></span
+            >
+          </p>
+          <p class="pe">00:42:10</p>
+          <div class="row">
+            <button type="button" class="btn" popovertarget="mbe-paused">
+              <span class="sw"
+                ><span class="run">Pause</span
+                ><span class="paused">Resume</span></span
+              ></button
+            ><button
+              type="button"
+              class="btn"
+              popovertarget="mbe-panel"
+              popovertargetaction="hide"
+            >
+              Open app
+            </button>
+          </div>
+        </div>
+        <div id="mbe-paused" popover="manual" aria-hidden="true"></div>
       </div>
     </section>
     <section class="cell">
       <h2 class="state">Open</h2>
       <p class="note">
-        While the panel is up, the icon keeps a pale rounded background. Press
-        the icon again to close it.
+        A picture: while the panel is up, the icon keeps a pale rounded
+        background. Press the icon in Rest to open the real panel.
       </p>
-      <div class="stg">
+      <div class="stg" inert aria-hidden="true">
         <div class="mb">
           <span class="sig" aria-hidden="true"></span
           ><span class="bat" aria-hidden="true"></span
           ><label class="xi"
             ><input class="vh" type="checkbox" checked /><span
-              class="gl"
+              class="gl t"
               aria-hidden="true"
             ></span
             ><span class="vh">Time tracker</span></label
@@ -66,13 +95,10 @@
       <div class="row three">
         <div class="it">
           <div class="mb m">
-            <label class="xi"
-              ><input class="vh" type="checkbox" /><span
-                class="gl"
-                aria-hidden="true"
-              ></span
-              ><span class="vh">Time tracker</span></label
-            >
+            <button type="button" class="xi">
+              <span class="gl" aria-hidden="true"></span
+              ><span class="vh">Time tracker</span>
+            </button>
           </div>
           <span class="cn">Real hover</span>
         </div>
@@ -110,13 +136,10 @@
       <div class="row">
         <div class="it">
           <div class="mb m">
-            <label class="xi"
-              ><input class="vh" type="checkbox" /><span
-                class="gl"
-                aria-hidden="true"
-              ></span
-              ><span class="vh">Time tracker</span></label
-            >
+            <button type="button" class="xi">
+              <span class="gl" aria-hidden="true"></span
+              ><span class="vh">Time tracker</span>
+            </button>
           </div>
           <span class="cn">Real focus</span>
         </div>
@@ -137,10 +160,10 @@
     <section class="cell">
       <h2 class="state">Empty panel</h2>
       <p class="note">
-        Nothing is running yet, so the panel offers the one action that starts
-        something.
+        A picture: nothing is running yet, so the panel offers the one action
+        that starts something.
       </p>
-      <div class="stg on">
+      <div class="stg on" inert aria-hidden="true">
         <div class="mb">
           <span class="sig" aria-hidden="true"></span
           ><span class="bat" aria-hidden="true"></span
@@ -159,10 +182,10 @@
     <section class="cell">
       <h2 class="state">Error panel</h2>
       <p class="note">
-        When the app cannot reach its server, the panel says so in words and
-        offers a retry.
+        A picture: when the app cannot reach its server, the panel says so in
+        words and offers a retry.
       </p>
-      <div class="stg on">
+      <div class="stg on" inert aria-hidden="true">
         <div class="mb">
           <span class="sig" aria-hidden="true"></span
           ><span class="bat" aria-hidden="true"></span
@@ -597,6 +620,95 @@
   .sp .stg.on .pn {
     display: grid;
   }
+  /* The Rest card's icon is a button that opens its panel, a popover (#1023): Escape, a press elsewhere and the icon
+     again close it with no script, and the specimen host gives the focus back to the icon. The panel stands in the
+     room the dashed placeholder holds, which keeps its height, so that opening it moves nothing under the card. */
+  .sp button.xi {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+  }
+  .sp .xi > .gl {
+    grid-area: 1 / 1;
+  }
+  /* The room is as tall as the panel (176px in the three engines), and the panel takes the room's box */
+  .sp .rest .gh {
+    height: 11rem;
+    anchor-name: --mbe-room;
+  }
+  .sp .pn[popover] {
+    margin: auto;
+    color: #f5f5f5;
+  }
+  .sp .pn[popover]:popover-open {
+    display: grid;
+  }
+  .sp .pn[popover]:not(:popover-open) {
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .pn[popover]:popover-open {
+      opacity: 0;
+    }
+  }
+  @supports (anchor-name: --mbe-room) {
+    .sp .pn[popover] {
+      position-anchor: --mbe-room;
+      inset: auto;
+      top: anchor(top);
+      right: anchor(right);
+      width: anchor-size(width);
+      height: anchor-size(height);
+      align-content: start;
+      margin: 0;
+    }
+  }
+  /* The placeholder stays in view under the panel, only its words and edge go: a browser hides a box placed by an
+     anchor that is not in view itself (Chromium's position-visibility), so a hidden placeholder hid the panel too */
+  .sp .stg:has(.pn:popover-open) .gh {
+    border-color: transparent;
+    color: transparent;
+  }
+  .sp .stg:has(.pn:popover-open) .xi {
+    background: rgba(255, 255, 255, 0.28);
+  }
+  @media (hover: hover) {
+    .sp .stg:has(.pn:popover-open) .xi:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+  }
+  .sp .stg:has(.pn:popover-open) .xi:active {
+    filter: brightness(0.82);
+  }
+  /* Pause holds the timer: a hidden popover keeps the state, and the icon, the status and the button's word turn to
+     the paused ones, each pair in one cell so that nothing moves */
+  .sp #mbe-paused {
+    display: none;
+  }
+  .sp .sw {
+    display: inline-grid;
+  }
+  /* Pause keeps the width of its longer word, Resume, so the live panel's two buttons take 12px a side and 8px between
+     them to stand in one row in the panel's 15rem, as the picture of the open panel draws them */
+  .sp .rest .pn .row {
+    gap: 8px;
+  }
+  .sp .rest .pn .btn {
+    padding: 0 12px;
+  }
+  .sp .sw > * {
+    grid-area: 1 / 1;
+  }
+  .sp .rest .paused,
+  .sp .rest:has(#mbe-paused:popover-open) .run {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .sp .rest:has(#mbe-paused:popover-open) .paused {
+    visibility: visible;
+    opacity: 1;
+  }
   .sp .pt {
     font-weight: 600;
   }
@@ -642,6 +754,20 @@
       transition:
         background-color 0.15s ease,
         border-color 0.15s ease;
+    }
+    /* Pause's and Resume's words, the status and the icon's glyph cross-fade in their one cell over 150ms */
+    .sp .rest .sw > *,
+    .sp .rest .xi > .gl {
+      transition:
+        opacity 150ms ease-out,
+        visibility 150ms;
+    }
+    /* The Rest card's panel fades in where it stands over 150ms, and fades out the same way */
+    .sp .pn[popover] {
+      transition:
+        opacity 150ms ease-out,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
     }
     .sp .dn {
       transition: transform 0.15s ease;

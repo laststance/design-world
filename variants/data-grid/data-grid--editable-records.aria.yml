@@ -225,4 +225,4 @@
         - paragraph: A cell of the Code column is grey and monospaced; Enter on it says it is read-only and opens nothing.
       - listitem:
         - heading "Pinned column" [level=3]
-        - paragraph: The first column stays in place while the others scroll sideways under it; a brighter line marks its edge.
+        - paragraph: The first column stays in place while the others scroll sideways under it; a brighter line marks its edge. On a phone the columns narrow, so that each stands whole beside it at the width it starts with; a long value ends in an ellipsis.

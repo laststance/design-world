@@ -3986,9 +3986,28 @@ no list of exceptions kept in a test.
   inside any held class and inside any `aria-hidden` box (a key's sample too). **A held row is a picture whole:** a row
   that copies a live row beside it to hold one option's state on ("Tab to the first row for the real ring; the second
   row holds it on") is `inert` itself, its other options with it, since a press on one of them changes what the row
-  holds (Small stayed ringed while Medium was chosen; the review of version 1, `v1-vl-104`, #944). Test:
-  `specimen-rules.test.ts` names each live control of a row whose children have the shape of a sibling row's, proved on
-  a page built wrong for it.
+  holds (Small stayed ringed while Medium was chosen; the review of version 1, `v1-vl-104`, #944). **So is a held frame
+  whose live original stands in another cell, and the card of a held field:** a strip or a row that copies a live one
+  anywhere on the page holds no live part either (the site header's two held strips kept every link but the held one
+  live, so a Tab drew a second ring beside the held one, #1031; the tabs' Pressed row chose Billing while Activity stayed
+  pressed, #1033; six more pages, #1035), and a field held in its focus pictures its card whole, the list of recent
+  searches or suggestions the focus brings with it (seven live rows answered nothing, #1014). `inert` stands on the
+  strip, the row or the form. A live sample that a cell sends the reader to ("the first card for the real ring") stands
+  in a row of its own, which copies no held state. Test: `specimen-rules.test.ts` names each live control of a held
+  frame, every element round a held copy that has the tag and the children's shape of an element that holds a live
+  control and no held copy, anywhere on the page, and of the form of a held field, proved on a held strip, a held row
+  and a held field's card built wrong, and on two cells that each hold a live button beside its held copy, which pass.
+  **A frame that pictures a state is a picture whole, or its controls act** (#1024): a frame that draws a state the
+  reader cannot reach there (an open window, an open panel, a failed comment, a reply box) is `inert`, and
+  `aria-hidden` where it draws an open surface, and its note says it is a picture and where the live one is; a control
+  that stays live does what its words say, and no note names a key or a press that does nothing. The corner chat
+  launcher's frames, the comment thread's and the menu bar extra's panels held live buttons that answered nothing, and
+  a note said Escape closed a window that no key closed. The live one is a popover where the thing opens something: the
+  menu bar extra's Rest icon opens its panel in the room its dashed placeholder keeps, so nothing under the card moves
+  (#1023), and the corner launcher opens its window in its frame. Words that name a way in name the keys that work: the
+  overflow fold and the notch island open on a hover, a press, Enter and Space, never on the focus alone, and say so
+  (#1025). Test: `tests/site/held-pictures.spec.ts` holds the whole Tab walk of each page and presses each live control
+  that took a dead one's place.
 - **Every control answers a mouse.** With a mouse, each operable control of a specimen (a button, a summary, a link
   with an address, a tab, a menu item, an option, a switch, an interactive grid header, row, cell or tree item, and the
   label that draws a check box or a radio) shows
@@ -4693,14 +4712,28 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   cut. It fades its edge while more lies past it, and the fade is gone at the end; a column the keyboard brings in from
   that edge stops clear of the fade, so that the focus ring is never under the fade (the review of #564, `pr564-dr-103`:
   in the stage's 1024px window the edge cut the data grid's Shelf column after its heading and its values, "A-01", and
-  Note lay behind it, in three engines). A grid pins its first column only where the scroller holds, beside the pinned
-  columns, each other column whole clear of the fade (and the last whole at the end): on a phone the pinned select box
-  and Item took 216px of 308 or 356px, no column fitted between them and the fade, and a cell the keys brought in lay half
-  under Item (#783) or, before, half under the fade (#684, `pr604-dr-101`). There the first column scrolls with the rest
-  and the switch "Pin first column" keeps the reader's choice, unpressable, until a wider window. Test:
-  `tests/site/data-grid.spec.ts` reads the fade at 1024px and at 390px, at rest, scrolled to the end and with a cell
-  brought in by the keyboard, and each cell the keyboard brings in at 342 and 390px, whole between the pinned columns and
-  the fade.
+  Note lay behind it, in three engines). A grid keeps its first column pinned at every width, as a data grid's check says
+  it does on a 390px screen, and each other column stands whole beside the pinned ones, clear of the fade (and the last
+  whole at the end): on a phone the pinned select box and Item took 216px of 308 or 356px, no column fitted between them
+  and the fade, and a cell the keys brought in lay half under Item (#783) or, before, half under the fade (#684,
+  `pr604-dr-101`). #783 let the first column scroll away there, and the switch "Pin first column" stood greyed out with no
+  word, so a reader who came for the frozen column never saw it on a phone (#1021, `v1-vl-800`). The grid narrows its
+  columns instead, so that the scroller holds each one whole beside the pinned ones (`columnLayoutOf` of
+  `specimens/data-grid/grid-geometry.ts`): the pinned first column gives up what the widest column between it and the
+  last needs at its own width, down to the narrowest a column may be (96px), and each column that scrolls narrows to the
+  room left beside the pinned ones and the fade (the last to that room and the fade's). The state holds only the widths
+  the reader set (`readerWidths`), so a column the reader resized keeps the reader's width, a resize of a column that
+  scrolls moves no other (a dragged edge keeps up with the pointer; the pinned first column the reader widens narrows
+  the columns to its right to the room it leaves), and a resize starts from the width drawn. Only a column the reader
+  widened past that room, or a first column widened until it leaves no room for the narrowest column, makes the pin wait, which keeps the reader's choice and comes back, pressed, once the column is
+  narrowed into the room again; the status panel says why beside the selection count ("Pin first column waits until
+  Category fits beside Item."), in room the panel already holds, so the grid does not move under a dragging finger. A
+  control that cannot be pressed says why in words, before or as it turns off: the Columns list says "One column always
+  stays shown." whenever it is open. Test: `tests/site/data-grid.spec.ts` reads the fade at 1024px and at 390px, at rest,
+  scrolled to the end and with a cell brought in by the keyboard, each cell the keyboard brings in at 342 and 390px, whole
+  between the pinned columns and the fade, the first column and the header in place under a sideways scroll at 342 and
+  390px, the waiting pin's sentence with the grid where it was and the pin back once the column is narrowed, and the
+  Columns list's sentence and height.
 - **A specimen's own sentences and labels write the straight marks** (the visual scan of production, finding
   `v1-scan-S04-14`, and v1 review `v1-dr-8`). `DW3102` judges the pages and the variants' files and `site-marks.test.ts` the chrome's code, and a
   specimen is none of them: 45 files wrote "No results for “invoce”", "window’s title bar", "Archive project “Brand
