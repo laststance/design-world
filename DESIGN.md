@@ -3360,7 +3360,11 @@ an entry and of a decision: "every CSS name that a page draws in a sentence of t
 `content-names.test.ts`, and the libraries' sentences in `features/system/system-libraries.test.ts`), where "keep-"
 stood over "all" and "view-" over "transition-name" on a phone (#1072); a name it finds is written in backticks in its
 file, every name of a list of values with it, and `CSS_HYPHENATED_NAMES` holds only the names the entries wrote
-before. An entry's definition is Blume's, drawn outside `ProseRuns`, and is no sentence of this rule yet. A name of
+before. An entry's definition is Blume's lede, which reads the `description` that the meta tags, the social cards
+and the search read too, so it takes no backticks: Blume's patch draws each word of it joined by hyphens as a box of
+its own (`.whole-word`, an inline block), which moves to the next line whole, where "prefers-" stood over
+"reduced-motion" on a phone (#1103; `tests/site/frame-fit.spec.ts` reads six definitions at 342, 360, 375 and
+390px). A name of
 a library's code in the sentences of a system page's library (`createTheme`, `theme.spacing(2)`,
 `--mui-palette-primary-main`, written by `features/system/system-libraries.ts`) stands in backticks too and is drawn as
 code (`ProseRuns`), where on a phone "--" ended a line and "--mui-palette-primary-" broke from "main" (#812, the review's
