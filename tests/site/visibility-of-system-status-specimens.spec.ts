@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** How Cancel is drawn: the ground of its box, the colour of its words, and whether it says it is disabled. */
@@ -250,16 +251,6 @@ function disagreementOf(moment: TakeoverMoment): string[] {
 }
 
 /**
- * Holds the page's clock a second ahead of where it stands, so that no step of the job comes until the test turns it:
- * the clock runs on while the test asks for its time, so a pause any nearer could already lie in the past.
- *
- * @param page - The page whose clock is installed.
- */
-async function holdClock(page: Page): Promise<void> {
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000)
-}
-
-/**
  * Turns the held clock a step at a time through the whole job and reads a moment after each step.
  *
  * @param page - The page whose clock is held.
@@ -295,7 +286,7 @@ test('under reduced motion the take-over job that waits for Play says in its bar
   await page.clock.runFor(9000)
   const tone = await window.getAttribute('data-tone')
   const waiting = await takeoverMoment(page)
-  await holdClock(page)
+  await holdThePageClock(page)
   await page.getByRole('button', { name: 'Play' }).click()
   const started = await takeoverMoment(page)
   const moments = await momentsOfTheJob(page)
@@ -329,7 +320,7 @@ test('with motion the take-over job runs through its steps from its first and it
   await page.setViewportSize({ width: 1280, height: 900 })
   // The page's clock is held from its first moment, so that a slow load runs no step of the job before the walk
   await page.clock.install()
-  await page.clock.pauseAt(Date.now() + 1_000)
+  await holdThePageClock(page)
   await page.goto('/specimens/visibility-of-system-status--agent-takeover-cues')
   const window = page.getByRole('region', {
     name: 'Browser window the assistant is working in',
