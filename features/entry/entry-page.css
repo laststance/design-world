@@ -210,9 +210,12 @@
 }
 
 /* A system read to have no equivalent of the thing (#833): its row says so in the second grey, with no link, so that it
-   reads as an answer and not as a name to follow. */
+   reads as an answer and not as a name to follow. Its words count whole in the column's least width, as a name's do
+   (`break-word`): under the page's `anywhere` the column shrank below "equivalent", which Linux's fonts cut at 342px on
+   Slider and Floating action button (#1089). */
 [data-entry-page] .entry-system-none {
   color: var(--fg-2);
+  overflow-wrap: break-word;
 }
 
 .entry-page[data-entry-page] .entry-systems a::after {
