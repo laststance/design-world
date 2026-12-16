@@ -162,7 +162,7 @@ test('cuts a source title that is one long name of code after each of its marks,
   expect(pieces.map((piece) => piece.text).join('')).toBe(title)
 })
 
-test('leaves a title of words, a word with no mark of code and a version number as one piece, so that only a name of code gains places to break', () => {
+test('leaves a title of words (a version number among them) and a word with no mark of code as one piece, so that only a name of code gains places to break', () => {
   // Arrange
   const titles = [
     'Understanding Success Criterion 2.3.3: Animation from Interactions',

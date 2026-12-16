@@ -196,8 +196,12 @@ const WORD_WITH_HYPHENS =
 /** A word joined by hyphens anywhere in a text, in code or a quotation as well: what tells that the text speaks of CSS. */
 const ANY_WORD_WITH_HYPHENS = /[a-z][a-z0-9]*(?:-[a-z0-9]+)+/gu
 
-/** The words that say a text is about CSS's names: CSS itself, or a word it calls a value, a keyword or a function. */
-const WORDS_OF_CSS = /\b(?:CSS|values?|keywords?|functions?)\b/u
+/**
+ * The words that say a text is about CSS's names: CSS itself, or a word it calls a value, a keyword or a function, the
+ * first letter of the three in either case, since a sentence may begin with one. A property of one word ("font",
+ * "color") is no such word: English writes it too, and "a sans-serif font" is English.
+ */
+const WORDS_OF_CSS = /\b(?:CSS|[Vv]alues?|[Kk]eywords?|[Ff]unctions?)\b/u
 
 /**
  * The words of a CSS value that English writes too, each with a sentence of the catalog that writes it as English: a

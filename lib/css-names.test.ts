@@ -172,6 +172,12 @@ test('finds a word that English writes too only where its sentence speaks of CSS
       'font-family CSS property: the generic sans-serif',
       names,
     ),
+    cssNamesIn(
+      'Values such as sans-serif',
+      'Values such as sans-serif name a family',
+      names,
+    ),
+    cssNamesIn('a sans-serif font', 'a sans-serif font for the body', names),
   ]
 
   // Assert
@@ -180,6 +186,8 @@ test('finds a word that English writes too only where its sentence speaks of CSS
     ['full-width', 'text-transform'],
     [],
     ['sans-serif'],
+    ['sans-serif'],
+    [],
   ])
 })
 

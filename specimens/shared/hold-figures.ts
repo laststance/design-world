@@ -12,8 +12,9 @@ const NO_BREAK_SPACE = ' '
  * whole"). The sentences of a state key are written as one string with ordinary spaces, as a sentence is read, and this
  * puts the space of each figure right where the page draws them.
  *
- * Called by {@link StateKeyList} for the sentence under the heading and the sentence of each state, so that every specimen that
- * draws its key through it holds its figures at 342, 390, 768 and 1280px alike.
+ * Called by {@link heldRunsOf} for the words between the names of each sentence that {@link HeldSentence} draws (a state
+ * key's sentences, the bottom navigation's note), so that every specimen that draws a sentence through it holds its
+ * figures at 342, 390, 768 and 1280px alike, and by the image cropper's header.
  *
  * @param words - A sentence of a specimen, with ordinary spaces.
  * @returns The same sentence with a no-break space inside each figure; a sentence with no figure comes back as it was.
@@ -48,7 +49,8 @@ interface HeldRun {
  * hyphen as it breaks an English word, and the sortable data table's key stood "its header says aria-" over "sort
  * ascending" at 390px (#1072). A name keeps the characters it has, so a copy of it is the name.
  *
- * Called by {@link StateKeyList} for the sentence under the heading and the sentence of each state.
+ * Called by {@link HeldSentence}, which {@link StateKeyList} draws each sentence of a key through and the bottom
+ * navigation its note.
  *
  * @param words - A sentence of a specimen, with ordinary spaces.
  * @returns The runs in order, none empty; a sentence with no name is one run of words, an empty one has none.
