@@ -996,10 +996,10 @@ no-preference`.
   stills runs in a worker thread through `lib/findings-without-coverage.ts` (`findingsWithoutCoverage` for one call,
   `startScanThread` at the top of a file whose thread must load a large package while the tests before it run): the
   scan is a module that Node loads as it is (`lib/browser-launch-scan.ts`, `lib/held-copies-scan.ts`,
-  `lib/english-first-scan.ts`, `features/indexes/area-cover-scan.ts`), that opens no file (the test reads the files and
-  hands it their texts or bytes), and a proof beside its test calls it once through the worker and once in the test's
-  own thread, which covers its lines (#567, #649). What two tests of a file read, the file reads once
-  (`staticSpecimensOnce` of `specimen-rules.test.ts`, `tableOnce` of `meaning-budget.test.ts`).
+  `lib/english-first-scan.ts`, `lib/check-box-buttons-scan.ts`, `features/indexes/area-cover-scan.ts`), that opens no
+  file (the test reads the files and hands it their texts or bytes), and a proof beside its test calls it once through
+  the worker and once in the test's own thread, which covers its lines (#567, #649). What two tests of a file read, the
+  file reads once (`staticSpecimensOnce` of `specimen-rules.test.ts`, `tableOnce` of `meaning-budget.test.ts`).
 - End-to-end tests: `pnpm test:e2e` makes the hosted build and the build (`pnpm build:e2e`), then runs Playwright
   (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
   `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
