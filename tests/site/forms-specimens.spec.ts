@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The seven specimens this file operates: three that run with script and four that are markup and style. */
@@ -441,7 +442,11 @@ test.describe('the inline edit, Project details', () => {
     page,
   }) => {
     // Arrange
+    // A save lasts the 900 ms of a timer of the page and Saved its 2.5 s, which the test holds and turns: an expect that
+    // retries on the wall's clock can miss a state that short on a loaded runner (#1081)
+    await page.clock.install()
     await openSpecimen(page, INLINE_PAGE)
+    await holdThePageClock(page)
     const row = rowOf(page, 'project name')
     await pressTabToControl(page)
     await expect(
@@ -456,9 +461,11 @@ test.describe('the inline edit, Project details', () => {
     // Assert
     await expect(row.getByRole('status')).toHaveText('Saving…')
     await expect(row.getByRole('textbox')).toHaveAttribute('readonly', '')
+    await turnThePageClock(page, 900)
     const savedValue = row.getByRole('button', { name: /Harbour Cup 2027/ })
     await expect(savedValue.getByText('Saved')).toBeVisible()
     await expect(savedValue).toBeFocused()
+    await turnThePageClock(page, 2_500)
     await expect(savedValue.getByText('Saved')).toHaveCount(0)
   })
 

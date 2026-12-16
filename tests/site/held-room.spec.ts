@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
+
 /**
  * Room held for what a press opens stands where the opened part will stand, never as a blank band at rest (`DESIGN.md`,
  * "Room held for a press is a place the layout already has"; issue #504). #429 made two specimens hold the room of an
@@ -208,7 +210,11 @@ for (const width of WINDOWS) {
     async ({ page }) => {
       // Arrange
       await page.emulateMedia({ reducedMotion: 'reduce' })
+      // A save lasts the 900 ms of a timer of the page, which the test holds and turns: an expect that retries on the
+      // wall's clock can miss a state that short on a loaded runner (#1081)
+      await page.clock.install()
       await openSpecimen(page, INLINE_PAGE, width)
+      await holdThePageClock(page)
       const row = page.locator('[data-row="project name"]')
       const noteRow = page.locator('[data-row="note"]')
       const hint = row.getByText('Click the value, or press Enter or F2')
@@ -231,6 +237,7 @@ for (const width of WINDOWS) {
       await page.keyboard.press('Enter')
       await expect(row).toHaveAttribute('data-phase', 'saving')
       const saving = { note: await boxOf(noteRow), hint: await boxOf(hint) }
+      await turnThePageClock(page, 900)
       await expect(row).toHaveAttribute('data-phase', 'saved')
       const saved = await boxOf(noteRow)
 
