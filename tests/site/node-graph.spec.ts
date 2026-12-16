@@ -181,6 +181,11 @@ test('a mouse drags a node by its title, the node is selected while it moves, an
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
   await page.mouse.move(start.x + 40, start.y + 30, { steps: 10 })
+  // React writes a pointer's move in a task of its own after the move's event (a press, in the event itself): the reads
+  // wait for the page's answer to the last move, the node at its new place, which the same render writes (#881, #1051)
+  await expect
+    .poll(async () => (await nodePlaces(page))['mix-1'])
+    .toEqual({ x: 292, y: 114 })
   const phaseWhileDragging = await phaseOf(page).textContent()
   const nodeStatus = await page
     .locator('[data-node-id="mix-1"]')
@@ -241,7 +246,10 @@ test('Escape during a mouse drag of a node puts it back where it was taken from 
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
   await page.mouse.move(start.x + 120, start.y + 40, { steps: 8 })
-  expect((await nodePlaces(page))['tone-2']).toEqual({ x: 142, y: 208 })
+  // The read waits for the page's answer to the last move, which React writes in a task of its own (#881, #1051)
+  await expect
+    .poll(async () => (await nodePlaces(page))['tone-2'])
+    .toEqual({ x: 142, y: 208 })
 
   // Act
   await page.keyboard.press('Escape')
@@ -292,14 +300,16 @@ test('a mouse drags from an output port to a free input port, shows the target w
     portOf(page, 'mix-1:b'),
     true,
   )
+  // React writes a pointer's move in a task of its own after the move's event (a press, in the event itself): the reads
+  // wait for the page's answer to the last move, the status line that the same render writes (#881, #1051)
+  await expect(statusOf(page)).toHaveText(
+    'Drop target: Mix 1 input B. Release to join.',
+  )
   const phaseWhileOver = await phaseOf(page).textContent()
   const wordWhileOver = await page
     .locator('[data-port="mix-1:b"] [data-port-dot]')
     .getAttribute('data-port-dot')
   const rubberLines = await page.locator('[data-rubber-line]').count()
-  await expect(statusOf(page)).toHaveText(
-    'Drop target: Mix 1 input B. Release to join.',
-  )
   await page.mouse.up()
 
   // Assert
@@ -336,14 +346,17 @@ test('over an input that already has a line the target is refused with the reaso
     portOf(page, 'mix-1:a'),
     true,
   )
+  // React writes a pointer's move in a task of its own after the move's event (a press, in the event itself): the reads
+  // wait for the page's answer to the last move, the status line that the same render writes; a loaded WebKit read
+  // "Drawing a line" from a move before it (#881, #1051)
+  await expect(statusOf(page)).toHaveText(
+    'Refused: Mix 1 input A already has a line, and an input takes only one. Delete that line first.',
+  )
   const phaseWhileOver = await phaseOf(page).textContent()
   const wordWhileOver = await portOf(page, 'mix-1:a')
     .locator('xpath=..')
     .locator('[data-port-word]')
     .textContent()
-  await expect(statusOf(page)).toHaveText(
-    'Refused: Mix 1 input A already has a line, and an input takes only one. Delete that line first.',
-  )
   await page.mouse.up()
 
   // Assert
@@ -889,6 +902,9 @@ test('the status line names the state the graph is in with the key’s own words
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
   await page.mouse.move(start.x + 20, start.y + 20, { steps: 4 })
+  // React writes a pointer's move in a task of its own after the move's event (a press, in the event itself): each read
+  // after a move waits for the page's answer to it (#881, #1051)
+  await expect(phaseOf(page)).toHaveText('Dragging a node')
   seen.push((await phaseOf(page).textContent()) ?? '')
   await page.mouse.up()
   await dragLine(
@@ -896,6 +912,9 @@ test('the status line names the state the graph is in with the key’s own words
     portOf(page, 'tone-2:out'),
     portOf(page, 'mix-1:b'),
     true,
+  )
+  await expect(statusOf(page)).toHaveText(
+    'Drop target: Mix 1 input B. Release to join.',
   )
   seen.push((await phaseOf(page).textContent()) ?? '')
   await page.mouse.up()
@@ -965,6 +984,9 @@ test(
     await page.mouse.move(start.x, start.y)
     await page.mouse.down()
     await page.mouse.move(start.x + 30, start.y + 10, { steps: 4 })
+    // React writes a pointer's move in a task of its own after the move's event (a press, in the event itself): the
+    // paint of a state that a move brings is read once the page has that state (#881, #1051)
+    await expect(realNode).toHaveAttribute('data-status', 'moving')
     const draggedNode = await paintOf(realNode)
     await page.mouse.up()
     await page.mouse.move(5, 5)
@@ -974,6 +996,9 @@ test(
       portOf(page, 'mix-1:b'),
       true,
     )
+    await expect(
+      page.locator('[data-port="mix-1:b"] [data-port-dot]'),
+    ).toHaveAttribute('data-port-dot', 'target')
     const targetDot = await dotPaintOf(
       page.locator('[data-port="mix-1:b"] [data-port-dot]'),
     )
@@ -985,6 +1010,9 @@ test(
       (await centerOf(portOf(page, 'mix-1:a'))).y,
       { steps: 6 },
     )
+    await expect(
+      page.locator('[data-port="mix-1:a"] [data-port-dot]'),
+    ).toHaveAttribute('data-port-dot', 'refused')
     const refusedDot = await dotPaintOf(
       page.locator('[data-port="mix-1:a"] [data-port-dot]'),
     )
@@ -1326,6 +1354,11 @@ test.describe('with a touch screen', () => {
         },
       ])
     }
+    // React writes a pointer's move in a task of its own after the move's event (a press, in the event itself):
+    // the read waits for the page's answer to the last move, the status line that the same render writes (#881, #1051)
+    await expect(statusOf(page)).toHaveText(
+      'Refused: Mix 1 input A already has a line, and an input takes only one. Delete that line first.',
+    )
     const phaseOverTaken = await phaseOf(page).textContent()
     await touch.up()
     const refusal = await statusOf(page).textContent()
@@ -1339,6 +1372,9 @@ test.describe('with a touch screen', () => {
         },
       ])
     }
+    await expect(statusOf(page)).toHaveText(
+      'Drop target: Mix 1 input B. Release to join.',
+    )
     const phaseOverFree = await phaseOf(page).textContent()
     await touch.up()
 

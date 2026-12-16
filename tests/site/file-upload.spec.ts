@@ -3,6 +3,7 @@ import type { JSHandle, Locator, Page } from '@playwright/test'
 
 import { holdFilePickers } from './file-pickers.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+import { holdThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the file upload specimen, which the tests open on its own. */
@@ -432,7 +433,7 @@ test('a keyboard alone goes from the file input to the Remove of the first file,
   await openUpload(page)
   // The page's timers stand still from here, so that neither upload, which takes a second and three quarters, ends while
   // a loaded machine presses the keys: the live region would then say that b.png uploaded, in place of what Remove says
-  await page.clock.pauseAt(Date.now() + 1_000)
+  await holdThePageClock(page)
   await choose(page, [
     sampleFile('a.png', 'image/png'),
     sampleFile('b.png', 'image/png'),

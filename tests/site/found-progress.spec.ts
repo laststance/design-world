@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The six running specimens of the waiting and status group, by the id of their variant. */
@@ -72,7 +73,7 @@ async function runClockFor(
 ): Promise<void> {
   // Each step is its own run of the clock, so that every step of the specimen is drawn before the next is due
   for (let elapsed = 0; elapsed < totalMs; elapsed += stepMs) {
-    await page.clock.runFor(stepMs)
+    await turnThePageClock(page, stepMs)
   }
 }
 
@@ -251,7 +252,7 @@ test('the working pill stops by the keyboard alone: Stop says Stopping, then Res
   await stop.focus()
   await page.keyboard.press('Enter')
   await expect(pill.getByRole('button', { name: 'Stopping' })).toBeFocused()
-  await page.clock.runFor(1200)
+  await turnThePageClock(page, 1200)
   const resume = pill.getByRole('button', { name: 'Resume' })
   await expect(resume).toBeFocused()
   const resumeBox = await resume.boundingBox()
@@ -274,7 +275,7 @@ test('the pinned bar keeps its row at the foot while the lines scroll, counts fi
     .first()
 
   // Act
-  await page.clock.runFor(2000)
+  await turnThePageClock(page, 2000)
   const whileRunning = await bar.innerText()
   await page.getByRole('button', { name: 'Pause' }).click()
   await page.getByRole('button', { name: 'Play' }).click()
@@ -350,7 +351,7 @@ test('the glyph status line pauses, stops with its final figures and runs again,
   const label = page.getByRole('status').first()
 
   // Act
-  await page.clock.runFor(3000)
+  await turnThePageClock(page, 3000)
   await expect(page.getByText('(16s')).toBeVisible()
   await page.getByRole('button', { name: 'Pause' }).click()
   await expect(label).toHaveText('Indexing notes, paused')
@@ -434,7 +435,7 @@ test(
     })
 
     // Act
-    await page.clock.runFor(1500)
+    await turnThePageClock(page, 1500)
     await page.mouse.move(700, 300)
     await page.mouse.move(720, 320)
     const hint = windowElement.getByText('A click takes over')

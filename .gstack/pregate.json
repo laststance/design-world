@@ -16,6 +16,7 @@
       "frontmatter-parser-warm-up.test.ts",
       "frontmatter-parser-warm-up.ts",
       "host-headers.test.ts",
+      "page-clock-holds.test.ts",
       "pr-cycle-document.test.ts",
       "PR_CYCLE.md",
       "product-purpose.test.ts",
@@ -53,6 +54,17 @@
       ],
       "pattern": "fallow-parse-",
       "reason": "the key of fallow's parse cache in actions/cache (key:), made of the runner's system, the lockfile's hash and the commit; no secret value"
+    },
+    {
+      "finding": "env.kv",
+      "paths": [
+        ".github/workflows/e2e.yml",
+        ".github/workflows/page-qa.yml",
+        ".github/workflows/walk.yml",
+        "ci-workflows.test.ts"
+      ],
+      "pattern": "browser-packages-|steps\\.packages\\.outputs\\.key",
+      "reason": "the key of the browser's packages in actions/cache (key:, restore-keys:), made of Ubuntu's release, the browser and a digest of the packages' file names; no secret value (#1050)"
     },
     {
       "finding": "env.kv",

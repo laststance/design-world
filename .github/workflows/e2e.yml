@@ -170,6 +170,25 @@ jobs:
           sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
           printf '%s\n' 'Acquire::http::Timeout "15";' 'Acquire::https::Timeout "15";' 'Acquire::Retries "1";' | sudo tee -a /etc/apt/apt.conf
 
+      # The packages of the browser's system libraries that the newest daily run kept, from GitHub's cache (#1050).
+      # On the ten runners whose installs ran into their limit in the daily runs of 2026-12-14 and 2026-12-15,
+      # Ubuntu's archive sent its packages at 55 to 340 kB/s through every try, while its lists came at 7 to 11 MB/s
+      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt chooses each package's version from the archive's
+      # lists as before, and takes that version's file from its own cache when one of the list's size stands there (the
+      # archive never issues a second file under a version), so the cache changes where the bytes come from and never
+      # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
+      # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
+      # not done within a minute ends the restore as a miss (the default waits ten), and apt fetches as it did before.
+      - name: Restore the packages of the browser's system libraries
+        id: restore
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/browser-packages
+          key: browser-packages-ubuntu-24.04-${{ matrix.browser }}-
+          restore-keys: browser-packages-ubuntu-24.04-${{ matrix.browser }}-
+
       # The download of the builds and of the browser (network and apt) do not wait for each other. The download starts
       # last: the runner writes the event's file (`GITHUB_EVENT_PATH`) anew as each step starts, so the install that
       # started beside it emptied the file while the download's action read it ("Unexpected end of JSON input", run
@@ -194,10 +213,13 @@ jobs:
           # #1005: it held dpkg's lock through the next two tries), and pkill stops it, as root. What a stopped try
           # fetched stays in apt's cache for the next one. After the pause, in which a dpkg the stop cut short ends,
           # dpkg sets up what the try left unpacked, and the next try's apt-get installs again what it left half done.
-          # pkill finds nothing after a try that failed on its own.
+          # pkill finds nothing after a try that failed on its own. Before the first try the packages that the restore
+          # brought go into apt's own cache (#1050).
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: |
+              mkdir -p ~/browser-packages
+              find ~/browser-packages -maxdepth 1 -name '*.deb' -exec sudo cp -t /var/cache/apt/archives {} +
               for try in 1 2 3; do
                 limit=150s
                 [ "$try" != 3 ] || limit=0
@@ -212,6 +234,32 @@ jobs:
             uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
             with:
               name: site-builds
+
+      # The daily run keeps the packages that apt holds now for the runs after it (#1050): one job of each browser, the
+      # first of the project that the browser is named for, and only when they differ from what the restore brought. apt
+      # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
+      # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
+      # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
+      # Neither step can fail the job, and the keep has a minute (WebKit's 220 MB took 2 s): a package kept or not says
+      # nothing of the pages.
+      - name: Gather the packages of the browser's system libraries
+        id: packages
+        continue-on-error: true
+        if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}
+        run: |
+          sudo apt-get autoclean -q
+          rm -rf ~/browser-packages && mkdir ~/browser-packages
+          find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t ~/browser-packages {} +
+          echo "key=browser-packages-ubuntu-24.04-${{ matrix.browser }}-$(find ~/browser-packages -name '*.deb' -printf '%f\n' | sort | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the packages of the browser's system libraries
+        if: ${{ steps.packages.outputs.key != '' && steps.packages.outputs.key != steps.restore.outputs.cache-matched-key }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/browser-packages
+          key: ${{ steps.packages.outputs.key }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -311,6 +359,25 @@ jobs:
           sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
           printf '%s\n' 'Acquire::http::Timeout "15";' 'Acquire::https::Timeout "15";' 'Acquire::Retries "1";' | sudo tee -a /etc/apt/apt.conf
 
+      # The packages of the browser's system libraries that the newest daily run kept, from GitHub's cache (#1050).
+      # On the ten runners whose installs ran into their limit in the daily runs of 2026-12-14 and 2026-12-15,
+      # Ubuntu's archive sent its packages at 55 to 340 kB/s through every try, while its lists came at 7 to 11 MB/s
+      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt chooses each package's version from the archive's
+      # lists as before, and takes that version's file from its own cache when one of the list's size stands there (the
+      # archive never issues a second file under a version), so the cache changes where the bytes come from and never
+      # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
+      # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
+      # not done within a minute ends the restore as a miss (the default waits ten), and apt fetches as it did before.
+      - name: Restore the packages of the browser's system libraries
+        id: restore
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/browser-packages
+          key: browser-packages-ubuntu-24.04-${{ matrix.browser }}-
+          restore-keys: browser-packages-ubuntu-24.04-${{ matrix.browser }}-
+
       # The download of the builds and of the browser (network and apt) do not wait for each other. The download starts
       # last: the runner writes the event's file (`GITHUB_EVENT_PATH`) anew as each step starts, so the install that
       # started beside it emptied the file while the download's action read it ("Unexpected end of JSON input", run
@@ -335,10 +402,13 @@ jobs:
           # #1005: it held dpkg's lock through the next two tries), and pkill stops it, as root. What a stopped try
           # fetched stays in apt's cache for the next one. After the pause, in which a dpkg the stop cut short ends,
           # dpkg sets up what the try left unpacked, and the next try's apt-get installs again what it left half done.
-          # pkill finds nothing after a try that failed on its own.
+          # pkill finds nothing after a try that failed on its own. Before the first try the packages that the restore
+          # brought go into apt's own cache (#1050).
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: |
+              mkdir -p ~/browser-packages
+              find ~/browser-packages -maxdepth 1 -name '*.deb' -exec sudo cp -t /var/cache/apt/archives {} +
               for try in 1 2 3; do
                 limit=150s
                 [ "$try" != 3 ] || limit=0
@@ -353,6 +423,32 @@ jobs:
             uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
             with:
               name: site-builds
+
+      # The daily run keeps the packages that apt holds now for the runs after it (#1050): one job of each browser, the
+      # first of the project that the browser is named for, and only when they differ from what the restore brought. apt
+      # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
+      # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
+      # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
+      # Neither step can fail the job, and the keep has a minute (WebKit's 220 MB took 2 s): a package kept or not says
+      # nothing of the pages.
+      - name: Gather the packages of the browser's system libraries
+        id: packages
+        continue-on-error: true
+        if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}
+        run: |
+          sudo apt-get autoclean -q
+          rm -rf ~/browser-packages && mkdir ~/browser-packages
+          find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t ~/browser-packages {} +
+          echo "key=browser-packages-ubuntu-24.04-${{ matrix.browser }}-$(find ~/browser-packages -name '*.deb' -printf '%f\n' | sort | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the packages of the browser's system libraries
+        if: ${{ steps.packages.outputs.key != '' && steps.packages.outputs.key != steps.restore.outputs.cache-matched-key }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/browser-packages
+          key: ${{ steps.packages.outputs.key }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -456,6 +552,25 @@ jobs:
           sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
           printf '%s\n' 'Acquire::http::Timeout "15";' 'Acquire::https::Timeout "15";' 'Acquire::Retries "1";' | sudo tee -a /etc/apt/apt.conf
 
+      # The packages of the browser's system libraries that the newest daily run kept, from GitHub's cache (#1050).
+      # On the ten runners whose installs ran into their limit in the daily runs of 2026-12-14 and 2026-12-15,
+      # Ubuntu's archive sent its packages at 55 to 340 kB/s through every try, while its lists came at 7 to 11 MB/s
+      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt chooses each package's version from the archive's
+      # lists as before, and takes that version's file from its own cache when one of the list's size stands there (the
+      # archive never issues a second file under a version), so the cache changes where the bytes come from and never
+      # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
+      # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
+      # not done within a minute ends the restore as a miss (the default waits ten), and apt fetches as it did before.
+      - name: Restore the packages of the browser's system libraries
+        id: restore
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/browser-packages
+          key: browser-packages-ubuntu-24.04-${{ matrix.browser }}-
+          restore-keys: browser-packages-ubuntu-24.04-${{ matrix.browser }}-
+
       # The download of the builds and of the browser (network and apt) do not wait for each other. The download starts
       # last: the runner writes the event's file (`GITHUB_EVENT_PATH`) anew as each step starts, so the install that
       # started beside it emptied the file while the download's action read it ("Unexpected end of JSON input", run
@@ -480,10 +595,13 @@ jobs:
           # #1005: it held dpkg's lock through the next two tries), and pkill stops it, as root. What a stopped try
           # fetched stays in apt's cache for the next one. After the pause, in which a dpkg the stop cut short ends,
           # dpkg sets up what the try left unpacked, and the next try's apt-get installs again what it left half done.
-          # pkill finds nothing after a try that failed on its own.
+          # pkill finds nothing after a try that failed on its own. Before the first try the packages that the restore
+          # brought go into apt's own cache (#1050).
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: |
+              mkdir -p ~/browser-packages
+              find ~/browser-packages -maxdepth 1 -name '*.deb' -exec sudo cp -t /var/cache/apt/archives {} +
               for try in 1 2 3; do
                 limit=150s
                 [ "$try" != 3 ] || limit=0
@@ -498,6 +616,32 @@ jobs:
             uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
             with:
               name: site-builds
+
+      # The daily run keeps the packages that apt holds now for the runs after it (#1050): one job of each browser, the
+      # first of the project that the browser is named for, and only when they differ from what the restore brought. apt
+      # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
+      # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
+      # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
+      # Neither step can fail the job, and the keep has a minute (WebKit's 220 MB took 2 s): a package kept or not says
+      # nothing of the pages.
+      - name: Gather the packages of the browser's system libraries
+        id: packages
+        continue-on-error: true
+        if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}
+        run: |
+          sudo apt-get autoclean -q
+          rm -rf ~/browser-packages && mkdir ~/browser-packages
+          find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t ~/browser-packages {} +
+          echo "key=browser-packages-ubuntu-24.04-${{ matrix.browser }}-$(find ~/browser-packages -name '*.deb' -printf '%f\n' | sort | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the packages of the browser's system libraries
+        if: ${{ steps.packages.outputs.key != '' && steps.packages.outputs.key != steps.restore.outputs.cache-matched-key }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/browser-packages
+          key: ${{ steps.packages.outputs.key }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -593,6 +737,25 @@ jobs:
           sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
           printf '%s\n' 'Acquire::http::Timeout "15";' 'Acquire::https::Timeout "15";' 'Acquire::Retries "1";' | sudo tee -a /etc/apt/apt.conf
 
+      # The packages of the browser's system libraries that the newest daily run kept, from GitHub's cache (#1050).
+      # On the ten runners whose installs ran into their limit in the daily runs of 2026-12-14 and 2026-12-15,
+      # Ubuntu's archive sent its packages at 55 to 340 kB/s through every try, while its lists came at 7 to 11 MB/s
+      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt chooses each package's version from the archive's
+      # lists as before, and takes that version's file from its own cache when one of the list's size stands there (the
+      # archive never issues a second file under a version), so the cache changes where the bytes come from and never
+      # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
+      # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
+      # not done within a minute ends the restore as a miss (the default waits ten), and apt fetches as it did before.
+      - name: Restore the packages of the browser's system libraries
+        id: restore
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/browser-packages
+          key: browser-packages-ubuntu-24.04-${{ matrix.browser }}-
+          restore-keys: browser-packages-ubuntu-24.04-${{ matrix.browser }}-
+
       # The download of the builds and of the browser (network and apt) do not wait for each other. The download starts
       # last: the runner writes the event's file (`GITHUB_EVENT_PATH`) anew as each step starts, so the install that
       # started beside it emptied the file while the download's action read it ("Unexpected end of JSON input", run
@@ -617,10 +780,13 @@ jobs:
           # #1005: it held dpkg's lock through the next two tries), and pkill stops it, as root. What a stopped try
           # fetched stays in apt's cache for the next one. After the pause, in which a dpkg the stop cut short ends,
           # dpkg sets up what the try left unpacked, and the next try's apt-get installs again what it left half done.
-          # pkill finds nothing after a try that failed on its own.
+          # pkill finds nothing after a try that failed on its own. Before the first try the packages that the restore
+          # brought go into apt's own cache (#1050).
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: |
+              mkdir -p ~/browser-packages
+              find ~/browser-packages -maxdepth 1 -name '*.deb' -exec sudo cp -t /var/cache/apt/archives {} +
               for try in 1 2 3; do
                 limit=150s
                 [ "$try" != 3 ] || limit=0
@@ -635,6 +801,32 @@ jobs:
             uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
             with:
               name: site-builds
+
+      # The daily run keeps the packages that apt holds now for the runs after it (#1050): one job of each browser, the
+      # first of the project that the browser is named for, and only when they differ from what the restore brought. apt
+      # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
+      # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
+      # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
+      # Neither step can fail the job, and the keep has a minute (WebKit's 220 MB took 2 s): a package kept or not says
+      # nothing of the pages.
+      - name: Gather the packages of the browser's system libraries
+        id: packages
+        continue-on-error: true
+        if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}
+        run: |
+          sudo apt-get autoclean -q
+          rm -rf ~/browser-packages && mkdir ~/browser-packages
+          find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t ~/browser-packages {} +
+          echo "key=browser-packages-ubuntu-24.04-${{ matrix.browser }}-$(find ~/browser-packages -name '*.deb' -printf '%f\n' | sort | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the packages of the browser's system libraries
+        if: ${{ steps.packages.outputs.key != '' && steps.packages.outputs.key != steps.restore.outputs.cache-matched-key }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/browser-packages
+          key: ${{ steps.packages.outputs.key }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -726,6 +918,25 @@ jobs:
           sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
           printf '%s\n' 'Acquire::http::Timeout "15";' 'Acquire::https::Timeout "15";' 'Acquire::Retries "1";' | sudo tee -a /etc/apt/apt.conf
 
+      # The packages of the browser's system libraries that the newest daily run kept, from GitHub's cache (#1050).
+      # On the ten runners whose installs ran into their limit in the daily runs of 2026-12-14 and 2026-12-15,
+      # Ubuntu's archive sent its packages at 55 to 340 kB/s through every try, while its lists came at 7 to 11 MB/s
+      # and GitHub's cache at 42 to 65 MB/s on the same runners. apt chooses each package's version from the archive's
+      # lists as before, and takes that version's file from its own cache when one of the list's size stands there (the
+      # archive never issues a second file under a version), so the cache changes where the bytes come from and never
+      # which package or version apt installs: a package that the archive has made newer is fetched as before. Every
+      # kept entry's key starts with the key below, and the restore takes the newest of them. A segment of the download
+      # not done within a minute ends the restore as a miss (the default waits ten), and apt fetches as it did before.
+      - name: Restore the packages of the browser's system libraries
+        id: restore
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/browser-packages
+          key: browser-packages-ubuntu-24.04-${{ matrix.browser }}-
+          restore-keys: browser-packages-ubuntu-24.04-${{ matrix.browser }}-
+
       # The download of the builds and of the browser (network and apt) do not wait for each other. The download starts
       # last: the runner writes the event's file (`GITHUB_EVENT_PATH`) anew as each step starts, so the install that
       # started beside it emptied the file while the download's action read it ("Unexpected end of JSON input", run
@@ -750,10 +961,13 @@ jobs:
           # #1005: it held dpkg's lock through the next two tries), and pkill stops it, as root. What a stopped try
           # fetched stays in apt's cache for the next one. After the pause, in which a dpkg the stop cut short ends,
           # dpkg sets up what the try left unpacked, and the next try's apt-get installs again what it left half done.
-          # pkill finds nothing after a try that failed on its own.
+          # pkill finds nothing after a try that failed on its own. Before the first try the packages that the restore
+          # brought go into apt's own cache (#1050).
           - name: Install the browser for Playwright
             timeout-minutes: 10
             run: |
+              mkdir -p ~/browser-packages
+              find ~/browser-packages -maxdepth 1 -name '*.deb' -exec sudo cp -t /var/cache/apt/archives {} +
               for try in 1 2 3; do
                 limit=150s
                 [ "$try" != 3 ] || limit=0
@@ -768,6 +982,32 @@ jobs:
             uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
             with:
               name: site-builds
+
+      # The daily run keeps the packages that apt holds now for the runs after it (#1050): one job of each browser, the
+      # first of the project that the browser is named for, and only when they differ from what the restore brought. apt
+      # keeps each package it fetched, and `autoclean` drops each that the archive no longer offers (an older version
+      # that a newer one replaced). The entry's key names its packages' files, so a set of packages is kept once. Only a
+      # run of the schedule or one by hand writes the cache of main, which every pull request and merge group reads.
+      # Neither step can fail the job, and the keep has a minute (WebKit's 220 MB took 2 s): a package kept or not says
+      # nothing of the pages.
+      - name: Gather the packages of the browser's system libraries
+        id: packages
+        continue-on-error: true
+        if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}
+        run: |
+          sudo apt-get autoclean -q
+          rm -rf ~/browser-packages && mkdir ~/browser-packages
+          find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t ~/browser-packages {} +
+          echo "key=browser-packages-ubuntu-24.04-${{ matrix.browser }}-$(find ~/browser-packages -name '*.deb' -printf '%f\n' | sort | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the packages of the browser's system libraries
+        if: ${{ steps.packages.outputs.key != '' && steps.packages.outputs.key != steps.restore.outputs.cache-matched-key }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/browser-packages
+          key: ${{ steps.packages.outputs.key }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules

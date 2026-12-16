@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the advanced search specimen, which the tests open on its own. */
@@ -891,7 +892,7 @@ test('after a change the results area shows the wait and stays busy, the live re
   await openSearch(page)
   // The page's timers stand still from here, so that the wait of the search does not end while a slower browser, or a
   // loaded machine, fills the two fields: the wait is then judged where it stands, and ended by the test
-  await page.clock.pauseAt(Date.now() + 1_000)
+  await holdThePageClock(page)
 
   // Act
   await fieldOf(page, 'From this account').fill('@ana ')
@@ -907,7 +908,7 @@ test('after a change the results area shows the wait and stays busy, the live re
   )
 
   // Act
-  await page.clock.runFor(1_000)
+  await turnThePageClock(page, 1_000)
 
   // Assert
   await expect(page.locator('[data-search-phase]')).toHaveText('Results')
@@ -1251,7 +1252,7 @@ test('the form, the chips, the disclosure arrow and the loading bars change with
   await openSearch(page)
   // The page's timers stand still from here, so that the wait of the search, and with it the loading bars, lasts until
   // the test has read them in both settings, however slowly the browser answers
-  await page.clock.pauseAt(Date.now() + 1_000)
+  await holdThePageClock(page)
   const read = async (locator: Locator, property: string): Promise<string> =>
     locator.evaluate(
       (element, name) => getComputedStyle(element).getPropertyValue(name),

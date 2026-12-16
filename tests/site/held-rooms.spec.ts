@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
+
 /**
  * A list whose removed items leave their rooms (the hook of `specimens/shared/use-held-rooms.ts`) lets the rooms
  * go only when the reader is done with it: when a mouse that pressed leaves the list, or at a finger's next press outside
@@ -106,7 +108,7 @@ test.describe('with a finger in a phone window', () => {
       await openSpecimen(page, list.address)
       await list.fill?.(page)
       // The page's timers stand still from here, and run only as far as the test turns them
-      await page.clock.pauseAt(Date.now() + 1_000)
+      await holdThePageClock(page)
       const heading = page.getByRole('heading', { level: 1 }).first()
       const states = page.getByRole('heading', {
         name: 'States',
@@ -118,7 +120,7 @@ test.describe('with a finger in a phone window', () => {
       await expect(page.locator('[data-room]')).toHaveCount(1)
 
       // Act
-      await page.clock.runFor(LONG_PAUSE_MS)
+      await turnThePageClock(page, LONG_PAUSE_MS)
       const roomsAfterPause = await page.locator('[data-room]').count()
       const nextAfterPause = await topOf(list.next(page))
       const statesBefore = await topOf(states)

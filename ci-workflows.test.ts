@@ -24,6 +24,8 @@ import vitestConfig from './vitest.config.ts'
 /** One step of a job, as the workflow file holds it. */
 interface Step {
   readonly name?: string
+  /** The name a later step reads the step's outputs by. */
+  readonly id?: string
   readonly uses?: string
   readonly run?: string
   readonly env?: Readonly<Record<string, string>>
@@ -769,7 +771,8 @@ test('runs lint, type check, unit tests with V8 coverage and the Playwright test
   expect(commandsByWorkflow.build).toEqual(['pnpm build:e2e'])
   expect(commandsByWorkflow.e2e).toEqual([
     "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
-    'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
+    'mkdir -p ~/browser-packages\nfind ~/browser-packages -maxdepth 1 -name \'*.deb\' -exec sudo cp -t /var/cache/apt/archives {} +\nfor try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
+    "sudo apt-get autoclean -q\nrm -rf ~/browser-packages && mkdir ~/browser-packages\nfind /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t ~/browser-packages {} +\necho \"key=browser-packages-ubuntu-24.04-${{ matrix.browser }}-$(find ~/browser-packages -name '*.deb' -printf '%f\\n' | sort | sha256sum | cut -c1-16)\" >> \"$GITHUB_OUTPUT\"\n",
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm test:e2e:built --project=${{ matrix.project }}',
   ])
@@ -1120,7 +1123,8 @@ test('runs the project of a job with the share of the tests the job is dealt, an
   // Assert
   expect(runCommandsOf(e2e)).toEqual([
     "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
-    'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
+    'mkdir -p ~/browser-packages\nfind ~/browser-packages -maxdepth 1 -name \'*.deb\' -exec sudo cp -t /var/cache/apt/archives {} +\nfor try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
+    "sudo apt-get autoclean -q\nrm -rf ~/browser-packages && mkdir ~/browser-packages\nfind /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t ~/browser-packages {} +\necho \"key=browser-packages-ubuntu-24.04-${{ matrix.browser }}-$(find ~/browser-packages -name '*.deb' -printf '%f\\n' | sort | sha256sum | cut -c1-16)\" >> \"$GITHUB_OUTPUT\"\n",
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm test:e2e:built --project=${{ matrix.project }}',
   ])
@@ -2457,12 +2461,14 @@ test("leaves out every apt list but Ubuntu's own and sets apt's limits for a dow
     Object.entries(readWorkflow(file).jobs).flatMap(([name, job]) => {
       const steps = flattenSteps(job.steps)
       return steps.flatMap((step, index) =>
-        // Each step that installs a browser's system libraries, with the step the job runs before it
+        // Each step that installs a browser's system libraries, with the last command the job runs before it
         (step.run ?? '').includes('playwright install --with-deps')
           ? [
               {
                 job: `${file}: ${name}`,
-                before: steps[index - 1]?.run,
+                before: steps
+                  .slice(0, index)
+                  .findLast((earlier) => earlier.run !== undefined)?.run,
                 install: step.run,
               },
             ]
@@ -2479,49 +2485,49 @@ test("leaves out every apt list but Ubuntu's own and sets apt's limits for a dow
       before:
         "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
+        'mkdir -p ~/browser-packages\nfind ~/browser-packages -maxdepth 1 -name \'*.deb\' -exec sudo cp -t /var/cache/apt/archives {} +\nfor try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
     {
       job: 'e2e.yml: e2e_firefox',
       before:
         "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
+        'mkdir -p ~/browser-packages\nfind ~/browser-packages -maxdepth 1 -name \'*.deb\' -exec sudo cp -t /var/cache/apt/archives {} +\nfor try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
     {
       job: 'e2e.yml: e2e_webkit',
       before:
         "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
+        'mkdir -p ~/browser-packages\nfind ~/browser-packages -maxdepth 1 -name \'*.deb\' -exec sudo cp -t /var/cache/apt/archives {} +\nfor try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
     {
       job: 'e2e.yml: e2e_iphone',
       before:
         "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
+        'mkdir -p ~/browser-packages\nfind ~/browser-packages -maxdepth 1 -name \'*.deb\' -exec sudo cp -t /var/cache/apt/archives {} +\nfor try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
     {
       job: 'e2e.yml: e2e_ipad',
       before:
         "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
+        'mkdir -p ~/browser-packages\nfind ~/browser-packages -maxdepth 1 -name \'*.deb\' -exec sudo cp -t /var/cache/apt/archives {} +\nfor try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
     {
       job: 'page-qa.yml: pages',
       before:
         "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps ${{ matrix.engine }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
+        'mkdir -p ~/browser-packages\nfind ~/browser-packages -maxdepth 1 -name \'*.deb\' -exec sudo cp -t /var/cache/apt/archives {} +\nfor try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps ${{ matrix.engine }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
     {
       job: 'walk.yml: walk',
       before:
         "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
       install:
-        'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps chromium firefox webkit && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
+        'mkdir -p ~/browser-packages\nfind ~/browser-packages -maxdepth 1 -name \'*.deb\' -exec sudo cp -t /var/cache/apt/archives {} +\nfor try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps chromium firefox webkit && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     },
   ])
 })
@@ -2564,6 +2570,128 @@ test("leaves the last try of each install of a browser more than the 150 s that 
     { job: 'e2e.yml: e2e_ipad', firstTwoTries: 360, leftToTheLastTry: 240 },
     { job: 'page-qa.yml: pages', firstTwoTries: 360, leftToTheLastTry: 240 },
     { job: 'walk.yml: walk', firstTwoTries: 360, leftToTheLastTry: 1440 },
+  ])
+})
+
+test("restores the packages of each browser's system libraries from GitHub's cache before every install of a browser with them, and keeps them from one job of each browser in a daily or hand run of E2E alone, when they changed, so that a runner to which Ubuntu's archive sends its packages slowly for the whole step installs from the cache (#1050: on ten such runners the archive's packages came at 55 to 340 kB/s through every try, its lists at 7 to 11 MB/s and GitHub's cache at 42 to 65 MB/s)", () => {
+  // Arrange
+  const files = readdirSync('.github/workflows').filter((file) =>
+    file.endsWith('.yml'),
+  )
+  const isCacheStep = (step: Step, action: string): boolean =>
+    step.uses?.startsWith(`actions/cache/${action}@`) === true
+
+  // Act
+  const installs = files.flatMap((file) =>
+    Object.entries(readWorkflow(file).jobs).flatMap(([name, job]) => {
+      const steps = flattenSteps(job.steps)
+      const index = steps.findIndex((step) =>
+        (step.run ?? '').includes('playwright install --with-deps'),
+      )
+      // A job that installs no browser with its system libraries has no packages to restore
+      if (index === -1) {
+        return []
+      }
+      const after = steps.slice(index + 1)
+      return [
+        {
+          job: `${file}: ${name}`,
+          restored: steps
+            .slice(0, index)
+            .filter((step) => isCacheStep(step, 'restore'))
+            .map((step) => ({ id: step.id, env: step.env, with: step.with })),
+          putIntoAptsCacheFirst: (steps[index]?.run ?? '').startsWith(
+            "mkdir -p ~/browser-packages\nfind ~/browser-packages -maxdepth 1 -name '*.deb' -exec sudo cp -t /var/cache/apt/archives {} +\nfor try in 1 2 3; do\n",
+          ),
+          gathered: after
+            .filter((step) => step.run?.includes('autoclean') === true)
+            .map((step) => ({
+              id: step.id,
+              if: step.if,
+              'continue-on-error': step['continue-on-error'],
+              run: step.run,
+            })),
+          kept: after
+            .filter((step) => isCacheStep(step, 'save'))
+            .map((step) => ({
+              if: step.if,
+              'continue-on-error': step['continue-on-error'],
+              'timeout-minutes': step['timeout-minutes'],
+              with: step.with,
+            })),
+        },
+      ]
+    }),
+  )
+
+  // Assert
+  // Every job restores the newest kept entry of each browser it installs into the one folder, and puts its packages
+  // into apt's own cache before the first try; only E2E keeps them, the job of each project's first share whose project
+  // is its browser, in a run of the schedule or by hand, and only an entry whose packages differ from the one restored
+  const restoreOf = (
+    browser: string,
+    id?: string,
+  ): Readonly<Record<string, unknown>> => ({
+    // The keep compares its key with the entry that the restore whose id is `restore` brought
+    id,
+    // A segment of the download not done within a minute ends the restore as a miss, where the default waits ten
+    env: { SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1' },
+    with: {
+      path: '~/browser-packages',
+      key: `browser-packages-ubuntu-24.04-${browser}-`,
+      'restore-keys': `browser-packages-ubuntu-24.04-${browser}-`,
+    },
+  })
+  const e2eJob = (job: string): Readonly<Record<string, unknown>> => ({
+    job: `e2e.yml: ${job}`,
+    restored: [restoreOf('${{ matrix.browser }}', 'restore')],
+    putIntoAptsCacheFirst: true,
+    // apt's autoclean drops the packages the archive no longer offers, and the entry's key names the files it holds
+    gathered: [
+      {
+        id: 'packages',
+        if: "${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.shard == 1 && matrix.project == matrix.browser }}",
+        'continue-on-error': true,
+        run: "sudo apt-get autoclean -q\nrm -rf ~/browser-packages && mkdir ~/browser-packages\nfind /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t ~/browser-packages {} +\necho \"key=browser-packages-ubuntu-24.04-${{ matrix.browser }}-$(find ~/browser-packages -name '*.deb' -printf '%f\\n' | sort | sha256sum | cut -c1-16)\" >> \"$GITHUB_OUTPUT\"\n",
+      },
+    ],
+    // Neither the gathering nor the keep can fail the job, and the keep has a minute of the job's spare two
+    kept: [
+      {
+        if: "${{ steps.packages.outputs.key != '' && steps.packages.outputs.key != steps.restore.outputs.cache-matched-key }}",
+        'continue-on-error': true,
+        'timeout-minutes': 1,
+        with: {
+          path: '~/browser-packages',
+          key: '${{ steps.packages.outputs.key }}',
+        },
+      },
+    ],
+  })
+  expect(installs).toEqual([
+    e2eJob('e2e'),
+    e2eJob('e2e_firefox'),
+    e2eJob('e2e_webkit'),
+    e2eJob('e2e_iphone'),
+    e2eJob('e2e_ipad'),
+    {
+      job: 'page-qa.yml: pages',
+      restored: [restoreOf('${{ matrix.engine }}')],
+      putIntoAptsCacheFirst: true,
+      gathered: [],
+      kept: [],
+    },
+    {
+      job: 'walk.yml: walk',
+      restored: [
+        restoreOf('chromium'),
+        restoreOf('firefox'),
+        restoreOf('webkit'),
+      ],
+      putIntoAptsCacheFirst: true,
+      gathered: [],
+      kept: [],
+    },
   ])
 })
 
@@ -3351,7 +3479,7 @@ test('opens every page of the build in the three engines of Page QA, each in fou
   expect(pages?.strategy?.['fail-fast']).toBe(false)
   expect(commands).toEqual([
     "sudo mkdir -p /etc/apt/sources-left-out\nsudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +\nprintf '%s\\n' 'Acquire::http::Timeout \"15\";' 'Acquire::https::Timeout \"15\";' 'Acquire::Retries \"1\";' | sudo tee -a /etc/apt/apt.conf\n",
-    'for try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps ${{ matrix.engine }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
+    'mkdir -p ~/browser-packages\nfind ~/browser-packages -maxdepth 1 -name \'*.deb\' -exec sudo cp -t /var/cache/apt/archives {} +\nfor try in 1 2 3; do\n  limit=150s\n  [ "$try" != 3 ] || limit=0\n  timeout --verbose --kill-after=10s "$limit" pnpm exec playwright install --with-deps ${{ matrix.engine }} && exit 0\n  status=$?\n  echo "::warning::The install failed on try $try of 3 with exit status $status (124 or 137: stopped at its limit); apt\'s lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr \'\\n\' \';\')"\n  [ "$try" = 3 ] || { sudo pkill -x apt-get || true; sleep 20; sudo dpkg --configure -a || true; }\ndone\nexit 1\n',
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm qa:pages --engine ${{ matrix.engine }} --shard ${{ matrix.shard }}/4 --concurrency 4 --out .qa-pages/${{ matrix.engine }}-${{ matrix.shard }}.json',
   ])

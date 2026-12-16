@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** How Cancel is drawn: the ground of its box, the colour of its words, and whether it says it is disabled. */
@@ -90,7 +91,7 @@ async function sampleCancel(page: Page, state: string): Promise<CancelLook> {
 async function runJobFor(page: Page, totalMs: number): Promise<void> {
   // Each step is its own run of the clock
   for (let elapsed = 0; elapsed < totalMs; elapsed += 100) {
-    await page.clock.runFor(100)
+    await turnThePageClock(page, 100)
   }
 }
 
@@ -250,16 +251,6 @@ function disagreementOf(moment: TakeoverMoment): string[] {
 }
 
 /**
- * Holds the page's clock a second ahead of where it stands, so that no step of the job comes until the test turns it:
- * the clock runs on while the test asks for its time, so a pause any nearer could already lie in the past.
- *
- * @param page - The page whose clock is installed.
- */
-async function holdClock(page: Page): Promise<void> {
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000)
-}
-
-/**
  * Turns the held clock a step at a time through the whole job and reads a moment after each step.
  *
  * @param page - The page whose clock is held.
@@ -269,7 +260,7 @@ async function momentsOfTheJob(page: Page): Promise<TakeoverMoment[]> {
   const moments: TakeoverMoment[] = []
   // Each step of the clock, and the moment it draws
   for (let elapsed = 0; elapsed < 6200; elapsed += 100) {
-    await page.clock.runFor(100)
+    await turnThePageClock(page, 100)
     moments.push(await takeoverMoment(page))
   }
   return moments
@@ -292,10 +283,10 @@ test('under reduced motion the take-over job that waits for Play says in its bar
   })
 
   // Act
-  await page.clock.runFor(9000)
+  await turnThePageClock(page, 9000)
   const tone = await window.getAttribute('data-tone')
   const waiting = await takeoverMoment(page)
-  await holdClock(page)
+  await holdThePageClock(page)
   await page.getByRole('button', { name: 'Play' }).click()
   const started = await takeoverMoment(page)
   const moments = await momentsOfTheJob(page)
@@ -329,14 +320,14 @@ test('with motion the take-over job runs through its steps from its first and it
   await page.setViewportSize({ width: 1280, height: 900 })
   // The page's clock is held from its first moment, so that a slow load runs no step of the job before the walk
   await page.clock.install()
-  await page.clock.pauseAt(Date.now() + 1_000)
+  await holdThePageClock(page)
   await page.goto('/specimens/visibility-of-system-status--agent-takeover-cues')
   const window = page.getByRole('region', {
     name: 'Browser window the assistant is working in',
   })
   // React reveals the specimen on a timer of the held clock (304 ms), turned a frame at a time until the window shows
   for (let frame = 0; frame < 60 && !(await window.isVisible()); frame += 1) {
-    await page.clock.runFor(16)
+    await turnThePageClock(page, 16)
   }
 
   // Act
