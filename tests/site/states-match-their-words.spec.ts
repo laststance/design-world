@@ -394,8 +394,8 @@ test("the inline edit's Save draws its saving ring at the check's stroke and siz
   // protects=the mark in Save keeps its weight while a save runs (#688: the check turned into a spinner of stroke 3 on a larger ring, so the mark swelled and darkened beside the check and the cross); fails_when=the ring's stroke differs from the check's, or its drawing is wider or taller than the check's box; no_claim=the ring's turn, which the motion specs read
   // Arrange
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  // A save lasts the 900 ms of a timer of the page, which the test holds: Save leaves with the save, and the reads of its
-  // ring that a loaded runner made past the 900 ms found no Save and waited out the test (#1081)
+  // A save lasts the 900 ms of a timer of the page, which the test holds: Save leaves with the save, and a read of its
+  // ring made past the 900 ms finds no Save and waits out the test (#1081)
   await page.clock.install()
   await openSpecimen(page, 'inline-edit--project-details', 1280)
   await holdThePageClock(page)

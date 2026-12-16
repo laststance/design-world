@@ -356,7 +356,7 @@ for (const variant of DOCKED_VARIANTS) {
     }) => {
       // Arrange
       // The notice puts back the browser's reveal of a focused control for the 400 ms of a timer of the page, which the
-      // test holds: on the wall's clock a loaded runner drew WebKit's reveal past those 400 ms, and the page scrolled
+      // test holds: on the wall's clock a reveal that a loaded runner draws past those 400 ms is no longer put back
       // (#1081)
       await page.clock.install()
       await openNotice(page, variant.slug, size)

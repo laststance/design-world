@@ -477,9 +477,8 @@ test("typing a bracket and a quote key by key, 50 ms a key, puts no sentence int
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
   // The line says why it cannot be read once it has held still for 400 ms, a timer of the page, which the test holds and
-  // turns 50 ms after each key: on the wall's clock a loaded runner stalled 400 ms between two keys and the reason came
-  // mid-burst, and a clock held through the typing would put the keys 0 ms apart, where a wait of 30 ms passes too
-  // (#1081)
+  // turns 50 ms after each key: on the wall's clock a stall of 400 ms between two keys lets the reason come mid-burst,
+  // and a clock held through the typing would put the keys 0 ms apart, where a wait of 30 ms passes too (#1081)
   await page.clock.install()
   await openEmptySearch(page)
   await holdThePageClock(page)
@@ -857,9 +856,8 @@ test('a burst of typing inside the wait is one search: the live region stays qui
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
   // The search settles once the form has held still for 400 ms, a timer of the page, which the test holds and turns 50 ms
-  // after each key: on the wall's clock a loaded runner stalled 400 ms between two keys and the search settled
-  // mid-burst, and a clock held through the typing would put the keys 0 ms apart, where a wait of 30 ms passes too
-  // (#1081)
+  // after each key: on the wall's clock a stall of 400 ms between two keys settles the search mid-burst, and a clock held
+  // through the typing would put the keys 0 ms apart, where a wait of 30 ms passes too (#1081)
   await page.clock.install()
   await openEmptySearch(page)
   await expect(page.getByRole('status')).toHaveText(

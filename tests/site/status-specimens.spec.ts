@@ -682,8 +682,8 @@ test.describe('autosave note, Trip note', () => {
       // no_claim=the look of the end states, which the stills hold
       // Arrange
       // The save lasts the 900 ms of a timer of the page, which the test holds and turns, and the recorder's frames come
-      // with the turns: on the wall's clock a loaded runner drew no frame inside the save, and the frames missed Saving
-      // (#1081)
+      // with the turns: on the wall's clock a loaded runner can draw no frame inside the save, and the frames then miss
+      // Saving (#1081)
       await openSpecimenOnAHeldClock(page, AUTOSAVE_PAGE)
       await startFrames(page, {
         ...AUTOSAVE_SHAPES,

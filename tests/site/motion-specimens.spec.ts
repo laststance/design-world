@@ -264,8 +264,8 @@ test.describe('flip-clock, Timer', () => {
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 800 })
-    // Each second stands for the 1 s of a timer of the page, which the test holds and turns: on the wall's clock a loaded
-    // runner pressed Pause a second late, and the clock stood on 2:58 (#1081)
+    // Each second stands for the 1 s of a timer of the page, which the test holds and turns: on the wall's clock a Pause
+    // that a loaded runner presses a second late finds the clock on 2:58 (#1081)
     await page.clock.install()
     await openSpecimen(page, PAGE)
     await holdThePageClock(page)
@@ -327,7 +327,7 @@ test.describe('flip-clock, Timer', () => {
       // Arrange
       await page.setViewportSize({ width: 1280, height: 800 })
       // The first tick comes on a timer of the page, which the test holds and turns: sampled on the wall's clock, a
-      // loaded runner ran past the second the clock shows 2:59 (#1081)
+      // loaded runner can run past the second in which the clock shows 2:59 (#1081)
       await page.clock.install()
       await openSpecimen(page, PAGE)
       await holdThePageClock(page)

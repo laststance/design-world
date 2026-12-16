@@ -151,7 +151,7 @@ test.describe('the cascader, Columns', () => {
   }) => {
     // Arrange
     // A late branch loads for the 800 ms of a timer of the page, which the test holds from Eastfold's press and turns: a
-    // read of its words that a loaded runner made past the 800 ms found no element and waited out the test (#1081)
+    // read of its words made past the 800 ms finds no element and waits out the test (#1081)
     await page.clock.install()
     await openSpecimen(page, PAGES.columns)
     const field = page.getByRole('button', { name: /Delivery area/ })

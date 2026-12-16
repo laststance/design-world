@@ -226,8 +226,8 @@ test('the working pill stops by the keyboard alone: Stop says Stopping, then Res
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
-  // Stopping lasts the 900 ms of a timer of the page, which the test holds and turns: on a clock that ran, an expect
-  // that retries on the wall's clock could miss a state that short on a loaded runner (#1081)
+  // Stopping lasts the 900 ms of a timer of the page, which the test holds and turns: on a clock that runs, an expect
+  // that retries on the wall's clock can miss a state that short on a loaded runner (#1081)
   await page.clock.install()
   await openSpecimen(page, 'live-activity--agent-working-pill')
   await holdThePageClock(page)
@@ -349,7 +349,7 @@ test('the glyph status line pauses, stops with its final figures and runs again,
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
   // Each second of the line stands for the 1 s of a timer of the page, which the test holds from before the page opens
-  // and turns: on a clock that ran, the line had counted on from its first second by the time the test read it, and an
+  // and turns: on a clock that runs, the line has counted on from its first second by the time the test reads it, and an
   // expect that retries on the wall's clock can miss a state of 1 s on a loaded runner (#1081)
   await page.clock.install()
   await holdThePageClock(page)

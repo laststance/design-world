@@ -297,9 +297,8 @@ test('a finished line rests, is deleted, and the next line is typed in its place
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 800 })
   // A whole line rests for 1.6 s and is deleted in 945 ms, on the page's timers, which the test holds from before the
-  // page opens and turns: on the wall's clock a loaded runner read past the rest and the deleting, and the next of each
-  // came seconds later. The clock is held before the typing starts, so that it types only as far as the test turns it
-  // (#1081)
+  // page opens and turns: on the wall's clock a read made past the rest or the deleting waits seconds for the next of
+  // each. The clock is held before the typing starts, so that it types only as far as the test turns it (#1081)
   await page.clock.install()
   await holdThePageClock(page)
   await page.goto(TYPEWRITER_PAGE)
