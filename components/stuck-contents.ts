@@ -190,9 +190,24 @@ function focusedLineOf(
     return null
   }
   const place = focused.getBoundingClientRect()
-  const style = browserWindow.getComputedStyle(focused)
-  const ring = pxOf(style.outlineWidth) + Math.max(0, pxOf(style.outlineOffset))
-  return { top: place.top, bottom: place.bottom, ring }
+  return {
+    top: place.top,
+    bottom: place.bottom,
+    ring: ringOf(browserWindow, focused),
+  }
+}
+
+/**
+ * Reads how far an element's focus ring reaches out of its box: the outline and the offset outside it, none for an
+ * element that draws no outline. {@link focusedLineOf} and {@link revealFocusedLine} read it.
+ *
+ * @param browserWindow - The window whose page holds the element.
+ * @param element - The element that has the focus.
+ * @returns The reach of the ring, in px.
+ */
+function ringOf(browserWindow: Window, element: Element): number {
+  const style = browserWindow.getComputedStyle(element)
+  return pxOf(style.outlineWidth) + Math.max(0, pxOf(style.outlineOffset))
 }
 
 /**
@@ -372,8 +387,9 @@ function judgeStuckBoxes(browserWindow: Window): boolean {
  * Brings the focused line of a stuck box into view when it stands partly behind the bar: Firefox leaves a link that lies
  * inside the window where it is when the keyboard reaches it, and its `scrollIntoView` moves no page for a line of a
  * sticky box, so that a link at 45px under a bar of 0..64px was cut and the focus on it unseen (About at 1280x900). The
- * page is scrolled back by as much as the line lacks to stand at the page's scroll padding (the bar and 8px): a column
- * that its container's end pushes up comes down with the page as far as that.
+ * page is scrolled back by as much as the line lacks to stand at the page's scroll padding (the bar and 8px), its focus
+ * ring whole under the bar, and so is a line that stands at the bar's foot while its ring reaches behind the bar: a
+ * column that its container's end pushes up comes down with the page as far as that.
  *
  * {@link installStuckContents} calls it in the frame after the focus moves.
  *
@@ -391,15 +407,18 @@ function revealFocusedLine(browserWindow: Window): void {
   }
   const barFoot = barFootOf(page)
   const top = focused.getBoundingClientRect().top
-  // A line that stands at the bar's foot or below it is in view already
-  if (top >= barFoot - PLACE_TOLERANCE_PX) {
+  const ring = ringOf(browserWindow, focused)
+  // A line whose focus ring stands at the bar's foot or below it is in view already
+  if (top - ring >= barFoot - PLACE_TOLERANCE_PX) {
     return
   }
   const scrollPadding =
     Number.parseFloat(
       browserWindow.getComputedStyle(page.documentElement).scrollPaddingTop,
     ) || barFoot
-  browserWindow.scrollBy({ top: top - scrollPadding })
+  browserWindow.scrollBy({
+    top: top - Math.max(scrollPadding, barFoot + ring),
+  })
 }
 
 /**

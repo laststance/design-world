@@ -450,3 +450,80 @@ test('scrolls the page back for a column’s link that takes the focus partly be
   // Assert
   expect(scrolls).toEqual([-34])
 })
+
+// protects=a column's link that takes the focus at the bar's foot, its ring reaching behind the bar, is brought down until
+// the whole ring shows (the CodeRabbit CLI: a link at 64px or 63.5px under a bar of 0..64px kept its ring cut, since the
+// line alone stood in view); fails_when=the ring is left cut, or the page is not moved far enough for the ring;
+// no_claim=how far the browser scrolls, which the page's scroll padding says
+test('scrolls the page back for a column’s link at the bar’s foot whose focus ring reaches behind the bar', async () => {
+  // Arrange
+  topBar()
+  const { links, moveTo } = blumesColumn()
+  // Each link draws the site's focus mark: an outline of 2px, 2px off its box
+  for (const link of links) {
+    link.style.outlineStyle = 'solid'
+    link.style.outlineWidth = '2px'
+    link.style.outlineOffset = '2px'
+  }
+  const stop = installStuckContents(window)
+  onTestFinished(stop)
+  document.documentElement.style.scrollPaddingTop = '72px'
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty('scroll-padding-top')
+  })
+  const scrolls: number[] = []
+  const scrollBy = vi
+    .spyOn(window, 'scrollBy')
+    .mockImplementation((options?: ScrollToOptions | number) => {
+      scrolls.push(typeof options === 'number' ? options : (options?.top ?? 0))
+    })
+  onTestFinished(() => {
+    scrollBy.mockRestore()
+  })
+
+  // Act
+  moveTo(8)
+  links[1]?.focus()
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+  links[1]?.blur()
+  moveTo(7.5)
+  links[1]?.focus()
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect(scrolls).toEqual([-8, -8.5])
+})
+
+// protects=a column's link whose whole focus ring stands under the bar leaves the page where it is (DESIGN.md, "The
+// frame"); fails_when=the page scrolls for a link and ring that show whole; no_claim=a link behind the bar, which the
+// tests above read
+test('leaves the page where it is for a column’s link whose whole focus ring stands under the bar', async () => {
+  // Arrange
+  topBar()
+  const { links, moveTo } = blumesColumn()
+  // Each link draws the site's focus mark: an outline of 2px, 2px off its box
+  for (const link of links) {
+    link.style.outlineStyle = 'solid'
+    link.style.outlineWidth = '2px'
+    link.style.outlineOffset = '2px'
+  }
+  const stop = installStuckContents(window)
+  onTestFinished(stop)
+  const scrolls: number[] = []
+  const scrollBy = vi
+    .spyOn(window, 'scrollBy')
+    .mockImplementation((options?: ScrollToOptions | number) => {
+      scrolls.push(typeof options === 'number' ? options : (options?.top ?? 0))
+    })
+  onTestFinished(() => {
+    scrollBy.mockRestore()
+  })
+  moveTo(12)
+
+  // Act
+  links[1]?.focus()
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+
+  // Assert
+  expect(scrolls).toEqual([])
+})
