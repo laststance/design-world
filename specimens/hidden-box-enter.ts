@@ -15,7 +15,8 @@ function hiddenBoxOfEnter(event: KeyboardEvent): HTMLInputElement | null {
     !event.repeat &&
     !event.altKey &&
     !event.ctrlKey &&
-    !event.metaKey
+    !event.metaKey &&
+    !event.shiftKey
   return isPlainEnter && isHiddenBox(box) && box.closest(ROVING_ROW) === null
     ? box
     : null

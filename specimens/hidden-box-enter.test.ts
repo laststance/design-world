@@ -110,11 +110,21 @@ test('the host leaves alone a shown check box, a box in a roving row, a held Ent
     pressKey(boxOf('held'), { key: 'Enter', ctrlKey: true }),
     pressKey(boxOf('held'), { key: 'Enter', metaKey: true }),
     pressKey(boxOf('held'), { key: 'Enter', altKey: true }),
+    pressKey(boxOf('held'), { key: 'Enter', shiftKey: true }),
     pressKey(boxOf('space'), { key: ' ' }),
   ]
 
   // Assert
-  expect(stopped).toEqual([false, false, false, false, false, false, false])
+  expect(stopped).toEqual([
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ])
   expect(
     ['shown', 'roving', 'held', 'space'].map((id) => boxOf(id).checked),
   ).toEqual([false, false, false, false])

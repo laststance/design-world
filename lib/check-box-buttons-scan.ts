@@ -4,8 +4,9 @@ import type { Element } from 'happy-dom'
 /**
  * The scan of the controls that a static specimen draws as a button over a hidden check box: it reads a static
  * specimen's markup with happy-dom's parser and names each such label. A control drawn as a button answers a press, a
- * tap, Enter and Space; a label of a check box hidden with `.vh` answers Space alone, since a check box takes no Enter in
- * any engine (`DESIGN.md`, "A static specimen that must answer a press with no script": a tag's cross, a toast's Dismiss,
+ * tap, Enter and Space; a check box takes Space and no Enter in any engine, which the specimen host now gives a box
+ * hidden with `.vh` ({@link pressHiddenBoxesOnEnter}, #1063), and on the fourteen pages of #1039 such a control became a button
+ * first, which this scan holds (`DESIGN.md`, "A static specimen that must answer a press with no script": a tag's cross, a toast's Dismiss,
  * Follow and Like took no Enter on fourteen pages, #1039, after the scrim's dialog and the status page's upload, #1016,
  * #1018). It is a module of its own so that its test can run it in a worker thread, where V8's coverage does not run
  * (`findings-without-coverage.ts`), as the scan of the held-on copies does.
@@ -63,7 +64,7 @@ function checkBoxOf(label: Element): Element | null {
  * and in no picture (`inert`).
  *
  * @param label - A label of the specimen.
- * @returns Whether the label takes a press, a tap and Space, and no Enter.
+ * @returns Whether the label is drawn as a button of #1039's classes over a hidden check box.
  */
 function isButtonOverHiddenCheckBox(label: Element): boolean {
   const checkBox = checkBoxOf(label)
@@ -78,8 +79,8 @@ function isButtonOverHiddenCheckBox(label: Element): boolean {
 
 /**
  * Names each label of a static specimen that is drawn as a button over a check box hidden with `.vh`
- * ({@link isButtonOverHiddenCheckBox}): such a control answers no Enter. A control drawn as a button is a
- * `<button popovertarget>`; a true toggle in a row keeps its check box in a row marked `data-roving`.
+ * ({@link isButtonOverHiddenCheckBox}): on the fourteen pages of #1039 such a control is a `<button popovertarget>`, and
+ * a true toggle in a row keeps its check box in a row marked `data-roving`.
  *
  * @param markup - The specimen's markup, with its style blocks taken out.
  * @param file - The specimen's path, which each finding names.

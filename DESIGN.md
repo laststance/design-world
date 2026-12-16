@@ -2848,7 +2848,8 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
 - **Hover stands under `@media (hover: hover)`, and a press state differs from hover.**
 - **A static specimen that must answer a press with no script** uses a `<button popovertarget>` that opens a hidden
   `popover="manual"` element and reads `:popover-open` through `:has()`: it answers a mouse, a finger, Enter and Space
-  (a hidden check box answers no Enter, and a label of a shown one is no Tab stop: #1016, #1018). A state that stands at
+  (a check box takes Space and no Enter in any engine, and a label of a shown one is no Tab stop: #1016, #1018; the
+  host now presses a hidden one on Enter, below). A state that stands at
   rest (the scrim's dialog, open on arrival) is held by a popover that is open when that state is not. An area that
   answers the same press but lies under another part at its centre (the scrim's dark area under its dialog) is a
   `<label>` of that button, not a second button: a button whose centre is covered is a control no press reaches there,
@@ -2871,14 +2872,16 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   `tests/site/hidden-box-enter.spec.ts` (Enter on one control of each kind, in Chromium, Firefox and WebKit), and
   `tests/site/focus-after-press.spec.ts` (Enter on a cross, a Dismiss and a toggle button).
 - **A static specimen's form sends nothing.** A static specimen runs no script, so nothing answers a form's submit, and
-  a form with no `method` sends itself to its own address: Enter in the search field's live fields, and in the form
+  a form that does not say `method="dialog"` sends itself: Enter in the search field's live fields, and in the form
   sections' "Request form with errors", loaded the specimen again at `?`, lost what was typed and dropped the focus to
-  the page's body (#1064, as #677 found on the token field). Every form of a static specimen says `method="dialog"`,
-  which sends nothing outside a dialog, so Enter in a field and a press of a button with no `type` keep the page, what
-  was typed and the focus; a reset still resets. A form whose `action` names a fragment of its own page stays as it is:
-  the full-screen sections' form moves to its next section on purpose. Tests: `specimen-rules.test.ts` reads every
-  form, proved on forms written wrong; `tests/site/static-forms.spec.ts` presses Enter in a live field of each form
-  that holds one, in Chromium, Firefox and WebKit, and reads the address, the field's value and the focus.
+  the page's body (#1064, as #677 found on the token field), and the full-screen sections' form, whose `action` named
+  its own section, loaded `?#sp-s3` the same way (the code review of #1064). Every form of a static specimen says
+  `method="dialog"`, which sends nothing outside a dialog, so Enter in a field and a press of a button with no `type`
+  keep the page, what was typed and the focus; a reset still resets. No button or input says `formaction`, or a
+  `formmethod` other than `dialog`, which would send the form anyway. Tests: `specimen-rules.test.ts` reads every form
+  and every control that could send one, proved on forms written wrong; `tests/site/static-forms.spec.ts` presses Enter
+  in a live field of each form that holds one, in Chromium, Firefox and WebKit, and reads the address, the field's
+  value and the focus.
 - **A bar keeps what it says on a phone.** Under 640px a bar's controls stand together on one row, and the status line
   takes the row above and ends in an ellipsis: it is never hidden (`menu-bar-extra.spec.ts`).
 
@@ -4164,8 +4167,9 @@ no list of exceptions kept in a test.
   closed the dialog, six files still listed (#949: the file leaves the list, its room kept, the count follows and a line
   under the list offers Undo; `tests/site/scrim-dialog.spec.ts`, `tests/site/specimens.spec.ts`). A static view's one
   main button works with no script as "A static specimen that must answer a press with no script" says, a `<button popovertarget>` that toggles a hidden `popover="manual"` element (a hidden check box, tried first,
-  took no Enter: CodeRabbit's review of #1001; a control drawn as a button is never a label of a check box, since a
-  label of a shown box is no Tab stop and a hidden box takes Space and no Enter: the scrim's Cancel and Delete, which no
+  took no Enter: CodeRabbit's review of #1001; a control drawn as a button is a button where it can be, since a label
+  of a shown box is no Tab stop and a hidden box took Space and no Enter until the host pressed it on Enter, #1063: the
+  scrim's Cancel and Delete, which no
   key reached, #1016, and the live upload, which Enter did not start, #1018, `tests/site/scrim-dialog.spec.ts`,
   `tests/site/visibility-of-system-status-specimens.spec.ts`): open, the view shows what the action brings in the room of what it
   showed, which it keeps (one grid cell, the face not shown `visibility: hidden`, read by `:has([popover]:popover-open)`),
