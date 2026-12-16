@@ -4,7 +4,7 @@ import type { JSHandle, Page } from '@playwright/test'
 import { HELD_STATE_SELECTOR } from '../../lib/held-states.ts'
 
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
-import { pressTab } from './tab-key.ts'
+import { AUTHORED_STOP, pressTab } from './tab-key.ts'
 
 /**
  * Every specimen page is a document of its own, outside the site's frame, so the site's rule of the focus mark
@@ -36,13 +36,6 @@ const SPECIMEN_READY_MS = 15_000
 
 /** A box may reach this far past the viewport before it counts as outside it: the browser rounds a box to the pixel. */
 const ROUNDING_PX = 1
-
-/**
- * What an author makes a Tab stop: a control by its tag, or an element given a `tabindex`. Any other element the focus
- * reaches is one the browser made a stop, as Firefox makes a box that scrolls.
- */
-const AUTHORED_STOP =
-  'a[href], area[href], button, input, select, textarea, summary, iframe, [contenteditable], [tabindex], audio[controls], video[controls]'
 
 /** What the page says of a Tab stop's name and kind. */
 interface StopIdentity {
@@ -571,7 +564,7 @@ async function scrollingBoxProblemOf(
     label: null,
     heldSelector: HELD_STATE_SELECTOR,
   })
-  return `the box ${nameOf(identity)} round it scrolls and no author made it a Tab stop: Firefox stops on that box before the controls in it (give it tabindex="-1")`
+  return `the box ${nameOf(identity)} round it scrolls and no author made it a Tab stop: Firefox stops on that box before the controls in it (give it tabindex="-1", or tabindex="0" when it holds no control and the keys must scroll it)`
 }
 
 /**
@@ -872,7 +865,7 @@ test('the walk reports a Tab stop that something covers, a stop outside the view
   ])
 })
 
-test('the walk reports a box that scrolls round its controls with no tabindex of its own, which Firefox stops on before them, once, and passes the same box with tabindex="-1" (#1097)', async ({
+test('the walk reports a box that scrolls round its controls with no tabindex of its own, which Firefox stops on before them, once, and passes the same box with tabindex="-1" and a box of words with tabindex="0" (#1097)', async ({
   page,
 }) => {
   // Arrange
@@ -882,10 +875,11 @@ test('the walk reports a box that scrolls round its controls with no tabindex of
     <style>
       .box { width: 240px; height: 80px; overflow-y: auto; margin-bottom: 16px; }
       button { display: block; height: 40px; margin: 4px; }
-      button:focus-visible { outline: 3px solid #7cb7ff; outline-offset: -3px; }
+      button:focus-visible, .box:focus-visible { outline: 3px solid #7cb7ff; outline-offset: -3px; }
     </style>
     <div id="bare-box" class="box"><button id="first">First</button><button id="second">Second</button><button id="third">Third</button></div>
     <div id="quiet-box" class="box" tabindex="-1"><button id="fourth">Fourth</button><button id="fifth">Fifth</button><button id="sixth">Sixth</button></div>
+    <div id="words-box" class="box" tabindex="0" aria-label="Terms"><p>One line of terms.</p><p>Another line of terms.</p><p>A third line of terms.</p><p>A fourth line of terms.</p></div>
   `)
 
   // Act
@@ -895,7 +889,7 @@ test('the walk reports a box that scrolls round its controls with no tabindex of
   // Firefox stops on the bare box itself first, Chromium and WebKit on its first button: either stop names the box
   expect(walked.problems).toEqual([
     expect.stringMatching(
-      /^stop 1 <(?:div#bare-box\.box|button#first)> "(?:FirstSecondThird|First)": the box <div#bare-box\.box> "FirstSecondThird" round it scrolls and no author made it a Tab stop: Firefox stops on that box before the controls in it \(give it tabindex="-1"\)$/u,
+      /^stop 1 <(?:div#bare-box\.box|button#first)> "(?:FirstSecondThird|First)": the box <div#bare-box\.box> "FirstSecondThird" round it scrolls and no author made it a Tab stop: Firefox stops on that box before the controls in it \(give it tabindex="-1", or tabindex="0" when it holds no control and the keys must scroll it\)$/u,
     ),
   ])
 })

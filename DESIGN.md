@@ -1913,7 +1913,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   (`tests/site/specimen-keyboard.spec.ts`) reads the boxes round every stop, the stop among them, and names one that
   scrolls with no `tabindex`, in every engine: a pull request's Chromium run finds the next one, where Chromium and WebKit
   never stop on such a box. A box that scrolls round controls takes `tabIndex={-1}` (`tabindex="-1"` in a static
-  specimen), as `AppScreen`'s `main` does; a box that an author puts in the Tab order on purpose has its `tabindex`.
+  specimen), as `AppScreen`'s `main` does; a box that holds no control, whose words the keys must scroll, takes
+  `tabindex="0"`, a stop its author made (Chromium and Firefox stop on such a box, and `-1` would leave its words out of
+  the keys' reach).
+  The check named fourteen more such boxes on its first run, rows of tabs and tiles, a dialog's body, a docs tree, a
+  grid's strip, lists and bars (#1102); a ring that a box drew for Firefox's focus left with its stop.
 - **A card or a bar fixed over the specimen never covers a control that the keyboard reaches.** A floating card (the
   scheduler's suggestion, the bulk action bar) lies over the part of the window that scrolls, and a control that the Tab
   key brought into view under it stands in plain sight and covered. The controls that can come to its place keep room
