@@ -440,13 +440,29 @@ for (const address of COLUMN_PAGES) {
                 innerHeight + scrollY >=
                 document.documentElement.scrollHeight - 1,
             )
-          const scrollOf = async (): Promise<number> =>
-            page.evaluate(() => scrollY)
+          const scrollAtRest = async (): Promise<number> =>
+            page.evaluate(async () => {
+              // The page's scroll stands still for two frames: a Page Down's smooth scroll has ended
+              for (let last = scrollY; ; last = scrollY) {
+                await new Promise((resolve) => requestAnimationFrame(resolve))
+                await new Promise((resolve) => requestAnimationFrame(resolve))
+                // A scroll that moved nothing over the two frames is at rest
+                if (scrollY === last) {
+                  return scrollY
+                }
+              }
+            })
           // Page Down until the end, each held until the page moves: WebKit scrolls nothing for a key let go at once
-          for (let press = 0; press < 20 && !(await isAtTheEnd()); press += 1) {
-            const before = await scrollOf()
+          for (let press = 0; press < 20; press += 1) {
+            const before = await scrollAtRest()
+            // The page at its end, once its scroll has come to rest, takes no more Page Down
+            if (await isAtTheEnd()) {
+              break
+            }
             await page.keyboard.down('PageDown')
-            await expect.poll(scrollOf).not.toBe(before)
+            await expect
+              .poll(async () => page.evaluate(() => scrollY))
+              .not.toBe(before)
             await page.keyboard.up('PageDown')
           }
         })
