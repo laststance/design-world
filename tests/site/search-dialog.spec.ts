@@ -2469,9 +2469,9 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     })
 
     // Act
+    await dialog.getByRole('combobox').focus()
     // A reader's typing: a key every 40 ms of the page's clock, so that a rest shorter than the gap between two keys
     // answers at each key, however slow the machine between them
-    await dialog.getByRole('combobox').focus()
     for (const character of 'the little red dot with a number on an icon') {
       await page.keyboard.type(character)
       await turnThePageClock(page, KEY_GAP_MS)

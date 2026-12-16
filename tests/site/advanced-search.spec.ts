@@ -13,7 +13,7 @@ const KEY_GAP_MS = 50
 
 /**
  * How long the form waits, once a field or the line stands still, before it searches or the line says why it cannot be
- * read: `SEARCH_DELAY_MS` of the specimen (`specimens/property-filter/search-state.ts`, 400 ms), and a turn of the clock
+ * read: {@link SEARCH_DELAY_MS} of the specimen (`specimens/property-filter/search-state.ts`, 400 ms), and a turn of the clock
  * a little past it.
  */
 const SEARCH_WAIT_MS = 450

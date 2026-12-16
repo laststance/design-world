@@ -509,7 +509,7 @@ export async function touchEventSwipe(
  * touch input in the `chromium` project, and as `TouchEvent`s from the page's script elsewhere.
  *
  * The long press is a timer of the page (Base UI's `ContextMenu` opens at 500 ms), so the hold is a turn of the page's
- * clock, which the caller holds (`holdThePageClock` of `page-clock.ts`): a wait of the wall let a loaded machine fire the timer after
+ * clock, which the caller holds ({@link holdThePageClock} of `page-clock.ts`): a wait of the wall let a loaded machine fire the timer after
  * the finger had lifted, or not at all (#1113). Called by the long-press specs (`lists-specimens.spec.ts`: Base UI
  * `ContextMenu`'s touch long press and its call-off by a sliding finger).
  *

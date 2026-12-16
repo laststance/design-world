@@ -36,7 +36,7 @@ async function openSpecimen(page: Page, address: string): Promise<void> {
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
 }
 
-/** How long a copy button shows its copying phase at the least, and a turn of the clock past it: `COPYING_MINIMUM_MS` (400 ms) of the specimen's model. */
+/** How long a copy button shows its copying phase at the least, and a turn of the clock past it: {@link COPYING_MINIMUM_MS} (400 ms) of the specimen's model. */
 const COPYING_MS = 450
 
 /** How long Copied stays before the button goes back to idle, and a turn of the clock past it: the model's 2 s. */

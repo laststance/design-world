@@ -7,7 +7,7 @@ import { pressTab, pressTabToControl } from './tab-key.ts'
 /** The page of the data table specimen, which the tests open on its own. */
 const TABLE_PAGE = '/specimens/data-table--sortable'
 
-/** How long a load of the table takes, and a turn of the clock past it: `LOAD_MS` (900 ms) of the specimen's hook. */
+/** How long a load of the table takes, and a turn of the clock past it: {@link LOAD_MS} (900 ms) of the specimen's hook. */
 const LOAD_TURN_MS = 950
 
 /**
