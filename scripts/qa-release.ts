@@ -7,9 +7,9 @@
  * the open issues (a version ships with none), and for the merged pull requests that each `fixedBy` of a version file
  * must be, and fails when one of them stops the tag, naming each. Given a version (`pnpm qa:release 3`), it also holds
  * the version's file `reviews/v3.json` to the gate: written, with no finding open, with every page of the version's
- * round among its `pages`, and with its round's commit and Page QA's newest run each standing for `main`'s head (the
- * head is that commit, or follows it with the version's record alone between them). It always ends by saying that
- * `pnpm verify` is outside what it sees.
+ * round among its `pages`, and with its round's commit, Page QA's newest run and a green whole run of E2E each standing
+ * for `main`'s head (the head is that commit, or follows it with the version's record alone between them). It always
+ * ends by saying that `pnpm verify` is outside what it sees.
  *
  * `pnpm qa:release 3 --round` prints the pages of version 3's round instead, one to a line, for the round's planner:
  * the round's list is drawn from the catalog of the checkout and the sitemap of its local hosted build

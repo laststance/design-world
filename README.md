@@ -663,8 +663,9 @@ eight of the merge queue by their runs of `main`'s head, the others by their new
 five projects counts on its own, the schedule's or a run by hand, a green one once its jobs say that each project ran
 and a red one whatever it ran, and the newest runs of Page QA and of the link check must be 7 days old at most), an
 issue is open, the version's file lacks a page of its round (`pnpm qa:release <version> --round` lists them, from the
-sitemap of the local hosted build), or `main`'s head does not follow the round's commit and Page QA's newest run with
-the version's record alone between them (`PR_CYCLE.md`, step 8). It cannot see `pnpm verify`, and says so.
+sitemap of the local hosted build), or `main`'s head does not follow the round's commit, Page QA's newest run and a
+green whole run of E2E with the version's record alone between them (`PR_CYCLE.md`, step 8). It cannot see
+`pnpm verify`, and says so.
 
 ## The branch rule of main
 

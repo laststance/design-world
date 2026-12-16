@@ -273,6 +273,18 @@ const PAGE_QA: RequiredWorkflow = {
 }
 
 /**
+ * E2E's whole run: the newest run on `main` of the schedule or by hand, a green run by hand counting once its jobs say
+ * that each of the five projects ran (`projects`). Before a version it is started by hand beside Page QA's run, and a
+ * green one must stand on the round's commit, as Page QA's run must ({@link versionRoundProblems}, #1080).
+ */
+const E2E_WHOLE_RUN: RequiredWorkflow = {
+  file: 'e2e.yml',
+  name: 'E2E, the whole run of all five projects',
+  events: ['schedule', 'workflow_dispatch'],
+  projects: ['chromium', 'firefox', 'webkit', 'iphone', 'ipad'],
+}
+
+/**
  * The workflows that must be green on `main` before a version's tag: every file of `.github/workflows/`, since
  * `PRODUCT_GOAL.md` (Proof) asks for every workflow of `main`, and a pull request runs only some of what they judge.
  * The eight that the merge queue runs (`merge_group`) run on no push: a commit reaches `main` only as the head of a
@@ -289,12 +301,7 @@ const PAGE_QA: RequiredWorkflow = {
 export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
   { file: 'build.yml', name: 'Build', testedByTheQueue: true },
   { file: 'e2e.yml', name: 'E2E', testedByTheQueue: true },
-  {
-    file: 'e2e.yml',
-    name: 'E2E, the whole run of all five projects',
-    events: ['schedule', 'workflow_dispatch'],
-    projects: ['chromium', 'firefox', 'webkit', 'iphone', 'ipad'],
-  },
+  E2E_WHOLE_RUN,
   { file: 'fallow.yml', name: 'Fallow', testedByTheQueue: true },
   { file: 'format.yml', name: 'Format', testedByTheQueue: true },
   { file: 'lint.yml', name: 'Lint', testedByTheQueue: true },
@@ -663,16 +670,25 @@ function comparisonOf(
   )
 }
 
+/** What to do when files beyond the version's record stand between the round's commit, or Page QA's run, and the head. */
+const LOOK_AGAIN =
+  "look again at the pages they changed, on main's head (PR_CYCLE.md, step 8)"
+
+/** What to do when files beyond the version's record stand between the commit of E2E's whole run and the head. */
+const START_THE_WHOLE_RUN =
+  "start E2E's whole run on main's head (gh workflow run e2e.yml --ref main)"
+
 /**
  * Says what keeps a commit from standing for `main`'s head, the commit to be tagged: the head is the commit, or follows
  * it with the version's own record alone between them (`CHANGELOG.md` and `reviews/v<N>.json`, which change the page
  * `/changelog` by the version's row and no other page).
  *
  * @param gh - The GitHub command line.
- * @param what - What the commit is, for the sentence: the round, or Page QA's newest run.
+ * @param what - What the commit is, for the sentence: the round, Page QA's newest run, or E2E's whole run by its address.
  * @param commit - The commit.
  * @param head - `main`'s head.
  * @param version - The version, whose record's files may differ.
+ * @param remedy - What to do when other files stand between ({@link LOOK_AGAIN}, {@link START_THE_WHOLE_RUN}).
  * @returns One sentence when the head does not follow the commit or differs from it by other files; nothing when it
  * stands for the head.
  */
@@ -682,6 +698,7 @@ function standsForHeadProblem(
   commit: string,
   head: string,
   version: number,
+  remedy: string,
 ): string | undefined {
   const where = `${what} stands on ${commit.slice(0, SHORT_SHA_LENGTH)} and main's head is ${head.slice(0, SHORT_SHA_LENGTH)}`
   const { status, files } = comparisonOf(gh, commit, head)
@@ -691,18 +708,20 @@ function standsForHeadProblem(
   }
   const recordFiles = ['CHANGELOG.md', `reviews/v${version}.json`]
   const others = files.filter((path) => !recordFiles.includes(path))
-  // Only the version's own record may stand between: any other file changed pages that the round did not see
+  // Only the version's own record may stand between: any other file changed what the commit's checks did not see
   if (others.length > 0) {
-    return `${where}, with files beyond the version's record between them (${namedAndCounted(others)}): look again at the pages they changed, on main's head (PR_CYCLE.md, step 8).`
+    return `${where}, with files beyond the version's record between them (${namedAndCounted(others)}): ${remedy}.`
   }
   return undefined
 }
 
 /**
  * Says what keeps a version's round from standing for the commit to be tagged: the pages of its file
- * ({@link roundPageProblems}), the commit its round looked at, and the commit of Page QA's newest run (a run that was
- * called off says nothing), each of which `main`'s head must be or follow with the version's record alone
- * between them ({@link standsForHeadProblem}).
+ * ({@link roundPageProblems}), the commit its round looked at, the commit of Page QA's newest run (a run that was
+ * called off says nothing) and the commit of E2E's whole run that counts when it is green ({@link E2E_WHOLE_RUN}: a red
+ * or a going one is named by the workflows' problems, whatever its commit), each of which `main`'s head must be or
+ * follow with the version's record alone between them ({@link standsForHeadProblem}). Without it, a green whole run of
+ * an older commit would pass a version whose five projects never ran on the commit to be tagged (#1080).
  *
  * `qa:release` calls it for the version it is asked about.
  *
@@ -731,6 +750,9 @@ export function versionRoundProblems(
   const pageQaRun = workflowRunsOf(gh, PAGE_QA, {
     branch: 'main',
   }).find((run) => !SAYS_NOTHING.includes(run.conclusion))
+  const wholeRun = workflowRunsOf(gh, E2E_WHOLE_RUN, {
+    branch: 'main',
+  }).find((run) => saysSomething(gh, E2E_WHOLE_RUN, run))
   return [
     ...roundPageProblems(versionFile, roundPages),
     standsForHeadProblem(
@@ -739,6 +761,7 @@ export function versionRoundProblems(
       record.commit,
       head,
       record.version,
+      LOOK_AGAIN,
     ),
     // A Page QA that never ran is named by the workflows' problems
     pageQaRun === undefined
@@ -749,7 +772,19 @@ export function versionRoundProblems(
           pageQaRun.headSha,
           head,
           record.version,
+          LOOK_AGAIN,
         ),
+    // A green whole run counts for the tag only on its commit; a red or a going one is named by the workflows' problems
+    wholeRun?.conclusion === 'success'
+      ? standsForHeadProblem(
+          gh,
+          `E2E's whole run ${wholeRun.url}`,
+          wholeRun.headSha,
+          head,
+          record.version,
+          START_THE_WHOLE_RUN,
+        )
+      : undefined,
   ].filter((problem) => problem !== undefined)
 }
 

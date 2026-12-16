@@ -1560,7 +1560,7 @@ test("names a version file that lists no pages, and one whose round lacks pages 
 
 /**
  * Makes a fake GitHub command line for the round's checks: `main`'s head, the runs of Page QA, and the comparison of
- * each commit with the head, and notes each call.
+ * each commit with the head, and notes each call. E2E has no run in it.
  *
  * @param head - `main`'s head.
  * @param pageQaCommit - The commit of the newest run of Page QA.
@@ -1589,14 +1589,224 @@ function ghForRound(
     if (compared !== undefined) {
       return JSON.stringify(comparisons[compared])
     }
-    return JSON.stringify([
-      {
-        ...runOf('success', '2026-12-13T01:00:00Z'),
-        headSha: pageQaCommit,
-      },
-    ])
+    // Page QA has its one run; E2E has none
+    return JSON.stringify(
+      args.includes('page-qa.yml')
+        ? [
+            {
+              ...runOf('success', '2026-12-13T01:00:00Z'),
+              headSha: pageQaCommit,
+            },
+          ]
+        : [],
+    )
   }
 }
+
+/**
+ * Makes a fake GitHub command line for a version's round in which Page QA has no run: `main`'s head, the comparison of
+ * each commit with the head, E2E's runs on `main` of the schedule or by hand, by the trigger that a call names, and the
+ * names of a run's jobs by its id, and notes each call.
+ *
+ * @param head - `main`'s head.
+ * @param comparisons - What GitHub's comparison gives for each commit, by the commit.
+ * @param e2eRuns - E2E's runs of the schedule and by hand, each list newest first.
+ * @param jobsOfRun - The names of each run's jobs, by the run's id.
+ * @param calls - Where each call's arguments are noted.
+ * @returns The fake.
+ */
+function ghForWholeRun(
+  head: string,
+  comparisons: Readonly<
+    Record<string, { status: string; files: readonly string[] }>
+  >,
+  e2eRuns: {
+    readonly schedule: readonly ReturnType<typeof e2eRunOf>[]
+    readonly byHand: readonly ReturnType<typeof e2eRunOf>[]
+  },
+  jobsOfRun: Readonly<Record<number, readonly string[]>>,
+  calls: string[][] = [],
+) {
+  return (args: readonly string[]): string => {
+    calls.push([...args])
+    const path = args[1] ?? ''
+    // main's head
+    if (path === 'repos/{owner}/{repo}/commits/main') {
+      return head
+    }
+    const compared = /compare\/(?<base>[0-9a-f]+)\.\.\./u.exec(path)?.groups
+      ?.base
+    // A comparison answers for its earlier commit
+    if (compared !== undefined) {
+      return JSON.stringify(comparisons[compared])
+    }
+    // A run's jobs are asked by its id, which follows `run view`
+    if (path === 'view') {
+      return JSON.stringify(jobsOfRun[Number(args[2])] ?? [])
+    }
+    // Page QA has no run
+    if (!args.includes('e2e.yml')) {
+      return JSON.stringify([])
+    }
+    // E2E's runs of the trigger that the call names
+    return JSON.stringify(
+      args[args.indexOf('--event') + 1] === 'workflow_dispatch'
+        ? e2eRuns.byHand
+        : e2eRuns.schedule,
+    )
+  }
+}
+
+test("passes a version's round when E2E's whole run that counts, a run by hand of all five projects, stands on the round's commit and main's head follows it with the version's record alone between them", () => {
+  // Arrange
+  const round = 'a'.repeat(40)
+  const head = 'b'.repeat(40)
+  const calls: string[][] = []
+  const gh = ghForWholeRun(
+    head,
+    {
+      [round]: { status: 'ahead', files: ['CHANGELOG.md', 'reviews/v1.json'] },
+    },
+    {
+      schedule: [
+        {
+          ...e2eRunOf(
+            49662016738,
+            'schedule',
+            'failure',
+            '2026-12-15T22:20:00Z',
+          ),
+          headSha: 'e'.repeat(40),
+        },
+      ],
+      byHand: [
+        {
+          ...e2eRunOf(
+            49900000001,
+            'workflow_dispatch',
+            'success',
+            '2026-12-17T09:00:00Z',
+          ),
+          headSha: round,
+        },
+      ],
+    },
+    {
+      49900000001: [
+        'E2E build',
+        'Watch the merge group',
+        'ipad 13/28',
+        'iphone 9/32',
+        'chromium 1/40',
+        'firefox 2/36',
+        'webkit 2/40',
+        'Report',
+      ],
+    },
+    calls,
+  )
+
+  // Act
+  const problems = versionRoundProblems(gh, versionFileOf(round, ['/']), ['/'])
+
+  // Assert
+  expect(problems).toEqual([])
+  expect(
+    calls.filter((call) => call[1] === 'view').map((call) => call[2]),
+  ).toEqual(['49900000001'])
+})
+
+test("fails a version's round when E2E's whole run that counts is a green run of an older commit, naming the run and both commits, so that no version is tagged on a commit whose five projects never ran (#1080)", () => {
+  // Arrange
+  const round = 'a'.repeat(40)
+  const head = 'b'.repeat(40)
+  const older = 'f'.repeat(40)
+  const gh = ghForWholeRun(
+    head,
+    {
+      [round]: { status: 'ahead', files: ['CHANGELOG.md', 'reviews/v1.json'] },
+      [older]: {
+        status: 'ahead',
+        files: [
+          'CHANGELOG.md',
+          'reviews/v1.json',
+          'specimens/toast/States.tsx',
+        ],
+      },
+    },
+    {
+      schedule: [
+        {
+          ...e2eRunOf(
+            49662016738,
+            'schedule',
+            'success',
+            '2026-12-15T22:20:00Z',
+          ),
+          headSha: older,
+        },
+      ],
+      byHand: [],
+    },
+    {},
+  )
+
+  // Act
+  const problems = versionRoundProblems(gh, versionFileOf(round, ['/']), ['/'])
+
+  // Assert
+  expect(problems).toEqual([
+    "E2E's whole run https://github.com/o/r/actions/runs/49662016738 stands on fffffff and main's head is bbbbbbb, with files beyond the version's record between them (specimens/toast/States.tsx): start E2E's whole run on main's head (gh workflow run e2e.yml --ref main).",
+  ])
+})
+
+test("names a red whole run of E2E of an older commit as red, as before, and holds none of its commits to main's head", () => {
+  // Arrange
+  const round = 'a'.repeat(40)
+  const head = 'b'.repeat(40)
+  const older = 'f'.repeat(40)
+  const gh = ghForWholeRun(
+    head,
+    {
+      [round]: { status: 'ahead', files: ['CHANGELOG.md', 'reviews/v1.json'] },
+      [older]: { status: 'ahead', files: ['specimens/toast/States.tsx'] },
+    },
+    {
+      schedule: [
+        {
+          ...e2eRunOf(
+            49662016738,
+            'schedule',
+            'failure',
+            '2026-12-15T22:20:00Z',
+          ),
+          headSha: older,
+        },
+      ],
+      byHand: [],
+    },
+    {},
+  )
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Act
+  const roundProblems = versionRoundProblems(gh, versionFileOf(round, ['/']), [
+    '/',
+  ])
+  const rowProblems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-17T00:00:00Z'),
+    row,
+  )
+
+  // Assert
+  expect(roundProblems).toEqual([])
+  expect(rowProblems).toEqual([
+    'The workflow E2E, the whole run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/49662016738',
+  ])
+})
 
 test("passes a version's round when main's head follows its commit and Page QA's newest run with the version's record alone between them, asking GitHub to compare each commit with the head", () => {
   // Arrange
@@ -1648,7 +1858,7 @@ test("fails a version's round when another file than the version's record stands
   ])
 })
 
-test("asks nothing of a version's round while its file is not written, which the record's problems name", () => {
+test("asks nothing of a version's round, Page QA's run or E2E's whole run while its file is not written or no version is asked about, so that the row of E2E's whole run reads as it did", () => {
   // Arrange
   const calls: string[][] = []
   const gh = ghForRound('b'.repeat(40), 'a'.repeat(40), {}, calls)

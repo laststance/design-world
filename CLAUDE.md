@@ -761,8 +761,9 @@ no-preference`.
     issue is open, while a `fixedBy` of the version's file is no merged pull request, and while the version's file lacks a page
     of its round (`versionRoundPages`: every page that is no entry, each area's first and last entry and one in ten of
     the others, drawn by `sha256("v<N>:<address>")`, with their specimen pages, read from the sitemap of the checkout's
-    local hosted build; `pnpm qa:release <N> --round` lists them) or `main`'s head does not follow the round's commit
-    and Page QA's newest run with the version's record alone between them (`PR_CYCLE.md`, step 8, #510); it says that
+    local hosted build; `pnpm qa:release <N> --round` lists them) or `main`'s head does not follow the round's commit,
+    Page QA's newest run and a green whole run of E2E with the version's record alone between them (`PR_CYCLE.md`,
+    step 8, #510, #1080); it says that
     it cannot see `pnpm verify`. Each GitHub call goes through `github-cli.ts` as a function the tests replace.
 - `lib/`: pure TypeScript shared across features.
   - `catalog.ts` is the one reader of content and the one builder of addresses. No other module reads content or builds

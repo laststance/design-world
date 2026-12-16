@@ -510,8 +510,9 @@ Why that many:
    43 to 96 minutes (the six runs by hand on `main` from 2026-12-12 to 2026-12-16).
 5. `pnpm verify` runs whole on the commit the tag stands on, after the record's merge, since the build and the tests
    read `CHANGELOG.md`. Its log, with its exit status, is kept.
-6. `pnpm qa:release <N>` fails when `main`'s head does not follow the round's commit, or the commit of Page QA's newest
-   run, with the version's record alone between them. A merge that changes another file (a fix for
+6. `pnpm qa:release <N>` fails when `main`'s head does not follow the round's commit, the commit of Page QA's newest
+   run, or the commit of E2E's whole run that counts when it is green, with the version's record alone between them
+   (#1080; a red whole run is named as red, whatever its commit). A merge that changes another file (a fix for
    `pnpm verify` or for the gate) is looked at again as in 3, and the record is written again on its commit.
 
 ### Before the tag
@@ -541,8 +542,9 @@ Why that many:
    merged pull requests, which each `fixedBy` of `reviews/v<N>.json` must be. It names each problem and fails when
    there is one. One red run by hand of `main`'s head can show on both lines of E2E with one address, since the row E2E
    reads every run of the head. It also fails when `reviews/v<N>.json` is missing, has an open finding, lists no `pages` or
-   lacks a page of the round, or when its commit or the commit of Page QA's newest run does not stand for `main`'s head
-   ("The round's commit", 6). It reads the round's pages from the sitemap of the checkout's local hosted build
+   lacks a page of the round, or when its commit, the commit of Page QA's newest run or the commit of a green whole run
+   of E2E that counts does not stand for `main`'s head ("The round's commit", 6), naming the run and both commits. It
+   reads the round's pages from the sitemap of the checkout's local hosted build
    (`pnpm verify` makes it), and fails when that sitemap is missing or lacks a page of the checkout. It cannot see
    `pnpm verify`, and its last line says so.
 6. Once the record has merged: `pnpm verify` whole on `main`'s head, then `pnpm qa:release <N>` there, then the tag
