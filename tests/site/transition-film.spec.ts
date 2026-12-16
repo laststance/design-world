@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { holdThePageClock } from './page-clock.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 import type { TransitionLook } from './transition-film.ts'
 
@@ -150,7 +151,7 @@ test('the film reads each 40 ms of a 200 ms fade on a page whose clock the test 
   // Arrange
   await page.clock.install()
   await openBox(page, 'transition: opacity 200ms linear;')
-  await page.clock.pauseAt(Date.now() + 1_000)
+  await holdThePageClock(page)
 
   // Act
   const pictures = await filmOfTransitionsWhile(

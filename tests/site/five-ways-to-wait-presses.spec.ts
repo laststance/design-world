@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The exhibition that holds the piece "Five ways to wait". */
@@ -310,7 +311,7 @@ async function runTheClockThrough(
 ): Promise<void> {
   // A wait of 1 s is ten ticks; twenty bound the loop
   for (let tick = 0; tick < 20 && !(await isOver()); tick += 1) {
-    await page.clock.runFor(100)
+    await turnThePageClock(page, 100)
     await page.evaluate(
       async () =>
         new Promise<void>((resolve) => {
@@ -399,7 +400,7 @@ for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 844 })
     await page.clock.install()
     const piece = await openFiveWays(page, 1)
-    await page.clock.pauseAt(Date.now() + 1_000)
+    await holdThePageClock(page)
     await recordThePiece(piece)
 
     // Act

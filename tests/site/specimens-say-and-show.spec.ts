@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { turnThePageClock } from './page-clock.ts'
+
 /**
  * The specimens of issues #815 and #816 (the visual reviews of 2026-12-11): each sentence a specimen says is true of what
  * it shows, and no part of it lies over another. Each test reads the one page it is about.
@@ -589,7 +591,7 @@ test("the stepper's Pressed cell says a press steps once, and a plus held down f
   // Act
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
-  await page.clock.runFor(1500)
+  await turnThePageClock(page, 1500)
   await page.mouse.up()
   const checked = await page.locator('.qs input:checked').getAttribute('id')
   const note = await page

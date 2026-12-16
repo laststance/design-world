@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The ten specimens of the found overlays and notices, all of them React specimens that the reader operates. */
@@ -939,14 +940,14 @@ test.describe('the reconnect overlay, Offline indicator', () => {
     // after it starts, and a loaded engine took longer than that to show the specimen, so a pause came after the step
     // and left "Try again now" disabled (a try is under way, #716)
     await page.clock.install()
-    await page.clock.pauseAt(Date.now() + 1_000)
+    await holdThePageClock(page)
     await page.goto(ADDRESS)
     const overlay = page.locator('[data-phase]')
     // React reveals the specimen from its Suspense boundary on a timer (304 ms of the clock, measured), which a held
     // clock fires only as far as it is turned: a frame's 16 ms at a time until the overlay shows, so that its loop is
     // never turned as far as its first step
     while (!(await overlay.isVisible())) {
-      await page.clock.runFor(16)
+      await turnThePageClock(page, 16)
     }
 
     // Act
@@ -968,13 +969,13 @@ test.describe('the reconnect overlay, Offline indicator', () => {
       { turnMs: 1_800, phase: 'disconnected' },
       { turnMs: 1_500, phase: 'connecting' },
     ]) {
-      await page.clock.runFor(turnMs)
+      await turnThePageClock(page, turnMs)
       await expect(overlay).toHaveAttribute('data-phase', phase)
     }
     // A millisecond before the third try's 1.8 s end the overlay still tries, and at 8,400 ms of the clock it leaves
-    await page.clock.runFor(1_799)
+    await turnThePageClock(page, 1_799)
     const isTryingAt8399Ms = await overlay.isVisible()
-    await page.clock.runFor(1)
+    await turnThePageClock(page, 1)
 
     // Assert
     expect(blur).toContain('blur(8px)')

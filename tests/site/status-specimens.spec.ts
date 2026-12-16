@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 import type { TransitionLook } from './transition-film.ts'
 
@@ -68,7 +69,7 @@ async function openSpecimenOnAHeldClock(
 ): Promise<void> {
   await page.clock.install()
   await openSpecimen(page, variantId)
-  await page.clock.pauseAt(Date.now() + 1_000)
+  await holdThePageClock(page)
 }
 
 /** The two timers of the autosave note, which its specimen waits: the pause after the last key, and the save itself. */
@@ -134,7 +135,7 @@ async function framesOfASave(page: Page): Promise<Frame[]> {
     page,
     AUTOSAVE_FOLLOWED,
     async () => {
-      await page.clock.runFor(AUTOSAVE_PAUSE_MS)
+      await turnThePageClock(page, AUTOSAVE_PAUSE_MS)
     },
     { isClockHeld: true },
   )
@@ -142,7 +143,7 @@ async function framesOfASave(page: Page): Promise<Frame[]> {
     page,
     AUTOSAVE_FOLLOWED,
     async () => {
-      await page.clock.runFor(AUTOSAVE_SAVE_MS)
+      await turnThePageClock(page, AUTOSAVE_SAVE_MS)
     },
     { isClockHeld: true },
   )
@@ -172,7 +173,7 @@ async function letRowsArrive(
   )
   // One tick for each row, and the row on the page before the next tick
   for (let row = firstRow; row <= lastRow; row += 1) {
-    await page.clock.runFor(ROW_TICK_MS)
+    await turnThePageClock(page, ROW_TICK_MS)
     await expect(realRows).toHaveCount(row)
   }
 }
@@ -1001,7 +1002,7 @@ test.describe('busy results, Results', () => {
     const whileBusy = await region.screenshot({ animations: 'disabled' })
     // The clock runs the four chunks that are still to come, and the request ends one tick after the last
     await letRowsArrive(page, 2, 5)
-    await page.clock.runFor(ROW_TICK_MS)
+    await turnThePageClock(page, ROW_TICK_MS)
     await expect(page.locator('[data-busy-status]')).toHaveText(
       'Loaded 5 results.',
     )

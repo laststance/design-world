@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Typewriter specimen, which the tests open on its own. */
@@ -179,7 +180,7 @@ async function settle(page: Page): Promise<void> {
 /**
  * Turns the page's held clock one typed character at a time until the headline shows at least `length` characters.
  *
- * @param page - The page, opened on a clock held by `page.clock.pauseAt`.
+ * @param page - The page, opened on a clock held by {@link holdThePageClock}.
  * @param length - How many characters to type at least.
  * @throws When the headline does not show that many within {@link MOST_TURNS} turns.
  */
@@ -191,7 +192,7 @@ async function typeUntil(page: Page, length: number): Promise<void> {
     if (((await typedText(page).textContent())?.length ?? 0) >= length) {
       return
     }
-    await page.clock.runFor(TYPING_TICK_MS)
+    await turnThePageClock(page, TYPING_TICK_MS)
   }
   throw new Error(`The headline did not type ${String(length)} characters`)
 }
@@ -207,13 +208,13 @@ test('Pause holds the text where it is with a solid caret and says so, and Play 
   // more text
   await page.clock.install()
   await openTypewriter(page)
-  await page.clock.pauseAt(Date.now() + 1_000)
+  await holdThePageClock(page)
   await typeUntil(page, 4)
 
   // Act
   await page.getByRole('button', { name: 'Pause' }).click()
   const atPause = await typedText(page).textContent()
-  await page.clock.runFor(600)
+  await turnThePageClock(page, 600)
   const later = await typedText(page).textContent()
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await typeUntil(page, (atPause?.length ?? 0) + 1)
