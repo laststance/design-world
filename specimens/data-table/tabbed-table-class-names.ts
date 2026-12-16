@@ -53,9 +53,12 @@ export const TABLE_REGION_CLASS = `relative overflow-x-auto rounded-xl border bo
 export const TABLE_CLASS =
   'w-full min-w-[42rem] border-collapse text-left text-sm'
 
+/** The words of a header cell (TASK, KIND): the live header and the key's picture of it set them alike. */
+export const HEAD_WORDS_CLASS =
+  'text-xs font-semibold tracking-wide text-neutral-300 uppercase'
+
 /** A header cell. */
-export const HEAD_CELL_CLASS =
-  'border-b border-white/10 px-3 py-3 text-xs font-semibold tracking-wide text-neutral-300 uppercase'
+export const HEAD_CELL_CLASS = `border-b border-white/10 px-3 py-3 ${HEAD_WORDS_CLASS}`
 
 /** A body row: a lighter band under the pointer and a stronger one while it is ticked; the dragged row is lifted. */
 export const ROW_CLASS =

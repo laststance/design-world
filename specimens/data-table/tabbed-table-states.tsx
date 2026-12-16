@@ -5,6 +5,7 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
   BOX_CLASS,
+  HEAD_WORDS_CLASS,
   STATUS_PILL_CLASS,
   STATUS_PILL_SHAPE_CLASS,
 } from './tabbed-table-class-names.ts'
@@ -14,12 +15,10 @@ function RowSample({
   look,
   isChecked = false,
   isFocused = false,
-  isMixed = false,
 }: {
   readonly look: string
   readonly isChecked?: boolean
   readonly isFocused?: boolean
-  readonly isMixed?: boolean
 }): ReactElement {
   return (
     <div
@@ -29,12 +28,30 @@ function RowSample({
         <ScreenIcon className="size-5" name="grip" />
       </span>
       <span
-        className={`${BOX_CLASS} ${isChecked || isMixed ? 'border-white bg-white' : ''} ${isFocused ? 'outline-2 outline-offset-2 outline-white' : ''}`}
+        className={`${BOX_CLASS} ${isChecked ? 'border-white bg-white' : ''} ${isFocused ? 'outline-2 outline-offset-2 outline-white' : ''}`}
       >
-        {isMixed ? <ScreenIcon className="size-3.5" name="minus" /> : null}
         {isChecked ? <ScreenIcon className="size-3.5" name="check" /> : null}
       </span>
       <span className="flex-1 font-medium">Cover sheet</span>
+    </div>
+  )
+}
+
+/**
+ * The table's header row held still with its box showing the dash: the grip column empty, as the header's own is, the
+ * box filled white with a dash, and the header's label TASK set as the live header sets it (#1090: the picture was a
+ * body row's box under a row's label, "Cover sheet").
+ *
+ * @returns The pinned header row.
+ */
+function HeaderSample(): ReactElement {
+  return (
+    <div className="flex items-center gap-3 border-b border-white/10 px-2 py-2">
+      <span className="size-9" />
+      <span className={`${BOX_CLASS} border-white bg-white`}>
+        <ScreenIcon className="size-3.5" name="minus" />
+      </span>
+      <span className={`flex-1 ${HEAD_WORDS_CLASS}`}>Task</span>
     </div>
   )
 }
@@ -60,7 +77,7 @@ export const TABBED_TABLE_STATES: readonly NamedState[] = [
     name: 'Header box, some ticked',
     description:
       'A dash in the header box while some rows of the tab are ticked, a tick when all are.',
-    sample: <RowSample isMixed look="" />,
+    sample: <HeaderSample />,
   },
   {
     id: 'box-focus',
