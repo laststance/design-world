@@ -12,11 +12,9 @@
   - paragraph: The sign promises an action that is not there
   - heading "Hidden affordance" [level=2]
   - paragraph: Pressable and gives no sign. The first row opens when pressed, and shows its only sign when it has focus.
-  - 'checkbox "Order #4821"'
-  - text: "Order #4821"
+  - 'button "Order #4821"'
   - 'heading "Better: a chevron says it opens" [level=3]'
-  - 'checkbox "Order #4822"'
-  - text: "Order #4822"
+  - 'button "Order #4822"'
   - paragraph: Nobody learns the first row opens unless they try it
   - heading "Hover-only affordance" [level=2]
   - paragraph: A pressable action that shows only while a mouse pointer is on the row. A touch screen has no pointer to rest on it.
