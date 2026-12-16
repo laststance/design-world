@@ -14,6 +14,8 @@ interface ProseRun {
   readonly isCode: boolean
   /** Punctuation immediately after a code name, kept inside `.code-punct` so it never starts a new line alone. */
   readonly punctuation?: string
+  /** A quotation mark right before a code name, kept inside `.code-punct` so that no line ends on it alone. */
+  readonly opening?: string
 }
 
 /**
@@ -148,8 +150,11 @@ const PROSE_CODE_TOKEN = new RegExp(
   'gu',
 )
 
-/** Punctuation that immediately follows an inline code name and must never wrap onto the next line alone. */
-const TRAILING_PUNCTUATION = /^[,.;:)!?]+/u
+/** Punctuation that immediately follows an inline code name and must never wrap onto the next line alone: a closing quotation mark too. */
+const TRAILING_PUNCTUATION = /^[,.;:)!?"”]+/u
+
+/** A quotation mark that opens right before an inline code name, which must never end a line alone (nsw-dr-1). */
+const OPENING_QUOTE = /["“]$/u
 
 /** A number followed by an ordinary space and a unit or ratio tail (`44 px`, `200 ms`, `4.5 to 1`, `100 percent`). */
 const SITE_FIGURE_WITH_UNIT =
@@ -234,7 +239,8 @@ export function holdSiteFigures(text: string): string {
 /**
  * Splits a sentence of entry, variant or decision prose into plain runs (with unbroken figure+unit spaces) and inline
  * code runs (from backticks, ARIA attributes, CSS functions and known hyphenated CSS names), keeping any immediately
- * following punctuation attached to its code run so it never wraps onto a line of its own.
+ * following punctuation, and a quotation mark right before, attached to its code run so that neither stands on a line
+ * of its own (a quoted heading that is a name: "the heading "`offset-path`"", nsw-dr-1).
  *
  * `ProseRuns.astro` and `SidePanel.tsx` call it at render time so entry and variant source files stay untouched for
  * search indexing.
@@ -255,34 +261,16 @@ export function holdSiteFigures(text: string): string {
 export function proseRunsOf(sentence: string): readonly ProseRun[] {
   const runs: ProseRun[] = []
   let cursor = 0
-  // Walk each explicit backtick span or recognised CSS/ARIA code token
+  // Walk each explicit backtick span or recognised CSS/ARIA code token; a URL stays inside the plain text
   for (const found of sentence.matchAll(PROSE_CODE_TOKEN)) {
-    // URLs stay inside the plain text rather than breaking out CSS-like path segments
-    if (found.groups?.url !== undefined) {
-      continue
-    }
     const codeText = found.groups?.backtick ?? found.groups?.plain
-    // Skip any unexpected empty capture
-    if (codeText === undefined) {
+    // A URL, or an unexpected empty capture, is no name in code
+    if (found.groups?.url !== undefined || codeText === undefined) {
       continue
     }
-    const tokenStart = found.index
-    const tokenEnd = tokenStart + found[0].length
-    const before = sentence.slice(cursor, tokenStart)
-    // Emit plain prose before the code token with unbroken figure+unit spaces
-    if (before !== '') {
-      runs.push({ text: holdSiteFigures(before), isCode: false })
-    }
-    const afterMatch = TRAILING_PUNCTUATION.exec(sentence.slice(tokenEnd))
-    const punctuation = afterMatch?.[0]
-    // Attach trailing punctuation directly to the code run so it renders inside `.code-punct`
-    if (punctuation) {
-      runs.push({ text: codeText, isCode: true, punctuation })
-      cursor = tokenEnd + punctuation.length
-    } else {
-      runs.push({ text: codeText, isCode: true })
-      cursor = tokenEnd
-    }
+    const step = codeRunAt(sentence, cursor, found.index, codeText, found[0])
+    runs.push(...step.runs)
+    cursor = step.cursor
   }
   const rest = sentence.slice(cursor)
   // Emit any trailing plain prose after the last code token
@@ -290,6 +278,45 @@ export function proseRunsOf(sentence: string): readonly ProseRun[] {
     runs.push({ text: holdSiteFigures(rest), isCode: false })
   }
   return runs
+}
+
+/**
+ * Makes the runs of one name in code of a sentence: the plain words before it, and the code run with the quotation mark
+ * right before it and the punctuation right after it, which `.code-punct` keeps on its line ({@link proseRunsOf}).
+ *
+ * @param sentence - The whole sentence.
+ * @param cursor - Where the words before the name start.
+ * @param tokenStart - Where the name, with its backticks, starts.
+ * @param codeText - The name, without its backticks.
+ * @param token - The name as the sentence writes it, with its backticks.
+ * @returns The runs, and where the sentence goes on after them.
+ */
+function codeRunAt(
+  sentence: string,
+  cursor: number,
+  tokenStart: number,
+  codeText: string,
+  token: string,
+): { readonly runs: readonly ProseRun[]; readonly cursor: number } {
+  const tokenEnd = tokenStart + token.length
+  const before = sentence.slice(cursor, tokenStart)
+  const opening = OPENING_QUOTE.exec(before)?.[0]
+  const words = before.slice(0, before.length - (opening?.length ?? 0))
+  const punctuation = TRAILING_PUNCTUATION.exec(sentence.slice(tokenEnd))?.[0]
+  const code: ProseRun = {
+    text: codeText,
+    isCode: true,
+    ...(punctuation === undefined ? {} : { punctuation }),
+    ...(opening === undefined ? {} : { opening }),
+  }
+  return {
+    // Plain words stand before the name only where there are some, their figures held to their units
+    runs:
+      words === ''
+        ? [code]
+        : [{ text: holdSiteFigures(words), isCode: false }, code],
+    cursor: tokenEnd + (punctuation?.length ?? 0),
+  }
 }
 
 /** A title that is one name of code: no space, and a bracket, a colon, a dot or a comma in it. */

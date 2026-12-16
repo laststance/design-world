@@ -205,3 +205,21 @@ test('keeps a leading mark with the word after it, so that a pseudo-class or a p
     ['HTMLElement::', 'scrollIntoView()'],
   ])
 })
+
+test('keeps a quotation mark before and after a name in code with it, so that no line ends on the mark or begins with it (nsw-dr-1)', () => {
+  // Arrange
+  const sentence =
+    'the heading "`offset-path`" and the entry "aria-atomic", the attribute'
+
+  // Act
+  const runs = proseRunsOf(sentence)
+
+  // Assert
+  expect(runs).toEqual([
+    { text: 'the heading ', isCode: false },
+    { text: 'offset-path', isCode: true, punctuation: '"', opening: '"' },
+    { text: ' and the entry ', isCode: false },
+    { text: 'aria-atomic', isCode: true, punctuation: '",', opening: '"' },
+    { text: ' the attribute', isCode: false },
+  ])
+})

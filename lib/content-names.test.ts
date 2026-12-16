@@ -297,6 +297,68 @@ test('every CSS name that a page draws in a sentence of the catalog stands as co
   expect(faults).toEqual([])
 })
 
+/** A quotation mark, which a line parts from a name in code: the code is one box of its own (DESIGN.md, "Type"). */
+const QUOTE_MARK = /["“”]/u
+
+/**
+ * Names the names in code that a sentence writes right beside a quotation mark, which a line may part from them: the
+ * page draws a name in code as one box, and a line breaks between a box and the mark before or after it.
+ *
+ * @param drawn - The sentence, with how the page draws it.
+ * @returns The names that a quotation mark touches, in the order they stand.
+ */
+function namesBesideQuotes(drawn: DrawnText): string[] {
+  const runs =
+    drawn.drawnBy === 'prose runs'
+      ? proseRunsOf(drawn.text)
+      : codeSpansOf(drawn.text)
+  return runs.flatMap((run, index) =>
+    run.isCode &&
+    (QUOTE_MARK.test(runs[index - 1]?.text.at(-1) ?? '') ||
+      QUOTE_MARK.test(runs[index + 1]?.text.at(0) ?? ''))
+      ? [run.text]
+      : [],
+  )
+}
+
+test('no sentence that a page draws writes a quotation mark right beside a name in code, which a line would part from it (nsw-dr-1)', () => {
+  // Arrange
+  const texts = textsDrawnWithCode(catalogOnce())
+
+  // Act
+  const touched = texts.flatMap((drawn) =>
+    namesBesideQuotes(drawn).map((name) => `${drawn.where}: ${name}`),
+  )
+
+  // Assert
+  expect(touched).toEqual([])
+})
+
+test('the read of quotation marks names a name in code that a mark opens or closes where the page draws them apart, and passes the same name where the page glues the marks to it', () => {
+  // Arrange
+  const quoted = 'the heading "`offset-path`" and how'
+  const sentences: readonly DrawnText[] = [
+    {
+      where: 'a Try line',
+      text: quoted,
+      context: quoted,
+      drawnBy: 'code spans',
+    },
+    {
+      where: 'a Look for line',
+      text: quoted,
+      context: quoted,
+      drawnBy: 'prose runs',
+    },
+  ]
+
+  // Act
+  const touched = sentences.map(namesBesideQuotes)
+
+  // Assert
+  expect(touched).toEqual([['offset-path'], []])
+})
+
 test('each word that English writes too stands in a sentence of the catalog as English, so that the list leaves a word the catalog no longer writes so (#1072)', () => {
   // Arrange
   const sentences = textsDrawnWithCode(catalogOnce()).map(({ text }) => text)
