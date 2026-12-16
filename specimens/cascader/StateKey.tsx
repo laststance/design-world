@@ -10,10 +10,18 @@ import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
+  EMPTY_NOTE,
+  FIRST_LIST_NAME,
+  LOADING_NOTE,
+  backWordsOf,
+} from './cascader-model.ts'
+import {
   BACK_BUTTON_CLASS,
   COLUMN_NOTE_CLASS,
+  DRILL_LIST_CLASS,
   LEVEL_TITLE_CLASS,
   NEXT_ARROW_CLASS,
+  OPTION_CLASS,
   PINNED_OPTION_CLASS,
   PINNED_OPTION_STATE_CLASS,
   PLACEHOLDER_CLASS,
@@ -65,19 +73,43 @@ function SampleOption({
   )
 }
 
+/**
+ * An option of the one-list panel at rest with a next level behind it, for a picture of the panel: the live option's
+ * classes and words, as a picture with no role and no Tab stop (`DESIGN.md`, "State key").
+ *
+ * @param props - The option's words.
+ * @returns The sample option.
+ */
+function SampleListOption({
+  label,
+}: {
+  /** The option's words. */
+  readonly label: string
+}): ReactElement {
+  return (
+    <div className={OPTION_CLASS}>
+      <span>{label}</span>
+      <span className={NEXT_ARROW_CLASS}>
+        <NextLevelIcon />
+      </span>
+    </div>
+  )
+}
+
 /** What {@link SampleLevel} draws. */
 interface SampleLevelProps {
   /** The list the Back button returns to. */
   readonly backTo: string
   /** The name of the level, over its list. */
   readonly level: string
-  /** What stands under the name: the level's options, or the word that stands in their place. */
+  /** What stands under the name: the level's options, or the words that stand in their place. */
   readonly children: ReactNode
 }
 
 /**
  * The one-list panel held still on a level, for the state key: the Back button and the level's name over what the level
- * holds, in the live panel's own classes.
+ * holds, in the live panel's own classes and words. It is a picture, with no button, role or data attribute: the tests
+ * of the live panel ask the whole page for those, and the key stands before the panel's popup on the page.
  *
  * @param props - The list Back returns to, the level's name and what stands under it.
  * @returns The sample panel.
@@ -91,10 +123,10 @@ function SampleLevel({
     <div className={SAMPLE_DRILL_PANEL_CLASS}>
       <span className={BACK_BUTTON_CLASS}>
         <PreviousLevelIcon />
-        Back to {backTo}
+        {backWordsOf(backTo)}
       </span>
       <p className={LEVEL_TITLE_CLASS}>{level}</p>
-      <div className="p-1">{children}</div>
+      <div className={DRILL_LIST_CLASS}>{children}</div>
     </div>
   )
 }
@@ -176,7 +208,7 @@ const CHOSEN_AND_DISABLED_STATES: readonly NamedState[] = [
     id: 'option-disabled',
     name: 'Disabled option',
     description:
-      'An option that cannot be chosen says Unavailable in words and does nothing when pressed.',
+      'An option that cannot be chosen says Unavailable in words. A press on it opens nothing and chooses nothing, and the panel stays open.',
     sample: <SampleOption label="Saltmere" stateLook="disabled" />,
   },
 ]
@@ -204,7 +236,7 @@ const COLUMNS_STATES: readonly NamedState[] = [
       'A branch that has to be fetched shows Loading places while the list is on its way.',
     sample: (
       <div className={SAMPLE_PANEL_CLASS}>
-        <p className={COLUMN_NOTE_CLASS}>Loading places…</p>
+        <p className={COLUMN_NOTE_CLASS}>{LOADING_NOTE}</p>
       </div>
     ),
   },
@@ -215,7 +247,7 @@ const COLUMNS_STATES: readonly NamedState[] = [
       'A branch with nothing in it says so, and the keyboard stays on the option that opened it.',
     sample: (
       <div className={SAMPLE_PANEL_CLASS}>
-        <p className={COLUMN_NOTE_CLASS}>Nothing here yet.</p>
+        <p className={COLUMN_NOTE_CLASS}>{EMPTY_NOTE}</p>
       </div>
     ),
   },
@@ -235,9 +267,9 @@ const ONE_LIST_STATES: readonly NamedState[] = [
     description:
       "An option with a next level opens it in the list's place: the level's name stands over its options, under a Back button that names the list before.",
     sample: (
-      <SampleLevel backTo="Places" level="Marlowe Coast">
-        <SampleOption hasArrow label="Ashby Reach" />
-        <SampleOption hasArrow label="Tern Point" />
+      <SampleLevel backTo={FIRST_LIST_NAME} level="Marlowe Coast">
+        <SampleListOption label="Ashby Reach" />
+        <SampleListOption label="Tern Point" />
       </SampleLevel>
     ),
   },
@@ -249,7 +281,7 @@ const ONE_LIST_STATES: readonly NamedState[] = [
       'A level that has to be fetched shows Loading places under its name while its list is on its way.',
     sample: (
       <SampleLevel backTo="Highmoor" level="Eastfold">
-        <p className={COLUMN_NOTE_CLASS}>Loading places…</p>
+        <p className={COLUMN_NOTE_CLASS}>{LOADING_NOTE}</p>
       </SampleLevel>
     ),
   },
@@ -259,8 +291,8 @@ const ONE_LIST_STATES: readonly NamedState[] = [
     description:
       'A level with nothing in it says so under its name, and Back returns to the list before.',
     sample: (
-      <SampleLevel backTo="Places" level="Quietfen">
-        <p className={COLUMN_NOTE_CLASS}>Nothing here yet.</p>
+      <SampleLevel backTo={FIRST_LIST_NAME} level="Quietfen">
+        <p className={COLUMN_NOTE_CLASS}>{EMPTY_NOTE}</p>
       </SampleLevel>
     ),
   },

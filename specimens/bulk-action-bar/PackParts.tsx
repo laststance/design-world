@@ -21,6 +21,8 @@ import {
   COUNT_CLASS,
   DANGER_ACTION_CLASS,
   EMPTY_CLASS,
+  FLOATING_BAR_ACTIONS_CLASS,
+  FLOATING_BAR_CELL_CLASS,
   FLOATING_BAR_NOTE_CLASS,
   FLOATING_BAR_WORDS_CLASS,
   MARK_CLASS,
@@ -339,7 +341,8 @@ function deleteWordsOf(state: PackState): DeleteWords {
  * asks a second question in place, with the focus on the safe answer, and the question says how many locked packs the
  * delete will leave alone. The focus returns to Delete when the question is put away.
  *
- * Every variant puts it where its bar, its header or its inspector keeps the actions.
+ * Every variant puts it where its bar, its header or its inspector keeps the actions, but the floating bar, whose
+ * answers share a cell with the actions they replace ({@link FloatingBarActions}).
  *
  * @param props - The list's state, its dispatcher, whether the actions are icons below 768 px and whether the question's
  *   words are drawn elsewhere.
@@ -576,8 +579,8 @@ interface StateOnlyProps {
 /**
  * The words of the floating bar, in a block of a control's height where the count stands: the count, or, while Delete
  * asks, its question over what the delete will do. The answers take the actions' places (Delete, then Cancel where
- * Delete stood, as {@link SelectionActions} draws them with `isTextApart`) and the cross keeps its own, so a press on
- * Delete moves no control of the bar and a second press there answers Cancel (#1079).
+ * Delete stood, as {@link FloatingBarActions} draws them) and the cross keeps its own, so a press on Delete moves no
+ * control of the bar and a second press there answers Cancel (#1079).
  *
  * The floating bar draws it first in its bar.
  *
@@ -603,6 +606,83 @@ export function FloatingBarWords({ state }: StateOnlyProps): ReactElement {
   return (
     <div className={FLOATING_BAR_WORDS_CLASS}>
       <p className={COUNT_CLASS}>{state.selectedIds.length} selected</p>
+    </div>
+  )
+}
+
+/**
+ * The actions of the floating bar in two cells, each holding an action and the answer that takes its place while
+ * Delete asks: Copy to… and the Delete that confirms, then Delete with the count in the verb and Cancel. The one of a
+ * pair not shown is `invisible`, so that each cell keeps the width of the wider of its pair whichever shows: Cancel
+ * covers every point that Delete covered, and a second press anywhere Delete stood answers Cancel (#1079). The focus
+ * moves as {@link SelectionActions} moves it: to Cancel when Delete asks, and back to Delete when the question goes.
+ *
+ * The floating bar draws it between its words ({@link FloatingBarWords}) and its cross.
+ *
+ * @param props - The list's state and its dispatcher.
+ * @returns The two cells.
+ *
+ * @example
+ * ```tsx
+ * <FloatingBarActions dispatch={dispatch} state={state} />
+ * ```
+ */
+export function FloatingBarActions({
+  state,
+  dispatch,
+}: SelectionActionsProps): ReactElement {
+  const { isConfirmingDelete } = state
+  const { deleteRef, cancelRef } = useDeleteQuestionFocus(isConfirmingDelete)
+  const words = deleteWordsOf(state)
+  // While Delete asks, the answers show and the actions keep their room unseen; at rest, the other way round
+  const actionLook = isConfirmingDelete ? 'invisible' : ''
+  const answerLook = isConfirmingDelete ? '' : 'invisible'
+  return (
+    <div className={FLOATING_BAR_ACTIONS_CLASS}>
+      <div className={FLOATING_BAR_CELL_CLASS}>
+        <button
+          className={`${ACTION_CLASS} ${actionLook}`}
+          onClick={() => {
+            dispatch({ type: 'copy' })
+          }}
+          type="button"
+        >
+          <span className="tabular-nums">Copy to…</span>
+        </button>
+        <button
+          className={`${DANGER_ACTION_CLASS} ${answerLook}`}
+          onClick={() => {
+            dispatch({ type: 'confirmDelete' })
+          }}
+          type="button"
+        >
+          {words.confirmLabel}
+        </button>
+      </div>
+      <div className={FLOATING_BAR_CELL_CLASS}>
+        <button
+          className={`${DANGER_ACTION_CLASS} ${actionLook}`}
+          onClick={() => {
+            dispatch({ type: 'askDelete' })
+          }}
+          ref={deleteRef}
+          type="button"
+        >
+          <span className="tabular-nums">
+            Delete {packsIn(state.selectedIds.length)}
+          </span>
+        </button>
+        <button
+          className={`${ACTION_CLASS} ${answerLook}`}
+          onClick={() => {
+            dispatch({ type: 'cancelDelete' })
+          }}
+          ref={cancelRef}
+          type="button"
+        >
+          Cancel
+        </button>
+      </div>
     </div>
   )
 }

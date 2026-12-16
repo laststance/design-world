@@ -299,6 +299,32 @@ test('floating bar: a pointer over a row lets the x key act on it, and leaving i
   expect(row.getAttribute('data-selected')).toBe('')
 })
 
+test('floating bar: Delete asks again with the focus on Cancel, Cancel puts the question away with the focus back on Delete, and the answer Delete takes the packs out (#1079)', async () => {
+  // Arrange
+  await mount(<FloatingBar />)
+  await click(box('Select Aster ledger'))
+  await click(box('Select Birch notes'))
+
+  // Act
+  await click(button('Delete 2 packs'))
+  const focusedWhileAsking = document.activeElement?.textContent
+  const question = find('[role="region"]').textContent
+  await click(button('Cancel'))
+  const focusedAfterCancel = document.activeElement?.textContent
+  const afterCancel = message()
+  await click(button('Delete 2 packs'))
+  await click(button('Delete 2'))
+
+  // Assert
+  expect(focusedWhileAsking).toBe('Cancel')
+  expect(question).toContain('Delete 2 packs?')
+  expect(question).toContain('This takes 2 packs out of the list.')
+  expect(focusedAfterCancel).toBe('Delete 2 packs')
+  expect(afterCancel).toBe('Delete cancelled.')
+  expect(message()).toBe('Deleted 2 packs.')
+  expect(document.body.querySelector('[role="region"]')).toBeNull()
+})
+
 test('sticky header: the header sorts by name until a pack is ticked, then holds the count and the actions', async () => {
   // Arrange
   await mount(<StickyHeader />)

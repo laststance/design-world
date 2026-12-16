@@ -868,17 +868,28 @@ async function barHasEntered(page: Page): Promise<void> {
 }
 
 /**
- * Reads the centre of an element, where a second press of a reader lands.
+ * Reads the three points of an element where a reader's second press lands at its sides and its middle: a pixel inside
+ * its left edge, its centre and a pixel inside its right edge, each at the height of its centre.
  *
  * @param locator - The element.
- * @returns Its centre in the window.
+ * @returns The three points in the window, left to right.
  */
-async function centreOf(locator: Locator): Promise<{ x: number; y: number }> {
+async function pointsAcross(
+  locator: Locator,
+): Promise<{ x: number; y: number }[]> {
   const box = await boxOf(locator)
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  const middle = box.y + box.height / 2
+  return [
+    { x: box.x + 1, y: middle },
+    { x: box.x + box.width / 2, y: middle },
+    { x: box.x + box.width - 1, y: middle },
+  ]
 }
 
-// protects=a reader who knows the floating bulk action bar by its count, its actions and its cross in one bar (#1079); fails_when=the cross drops to a row of its own, or a row other than the first, at 342, 390, 768 or 1280 px, or moves when Delete asks, or a second press where Delete stood confirms the delete; no_claim=the touch target, which the touch screen's test holds
+/** What the line above the list says while Delete asks about three packs, before an answer. */
+const ASKED_ABOUT_THREE = 'Delete 3 packs? Confirm or cancel.'
+
+// protects=a reader who knows the floating bulk action bar by its count, its actions and its cross in one bar (#1079); fails_when=the cross drops to a row of its own, or a row other than the first, at 342, 390, 768 or 1280 px, or moves when Delete asks, or a second press at the left edge, the centre or the right edge of where Delete stood confirms the delete; no_claim=the touch target, which the touch screen's test holds
 test.describe(
   "the floating bar's cross with a mouse",
   { tag: '@desktop' },
@@ -890,7 +901,7 @@ test.describe(
       { width: 768, beside: 3 },
       { width: 1280, beside: 3 },
     ]) {
-      test(`at ${String(width)} px the cross ends the bar's first row, and stays where it stood while Delete asks, where a second press answers Cancel (#1079)`, async ({
+      test(`at ${String(width)} px the cross ends the bar's first row and stays where it stood while Delete asks, and a second press at either edge or the centre of where Delete stood answers Cancel (#1079)`, async ({
         page,
       }) => {
         // Arrange
@@ -905,33 +916,54 @@ test.describe(
         const deleteButton = page.getByRole('button', {
           name: 'Delete 3 packs',
         })
-        const whereDeleteStood = await centreOf(deleteButton)
+        const whereDeleteStood = await pointsAcross(deleteButton)
+        const status = page.getByRole('status')
+        const asking: CrossPlace[] = []
+        const answers: (string | null)[] = []
 
         // Act
-        await deleteButton.click()
-        await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused()
-        const asking = await crossPlace(page)
-        const underASecondPress = await page.evaluate(
-          ({ x, y }) =>
-            document.elementFromPoint(x, y)?.closest('button')?.textContent,
-          whereDeleteStood,
-        )
+        // Delete asks again before each second press: a pixel inside its left edge, at its centre, a pixel inside its right edge
+        for (const point of whereDeleteStood) {
+          await deleteButton.click()
+          await expect(
+            page.getByRole('button', { name: 'Cancel' }),
+          ).toBeFocused()
+          asking.push(await crossPlace(page))
+          await page.mouse.click(point.x, point.y)
+          await expect(status).not.toHaveText(ASKED_ABOUT_THREE)
+          const answer = await status.textContent()
+          answers.push(answer)
+          // A press that confirmed the delete took the packs and their Delete away: nothing is left to ask again
+          if (answer !== 'Delete cancelled.') {
+            break
+          }
+        }
 
         // Assert
+        expect(answers).toEqual([
+          'Delete cancelled.',
+          'Delete cancelled.',
+          'Delete cancelled.',
+        ])
         expect(ticked.words).toBe(
           `first row, at its end, beside ${String(beside)}`,
         )
-        expect(asking.words).toBe(
+        expect(asking.map(({ words }) => words)).toEqual([
           `first row, at its end, beside ${String(beside)}`,
-        )
-        expect(asking.box).toEqual(ticked.box)
-        expect(underASecondPress?.trim()).toBe('Cancel')
+          `first row, at its end, beside ${String(beside)}`,
+          `first row, at its end, beside ${String(beside)}`,
+        ])
+        expect(asking.map(({ box }) => box)).toEqual([
+          ticked.box,
+          ticked.box,
+          ticked.box,
+        ])
       })
     }
   },
 )
 
-// protects=a reader with a finger, who presses the cross at the end of the bar's first row (#1079); fails_when=the cross is under 44 by 44 px, drops to a row of its own, or moves when Delete asks; no_claim=a mouse, which the test above holds
+// protects=a reader with a finger, who presses the cross at the end of the bar's first row (#1079); fails_when=the cross is under 44 by 44 px, drops to a row of its own, or moves when Delete asks, or a second tap at the left edge, the centre or the right edge of where Delete stood confirms the delete; no_claim=a mouse, which the test above holds
 for (const { label, options } of [
   { label: 'on a phone (390 px, touch)', options: PHONE },
   { label: "in the stage's 342 px window (touch)", options: STAGE_PHONE },
@@ -942,7 +974,7 @@ for (const { label, options } of [
     () => {
       test.use(options)
 
-      test('the cross is a 44 by 44 px target at the end of the first row, beside the count, and stays where it stood while Delete asks (#1079)', async ({
+      test('the cross is a 44 by 44 px target at the end of the first row, beside the count, and stays where it stood while Delete asks, and a second tap at either edge or the centre of where Delete stood answers Cancel (#1079)', async ({
         page,
       }) => {
         // Arrange
@@ -953,17 +985,50 @@ for (const { label, options } of [
         }
         await barHasEntered(page)
         const ticked = await crossPlace(page)
+        const deleteButton = page.getByRole('button', {
+          name: 'Delete 3 packs',
+        })
+        const whereDeleteStood = await pointsAcross(deleteButton)
+        const status = page.getByRole('status')
+        const asking: CrossPlace[] = []
+        const answers: (string | null)[] = []
 
         // Act
-        await page.getByRole('button', { name: 'Delete 3 packs' }).tap()
-        await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused()
-        const asking = await crossPlace(page)
+        // Delete asks again before each second tap: a pixel inside its left edge, at its centre, a pixel inside its right edge
+        for (const point of whereDeleteStood) {
+          await deleteButton.tap()
+          await expect(
+            page.getByRole('button', { name: 'Cancel' }),
+          ).toBeFocused()
+          asking.push(await crossPlace(page))
+          await page.touchscreen.tap(point.x, point.y)
+          await expect(status).not.toHaveText(ASKED_ABOUT_THREE)
+          const answer = await status.textContent()
+          answers.push(answer)
+          // A tap that confirmed the delete took the packs and their Delete away: nothing is left to ask again
+          if (answer !== 'Delete cancelled.') {
+            break
+          }
+        }
 
         // Assert
+        expect(answers).toEqual([
+          'Delete cancelled.',
+          'Delete cancelled.',
+          'Delete cancelled.',
+        ])
         expect(ticked.words).toBe('first row, at its end, beside 1')
         expect(ticked.box.slice(2)).toEqual([44, 44])
-        expect(asking.words).toBe('first row, at its end, beside 1')
-        expect(asking.box).toEqual(ticked.box)
+        expect(asking.map(({ words }) => words)).toEqual([
+          'first row, at its end, beside 1',
+          'first row, at its end, beside 1',
+          'first row, at its end, beside 1',
+        ])
+        expect(asking.map(({ box }) => box)).toEqual([
+          ticked.box,
+          ticked.box,
+          ticked.box,
+        ])
       })
     },
   )

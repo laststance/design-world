@@ -5,8 +5,12 @@ import { handFocusWherePressed } from '../shared/hand-focus.ts'
 import { PreviousLevelIcon, NextLevelIcon } from '../shared/popup-icons.tsx'
 
 import {
+  EMPTY_NOTE,
+  FIRST_LIST_NAME,
+  LOADING_NOTE,
   SAMPLE_TREE,
   actionForKey,
+  backWordsOf,
   findNode,
   hasNextLevel,
 } from './cascader-model.ts'
@@ -69,7 +73,7 @@ interface OptionRowProps {
 function nameOfColumn(column: CascaderColumn): string {
   // The first column has no parent option to name it by
   if (column.parentId === null) {
-    return 'Places'
+    return FIRST_LIST_NAME
   }
   return `Places in ${findNode(SAMPLE_TREE, column.parentId)?.label ?? 'the option'}`
 }
@@ -165,9 +169,7 @@ function ColumnView({
     return (
       <div className={className} data-column-status={column.status}>
         <p className={COLUMN_NOTE_CLASS} role="status">
-          {column.status === 'loading'
-            ? 'Loading places…'
-            : 'Nothing here yet.'}
+          {column.status === 'loading' ? LOADING_NOTE : EMPTY_NOTE}
         </p>
       </div>
     )
@@ -238,7 +240,7 @@ export function ColumnList({
     return (
       <div ref={rootRef}>
         {last === undefined || last.parentId === null ? (
-          <p className={LEVEL_TITLE_CLASS}>Places</p>
+          <p className={LEVEL_TITLE_CLASS}>{FIRST_LIST_NAME}</p>
         ) : (
           <>
             <button
@@ -249,9 +251,11 @@ export function ColumnList({
               type="button"
             >
               <PreviousLevelIcon />
-              {parentName === undefined || parentName === ''
-                ? 'Back to Places'
-                : `Back to ${parentName}`}
+              {backWordsOf(
+                parentName === undefined || parentName === ''
+                  ? FIRST_LIST_NAME
+                  : parentName,
+              )}
             </button>
             <p className={LEVEL_TITLE_CLASS}>
               {findNode(SAMPLE_TREE, last.parentId)?.label}
