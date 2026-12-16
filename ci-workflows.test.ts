@@ -3364,6 +3364,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'rotating-words.spec.ts': ['@desktop'],
     'rule-editor.spec.ts': ['@desktop'],
     'scan-and-corner-specimens.spec.ts': ['@desktop'],
+    'scrim-dialog.spec.ts': ['@desktop'],
     'search-dialog.spec.ts': ['@desktop', '@desktop', '@desktop', '@desktop'],
     'search-meaning.spec.ts': ['@desktop'],
     'set-g-specimens.spec.ts': Array.from({ length: 8 }, () => '@chromium'),
@@ -3391,7 +3392,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'typewriter.spec.ts': ['@desktop'],
     'visual-effect-material.spec.ts': ['@chromium'],
     'waffle-menu.spec.ts': ['@desktop', '@desktop'],
-    'window-states.spec.ts': ['@desktop'],
+    'window-states.spec.ts': ['@desktop', '@desktop'],
   })
 })
 

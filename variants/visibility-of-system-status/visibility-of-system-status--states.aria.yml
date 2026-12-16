@@ -25,6 +25,5 @@
   - 'heading "Try it: upload the file" [level=2]'
   - paragraph: report.pdf, 2.4 MB
   - paragraph: Ready. Press Upload file.
-  - checkbox "Upload file Cancel Upload another file"
-  - text: Upload file
+  - button "Upload file"
   - paragraph: A press starts the upload. The page says it is working and offers Cancel until the file is saved.
