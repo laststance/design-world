@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -75,12 +76,16 @@ test.describe('count-up, Statistics', () => {
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 800 })
+    // The count runs on the page's frames and its clock: the samples ride that clock, held once the first count is done,
+    // so that they fall inside the replay's two seconds however slow the machine (#1109)
+    await page.clock.install()
     await openSpecimen(page, PAGE)
     await expect(page.locator('[data-count-phase]')).toHaveAttribute(
       'data-count-phase',
       'done',
       { timeout: 5000 },
     )
+    await holdThePageClock(page)
     const card = page.locator('[data-statistic="seeds"]')
     const digits = card.locator('[data-count-digits]')
     const widthAtRest = (await boxOf(card)).width
@@ -89,12 +94,14 @@ test.describe('count-up, Statistics', () => {
     await page.getByRole('button', { name: 'Replay count' }).click()
     const widthsOnTheWay: number[] = []
     const seen: string[] = []
-    // A sample of the count every 150 ms, while it runs
+    // A sample of the count every 150 ms of the page's clock, while it runs
     for (let sample = 0; sample < 10; sample++) {
       seen.push((await digits.textContent()) ?? '')
       widthsOnTheWay.push((await boxOf(card)).width)
-      await page.waitForTimeout(150)
+      await turnThePageClock(page, 150)
     }
+    // The replay's two seconds run out on the page's clock
+    await turnThePageClock(page, 600)
 
     // Assert
     expect(seen[0]).not.toBe(TOTALS.seeds)
@@ -105,7 +112,6 @@ test.describe('count-up, Statistics', () => {
     await expect(page.locator('[data-count-phase]')).toHaveAttribute(
       'data-count-phase',
       'done',
-      { timeout: 5000 },
     )
     await expect(digits).toHaveText(TOTALS.seeds)
     await expect(card.locator('.sr-only')).toHaveText(TOTALS.seeds)
@@ -228,7 +234,10 @@ test.describe('flip-clock, Timer', () => {
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 800 })
+    // The tick and the fold are timers of the page: held from the start, the clock is turned to each moment read (#1109)
+    await page.clock.install()
     await openSpecimen(page, PAGE)
+    await holdThePageClock(page)
     await expect(page.locator('[role="timer"] .sr-only')).toHaveText(
       '3 minutes',
     )
@@ -236,24 +245,18 @@ test.describe('flip-clock, Timer', () => {
 
     // Act
     await page.getByRole('button', { name: 'Start' }).click()
+    // The first tick comes a second after Start, and the fold of the card whose digit changes begins with it
+    await turnThePageClock(page, 1000)
 
     // Assert
     await expect(page.locator('[role="timer"] .sr-only')).toHaveText(
       '2 minutes 59 seconds',
-      { timeout: 3000 },
     )
-    // The fold is on the page for 600 ms after the change, and a frame is the finest look the browser gives
-    await page.waitForFunction(
-      (selector) => document.querySelectorAll(selector).length > 0,
-      FLAPS,
-      { polling: 'raf', timeout: 3000 },
-    )
+    // The fold stands on the held clock until the clock is turned past its 600 ms
+    await expect(page.locator(FLAPS)).not.toHaveCount(0)
     // The clock ticks every 1000 ms and a fold lasts 600 ms, so the cards are at rest for the last 400 ms of each second
-    await page.waitForFunction(
-      (selector) => document.querySelectorAll(selector).length === 0,
-      FLAPS,
-      { polling: 'raf', timeout: 3000 },
-    )
+    await turnThePageClock(page, 700)
+    await expect(page.locator(FLAPS)).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
   })
 
@@ -262,11 +265,15 @@ test.describe('flip-clock, Timer', () => {
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 800 })
+    // The clock ticks on an interval of the page: held, it stands at the tick the press must land in however slow the
+    // machine between the read and the press (#1109)
+    await page.clock.install()
     await openSpecimen(page, PAGE)
+    await holdThePageClock(page)
     await page.getByRole('button', { name: 'Start' }).click()
+    await turnThePageClock(page, 1000)
     await expect(page.locator('[role="timer"] .sr-only')).toHaveText(
       '2 minutes 59 seconds',
-      { timeout: 3000 },
     )
     await page.getByRole('button', { name: 'Pause' }).focus()
 
@@ -277,7 +284,8 @@ test.describe('flip-clock, Timer', () => {
     await expect(page.getByRole('status')).toHaveText(
       'Paused at 2 minutes 59 seconds.',
     )
-    await page.waitForTimeout(1300)
+    // A second and more of the page's clock passes, and a paused clock stays where it stopped
+    await turnThePageClock(page, 1300)
     await expect(page.locator('[role="timer"] .sr-only')).toHaveText(
       '2 minutes 59 seconds',
     )
@@ -320,15 +328,19 @@ test.describe('flip-clock, Timer', () => {
     }) => {
       // Arrange
       await page.setViewportSize({ width: 1280, height: 800 })
+      // The timer ticks on an interval of the page: the samples ride the page's clock, held from the start, so that the
+      // words are read at one tick however slow the machine (a loaded Mac's samples outlasted two seconds, #1109)
+      await page.clock.install()
       await openSpecimen(page, PAGE)
+      await holdThePageClock(page)
       const flapCounts: number[] = []
 
       // Act
       await page.getByRole('button', { name: 'Start' }).click()
-      // A sample every 100 ms across the first tick and the fold that would follow it
+      // A sample every 100 ms of the page's clock across the first tick and the fold that would follow it
       for (let sample = 0; sample < 16; sample++) {
         flapCounts.push(await page.locator(FLAPS).count())
-        await page.waitForTimeout(100)
+        await turnThePageClock(page, 100)
       }
 
       // Assert
