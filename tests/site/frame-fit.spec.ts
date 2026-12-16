@@ -339,6 +339,7 @@ const ORNAMENT_TITLE =
 /** A mark of a name of code, which may end a line of it. */
 const ENDS_IN_A_MARK = /[(:.,]$/u
 
+// Each width a reader gives the page, the stage's window and a phone's to a laptop's
 for (const width of [342, 390, 768, 1280]) {
   test(`at ${String(width)}px the Ornament entry's API name breaks only after one of its own marks, every word of it whole, and its last line holds its last label with its arrow (#1089)`, async ({
     browser,
