@@ -786,6 +786,9 @@ no-preference`.
   - `page-overflow.ts` is `readPageOverflow`, the one measure of how far a page reaches past its window, which runs in the
     page: `page.evaluate` takes it in `tests/site/phone-overflow.spec.ts` and in `scripts/qa-pages.ts`, so it uses
     nothing outside itself.
+  - `css-names.ts` says which words are CSS names, from the complete source `@webref/css` (a development dependency that
+    no page loads): `content-names.test.ts` reads every sentence the pages draw with it, and the specimens' sweep every
+    broken word (`DESIGN.md`, "Type"). A CSS name a sentence writes in words stands in backticks (#1072).
   - `head-line.ts` turns a function's source into an inline head line. `page-moves-line.ts` is the head line that marks
     where a move inside the site stands. `page-moves.ts` reads its marks.
   - `host-headers.ts` puts the specimen pages' `frame-ancestors 'self'` into the host files Blume writes into a build

@@ -1744,7 +1744,7 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   positioning's heading "anchor() and anchor-size(): as wide as the field" stood "anchor-" over "size()" in the stage's
   342px (`v1-mi-202`, #955), where no `code` held it. `readBrokenFunctionNames` (`tests/site/specimen-fit.ts`) reads, at
   the same widths, every name of a CSS function written in words outside code (words joined by hyphens and a pair of
-  brackets) that breaks inside itself. A property or a value has no brackets, and no read of every page meets it: the
+  brackets) that breaks inside itself. A property or a value has no brackets, and no read of every page met it: the
   word break page's heading stood "word-break: break-" over "all chops every word" in the stage's 342px (`v1-mi-700`,
   #1020), and its names of properties and values are marked whole and read by `tests/site/word-break-specimen.spec.ts`
   at 342, 390, 768 and 1280px.
@@ -1752,6 +1752,19 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
   them with no-break spaces (`&nbsp;`), in every sentence of the specimen that holds it, so that the line breaks before
   or after the name and never inside it. Proof: `specimens/color-gamut/triangles.test.ts`.
+- **A name of code that a sentence writes in words stands whole on its line** (#1072: the sortable data table's key stood
+  "its header says aria-" over "sort ascending" at 390px). An ARIA attribute's name (`aria-sort`, `aria-current="page"`)
+  and a CSS name are tokens of code wherever a heading or a sentence writes them, and each is marked whole: `span.whole`
+  in a static specimen, `whitespace-nowrap` in a React one. A CSS name is what the complete source says it is
+  (`lib/css-names.ts`, "Type" below): a property, a descriptor or a media feature wherever it stands, and a keyword of a
+  value or a function's name where its sentence speaks of CSS. An English word that a value also takes ("a full-width
+  row", "right-to-left text") breaks at its hyphen as any sentence may. Every state key holds its ARIA names whole by
+  itself: `StateKeyList` draws each sentence through `heldRunsOf` (`specimens/shared/hold-figures.ts`), as it holds a
+  figure to its unit. Proof: `tests/site/specimen-fit.spec.ts` reads every specimen page with
+  `readBrokenHyphenatedWords` (`tests/site/specimen-fit.ts`) at the widths of `readBrokenCodeTokens`, keeps the names of
+  code among the broken words (`brokenCodeNamesOf`), and is proved on a page wrong in one way each. Read so in the three
+  engines before the rule, ARIA names stood broken in the keys of ten specimens and in the notes of the figure and the
+  icon button, and `object-fit` in the aspect ratio box's: each is whole now.
 - **A choice changes no chip's width or place: the dot of a chip is drawn on every chip, an empty ring at rest and a filled
   one on the chosen chip** (the review of round 3, `pr264-vl-102`, and #403: the chosen chip of the token tree, the column
   rules and 56 other specimens took a leading dot, tick, weight or caption and moved its neighbours on every choice;
@@ -3279,6 +3292,13 @@ around it that Blume gives it. It is one unit too: a name in code moves to the n
 it is wider than the line (`display: inline-block`, with the tighter line height of code so that its box does not make
 the line higher), where a name with hyphens broke at one ("/make-interfaces-feel-" over "better" on the Changelog at
 1280px, the scan's `v1-scan-P03-12`). A table's cell is left out: an auto-sized column would shrink to one letter.
+A source's title that is one long name of code (`ornament(visibility:attachmentAnchor:contentAlignment:ornament:)`)
+breaks after one of its own marks and never inside a word, where it stood "conte" over "ntAlignment" on a phone
+(#1089): `namePiecesOf` (`lib/code-spans.ts`) cuts it after each bracket, colon, dot or comma, and `EntrySources.astro`
+puts a `<wbr>` there, so the title's text, and a copy of it, is the name. A design system's name in "In design
+systems" moves to the next line whole, its arrow joined to its last word: the names' column is never narrower than
+its longest word, and the systems' column wraps between its words, where "UnderlinePanels" stood "UnderlinePane"
+over "ls" (#1089). Test: `tests/site/entry-names-whole.spec.ts`, every entry page that shows the list at 342 and 390px.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
 Words break into lines the way `text-wrap` says: a heading is balanced, except the page's headline (`h1`), which is set
 with the plain `wrap`: balancing the lines of a name with a hyphen in it broke it at the hyphen ("Hide-on-" over "scroll
@@ -3289,7 +3309,16 @@ function, keyword or property and a package or model name (`ease-in`, `cubic-bez
 written in backticks in every page of the site's own that is no entry, so that it is code and one unit: the line of a
 frontmatter that is plain text (a source's "Look for:", an exhibition piece's "Try:") draws a name in backticks as code
 too (`lib/code-spans.ts`), where plain words broke "cubic-" over "bezier(0.16, 1, 0.3, 1)" and "ease-" over "in-out" (the
-reviews' `pr339-wd-107`, `pr350-wd-104`); `content-names.test.ts` fails on such a name written as plain words. A name of
+reviews' `pr339-wd-107`, `pr350-wd-104`); `content-names.test.ts` fails on such a name written as plain words. What
+says that a word is a CSS name is a complete source, the W3C's `@webref/css` (every CSS feature of every spec), read by
+`lib/css-names.ts` and by no page: a property, a descriptor or a media feature wherever it stands, and a keyword of a
+value or a function's name where its sentence, or the title of the source a Look for line describes, names one of
+those or says CSS, a value, a keyword or a function. An English word that a value also takes stays words ("a
+full-width row", "right-to-left text", "sans-serif faces"), and so does an ordinary word ("signed-in"). Every
+sentence the catalog hands `ProseRuns`, the stage's side panel or an exhibition's Try line is read so ("every CSS name
+that a page draws in a sentence of the catalog stands as code", `content-names.test.ts`), where "keep-" stood over
+"all" and "view-" over "transition-name" on a phone (#1072); a name it finds is written in backticks in its file,
+and `CSS_HYPHENATED_NAMES` holds only the names the entries wrote before. A name of
 a library's code in the sentences of a system page's library (`createTheme`, `theme.spacing(2)`,
 `--mui-palette-primary-main`, written by `features/system/system-libraries.ts`) stands in backticks too and is drawn as
 code (`ProseRuns`), where on a phone "--" ended a line and "--mui-palette-primary-" broke from "main" (#812, the review's
