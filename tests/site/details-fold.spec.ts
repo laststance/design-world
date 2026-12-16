@@ -546,55 +546,80 @@ async function bandUnderTheBodyAt(
 
 // The phone's width, where the log is tallest, and a laptop's
 for (const width of [390, 1280]) {
-  test(`code-block--job-log-with-digest folds the log of its open step with the step's box, cut at the box's foot at every moment of an open and a close, at ${String(width)} px (#679)`, async ({
-    page,
-  }) => {
-    // Arrange
-    await openSpecimen(
+  // An open and a close, each a test of its own, each moment of it set up from the step at rest: the two in one test
+  // took up to 23.0 s of its 30 s on CI's iPhone at 1280 px (#1061)
+  for (const { fold, isOpening, expected } of [
+    {
+      fold: 'an open',
+      isOpening: true,
+      expected: [
+        'open at 0: 5px, as under the closed box',
+        'open at 0.25: 5px, as under the closed box',
+        'open at 0.5: 5px, as under the closed box',
+        'open at 0.75: 5px, as under the closed box',
+        'open at 0.995: 5px, as under the closed box',
+      ],
+    },
+    {
+      fold: 'a close',
+      isOpening: false,
+      expected: [
+        'close at 0: 5px, as under the closed box',
+        'close at 0.25: 5px, as under the closed box',
+        'close at 0.5: 5px, as under the closed box',
+        'close at 0.75: 5px, as under the closed box',
+        'close at 0.995: 5px, as under the closed box',
+      ],
+    },
+  ]) {
+    test(`code-block--job-log-with-digest folds the log of its open step with the step's box, cut at the box's foot at every moment of ${fold}, at ${String(width)} px (#679)`, async ({
       page,
-      'code-block--job-log-with-digest',
-      // Tall enough that the open step and the strip under it stand in the window at 390px, where the log is 704px tall
-      { width, height: 1100 },
-      'no-preference',
-    )
-    const step = '.steps > details.step:nth-child(2)'
-    // The step arrives open: it is closed at once, and the strip under its closed box is the strip every moment keeps
-    const closedBox = await page.locator(step).evaluate(async (element) => {
-      // The selector names the step's `<details>`
-      if (!(element instanceof HTMLDetailsElement)) {
-        throw new Error('the step is no <details>')
-      }
-      const timing = document.createElement('style')
-      timing.textContent =
-        'details::details-content { transition: none !important; }'
-      document.head.append(timing)
-      element.open = false
-      await new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
+    }) => {
+      // Arrange
+      await openSpecimen(
+        page,
+        'code-block--job-log-with-digest',
+        // Tall enough that the open step and the strip under it stand in the window at 390px, where the log is 704px tall
+        { width, height: 1100 },
+        'no-preference',
+      )
+      const step = '.steps > details.step:nth-child(2)'
+      // The step arrives open: it is closed at once, and the strip under its closed box is the strip every moment keeps
+      const closedBox = await page.locator(step).evaluate(async (element) => {
+        // The selector names the step's `<details>`
+        if (!(element instanceof HTMLDetailsElement)) {
+          throw new Error('the step is no <details>')
+        }
+        const timing = document.createElement('style')
+        timing.textContent =
+          'details::details-content { transition: none !important; }'
+        document.head.append(timing)
+        element.open = false
+        await new Promise<void>((resolve) => {
           requestAnimationFrame(() => {
-            resolve()
+            requestAnimationFrame(() => {
+              resolve()
+            })
           })
         })
+        timing.remove()
+        const { left, bottom, width } = element.getBoundingClientRect()
+        return { left, bottom, width }
       })
-      timing.remove()
-      const { left, bottom, width } = element.getBoundingClientRect()
-      return { left, bottom, width }
-    })
-    // The steps stand 8px apart: the strip keeps 2px off the next step, whose place the fold moves by a fraction of a pixel
-    const stripPx = 4
-    const atRest = await page.screenshot({
-      clip: {
-        x: Math.ceil(closedBox.left) + 2,
-        y: Math.ceil(closedBox.bottom) + 2,
-        width: Math.floor(closedBox.width) - 4,
-        height: stripPx,
-      },
-    })
-    const moments: string[] = []
+      // The steps stand 8px apart: the strip keeps 2px off the next step, whose place the fold moves by a fraction of a pixel
+      const stripPx = 4
+      const atRest = await page.screenshot({
+        clip: {
+          x: Math.ceil(closedBox.left) + 2,
+          y: Math.ceil(closedBox.bottom) + 2,
+          width: Math.floor(closedBox.width) - 4,
+          height: stripPx,
+        },
+      })
+      const moments: string[] = []
 
-    // Act
-    for (const isOpening of [true, false]) {
-      // Each moment of the open, then of the close
+      // Act
+      // Each moment of the fold
       for (const moment of FOLD_MOMENTS) {
         const band = await bandUnderTheBodyAt(
           page,
@@ -614,23 +639,12 @@ for (const width of [390, 1280]) {
           `${isOpening ? 'open' : 'close'} at ${String(moment)}: ${String(band)}px, ${strip.equals(atRest) ? 'as under the closed box' : 'drawn under the box'}`,
         )
       }
-    }
 
-    // Assert
-    // The step's padding and border are all that stand under its log (4px and 1px), and nothing of the log is under the box
-    expect(moments).toEqual([
-      'open at 0: 5px, as under the closed box',
-      'open at 0.25: 5px, as under the closed box',
-      'open at 0.5: 5px, as under the closed box',
-      'open at 0.75: 5px, as under the closed box',
-      'open at 0.995: 5px, as under the closed box',
-      'close at 0: 5px, as under the closed box',
-      'close at 0.25: 5px, as under the closed box',
-      'close at 0.5: 5px, as under the closed box',
-      'close at 0.75: 5px, as under the closed box',
-      'close at 0.995: 5px, as under the closed box',
-    ])
-  })
+      // Assert
+      // The step's padding and border are all that stand under its log (4px and 1px), and nothing of the log is under the box
+      expect(moments).toEqual(expected)
+    })
+  }
 }
 
 test('disclosure--states names each fold right: a press on the Collapsed and the Expanded pictures changes neither, and the fold under Try it opens (#588)', async ({
