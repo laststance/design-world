@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the data table specimen, which the tests open on its own. */
@@ -894,7 +895,11 @@ test('a reload shows the skeleton while the files load and says so, then the fil
   page,
 }) => {
   // Arrange
+  // A load lasts the 900 ms of a timer of the page, which the test holds and turns: an expect that retries on the wall's
+  // clock can miss a state that short on a loaded runner (#1081)
+  await page.clock.install()
   await openTable(page)
+  await holdThePageClock(page)
   const table = page.getByRole('table')
 
   // Act
@@ -904,6 +909,7 @@ test('a reload shows the skeleton while the files load and says so, then the fil
   await expect(page.locator('tr[data-skeleton]')).toHaveCount(10)
   await expect(liveRegion(page)).toHaveText('Loading files.')
   await expect(page.locator('[data-table-states]')).toHaveText('Loading')
+  await turnThePageClock(page, 900)
   await expect(liveRegion(page)).toHaveText('Loaded 30 files.')
   await expect(table).toHaveAttribute('aria-busy', 'false')
   const loadedRows = await rowNames(page)
@@ -913,6 +919,7 @@ test('a reload shows the skeleton while the files load and says so, then the fil
   ).toHaveAttribute('aria-pressed', 'true')
   await expect(liveRegion(page)).toHaveText('The next load will fail.')
   await page.getByRole('button', { name: 'Reload' }).click()
+  await turnThePageClock(page, 900)
   await expect(
     page.getByRole('heading', { name: 'Could not load the files' }),
   ).toBeVisible()
@@ -921,6 +928,7 @@ test('a reload shows the skeleton while the files load and says so, then the fil
   )
   await expect(page.locator('[data-table-states]')).toHaveText('Error')
   await page.getByRole('button', { name: 'Try again' }).click()
+  await turnThePageClock(page, 900)
 
   // Assert
   expect(loadedRows).toHaveLength(10)

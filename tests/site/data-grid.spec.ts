@@ -2,7 +2,11 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
-import { pageHasAnswered } from './page-clock.ts'
+import {
+  holdThePageClock,
+  pageHasAnswered,
+  turnThePageClock,
+} from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 import { touchDrag } from './touch-gesture.ts'
 
@@ -1100,7 +1104,11 @@ test('Reload shows the loading state: the grid is busy and shows placeholder bar
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
+  // A load lasts the 900 ms of a timer of the page, which the test holds and turns: an expect that retries on the wall's
+  // clock can miss a state that short on a loaded runner (#1081)
+  await page.clock.install()
   await openGrid(page)
+  await holdThePageClock(page)
 
   // Act
   await page.getByRole('button', { name: 'Reload' }).click()
@@ -1110,6 +1118,7 @@ test('Reload shows the loading state: the grid is busy and shows placeholder bar
   await expect(page.locator('[data-grid-phase]')).toHaveText('Loading')
   await expect(gridOf(page).locator('[data-skeleton]')).toBeVisible()
   await expect(statusOf(page)).toHaveText('Loading records.')
+  await turnThePageClock(page, 900)
   await expect(gridOf(page)).toHaveAttribute('aria-busy', 'false')
   await expect(page.locator('[data-grid-phase]')).toHaveText('Idle')
   await expect(statusOf(page)).toHaveText('Loaded 240 records.')

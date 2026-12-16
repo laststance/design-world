@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 
 /** The pages of the four picker specimens, which the tests open on their own. */
 const PAGES = {
@@ -149,6 +150,9 @@ test.describe('the cascader, Columns', () => {
     page,
   }) => {
     // Arrange
+    // A late branch loads for the 800 ms of a timer of the page, which the test holds from Eastfold's press and turns: a
+    // read of its words that a loaded runner made past the 800 ms found no element and waited out the test (#1081)
+    await page.clock.install()
     await openSpecimen(page, PAGES.columns)
     const field = page.getByRole('button', { name: /Delivery area/ })
     await field.click()
@@ -167,10 +171,12 @@ test.describe('the cascader, Columns', () => {
       .getByRole('option', { name: 'Quay Street' })
       .getAttribute('aria-selected')
     await page.getByRole('option', { name: /Highmoor/ }).click()
+    await holdThePageClock(page)
     await page.getByRole('option', { name: /Eastfold/ }).click()
     const loadingWords = await page
       .locator('[data-column-status="loading"]')
       .textContent()
+    await turnThePageClock(page, 800)
     await expect(page.getByRole('option', { name: 'Pellam' })).toBeVisible()
     await page.getByRole('option', { name: /Quietfen/ }).click()
 
