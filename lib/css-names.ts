@@ -218,8 +218,9 @@ export const ENGLISH_TOO: ReadonlyMap<string, string> = new Map([
 ])
 
 /**
- * Tells whether a sentence speaks of CSS: it names a property, a descriptor or a media feature, in words or in code, or
- * it says CSS, a value, a keyword or a function.
+ * Tells whether a sentence speaks of CSS: it names a property, a descriptor or a media feature of words joined by
+ * hyphens (`font-family`; a name of one word, "font", is English too), in words or in code, or it says CSS, a value, a
+ * keyword or a function.
  *
  * @param context - The sentence, with what it is about.
  * @param names - CSS's names.

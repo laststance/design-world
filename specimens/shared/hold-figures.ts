@@ -14,7 +14,8 @@ const NO_BREAK_SPACE = ' '
  *
  * Called by {@link heldRunsOf} for the words between the names of each sentence that {@link HeldSentence} draws (a state
  * key's sentences, the bottom navigation's note), so that every specimen that draws a sentence through it holds its
- * figures at 342, 390, 768 and 1280px alike, and by the image cropper's header.
+ * figures at 342, 390, 768 and 1280px alike, and by the image cropper's header and the anticipation specimen's cell of a
+ * move.
  *
  * @param words - A sentence of a specimen, with ordinary spaces.
  * @returns The same sentence with a no-break space inside each figure; a sentence with no figure comes back as it was.

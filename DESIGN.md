@@ -3353,7 +3353,8 @@ says that a word is a CSS name is a complete source, the W3C's `@webref/css` (ev
 name, and a selector or an at-rule written with its sign (`:focus-visible`), wherever it stands. The few words of CSS
 that English writes too (`ENGLISH_TOO`: "a full-width row", "right-to-left text", "sans-serif faces", each held to a
 sentence of the catalog that writes it so) are CSS names only where their sentence, or the title of the source a Look
-for line describes, names a property, a descriptor or a media feature or says CSS, a value, a keyword or a function;
+for line describes, names a property, a descriptor or a media feature of words joined by hyphens (`font-family`; one
+word, "font", is English too) or says CSS, a value, a keyword or a function;
 an ordinary word ("signed-in") never is. Every sentence the catalog hands `ProseRuns`, the stage's side panel or an
 exhibition's Try line is read so (every Look for line `EntrySources.astro` draws, with its source's title, a check of
 an entry and of a decision: "every CSS name that a page draws in a sentence of the catalog stands as code",
