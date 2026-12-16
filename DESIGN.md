@@ -3359,7 +3359,8 @@ for line describes, names a property, a descriptor or a media feature of words j
 word, "font", is English too) or says CSS, a value, a keyword or a function;
 an ordinary word ("signed-in") never is. Every sentence the catalog hands `ProseRuns`, the stage's side panel or an
 exhibition's Try line is read so (every Look for line `EntrySources.astro` draws, with its source's title, a check of
-an entry and of a decision: "every CSS name that a page draws in a sentence of the catalog stands as code",
+an entry and of a decision, and a gallery's Good for and Open it when lines, which `LinkRows` draws through `ProseRuns`
+as it draws a library's own pages: "every CSS name that a page draws in a sentence of the catalog stands as code",
 `content-names.test.ts`, and the libraries' sentences in `features/system/system-libraries.test.ts`), where "keep-"
 stood over "all" and "view-" over "transition-name" on a phone (#1072); a name it finds is written in backticks in its
 file, every name of a list of values with it, and `CSS_HYPHENATED_NAMES` holds only the names the entries wrote
@@ -3373,7 +3374,8 @@ beside a box even before a full stop, which Firefox left alone on a line, and af
 definition the same way (`wholeWordRunsOf` of `lib/code-spans.ts`, in `LinkRows` and an exhibition's entries, #1106), by
 the same pattern (`WHOLE_WORD`, which `scripts/blume-patch.test.ts` holds the patch to). `tests/site/frame-fit.spec.ts`
 reads six definitions and nine lists at 342, 360, 375 and 390px, for a word broken inside and for a full stop parted
-from its word, and `tests/site/phone-overflow.spec.ts` puts a word of 90 characters into them. A name of
+from its word, and `tests/site/phone-overflow.spec.ts` puts a word of 90 characters into the boxes themselves
+(`.whole-word`) of a definition, a list and an exhibition's entries, which widen no page. A name of
 a library's code in the sentences of a system page's library (`createTheme`, `theme.spacing(2)`,
 `--mui-palette-primary-main`, written by `features/system/system-libraries.ts`) stands in backticks too and is drawn as
 code (`ProseRuns`), where on a phone "--" ended a line and "--mui-palette-primary-" broke from "main" (#812, the review's

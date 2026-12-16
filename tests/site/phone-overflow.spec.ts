@@ -54,6 +54,7 @@ const TEXT_OF_THE_PAGES: readonly (readonly [
   ["a cell of the decision's table", '.decision-choose tbody td'],
   ["a design system's name", '[data-entry-system-names] a'],
   ['a design system', '[data-entry-system-names] .entry-system'],
+  ['a word joined by hyphens held whole', '.whole-word'],
 ]
 
 /**
@@ -102,7 +103,17 @@ const PAGES_WITH_TEXT: readonly (readonly [
   ],
   [
     '/exhibitions/easing-twelve-curves',
-    ['the page title', 'the definition or the lead', 'a source title'],
+    [
+      'the page title',
+      'the definition or the lead',
+      'a source title',
+      'a word joined by hyphens held whole',
+    ],
+  ],
+  ['/atlas/motion', ['a word joined by hyphens held whole']],
+  [
+    '/atlas/motion/reduced-motion',
+    ['the definition or the lead', 'a word joined by hyphens held whole'],
   ],
   [
     '/systems/primer',
