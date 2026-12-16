@@ -242,10 +242,14 @@ function ownNameOf(frame: Element): string {
     frame.localName === 'fieldset'
       ? frame.querySelector(':scope > legend')
       : null
-  // An aria-labelledby that names no element's words gives way to the aria-label, as it does for a reader
+  const label = (frame.getAttribute('aria-label') ?? '').trim()
+  // An aria-labelledby that names no element's words gives way to the aria-label, and an empty aria-label to the
+  // legend, as they do for a reader
   const name =
     labelledBy === ''
-      ? (frame.getAttribute('aria-label') ?? legend?.textContent ?? '')
+      ? label === ''
+        ? (legend?.textContent ?? '')
+        : label
       : labelledBy
   return name.replace(/\s+/gu, ' ').trim()
 }

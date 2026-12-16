@@ -884,6 +884,8 @@ test("the scan of held-on copies reads a frame's name written with a character r
     '<section aria-labelledby="t"><h2 id="t">Plot, h&#101;ld on</h2><button type="button">Sales</button></section>'
   const labelledByNothing =
     '<div role="group" aria-labelledby="" aria-label="Bar, press held"><button type="button">Stop</button></div>'
+  const labelledEmpty =
+    '<fieldset aria-label=" "><legend>Size, hover held</legend><input type="radio"></fieldset>'
 
   // Act
   const foundInTheLegend = focusableHeldCopies(legendWithAReference, 'p.html')
@@ -896,6 +898,7 @@ test("the scan of held-on copies reads a frame's name written with a character r
     labelledByNothing,
     's.html',
   )
+  const foundBesideAnEmptyLabel = focusableHeldCopies(labelledEmpty, 't.html')
 
   // Assert
   expect(foundInTheLegend).toEqual([
@@ -910,6 +913,10 @@ test("the scan of held-on copies reads a frame's name written with a character r
   // An aria-labelledby that names nothing gives way to the aria-label, as it does for a reader
   expect(foundBesideAnEmptyLabelledBy).toEqual([
     's.html: the frame named "Bar, press held" <div class=""> holds a live <button>',
+  ])
+  // An empty aria-label gives way to the legend (the CodeRabbit CLI review of #1085)
+  expect(foundBesideAnEmptyLabel).toEqual([
+    't.html: the frame named "Size, hover held" <fieldset class=""> holds a live <input>',
   ])
 })
 
