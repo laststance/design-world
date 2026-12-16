@@ -516,7 +516,7 @@ Why that many:
 
 ### Before the tag
 
-1. The round (above), and Page QA's run on the round's commit.
+1. The round (above), and Page QA's run and E2E's whole run on the round's commit.
 2. No finding is open.
 3. Every workflow of `main` is green. A pull request runs E2E's Chromium project alone, and E2E's other four projects,
    Page QA and the weekly link check run on no pull request, so a version is where they are looked at. Start Page QA by

@@ -543,14 +543,14 @@ test("passes over a green run by hand of two projects, which says nothing of the
   ])
 })
 
-test("reads E2E's whole run from the daily runs alone as before when there is no run by hand, passing over a cancelled one and asking GitHub for no run's jobs", () => {
+test("reads E2E's whole run from the daily runs alone as before when there is no run by hand, passing over a cancelled one and counting a green one without asking GitHub for its jobs", () => {
   // Arrange
   const calls: string[][] = []
   const gh = ghWithE2eRuns(
     {
       schedule: [
         e2eRunOf(49701000000, 'schedule', 'cancelled', '2026-12-16T22:20:00Z'),
-        e2eRunOf(49662016738, 'schedule', 'failure', '2026-12-15T22:20:00Z'),
+        e2eRunOf(49662016738, 'schedule', 'success', '2026-12-15T22:20:00Z'),
       ],
       byHand: [],
     },
@@ -569,12 +569,38 @@ test("reads E2E's whole run from the daily runs alone as before when there is no
   )
 
   // Assert
-  expect(problems).toEqual([
-    'The workflow E2E, the whole run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/49662016738',
-  ])
+  expect(problems).toEqual([])
   expect(calls.map((call) => call.slice(1, 8).join(' '))).toEqual([
     'list --workflow e2e.yml --branch main --event schedule',
     'list --workflow e2e.yml --branch main --event workflow_dispatch',
+  ])
+})
+
+test("reads E2E's whole run from a red daily run alone as before when there is no run by hand, naming it", () => {
+  // Arrange
+  const gh = ghWithE2eRuns(
+    {
+      schedule: [
+        e2eRunOf(49662016738, 'schedule', 'failure', '2026-12-15T22:20:00Z'),
+      ],
+      byHand: [],
+    },
+    {},
+  )
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-16T00:00:00Z'),
+    row,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'The workflow E2E, the whole run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/49662016738',
   ])
 })
 
