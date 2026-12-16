@@ -103,15 +103,30 @@ async function askInDialogOnTheHeldClock(
   page: Page,
   question: string,
 ): Promise<Locator> {
+  const indexIsBuilt = meaningIsAsked(page)
   await page.keyboard.press('Control+k')
   const dialog = page.getByRole('dialog', { name: 'Search Design World' })
-  await askOnTheHeldClock(page, dialog, question)
+  await askOnTheHeldClock(page, dialog, question, indexIsBuilt)
   return dialog
 }
 
 /**
- * Holds the page's clock, then types the question and turns the clock through the field's rest, so that the dialog asks
- * it on the held clock. The dialog puts a list in the fused order only within a second of the question asked, read
+ * Notes the dialog's request for the meaning file, which it sends once it has built the index: the build is one long
+ * task of the page's, and a hold of the clock sent while it runs reaches the page only after it.
+ *
+ * @param page - The page, before the dialog opens.
+ * @returns What settles when the dialog asks for the file.
+ */
+async function meaningIsAsked(page: Page): Promise<unknown> {
+  return page.waitForRequest((request) => request.url().includes(MEANING_FILE))
+}
+
+/**
+ * Holds the page's clock once the dialog has built its index, then types the question and turns the clock through the
+ * field's rest, so that the dialog asks it on the held clock. The index's build is one long task, which the hold's trip
+ * to the page would wait behind while the page's clock runs on: on an iPhone's engine on a loaded runner it ran past
+ * the hold's second (`Cannot fast-forward to the past`, 1 of 60 runs), so the hold waits for the request that follows
+ * the build. The dialog puts a list in the fused order only within a second of the question asked, read
  * from the page's clock: held before the question, that second neither runs out while a loaded machine is slow between
  * two steps of the test, nor lets a test that waits for no reorder pass because it ran out, and the hold's own jump
  * falls before it starts. The rows past the first twelve come a frame after the answer, so the clock turns once more.
@@ -119,12 +134,15 @@ async function askInDialogOnTheHeldClock(
  * @param page - The page, with its clock installed before it opened.
  * @param dialog - The open search dialog.
  * @param question - What to type.
+ * @param indexIsBuilt - What {@link meaningIsAsked} gave before the dialog opened.
  */
 async function askOnTheHeldClock(
   page: Page,
   dialog: Locator,
   question: string,
+  indexIsBuilt: Promise<unknown>,
 ): Promise<void> {
+  await indexIsBuilt
   await holdThePageClock(page)
   await dialog.getByRole('combobox').fill(question)
   await turnThePageClock(page, FIELD_REST_MS)
@@ -557,12 +575,13 @@ for (const screen of [
       await page.clock.install()
       const release = await holdMeaningFile(page)
       await page.goto('/')
+      const indexIsBuilt = meaningIsAsked(page)
       await page
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
         .tap()
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
-      await askOnTheHeldClock(page, dialog, SWITCH_QUESTION)
+      await askOnTheHeldClock(page, dialog, SWITCH_QUESTION, indexIsBuilt)
       const wordsRows = await rowsOf(dialog)
       const counted = await countOfAll(dialog)
       const dialogBefore = await dialog.boundingBox()

@@ -16,10 +16,12 @@ const HOLD_AHEAD_MS = 1_000
  * the past"). The time is read from the page, so that it is the page clock's time whatever `install` set, and the hold
  * has the whole second for its own trip to the page: the call adds an init script for every later page and then
  * pauses every frame, and in run 49642573455 it took 55 ms on a loaded runner, past the 50 ms that a time taken from
- * the test's own process gave it (#1051).
+ * the test's own process gave it (#1051). The pause waits behind a long task the page is running, while the page's
+ * clock runs on in it, so a test holds where the page has no such task under way: the search dialog's index build ran
+ * past the second on an iPhone's engine (1 run of 60), and its tests hold once the build is done.
  *
  * @param page - The page, whose clock the test installed (`page.clock.install`) before the page opened.
- * @throws When the trip to the page takes longer than the second, which no runner has shown.
+ * @throws When the trip to the page takes longer than the second: a long task of the page's under way.
  *
  * @example
  * ```ts

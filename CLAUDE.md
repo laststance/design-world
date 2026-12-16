@@ -1124,7 +1124,9 @@ no-preference`.
   through those helpers alone (`page-clock-holds.test.ts` fails on a `pauseAt` or `runFor` of its own). A turn first lets
   the page run what it queued, a round trip on a `MessageChannel`, which no held clock stops: React writes a timer's step
   in a task of its scheduler and arms the next timer in an effect of a later task, and a turn made as soon as the step
-  showed reached nothing (#1052, the reconnect overlay in WebKit). The hold pauses a second past a time the page's own clock gives,
+  showed reached nothing (#1052, the reconnect overlay in WebKit). A hold waits behind a long task the page runs, while
+  the page's clock runs on, so a test holds where none is under way (the search dialog's tests hold once the index is
+  built, `meaningIsAsked`). The hold pauses a second past a time the page's own clock gives,
   never one of the test's process, and before the time the test reads begins, since the second's jump fires the timers
   due in it; `pauseAt` refuses a time in the page clock's past, and its call took 55 ms on a loaded runner, past the 50 ms
   that a time of the test's process gave it (#1051). A press that must fall in a run that is going holds the run part
