@@ -155,3 +155,37 @@ test("brings back every tag of a static specimen's form when its Restore resets 
   expect(closedWhileShown).toEqual(['design-gone', 'urgent-gone'])
   expect(closed).toEqual(['design-gone', 'urgent-gone'])
 })
+
+test("presses a static specimen's hidden check box on Enter while the specimen is on the page, and no longer once it has left (#1063)", async () => {
+  // Arrange
+  const Toolbar = staticSpecimen(
+    '<label class="tbi"><input class="vh" type="checkbox" id="bold"><span>Bold</span></label>',
+  )
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  await act(async () => {
+    root.render(<Toolbar initialState="open" />)
+  })
+  const bold = container.querySelector<HTMLInputElement>('#bold')
+  const enter = (): void => {
+    bold?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        bubbles: true,
+        cancelable: true,
+      }),
+    )
+  }
+
+  // Act
+  enter()
+  const tickedWhileShown = bold?.checked
+  act(() => {
+    root.unmount()
+  })
+  enter()
+
+  // Assert
+  expect(tickedWhileShown).toBe(true)
+  expect(bold?.checked).toBe(true)
+})

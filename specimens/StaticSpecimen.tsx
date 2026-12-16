@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { ComponentType, ReactElement } from 'react'
 
+import { pressHiddenBoxesOnEnter } from './hidden-box-enter.ts'
 import { passFocusFromGoneControls } from './press-focus.ts'
 import { closeStatesOnReset } from './reset-states.ts'
 import type { SpecimenProps } from './specimen-state.ts'
@@ -13,7 +14,8 @@ import { keepPressedSummariesInPlace } from './summary-place.ts'
  * that holds a script element or an event-handler attribute. The rules the component adds are the host's, since the
  * markup cannot keep them: a press that takes its own control away hands the focus on ({@link passFocusFromGoneControls}),
  * a summary whose press folds an open section above it stays under the pointer ({@link keepPressedSummariesInPlace}),
- * and a form's reset closes the states its buttons opened in popovers ({@link closeStatesOnReset}).
+ * a form's reset closes the states its buttons opened in popovers ({@link closeStatesOnReset}), and Enter presses a
+ * hidden check box or radio as Space does, whatever its label draws ({@link pressHiddenBoxesOnEnter}).
  *
  * The registry of the specimen host calls it for each variant whose specimen is an `.html` file
  * ({@link specimenRegistrySource}), with the file's text, so that the host runs it as it runs a React specimen: in the
@@ -48,10 +50,13 @@ export function staticSpecimen(fragment: string): ComponentType<SpecimenProps> {
       const releaseSummaries = keepPressedSummariesInPlace(block)
       // A Restore brings back every item that its form's buttons took away
       const releaseResets = closeStatesOnReset(block)
+      // Enter presses a label drawn over a hidden check box or radio, as Space does
+      const releaseEnter = pressHiddenBoxesOnEnter(block)
       return (): void => {
         releaseFocus()
         releaseSummaries()
         releaseResets()
+        releaseEnter()
       }
     }, [])
     return (
