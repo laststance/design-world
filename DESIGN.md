@@ -1907,6 +1907,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   in by `scrollIntoView({ block: 'nearest' })`, which counts the 64px padding in every engine. The focus a key moves goes
   through `handFocus` ("A focus that a script hands on says whose it is"): after a press on an article, Firefox gave a
   plain `focus()` the press's lack of a ring. `tests/site/feed.spec.ts` holds the three in Chromium, Firefox and WebKit.
+  A row that snaps each tile to its start snaps the browser's own scroll to a focused tile back to where it was, which
+  left the ten-foot screen's tiles cut by 8px at a phone's width and by 37px in Firefox at a laptop's (#1114): a tile
+  that the keyboard brings in past the row's edge is scrolled to its own start, a snap position where it stands whole
+  (`revealTileInRow` of `specimens/ten-foot-ui/TouchScreen.tsx`; `tests/site/ten-foot-ui.spec.ts`).
   The scrollable tabs' row and column were two more such boxes (#1097): Firefox stopped on each before its first tab,
   and the keyboard walk passed them, since it judged a stop by its mark, its place and its cover, and Firefox's own ring
   round the box is a mark, the box lies in the window and its centre shows one of its tabs. So the walk
