@@ -35,6 +35,28 @@ async function holdTheIsland(page: Page): Promise<() => void> {
 }
 
 /**
+ * Waits until the router has swapped in the page of a path: the page's own mark of the page on screen (`data-page-path`,
+ * which `page-moves-line.ts` writes once the swap has ended), bounded by the test's limit alone. The swap of the Variants
+ * index's 635 tiles outran an `expect`'s 5 s on a loaded iPad runner (#1101), so no read waits for it by an `expect`.
+ *
+ * The tests of a move of the router call it before they read the page it brings.
+ *
+ * @param page - The browser's page.
+ * @param path - The path of the page the router brings.
+ *
+ * @example
+ * ```ts
+ * await swappedIn(page, '/variants')
+ * ```
+ */
+async function swappedIn(page: Page, path: string): Promise<void> {
+  await page.waitForFunction(
+    (expected) => document.documentElement.dataset.pagePath === expected,
+    path,
+  )
+}
+
+/**
  * Lists the ids of the tiles on screen, in the order they stand.
  *
  * @param page - The browser's page, on the Variants index.
@@ -156,6 +178,7 @@ test('a press on Trial once Back has put the entry’s address in the bar, befor
   await page.evaluate(() => {
     document.querySelector<HTMLAnchorElement>('a[href="/variants"]')?.click()
   })
+  await swappedIn(page, '/variants')
   await expect(page.locator('[data-variants-filters]')).toBeVisible()
   let letTheEntryCome = (): void => undefined
   const entryMayCome = new Promise<void>((resolve) => {
@@ -180,6 +203,7 @@ test('a press on Trial once Back has put the entry’s address in the bar, befor
   await page.getByRole('button', { name: /^Trial/u }).click()
   const whileTheEntryComes = new URL(page.url()).search
   letTheEntryCome()
+  await swappedIn(page, '/atlas/components/drawer')
   await expect(page.locator('[data-variants-filters]')).toHaveCount(0)
 
   // Assert
