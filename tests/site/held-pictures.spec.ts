@@ -800,3 +800,48 @@ test.describe('on a phone, the video', () => {
     })
   })
 })
+
+/** The With action cell of the toast's states, whose toast carries Undo beside its cross. */
+function toastWithAction(page: Page): Locator {
+  return page.locator('section.cell', {
+    has: page.getByRole('heading', { name: 'With action', exact: true }),
+  })
+}
+
+test.describe("the toast's Undo closes its toast as its note says, where it answered nothing (#1045)", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize(LAPTOP)
+  })
+
+  test('a press on Undo closes the toast and leaves Show again to bring it back', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'toast--states')
+    const cell = toastWithAction(page)
+
+    // Act
+    await cell.getByRole('button', { name: 'Undo' }).click()
+
+    // Assert
+    await expect(cell.locator('.ts')).toBeHidden()
+    await expect(cell.getByRole('button', { name: 'Show again' })).toBeVisible()
+  })
+
+  test('Enter on Undo closes the toast and hands the focus to Show again, which brings the toast back', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'toast--states')
+    const cell = toastWithAction(page)
+    await cell.getByRole('button', { name: 'Undo' }).focus()
+
+    // Act
+    await page.keyboard.press('Enter')
+    await expect(cell.getByRole('button', { name: 'Show again' })).toBeFocused()
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(cell.locator('.ts')).toBeVisible()
+  })
+})
