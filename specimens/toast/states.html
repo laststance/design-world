@@ -33,13 +33,20 @@
     <section class="cell">
       <h2 class="state">With action</h2>
       <p class="note">
-        One optional action, such as Undo, can sit before the close button.
+        One optional action, such as Undo, can sit before the close button. Undo
+        takes back the copied link and closes the toast, as the cross does.
       </p>
       <form class="fm">
         <div class="ts" role="status">
           <span class="ti ok" aria-hidden="true"></span
           ><span class="tx">Link copied</span
-          ><button type="button" class="ac">Undo</button
+          ><button
+            type="button"
+            class="ac"
+            popovertarget="ts-gone-action"
+            popovertargetaction="show"
+          >
+            Undo</button
           ><button
             type="button"
             class="x"
@@ -103,7 +110,13 @@
           <div class="ts" role="status">
             <span class="ti ok" aria-hidden="true"></span
             ><span class="tx">Link copied</span
-            ><button type="button" class="ac">Undo</button
+            ><button
+              type="button"
+              class="ac"
+              popovertarget="ts-gone-focus"
+              popovertargetaction="show"
+            >
+              Undo</button
             ><button
               type="button"
               class="x"
@@ -140,7 +153,13 @@
           <div class="ts" role="status">
             <span class="ti ok" aria-hidden="true"></span
             ><span class="tx">Link copied</span
-            ><button type="button" class="ac">Undo</button
+            ><button
+              type="button"
+              class="ac"
+              popovertarget="ts-gone-pressed"
+              popovertargetaction="show"
+            >
+              Undo</button
             ><button
               type="button"
               class="x"
