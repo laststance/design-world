@@ -640,14 +640,17 @@ test(
     await openAtTheEnd(page, '/exhibitions/five-ways-to-wait')
     const scrollAtTheEnd = await page.evaluate(() => scrollY)
     await pills.last().focus()
+    await expect.poll(seen).toBe(`${words.at(-1) ?? ''} whole`)
     const atTheEnd = await seen()
-    const scrollAfterTheFocus = await page.evaluate(() => scrollY)
+    // The browser may bring the pill to the page's scroll padding, 8px under the bar's foot, and no further
+    const isStillAtTheEnd =
+      scrollAtTheEnd - (await page.evaluate(() => scrollY)) <= 8
 
     // Assert
-    expect([walked, atTheEnd, scrollAfterTheFocus]).toEqual([
+    expect([walked, atTheEnd, isStillAtTheEnd]).toEqual([
       words.map((word) => `${word} whole`),
       `${words.at(-1) ?? ''} whole`,
-      scrollAtTheEnd,
+      true,
     ])
   },
 )
