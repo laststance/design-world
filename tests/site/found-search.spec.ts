@@ -611,7 +611,8 @@ test('the palette menu by keyboard: Enter opens it, the arrow keys move through 
   // The chosen row closes the menu, and Base UI gives the focus back to the button once the menu has gone
   await expect(trigger).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('menuitemradio', { name: 'Auto' })).toBeVisible()
+  // Escape is the menu's own too: it waits for the focus that the menu moves to its first row again
+  await expect(page.getByRole('menuitemradio', { name: 'Auto' })).toBeFocused()
   await page.keyboard.press('Escape')
 
   // Assert
