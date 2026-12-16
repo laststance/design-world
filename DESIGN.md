@@ -1917,8 +1917,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `tabindex="0"`, a stop its author made (Chromium and Firefox stop on such a box, and `-1` would leave its words out of
   the keys' reach).
   The check named fourteen more such boxes on its first run, rows of tabs and tiles, a dialog's body, a docs tree, a
-  grid's strip, lists and bars (#1102). Such a box still takes the focus from a press on its gap, and a key then draws
-  its ring, so a box keeps the style that draws that ring whole (inside its edge, clear of its fade's mask).
+  grid's strip, lists and bars (#1102). In Chromium and WebKit such a box still takes the focus from a press on its gap,
+  and a key then draws its ring, so a box keeps the style that draws that ring whole: inside its edge, clear of its
+  fade's mask, and on its window where a sticky heading would cover it.
 - **A card or a bar fixed over the specimen never covers a control that the keyboard reaches.** A floating card (the
   scheduler's suggestion, the bulk action bar) lies over the part of the window that scrolls, and a control that the Tab
   key brought into view under it stands in plain sight and covered. The controls that can come to its place keep room
