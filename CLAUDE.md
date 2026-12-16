@@ -1203,11 +1203,16 @@ no-preference`.
   a page's work is a count of what the page holds (`page-change-work.spec.ts`: the page tree's animations against the
   covers it draws), never a time of the runner's processor, nor a time in units of another time: `main` read 70.2 to
   164.8 parses of its markup across GitHub's runners, and the faulty build 142.6 to 252.9 (#752).
-- What a loaded runner does to a read after a move (#881, #887, #913): React writes a pointer's move (a continuous event,
-  `pointermove`, `pointerenter`) in a task of its scheduler after the move's event (a press, in the event itself), so a
-  read after a move waits for the page's answer with an `expect` that retries, never one `evaluate`
-  (`editing-specimens.spec.ts`, the colour picker; `found-colour-misc.spec.ts`, the keepsake card, which read the lean
-  of a finger's first touch in WebKit); a CSS transition is read on its own `CSSTransition` in the task that
+- What a loaded runner does to a read after a move (#881, #887, #913, #1053): React writes a pointer's move (a continuous
+  event, `pointermove`, `pointerenter`, a wheel, an event a spec dispatches) in a task of its scheduler after the move's
+  event (a press, in the event itself), so a read after a move waits for the page's answer: with an `expect` that
+  retries where the test knows the value (`editing-specimens.spec.ts`, the colour picker; `found-colour-misc.spec.ts`,
+  the keepsake card, which read the lean of a finger's first touch in WebKit), or with `pageHasAnswered` of
+  `tests/site/page-clock.ts` before one read where the value is kept to compare (a picture, a colour at rest and under
+  the pointer), which covers React's task and the one after it and no frame or timer. `pointer-move-reads.test.ts`
+  fails on a read right after a move with neither (#1081): it reads statements, so a call over several lines, a comment
+  or a `waitForTimeout()` between hides nothing, and a call of a function of the spec that may end on a move counts as
+  the move (the node graph's `dragLine`, #1053). A CSS transition is read on its own `CSSTransition` in the task that
   starts it, never by counting the frames after it (`page-tree.spec.ts`, the chevron: twenty frames drew none of its
   150 ms); and a test that leaves the Variants index by a tile opens a short list (`SHORT_LIST` of
   `variants-index.spec.ts`): Firefox's work to leave the page grows with the tiles it shows (its Reader View check, the
