@@ -34,7 +34,8 @@ interface ScrollingTabsProps {
 /**
  * A set of tabs whose list scrolls when its tabs do not fit, and keeps the focused tab in view. It is a Base UI tab
  * set: the arrow keys, Home and End move between the tabs (a disabled one is reached and says it is unavailable), and a Tab key press leaves the list
- * for the panel.
+ * for the panel. The list is one Tab stop, its chosen tab: the box that scrolls is none of its own (`DESIGN.md`, "A box
+ * of a specimen that scrolls is no Tab stop of its own").
  *
  * The scrollable tabs page draws one for each of its forms: the row that scrolls sideways, the column and the
  * centred row.
@@ -71,6 +72,9 @@ export function ScrollingTabs({
           revealFocusedTab(event, isVertical)
         }}
         style={isVertical ? undefined : SCROLL_HINT_STYLE}
+        // The list scrolls, and Firefox makes a box that scrolls a Tab stop of its own before the first tab: the list
+        // takes one stop, its chosen tab, and the focused tab still scrolls into view (#1097)
+        tabIndex={-1}
       >
         {tabs.map((tab) => (
           <Tabs.Tab

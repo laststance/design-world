@@ -1,7 +1,7 @@
 import { countWords } from '../../lib/count-words.ts'
 
 /** How many items one load adds to the list. */
-export const BATCH_SIZE = 8
+const BATCH_SIZE = 8
 
 /** How long a load takes, in milliseconds: the wait a real request would have. */
 export const LOAD_MS = 700
@@ -141,6 +141,60 @@ export function hasMore(state: ListState): boolean {
 }
 
 /**
+ * Counts the notes the next load brings: a batch, or the fewer that are left to load (#1099). The words at the list's
+ * end and the status line both take their count from here, so that one load never has two counts.
+ *
+ * The reducer calls it when a load starts, fails and ends, and the tail of `ListBody.tsx` while it draws the
+ * placeholder rows and the words under them.
+ *
+ * @param state - The list's state, before the load adds its notes.
+ * @returns How many notes the load adds: {@link BATCH_SIZE} at most, 0 when every match is on the page.
+ *
+ * @example
+ * ```ts
+ * nextLoadCount(initialListState()) // => 8
+ * nextLoadCount(listReducer(initialListState(), { type: 'query', query: '1' })) // => 5 (13 match, 8 are shown)
+ * ```
+ */
+export function nextLoadCount(state: ListState): number {
+  return Math.min(BATCH_SIZE, matchesOf(state.query).length - state.shown)
+}
+
+/**
+ * Says that a load is on its way and how many notes it brings, with the noun in the singular at one. The tail ends it
+ * with an ellipsis and the status line with a full stop.
+ *
+ * @param count - How many notes the load brings, from {@link nextLoadCount}.
+ * @returns The words, with no mark at their end.
+ *
+ * @example
+ * ```ts
+ * loadingWords(5) // => 'Loading 5 more items'
+ * loadingWords(1) // => 'Loading 1 more item'
+ * ```
+ */
+export function loadingWords(count: number): string {
+  return `Loading ${countWords(count, 'more item', 'more items')}`
+}
+
+/**
+ * Says that a load failed and how many notes it was to bring, with the noun in the singular at one: the tail's error
+ * and the status line say the same sentence.
+ *
+ * @param count - How many notes the load was to bring, from {@link nextLoadCount}.
+ * @returns The sentence.
+ *
+ * @example
+ * ```ts
+ * failedLoadSentence(5) // => 'The next 5 items did not load.'
+ * failedLoadSentence(1) // => 'The next 1 item did not load.'
+ * ```
+ */
+export function failedLoadSentence(count: number): string {
+  return `The next ${countWords(count, 'item', 'items')} did not load.`
+}
+
+/**
  * Names the list's state for the visible label: Empty, Loading, Error, End of results or Ready.
  *
  * @param state - The list's state.
@@ -230,6 +284,7 @@ export function initialListState(): ListState {
  * @returns The state after the load ends.
  */
 function settled(state: ListState): ListState {
+  const added = nextLoadCount(state)
   // A load the switch marked to fail leaves the list as it was and says so
   if (state.failNext) {
     return {
@@ -237,13 +292,12 @@ function settled(state: ListState): ListState {
       phase: 'error',
       source: null,
       failNext: false,
-      announcement: `The next ${BATCH_SIZE} items did not load.`,
+      announcement: failedLoadSentence(added),
     }
   }
   const matches = matchesOf(state.query)
   const total = matches.length
-  const shown = Math.min(state.shown + BATCH_SIZE, total)
-  const added = shown - state.shown
+  const shown = state.shown + added
   const tail = shown === total ? ' That is the end of the results.' : ''
   return {
     ...state,
@@ -297,7 +351,7 @@ export function listReducer(state: ListState, action: ListAction): ListState {
         ...state,
         phase: 'loading',
         source: action.source,
-        announcement: `Loading ${BATCH_SIZE} more items.`,
+        announcement: `${loadingWords(nextLoadCount(state))}.`,
       }
     case 'settle':
       // A timer that ends when nothing is loading changes nothing

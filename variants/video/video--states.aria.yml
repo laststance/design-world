@@ -1,7 +1,7 @@
 - main:
   - checkbox "Play"
   - text: Play
-  - paragraph: Check Play to turn the ring and the bar. If your device asks for less motion, they stay still.
+  - paragraph: Check Play to turn the ring. If your device asks for less motion, it stays still.
   - heading "Poster" [level=2]
   - button "Play"
   - text: Quarterly review 2:00

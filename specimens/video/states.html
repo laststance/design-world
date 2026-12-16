@@ -8,8 +8,8 @@
     ><input type="checkbox" id="sp-play" />Play</label
   >
   <p class="note">
-    Check Play to turn the ring and the bar. If your device asks for less
-    motion, they stay still.
+    Check Play to turn the ring. If your device asks for less motion, it stays
+    still.
   </p>
   <div class="grid">
     <section class="cell">
@@ -535,21 +535,8 @@
         transform: rotate(360deg);
       }
     }
-    @keyframes sp-bar {
-      from {
-        scale: 0 1;
-      }
-      to {
-        scale: 1 1;
-      }
-    }
     .sp:has(#sp-play:checked) .spin {
       animation: sp-spin 1s linear infinite;
-    }
-    .sp:has(#sp-play:checked) .live .fill {
-      width: 100%;
-      transform-origin: left;
-      animation: sp-bar 6s linear infinite;
     }
   }
 
@@ -613,9 +600,5 @@
     .badge
     .when-muted {
     visibility: visible;
-  }
-  /* A paused clip holds its bar where it stands */
-  .sp .player:has(#vd-paused:popover-open) .fill {
-    animation-play-state: paused;
   }
 </style>
