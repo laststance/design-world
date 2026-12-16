@@ -789,11 +789,12 @@ test.describe('the three toasts', () => {
     const toast = page.getByRole('button', { name: 'Close message' })
 
     // Act
+    // Each turn waits for the page's answer to the pointer, which React writes in a later task (#1061)
     await toast.hover()
-    await page.clock.fastForward(20_000)
+    await turnThePageClock(page, 20_000)
     const stillThere = await toast.isVisible()
     await page.mouse.move(5, 5)
-    await page.clock.fastForward(7000)
+    await turnThePageClock(page, 7000)
 
     // Assert
     expect(stillThere).toBe(true)
