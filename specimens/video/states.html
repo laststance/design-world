@@ -488,19 +488,17 @@
     flex: none;
   }
   /* A player too narrow for the row's words at full size sets its buttons in smaller words with less padding, still
-     44px tall, and its controls nearer its edges, so that the time and both buttons keep one row */
+     44px tall, so that the time and both buttons keep one row. Its controls keep their 12px from its edges: nearer, a
+     button's 10px corner would stand off the concentric corner of the player's 12px one */
   .sp .vid {
     container-type: inline-size;
   }
   @container (max-width: 19rem) {
-    .sp .ctrls {
-      padding: 12px 8px;
-    }
     .sp .row {
       gap: 6px;
     }
     .sp .row .btn {
-      padding: 0 12px;
+      padding: 0 10px;
       font-size: 0.875rem;
     }
   }
