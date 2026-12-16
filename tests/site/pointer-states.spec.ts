@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 /*
- * The pointer page's eight cursor zones invite the pointer, and two of them a drag ("grab", "resize"). `user-select:
+ * The pointer page's eight cursor zones invite the pointer, and two of them a drag ("Move", "Resize"). `user-select:
  * none` keeps Blink and Gecko from starting a selection in a zone, but not WebKit, which starts one unless the element
  * drags: a drag from a zone down past it selected "e pointer here On an edge that can be dragged to c…" in Safari (#1038).
  * `DESIGN.md`, "A part of a picture that invites a drag selects no words in any engine" (#1012), is the rule.
