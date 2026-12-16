@@ -30,8 +30,10 @@ Preconditions:
 
 ## Gotchas
 
-- A static specimen (`.html`) has no script: its controls are pictures of states, and a held-on copy of the focus
-  (`.is-focus`) is `inert`, so it is no Tab stop.
+- A static specimen (`.html`) runs no script of its own, and each control it draws works or is a picture. A
+  `<button popovertarget>` and the label of a check box or radio hidden with `.vh` answer a press, a tap, Space and
+  Enter (the host presses such a box on Enter as Space does, `specimens/hidden-box-enter.ts`). A picture takes no
+  focus: a held-on copy of the focus (`.is-focus`) is `inert`, so it is no Tab stop.
 - The page has no top bar, no "Skip to content" and no site navigation: a journey of the site's frame does not apply.
 - After a change of a specimen, `pnpm specimens:record` writes its stills and tree; the E2E lens and stills compare
   them. This skill proves behaviour, not the recorded files.

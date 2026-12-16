@@ -1,14 +1,15 @@
 /**
  * The release gate of `PR_CYCLE.md` (step 8): asks GitHub for the newest run of every workflow of `.github/workflows/`
  * (some runs judge what no pull request runs, so a version is where they are looked at; a workflow that the merge queue
- * tests counts by its run of the commit at `main`'s head, any other by its newest run on `main`; the daily run of E2E
- * counts on its own, and the newest runs of Page QA and of the link check must be 7 days old at most), for the open
- * issues (a version ships with none), and for the merged pull requests that each `fixedBy` of a version file must be,
- * and fails when one of them stops the tag, naming each. Given a version (`pnpm qa:release 3`), it also holds the
- * version's file `reviews/v3.json` to the gate: written, with no finding open, with every page of the version's round
- * among its `pages`, and with its round's commit and Page QA's newest run each standing for `main`'s head (the head is
- * that commit, or follows it with the version's record alone between them). It always ends by saying that
- * `pnpm verify` is outside what it sees.
+ * tests counts by its run of the commit at `main`'s head, any other by its newest run on `main`; E2E's whole run of the
+ * five projects counts on its own, the schedule's or a run by hand, a green one once its jobs say that each project ran
+ * and a red one whatever it ran, and the newest runs of Page QA and of the link check must be 7 days old at most), for
+ * the open issues (a version ships with none), and for the merged pull requests that each `fixedBy` of a version file
+ * must be, and fails when one of them stops the tag, naming each. Given a version (`pnpm qa:release 3`), it also holds
+ * the version's file `reviews/v3.json` to the gate: written, with no finding open, with every page of the version's
+ * round among its `pages`, and with its round's commit, Page QA's newest run and a green whole run of E2E each standing
+ * for `main`'s head (the head is that commit, or follows it with the version's record alone between them). It always
+ * ends by saying that `pnpm verify` is outside what it sees.
  *
  * `pnpm qa:release 3 --round` prints the pages of version 3's round instead, one to a line, for the round's planner:
  * the round's list is drawn from the catalog of the checkout and the sitemap of its local hosted build
@@ -23,7 +24,7 @@ import {
   reviewRecordProblems,
 } from '../lib/review-record.ts'
 
-import { runGitHubCli } from './github-cli.ts'
+import { askedOnce, runGitHubCli } from './github-cli.ts'
 import { hostedSitemapOf, planCatalogOf } from './page-plan.ts'
 import {
   fixesOf,
@@ -78,15 +79,17 @@ function gate(): void {
     console.log(roundPages.join('\n'))
     return
   }
+  // One state of GitHub for every check of this run: the round's check and the rows read the same runs
+  const gh = askedOnce(runGitHubCli)
   const problems = releaseProblems({
     recordProblems: reviewRecordProblems(process.cwd(), version),
-    roundProblems: versionRoundProblems(runGitHubCli, versionFile, roundPages),
+    roundProblems: versionRoundProblems(gh, versionFile, roundPages),
     fixProblems: unmergedFixProblems(
       fixesOf(records),
-      mergedPullRequestNumbers(runGitHubCli),
+      mergedPullRequestNumbers(gh),
     ),
-    workflows: requiredWorkflowProblems(runGitHubCli, new Date()),
-    issues: openIssues(runGitHubCli),
+    workflows: requiredWorkflowProblems(gh, new Date()),
+    issues: openIssues(gh),
   })
   console.log(gateReport(problems))
   process.exitCode = problems.length === 0 ? 0 : 1

@@ -496,7 +496,7 @@ test('PR_CYCLE.md asks every entry for at least ten English and ten Japanese des
   expect(hasTenOfEach).toBe(true)
 })
 
-test("PR_CYCLE.md says how many pages a version's round opens, on a local build, and on which commit it, Page QA's run and pnpm verify stand, with the record's merge alone between the round and the tag, so that no version is tagged on a state its round did not see (#510)", () => {
+test("PR_CYCLE.md says how many pages a version's round opens, on a local build, and on which commit it, Page QA's run, E2E's whole run and pnpm verify stand, with the record's merge alone between the round and the tag, so that no version is tagged on a state its round did not see (#510)", () => {
   // Arrange
   const step8 = sectionOf(
     readFileSync('PR_CYCLE.md', 'utf8'),
@@ -521,7 +521,7 @@ test("PR_CYCLE.md says how many pages a version's round opens, on a local build,
     "Merge every fix first and look once, on the last one's commit, which becomes the round's commit",
     "Page QA's run (\"Page QA\", below) is the workflow started by hand once the round's last fix has merged (`gh workflow run page-qa.yml`), so that it stands on the round's commit.",
     "`pnpm verify` runs whole on the commit the tag stands on, after the record's merge",
-    "`pnpm qa:release <N>` fails when `main`'s head does not follow the round's commit, or the commit of Page QA's newest run, with the version's record alone between them.",
+    "`pnpm qa:release <N>` fails when `main`'s head does not follow the round's commit, the commit of Page QA's newest run, or the commit of E2E's whole run that counts when it is green, with the version's record alone between them",
   ].filter((words) => !step8.includes(words))
 
   // Assert
