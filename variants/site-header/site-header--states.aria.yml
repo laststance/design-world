@@ -52,7 +52,7 @@
         - link "Sign in":
           - /url: "#sp-top"
   - heading "Link hover and focus (held on)" [level=2]
-  - paragraph: Invoices is hovered, Tasks has focus. Hover adds a fill and an underline; focus adds a ring.
+  - paragraph: Invoices is hovered, Projects has focus. Hover adds a fill and an underline; focus adds a ring.
   - link "Tallybox":
     - /url: "#sp-top"
   - navigation "Main, held on":
@@ -102,7 +102,7 @@
   - paragraph: Invoice 1041 · Paid
   - paragraph: Invoice 1042 · Due soon
   - heading "Sticky" [level=2]
-  - paragraph: "Scroll this preview: the strip stays at the top. Its scroll padding keeps a focused row clear of it."
+  - paragraph: "Scroll this preview: the strip stays at the top, and the rows pass under it."
   - region "Page preview, scroll to test the sticky bar":
     - link "Tallybox":
       - /url: "#sp-top"

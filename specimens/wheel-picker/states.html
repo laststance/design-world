@@ -197,6 +197,7 @@
         <div class="cw">
           <span class="lab">Held on</span>
           <div
+            inert
             class="col sm"
             role="radiogroup"
             aria-label="Reminder, hover held on"
@@ -216,7 +217,7 @@
                     name="h2"
                     checked
                   />10 min</label
-                ><label inert class="r is-hover"
+                ><label class="r is-hover"
                   ><input type="radio" name="h2" />15 min</label
                 >
               </div>
@@ -294,7 +295,12 @@
       <div class="pair">
         <div class="cw">
           <span class="lab">Pressed</span>
-          <div class="col sm" role="radiogroup" aria-label="Reminder, pressed">
+          <div
+            inert
+            class="col sm"
+            role="radiogroup"
+            aria-label="Reminder, pressed"
+          >
             <div class="win">
               <div class="list">
                 <label class="r"
@@ -310,7 +316,7 @@
                     name="pr"
                     checked
                   />10 min</label
-                ><label inert class="r is-pressed"
+                ><label class="r is-pressed"
                   ><input type="radio" name="pr" />15 min</label
                 >
               </div>

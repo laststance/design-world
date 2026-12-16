@@ -1,6 +1,6 @@
 - main:
   - heading "Overflow fold" [level=1]
-  - paragraph: The menu bar's panel buttons fold into one more button. Hover, press or focus it to fan them out. The state pill stays in view.
+  - paragraph: The menu bar's panel buttons fold into one more button. Hover or press it, or Enter or Space on it, to fan them out. The state pill stays in view.
   - region "A screen with a menu bar along its top":
     - paragraph: Step 3 of 8 · Renaming invoices
     - button "More controls."
@@ -26,7 +26,7 @@
         - paragraph: The three panel buttons fold into one "more" button. A small coloured dot on it marks each panel that is open (here Steps and Log).
       - listitem:
         - heading "Fanned out" [level=3]
-        - paragraph: Hovering, pressing or focusing the "more" button fans the three buttons out in a capsule, under it where the bar is narrow and to its left where the bar is wide. Escape folds them back.
+        - paragraph: Hovering or pressing the "more" button, or Enter or Space on it, fans the three buttons out in a capsule, under it where the bar is narrow and to its left where the bar is wide. Escape folds them back.
       - listitem:
         - heading "Playing" [level=3]
         - paragraph: The state pill stays outside the fold and says "Playing"; the whole pill is the stop.

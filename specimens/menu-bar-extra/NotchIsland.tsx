@@ -42,9 +42,9 @@ const STATES: readonly DeskState[] = [
     phases: ['idle'],
   },
   {
-    id: 'hover-focus',
-    name: 'Hover and focus',
-    text: 'The island opens below the bar with the words, labelled buttons and a larger stop. It closes when the pointer or the keyboard leaves, and on Escape.',
+    id: 'open',
+    name: 'Open',
+    text: 'A hover, a press, or Enter or Space on the capsule opens the island below the bar with the words, labelled buttons and a larger stop. It closes when the pointer or the keyboard leaves, and on Escape.',
     phases: ['playing'],
     isHeld: true,
     roomClass: 'pb-48',
@@ -166,7 +166,7 @@ function Island({ bar }: { readonly bar: BarControls }): ReactElement {
 
 /**
  * Menu bar extra as a notch island: the bar gives its right end back to the screen and keeps only a small black capsule
- * with the macro's state and the stop. Hovering, pressing or focusing the capsule opens it below the bar with the state
+ * with the macro's state and the stop. Hovering or pressing the capsule (Enter or Space on the keyboard) opens it below the bar with the state
  * in words and every control named; a made-up screen above it shows the bar, and a switch puts the macro in any phase.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `menu-bar-extra--notch-island`.
@@ -183,7 +183,7 @@ export default function NotchIsland(): ReactElement {
     <AppScreen>
       <Desk
         heading="Notch island"
-        intro="At its far right, the menu bar shrinks into a capsule with a mark and the stop. Hover, press or focus it to open the words and the labelled controls."
+        intro="At its far right, the menu bar shrinks into a capsule with a mark and the stop. Hover or press it, or Enter or Space on it, to open the words and the labelled controls."
         states={STATES}
       >
         {(bar) => <Island bar={bar} />}

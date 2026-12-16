@@ -13,6 +13,14 @@ import {
   SAMPLE_RESULTS_CLASS,
   SAMPLE_STRIP_CLASS,
 } from './expanding-class-names.ts'
+import { initialExpanding } from './expanding-model.ts'
+import { matchPages } from './search-model.ts'
+
+/**
+ * The letters the still of typing holds: the ones the open field starts with, so that the still lists what the live
+ * field lists for them (#1014: it held "se" over one match where the field lists two).
+ */
+const TYPED_IN_THE_STILL = initialExpanding(true).query
 
 /** The states of the header that a reader reaches only by acting, each held still and named. */
 const NAMED_STATES: readonly NamedState[] = [
@@ -56,11 +64,15 @@ const NAMED_STATES: readonly NamedState[] = [
         <div className={SAMPLE_STRIP_CLASS}>
           <span className={SAMPLE_BAR_CLASS}>
             <UiIcon className={BAR_ICON_CLASS} name="search" />
-            se
+            {TYPED_IN_THE_STILL}
             <span className={SAMPLE_CARET_CLASS} />
           </span>
         </div>
-        <div className={SAMPLE_RESULTS_CLASS}>Seed storage</div>
+        <div className={SAMPLE_RESULTS_CLASS}>
+          {matchPages(TYPED_IN_THE_STILL).map((page) => (
+            <div key={page.id}>{page.title}</div>
+          ))}
+        </div>
       </div>
     ),
   },
