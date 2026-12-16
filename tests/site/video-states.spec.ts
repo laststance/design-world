@@ -237,13 +237,13 @@ test("with Play checked the live player's bar stands where its time is, 0:48 of 
   const bar = await player.evaluate(readBar)
 
   // Assert
-  await expect(page.locator('main > .note').first()).toHaveText(
-    'Check Play to turn the ring. If your device asks for less motion, it stays still.',
-  )
   await expect(player.locator('.time')).toHaveText('0:48 of 2:00')
   expect(bar.runningOnFill).toBe(0)
   expect(bar.share).toBeCloseTo(0.4, 2)
   expect(bar.runningOnRing).toBe(1)
+  await expect(page.locator('main > .note').first()).toHaveText(
+    'Check Play to turn the ring. If your device asks for less motion, it stays still.',
+  )
 })
 
 test('for a reader who asks for less motion, Play checked turns nothing, and the bar stands where its time is (#1100)', async ({
