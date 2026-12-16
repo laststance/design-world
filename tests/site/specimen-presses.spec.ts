@@ -1,8 +1,14 @@
+import { existsSync, readFileSync } from 'node:fs'
+
 import { expect, test } from '@playwright/test'
 import type { Frame, Page } from '@playwright/test'
 
 import { builtAddresses, pagesDealtOut, withOpenStates } from './built-pages.ts'
-import { readPressStates, stageSurface } from './specimen-press-states.ts'
+import {
+  readArrivalPresses,
+  readInTurnPresses,
+  stageSurface,
+} from './specimen-press-states.ts'
 import { pageSurface, readPresses } from './specimen-presses.ts'
 import type { PressState } from './specimen-presses.ts'
 
@@ -46,6 +52,65 @@ const PAGES_PER_TEST = 5
 /** The time a test that opens a part of the specimens allows for each page: its load and its presses (a page of forty controls takes 20s). */
 const MS_PER_PAGE = 40_000
 
+/** The roles of a recorded accessibility tree that the sweep presses: its links, its buttons and its fields. */
+const PRESSED_ROLE =
+  /^\s*- (?:button|checkbox|combobox|link|menuitem|menuitemcheckbox|menuitemradio|option|radio|searchbox|slider|spinbutton|switch|tab|textbox|treeitem)\b/gmu
+
+/**
+ * Counts the controls of a specimen page as its recorded accessibility tree lists them
+ * (`variants/<entry>/<variant>.aria.yml`, which `pnpm specimens:record` writes), the measure of what its presses cost:
+ * the tea shelf lists 58 and its reads took 83 s in WebKit on the development machine, a page that lists 5 took 3 s
+ * (#1061).
+ *
+ * {@link heaviestFirst} calls it for each specimen page as the file is read.
+ *
+ * @param address - A specimen page, or its open state (`?state=open`), which is counted as the page at rest.
+ * @returns How many controls the tree lists; 0 for a variant whose tree is not recorded yet.
+ *
+ * @example
+ * ```ts
+ * controlsInTreeOf('/specimens/choice-overload--tea-shelf') // => 58
+ * ```
+ */
+function controlsInTreeOf(address: string): number {
+  const variant = address.replace(/^\/specimens\//u, '').replace(/\?.*$/u, '')
+  const tree = new URL(
+    `../../variants/${variant.slice(0, variant.indexOf('--'))}/${variant}.aria.yml`,
+    import.meta.url,
+  )
+  // A variant whose tree is not recorded yet has nothing to count, and is dealt among the lightest
+  if (!existsSync(tree)) {
+    return 0
+  }
+  return readFileSync(tree, 'utf8').match(PRESSED_ROLE)?.length ?? 0
+}
+
+/**
+ * Orders the specimen pages by the controls they hold, the most first, so that {@link pagesDealtOut} gives each part one
+ * of the heaviest pages at the most. Dealt in the order of their names, two heavy pages stood in one part (the tabbed
+ * table and the rule editor, 97 s of a finger's reads on the development machine) and three parts took 132 to 162 s of
+ * their 200 s in WebKit on CI (#1061).
+ *
+ * The two sweeps of this file call it once each, as the file is read.
+ *
+ * @param addresses - The specimen pages, in the build's order.
+ * @returns The same pages, the most controls first, pages of as many controls in the build's order.
+ *
+ * @example
+ * ```ts
+ * heaviestFirst(['/specimens/badge--dot', '/specimens/choice-overload--tea-shelf'])
+ * // => ['/specimens/choice-overload--tea-shelf', '/specimens/badge--dot']
+ * ```
+ */
+function heaviestFirst(addresses: readonly string[]): string[] {
+  const controls = new Map(
+    addresses.map((address) => [address, controlsInTreeOf(address)]),
+  )
+  return addresses.toSorted(
+    (first, second) => (controls.get(second) ?? 0) - (controls.get(first) ?? 0),
+  )
+}
+
 /** The window of a laptop, in px. */
 const LAPTOP_WINDOW = { width: 1280, height: 720 }
 
@@ -55,11 +120,15 @@ const PHONE_WINDOW = { width: 390, height: 844 }
 // A mouse in a laptop's window
 test.describe('with a mouse in a laptop window', () => {
   test.use({ viewport: LAPTOP_WINDOW })
-  // One test for each part of the specimens, so that the parts run side by side
-  for (const part of pagesDealtOut(SPECIMEN_PAGES, PAGES_PER_TEST)) {
-    // protects=a press by a mouse leaves the pressed link or control, the window and the point of the press where they were, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the pointer, or a control that its press takes away leaves the focus on the page body, on arrival, in turn or in the stage; no_claim=a press by a key, and a press with the page at its very top
+  // Two tests for each part of the specimens, the reads on arrival and in the stage and the walk in turn, so that the
+  // parts run side by side and none runs near its time
+  for (const part of pagesDealtOut(
+    heaviestFirst(SPECIMEN_PAGES),
+    PAGES_PER_TEST,
+  )) {
+    // protects=a press by a mouse leaves the pressed link or control, the window and the point of the press where they were, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the pointer, or a control that its press takes away leaves the focus on the page body, on arrival or in the stage; no_claim=a press by a key, a press with the page at its very top, and the walk in turn, which the test after it reads
     test(
-      `no press by a mouse throws a link, a control or the window from under the pointer, or drops the focus to the page body, in any state of a specimen, at 1280 px (${part.name})`,
+      `no press by a mouse throws a link, a control or the window from under the pointer, or drops the focus to the page body, on a specimen's arrival or in its entry's stage, at 1280 px (${part.name})`,
       { tag: '@desktop' },
       async ({ page }) => {
         // Arrange
@@ -68,7 +137,29 @@ test.describe('with a mouse in a laptop window', () => {
 
         // Act
         for (const address of part.addresses) {
-          found.push(...(await readPressStates(page, address, 'mouse')))
+          found.push(...(await readArrivalPresses(page, address, 'mouse')))
+        }
+
+        // Assert
+        expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
+        // The full list is kept with the run, since an assertion's own message is cut short
+        await test.info().attach('problems', { body: found.join('\n') })
+        expect(found).toEqual([])
+      },
+    )
+
+    // protects=a press by a mouse on a specimen that the presses before it changed leaves the pressed control, the window and the point of the press where they were, and a control that takes itself away hands the focus on; fails_when=a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the pointer, or a control that its press takes away leaves the focus on the page body, in turn; no_claim=a press by a key, a press with the page at its very top, and the presses on arrival and in the stage, which the test before it reads
+    test(
+      `no press by a mouse throws a control or the window from under the pointer, or drops the focus to the page body, when a specimen's controls are pressed in turn, at 1280 px (${part.name})`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        test.setTimeout(part.addresses.length * MS_PER_PAGE)
+        const found: string[] = []
+
+        // Act
+        for (const address of part.addresses) {
+          found.push(...(await readInTurnPresses(page, address, 'mouse')))
         }
 
         // Assert
@@ -84,11 +175,15 @@ test.describe('with a mouse in a laptop window', () => {
 // A finger in a phone's window: the touch screen gives the 44px targets and the phone's layout
 test.describe('with a finger in a phone window', () => {
   test.use({ viewport: PHONE_WINDOW, hasTouch: true, isMobile: true })
-  // One test for each part of the specimens, so that the parts run side by side
-  for (const part of pagesDealtOut(SPECIMEN_PAGES, PAGES_PER_TEST)) {
-    // protects=a tap by a finger leaves the pressed link or control, the window and the point of the press where they were, in the phone's layout, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the finger, or a control that its tap takes away leaves the focus on the page body, on arrival, in turn or in the stage; no_claim=a press by a key, and a press with the page at its very top
+  // Two tests for each part of the specimens, the reads on arrival and in the stage and the walk in turn, so that the
+  // parts run side by side and none runs near its time
+  for (const part of pagesDealtOut(
+    heaviestFirst(SPECIMEN_PAGES),
+    PAGES_PER_TEST,
+  )) {
+    // protects=a tap by a finger leaves the pressed link or control, the window and the point of the press where they were, in the phone's layout, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the finger, or a control that its tap takes away leaves the focus on the page body, on arrival or in the stage; no_claim=a press by a key, a press with the page at its very top, and the walk in turn, which the test after it reads
     test(
-      `no tap by a finger throws a link, a control or the window from under the finger, or drops the focus to the page body, in any state of a specimen, at 390 px (${part.name})`,
+      `no tap by a finger throws a link, a control or the window from under the finger, or drops the focus to the page body, on a specimen's arrival or in its entry's stage, at 390 px (${part.name})`,
       { tag: '@desktop' },
       async ({ page }) => {
         // Arrange
@@ -97,7 +192,29 @@ test.describe('with a finger in a phone window', () => {
 
         // Act
         for (const address of part.addresses) {
-          found.push(...(await readPressStates(page, address, 'finger')))
+          found.push(...(await readArrivalPresses(page, address, 'finger')))
+        }
+
+        // Assert
+        expect(SPECIMEN_PAGES.length).toBeGreaterThan(300)
+        // The full list is kept with the run, since an assertion's own message is cut short
+        await test.info().attach('problems', { body: found.join('\n') })
+        expect(found).toEqual([])
+      },
+    )
+
+    // protects=a tap by a finger on a specimen that the taps before it changed leaves the pressed control, the window and the point of the press where they were, in the phone's layout, and a control that takes itself away hands the focus on; fails_when=a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the finger, or a control that its tap takes away leaves the focus on the page body, in turn; no_claim=a press by a key, a press with the page at its very top, and the taps on arrival and in the stage, which the test before it reads
+    test(
+      `no tap by a finger throws a control or the window from under the finger, or drops the focus to the page body, when a specimen's controls are tapped in turn, at 390 px (${part.name})`,
+      { tag: '@desktop' },
+      async ({ page }) => {
+        // Arrange
+        test.setTimeout(part.addresses.length * MS_PER_PAGE)
+        const found: string[] = []
+
+        // Act
+        for (const address of part.addresses) {
+          found.push(...(await readInTurnPresses(page, address, 'finger')))
         }
 
         // Assert

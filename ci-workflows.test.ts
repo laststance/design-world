@@ -3317,6 +3317,9 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'specimen-numerals.spec.ts': ['@desktop', '@chromium'],
     'specimen-opening.spec.ts': ['@desktop', '@chromium', '@chromium'],
     'specimen-presses.spec.ts': [
+      // The two sweeps, each part read on arrival and in the stage, and in turn, in tests of their own (#1061)
+      '@desktop',
+      '@desktop',
       '@desktop',
       '@desktop',
       '@chromium',
