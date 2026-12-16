@@ -225,7 +225,10 @@ pnpm format:check
 
 Also run the end-to-end specs you touched, in Chromium, and once in Firefox and WebKit for a new operable specimen. Run
 them on a port of your own: copy `playwright.config.ts` to an untracked `playwright.local-<port>.config.ts`, and never
-commit that file. The full matrix runs in CI, not on your machine.
+commit that file. A pull request's CI runs the Chromium project alone, and the five projects run whole only in the
+daily run of E2E, so a change to a spec or a helper of `tests/site/` runs on GitHub's runners before it merges, through
+a `diag/` branch, in every project its tests belong to and as often as its claim needs (`CLAUDE.md`, "Testing", #1061):
+a proof in one project says nothing of another.
 
 Several agents often share one machine. A local Playwright run therefore takes a small fixed number of workers
 (`--workers=2`), never every core. A local timeout under load is no proof of a fault: run that test once more with

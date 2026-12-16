@@ -75,7 +75,9 @@ export async function holdThePageClock(page: Page): Promise<void> {
 
 /**
  * Turns the page's clock on by a time, on the dot, once the page has answered the test's last action: each timer due
- * in the turn fires at its own time, and a timer that the page arms during the turn fires in a later one.
+ * in the turn fires at its own time. The clock gives the page one task after each timer it fires, so a timer that the
+ * page arms in an effect of a step fires in the same turn only when another timer falls due after it in the turn (a
+ * frame's 16 ms, a loop's interval): a test reads each step before it turns on.
  *
  * It is the turn a test reads a step of: a held clock moved by each delay of a loop (the reconnect overlay's
  * Connecting and Disconnected), or 9 s after the pointer left a message. A walk of many short turns pays a trip to the
@@ -107,10 +109,11 @@ export async function turnThePageClock(
  * The page clock fires a timer, gives the page one task, and moves on to its next timer: an effect that React runs a
  * task after its step arms the next timer only after the clock has moved past, so a single run of the clock fires the
  * first step and none after it. A walk of short turns let the page answer between them, at a trip and a call for each:
- * a walk of 150 turns had made 122 when the test's 30 s ran out on an iPhone's engine on a runner, each turn's trip and call some 200 ms (#1061). Here a timer
- * of the walk's own beats every {@link WALK_BEAT_MS} ms of the page's clock, so the page answers within every beat and
- * the chain runs on in the one call: each step comes at most a beat after its own time. The beat ends itself at the
- * walk's end. A test that reads a step at its exact millisecond turns with {@link turnThePageClock}.
+ * a walk of 150 turns had made 122 when the test's 30 s ran out on an iPhone's engine on a runner, each turn's trip and
+ * call some 200 ms (#1061). Here a timer of the walk's own beats every {@link WALK_BEAT_MS} ms of the page's clock, so
+ * the page answers within every beat and the chain runs on in the one call: each step comes a beat or two after its own
+ * time, as its effect runs one task or two after it. The beat ends itself at the walk's end. A test that reads a step
+ * at its exact millisecond turns with {@link turnThePageClock}.
  *
  * @param page - The page, whose clock the test installed: held by {@link holdThePageClock}, or running.
  * @param milliseconds - How far to run the clock.
