@@ -3,7 +3,11 @@ import type { Locator, Page } from '@playwright/test'
 
 import { holdFilePickers } from './file-pickers.ts'
 import { measureHitAreas } from './hit-area.ts'
-import { pageHasAnswered } from './page-clock.ts'
+import {
+  holdThePageClock,
+  pageHasAnswered,
+  turnThePageClock,
+} from './page-clock.ts'
 
 /** The pages of the five specimens of this file, which the tests open on their own. */
 const PAGES = {
@@ -539,7 +543,11 @@ test.describe('the image well, Profile picture', () => {
     page,
   }) => {
     // Arrange
+    // The well reads a file for at least the 400 ms of a timer of the page, which the test holds and turns: an expect
+    // that retries on the wall's clock can miss a state that short on a loaded runner (#1081)
+    await page.clock.install()
     await openSpecimen(page, PAGES.well)
+    await holdThePageClock(page)
     const well = page.getByRole('group').filter({
       has: page.locator('input[type="file"]'),
     })
@@ -553,6 +561,7 @@ test.describe('the image well, Profile picture', () => {
     await dropOnWell(page)
     await expect(well).toHaveAttribute('data-loading', '')
     await expect(well).toContainText('Reading the file')
+    await turnThePageClock(page, 400)
     await expect(
       page.getByText(/^Dropped: drop\.png, 160 by 120 px, \d+ KB$/u),
     ).toBeVisible()
