@@ -67,20 +67,15 @@ export const SAMPLE_QUIET_OFF_CLASS =
   'inline-flex h-10 shrink-0 items-center justify-center rounded-md border border-white/10 px-3 text-sm font-medium text-neutral-400'
 
 /**
- * The bar: it floats at the bottom centre of the window, over the end of the page, which keeps room for it. It rises in
- * and fades in (`starting:`), and sinks out and fades out while it leaves (`data-leaving`, which {@link useBarExit} sets), both
- * over the same 150 ms and only when motion is allowed. Its corner (15 px) is its actions' (6 px) plus the 9 px between their
- * edges, so that the two are concentric.
+ * The bar of the parcel list and of the floating bar: it floats at the bottom centre of the window, over the end of the
+ * page, which keeps room for it, with each part at the foot of its row (`items-end`). The bar stands on the window's
+ * foot and grows upward, so a row that grows (a question whose note takes a second line) moves no control: the answers
+ * stand where the actions stood and the cross where it stood (#1079, #1111). It rises in and fades in (`starting:`), and
+ * sinks out and fades out while it leaves (`data-leaving`, which {@link useBarExit} sets), both over the same 150 ms and
+ * only when motion is allowed. Its corner (15 px) is its actions' (6 px) plus the 9 px between their edges, so that the
+ * two are concentric.
  */
 export const BAR_CLASS =
-  'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-center gap-2 rounded-[15px] border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0 data-leaving:translate-y-2 data-leaving:opacity-0'
-
-/**
- * The floating bar: {@link BAR_CLASS}'s ground, place and motion, with each part at the foot of its row (`items-end`).
- * The bar stands on the window's foot and grows upward, so a row that grows (a question whose note takes a second
- * line) moves no control: the cross stays where it stood (#1079).
- */
-export const FLOATING_BAR_CLASS =
   'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-end gap-2 rounded-[15px] border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0 data-leaving:translate-y-2 data-leaving:opacity-0'
 
 /**
@@ -95,8 +90,8 @@ export const FLOATING_BAR_CLASS =
 export const FLOATING_BAR_WORDS_CLASS =
   'mr-auto flex min-h-10 min-w-0 flex-col justify-center any-pointer-coarse:min-h-11 max-[30rem]:-order-2 max-[30rem]:basis-[calc(100%-3.25rem)] min-[30rem]:basis-0 min-[30rem]:grow'
 
-/** The sentence under Delete's question in the floating bar: what the delete will do. */
-export const FLOATING_BAR_NOTE_CLASS = 'text-xs text-neutral-300'
+/** The sentence under Delete's question in the words of a bar, the floating bar's or the parcel list's: what the delete will do. */
+export const BAR_QUESTION_NOTE_CLASS = 'text-xs text-neutral-300'
 
 /**
  * The floating bar's two cells of actions ({@link PAIRED_CELL_CLASS}): parts of the bar's own row from 30rem, and
@@ -106,12 +101,14 @@ export const FLOATING_BAR_ACTIONS_CLASS =
   'contents max-[30rem]:grid max-[30rem]:basis-full max-[30rem]:grid-cols-2 max-[30rem]:gap-2'
 
 /**
- * A cell where an action and the answer that takes its place while Delete asks share one grid area: Copy to… with the
- * Delete that confirms, and Delete with the count in the verb with Cancel. The cell is as wide as the wider of its two,
+ * A cell where an action and the answer that takes its place while Delete asks share one grid area: Copy to… (Move in
+ * the parcel list) with the Delete that confirms, and Delete with Cancel. The cell is as wide as the wider of its two,
  * each fills it, and the one not shown is `invisible`, so that it keeps its room and takes no focus and no press.
  * "Cancel" is narrower than "Delete 3 packs": drawn as wide as its words, it left the left part of where Delete stood
  * to "Delete 3", and a second press there deleted the packs, in the floating bar (#1079) and in the toolbar swap, the
- * smart select and the sticky header (#1104).
+ * smart select and the sticky header (#1104); the parcel list and the inspector drew their answers after the question's
+ * words, where a second press where Delete stood answered nothing or confirmed (#1111). The inspector's heading pairs
+ * its lines with the question's the same way.
  */
 export const PAIRED_CELL_CLASS = 'grid *:col-start-1 *:row-start-1'
 
@@ -148,18 +145,34 @@ export const DANGER_ACTION_CLASS = `${ACTION_BASE_CLASS} border-rose-400/60`
  * What the parcel list's bar adds on a phone (below 30rem), where its count and its four actions do not fit one line:
  * the count takes the first line alone, and the four actions share the second, growing to fill it with 8px on each side
  * of their words. Wrapped where it fell, the bar left Clear alone on a second line under Archive, Move and Delete, or
- * Delete and Clear under the rest in the phone's stage (#580).
+ * Delete and Clear under the rest in the phone's stage (#580). Move and Delete grow as the cells they share with their
+ * answers ({@link PARCEL_CELL_CLASS}).
  */
 const PHONE_BAR_ACTION_CLASS = 'max-[30rem]:grow max-[30rem]:px-2'
 
-/** The count of the parcel list's bar: alone on the bar's first line on a phone ({@link PHONE_BAR_ACTION_CLASS}). */
-export const PARCEL_COUNT_CLASS = `${COUNT_CLASS} max-[30rem]:basis-full`
+/**
+ * The words of the parcel list's bar, the count or Delete's question over its note: on a phone alone on the bar's first
+ * line ({@link PHONE_BAR_ACTION_CLASS}), and from 30rem in the room the actions leave, in a block of a control's height
+ * (40 px, 44 on a touch screen) whose words stand at its middle, so that a note that takes a second line grows the bar
+ * upward and moves no action (#1111).
+ */
+export const PARCEL_WORDS_CLASS =
+  'flex min-w-0 flex-col justify-center max-[30rem]:basis-full min-[30rem]:min-h-10 min-[30rem]:basis-0 min-[30rem]:grow min-[30rem]:any-pointer-coarse:min-h-11'
 
-/** An action of the parcel list's bar: {@link ACTION_CLASS}, sharing the bar's second line on a phone. */
+/** Archive and Clear in the parcel list's bar: {@link ACTION_CLASS}, sharing the bar's second line on a phone. */
 export const PARCEL_ACTION_CLASS = `${ACTION_CLASS} ${PHONE_BAR_ACTION_CLASS}`
 
-/** The parcel list's Delete: {@link DANGER_ACTION_CLASS}, sharing the bar's second line on a phone. */
-export const PARCEL_DANGER_ACTION_CLASS = `${DANGER_ACTION_CLASS} ${PHONE_BAR_ACTION_CLASS}`
+/**
+ * A cell of the parcel list's bar where an action and its answer share one place ({@link PAIRED_CELL_CLASS}): Move with
+ * the Delete that confirms, and Delete with Cancel. It grows on a phone as Archive and Clear do.
+ */
+export const PARCEL_CELL_CLASS = `${PAIRED_CELL_CLASS} max-[30rem]:grow`
+
+/** Move or Cancel in a cell of the parcel list's bar: {@link ACTION_CLASS}, with 8px on each side of its words on a phone. */
+export const PARCEL_CELL_ACTION_CLASS = `${ACTION_CLASS} max-[30rem]:px-2`
+
+/** Delete, or the Delete that confirms, in a cell of the parcel list's bar: {@link DANGER_ACTION_CLASS}, with 8px on each side of its words on a phone. */
+export const PARCEL_CELL_DANGER_ACTION_CLASS = `${DANGER_ACTION_CLASS} max-[30rem]:px-2`
 
 /** The pinned look of an action in each state the pointer and the keyboard make, for the samples of the state key. */
 export const PINNED_ACTION_CLASS = {
@@ -176,7 +189,7 @@ export const PINNED_ACTION_CLASS = {
 export const SAMPLE_ACTION_CLASS =
   'inline-flex h-10 shrink-0 items-center justify-center rounded-md border px-3 text-sm font-medium'
 
-/** The sentence in the bar that says why an action is off, or what is asked. */
+/** A sentence on a line of its own in a bar: why Move is off in the parcel list's bar, or a note in a sample of a key. */
 export const BAR_NOTE_CLASS = 'basis-full text-xs text-neutral-300'
 
 /** The sentence above the table that says what the last move did. */

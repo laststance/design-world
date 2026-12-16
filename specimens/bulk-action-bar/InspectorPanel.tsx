@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { COUNT_CLASS } from './class-names.ts'
+import { COUNT_CLASS, PAIRED_CELL_CLASS } from './class-names.ts'
 import {
   PACK_INSPECTOR_CLASS,
   PACK_META_CLASS,
@@ -10,7 +10,12 @@ import {
 import { CrossIcon } from './pack-icons.tsx'
 import { LINK_LABELS, packsIn, selectedPacks, SOURCES } from './pack-model.ts'
 import type { PackState } from './pack-model.ts'
-import { ClearButton, SelectionActions, sourceLabel } from './PackParts.tsx'
+import {
+  ClearButton,
+  deleteWordsOf,
+  SelectionActions,
+  sourceLabel,
+} from './PackParts.tsx'
 import type { PackDispatch } from './PackParts.tsx'
 
 /** What {@link InspectorPanel} draws. */
@@ -44,6 +49,11 @@ function shelvesSentence(state: PackState): string {
  * it out of the selection, and holds the actions, with a note of the locked packs that Delete will skip. Below 768 px
  * it is a sheet at the foot of the window, so that a tap on a pack shows its result where the finger is.
  *
+ * While Delete asks, its question and what it will do take the place of the panel's two first lines, each line sharing
+ * a cell with the line it replaces ({@link PAIRED_CELL_CLASS}), and its answers the actions' places, Cancel where Delete
+ * stood ({@link SelectionActions}): the panel keeps its height, beside the list and as a sheet stuck to the window's foot,
+ * so a second press anywhere Delete stood answers Cancel (#1111).
+ *
  * The inspector variant renders it beside its list.
  *
  * @param props - The list's state and its dispatcher.
@@ -72,43 +82,52 @@ export function InspectorPanel({
       </section>
     )
   }
+  const words = deleteWordsOf(state)
+  // Of a line of the panel and the line of the question that takes its place, the one not shown keeps its room unseen
+  const lineLook = state.isConfirmingDelete ? 'invisible' : ''
+  const questionLook = state.isConfirmingDelete ? '' : 'invisible'
   return (
     <section aria-label="Selection" className={PACK_INSPECTOR_CLASS}>
-      <h2 className={COUNT_CLASS}>
-        {chosen.length === 1 ? only.name : `${packsIn(chosen.length)} selected`}
-      </h2>
-      {chosen.length === 1 ? (
-        <p className={PACK_META_CLASS}>
-          {sourceLabel(only)} · {LINK_LABELS[only.link]}
-          {only.isLocked ? ' · Locked' : ''}
+      <div className={PAIRED_CELL_CLASS}>
+        <h2 className={`${COUNT_CLASS} ${lineLook}`}>
+          {chosen.length === 1
+            ? only.name
+            : `${packsIn(chosen.length)} selected`}
+        </h2>
+        <p className={`${COUNT_CLASS} ${questionLook}`}>{words.question}</p>
+      </div>
+      <div className={PAIRED_CELL_CLASS}>
+        <p className={`${PACK_META_CLASS} ${lineLook}`}>
+          {chosen.length === 1
+            ? `${sourceLabel(only)} · ${LINK_LABELS[only.link]}${only.isLocked ? ' · Locked' : ''}`
+            : shelvesSentence(state)}
         </p>
-      ) : (
-        <>
-          <p className={PACK_META_CLASS}>{shelvesSentence(state)}</p>
-          <ul
-            aria-label="Selected packs"
-            className="flex flex-col md:max-h-56 md:overflow-y-auto"
-          >
-            {chosen.map((pack) => (
-              <li
-                className="flex items-center justify-between gap-2 py-1 text-sm text-neutral-100"
-                key={pack.id}
+        <p className={`${PACK_META_CLASS} ${questionLook}`}>{words.note}</p>
+      </div>
+      {chosen.length === 1 ? null : (
+        <ul
+          aria-label="Selected packs"
+          className="flex flex-col md:max-h-56 md:overflow-y-auto"
+        >
+          {chosen.map((pack) => (
+            <li
+              className="flex items-center justify-between gap-2 py-1 text-sm text-neutral-100"
+              key={pack.id}
+            >
+              {pack.name}
+              <button
+                aria-label={`Remove ${pack.name} from the selection`}
+                className={PACK_REMOVE_CLASS}
+                onClick={() => {
+                  dispatch({ type: 'toggle', id: pack.id })
+                }}
+                type="button"
               >
-                {pack.name}
-                <button
-                  aria-label={`Remove ${pack.name} from the selection`}
-                  className={PACK_REMOVE_CLASS}
-                  onClick={() => {
-                    dispatch({ type: 'toggle', id: pack.id })
-                  }}
-                  type="button"
-                >
-                  <CrossIcon className="size-3.5" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
+                <CrossIcon className="size-3.5" />
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <SelectionActions dispatch={dispatch} state={state} />

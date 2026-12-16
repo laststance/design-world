@@ -4,8 +4,8 @@ import type { KeyboardEvent, ReactElement } from 'react'
 import { AppScreen } from '../shared/AppScreen.tsx'
 
 import {
+  BAR_CLASS,
   FLOATING_BAR_ACTIONS_CLASS,
-  FLOATING_BAR_CLASS,
   FLOATING_BAR_CROSS_CLASS,
   LIST_FOCUS_CLASS,
 } from './class-names.ts'
@@ -108,7 +108,7 @@ export default function FloatingBar(): ReactElement {
           {barState === null ? null : (
             <div
               aria-label="Actions for the ticked packs"
-              className={FLOATING_BAR_CLASS}
+              className={BAR_CLASS}
               data-leaving={isLeaving ? '' : undefined}
               inert={isLeaving}
               role="region"
@@ -116,11 +116,7 @@ export default function FloatingBar(): ReactElement {
               <FloatingBarWords state={barState} />
               {/* While Delete asks, its answers take the actions' cells, Cancel where Delete stood, and the cross keeps its own */}
               <div className={FLOATING_BAR_ACTIONS_CLASS}>
-                <SelectionActions
-                  dispatch={dispatch}
-                  isTextApart
-                  state={barState}
-                />
+                <SelectionActions dispatch={dispatch} state={barState} />
               </div>
               <ClearButton
                 className={FLOATING_BAR_CROSS_CLASS}

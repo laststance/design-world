@@ -180,12 +180,12 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'bar-confirm',
     name: 'Delete asks again',
     description:
-      'Delete turns the bar into a question with Cancel and Delete. The focus goes to Cancel, the safe answer.',
+      'Delete turns the bar into a question with Delete and Cancel, Cancel where Delete stood. The focus goes to Cancel, the safe answer.',
     sample: (
       <div className={SAMPLE_BAR_CLASS}>
         <p className={COUNT_CLASS}>Delete 2 parcels?</p>
-        <SampleAction label="Cancel" pinned="rest" />
         <SampleAction isDanger label="Delete 2" pinned="rest" />
+        <SampleAction label="Cancel" pinned="rest" />
       </div>
     ),
   },

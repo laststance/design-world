@@ -106,12 +106,7 @@ export default function StickyHeader(): ReactElement {
                     Cancel in Delete's from 768 px; below it the icons stay 44 px and Cancel, wider than the bin, ends where
                     the bin ended: the confirming Delete came under the pointer that had just pressed Delete (#657, #1104) */}
                 <HeaderDeleteWords state={state} />
-                <SelectionActions
-                  dispatch={dispatch}
-                  isCompact
-                  isTextApart
-                  state={state}
-                />
+                <SelectionActions dispatch={dispatch} isCompact state={state} />
                 <ClearButton dispatch={dispatch} isCompact />
               </>
             )}
