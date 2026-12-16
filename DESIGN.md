@@ -3367,7 +3367,10 @@ next line whole, where "prefers-" stood over "reduced-motion" on a phone (#1103)
 the same way (`wholeWordRunsOf` of `lib/code-spans.ts`, in `LinkRows` and an exhibition's entries, #1106), by the same
 pattern (`WORD_JOINED_BY_HYPHENS`, which `scripts/blume-patch.test.ts` holds the patch to). It is an inline span and no
 inline block: a line may break beside an inline block even before a full stop, which Firefox left alone on a line.
-`tests/site/frame-fit.spec.ts` reads six definitions and nine lists at 342, 360, 375 and 390px. A name of
+Such a word never breaks, so none may be wider than a phone's line: the phone's sweep (`tests/site/phone-overflow.spec.ts`)
+fails on a page that one widens, and the longest today is `prefers-reduced-motion`, 22 letters.
+`tests/site/frame-fit.spec.ts` reads six definitions and nine lists at 342, 360, 375 and 390px, for a word broken inside
+and for a full stop parted from its word. A name of
 a library's code in the sentences of a system page's library (`createTheme`, `theme.spacing(2)`,
 `--mui-palette-primary-main`, written by `features/system/system-libraries.ts`) stands in backticks too and is drawn as
 code (`ProseRuns`), where on a phone "--" ended a line and "--mui-palette-primary-" broke from "main" (#812, the review's
