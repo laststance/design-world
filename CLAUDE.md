@@ -1220,7 +1220,8 @@ no-preference`.
   the pointer), which covers React's task and the one after it and no frame or timer. `pointer-move-reads.test.ts`
   fails on a read right after a move with neither (#1081): it reads statements, so a call over several lines, a comment
   or a `waitForTimeout()` between hides nothing, and a call of a function of the spec that may end on a move counts as
-  the move (the node graph's `dragLine`, #1053). A CSS transition is read on its own `CSSTransition` in the task that
+  the move (the node graph's `dragLine`, #1053), on every path the code can take (a `break`, a `continue`, a throw into
+  a `catch`, a wait that `&&` or `?:` may skip, the reads of a `Promise.all` together). A CSS transition is read on its own `CSSTransition` in the task that
   starts it, never by counting the frames after it (`page-tree.spec.ts`, the chevron: twenty frames drew none of its
   150 ms); and a test that leaves the Variants index by a tile opens a short list (`SHORT_LIST` of
   `variants-index.spec.ts`): Firefox's work to leave the page grows with the tiles it shows (its Reader View check, the
