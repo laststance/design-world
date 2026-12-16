@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { pageHasAnswered } from './page-clock.ts'
+import {
+  holdThePageClock,
+  pageHasAnswered,
+  turnThePageClock,
+} from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -229,7 +233,11 @@ test.describe('flip-clock, Timer', () => {
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 800 })
+    // Each second stands for the 1 s of a timer of the page, and each fold for its 600 ms, which the test holds and
+    // turns: an expect that retries on the wall's clock can miss a state that short on a loaded runner (#1081)
+    await page.clock.install()
     await openSpecimen(page, PAGE)
+    await holdThePageClock(page)
     await expect(page.locator('[role="timer"] .sr-only')).toHaveText(
       '3 minutes',
     )
@@ -239,22 +247,15 @@ test.describe('flip-clock, Timer', () => {
     await page.getByRole('button', { name: 'Start' }).click()
 
     // Assert
+    await turnThePageClock(page, 1000)
     await expect(page.locator('[role="timer"] .sr-only')).toHaveText(
       '2 minutes 59 seconds',
-      { timeout: 3000 },
     )
-    // The fold is on the page for 600 ms after the change, and a frame is the finest look the browser gives
-    await page.waitForFunction(
-      (selector) => document.querySelectorAll(selector).length > 0,
-      FLAPS,
-      { polling: 'raf', timeout: 3000 },
-    )
+    // Three cards change from 03:00 to 02:59, and each folds with its two flaps for 600 ms
+    await expect(page.locator(FLAPS)).toHaveCount(6)
     // The clock ticks every 1000 ms and a fold lasts 600 ms, so the cards are at rest for the last 400 ms of each second
-    await page.waitForFunction(
-      (selector) => document.querySelectorAll(selector).length === 0,
-      FLAPS,
-      { polling: 'raf', timeout: 3000 },
-    )
+    await turnThePageClock(page, 600)
+    await expect(page.locator(FLAPS)).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
   })
 
@@ -263,11 +264,15 @@ test.describe('flip-clock, Timer', () => {
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 800 })
+    // Each second stands for the 1 s of a timer of the page, which the test holds and turns: on the wall's clock a loaded
+    // runner pressed Pause a second late, and the clock stood on 2:58 (#1081)
+    await page.clock.install()
     await openSpecimen(page, PAGE)
+    await holdThePageClock(page)
     await page.getByRole('button', { name: 'Start' }).click()
+    await turnThePageClock(page, 1000)
     await expect(page.locator('[role="timer"] .sr-only')).toHaveText(
       '2 minutes 59 seconds',
-      { timeout: 3000 },
     )
     await page.getByRole('button', { name: 'Pause' }).focus()
 
@@ -278,7 +283,7 @@ test.describe('flip-clock, Timer', () => {
     await expect(page.getByRole('status')).toHaveText(
       'Paused at 2 minutes 59 seconds.',
     )
-    await page.waitForTimeout(1300)
+    await turnThePageClock(page, 1300)
     await expect(page.locator('[role="timer"] .sr-only')).toHaveText(
       '2 minutes 59 seconds',
     )
@@ -321,15 +326,19 @@ test.describe('flip-clock, Timer', () => {
     }) => {
       // Arrange
       await page.setViewportSize({ width: 1280, height: 800 })
+      // The first tick comes on a timer of the page, which the test holds and turns: sampled on the wall's clock, a
+      // loaded runner ran past the second the clock shows 2:59 (#1081)
+      await page.clock.install()
       await openSpecimen(page, PAGE)
+      await holdThePageClock(page)
       const flapCounts: number[] = []
 
       // Act
       await page.getByRole('button', { name: 'Start' }).click()
-      // A sample every 100 ms across the first tick and the fold that would follow it
+      // A sample every 100 ms of the page's clock across the first tick and the fold that would follow it
       for (let sample = 0; sample < 16; sample++) {
         flapCounts.push(await page.locator(FLAPS).count())
-        await page.waitForTimeout(100)
+        await turnThePageClock(page, 100)
       }
 
       // Assert
