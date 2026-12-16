@@ -16,6 +16,7 @@ import {
   delayOf,
   initialStatusState,
   statusReducer,
+  toggleWordsOf,
 } from './glyph-status-model.ts'
 import { GLYPH_STATUS_STYLES } from './glyph-status-styles.ts'
 import { GlyphStatusKey } from './GlyphStatusKey.tsx'
@@ -58,15 +59,8 @@ export default function GlyphStatus(): ReactElement {
     restartKey: state,
   })
   const isDone = state.phase === 'done'
-  let toggleWords = 'Play'
-  // The same control pauses a running job, resumes a held one and runs a finished one again
-  if (isDone) {
-    toggleWords = 'Run again'
-  } else if (state.isPlaying) {
-    toggleWords = 'Pause'
-  } else if (state.isHeld) {
-    toggleWords = 'Resume'
-  }
+  // The same control pauses a running job, resumes a held one and runs a finished one again, in the key's own words
+  const toggleWords = toggleWordsOf(state)
   return (
     <AppScreen>
       <div className={STATUS_PAGE_CLASS}>

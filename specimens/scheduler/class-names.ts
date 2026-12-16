@@ -83,6 +83,13 @@ export const SCHEDULER_TODAY_DATE_CLASS = `${SCHEDULER_DATE_CLASS} bg-white text
  */
 const SCROLL_ABOVE_THE_CARD_CLASS = 'scroll-mb-48'
 
+/**
+ * The room the States key keeps under its last state while the suggestion card stands: 12rem, as much as the controls
+ * keep above the card ({@link SCROLL_ABOVE_THE_CARD_CLASS}), which clears the card's 162 px and the 16 px under it. The
+ * key stands last in the scroller, and at its end the card lay over the key's last state at every width (#1087).
+ */
+export const SCHEDULER_KEY_ROOM_CLASS = 'pb-48'
+
 /** The block of an event: it fills its slot, with the title and, for an hour or more, the time. */
 export const SCHEDULER_EVENT_CLASS = `block size-full ${SCROLL_ABOVE_THE_CARD_CLASS} cursor-pointer overflow-hidden rounded-md px-1.5 py-0.5 text-left hover:brightness-110 active:brightness-[0.82] aria-pressed:ring-2 aria-pressed:ring-white focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 

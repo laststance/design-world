@@ -192,6 +192,41 @@ export function labelOf(state: StatusState): string {
   return state.isHeld ? STATUS_LABELS.paused : STATUS_LABELS.working
 }
 
+/** The words of the one control that plays, pauses, resumes and runs the job again. */
+type ToggleWords = 'Play' | 'Pause' | 'Resume' | 'Run again'
+
+/**
+ * Names the control that plays, pauses, resumes and runs the job again, for the job's state: the button says it, and so
+ * does every sentence of the key that names it, so that the two can never differ (#1096: the key said "presses Resume"
+ * to a reader who asked for less motion and was shown Play).
+ *
+ * The glyph status specimen's button and its key call it.
+ *
+ * @param state - The job's state.
+ * @returns
+ * - `Run again` for a finished job
+ * - `Pause` for a running one
+ * - `Resume` for one the reader paused
+ * - `Play` for one that has not started, as a reader who asked for less motion finds it
+ *
+ * @example
+ * ```ts
+ * toggleWordsOf(initialStatusState(false)) // => 'Pause'
+ * toggleWordsOf(initialStatusState(true)) // => 'Play'
+ * ```
+ */
+export function toggleWordsOf(state: StatusState): ToggleWords {
+  // A finished job runs again
+  if (state.phase === 'done') {
+    return 'Run again'
+  }
+  // A running job pauses
+  if (state.isPlaying) {
+    return 'Pause'
+  }
+  return state.isHeld ? 'Resume' : 'Play'
+}
+
 /** How many characters the longest label has. */
 const LONGEST_LABEL_LENGTH = Math.max(
   ...Object.values(STATUS_LABELS).map((label) => label.length),

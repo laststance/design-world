@@ -5,7 +5,7 @@
   "origin": "found",
   "credit": "Made for this site, December 2026, from a design seen in a product",
   "added": "2026-12-06",
-  "keptBecause": "A bar floats a few pixels inside the page edge on a blurred, see-through ground while the article scrolls under it, and its dropdown opens on hover, focus and press and stays open while the pointer moves into it.",
+  "keptBecause": "A bar floats a few pixels inside the page edge on a blurred, see-through ground while the article scrolls under it, and its dropdown opens on a hover, a press, a tap, Enter or Space and stays open while the pointer moves into it.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

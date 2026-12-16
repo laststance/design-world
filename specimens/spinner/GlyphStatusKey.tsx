@@ -4,7 +4,7 @@ import { ControlStatesSample } from '../shared/ControlStatesSample.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
-import { initialStatusState } from './glyph-status-model.ts'
+import { initialStatusState, toggleWordsOf } from './glyph-status-model.ts'
 import type { StatusState } from './glyph-status-model.ts'
 import { StatusBlock } from './StatusBlock.tsx'
 
@@ -16,6 +16,9 @@ const PAUSED: StatusState = { ...WORKING, isPlaying: false, isHeld: true }
 
 /** The job ended with its final figures. */
 const DONE: StatusState = { ...WORKING, phase: 'done', isPlaying: false }
+
+/** The job as a reader who asked for less motion finds it: not started, so the control says Play. */
+const REDUCED_AT_REST: StatusState = initialStatusState(true)
 
 /** The six steps the glyph goes through while it breathes, as the share of its full size. */
 const GLYPH_STEPS: readonly { readonly id: string; readonly scale: number }[] =
@@ -90,8 +93,7 @@ const NAMED_STATES: readonly NamedState[] = [
   {
     id: 'paused',
     name: 'Paused',
-    description:
-      'The glyph and the light stop, the counters stand where they were and the label says it is paused. The control says Resume.',
+    description: `The glyph and the light stop, the counters stand where they were and the label says it is paused. The control says ${toggleWordsOf(PAUSED)}.`,
     sample: <StatusBlock state={PAUSED} />,
   },
   {
@@ -104,8 +106,7 @@ const NAMED_STATES: readonly NamedState[] = [
   {
     id: 'reduced',
     name: 'Reduced motion, glyph fixed',
-    description:
-      'The glyph stands still at three quarters of its size and the label has no light over it. The seconds and the tokens still count, once a reader presses Resume.',
+    description: `The glyph stands still at three quarters of its size and the label has no light over it. The seconds and the tokens still count, once a reader presses ${toggleWordsOf(REDUCED_AT_REST)}.`,
     sample: <StatusBlock state={{ ...WORKING, isPlaying: false }} />,
   },
   {
