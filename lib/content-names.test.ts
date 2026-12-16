@@ -7,7 +7,7 @@ import { parse } from 'yaml'
 import { loadCatalog } from './catalog.ts'
 import type { Catalog } from './catalog.ts'
 import { CSS_HYPHENATED_NAMES, codeSpansOf, proseRunsOf } from './code-spans.ts'
-import { cssNamesIn, readCssNames } from './css-names.ts'
+import { ENGLISH_TOO, cssNamesIn, readCssNames } from './css-names.ts'
 
 /** The keys of a page's frontmatter that hold a sentence, which a page writes as plain words. */
 const SENTENCE_KEYS = new Set([
@@ -191,18 +191,19 @@ interface DrawnText {
   /** The sentence with what it is about: a Look for line's source title, which says whether it speaks of CSS. */
   readonly context: string
   /**
-   * How the page draws it: `ProseRuns` and the stage's side panel draw a name in backticks, an ARIA attribute, a CSS
-   * function with its brackets and a name of {@link CSS_HYPHENATED_NAMES} as code (`proseRunsOf`); an exhibition
-   * piece's Try line draws only a name in backticks (`codeSpansOf`).
+   * How the page draws it: `features/entry/ProseRuns.astro` and the stage's side panel draw a name in backticks, an ARIA
+   * attribute, a CSS function with its brackets and a name of {@link CSS_HYPHENATED_NAMES} as code
+   * ({@link proseRunsOf}); an exhibition piece's Try line draws only a name in backticks ({@link codeSpansOf}).
    */
   readonly drawnBy: 'prose runs' | 'code spans'
 }
 
 /**
- * Lists every sentence of the catalog that a page draws with its names in code: each source's Look for line, each
- * difference of Not the same as, Used for and each check of an entry (its page and its stage's side panel), each
- * variant's Kept because, each Choose when of a decision, each token card of a system, and each exhibition piece's Try
- * line.
+ * Lists every sentence of the catalog that a page draws with its names in code: the Look for line of each source that
+ * `EntrySources.astro` draws (an entry's, a decision's, a system's and an exhibition's Read and See, a pick's Find
+ * in), with the source's title, each difference of Not the same as, Used for and each check of an entry and each check
+ * of a decision (the page and its stage's side panel), each variant's Kept because, each Choose when of a decision,
+ * each token card of a system, and each exhibition piece's Try line.
  *
  * @param catalog - The catalog.
  * @returns The sentences, with what each is about.
@@ -214,11 +215,16 @@ function textsDrawnWithCode(catalog: Catalog): DrawnText[] {
     context: `${about} ${text}`,
     drawnBy: 'prose runs',
   })
+  const lookFor = (
+    file: string,
+    sources: readonly { readonly title: string; readonly lookFor: string }[],
+  ): DrawnText[] =>
+    sources.map((source) =>
+      prose(`${file} lookFor`, source.lookFor, source.title),
+    )
   return [
     ...catalog.entries.flatMap((entry) => [
-      ...[...entry.read, ...entry.see].map((source) =>
-        prose(`${entry.file} lookFor`, source.lookFor, source.title),
-      ),
+      ...lookFor(entry.file, [...entry.read, ...entry.see]),
       ...entry.notTheSameAs.map((near) =>
         prose(`${entry.file} difference`, near.difference),
       ),
@@ -228,11 +234,20 @@ function textsDrawnWithCode(catalog: Catalog): DrawnText[] {
     ...catalog.variants.map((variant) =>
       prose(`${variant.file} keptBecause`, variant.keptBecause),
     ),
-    ...catalog.decisions.flatMap((decision) =>
-      decision.variants.map((compared) =>
+    ...catalog.decisions.flatMap((decision) => [
+      ...lookFor(decision.file, decision.read),
+      ...decision.checks.map((check) =>
+        prose(`${decision.file} checks`, check),
+      ),
+      ...decision.variants.map((compared) =>
         prose(`${decision.file} chooseWhen`, compared.chooseWhen),
       ),
+    ]),
+    ...catalog.systems.flatMap((system) => lookFor(system.file, system.read)),
+    ...catalog.exhibitions.flatMap((exhibition) =>
+      lookFor(exhibition.file, exhibition.read),
     ),
+    ...catalog.picks.flatMap((pick) => lookFor(pick.file, pick.findIn)),
     ...catalog.systems.flatMap((system) =>
       system.tokens.map((token) => prose(`${system.file} tokens`, token.says)),
     ),
@@ -270,13 +285,29 @@ test('every CSS name that a page draws in a sentence of the catalog stands as co
 
   // Act
   const faults = texts.flatMap((drawn) =>
-    cssNamesDrawnAsWords(drawn).map((name) => `${drawn.where}: ${name}`),
+    cssNamesDrawnAsWords(drawn).map(
+      (name) =>
+        `${drawn.where}: ${name} is a CSS name of @webref/css${ENGLISH_TOO.has(name) ? ' where its sentence speaks of CSS' : ''}, drawn as plain words: write it in backticks${ENGLISH_TOO.has(name) ? ', or say the English in other words' : ''}`,
+    ),
   )
 
   // Assert
   // A read of no sentence would pass on nothing
   expect(texts.length).toBeGreaterThan(5000)
   expect(faults).toEqual([])
+})
+
+test('each word that English writes too stands in a sentence of the catalog as English, so that the list leaves a word the catalog no longer writes so (#1072)', () => {
+  // Arrange
+  const sentences = textsDrawnWithCode(catalogOnce()).map(({ text }) => text)
+
+  // Act
+  const unheld = [...ENGLISH_TOO].filter(
+    ([, english]) => !sentences.some((sentence) => sentence.includes(english)),
+  )
+
+  // Assert
+  expect(unheld).toEqual([])
 })
 
 test('the read of the drawn sentences finds a property, and a keyword of a sentence or a source that speaks of CSS, and leaves a name in backticks, an English word a value also takes and an ordinary hyphenated word', () => {

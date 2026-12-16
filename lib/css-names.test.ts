@@ -39,6 +39,7 @@ test("reads a property's, a descriptor's and a media feature's name as CSS's own
         syntax: 'cubic-bezier( [ <number [0,1]>, <number> ]#{2} )',
       },
     ],
+    selectors: [{ name: ':focus-visible' }, { name: ':hover' }],
   }
 
   // Act
@@ -57,6 +58,10 @@ test("reads a property's, a descriptor's and a media feature's name as CSS's own
     'ease-in-out',
     'keep-all',
     'no-preference',
+  ])
+  expect([...names.signedNames].toSorted()).toEqual([
+    ':focus-visible',
+    '@font-face',
   ])
 })
 
@@ -109,47 +114,83 @@ test("holds every name the pages of #1072 broke, from the package's own data: ke
   ])
 })
 
-test('finds a property wherever a sentence writes it, and a keyword only where the sentence speaks of CSS', () => {
+test('finds a property, a keyword and a function wherever a sentence writes them, as the complete source names them (#1072)', () => {
   // Arrange
   const names = readCssNames()
-  const lookFor = 'the normal, break-all and keep-all values'
+  const sentences = [
+    'how view-transition-name puts an element in a snapshot',
+    'the normal, break-all and keep-all values',
+    'each curve named by the cubic-bezier it runs',
+  ]
 
   // Act
-  const found = [
-    cssNamesIn(
-      'how view-transition-name puts an element in a snapshot',
-      'how view-transition-name puts an element in a snapshot',
-      names,
-    ),
-    cssNamesIn(lookFor, `word-break CSS property ${lookFor}`, names),
-    cssNamesIn('tabular-nums, for digits', 'font-variant-numeric', names),
-    cssNamesIn('the cubic-bezier curve', 'the cubic-bezier curve', names),
-  ]
+  const found = sentences.map((sentence) =>
+    cssNamesIn(sentence, sentence, names),
+  )
 
   // Assert
   expect(found).toEqual([
     ['view-transition-name'],
     ['break-all', 'keep-all'],
-    ['tabular-nums'],
-    [],
+    ['cubic-bezier'],
   ])
 })
 
-test('leaves an English word that a CSS value also takes, an ordinary hyphenated word, and a name of a path, an address or a selector as words', () => {
+test('finds a selector and an at-rule written with their sign, and leaves the same words with no sign', () => {
   // Arrange
   const names = readCssNames()
-  const sentences = [
-    'Each choice is a full-width row at least 44 px tall.',
-    'In right-to-left text the chevron points left.',
-    'comparing sans-serif faces and noting which suit signs',
-    'A signed-in reader sees the long cross-fade example.',
-    'the :focus-visible rule, the @font-face rule and /docs/word-break',
-  ]
+  const signed = 'the :focus-visible rule and the @font-face rule'
+  const bare = 'the focus visible criterion and a font face'
 
   // Act
-  const found = sentences.flatMap((sentence) =>
-    cssNamesIn(sentence, sentence, names),
-  )
+  const found = [
+    cssNamesIn(signed, signed, names),
+    cssNamesIn(bare, bare, names),
+  ]
+
+  // Assert
+  expect(found).toEqual([[':focus-visible', '@font-face'], []])
+})
+
+test('finds a word that English writes too only where its sentence speaks of CSS: it names a property or says CSS, a value, a keyword or a function', () => {
+  // Arrange
+  const names = readCssNames()
+  const english = 'Each choice is a full-width row at least 44 px tall.'
+  const css = 'the uppercase and full-width values of text-transform'
+
+  // Act
+  const found = [
+    cssNamesIn(english, english, names),
+    cssNamesIn(css, css, names),
+    cssNamesIn(
+      'sans-serif faces',
+      'Counter (typography) sans-serif faces',
+      names,
+    ),
+    cssNamesIn(
+      'the generic sans-serif',
+      'font-family CSS property: the generic sans-serif',
+      names,
+    ),
+  ]
+
+  // Assert
+  expect(found).toEqual([
+    [],
+    ['full-width', 'text-transform'],
+    [],
+    ['sans-serif'],
+  ])
+})
+
+test('leaves an ordinary hyphenated word and a name in a path, an address or an id as words', () => {
+  // Arrange
+  const names = readCssNames()
+  const sentence =
+    'A signed-in reader opens /docs/word-break, https://example.com/keep-all and #view-transition-name.'
+
+  // Act
+  const found = cssNamesIn(sentence, sentence, names)
 
   // Assert
   expect(found).toEqual([])

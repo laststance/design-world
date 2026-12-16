@@ -21,6 +21,7 @@ const CSS_DEFINITIONS = z.object({
   ),
   types: z.array(CSS_DEFINITION),
   functions: z.array(CSS_DEFINITION),
+  selectors: z.array(CSS_DEFINITION),
 })
 
 /** The definitions {@link cssNamesOf} reads the names from. */
@@ -40,6 +41,8 @@ interface CssNames {
    * of CSS ({@link cssNamesIn}).
    */
   readonly valueWords: ReadonlySet<string>
+  /** The selectors and the at-rules, written with their sign (`:focus-visible`, `::file-selector-button`, `@font-face`). */
+  readonly signedNames: ReadonlySet<string>
 }
 
 /** A keyword of a value's grammar: a word joined by hyphens outside a type's angle brackets, and no function's name. */
@@ -53,6 +56,9 @@ const NOT_A_KEYWORD = /<[^>]*>|'[^']*'/gu
 
 /** The brackets after a function's name in webref's data (`cubic-bezier()`). */
 const FUNCTION_BRACKETS = /\(\)$/u
+
+/** A selector or an at-rule with its sign that holds a hyphen, and no prefix of one browser (`:focus-visible`, `@font-face`). */
+const SIGNED_NAME = /^(?::{1,2}|@)[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/u
 
 /** A name of CSS that holds a hyphen, and no prefix of one browser (`-webkit-box`). */
 const HYPHENATED_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/u
@@ -146,6 +152,11 @@ export function cssNamesOf(definitions: unknown): CssNames {
         .map((definition) => definition.name.replace(FUNCTION_BRACKETS, ''))
         .filter((name) => HYPHENATED_NAME.test(name)),
     ]),
+    signedNames: new Set(
+      [...parsed.selectors, ...parsed.atrules]
+        .map((definition) => definition.name.replace(FUNCTION_BRACKETS, ''))
+        .filter((name) => SIGNED_NAME.test(name)),
+    ),
   }
 }
 
@@ -177,9 +188,9 @@ export function readCssNames(): CssNames {
   return namesOfThePackage
 }
 
-/** A word joined by hyphens that a sentence writes, which no path, address, file, id, at-rule or selector holds. */
+/** A word joined by hyphens that a sentence writes, which no path, address, file or id holds, with a selector's or an at-rule's sign. */
 const WORD_WITH_HYPHENS =
-  /(?<![\w`/.#@:-])[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w-])/gu
+  /(?<![\w`/.#@:-])(?::{1,2}|@)?[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w-])/gu
 
 /** A word joined by hyphens anywhere in a text, in code or a quotation as well: what tells that the text speaks of CSS. */
 const ANY_WORD_WITH_HYPHENS = /[a-z][a-z0-9]*(?:-[a-z0-9]+)+/gu
@@ -188,12 +199,58 @@ const ANY_WORD_WITH_HYPHENS = /[a-z][a-z0-9]*(?:-[a-z0-9]+)+/gu
 const WORDS_OF_CSS = /\b(?:CSS|values?|keywords?|functions?)\b/u
 
 /**
- * Lists the words of CSS that a run of a sentence writes as words: a property, a descriptor or a media feature wherever
- * it stands, and a word of a value (a keyword, a function's name) where its sentence speaks of CSS: it names a
- * property, a descriptor or a media feature, in words or in code, or it says CSS, a value, a keyword or a function ("the
- * normal, `break-all` and keep-all values" of a source titled "word-break CSS property"). An English word that a value
- * takes too stays a word where nothing speaks of CSS: "a full-width row", "a right-to-left page", "sans-serif faces",
- * "the default cross-fade of a view transition". A word that CSS does not name ("signed-in") is never one.
+ * The words of a CSS value that English writes too, each with a sentence of the catalog that writes it as English: a
+ * sentence names CSS with one only where it speaks of CSS ({@link cssNamesIn}). The source says what CSS is; this says
+ * which of its words are English as well, and `lib/content-names.test.ts` holds each to its sentence, so that a word
+ * leaves the list when the catalog no longer writes it as English.
+ */
+export const ENGLISH_TOO: ReadonlyMap<string, string> = new Map([
+  ['cross-fade', 'the default cross-fade of a view transition'],
+  ['full-width', 'Each choice is a full-width row'],
+  ['left-to-right', 'keeps its own left-to-right order'],
+  ['right-to-left', 'In right-to-left text the chevron'],
+  ['sans-serif', 'the classes of sans-serif type'],
+])
+
+/**
+ * Tells whether a sentence speaks of CSS: it names a property, a descriptor or a media feature, in words or in code, or
+ * it says CSS, a value, a keyword or a function.
+ *
+ * @param context - The sentence, with what it is about.
+ * @param names - CSS's names.
+ * @returns Whether a word that English writes too is a CSS name there.
+ */
+function speaksOfCss(context: string, names: CssNames): boolean {
+  return (
+    WORDS_OF_CSS.test(context) ||
+    Array.from(context.matchAll(ANY_WORD_WITH_HYPHENS)).some(([word]) =>
+      names.names.has(word),
+    )
+  )
+}
+
+/**
+ * Tells whether the source names a word, written as a sentence writes it: a property, a descriptor, a media feature, a
+ * keyword of a value or a function's name, or a selector or an at-rule with its sign.
+ *
+ * @param word - A word joined by hyphens, with its sign if it has one.
+ * @param names - CSS's names.
+ * @returns Whether CSS names it.
+ */
+function isCssName(word: string, names: CssNames): boolean {
+  return (
+    names.names.has(word) ||
+    names.valueWords.has(word) ||
+    names.signedNames.has(word)
+  )
+}
+
+/**
+ * Lists the words of CSS that a run of a sentence writes as words: a property, a descriptor, a media feature, a keyword
+ * of a value or a function's name, or a selector or an at-rule with its sign (`:focus-visible`), wherever it stands. A
+ * word that English writes too ({@link ENGLISH_TOO}) is one only where its sentence speaks of CSS: "a full-width row"
+ * and "right-to-left text" are words, "the `text-transform` values uppercase and full-width" names CSS. A word that CSS
+ * does not name ("signed-in") is never one, and neither is a name in a path, an address or a file.
  *
  * The test of the sentences the pages draw and the read of the specimens' sentences call it on the words a page draws
  * as plain words, with the sentence they stand in.
@@ -206,8 +263,8 @@ const WORDS_OF_CSS = /\b(?:CSS|values?|keywords?|functions?)\b/u
  *
  * @example
  * ```ts
- * cssNamesIn('the normal and keep-all values', 'word-break CSS property: the normal and keep-all values', names)
- * // => ['keep-all']
+ * cssNamesIn('each curve named by the cubic-bezier it runs', 'each curve named by the cubic-bezier it runs', names)
+ * // => ['cubic-bezier']
  * cssNamesIn('a full-width row', 'a full-width row', names) // => []
  * ```
  */
@@ -216,13 +273,9 @@ export function cssNamesIn(
   context: string,
   names: CssNames,
 ): string[] {
-  const speaksOfCss =
-    WORDS_OF_CSS.test(context) ||
-    Array.from(context.matchAll(ANY_WORD_WITH_HYPHENS)).some(([word]) =>
-      names.names.has(word),
-    )
   return Array.from(words.matchAll(WORD_WITH_HYPHENS), ([word]) => word).filter(
     (word) =>
-      names.names.has(word) || (speaksOfCss && names.valueWords.has(word)),
+      isCssName(word, names) &&
+      (!ENGLISH_TOO.has(word) || speaksOfCss(context, names)),
   )
 }
