@@ -639,6 +639,40 @@ test('holds a press on a fragment link whose fragment is already active in the a
   expect(isHeld).toBe(true)
 })
 
+test('hands the focus, with no scroll, to the place of a fragment link pressed again when the place takes the focus, and leaves it on the link when the place takes none (#1112)', () => {
+  // Arrange
+  const previousHash = window.location.hash
+  onTestFinished(() => {
+    window.location.hash = previousHash
+  })
+  openPage(
+    '<main id="sp-top"><a id="skip" href="#after">Skip to content</a><h2 id="after" tabindex="-1">After the bar</h2><a id="show" href="#result">Show the result</a><p id="result">The result</p></main>',
+  )
+  const skip = document.querySelector<HTMLAnchorElement>('#skip')
+  const show = document.querySelector<HTMLAnchorElement>('#show')
+  const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+  onTestFinished(() => {
+    focus.mockRestore()
+  })
+
+  // Act
+  window.location.hash = '#after'
+  skip?.focus()
+  const isSkipHeld = isPressHeld('#skip')
+  const focusedAfterTheSkip = document.activeElement?.id
+  window.location.hash = '#result'
+  show?.focus()
+  const isShowHeld = isPressHeld('#show')
+  const focusedAfterTheShow = document.activeElement?.id
+
+  // Assert
+  expect(isSkipHeld).toBe(true)
+  expect(focusedAfterTheSkip).toBe('after')
+  expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+  expect(isShowHeld).toBe(true)
+  expect(focusedAfterTheShow).toBe('show')
+})
+
 test('gives the focus back to a link to a place once the browser has jumped there and left the focus on the page body, with no scroll', () => {
   // Arrange
   openPage(

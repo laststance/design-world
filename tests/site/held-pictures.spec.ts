@@ -645,6 +645,33 @@ test.describe('a press or typing on a picture of a state changes nothing in it (
     expect(cellOfTheNextStop).toBe('Scrolled shadow')
   })
 
+  test("a second Enter on the site header's live skip link moves the focus past the Rest bar again, though the address already holds its place (#1112)", async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'site-header--states')
+    await pressTabToControl(page)
+    await page.keyboard.press('Enter')
+    const skipLink = page.locator('a.skip').first()
+    await skipLink.focus()
+
+    // Act
+    await page.keyboard.press('Enter')
+    const focusedAfterTheSecondEnter = await page.evaluate(
+      () => document.activeElement?.id,
+    )
+    await pressTab(page)
+    const cellOfTheNextStop = await page.evaluate(
+      () =>
+        document.activeElement?.closest('section')?.querySelector('h2')
+          ?.textContent,
+    )
+
+    // Assert
+    expect(focusedAfterTheSecondEnter).toBe('sp-after-header')
+    expect(cellOfTheNextStop).toBe('Scrolled shadow')
+  })
+
   test("a press on the spinner's Save invoice picture takes no focus", async ({
     page,
   }) => {
