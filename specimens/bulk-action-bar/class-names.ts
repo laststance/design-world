@@ -87,29 +87,33 @@ export const FLOATING_BAR_CLASS =
  * The floating bar's words, the count or Delete's question over its note, in a block of a control's height (40 px, 44
  * on a touch screen) whose words stand at its middle. Below 30rem, where the count, the two actions and the cross do
  * not fit one row, the words and the cross take the first row ({@link FLOATING_BAR_CROSS_CLASS}) and the actions the
- * second ({@link FLOATING_BAR_ACTIONS_CLASS}): the cross had dropped to a row of its own there (#1079).
+ * second ({@link FLOATING_BAR_ACTIONS_CLASS}): the cross had dropped to a row of its own there (#1079). From 30rem the
+ * block grows from nothing into the room the cells and the cross leave (`basis-0 grow`), so that the note takes a
+ * second line inside it and the bar grows upward: sized by the note's whole width, the words put the cells on a second
+ * row from 30rem to about 540 px, where a second press where Delete stood answered nothing and the cross moved.
  */
 export const FLOATING_BAR_WORDS_CLASS =
-  'mr-auto flex min-h-10 min-w-0 flex-col justify-center any-pointer-coarse:min-h-11 max-[30rem]:-order-2 max-[30rem]:basis-[calc(100%-3.25rem)]'
+  'mr-auto flex min-h-10 min-w-0 flex-col justify-center any-pointer-coarse:min-h-11 max-[30rem]:-order-2 max-[30rem]:basis-[calc(100%-3.25rem)] min-[30rem]:basis-0 min-[30rem]:grow'
 
 /** The sentence under Delete's question in the floating bar: what the delete will do. */
 export const FLOATING_BAR_NOTE_CLASS = 'text-xs text-neutral-300'
 
 /**
- * The floating bar's two cells of actions ({@link FLOATING_BAR_CELL_CLASS}): parts of the bar's own row from 30rem, and
+ * The floating bar's two cells of actions ({@link PAIRED_CELL_CLASS}): parts of the bar's own row from 30rem, and
  * below it a second row that they share as two equal halves, so that Cancel takes Delete's half while Delete asks.
  */
 export const FLOATING_BAR_ACTIONS_CLASS =
   'contents max-[30rem]:grid max-[30rem]:basis-full max-[30rem]:grid-cols-2 max-[30rem]:gap-2'
 
 /**
- * A cell of the floating bar's actions, where an action and the answer that takes its place while Delete asks share
- * one grid area: Copy to… with the Delete that confirms, and Delete with the count in the verb with Cancel. The cell is
- * as wide as the wider of its two, each fills it, and the one not shown is `invisible`, so that it keeps its room and
- * takes no focus and no press. "Cancel" is narrower than "Delete 3 packs": drawn as wide as its words, it left the left
- * part of where Delete stood to "Delete 3", and a second press there deleted the packs (#1079).
+ * A cell where an action and the answer that takes its place while Delete asks share one grid area: Copy to… with the
+ * Delete that confirms, and Delete with the count in the verb with Cancel. The cell is as wide as the wider of its two,
+ * each fills it, and the one not shown is `invisible`, so that it keeps its room and takes no focus and no press.
+ * "Cancel" is narrower than "Delete 3 packs": drawn as wide as its words, it left the left part of where Delete stood
+ * to "Delete 3", and a second press there deleted the packs, in the floating bar (#1079) and in the toolbar swap, the
+ * smart select and the sticky header (#1104).
  */
-export const FLOATING_BAR_CELL_CLASS = 'grid *:col-start-1 *:row-start-1'
+export const PAIRED_CELL_CLASS = 'grid *:col-start-1 *:row-start-1'
 
 /** The floating bar's cross: at the end of the bar's one row, and below 30rem at the end of its first. */
 export const FLOATING_BAR_CROSS_CLASS = 'max-[30rem]:-order-1'
