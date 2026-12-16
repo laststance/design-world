@@ -1645,8 +1645,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   bar's States line sent a phone's reader to Product, which a bar folded into Menu does not show (`v1-wd-803`; the line
   now reads whether Menu shows, `isBarFolded` of `specimens/floating-navbar/InsetBar.tsx`), and the Z pattern's zigzag
   line said the eye crosses from side to side where a phone stood the two rows in one column (`v1-vl-653`; the rows keep
-  their two sides at every width). Proof: `tests/site/floating-navbar.spec.ts` reads the line against the bar at 390
-  and 1280px, and `tests/site/scan-and-corner-specimens.spec.ts` the rows' sides against their line at 342 to 1280px.
+  their two sides at every width), and the profile page's cell "At 1280 px" said three columns of posts where a window
+  under 40rem drew two (#1056; its note now says the two that window draws, from the query that draws them). Proof:
+  `tests/site/floating-navbar.spec.ts` reads the line against the bar at 390 and 1280px,
+  `tests/site/scan-and-corner-specimens.spec.ts` the rows' sides against their line at 342 to 1280px, and
+  `tests/site/profile-page-states.spec.ts` the cell's columns against its note at 342 to 1280px.
 - **A part that leaves another whole keeps it whole in every state** (#1030). What tells an ornament from a toolbar is
   that it leaves its window the whole width and covers none of it (the entry's check 3): the leading strip that widened
   to show its labels took 53px from its window, at rest 208px and widened 155px at 1280px (`v1-dr-850`). The strip

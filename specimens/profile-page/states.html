@@ -99,7 +99,12 @@
     <section class="cell">
       <h2 class="state">At 1280&nbsp;px</h2>
       <p class="note">
-        Identity in a side column, three columns of posts beside it.
+        <span class="at-wide"
+          >Identity in a side column, three columns of posts beside it.</span
+        ><span class="at-narrow"
+          >Identity in a side column, posts beside it: three columns at
+          1280&nbsp;px, two in a window this narrow.</span
+        >
       </p>
       <div class="ruler" aria-hidden="true"><span class="r100"></span></div>
       <div class="pf q3">
@@ -390,12 +395,23 @@
   .sp .q3 {
     grid-template-columns: minmax(min-content, 1fr) minmax(0, 2fr);
   }
+  /* Under 40rem the cell has room for two columns of posts, and its note says so: words that name what a part draws
+     are true at the reader's width (DESIGN.md, #1056) */
   .sp .q3 .posts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .at-wide {
+    display: none;
   }
   @media (min-width: 40rem) {
     .sp .q3 .posts {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .sp .at-wide {
+      display: inline;
+    }
+    .sp .at-narrow {
+      display: none;
     }
   }
 
