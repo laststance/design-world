@@ -4,7 +4,8 @@
  * exhibition in one sentence, how much there is to see and read, and the page's actions); a row of pills that lead
  * to the article's sections and stay under the top bar while the page scrolls; the article as its file writes it, one
  * column with the live pieces placed in it ({@link ExhibitionPiece}); the entries of the Atlas the exhibition
- * touches, each linked through the catalog; Read; and the other exhibitions.
+ * touches, each linked through the catalog, its definition's words joined by hyphens whole ({@link wholeWordRunsOf});
+ * Read; and the other exhibitions.
  *
  * An exhibition's file wraps its article in this tag, and nothing else about the exhibition is typed in the page
  * itself. The exhibition route (`pages/exhibitions/[slug].astro`) renders the file's body with it, in the frame of
@@ -29,6 +30,7 @@
  */
 import { blumeData } from '../../lib/blume-data.ts'
 import { loadCatalog } from '../../lib/catalog.ts'
+import { wholeWordRunsOf } from '../../lib/code-spans.ts'
 import '../entry/entry-page.css'
 import EntrySection from '../entry/EntrySection.astro'
 import EntrySources from '../entry/EntrySources.astro'
@@ -98,7 +100,15 @@ const contents = exhibitionContents(articleHtml)
             <h3>
               <a href={entry.address}>{entry.title}</a>
             </h3>
-            <p class="entry-used-for">{entry.definition}</p>
+            <p class="entry-used-for">
+              {wholeWordRunsOf(entry.definition).map((run) =>
+                run.isWhole ? (
+                  <span class="whole-word">{run.text}</span>
+                ) : (
+                  run.text
+                ),
+              )}
+            </p>
           </li>
         ))}
       </ul>

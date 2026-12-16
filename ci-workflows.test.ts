@@ -3301,6 +3301,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@desktop',
       // The CSS function measure, a name a heading writes in words (#955)
       '@desktop',
+      // The measure of names of code, an ARIA or a CSS name a sentence writes in words (#1072)
+      '@desktop',
       '@chromium',
       '@chromium',
       '@chromium',

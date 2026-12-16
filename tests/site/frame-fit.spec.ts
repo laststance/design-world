@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
+import { WORD_JOINED_BY_HYPHENS } from '../../lib/code-spans.ts'
+
+import { linesOf, readTitleLetters } from './name-lines.ts'
+
 // The details of the site's own frame and pages that a scan of every page found wrong at a width: a row of pills that
 // wrapped, cards that left one alone, a dot that began a line, an arrow that stood away from its title, a name cut or
 // broken at a hyphen (DESIGN.md, "Section track", "Equal cards", "The opening of a front door", "Text and controls fit a
@@ -331,6 +335,296 @@ test('the row of the page on screen shows its name whole in the page tree: "Reco
   // Assert
   expect(faults).toEqual([])
 })
+
+/** The Ornament entry's Read title, one long name of code, with the arrow the page joins to its last word. */
+const ORNAMENT_TITLE =
+  'ornament(visibility:attachmentAnchor:contentAlignment:ornament:)\u00a0↗'
+
+/** A mark of a name of code, which may end a line of it. */
+const ENDS_IN_A_MARK = /[(:.,]$/u
+
+// Each width a reader gives the page, the stage's window and a phone's to a laptop's
+for (const width of [342, 390, 768, 1280]) {
+  test(`at ${String(width)}px the Ornament entry's API name breaks only after one of its own marks, every word of it whole, and its last line holds its last label with its arrow (#1089)`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const page = await pageAt(browser, width)
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/atlas/components/ornament')
+    await page.evaluate(async () => {
+      await document.fonts.ready
+    })
+
+    // Act
+    const lines = linesOf(await page.evaluate(readTitleLetters, 'ornament('))
+
+    // Assert
+    // The read found the title, every line but the last ends in a mark, and the last holds a word with the arrow
+    expect(lines.join('')).toBe(ORNAMENT_TITLE)
+    expect(lines.slice(0, -1).every((line) => ENDS_IN_A_MARK.test(line))).toBe(
+      true,
+    )
+    expect(lines.at(-1)).toMatch(/[a-z]+:\)\u00a0↗$/u)
+    await page.context().close()
+  })
+}
+
+/** The entries whose definition holds a CSS name with a hyphen that a phone broke (#1103), each with the name. */
+const DEFINITIONS_WITH_NAMES = [
+  ['/atlas/motion/reduced-motion', 'prefers-reduced-motion'],
+  ['/atlas/devices/dark-mode-system-setting', 'prefers-color-scheme'],
+  ['/atlas/devices/viewport-meta', 'device-width'],
+  ['/atlas/color/accent-color', 'accent-color'],
+  ['/atlas/accessibility/focus-visible', ':focus-visible'],
+  ['/atlas/color/outline-color', 'outline-color'],
+] as const
+
+/**
+ * The lists of entries whose definitions a phone broke at a hyphen (#1106), each with a word of it: areas' indexes, the
+ * two exhibitions that touch Reduced motion and a pick whose parts it is among.
+ */
+const LISTS_WITH_NAMES = [
+  ['/atlas/motion', 'prefers-reduced-motion'],
+  ['/atlas/devices', 'prefers-color-scheme'],
+  ['/atlas/color', 'accent-color'],
+  ['/atlas/accessibility', ':focus-visible'],
+  ['/atlas/layout', 'bottom-right'],
+  ['/atlas/typography', 'right-to-left'],
+  ['/exhibitions/easing-twelve-curves', 'prefers-reduced-motion'],
+  ['/exhibitions/five-ways-to-wait', 'prefers-reduced-motion'],
+  [
+    '/galleries/picks/motion-that-explains-where-a-thing-went',
+    'prefers-reduced-motion',
+  ],
+] as const
+
+/** The pages whose headings of one word Firefox cut on a touch screen (#1105), each with one of them. */
+const PAGES_WITH_ONE_WORD_HEADINGS = [
+  ['/agents', 'Addresses'],
+  ['/galleries', 'Galleries'],
+  ['/exhibitions/five-ways-to-wait', 'Choosing'],
+  ['/exhibitions/liquid-glass-layer-by-layer', 'Layers'],
+] as const
+
+/** What to read of a page: the parts a selector names, and the words of them a pattern finds. */
+interface WordsToRead {
+  readonly selector: string
+  readonly pattern: string
+}
+
+/** What a page's read found: the words read, each word a line breaks inside, and each mark a line parts from its word. */
+interface WordsRead {
+  read: string[]
+  broken: string[]
+  parted: string[]
+}
+
+/**
+ * Reads, in the page, every word that the pattern finds in the parts that the selector names: each word a line breaks
+ * inside, and each full stop, comma or closing mark right after a word that stands on another line than the word's end
+ * (a line may break beside an inline block even before a full stop). It runs in the page, so it uses nothing outside
+ * itself.
+ *
+ * @param words - The parts and the pattern of their words.
+ * @returns The words read, the broken ones and the parted marks.
+ */
+function wordsReadIn({ selector, pattern }: WordsToRead): WordsRead {
+  const found: WordsRead = { read: [], broken: [], parted: [] }
+  // The tops of the lines that hold the characters from start to end of a text
+  const topsOf = (node: Text, start: number, end: number): Set<number> => {
+    const range = document.createRange()
+    range.setStart(node, start)
+    range.setEnd(node, end)
+    return new Set(
+      Array.from(range.getClientRects())
+        .filter((box) => box.width > 0)
+        .map((box) => Math.round(box.top)),
+    )
+  }
+  // A word's own faults: broken inside, or parted from the mark after it (in its text, or first in the next text)
+  const readWord = (
+    node: Text,
+    next: Text | undefined,
+    word: RegExpMatchArray,
+  ): void => {
+    const start = word.index ?? 0
+    const end = start + word[0].length
+    const markText = end < node.data.length ? node : next
+    const markIndex = markText === node ? end : 0
+    const mark = markText?.data.charAt(markIndex) ?? ''
+    const markTops =
+      markText !== undefined && /[.,;:!?)\]"”’]/u.test(mark)
+        ? topsOf(markText, markIndex, markIndex + 1)
+        : new Set<number>()
+    const lastTops = topsOf(node, end - 1, end)
+    found.read.push(word[0])
+    found.broken.push(...(topsOf(node, start, end).size > 1 ? [word[0]] : []))
+    found.parted.push(
+      ...([...markTops].some((top) => !lastTops.has(top))
+        ? [`${word[0]}${mark}`]
+        : []),
+    )
+  }
+  // Each part the selector names, its texts in order, and each word of them that the pattern finds
+  for (const part of document.querySelectorAll(selector)) {
+    const walker = document.createTreeWalker(part, NodeFilter.SHOW_TEXT)
+    const texts: Text[] = []
+    // Each text of the part
+    for (
+      let node = walker.nextNode();
+      node instanceof Text;
+      node = walker.nextNode()
+    ) {
+      texts.push(node)
+    }
+    texts.forEach((node, place) => {
+      // Each word the pattern finds in the text
+      for (const word of node.data.matchAll(new RegExp(pattern, 'giu'))) {
+        readWord(node, texts[place + 1], word)
+      }
+    })
+  }
+  return found
+}
+
+/**
+ * Opens each page in a window of the width with a touch screen, and names each word of the parts to read that a line
+ * breaks inside or parts from the mark after it, and each page whose parts do not hold its word.
+ *
+ * @param browser - The project's browser.
+ * @param width - The window's width in CSS px.
+ * @param pages - The pages to open, each with a word its parts hold.
+ * @param words - The parts and the pattern of their words.
+ * @returns One fault for each broken word, each parted mark and each page whose word was not read.
+ */
+async function faultsOfWords(
+  browser: Browser,
+  width: number,
+  pages: readonly (readonly [string, string])[],
+  words: WordsToRead,
+): Promise<string[]> {
+  const context = await browser.newContext({
+    viewport: { width, height: 900 },
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  })
+  const page = await context.newPage()
+  const faults: string[] = []
+  // Each page, read once its fonts have come
+  for (const [address, word] of pages) {
+    await page.goto(address)
+    await page.evaluate(async () => {
+      await document.fonts.ready
+    })
+    const { read, broken, parted } = await page.evaluate(wordsReadIn, words)
+    faults.push(
+      ...broken.map((cut) => `${address}: "${cut}" breaks inside`),
+      ...parted.map((pair) => `${address}: "${pair}" parts from its mark`),
+      ...(read.includes(word) ? [] : [`${address}: no "${word}" to read`]),
+    )
+  }
+  await context.close()
+  return faults
+}
+
+test('the read of words in a line names a word that a line breaks inside and a full stop that a line parts from its word, and nothing where both stand whole (nsw-cr-6)', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(
+    [
+      '<p class="whole">The outline-color. property</p>',
+      '<p class="parted">The outline-color<br>. property</p>',
+      '<p class="broken" style="width: 5ch">outline-color</p>',
+    ].join(''),
+  )
+  const pattern = WORD_JOINED_BY_HYPHENS.source
+
+  // Act
+  const found = [
+    await page.evaluate(wordsReadIn, { selector: '.whole', pattern }),
+    await page.evaluate(wordsReadIn, { selector: '.parted', pattern }),
+    await page.evaluate(wordsReadIn, { selector: '.broken', pattern }),
+  ]
+
+  // Assert
+  expect(found).toEqual([
+    { read: ['outline-color'], broken: [], parted: [] },
+    { read: ['outline-color'], broken: [], parted: ['outline-color.'] },
+    { read: ['outline-color'], broken: ['outline-color'], parted: [] },
+  ])
+})
+
+// Each width of a phone, from the stage's window to the phone's own
+for (const width of [342, 360, 375, 390]) {
+  test(`at ${String(width)}px no word joined by hyphens of an entry's definition breaks at its hyphen or parts from its full stop, prefers-reduced-motion and the five other CSS names of #1103 included`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const definition = {
+      selector: '#blume-content article > h1 + p.text-lg',
+      pattern: WORD_JOINED_BY_HYPHENS.source,
+    }
+
+    // Act
+    const faults = await faultsOfWords(
+      browser,
+      width,
+      DEFINITIONS_WITH_NAMES,
+      definition,
+    )
+
+    // Assert
+    expect(faults).toEqual([])
+  })
+
+  test(`at ${String(width)}px no word joined by hyphens of a definition in a list of entries breaks at its hyphen or parts from its full stop: an area's index, an exhibition's entries and a pick's parts (#1106)`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const definitionsOfAList = {
+      selector: '.link-rows li > p, .entry-variant .entry-used-for',
+      pattern: WORD_JOINED_BY_HYPHENS.source,
+    }
+
+    // Act
+    const faults = await faultsOfWords(
+      browser,
+      width,
+      LISTS_WITH_NAMES,
+      definitionsOfAList,
+    )
+
+    // Assert
+    expect(faults).toEqual([])
+  })
+}
+
+// The two widths of a phone that #1105 names
+for (const width of [342, 390]) {
+  test(`at ${String(width)}px with a touch screen no heading of an article breaks inside a word: "Addresses" on /agents and "Galleries" on /galleries stand whole (#1105)`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const headings = {
+      selector: '#blume-content article :is(h2, h3) .blume-heading-anchor',
+      pattern: '\\S+',
+    }
+
+    // Act
+    const faults = await faultsOfWords(
+      browser,
+      width,
+      PAGES_WITH_ONE_WORD_HEADINGS,
+      headings,
+    )
+
+    // Assert
+    expect(faults).toEqual([])
+  })
+}
 
 test('a name with a hyphen in the page headline stays whole where it fits: "Hide-on-scroll" and "Aesthetic-usability" are not broken at their hyphen on a phone', async ({
   browser,

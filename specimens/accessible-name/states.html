@@ -2,7 +2,8 @@
   <h1>Accessible name</h1>
   <p class="lead">
     The name a screen reader says for a control. It comes from the control's
-    text, its label or an aria-label, and it must hold the words people see.
+    text, its label or an <span class="whole">aria-label</span>, and it must
+    hold the words people see.
   </p>
   <div class="grid">
     <section class="cell">
@@ -54,8 +55,8 @@
     <section class="cell">
       <h2 class="state">With aria-label</h2>
       <p class="note">
-        The icon is hidden from assistive technology. The aria-label gives the
-        name.
+        The icon is hidden from assistive technology. The
+        <span class="whole">aria-label</span> gives the name.
       </p>
       <div class="row">
         <button type="button" class="ib" aria-label="Close dialog">
@@ -192,7 +193,8 @@
     <section class="cell">
       <h2 class="state">Name from text</h2>
       <p class="note">
-        A button with words inside needs no aria-label. The words are the name.
+        A button with words inside needs no
+        <span class="whole">aria-label</span>. The words are the name.
       </p>
       <button type="button" class="btn">Save invoice</button>
       <p class="says">Says: "Save invoice, button"</p>
@@ -370,6 +372,11 @@
     font-size: 0.875rem;
     line-height: 1.4;
     color: #b3b3b3;
+  }
+
+  /* A name of code in a sentence stands whole on its line (#1072) */
+  .sp .whole {
+    white-space: nowrap;
   }
   .sp .vh {
     position: absolute;

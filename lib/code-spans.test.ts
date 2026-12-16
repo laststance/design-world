@@ -4,7 +4,9 @@ import {
   bindCodePunctuationInMdx,
   codeSpansOf,
   holdSiteFigures,
+  namePiecesOf,
   proseRunsOf,
+  wholeWordRunsOf,
 } from './code-spans.ts'
 
 test('draws each name between backticks as code and keeps the words around it plain, so that a CSS name never breaks at its hyphen', () => {
@@ -139,4 +141,156 @@ test('binds compiled MDX inline code spans to trailing punctuation without alter
       '] });',
     ].join('\n'),
   )
+})
+
+test('cuts a source title that is one long name of code after each of its marks, so that a phone breaks the API name there and never inside a word (#1089)', () => {
+  // Arrange
+  const title =
+    'ornament(visibility:attachmentAnchor:contentAlignment:ornament:)'
+
+  // Act
+  const pieces = namePiecesOf(title)
+
+  // Assert
+  expect(pieces).toEqual([
+    { text: 'ornament(', mayBreakBefore: false },
+    { text: 'visibility:', mayBreakBefore: true },
+    { text: 'attachmentAnchor:', mayBreakBefore: true },
+    { text: 'contentAlignment:', mayBreakBefore: true },
+    { text: 'ornament:)', mayBreakBefore: true },
+  ])
+  expect(pieces.map((piece) => piece.text).join('')).toBe(title)
+})
+
+test('leaves a title of words (a version number among them) and a word with no mark of code as one piece, so that only a name of code gains places to break', () => {
+  // Arrange
+  const titles = [
+    'Understanding Success Criterion 2.3.3: Animation from Interactions',
+    'Sans-serif',
+    'word-break CSS property',
+  ]
+
+  // Act
+  const pieces = titles.map((title) => namePiecesOf(title))
+
+  // Assert
+  expect(pieces).toEqual([
+    [
+      {
+        text: 'Understanding Success Criterion 2.3.3: Animation from Interactions',
+        mayBreakBefore: false,
+      },
+    ],
+    [{ text: 'Sans-serif', mayBreakBefore: false }],
+    [{ text: 'word-break CSS property', mayBreakBefore: false }],
+  ])
+})
+
+test('breaks a member name after its dot and keeps its closing brackets with the last word', () => {
+  // Arrange
+  const title = 'Element.scrollIntoView()'
+
+  // Act
+  const pieces = namePiecesOf(title)
+
+  // Assert
+  expect(pieces).toEqual([
+    { text: 'Element.', mayBreakBefore: false },
+    { text: 'scrollIntoView()', mayBreakBefore: true },
+  ])
+})
+
+test('keeps a leading mark with the word after it, so that a pseudo-class or a pseudo-element of a title never breaks after its colon', () => {
+  // Arrange
+  const titles = [
+    ':picture-in-picture',
+    '::backdrop',
+    'HTMLElement::scrollIntoView()',
+  ]
+
+  // Act
+  const pieces = titles.map((title) => namePiecesOf(title))
+
+  // Assert
+  expect(pieces).toEqual([
+    [{ text: ':picture-in-picture', mayBreakBefore: false }],
+    [{ text: '::backdrop', mayBreakBefore: false }],
+    [
+      { text: 'HTMLElement::', mayBreakBefore: false },
+      { text: 'scrollIntoView()', mayBreakBefore: true },
+    ],
+  ])
+})
+
+test('keeps a quotation mark before and after a name in code with it, so that no line ends on the mark or begins with it (nsw-dr-1)', () => {
+  // Arrange
+  const sentence =
+    'the heading "`offset-path`" and the entry "aria-atomic", the attribute'
+
+  // Act
+  const runs = proseRunsOf(sentence)
+
+  // Assert
+  expect(runs).toEqual([
+    { text: 'the heading ', isCode: false },
+    { text: 'offset-path', isCode: true, punctuation: '"', opening: '"' },
+    { text: ' and the entry ', isCode: false },
+    { text: 'aria-atomic', isCode: true, punctuation: '",', opening: '"' },
+    { text: ' the attribute', isCode: false },
+  ])
+})
+
+test('cuts a definition into its words and its words joined by hyphens, so that a list of entries keeps prefers-reduced-motion whole on a phone (#1106)', () => {
+  // Arrange
+  const definition =
+    'Reduced motion is a user setting, read by a page through the prefers-reduced-motion media feature, that asks for less non-essential animation.'
+
+  // Act
+  const runs = wholeWordRunsOf(definition)
+
+  // Assert
+  expect(runs).toEqual([
+    {
+      text: 'Reduced motion is a user setting, read by a page through the ',
+      isWhole: false,
+    },
+    { text: 'prefers-reduced-motion', isWhole: true },
+    { text: ' media feature, that asks for less ', isWhole: false },
+    { text: 'non-essential', isWhole: true },
+    { text: ' animation.', isWhole: false },
+  ])
+})
+
+test('keeps every mark that touches a word joined by hyphens in its run, the colon of a pseudo-class, an equals sign and a full stop, and leaves a definition with no such word as one run', () => {
+  // Arrange
+  const definitions = [
+    ':focus-visible shows a focus ring only when the keyboard moved the focus.',
+    'The tag sets width=device-width, as a phone needs.',
+    'A ring drawn in outline-color.',
+    'A small label that counts what waits.',
+  ]
+
+  // Act
+  const runs = definitions.map((definition) => wholeWordRunsOf(definition))
+
+  // Assert
+  expect(runs).toEqual([
+    [
+      { text: ':focus-visible', isWhole: true },
+      {
+        text: ' shows a focus ring only when the keyboard moved the focus.',
+        isWhole: false,
+      },
+    ],
+    [
+      { text: 'The tag sets ', isWhole: false },
+      { text: 'width=device-width,', isWhole: true },
+      { text: ' as a phone needs.', isWhole: false },
+    ],
+    [
+      { text: 'A ring drawn in ', isWhole: false },
+      { text: 'outline-color.', isWhole: true },
+    ],
+    [{ text: 'A small label that counts what waits.', isWhole: false }],
+  ])
 })

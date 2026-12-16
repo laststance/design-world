@@ -1788,7 +1788,7 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   positioning's heading "anchor() and anchor-size(): as wide as the field" stood "anchor-" over "size()" in the stage's
   342px (`v1-mi-202`, #955), where no `code` held it. `readBrokenFunctionNames` (`tests/site/specimen-fit.ts`) reads, at
   the same widths, every name of a CSS function written in words outside code (words joined by hyphens and a pair of
-  brackets) that breaks inside itself. A property or a value has no brackets, and no read of every page meets it: the
+  brackets) that breaks inside itself. A property or a value has no brackets, and no read of every page met it: the
   word break page's heading stood "word-break: break-" over "all chops every word" in the stage's 342px (`v1-mi-700`,
   #1020), and its names of properties and values are marked whole and read by `tests/site/word-break-specimen.spec.ts`
   at 342, 390, 768 and 1280px. So are the reading flow page's: its box's label stood "Apply reading-flow: grid-" over
@@ -1798,6 +1798,18 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
   them with no-break spaces (`&nbsp;`), in every sentence of the specimen that holds it, so that the line breaks before
   or after the name and never inside it. Proof: `specimens/color-gamut/triangles.test.ts`.
+- **A name of code that a sentence writes in words stands whole on its line** (#1072: the sortable data table's key stood
+  "its header says aria-" over "sort ascending" at 390px). An ARIA attribute's name (`aria-sort`, `aria-current="page"`)
+  and a CSS name are tokens of code wherever a heading or a sentence writes them, and each is marked whole: `span.whole`
+  in a static specimen, `whitespace-nowrap` in a React one. A CSS name is what the complete source says it is
+  (`lib/css-names.ts`, "Type" below), and a word of CSS that English writes too ("a full-width row", "right-to-left
+  text") is one only where its sentence speaks of CSS: elsewhere it breaks at its hyphen as any sentence may. Every state key holds its ARIA names whole by
+  itself: `StateKeyList` draws each sentence through `heldRunsOf` (`specimens/shared/hold-figures.ts`), as it holds a
+  figure to its unit. Proof: `tests/site/specimen-fit.spec.ts` reads every specimen page with
+  `readBrokenHyphenatedWords` (`tests/site/specimen-fit.ts`) at the widths of `readBrokenCodeTokens`, keeps the names of
+  code among the broken words (`brokenCodeNamesOf`), and is proved on a page wrong in one way each. Read so in the three
+  engines before the rule, ARIA names stood broken in the keys of ten specimens and in the notes of the figure and the
+  icon button, and `object-fit` in the aspect ratio box's: each is whole now.
 - **A choice changes no chip's width or place: the dot of a chip is drawn on every chip, an empty ring at rest and a filled
   one on the chosen chip** (the review of round 3, `pr264-vl-102`, and #403: the chosen chip of the token tree, the column
   rules and 56 other specimens took a leading dot, tick, weight or caption and moved its neighbours on every choice;
@@ -3376,6 +3388,19 @@ around it that Blume gives it. It is one unit too: a name in code moves to the n
 it is wider than the line (`display: inline-block`, with the tighter line height of code so that its box does not make
 the line higher), where a name with hyphens broke at one ("/make-interfaces-feel-" over "better" on the Changelog at
 1280px, the scan's `v1-scan-P03-12`). A table's cell is left out: an auto-sized column would shrink to one letter.
+A source's title that is one long name of code (`ornament(visibility:attachmentAnchor:contentAlignment:ornament:)`)
+breaks after one of its own marks and never inside a word, where it stood "conte" over "ntAlignment" on a phone
+(#1089): `namePiecesOf` (`lib/code-spans.ts`) cuts it after the marks (an opening bracket, a colon, a dot, a comma)
+that follow a letter and come before one, never before a closing bracket nor after a leading mark, and
+`EntrySources.astro` puts a `<wbr>` there, so the title's text, and a copy of it, is the name; `tests/site/frame-fit.spec.ts`
+reads the Ornament entry's title at 342, 390, 768 and 1280px. A design system's name in "In design systems" moves to
+the next line whole, its arrow joined to its last word: the names' column is never narrower than its longest word, up
+to the list's width less the gap and a short system's name (`100cqw`), and the systems' column takes at most half the
+list (`fit-content(50%)`) and wraps between its words, where "UnderlinePanels" stood "UnderlinePane" over "ls" and, in
+Linux's fonts, "Pull-down buttons" broke at its hyphen (#1089). "No equivalent" counts its words whole in its column's
+least width as a name does (`break-word`). `tests/site/phone-overflow.spec.ts` reads every text
+of the list, the systems' and "No equivalent" too, on every page that shows it, at 390 and 342px, and a name of 90
+letters there widens no page.
 The 14px step is for labels, controls and meta lines only; nothing goes below 13px.
 Words break into lines the way `text-wrap` says: a heading is balanced, except the page's headline (`h1`), which is set
 with the plain `wrap`: balancing the lines of a name with a hyphen in it broke it at the hyphen ("Hide-on-" over "scroll
@@ -3386,7 +3411,33 @@ function, keyword or property and a package or model name (`ease-in`, `cubic-bez
 written in backticks in every page of the site's own that is no entry, so that it is code and one unit: the line of a
 frontmatter that is plain text (a source's "Look for:", an exhibition piece's "Try:") draws a name in backticks as code
 too (`lib/code-spans.ts`), where plain words broke "cubic-" over "bezier(0.16, 1, 0.3, 1)" and "ease-" over "in-out" (the
-reviews' `pr339-wd-107`, `pr350-wd-104`); `content-names.test.ts` fails on such a name written as plain words. A name of
+reviews' `pr339-wd-107`, `pr350-wd-104`); `content-names.test.ts` fails on such a name written as plain words. What
+says that a word is a CSS name is a complete source, the W3C's `@webref/css` (every CSS feature of every spec), read by
+`lib/css-names.ts` and by no page: a property, a descriptor, a media feature, a keyword of a value or a function's
+name, and a selector or an at-rule written with its sign (`:focus-visible`), wherever it stands. The few words of CSS
+that English writes too (`ENGLISH_TOO`: "a full-width row", "right-to-left text", "sans-serif faces", each held to a
+sentence of the catalog that writes it so) are CSS names only where their sentence, or the title of the source a Look
+for line describes, names a property, a descriptor or a media feature of words joined by hyphens (`font-family`; one
+word, "font", is English too) or says CSS, a value, a keyword or a function;
+an ordinary word ("signed-in") never is. Every sentence the catalog hands `ProseRuns`, the stage's side panel or an
+exhibition's Try line is read so (every Look for line `EntrySources.astro` draws, with its source's title, a check of
+an entry and of a decision, and a gallery's Good for and Open it when lines, which `LinkRows` draws through `ProseRuns`
+as it draws a library's own pages: "every CSS name that a page draws in a sentence of the catalog stands as code",
+`content-names.test.ts`, and the libraries' sentences in `features/system/system-libraries.test.ts`), where "keep-"
+stood over "all" and "view-" over "transition-name" on a phone (#1072); a name it finds is written in backticks in its
+file, every name of a list of values with it, and `CSS_HYPHENATED_NAMES` holds only the names the entries wrote
+before. An entry's definition is Blume's lede, which reads the `description` that the meta tags, the social cards
+and the search read too, so it takes no backticks: Blume's patch puts each run of it between two spaces that holds a
+word joined by hyphens in a box of its own (`.whole-word`: an inline block, `max-width: 100%`, `overflow-wrap: anywhere`),
+which moves to the next line whole, where "prefers-" stood over "reduced-motion" on a phone (#1103), and breaks inside
+only where it is wider than the line, so that no word widens the page. Every mark that touches the word stands in the box
+(the colon of `:focus-visible`, the `=` of `width=device-width`, a full stop or a comma after it): a line may break
+beside a box even before a full stop, which Firefox left alone on a line, and after a colon. A list of entries draws a
+definition the same way (`wholeWordRunsOf` of `lib/code-spans.ts`, in `LinkRows` and an exhibition's entries, #1106), by
+the same pattern (`WHOLE_WORD`, which `scripts/blume-patch.test.ts` holds the patch to). `tests/site/frame-fit.spec.ts`
+reads six definitions and nine lists at 342, 360, 375 and 390px, for a word broken inside and for a full stop parted
+from its word, and `tests/site/phone-overflow.spec.ts` puts a word of 90 characters into the boxes themselves
+(`.whole-word`) of a definition, a list and an exhibition's entries, which widen no page. A name of
 a library's code in the sentences of a system page's library (`createTheme`, `theme.spacing(2)`,
 `--mui-palette-primary-main`, written by `features/system/system-libraries.ts`) stands in backticks too and is drawn as
 code (`ProseRuns`), where on a phone "--" ended a line and "--mui-palette-primary-" broke from "main" (#812, the review's
@@ -3700,7 +3751,11 @@ that only a coarse one shows: under `any-pointer: coarse` the links that are mad
 box: it is a block of text as wide as its words (or as the column when they wrap), 44px high by its padding and its
 minimum height, with its arrow after the last word (a no-break space holds the two together). As a flex box it made the
 arrow a second item, which stood at the row's end between two lines of a wrapped title and touched the last letter of a
-short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`).
+short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`). A heading's link is no flex box
+either: an inline block of its own lines, 44px high at the least with its words in the middle (`align-content: center`).
+As a flex box its words were one item beside Blume's "#", and Firefox shrank that item by a hair, which `anywhere` let it
+do inside a word: "Addresse" stood over "s" on `/agents` (#1105; `tests/site/frame-fit.spec.ts` reads the headings of
+four pages at 342 and 390px with a touch screen).
 
 - **A long word breaks where it must.** The text that sources, entries and writers give a page (a source's title, a
   publisher, a name, an other name, a near entry, a variant's name, a check, what a thing is used for, a page's title,
