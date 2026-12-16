@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The specimens this file operates: the copy button, which needs script, and the native controls of the static ones. */
@@ -163,7 +164,11 @@ test('pressing the icon copy button by mouse puts the command on the clipboard, 
   page,
 }) => {
   // Arrange
+  // Copying lasts the 400 ms of a timer of the page and Copied its 2 s, which the test holds and turns: an expect that
+  // retries on the wall's clock can miss a state that short on a loaded runner (#1081)
+  await page.clock.install()
   await openSpecimen(page, COPY_PAGE)
+  await holdThePageClock(page)
   const button = page.getByRole('button', { name: 'Copy install command' })
   const result = page.getByRole('status').first()
 
@@ -173,14 +178,14 @@ test('pressing the icon copy button by mouse puts the command on the clipboard, 
   // Assert
   await expect(button).toHaveAttribute('data-phase', 'copying')
   await expect(button).toHaveAttribute('aria-busy', 'true')
+  await turnThePageClock(page, 400)
   await expect(button).toHaveAttribute('data-phase', 'copied')
   await expect(result).toHaveText(
     'Copied the install command to the clipboard.',
   )
   expect(await clipboardText(page)).toBe(INSTALL_COMMAND)
-  await expect(button).toHaveAttribute('data-phase', 'idle', {
-    timeout: 5_000,
-  })
+  await turnThePageClock(page, 2_000)
+  await expect(button).toHaveAttribute('data-phase', 'idle')
   await expect(result).toHaveText('')
 })
 
@@ -188,7 +193,11 @@ test('the labelled copy button keeps its width and its place while its words cha
   page,
 }) => {
   // Arrange
+  // Copying lasts the 400 ms of a timer of the page, which the test holds and turns: an expect that retries on the
+  // wall's clock can miss a state that short on a loaded runner (#1081)
+  await page.clock.install()
   await openSpecimen(page, COPY_PAGE)
+  await holdThePageClock(page)
   const button = page
     .getByRole('region', { name: 'Link field, button with words' })
     .getByRole('button')
@@ -198,6 +207,7 @@ test('the labelled copy button keeps its width and its place while its words cha
   await button.click()
   await expect(button).toHaveText('Copying…')
   const whileCopying = await button.boundingBox()
+  await turnThePageClock(page, 400)
   await expect(button).toHaveText('Copied')
   const whenCopied = await button.boundingBox()
 
