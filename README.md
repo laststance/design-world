@@ -545,11 +545,13 @@ and `pnpm verify` run the suite whole.
 | The same in two `--shard` processes at once, 4 or 8 workers each      | 968   | 211 to 235 s | 8 to 16 |
 | The same in four `--shard` processes at once, 2 workers each          | 968   | 383 s        | 17      |
 
-A local run takes three quarters of the cores and no shard (`workers` in `playwright.config.ts`): on the release Mac, 12 performance cores of 16, every core stretched the five projects' heavy tests past their own limits, where twelve workers held each under a half of it (#1110; the measures stand beside the number in the config). A shard pays where it is a machine of
-its own, so CI runs each project in jobs of its own (`E2E_SHARD`). A job runs 2 workers, half the 4 cores of GitHub's
-runner; the Chromium jobs name the number (`E2E_WORKERS` of `.github/workflows/e2e.yml`), so that a step to more is one
-line. Measured on that runner, on 4 parts of 36 of the Chromium project, each part twice under each setting (run
-48485986899, issue #621):
+A local run takes three quarters of the cores and no shard (`workers` in `playwright.config.ts`). On the release Mac (12
+performance cores of 16) every core stretched the heaviest tests of the five projects past their own limits, and twelve
+workers held the four measured under half of theirs (#1110; the measures stand beside the number in the config). A shard
+pays where it is a machine of its own, so CI runs each project in jobs of its own (`E2E_SHARD`). A job runs 2 workers,
+half the 4 cores of GitHub's runner; the Chromium jobs name the number (`E2E_WORKERS` of `.github/workflows/e2e.yml`),
+so that a step to more is one line. Measured on that runner, on 4 parts of 36 of the Chromium project, each part twice
+under each setting (run 48485986899, issue #621):
 
 | Workers of a job                           | Time of a part | Share of the time of 2 workers | Failed runs | Cores idle |
 | ------------------------------------------ | -------------- | ------------------------------ | ----------- | ---------- |
