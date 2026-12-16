@@ -4016,8 +4016,11 @@ no list of exceptions kept in a test.
   menu bar extra's Rest icon opens its panel in the room its dashed placeholder keeps, so nothing under the card moves
   (#1023), and the corner launcher opens its window in its frame. Words that name a way in name the keys that work: the
   overflow fold and the notch island open on a hover, a press, Enter and Space, never on the focus alone, and say so
-  (#1025). Test: `tests/site/held-pictures.spec.ts` holds the whole Tab walk of each page and presses each live control
-  that took a dead one's place.
+  (#1025). The video's, the progress bar's and the toast's state frames held a Play, a Pause, a Mute, a Replay, a
+  Retry upload, a Retry and a Cancel that did nothing (#1045): their frames are pictures, and the video, which had no
+  live player at all, keeps one in its Playing frame, whose Pause and Mute toggle a hidden popover each, the words
+  sharing one cell. Test: `tests/site/held-pictures.spec.ts` holds the whole Tab walk of each page and presses each live
+  control that took a dead one's place.
 - **Every control answers a mouse.** With a mouse, each operable control of a specimen (a button, a summary, a link
   with an address, a tab, a menu item, an option, a switch, an interactive grid header, row, cell or tree item, and the
   label that draws a check box or a radio) shows
