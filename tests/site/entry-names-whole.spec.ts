@@ -23,6 +23,9 @@ const ORNAMENT_ENTRY = '/atlas/components/ornament'
 const ORNAMENT_TITLE =
   'ornament(visibility:attachmentAnchor:contentAlignment:ornament:) ↗'
 
+/** How many pages one test reads: few enough that a loaded runner reads a part well inside a test's 30 s. */
+const PAGES_PER_PART = 7
+
 /** How far below a letter the next one stands to start a new line: less than a line, more than a letter's rounding. */
 const NEW_LINE_PX = 4
 
@@ -225,10 +228,15 @@ async function ornamentLinesAt(
 }
 
 test.describe('on a phone', () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+  // The lines of a name are read in their final place: under reduced motion no block of the page rises on arrival
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  })
 
-  // The pages that show the list, ten to a test
-  for (const part of pagesInParts(pagesWithSystemNames())) {
+  // The pages that show the list, a few to a test, so that a slow runner reads each part well inside a test's time
+  for (const part of pagesInParts(pagesWithSystemNames(), PAGES_PER_PART)) {
     test(`every name of In design systems stands whole, with its arrow beside its last word, at 342 and 390 px (${part.name})`, async ({
       page,
     }) => {
