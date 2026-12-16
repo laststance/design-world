@@ -26,10 +26,10 @@ const SECOND_LINE = 'Share the list with the whole crew.'
 
 /**
  * How long a walk of the page's clock runs from the first line's deleting into the rest of the second line, whole: the
- * 26 characters left at `DELETING_MS` (35 ms) of the specimen's model, the empty line's `GAP_MS` (450 ms) and the 35
- * characters of the second line at `TYPING_MS` (70 ms) come to 3,810 ms, and the whole line rests `REST_MS` (1.6 s). A
- * walk lands each step within a millisecond of its own time (walks of 1.2 to 7.5 s in three engines), so 4.5 s stands
- * 690 ms after the line is whole and 910 ms before its deleting.
+ * 26 characters left at `DELETING_MS` (35 ms) of the specimen's model, the empty line's `GAP_MS` (450 ms), which ends
+ * with the second line's first character, and its other 34 characters at `TYPING_MS` (70 ms) come to 3,740 ms, and the
+ * whole line rests `REST_MS` (1.6 s), to 5,340 ms. A walk lands each step a millisecond or so after its time (walks of
+ * 1.2 to 7.5 s in three engines), so 4.5 s stands some 700 ms after the line is whole and 800 ms before its deleting.
  */
 const DELETE_TO_SECOND_LINE_MS = 4_500
 

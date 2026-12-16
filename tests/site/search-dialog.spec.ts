@@ -2436,8 +2436,9 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     expect(strip?.y).toBeGreaterThan((after?.y ?? 0) + (after?.height ?? 0) - 1)
   })
 
-  // protects=the list answers when the field rests, not at each key; fails_when=a row is drawn for each key typed, as a
-  // rest shorter than the gap between two keys draws it; no_claim=the time a reader's machine takes
+  // protects=the list answers when the field rests, not at each key; fails_when=a row is drawn while the reader types,
+  // as a rest shorter than the gap between two keys, or an answer to the first key, draws it; no_claim=the time a
+  // reader's machine takes
   test('a description typed key by key does not flash a result for each key: the list answers when the field rests', async ({
     page,
   }) => {
@@ -2476,6 +2477,9 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       await page.keyboard.type(character)
       await turnThePageClock(page, KEY_GAP_MS)
     }
+    const shownWhileTyping = await page.evaluate(() =>
+      Reflect.get(window, 'shownFirst'),
+    )
     // The field rests once the last key is in
     await turnThePageClock(page, FIELD_REST_MS)
     // The answer to the whole question is in once its last word is marked in a row
@@ -2485,7 +2489,9 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     const shown = await page.evaluate(() => Reflect.get(window, 'shownFirst'))
 
     // Assert
-    // The areas, then the answer to the words typed: one answer, once the field has rested (it was 12 and more)
+    // Nothing was answered while the reader typed
+    expect(shownWhileTyping).toEqual([])
+    // Once the field rested, the list emptied and took the answer to the words typed: one answer (it was 12 and more)
     expect(shown.length).toBeLessThanOrEqual(2)
   })
 
