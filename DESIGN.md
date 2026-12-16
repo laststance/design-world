@@ -3361,11 +3361,13 @@ an entry and of a decision: "every CSS name that a page draws in a sentence of t
 stood over "all" and "view-" over "transition-name" on a phone (#1072); a name it finds is written in backticks in its
 file, every name of a list of values with it, and `CSS_HYPHENATED_NAMES` holds only the names the entries wrote
 before. An entry's definition is Blume's lede, which reads the `description` that the meta tags, the social cards
-and the search read too, so it takes no backticks: Blume's patch draws each word of it joined by hyphens as a box of
-its own, with the colon or the at sign of a CSS name before it (`.whole-word`, `white-space: nowrap`), which moves to
-the next line whole, where "prefers-" stood over "reduced-motion" on a phone. It is an inline span and no inline block:
-a line may break beside an inline block even before a full stop, which Firefox left alone on a line (#1103; `tests/site/frame-fit.spec.ts` reads six definitions at 342, 360, 375 and
-390px). A name of
+and the search read too, so it takes no backticks: Blume's patch puts each word of it joined by hyphens, with the colon
+or the at sign of a CSS name before it, in a span of its own (`.whole-word`, `white-space: nowrap`), which moves to the
+next line whole, where "prefers-" stood over "reduced-motion" on a phone (#1103). A list of entries draws a definition
+the same way (`wholeWordRunsOf` of `lib/code-spans.ts`, in `LinkRows` and an exhibition's entries, #1106), by the same
+pattern (`WORD_JOINED_BY_HYPHENS`, which `scripts/blume-patch.test.ts` holds the patch to). It is an inline span and no
+inline block: a line may break beside an inline block even before a full stop, which Firefox left alone on a line.
+`tests/site/frame-fit.spec.ts` reads six definitions and nine lists at 342, 360, 375 and 390px. A name of
 a library's code in the sentences of a system page's library (`createTheme`, `theme.spacing(2)`,
 `--mui-palette-primary-main`, written by `features/system/system-libraries.ts`) stands in backticks too and is drawn as
 code (`ProseRuns`), where on a phone "--" ended a line and "--mui-palette-primary-" broke from "main" (#812, the review's
@@ -3679,7 +3681,11 @@ that only a coarse one shows: under `any-pointer: coarse` the links that are mad
 box: it is a block of text as wide as its words (or as the column when they wrap), 44px high by its padding and its
 minimum height, with its arrow after the last word (a no-break space holds the two together). As a flex box it made the
 arrow a second item, which stood at the row's end between two lines of a wrapped title and touched the last letter of a
-short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`).
+short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`). A heading's link is no flex box
+either: an inline block of its own lines, 44px high at the least with its words in the middle (`align-content: center`).
+As a flex box its words were one item beside Blume's "#", and Firefox shrank that item by a hair, which `anywhere` let it
+do inside a word: "Addresse" stood over "s" on `/agents` (#1105; `tests/site/frame-fit.spec.ts` reads the headings of
+four pages at 342 and 390px with a touch screen).
 
 - **A long word breaks where it must.** The text that sources, entries and writers give a page (a source's title, a
   publisher, a name, an other name, a near entry, a variant's name, a check, what a thing is used for, a page's title,
