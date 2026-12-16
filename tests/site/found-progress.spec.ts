@@ -317,9 +317,10 @@ test('the setup wait starts a third full and creeps', async ({ page }) => {
   const bar = page.getByRole('progressbar', { name: 'Saving setup' })
   // React reveals the specimen from its Suspense boundary on a timer, which a held clock fires only as far as it is
   // turned: a frame's 16 ms at a time until the bar shows, so that the wait has crept no further than its first tick
-  while (!(await bar.isVisible())) {
+  for (let frame = 0; frame < 60 && !(await bar.isVisible()); frame += 1) {
     await turnThePageClock(page, 16)
   }
+  await expect(bar).toBeVisible()
 
   // Act
   const first = await bar.getAttribute('aria-valuenow')

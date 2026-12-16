@@ -185,6 +185,8 @@ for (const screen of SCREENS) {
           page,
         }) => {
           // Arrange
+          // A page of the list that the build no longer writes would be measured as the page not found
+          expect(builtAddresses('.html')).toContain(address)
           await page.emulateMedia({ reducedMotion: 'reduce' })
           await openWhole(page, address)
 
