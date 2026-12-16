@@ -40,15 +40,13 @@
         - link "Mooring rules":
           - /url: "#o-rules"
       - paragraph: How long a boat may stay at each berth.
-      - checkbox "Save Mooring rules"
-      - text: Save Mooring rules
+      - button "Save Mooring rules": Save
     - listitem:
       - heading "Fuel dock" [level=3]:
         - link "Fuel dock":
           - /url: "#o-fuel"
       - paragraph: Opening hours and the price board.
-      - checkbox "Save Fuel dock" [checked]
-      - text: Save Fuel dock
+      - button "Save Fuel dock": Save
   - heading "Hover" [level=2]
   - paragraph: The card lifts its edge and the title is underlined. Point at the first; the second holds hover on.
   - list:
@@ -63,7 +61,7 @@
           - /url: "#o-map"
       - paragraph: Hover held on.
   - heading "Focus and press" [level=2]
-  - paragraph: Tab shows one ring around the whole card, not just the title. The second card holds focus on, the third holds the press on.
+  - paragraph: "Tab to a card at the top: one ring goes round the whole card, not just the title. The first card here holds focus on, the second holds the press on."
   - list:
     - listitem:
       - heading "Harbour map" [level=3]:

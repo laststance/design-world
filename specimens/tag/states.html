@@ -30,29 +30,57 @@
     <section class="cell">
       <h2 class="state">Removable</h2>
       <p class="note">
-        Press the cross or Space on it to remove only that tag: its place stays,
-        dashed, so that nothing else moves. Restore brings them back.
+        Press the cross, or Enter or Space on it, to remove only that tag: its
+        place stays, dashed, so that nothing else moves. Restore brings them
+        back.
       </p>
-      <form class="stack">
+      <form method="dialog" class="stack">
         <div class="tags gap">
           <span class="tag rm"
             ><span class="t">Design</span
-            ><label class="x"
-              ><input class="vh" type="checkbox" /><span class="vh"
-                >Remove design</span
-              ><span class="xg" aria-hidden="true"></span></label></span
+            ><button
+              type="button"
+              class="x"
+              popovertarget="tg-gone-design"
+              popovertargetaction="show"
+            >
+              <span class="vh">Remove design</span
+              ><span class="xg" aria-hidden="true"></span></button
+            ><span
+              id="tg-gone-design"
+              popover="manual"
+              aria-hidden="true"
+            ></span></span
           ><span class="tag rm"
             ><span class="t">Urgent</span
-            ><label class="x"
-              ><input class="vh" type="checkbox" /><span class="vh"
-                >Remove urgent</span
-              ><span class="xg" aria-hidden="true"></span></label></span
+            ><button
+              type="button"
+              class="x"
+              popovertarget="tg-gone-urgent"
+              popovertargetaction="show"
+            >
+              <span class="vh">Remove urgent</span
+              ><span class="xg" aria-hidden="true"></span></button
+            ><span
+              id="tg-gone-urgent"
+              popover="manual"
+              aria-hidden="true"
+            ></span></span
           ><span class="tag rm"
             ><span class="t">Billing</span
-            ><label class="x"
-              ><input class="vh" type="checkbox" /><span class="vh"
-                >Remove billing</span
-              ><span class="xg" aria-hidden="true"></span></label
+            ><button
+              type="button"
+              class="x"
+              popovertarget="tg-gone-billing"
+              popovertargetaction="show"
+            >
+              <span class="vh">Remove billing</span
+              ><span class="xg" aria-hidden="true"></span></button
+            ><span
+              id="tg-gone-billing"
+              popover="manual"
+              aria-hidden="true"
+            ></span
           ></span>
         </div>
         <button type="reset" class="btn">Restore tags</button>
@@ -181,22 +209,6 @@
     white-space: nowrap;
     border: 0;
   }
-  /* The input fills its container, so that a browser that scrolls the focused input into view shows the whole of the
-     container that holds the control it stands for, not the pixel at its corner. It is invisible and takes no pointer:
-     a label draws the control and takes the press. */
-  .sp input.vh {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    clip: auto;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .sp :has(> input.vh) {
-    position: relative;
-  }
   .sp :focus-visible {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
@@ -304,7 +316,12 @@
     width: 44px;
     height: 44px;
     margin: -8px -10px -8px -6px;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
+    background: none;
+    color: inherit;
+    font: inherit;
     cursor: pointer;
   }
   /* The hover disc and the keyboard's ring stand round the cross's mark, clear of the tag's words, while the hit area
@@ -323,10 +340,10 @@
       background: #3a3a3a;
     }
   }
-  .sp .x input:focus-visible {
+  .sp .x:focus-visible {
     outline: none;
   }
-  .sp .x:has(input:focus-visible)::before {
+  .sp .x:focus-visible::before {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
@@ -352,14 +369,21 @@
   .sp .xg::after {
     transform: rotate(-45deg);
   }
+  /* A cross answers a press, a tap, Enter and Space with no script (DESIGN.md, "A static specimen that must answer a
+     press with no script"): it shows its tag's hidden manual popover, which holds the removed state, where the label of
+     a check box it once was took no Enter (#1039). Restore tags resets the form, and the host closes the form's
+     popovers with it. */
+  .sp [popover='manual'][aria-hidden='true'] {
+    display: none;
+  }
   /* A removed tag keeps its place, empty and dashed, so that the row keeps its height: the row of tags went when the
      last one was removed, and Restore tags, under it, went 30px down from under the pointer as they came back, and a
      page scrolled to its end was pulled 30px (DESIGN.md, "A press moves nothing under the pointer"; #657) */
-  .sp .rm:has(input:checked) {
+  .sp .rm:has(> :popover-open) {
     border-style: dashed;
     background: transparent;
   }
-  .sp .rm:has(input:checked) > * {
+  .sp .rm:has(> :popover-open) > * {
     visibility: hidden;
   }
   .sp .tl {
@@ -458,12 +482,12 @@
     stroke-linejoin: round;
     vertical-align: -0.125em;
   }
-  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
-  .sp label.x:active {
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the cross answers a mouse with a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  .sp button.x:active {
     filter: brightness(0.82);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .sp label.x {
+    .sp button.x {
       transition:
         filter 150ms ease-out,
         background-color 150ms ease-out,

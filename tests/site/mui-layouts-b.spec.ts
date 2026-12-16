@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { pressTab } from './tab-key.ts'
+
 /**
  * Eight layout and token specimens of the mui-storybook content, the second half of the findings of group O of the
  * visual review of #185 (issue #212): the radial menu's key and exit (O5, N8), the lightbox's key and row of controls
@@ -973,6 +975,36 @@ for (const size of WINDOWS_AND_STAGE) {
       expect(box.scrollHeight).toBeLessThanOrEqual(box.clientHeight)
     }
     expect(await isWiderThanWindow(page)).toBe(false)
+  })
+}
+
+// One test for each window, the stage's frame included
+for (const size of WINDOWS_AND_STAGE) {
+  test(`the composer states are a picture whole: Tab goes from the timeline's last Like past their Post to the next control, and their note names the timeline's box as the live one, at ${String(size.width)}px (#1045)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'feed-layout--social-timeline', size)
+    const composerStates = page
+      .locator('section')
+      .filter({ has: page.getByRole('heading', { name: 'Composer states' }) })
+    await page.getByRole('button', { name: 'Like 7', exact: true }).focus()
+
+    // Act
+    await pressTab(page)
+
+    // Assert
+    await expect(
+      page.getByRole('link', { name: 'Feed layout', exact: false }),
+    ).toBeFocused()
+    await expect(
+      composerStates.getByText('Two pictures of the box.', { exact: false }),
+    ).toBeVisible()
+    await expect(
+      composerStates.getByText('The box in the timeline takes typing', {
+        exact: false,
+      }),
+    ).toBeVisible()
   })
 }
 

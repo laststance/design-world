@@ -2,12 +2,11 @@
   - heading "Rest" [level=2]
   - paragraph: "Press the cross on a token to remove only that one: its place stays, dashed, so that nothing else moves. Restore brings them back. The caret waits after the last token; this page has no script, so Return keeps the typed text and makes no token of it."
   - text: design@example.com
-  - checkbox "Remove design@example.com"
-  - text: Remove design@example.com billing@example.com
-  - checkbox "Remove billing@example.com"
-  - text: Remove billing@example.com support@example.com
-  - checkbox "Remove support@example.com"
-  - text: Remove support@example.com
+  - button "Remove design@example.com"
+  - text: billing@example.com
+  - button "Remove billing@example.com"
+  - text: support@example.com
+  - button "Remove support@example.com"
   - textbox "Add a recipient"
   - button "Restore recipients"
   - heading "Typing and completion" [level=2]

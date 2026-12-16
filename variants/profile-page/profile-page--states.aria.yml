@@ -2,15 +2,15 @@
   - heading "At 390 px" [level=2]
   - paragraph: "One centred column: photo, name and bio, counts, Follow, then one column of posts."
   - text: Photo Name and short bio 12 posts 8 following 30 followers
-  - checkbox "Follow"
-  - text: Follow Post 1 Post 2 Post 3
+  - button "Follow"
+  - text: Post 1 Post 2 Post 3
   - heading "At 768 px" [level=2]
   - paragraph: Photo beside the name, counts below, then two columns of posts.
   - text: Photo Name and short bio 12 posts 8 following 30 followers
-  - checkbox "Follow"
-  - text: Follow Post 1 Post 2 Post 3 Post 4
+  - button "Follow"
+  - text: Post 1 Post 2 Post 3 Post 4
   - heading "At 1280 px" [level=2]
   - paragraph: Identity in a side column, three columns of posts beside it.
   - text: Photo Name and short bio 12 posts 8 following 30 followers
-  - checkbox "Follow"
-  - text: Follow Post 1 Post 2 Post 3 Post 4 Post 5 Post 6
+  - button "Follow"
+  - text: Post 1 Post 2 Post 3 Post 4 Post 5 Post 6
