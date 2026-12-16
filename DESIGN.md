@@ -1747,7 +1747,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   brackets) that breaks inside itself. A property or a value has no brackets, and no read of every page meets it: the
   word break page's heading stood "word-break: break-" over "all chops every word" in the stage's 342px (`v1-mi-700`,
   #1020), and its names of properties and values are marked whole and read by `tests/site/word-break-specimen.spec.ts`
-  at 342, 390, 768 and 1280px.
+  at 342, 390, 768 and 1280px. So are the reading flow page's: its box's label stood "Apply reading-flow: grid-" over
+  "rows" there (#1041), and `tests/site/reading-flow-specimen.spec.ts` reads every name its headings and label write.
+  In a label or a line that is a flex box, the words and their names stand in one span.
 - **A name of several words keeps them on one line** (the review of round 3: "CSS Color" over "4 method" in the colour
   gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
   them with no-break spaces (`&nbsp;`), in every sentence of the specimen that holds it, so that the line breaks before
