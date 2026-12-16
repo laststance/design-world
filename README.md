@@ -660,11 +660,11 @@ week and when started by hand, before a version.
 Before a version's tag, `pnpm qa:release <version>` fails while the version's file `reviews/v<N>.json` has an open
 finding or a `fixedBy` that is no merged pull request, a workflow of `.github/workflows/` is not green on `main` (the
 eight of the merge queue by their runs of `main`'s head, the others by their newest run on `main`; E2E's whole run of the
-five projects counts on its own, the schedule's or a run by hand whose jobs say that each project ran, and the newest
-runs of Page QA and of the link check must be 7 days old at most), an issue is open, the version's file lacks a page of
-its round (`pnpm qa:release <version> --round` lists them, from the sitemap of the local hosted build), or `main`'s
-head does not follow the round's commit and Page QA's newest run with the version's record alone between them
-(`PR_CYCLE.md`, step 8). It cannot see `pnpm verify`, and says so.
+five projects counts on its own, the schedule's or a run by hand, a green one once its jobs say that each project ran
+and a red one whatever it ran, and the newest runs of Page QA and of the link check must be 7 days old at most), an
+issue is open, the version's file lacks a page of its round (`pnpm qa:release <version> --round` lists them, from the
+sitemap of the local hosted build), or `main`'s head does not follow the round's commit and Page QA's newest run with
+the version's record alone between them (`PR_CYCLE.md`, step 8). It cannot see `pnpm verify`, and says so.
 
 ## The branch rule of main
 

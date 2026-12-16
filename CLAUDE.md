@@ -756,9 +756,9 @@ no-preference`.
     (`changedPages`, and `fixedSample` for a file that shapes pages and names none). `qa-release.ts`
     (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a workflow of `.github/workflows/` is not green on
     `main` (`REQUIRED_WORKFLOWS`: the eight of the merge queue by their runs of `main`'s head, since no push runs them,
-    #728; E2E's whole run of the five projects counts on its own, the schedule's or a run by hand whose jobs say that
-    each project ran, Page QA and Source links 7 days old at most), while an issue is
-    open, while a `fixedBy` of the version's file is no merged pull request, and while the version's file lacks a page
+    #728; E2E's whole run of the five projects counts on its own, the schedule's or a run by hand, a green one once its
+    jobs say that each project ran and a red one whatever it ran, Page QA and Source links 7 days old at most), while an
+    issue is open, while a `fixedBy` of the version's file is no merged pull request, and while the version's file lacks a page
     of its round (`versionRoundPages`: every page that is no entry, each area's first and last entry and one in ten of
     the others, drawn by `sha256("v<N>:<address>")`, with their specimen pages, read from the sitemap of the checkout's
     local hosted build; `pnpm qa:release <N> --round` lists them) or `main`'s head does not follow the round's commit

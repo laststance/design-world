@@ -245,9 +245,10 @@ interface RequiredWorkflow {
   /** How many days old its newest run may be; any age when not given. */
   readonly maxAgeDays?: number
   /**
-   * The projects that a run by hand (`workflow_dispatch`) must have run to count, which its jobs say: each project's
-   * jobs are named for it (`iphone 3/32`), and a project that the run's `projects` input leaves out has no job named
-   * for it. A run by hand of fewer says nothing of the whole and is passed over, as a cancelled run is
+   * The projects that a green run by hand (`workflow_dispatch`) must have run to count, which its jobs say: each
+   * project's jobs are named for it (`iphone 3/32`), and a project that the run's `projects` input leaves out has no
+   * job named for it. A green run by hand of fewer says nothing of the whole and is passed over, as a cancelled run is;
+   * a red one counts whatever it ran, since a project red in part of a run is red in the whole run of its commit
    * ({@link saysSomething}). When not given, a run by hand counts as any other run does.
    */
   readonly projects?: readonly string[]
@@ -278,10 +279,10 @@ const PAGE_QA: RequiredWorkflow = {
  * merge group, whose runs tested that very commit, so their rows read the runs of `main`'s head (`testedByTheQueue`).
  * A workflow whose runs differ by what started them has a row for each kind that must be green: E2E runs Chromium
  * alone on a merge group and all five projects on its daily schedule and by hand, so a green partial run never hides a
- * red whole one. Its whole run is the newest run on `main` of the schedule, or by hand when its jobs say that each of
- * the five projects ran (`projects`), so that a run by hand before a version counts and a red one is seen. A weekly
- * run must also be recent: the link check, so that a source that died since its last run does not ship,
- * and Page QA, which a run by hand before a version renews. `release-gate.test.ts` fails when
+ * red whole one. Its whole run is the newest run on `main` of the schedule or by hand, a green run by hand counting
+ * once its jobs say that each of the five projects ran (`projects`), so that a run by hand before a version counts and
+ * a red one is seen. A weekly run must also be recent: the link check, so that a source that died since its last run
+ * does not ship, and Page QA, which a run by hand before a version renews. `release-gate.test.ts` fails when
  * a file of the folder has no row here, or a row no file, and when the rows tested by the queue are not the files that
  * run on `merge_group`.
  */
@@ -437,7 +438,7 @@ const PROJECT_JOB_NAME = /^(?<project>\S+) \d+\/\d+$/u
  * that a run by hand leaves out of its `projects` input has its jobs skipped before they are named, and a skipped job
  * keeps the name as `e2e.yml` writes it, `${{ matrix.project }} …`, so no job is named for that project.
  *
- * {@link saysSomething} calls it for a run by hand of a row that names its projects, once the run has ended.
+ * {@link saysSomething} calls it for a run by hand of a row that names its projects, once the run has ended green.
  *
  * @param gh - The GitHub command line.
  * @param runId - The run's id (`databaseId`).
@@ -473,12 +474,14 @@ function projectsRanBy(gh: GitHubCli, runId: number): ReadonlySet<string> {
 /**
  * Says whether a run says anything of the code for its row, so that the newest run that does stands for the row
  * ({@link workflowProblem}). A run that was called off or had nothing to do says nothing ({@link SAYS_NOTHING}). For a
- * row that names its projects, a run by hand that has ended says nothing either unless each of them ran in it
- * ({@link projectsRanBy}): a run of some projects says nothing of the whole. The schedule runs every project, so a
- * scheduled run is never asked about, and a run by hand still going is not asked about yet: it is still running,
- * whatever it runs, and a whole one must end before the row can be green.
+ * row that names its projects, a green run by hand says nothing either unless each of them ran in it
+ * ({@link projectsRanBy}): a green run of some projects says nothing of the whole. A red run by hand counts whatever it
+ * ran, since a project red in part of a run is red in the whole run of its commit, and a run by hand still going is
+ * still running, whatever it runs. The schedule runs every project, so a scheduled run is never asked about. So the
+ * jobs are read only of a green run by hand, and a fault in reading them can only pass over a green run, never hide a
+ * red one.
  *
- * @param gh - The GitHub command line, asked only for the jobs of a run by hand of a row that names its projects.
+ * @param gh - The GitHub command line, asked only for the jobs of a green run by hand of a row that names its projects.
  * @param workflow - The required workflow.
  * @param run - One of its runs.
  * @returns Whether the run says something of the code.
@@ -499,11 +502,12 @@ function saysSomething(
     return false
   }
   const { projects } = workflow
-  // A row that names no projects counts every run, the schedule runs them all, and a run still going is still running
+  // A row that names no projects counts every run, the schedule runs them all, and a run by hand still going or red
+  // speaks whatever it ran
   if (
     projects === undefined ||
     run.event !== 'workflow_dispatch' ||
-    run.status !== 'completed'
+    run.conclusion !== 'success'
   ) {
     return true
   }
@@ -513,11 +517,11 @@ function saysSomething(
 
 /**
  * Says what keeps one required workflow from counting as green at its place. The newest run that says something stands
- * for the workflow ({@link saysSomething}: a run that was cancelled or skipped says nothing of the code, nor does a run
- * by hand of some of the projects that the row names). The runs are read newest first and the reading stops at that
- * run, so a run by hand's jobs are asked only while no newer run has spoken.
+ * for the workflow ({@link saysSomething}: a run that was cancelled or skipped says nothing of the code, nor does a
+ * green run by hand of some of the projects that the row names). The runs are read newest first and the reading stops
+ * at that run, so a run by hand's jobs are asked only while no newer run has spoken.
  *
- * @param gh - The GitHub command line, which {@link saysSomething} asks for a run by hand's jobs.
+ * @param gh - The GitHub command line, which {@link saysSomething} asks for a green run by hand's jobs.
  * @param workflow - The required workflow.
  * @param place - Where its runs stand ({@link workflowRunsOf}): a sentence names `main`, or its head by a short SHA.
  * @param runs - Its newest runs at that place, newest first ({@link workflowRunsOf}).
@@ -556,11 +560,11 @@ function workflowProblem(
   const newest = runs.find((run) => saysSomething(gh, workflow, run))
   // Runs that were all called off or skipped have shown nothing either
   if (newest === undefined) {
-    // A row that names its projects has passed over its runs by hand of some of them as well
+    // A row that names its projects has passed over its green runs by hand of some of them as well
     const passedOver =
       workflow.projects === undefined
         ? ''
-        : ', or runs by hand of some of its projects'
+        : ', or green runs by hand of some of its projects'
     return `The workflow ${name} (${file}) has no run ${where} that says anything: its newest ${runs.length} were cancelled or skipped${passedOver}.`
   }
   // A run still going is not green yet

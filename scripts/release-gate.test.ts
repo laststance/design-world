@@ -366,11 +366,11 @@ test("passes E2E's whole run when a run by hand that is newer than a red daily r
       49723437078: [
         'E2E build',
         'Watch the merge group',
+        'ipad 13/28',
+        'iphone 9/32',
         'chromium 1/40',
-        'firefox 1/36',
-        'webkit 1/40',
-        'iphone 1/32',
-        'ipad 1/28',
+        'firefox 2/36',
+        'webkit 2/40',
         'Report',
       ],
     },
@@ -394,8 +394,9 @@ test("passes E2E's whole run when a run by hand that is newer than a red daily r
   ])
 })
 
-test("fails E2E's whole run on a red run by hand of all five projects that is newer than a green daily run, naming the run by hand", () => {
+test("fails E2E's whole run on a red run by hand of all five projects that is newer than a green daily run, naming the run by hand and reading none of its jobs", () => {
   // Arrange
+  const calls: string[][] = []
   const gh = ghWithE2eRuns(
     {
       schedule: [
@@ -414,14 +415,15 @@ test("fails E2E's whole run on a red run by hand of all five projects that is ne
       49723437078: [
         'E2E build',
         'Watch the merge group',
+        'ipad 13/28',
+        'iphone 9/32',
         'chromium 1/40',
-        'firefox 1/36',
-        'webkit 1/40',
-        'iphone 1/32',
-        'ipad 1/28',
+        'firefox 2/36',
+        'webkit 2/40',
         'Report',
       ],
     },
+    calls,
   )
   const row = REQUIRED_WORKFLOWS.filter(
     (workflow) => workflow.name === 'E2E, the whole run of all five projects',
@@ -438,6 +440,56 @@ test("fails E2E's whole run on a red run by hand of all five projects that is ne
   expect(problems).toEqual([
     'The workflow E2E, the whole run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/49723437078',
   ])
+  expect(calls.filter((call) => call[1] === 'view')).toEqual([])
+})
+
+test("fails E2E's whole run on a red run by hand of two projects that is newer than a green daily run, since a project red in part of a run is red in the whole, naming it and reading none of its jobs", () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = ghWithE2eRuns(
+    {
+      schedule: [
+        e2eRunOf(49662016738, 'schedule', 'success', '2026-12-15T22:20:00Z'),
+      ],
+      byHand: [
+        e2eRunOf(
+          49731000002,
+          'workflow_dispatch',
+          'failure',
+          '2026-12-16T07:00:00Z',
+        ),
+      ],
+    },
+    {
+      49731000002: [
+        'E2E build',
+        'Watch the merge group',
+        'iphone 9/32',
+        'ipad 13/28',
+        '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
+        '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
+        '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
+        'Report',
+      ],
+    },
+    calls,
+  )
+  const row = REQUIRED_WORKFLOWS.filter(
+    (workflow) => workflow.name === 'E2E, the whole run of all five projects',
+  )
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-16T08:00:00Z'),
+    row,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'The workflow E2E, the whole run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/49731000002',
+  ])
+  expect(calls.filter((call) => call[1] === 'view')).toEqual([])
 })
 
 test("passes over a green run by hand of two projects, which says nothing of the whole, so that the red daily run before it still fails E2E's whole run", () => {
@@ -461,8 +513,8 @@ test("passes over a green run by hand of two projects, which says nothing of the
       49731000001: [
         'E2E build',
         'Watch the merge group',
-        'iphone 1/32',
-        'ipad 1/28',
+        'iphone 9/32',
+        'ipad 13/28',
         '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
         '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
         '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
@@ -559,13 +611,13 @@ test("holds E2E's whole run as still running while a run by hand is going, whate
   expect(calls.filter((call) => call[1] === 'view')).toEqual([])
 })
 
-test('asks GitHub for the jobs of the runs by hand newest first, and stops at the first one whose jobs say that all five projects ran', () => {
+test('asks GitHub for the jobs of the green runs by hand newest first, and stops at the first one whose jobs say that all five projects ran', () => {
   // Arrange
   const calls: string[][] = []
   const gh = ghWithE2eRuns(
     {
       schedule: [
-        e2eRunOf(49662016738, 'schedule', 'success', '2026-12-15T22:20:00Z'),
+        e2eRunOf(49662016738, 'schedule', 'failure', '2026-12-15T22:20:00Z'),
       ],
       byHand: [
         e2eRunOf(
@@ -577,35 +629,37 @@ test('asks GitHub for the jobs of the runs by hand newest first, and stops at th
         e2eRunOf(
           49740000002,
           'workflow_dispatch',
-          'failure',
+          'success',
           '2026-12-16T06:00:00Z',
         ),
         e2eRunOf(
           49740000001,
           'workflow_dispatch',
-          'success',
+          'failure',
           '2026-12-16T05:00:00Z',
         ),
       ],
     },
     {
-      49740000003: ['E2E build', 'iphone 1/32', 'Report'],
+      49740000003: ['E2E build', 'iphone 9/32', 'Report'],
       49740000002: [
         'E2E build',
+        'Watch the merge group',
+        'ipad 13/28',
+        'iphone 9/32',
         'chromium 1/40',
-        'firefox 1/36',
-        'webkit 1/40',
-        'iphone 1/32',
-        'ipad 1/28',
+        'firefox 2/36',
+        'webkit 2/40',
         'Report',
       ],
       49740000001: [
         'E2E build',
+        'Watch the merge group',
+        'ipad 13/28',
+        'iphone 9/32',
         'chromium 1/40',
-        'firefox 1/36',
-        'webkit 1/40',
-        'iphone 1/32',
-        'ipad 1/28',
+        'firefox 2/36',
+        'webkit 2/40',
         'Report',
       ],
     },
@@ -623,9 +677,7 @@ test('asks GitHub for the jobs of the runs by hand newest first, and stops at th
   )
 
   // Assert
-  expect(problems).toEqual([
-    'The workflow E2E, the whole run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/49740000002',
-  ])
+  expect(problems).toEqual([])
   expect(
     calls.filter((call) => call[1] === 'view').map((call) => call[2]),
   ).toEqual(['49740000003', '49740000002'])
@@ -655,14 +707,15 @@ test('asks GitHub for the jobs of no run by hand that is older than a daily run 
       ],
     },
     {
-      49740000003: ['E2E build', 'iphone 1/32', 'Report'],
+      49740000003: ['E2E build', 'iphone 9/32', 'Report'],
       49723437078: [
         'E2E build',
+        'Watch the merge group',
+        'ipad 13/28',
+        'iphone 9/32',
         'chromium 1/40',
-        'firefox 1/36',
-        'webkit 1/40',
-        'iphone 1/32',
-        'ipad 1/28',
+        'firefox 2/36',
+        'webkit 2/40',
         'Report',
       ],
     },
@@ -688,7 +741,7 @@ test('asks GitHub for the jobs of no run by hand that is older than a daily run 
   ).toEqual(['49740000003'])
 })
 
-test("names E2E's whole run as having no run that says anything when its daily run was called off and its runs by hand each ran some of the projects", () => {
+test("names E2E's whole run as having no run that says anything when its daily run was called off and its green runs by hand each ran some of the projects", () => {
   // Arrange
   const gh = ghWithE2eRuns(
     {
@@ -703,16 +756,25 @@ test("names E2E's whole run as having no run that says anything when its daily r
           '2026-12-16T08:00:00Z',
         ),
         e2eRunOf(
-          49760000001,
+          49667405385,
           'workflow_dispatch',
-          'failure',
-          '2026-12-16T07:00:00Z',
+          'success',
+          '2026-12-15T22:50:11Z',
         ),
       ],
     },
     {
-      49760000002: ['E2E build', 'iphone 1/32', 'Report'],
-      49760000001: ['E2E build', 'firefox 1/36', 'webkit 1/40', 'Report'],
+      49760000002: ['E2E build', 'iphone 9/32', 'Report'],
+      49667405385: [
+        'E2E build',
+        'Watch the merge group',
+        'chromium 1/40',
+        'webkit 1/40',
+        'firefox 1/36',
+        '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
+        '${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}',
+        'Report',
+      ],
     },
   )
   const row = REQUIRED_WORKFLOWS.filter(
@@ -728,7 +790,7 @@ test("names E2E's whole run as having no run that says anything when its daily r
 
   // Assert
   expect(problems).toEqual([
-    'The workflow E2E, the whole run of all five projects (e2e.yml) has no run on main that says anything: its newest 3 were cancelled or skipped, or runs by hand of some of its projects.',
+    'The workflow E2E, the whole run of all five projects (e2e.yml) has no run on main that says anything: its newest 3 were cancelled or skipped, or green runs by hand of some of its projects.',
   ])
 })
 
