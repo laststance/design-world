@@ -529,6 +529,34 @@ async function faultsOfWords(
   return faults
 }
 
+test('the read of words in a line names a word that a line breaks inside and a full stop that a line parts from its word, and nothing where both stand whole (nsw-cr-6)', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(
+    [
+      '<p class="whole">The outline-color. property</p>',
+      '<p class="parted">The outline-color<br>. property</p>',
+      '<p class="broken" style="width: 5ch">outline-color</p>',
+    ].join(''),
+  )
+  const pattern = WORD_JOINED_BY_HYPHENS.source
+
+  // Act
+  const found = [
+    await page.evaluate(wordsReadIn, { selector: '.whole', pattern }),
+    await page.evaluate(wordsReadIn, { selector: '.parted', pattern }),
+    await page.evaluate(wordsReadIn, { selector: '.broken', pattern }),
+  ]
+
+  // Assert
+  expect(found).toEqual([
+    { read: ['outline-color'], broken: [], parted: [] },
+    { read: ['outline-color'], broken: [], parted: ['outline-color.'] },
+    { read: ['outline-color'], broken: ['outline-color'], parted: [] },
+  ])
+})
+
 // Each width of a phone, from the stage's window to the phone's own
 for (const width of [342, 360, 375, 390]) {
   test(`at ${String(width)}px no word joined by hyphens of an entry's definition breaks at its hyphen or parts from its full stop, prefers-reduced-motion and the five other CSS names of #1103 included`, async ({
