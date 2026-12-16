@@ -123,6 +123,7 @@ test(
     // Arrange
     const hours = await openHours(page)
     await hours.getByRole('radio', { name: '7', exact: true }).focus()
+    // Five presses of Down turn the hour from 7 to 12, the column's last value
     for (let press = 0; press < 5; press += 1) {
       await page.keyboard.press('ArrowDown')
     }
@@ -148,6 +149,7 @@ test(
     // Arrange
     const hours = await openHours(page)
     await hours.getByRole('radio', { name: '7', exact: true }).focus()
+    // Six presses of Up turn the hour from 7 to 1, the column's first value
     for (let press = 0; press < 6; press += 1) {
       await page.keyboard.press('ArrowUp')
     }
