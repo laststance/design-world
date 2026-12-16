@@ -457,6 +457,8 @@ test('name and phrase: Escape cancels, empties the fields for the next opening a
   ).toHaveValue('')
 })
 
+// protects=the arrow half opens the options by keyboard and a chosen option relabels the main half and publishes nothing;
+// fails_when=an arrow or Enter chooses nothing, or a choice publishes; no_claim=the menu's motion
 test('combo button: the arrow half opens the options inside the main area, and choosing one relabels the main half and publishes nothing', async ({
   page,
 }) => {
@@ -471,6 +473,11 @@ test('combo button: the arrow half opens the options inside the main area, and c
   await page.keyboard.press('Enter')
   const menu = page.locator('main [role="menu"]')
   await expect(menu).toBeVisible()
+  // The arrow keys and Enter are the menu's own, heard where the focus is inside it, and Base UI moves the focus to the
+  // first option a frame after the menu shows: keys sent before that frame reach the arrow half, and Enter closes the menu
+  await expect(
+    menu.getByRole('menuitemradio', { name: /^Publish now/u }),
+  ).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
 

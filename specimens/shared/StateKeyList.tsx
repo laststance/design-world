@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { holdFigures } from './hold-figures.ts'
+import { HeldSentence } from './HeldSentence.tsx'
 import {
   STATE_LIST_CLASS,
   STATE_WORDS_CLASS,
@@ -34,7 +34,8 @@ interface StateKeyListProps {
  * The list has as many columns as its own width holds (each 18rem or more), so one component serves a key beside a
  * panel, a key in a narrow column and a key that has the page; a sample stands over its words in the whole width of its
  * column and never beside them (`DESIGN.md`, "State key"). Every key of the site's specimens draws it from its own states.
- * Each sentence goes through {@link holdFigures}, so that a number never leaves its unit at the end of a line.
+ * Each sentence goes through {@link HeldSentence}, so that a number never leaves its unit at the end of a line and an ARIA
+ * attribute name stands whole on its line (#1072).
  *
  * @param props - The sentence under the heading and the states.
  * @returns The key's section.
@@ -56,7 +57,9 @@ export function StateKeyList({
       >
         States
       </h2>
-      <p className="mt-1 mb-3 text-sm text-neutral-300">{holdFigures(intro)}</p>
+      <p className="mt-1 mb-3 text-sm text-neutral-300">
+        <HeldSentence words={intro} />
+      </p>
       <ul className={STATE_LIST_CLASS}>
         {states.map((state, index) => (
           <li className={stateItemClassOf(index, states.length)} key={state.id}>
@@ -69,7 +72,7 @@ export function StateKeyList({
                 {state.name}
               </h3>
               <p className="mt-1 text-sm text-neutral-300">
-                {holdFigures(state.description)}
+                <HeldSentence words={state.description} />
               </p>
             </div>
           </li>

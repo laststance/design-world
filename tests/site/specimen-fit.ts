@@ -6,7 +6,7 @@ import type { Page } from '@playwright/test'
  * of the faults it finds: {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
  * {@link readBrokenWords}, {@link readBrokenCodeTokens}, {@link readBrokenLabels}, {@link readLoneChoices},
  * {@link readStackedChoices}, {@link readStackPointFaults}, {@link readStackedLooks}, {@link readLoneCards} and
- * {@link readCutPlaceholders}.
+ * {@link readCutPlaceholders}; and {@link readBrokenHyphenatedWords}, whose lines the test sorts into faults.
  *
  * A read is a set of small function declarations that use nothing outside themselves but one another: {@link fromPage}
  * sends the source of every one of them to the page and calls the read there, so that each function is as small as a
@@ -1278,19 +1278,37 @@ export function readBrokenCodeTokens(): string[] {
  * @returns One line for each broken name, named by the element that holds it.
  */
 function brokenFunctionNamesOf(node: Text): string[] {
+  return brokenWordsMatching(node, /[a-z]+(?:-[a-z]+)+\([^\s)]*\)/gu).map(
+    ({ word, holder }) =>
+      `"${word}" in ${nameOf(holder)} breaks inside the name of a CSS function`,
+  )
+}
+
+/** A word of a text that a line breaks inside, with the element that holds the text. */
+interface BrokenWord {
+  /** The word. */
+  readonly word: string
+  /** The element that holds its text. */
+  readonly holder: Element
+}
+
+/**
+ * Finds the words of a text outside code that match a pattern and that a line breaks inside: the one walk that the
+ * reads of names written in words share ({@link brokenFunctionNamesOf}, {@link brokenHyphenatedWordsOf}).
+ *
+ * @param node - A text node that a reader sees.
+ * @param pattern - What a word of the read is, with the `g` flag.
+ * @returns Each broken word with the element that holds it; none for a text of code.
+ */
+function brokenWordsMatching(node: Text, pattern: RegExp): BrokenWord[] {
   const holder = node.parentElement
   // A text of code is read by readBrokenCodeTokens, token by token
   if (holder === null || isCodeText(holder)) {
     return []
   }
-  return Array.from(
-    (node.textContent ?? '').matchAll(/[a-z]+(?:-[a-z]+)+\([^\s)]*\)/gu),
-  )
-    .filter((name) => isWordBroken(node, name))
-    .map(
-      (name) =>
-        `"${name[0]}" in ${nameOf(holder)} breaks inside the name of a CSS function`,
-    )
+  return Array.from((node.textContent ?? '').matchAll(pattern))
+    .filter((word) => isWordBroken(node, word))
+    .map((word) => ({ word: word[0], holder }))
 }
 
 /**
@@ -1318,6 +1336,71 @@ function readFunctionNameFaults(): string[] {
  */
 export function readBrokenFunctionNames(): string[] {
   return readInEachDisclosure(readFunctionNameFaults)
+}
+
+/**
+ * Finds the words joined by hyphens that a text outside code writes and a line breaks inside, a selector's or an
+ * at-rule's sign with it (`:focus-visible`, also on an element: `button:focus-visible`), each with the element that holds
+ * it and the words of its block, which say whether the word is a name of code there.
+ *
+ * @param node - A text node that a reader sees.
+ * @returns One line for each broken word: a JSON object with the word, its element and its block's words.
+ */
+function brokenHyphenatedWordsOf(node: Text): string[] {
+  // A box whose subject is where a word breaks says so (`data-breaks-words`), as the read of words leaves it
+  if (node.parentElement?.closest('[data-breaks-words]')) {
+    return []
+  }
+  return brokenWordsMatching(
+    node,
+    /(?:(?<=[\w\])])::?|(?<![\w`/.#@:-])(?::{1,2}|@)?)[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w-])/gu,
+  ).map(({ word, holder }) =>
+    JSON.stringify({
+      word,
+      holder: nameOf(holder),
+      block: blockWordsOf(holder),
+    }),
+  )
+}
+
+/**
+ * Gives the words of the block whose lines hold an element's text: the sentence or the heading a word of it stands in.
+ *
+ * @param holder - The element that holds a text.
+ * @returns The block's words, one space between each two.
+ */
+function blockWordsOf(holder: Element): string {
+  const block = lineStarterOf(holder) ?? holder
+  return (block.textContent ?? '').replaceAll(/\s+/gu, ' ').trim()
+}
+
+/**
+ * Finds the words joined by hyphens written outside code in the page in its open state that a line breaks inside.
+ *
+ * @returns One line for each broken word.
+ */
+function readHyphenatedWordBreaks(): string[] {
+  return shownTextNodes().flatMap(brokenHyphenatedWordsOf)
+}
+
+/**
+ * Finds every word joined by hyphens that a heading or a sentence writes outside code and a line breaks inside, so that
+ * the test can tell a name of code among them (`DESIGN.md`, "A code token stays whole on its line"): the sortable data
+ * table's key stood "its header says aria-" over "sort ascending" at 390px (#1072). An English word joined by hyphens
+ * breaks at its hyphen as any sentence may, so the read names every such word with the words of its block, and the test
+ * keeps the names of code: an ARIA attribute, and a CSS name of the complete source (`lib/css-names.ts`), which runs in
+ * Node and not in the page.
+ *
+ * @returns One JSON line for each broken word, none for a page whose words stay whole.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page, readBrokenHyphenatedWords)
+ * // => ['{"word":"aria-sort","holder":"p.mt-1.text-sm","block":"The column that orders the rows … aria-sort ascending."}']
+ * ```
+ */
+export function readBrokenHyphenatedWords(): string[] {
+  return readInEachDisclosure(readHyphenatedWordBreaks)
 }
 
 /**
@@ -2546,9 +2629,14 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   brokenCodeTokensOf,
   readCodeTokenFaults,
   readBrokenCodeTokens,
+  brokenWordsMatching,
   brokenFunctionNamesOf,
   readFunctionNameFaults,
   readBrokenFunctionNames,
+  blockWordsOf,
+  brokenHyphenatedWordsOf,
+  readHyphenatedWordBreaks,
+  readBrokenHyphenatedWords,
   isShownControl,
   isButtonLink,
   shownButtons,
@@ -2601,8 +2689,8 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
  * @param page - The browser's page, with a specimen on it.
  * @param read - One of {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
  * {@link readBrokenWords}, {@link readBrokenCodeTokens}, {@link readBrokenLabels}, {@link readLoneChoices},
- * {@link readStackedChoices}, {@link readStackPointFaults}, {@link readStackedLooks}, {@link readLoneCards} and
- * {@link readCutPlaceholders}.
+ * {@link readStackedChoices}, {@link readStackPointFaults}, {@link readStackedLooks}, {@link readLoneCards},
+ * {@link readCutPlaceholders} and {@link readBrokenHyphenatedWords}.
  * @returns What the read returns in the page: one line for each fault.
  *
  * @example

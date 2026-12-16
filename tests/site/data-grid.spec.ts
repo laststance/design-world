@@ -1104,8 +1104,8 @@ test('Reload shows the loading state: the grid is busy and shows placeholder bar
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
-  // A load lasts the 900 ms of a timer of the page, which the test holds and turns: an expect that retries on the wall's
-  // clock can miss a state that short on a loaded runner (#1081)
+  // A load is a timer of the page (900 ms): held, the clock stands in the loading state while it is read, however slow
+  // the machine between the four reads (#1113)
   await page.clock.install()
   await openGrid(page)
   await holdThePageClock(page)
@@ -1118,7 +1118,8 @@ test('Reload shows the loading state: the grid is busy and shows placeholder bar
   await expect(page.locator('[data-grid-phase]')).toHaveText('Loading')
   await expect(gridOf(page).locator('[data-skeleton]')).toBeVisible()
   await expect(statusOf(page)).toHaveText('Loading records.')
-  await turnThePageClock(page, 900)
+  // The load's 900 ms of the page's clock, and a little more
+  await turnThePageClock(page, 950)
   await expect(gridOf(page)).toHaveAttribute('aria-busy', 'false')
   await expect(page.locator('[data-grid-phase]')).toHaveText('Idle')
   await expect(statusOf(page)).toHaveText('Loaded 240 records.')

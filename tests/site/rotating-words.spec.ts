@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { openOnAHeldClock } from './held-clock-opening.ts'
+import { turnThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Rotating words specimen, which the tests open on its own. */
@@ -67,13 +69,13 @@ test('the headline swaps its word by itself every 2.4 seconds, and a screen read
   // Arrange
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 800 })
-  await openHeadline(page)
+  await openOnAHeldClock(page, HEADLINE_PAGE)
 
   // Act
   const first = await wordOnShow(page).textContent()
-  await expect(wordOnShow(page)).toHaveText('florists', {
-    timeout: INTERVAL_MS + 1500,
-  })
+  // A whole interval of the page's clock, and a little more
+  await turnThePageClock(page, INTERVAL_MS + 100)
+  await expect(wordOnShow(page)).toHaveText('florists')
 
   // Assert
   expect(first).toBe('cleaners')
@@ -89,11 +91,12 @@ test('Pause holds the word past a whole interval and says so, and Play lets the 
   // Arrange
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 800 })
-  await openHeadline(page)
+  await openOnAHeldClock(page, HEADLINE_PAGE)
   await page.getByRole('button', { name: 'Pause' }).click()
 
   // Act
-  await page.waitForTimeout(INTERVAL_MS + 400)
+  // Past a whole interval of the page's clock while paused
+  await turnThePageClock(page, INTERVAL_MS + 400)
   const whilePaused = await wordOnShow(page).textContent()
   await page.getByRole('button', { name: 'Play' }).click()
 
@@ -102,9 +105,8 @@ test('Pause holds the word past a whole interval and says so, and Play lets the 
   await expect(page.getByRole('status')).toHaveText(
     'Playing. The word changes every 2.4 seconds.',
   )
-  await expect(wordOnShow(page)).toHaveText('florists', {
-    timeout: INTERVAL_MS + 1500,
-  })
+  await turnThePageClock(page, INTERVAL_MS + 100)
+  await expect(wordOnShow(page)).toHaveText('florists')
   await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused()
 })
 
@@ -114,21 +116,21 @@ test('a mouse resting on the headline holds the word, and moving away lets it go
   // Arrange
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 800 })
-  await openHeadline(page)
+  await openOnAHeldClock(page, HEADLINE_PAGE)
 
   // Act
   await page.locator('[data-rotation-hero]').hover()
   await expect(stateName(page)).toHaveText('Held by pointer')
-  await page.waitForTimeout(INTERVAL_MS + 400)
+  // Past a whole interval of the page's clock while the pointer rests
+  await turnThePageClock(page, INTERVAL_MS + 400)
   const whileHeld = await wordOnShow(page).textContent()
   await page.mouse.move(5, 5)
 
   // Assert
   expect(whileHeld).toBe('cleaners')
   await expect(stateName(page)).toHaveText('Playing')
-  await expect(wordOnShow(page)).toHaveText('florists', {
-    timeout: INTERVAL_MS + 1500,
-  })
+  await turnThePageClock(page, INTERVAL_MS + 100)
+  await expect(wordOnShow(page)).toHaveText('florists')
 })
 
 test('the keyboard focus on a control holds the word, Pause then Play with the keyboard resumes it, and Previous word and Next word step by hand', async ({
@@ -137,7 +139,7 @@ test('the keyboard focus on a control holds the word, Pause then Play with the k
   // Arrange
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 800 })
-  await openHeadline(page)
+  await openOnAHeldClock(page, HEADLINE_PAGE)
 
   // Act
   await pressTabToControl(page)
@@ -145,7 +147,8 @@ test('the keyboard focus on a control holds the word, Pause then Play with the k
     page.getByRole('button', { name: 'Previous word' }),
   ).toBeFocused()
   await expect(stateName(page)).toHaveText('Held by focus')
-  await page.waitForTimeout(INTERVAL_MS + 400)
+  // Past a whole interval of the page's clock while the focus rests on a control
+  await turnThePageClock(page, INTERVAL_MS + 400)
   const whileHeld = await wordOnShow(page).textContent()
   await page.keyboard.press('Enter')
   const wrapped = await wordOnShow(page).textContent()
@@ -160,9 +163,8 @@ test('the keyboard focus on a control holds the word, Pause then Play with the k
   expect(wrapped).toBe('plumbers')
   expect(message).toBe('Word 5 of 5: plumbers.')
   await expect(stateName(page)).toHaveText('Playing')
-  await expect(wordOnShow(page)).toHaveText('cleaners', {
-    timeout: INTERVAL_MS + 1500,
-  })
+  await turnThePageClock(page, INTERVAL_MS + 100)
+  await expect(wordOnShow(page)).toHaveText('cleaners')
 })
 
 test('One word only leaves a single word that never moves, disables the three buttons, and the headline is read with that one word', async ({

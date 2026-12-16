@@ -798,6 +798,9 @@ test.describe('the menu, Edit', () => {
     await page.getByRole('button', { name: 'Edit' }).focus()
     // Down opens the menu on Cut, and three more reach Find
     await page.keyboard.press('ArrowDown')
+    // Base UI moves the focus to Cut a frame after the menu shows: a Down sent before that frame reaches the trigger and
+    // only lands on Cut, so the walk would stop one short of Find
+    await expect(page.getByRole('menuitem', { name: /^Cut/u })).toBeFocused()
     const find = page.getByRole('menuitem', { name: 'Find', exact: true })
     // Three Downs from Cut reach Find
     for (let step = 0; step < 3; step++) {
@@ -1047,7 +1050,10 @@ test.describe('the app shortcut, Home screen', () => {
       page,
     }) => {
       // Arrange
+      // The long press is a timer of the page: the finger's hold is a turn of the page's held clock (#1113)
+      await page.clock.install()
       await openSpecimen(page, `${PAGES.appShortcut}${CLOSED}`)
+      await holdThePageClock(page)
       const beacon = page.getByRole('button', { name: /Beacon/u })
       const box = await beacon.boundingBox()
       const point = {
@@ -1072,7 +1078,10 @@ test.describe('the app shortcut, Home screen', () => {
       page,
     }) => {
       // Arrange
+      // The long press is a timer of the page: the finger's hold is a turn of the page's held clock (#1113)
+      await page.clock.install()
       await openSpecimen(page, `${PAGES.appShortcut}${CLOSED}`)
+      await holdThePageClock(page)
       const beacon = page.getByRole('button', { name: /Beacon/u })
       const box = await beacon.boundingBox()
       const x = (box?.x ?? 0) + (box?.width ?? 0) / 2

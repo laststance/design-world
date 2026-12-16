@@ -36,6 +36,12 @@ async function openSpecimen(page: Page, address: string): Promise<void> {
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
 }
 
+/** How long a copy button shows its copying phase at the least, and a turn of the clock past it: {@link COPYING_MINIMUM_MS} (400 ms) of the specimen's model. */
+const COPYING_MS = 450
+
+/** How long Copied stays before the button goes back to idle, and a turn of the clock past it: the model's 2 s. */
+const COPIED_MS = 2_100
+
 /** The Blink settings that make a browser's one pointer a touch screen: `(any-pointer: coarse)` and no hover. */
 const TOUCH_SCREEN = {
   args: [
@@ -164,8 +170,8 @@ test('pressing the icon copy button by mouse puts the command on the clipboard, 
   page,
 }) => {
   // Arrange
-  // Copying lasts the 400 ms of a timer of the page and Copied its 2 s, which the test holds and turns: an expect that
-  // retries on the wall's clock can miss a state that short on a loaded runner (#1081)
+  // The copying phase (400 ms at least) and the time Copied stays (2 s) are timers of the page: held, the clock stands in
+  // each phase while it is read, however slow the machine (#1113)
   await page.clock.install()
   await openSpecimen(page, COPY_PAGE)
   await holdThePageClock(page)
@@ -178,13 +184,13 @@ test('pressing the icon copy button by mouse puts the command on the clipboard, 
   // Assert
   await expect(button).toHaveAttribute('data-phase', 'copying')
   await expect(button).toHaveAttribute('aria-busy', 'true')
-  await turnThePageClock(page, 400)
+  await turnThePageClock(page, COPYING_MS)
   await expect(button).toHaveAttribute('data-phase', 'copied')
   await expect(result).toHaveText(
     'Copied the install command to the clipboard.',
   )
   expect(await clipboardText(page)).toBe(INSTALL_COMMAND)
-  await turnThePageClock(page, 2_000)
+  await turnThePageClock(page, COPIED_MS)
   await expect(button).toHaveAttribute('data-phase', 'idle')
   await expect(result).toHaveText('')
 })
@@ -193,8 +199,7 @@ test('the labelled copy button keeps its width and its place while its words cha
   page,
 }) => {
   // Arrange
-  // Copying lasts the 400 ms of a timer of the page, which the test holds and turns: an expect that retries on the
-  // wall's clock can miss a state that short on a loaded runner (#1081)
+  // The copying phase is a timer of the page (400 ms at least): held, the clock stands in it while it is measured (#1113)
   await page.clock.install()
   await openSpecimen(page, COPY_PAGE)
   await holdThePageClock(page)
@@ -207,7 +212,7 @@ test('the labelled copy button keeps its width and its place while its words cha
   await button.click()
   await expect(button).toHaveText('Copying…')
   const whileCopying = await button.boundingBox()
-  await turnThePageClock(page, 400)
+  await turnThePageClock(page, COPYING_MS)
   await expect(button).toHaveText('Copied')
   const whenCopied = await button.boundingBox()
 

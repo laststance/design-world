@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react'
 
+import { HeldSentence } from '../shared/HeldSentence.tsx'
+
 import { badgeOf, DESTINATIONS } from './bar-model.ts'
 import type { Bar, DestinationId } from './bar-model.ts'
 import { BarItem } from './BarItem.tsx'
@@ -48,7 +50,9 @@ export function PhoneBar({
   return (
     <section aria-label={bar.heading} className={BAR_CARD_CLASS}>
       <h2 className={BAR_HEADING_CLASS}>{bar.heading}</h2>
-      <p className={BAR_NOTE_CLASS}>{bar.note}</p>
+      <p className={BAR_NOTE_CLASS}>
+        <HeldSentence words={bar.note} />
+      </p>
       <div className={PHONE_CLASS}>
         <div aria-hidden="true" className={SCREEN_CLASS}>
           <p className={SCREEN_TITLE_CLASS}>{DESTINATIONS[current].label}</p>

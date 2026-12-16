@@ -13,6 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { expect, test } from 'vitest'
 
+import { WHOLE_WORD } from '../lib/code-spans.ts'
 import { decodePng } from '../lib/png-pixels.ts'
 import type { PngPixels } from '../lib/png-pixels.ts'
 
@@ -518,4 +519,24 @@ test("Blume's search dialog keeps a status in the page for its miss and failure 
     panelWritesItsLine: true,
     goneLineIsEmptied: true,
   })
+})
+
+test("Blume's patched lede puts each run of a page's definition that holds a word joined by hyphens, with every mark that touches it, in a span of its own, in the build's code and in its source, so that a page can keep a name such as prefers-reduced-motion whole (#1103)", () => {
+  // Arrange
+  const files = [
+    '../node_modules/blume/dist/cli/chunk-yxv8yw3t.js',
+    '../node_modules/blume/src/astro/templates.ts',
+  ]
+
+  // Act
+  const ledes = files.map((file) =>
+    readFileSync(new URL(file, import.meta.url), 'utf8').includes(
+      '{frontmatter.description.split(/(\\\\S*[a-z0-9]+(?:-[a-z0-9]+)+\\\\S*)/i).map((part, index) => index % 2 === 1 ? <span class="whole-word">{part}</span> : part)}',
+    ),
+  )
+
+  // Assert
+  expect(ledes).toEqual([true, true])
+  // The lede and the site's lists of entries keep the same words whole (#1106)
+  expect(WHOLE_WORD.source).toBe('\\S*[a-z0-9]+(?:-[a-z0-9]+)+\\S*')
 })

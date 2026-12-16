@@ -2,6 +2,8 @@ import { expect, test } from 'vitest'
 
 import { entryById, loadCatalog } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
+import { proseRunsOf } from '../../lib/code-spans.ts'
+import { cssNamesIn, readCssNames } from '../../lib/css-names.ts'
 
 import { SYSTEM_LIBRARIES } from './system-libraries.ts'
 
@@ -74,4 +76,25 @@ test('every library section stands on a system of the catalog, and its own pages
 
   // Assert
   expect(libraries).toEqual([['material-design', 'MUI', 4]])
+})
+
+test("every CSS name of a library's sentences stands as code, as the page draws them, so that no line breaks it at its hyphen (#1072)", () => {
+  // Arrange
+  const sentences = Object.values(SYSTEM_LIBRARIES).flatMap((library) =>
+    library === undefined
+      ? []
+      : [library.theming, ...library.ideas.map((idea) => idea.says)],
+  )
+
+  // Act
+  const namesAsWords = sentences.flatMap((sentence) =>
+    proseRunsOf(sentence)
+      .filter((run) => !run.isCode)
+      .flatMap((run) => cssNamesIn(run.text, sentence, readCssNames())),
+  )
+
+  // Assert
+  // A read of no sentence would pass on nothing
+  expect(sentences.length).toBeGreaterThan(3)
+  expect(namesAsWords).toEqual([])
 })

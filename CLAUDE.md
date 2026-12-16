@@ -446,6 +446,12 @@ What the agents take from it:
   index reads them from the pages themselves. It stands in `src/ai/markdown.ts`, `src/core/schema.ts`,
   `src/core/config-input.ts`, their copies in `dist/cli/chunk-vnr4fm5s.js` and `dist/types/`. An upgrade of Blume needs
   it made anew; `scripts/blume-patch.test.ts` and `tests/site/agents.spec.ts` fail without it.
+- The same Blume patch holds a ninth change, to the page's lede (`src/astro/templates.ts` and its copy in
+  `dist/cli/chunk-yxv8yw3t.js`): each run of a page's `description` between two spaces that holds a word joined by
+  hyphens stands in a `<span class="whole-word">`, which `features/entry/entry-page.css` draws as a box that moves to
+  the next line whole on an entry page (`WHOLE_WORD` of `lib/code-spans.ts` is the same pattern), so that a phone never
+  breaks a CSS name of a definition at its hyphen (#1103). An upgrade of Blume needs it made anew;
+  `scripts/blume-patch.test.ts` and `tests/site/frame-fit.spec.ts` fail without it.
 - The MCP server (#474) is a Vercel Function beside the static build, at `/api/mcp` (`api/mcp.ts`), with four read-only
   tools: `search` (the search dialog's own ranking, `searchOf` of `lib/blume-search.ts`), `list_pages`, `get_page` and
   `get_variant` (`features/agents/mcp-server.ts`). It reads the deployment's own files (`/api/docs/pages.json`, the
@@ -791,6 +797,9 @@ no-preference`.
   - `page-overflow.ts` is `readPageOverflow`, the one measure of how far a page reaches past its window, which runs in the
     page: `page.evaluate` takes it in `tests/site/phone-overflow.spec.ts` and in `scripts/qa-pages.ts`, so it uses
     nothing outside itself.
+  - `css-names.ts` says which words are CSS names, from the complete source `@webref/css` (a development dependency that
+    no page loads): `content-names.test.ts` reads every sentence the pages draw with it, and the specimens' sweep every
+    broken word (`DESIGN.md`, "Type"). A CSS name a sentence writes in words stands in backticks (#1072).
   - `head-line.ts` turns a function's source into an inline head line. `page-moves-line.ts` is the head line that marks
     where a move inside the site stands. `page-moves.ts` reads its marks.
   - `host-headers.ts` puts the specimen pages' `frame-ancestors 'self'` into the host files Blume writes into a build
@@ -1063,7 +1072,12 @@ no-preference`.
   An `astro-island` without `ssr` says only that React has the work (`@astrojs/react` hydrates in `startTransition`),
   not that it has rendered or run an effect: a test that reads what an island does to the page's own HTML waits for
   that island's own mark (the Variants index takes its head line's marks off `<html>` in the moment it shows its list,
-  `islandShowsItsList` of `tests/site/variants-show-more.ts`; #710, #720).
+  `islandShowsItsList` of `tests/site/variants-show-more.ts`; #710, #720). A test asks the search dialog a question
+  once the dialog has built its index, by the page's own mark (`searchIsBuilt` of `tests/site/search-index.ts`), the
+  test's limit its only bound: sixteen Firefox browsers built it in 3.3 to 4.8 s each on the release Mac, and the
+  answer missed a read's 5 s (#1110). A local run gives three quarters of the cores to workers (`workers` of
+  `playwright.config.ts`, 12 on the release Mac): every core stretched the heaviest tests of the five projects past
+  their own limits (#1110).
 - The walker: `pnpm walk` (`playwright.walk.config.ts`, specs in `tests/walk/`) follows a seeded sample of what a reader
   can do (thirteen actions: tabs, skip links, Back, Forward, links, entering and leaving a specimen) in
   Chromium, Firefox and WebKit, without motion and with it. After every action it compares the page with a model, once

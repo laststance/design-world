@@ -227,6 +227,9 @@ test('the disabled Publish item says Offline, cannot be chosen by a press, and t
   const disabledLook = await lookOf(item(page, 'Publish'))
   const restingDangerLook = await lookOf(item(page, 'Delete'))
   const plainLook = await lookOf(item(page, 'Duplicate'))
+  // A press opens the menu with the focus on the menu itself, which Base UI moves there a frame after the menu shows:
+  // End before that frame reaches the dots, which take no End
+  await expect(page.getByRole('menu')).toBeFocused()
   await page.keyboard.press('End')
   await expect(item(page, 'Delete')).toBeFocused()
   // The item's wash eases in over 150 ms, and the look is read where the ease has ended

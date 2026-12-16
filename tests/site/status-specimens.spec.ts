@@ -681,21 +681,21 @@ test.describe('autosave note, Trip note', () => {
       // protects=a reduced-motion reader sees each state at once; fails_when=a fade or a swell still runs under reduce;
       // no_claim=the look of the end states, which the stills hold
       // Arrange
-      // The save lasts the 900 ms of a timer of the page, which the test holds and turns, and the recorder's frames come
-      // with the turns: on the wall's clock a loaded runner can draw no frame inside the save, and the frames then miss
-      // Saving (#1081)
+      // The save's pause and its saving phase are timers of the page: on the held clock the frames are read through each
+      // phase however slow the machine, where frames of the wall could miss the saving phase whole (#1113)
       await openSpecimenOnAHeldClock(page, AUTOSAVE_PAGE)
       await startFrames(page, {
         ...AUTOSAVE_SHAPES,
         words: '[role="status"] > span:last-child',
       })
-      // A frame of the note at rest, the shape every change starts from
+      // A frame of the note at rest, before the change: the frames run as the held clock turns, and the changes count from it
       await turnThePageClock(page, 16)
 
       // Act
       await page.locator('#autosave-note').click()
       await page.keyboard.press('End')
       await page.keyboard.type('!')
+      // The pause after the last key, then the save itself
       await turnThePageClock(page, AUTOSAVE_PAUSE_MS)
       await turnThePageClock(page, AUTOSAVE_SAVE_MS)
       await expect(page.getByRole('status')).toHaveText(

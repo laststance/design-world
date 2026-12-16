@@ -87,8 +87,20 @@ export default defineConfig({
   forbidOnly: true,
   // Every test of a file runs on a worker of its own, so that the five projects share the machine's cores
   fullyParallel: true,
-  // On a developer's machine every core takes a worker. Measured on 16 cores with the 968 tests of `chromium`: 218 to
-  // 228 s with half the cores, 157 s with three quarters and 134 s with all of them. Two or four `--shard` processes
+  // On a developer's machine three quarters of the cores take a worker: 12 on the release Mac, an M4 Max of 12
+  // performance cores and 4 efficiency cores. Every core was the setting while the suite was Chromium's speed alone (the
+  // 968 tests of `chromium`: 218 to 228 s with half the cores, 157 s with three quarters, 134 s with all of them). With
+  // the five projects every core stretched the heavy tests past their own limits, not the run's length (#1110, measured
+  // on that Mac on 2026-12-17 with other runs beside it, load average 46 to 59, three settings each):
+  //   - the search dialog's spec in Firefox: 16 workers 183 s, 19 tests red, the slowest 37.4 s of its 30 s; 12 workers
+  //     65 s, the slowest 11.6 s; 8 workers 72 s, the slowest 9.1 s;
+  //   - the entry layout's sweep as an iPhone: 16 workers 78 s, the slowest 27.2 s of 30 and 32 passes over two thirds
+  //     of it; 12 workers 39 s, the slowest 10.7 s; 8 workers 32 s, the slowest 5.9 s;
+  //   - the top bar's sweep of `shell.spec.ts` as an iPhone: 48, 48 and 66 s, the slowest 18.7, 12.7 and 10.1 s of 30;
+  //   - the curly marks' sweep in Firefox: 82, 89 and 171 s (a load of 113 beside the last), the slowest 23.2, 18.9 and
+  //     35.8 s of 50.
+  // Sixteen Firefox browsers that build the search index at once take 3.3 to 4.8 s each, twelve 1.0 to 1.3 s, one 0.8 to
+  // 1.0 s: the cores past the performance cores add no speed and stretch every test. Two or four `--shard` processes
   // side by side took 211 to 383 s and failed tests, so a slice of the run is for CI alone, where each one has a machine
   // of its own (README, "How the run is split").
   // CI runs half the cores, 2 workers on a runner of 4 cores, which stood 54 to 66 % idle. A job names its number in
@@ -103,7 +115,7 @@ export default defineConfig({
   workers:
     process.env.E2E_WORKERS === undefined
       ? process.env.CI === undefined
-        ? '100%'
+        ? '75%'
         : '50%'
       : Number(process.env.E2E_WORKERS),
   // One job of CI's matrix runs one part of the suite. The shard reporter deals the tests out to the jobs one by one;

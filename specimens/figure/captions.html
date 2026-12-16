@@ -154,8 +154,9 @@
         </figcaption>
       </figure>
       <p class="note">
-        The figure points at its caption with aria-labelledby. The chart has its
-        own text alternative that lists the values.
+        The figure points at its caption with
+        <span class="whole">aria-labelledby</span>. The chart has its own text
+        alternative that lists the values.
       </p>
     </section>
     <section class="cell">
@@ -343,6 +344,11 @@ console.log(`Busiest route had ${busiest} crossings this week.`)</code></pre>
     font-size: 0.875rem;
     line-height: 1.4;
     color: #b3b3b3;
+  }
+
+  /* A name of code in a sentence stands whole on its line (#1072) */
+  .sp .whole {
+    white-space: nowrap;
   }
   .sp :focus-visible {
     outline: 3px solid #7cb7ff;
