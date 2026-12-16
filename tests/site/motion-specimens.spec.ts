@@ -323,6 +323,8 @@ test.describe('flip-clock, Timer', () => {
   test.describe('for a reader who asked for reduced motion', () => {
     test.use({ reducedMotion: 'reduce' })
 
+    // protects=under reduced motion a new digit replaces the old at once and no flap shows at any sample; fails_when=a
+    // flap shows, or the timer's words disagree with its tick; no_claim=the flap's motion when motion is welcome
     test('each new digit replaces the old one at once, with no flap at any moment', async ({
       page,
     }) => {

@@ -445,6 +445,8 @@ test('name and phrase: Escape cancels, empties the fields for the next opening a
   ).toHaveValue('')
 })
 
+// protects=the arrow half opens the options by keyboard and a chosen option relabels the main half and publishes nothing;
+// fails_when=an arrow or Enter chooses nothing, or a choice publishes; no_claim=the menu's motion
 test('combo button: the arrow half opens the options inside the main area, and choosing one relabels the main half and publishes nothing', async ({
   page,
 }) => {

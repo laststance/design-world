@@ -14,6 +14,9 @@ import { pressTab } from './tab-key.ts'
 /** How long the field rests before the dialog answers a typed query: `SETTLE_MS` of the dialog (the Blume patch's `Search.astro`). */
 const FIELD_REST_MS = 150
 
+/** The time between two keys of a reader who types a description: a key every 40 ms. */
+const KEY_GAP_MS = 40
+
 /** A query that no page of the site matches: it has no word the index knows. */
 const MISS_QUERY = 'zxqvj kwpf'
 
@@ -2023,6 +2026,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     )
     await page.goto('/')
     await page.keyboard.press('Control+k')
+    await searchIsBuilt(page)
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const crossings: string[] = []
     let checked = 0
@@ -2432,6 +2436,8 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     expect(strip?.y).toBeGreaterThan((after?.y ?? 0) + (after?.height ?? 0) - 1)
   })
 
+  // protects=the list answers when the field rests, not at each key; fails_when=a row is drawn for each key typed, as a
+  // rest shorter than the gap between two keys draws it; no_claim=the time a reader's machine takes
   test('a description typed key by key does not flash a result for each key: the list answers when the field rests', async ({
     page,
   }) => {
@@ -2463,12 +2469,13 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     })
 
     // Act
-    // A reader's typing: a key every 40ms, with no rest between two keys on the held clock however slow the machine
-    await dialog
-      .getByRole('combobox')
-      .pressSequentially('the little red dot with a number on an icon', {
-        delay: 40,
-      })
+    // A reader's typing: a key every 40 ms of the page's clock, so that a rest shorter than the gap between two keys
+    // answers at each key, however slow the machine between them
+    await dialog.getByRole('combobox').focus()
+    for (const character of 'the little red dot with a number on an icon') {
+      await page.keyboard.type(character)
+      await turnThePageClock(page, KEY_GAP_MS)
+    }
     // The field rests once the last key is in
     await turnThePageClock(page, FIELD_REST_MS)
     // The answer to the whole question is in once its last word is marked in a row
