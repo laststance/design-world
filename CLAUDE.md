@@ -1010,14 +1010,16 @@ no-preference`.
   for each): the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
   (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for a
   longer limit (the 18 minutes of a job's tests, a limit of their own step after the browser's install, which has 10 of
-  its own, Walk's three browsers 30: #717). The Chromium project runs in 40 jobs (#861: in 36 the slowest took 17.1
-  of its 18 minutes), which start beside a pull request's 26 other jobs, 66 against the 60 the account runs at once
-  (GitHub Team since 2026-12-10; 20 under GitHub Free), so six wait at most for the quick checks to end. Each job runs
+  its own, Walk's three browsers 30: #717). The Chromium project runs in 48 jobs (#861: in 36 the slowest took 17.1
+  of its 18 minutes; #1082: in 40 the slowest of five daily runs took 13.6, past two thirds of the 18), which start
+  beside a pull request's 26 other jobs, 74 against the 60 the account runs at once (GitHub Team since 2026-12-10; 20
+  under GitHub Free), so 14 wait at most for the quick checks to end. Each job runs
   2 workers on the runner's 4 cores (`E2E_WORKERS: '2'`, which `workers` of `playwright.config.ts` reads; 4 workers
   failed six tests on their own time limits and wall-clock windows and 3 failed one, #637), and
   installs Chromium's headless shell alone (`playwright install --only-shell`): a test never names a `channel` or runs
   headed, which would need the full browser (`ci-workflows.test.ts`). The other four projects take 2 workers, half the
-  cores, and keep their numbers of jobs (#624). Each job that installs a browser with its system libraries (E2E, Walk,
+  cores, in 43 (Firefox), 57 (WebKit), 36 (iPhone) and 28 (iPad) jobs, so that each project's slowest test step stays
+  under two thirds of its 18 minutes (#624, #1082). Each job that installs a browser with its system libraries (E2E, Walk,
   Page QA) first moves every apt list but Ubuntu's own (`ubuntu.sources`) out of apt's reach: `--with-deps`
   updates every list of the image, and a 403 from packages.microsoft.com, which no library comes from, failed two
   installs on 2026-12-11; a failed install is tried again whole, update included, up to three times, since in another

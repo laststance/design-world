@@ -903,7 +903,7 @@ test('installs no full Chromium for a job of the Chromium project, whose every l
   ).toEqual([true, true, false])
 })
 
-test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 40 jobs of 2 workers (36 left the slowest 17.1 of its 18 minutes, #861), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the tests of a job have 18 minutes of their own, what a job's old 20 left them", () => {
+test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 48 jobs of 2 workers (in 40 the slowest of five daily runs took 13.6 of its 18 minutes, past two thirds of them, #1082), Firefox 43, WebKit 57, an iPhone 36 and an iPad 28, the shard reporter is a reporter of the suite, and the tests of a job have 18 minutes of their own, what a job's old 20 left them", () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
@@ -930,12 +930,13 @@ test("deals the end-to-end tests of each project out to its jobs one by one: the
       new Set([jobsOf(project).length]),
     )
   }
-  expect(jobsOf('chromium')).toHaveLength(40)
-  // The other four projects, scaled from their last whole run by Chromium's growth: a count that fell back would
-  // have every job of the project cancelled at the limit, and a cancelled job reports nothing
-  expect(jobsOf('firefox')).toHaveLength(36)
-  expect(jobsOf('webkit')).toHaveLength(40)
-  expect(jobsOf('iphone')).toHaveLength(32)
+  expect(jobsOf('chromium')).toHaveLength(48)
+  // Each project's count holds its slowest test step under two thirds of its 18 minutes, from the five daily runs of
+  // 2026-12-13 to 2026-12-16 (#1082): a count that fell back would bring a job near the limit, and a job cancelled at
+  // the limit reports nothing
+  expect(jobsOf('firefox')).toHaveLength(43)
+  expect(jobsOf('webkit')).toHaveLength(57)
+  expect(jobsOf('iphone')).toHaveLength(36)
   expect(jobsOf('ipad')).toHaveLength(28)
   // A slower suite asks for more jobs, never for more than these 18 minutes of a job's tests
   expect(
@@ -999,7 +1000,7 @@ test("stops a browser's install that runs past its own limit in every job that i
   ])
 })
 
-test("counts a pull request's jobs against the 60 that the account runs at once on GitHub Team (since 2026-12-10): 26 outside E2E and E2E's 40 Chromium jobs are 66, so that six of them wait for the quick checks that run beside E2E's build to end, and a job added to either side shows here", () => {
+test("counts a pull request's jobs against the 60 that the account runs at once on GitHub Team (since 2026-12-10): 26 outside E2E and E2E's 48 Chromium jobs are 74, so that 14 of them wait for the quick checks that run beside E2E's build to end, and a job added to either side shows here", () => {
   // Arrange
   const workflowsOfAPullRequest = readdirSync('.github/workflows').filter(
     (file) => runsOnPullRequestsToMain(readWorkflow(file)),
@@ -1023,9 +1024,9 @@ test("counts a pull request's jobs against the 60 that the account runs at once 
 
   // Assert
   expect(jobsOutsideE2e).toBe(26)
-  expect(chromiumJobs).toBe(40)
+  expect(chromiumJobs).toBe(48)
   // E2E's build runs before its Chromium jobs and its report after them, so they are no part of the count
-  expect(jobsOutsideE2e + chromiumJobs).toBe(66)
+  expect(jobsOutsideE2e + chromiumJobs).toBe(74)
 })
 
 /**

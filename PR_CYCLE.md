@@ -321,7 +321,7 @@ branch and opens the pull request. Read the file and follow it, and read each se
    (step 4) goes in too.
 4. Wait for every check of the pull request (`gh pr checks <number>`; step 6 lists the ones the branch rule requires),
    E2E and Walk with the rest: E2E's Chromium jobs take about 18 minutes once they have runners (a build of 2 to 3
-   minutes, then 40 jobs at once, each inside the 18 minutes of its tests), longer while other pull requests' runs hold
+   minutes, then 48 jobs, each inside the 18 minutes of its tests), longer while other pull requests' runs hold
    the account's 60 runners (GitHub Team, since 2026-12-10). Fix every failure. A check that fails for a reason outside your change: prove it (the same failure on
    `main`) and say so in the pull request, and name the issue that fixes it. The branch rule holds the merge until the
    check is green.

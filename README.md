@@ -568,8 +568,10 @@ workers, and #624 measures the step up again once those tests hold under load. U
 at a time: 15 of the 36 jobs waited for the first wave to end, and the run took 1,961 s. Since 2026-12-10 the
 organisation is on GitHub Team, which runs 60 jobs at a time, so the Chromium jobs start beside a pull request's 26
 other jobs. In 36 jobs the slowest took 17.1 of its 18 minutes on pull request #859 and the median about 14.4, so the
-project runs in 40 since #861: 66 jobs, of which six wait at most for the quick checks to end (`ci-workflows.test.ts`
-counts them), and the run's wall time is the longest job's, not two waves'. Its jobs install Chromium's headless shell
+project ran in 40 from #861. In 40 the slowest of the five daily runs of 2026-12-13 to 2026-12-16 took 13.6 minutes and
+39 of the 200 took over 12, two thirds of the 18, so the project runs in 48 since #1082: 74 jobs, of which 14 wait at
+most for the quick checks to end (`ci-workflows.test.ts` counts them), and the run's wall time is the longest job's
+and the wait, not two waves'. Its jobs install Chromium's headless shell
 alone (`playwright install --only-shell`; 26 to 33 s where the full browser took 36), which a headless run with no
 `channel` starts: no test opens a window or names a channel (`ci-workflows.test.ts` holds both).
 One test that opened every page alone set the time of the whole run,
@@ -622,11 +624,11 @@ Live workflow is in "Hosting".
 The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome), `firefox` (Desktop Firefox), `webkit`
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
 test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project as a matrix of
-jobs (the Chromium project 40 jobs, Firefox 36, WebKit 40, the iPhone 32 and the iPad 28, each of 2 workers; the tests dealt out to it, a blob
+jobs (the Chromium project 48 jobs, Firefox 43, WebKit 57, the iPhone 36 and the iPad 28, each of 2 workers, so that each project's slowest test step stays under two thirds of its 18 minutes, #1082; the tests dealt out to it, a blob
 report for each; "How the run is split"), and a report job merges the blob reports into
 one HTML report. A pull request to `main` and a merge group run the Chromium project alone; the five projects run every
 day at 03:00 UTC and on demand (`gh workflow run e2e.yml --ref <branch>`, or before a version is tagged): the other four
-projects' 136 jobs of ten minutes on every pull request would hold the account's runners, which run 60 jobs at a time
+projects' 164 jobs of ten minutes on every pull request would hold the account's runners, which run 60 jobs at a time
 (GitHub Team, since 2026-12-10).
 Each kind of run (one pull request, one merge group, the schedule, a run by hand) has a concurrency group of its own: a
 newer run of one kind calls off its older run, and never a run of another kind.
