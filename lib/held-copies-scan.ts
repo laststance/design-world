@@ -342,39 +342,48 @@ export function focusableHeldCopies(markup: string, file: string): string[] {
   ]
 }
 
+/** The HTML labelable elements that a `<label>` associates with (HTML, "Labelable elements"). */
+const LABELABLE_CONTROL =
+  'button, input:not([type="hidden"]), meter, output, progress, select, textarea'
+
 /**
- * Tells whether a `<label>` points by its `for` attribute to an element that stands in an `inert` part: a live label
- * hands a click or tap to its associated control even when that control is `inert` (#1144).
+ * Resolves the labelable control associated with a `<label>`: when a non-empty `for` attribute is present, the element
+ * with that id if it is labelable; otherwise the first labelable descendant inside the `<label>` (HTML, "The label
+ * element").
  *
  * @param label - One `<label>` element of a page.
- * @returns Whether `for` names an element whose own attribute or ancestor carries `inert`.
+ * @returns The associated labelable control, or `null` when the label associates with none.
  */
-function isForInertElement(label: Element): boolean {
+function labeledControlOf(label: Element): Element | null {
   const targetId = label.getAttribute('for')
-  // A label without a for attribute targets no control by id
-  if (targetId === null || targetId === '') {
-    return false
+  // An explicit for attribute overrides descendant lookup per HTML's label association rules
+  if (targetId !== null && targetId !== '') {
+    const target = label.ownerDocument.getElementById(targetId)
+    return target !== null && target.matches(LABELABLE_CONTROL) ? target : null
   }
-  const target = label.ownerDocument.getElementById(targetId)
-  return target !== null && target.closest('[inert]') !== null
+  return label.querySelector(LABELABLE_CONTROL)
 }
 
 /**
- * Names each live `<label>` (one outside `[inert]`) that wraps or points by `for` to an `inert` control or subtree: a
- * label hands a pointer or touch press to its control even when that control is `inert`, flipping switches and dimming
- * rows on a held-on picture (`DESIGN.md`, "A held-on state is a picture", #1144).
+ * Names each live `<label>` (one outside `[inert]`) whose associated labelable control stands in an `inert` part: a
+ * live label hands a pointer or touch press to its control even when that control is `inert`, flipping switches and
+ * dimming rows on a held-on picture (`DESIGN.md`, "A held-on state is a picture", #1144). Decorative `inert` elements
+ * inside a live label whose associated control is live are ignored.
  *
  * @param document - The parsed specimen markup.
  * @param file - The specimen's path, which each finding names.
- * @returns One line for each live `<label>` paired with an `inert` target.
+ * @returns One line for each live `<label>` paired with an `inert` control.
  */
 function liveLabelsForInert(document: Document, file: string): string[] {
   return [...document.querySelectorAll('label')]
-    .filter(
-      (label) =>
-        label.closest('[inert]') === null &&
-        (label.querySelector('[inert]') !== null || isForInertElement(label)),
-    )
+    .filter((label) => {
+      // A label already inside an inert ancestor cannot forward clicks or taps
+      if (label.closest('[inert]') !== null) {
+        return false
+      }
+      const control = labeledControlOf(label)
+      return control !== null && control.closest('[inert]') !== null
+    })
     .map(
       (label) =>
         `${file}: live <label class="${label.getAttribute('class') ?? ''}"> hands a press to an inert control`,

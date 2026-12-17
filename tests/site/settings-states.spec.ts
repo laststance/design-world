@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { pageHasAnswered } from './page-clock.ts'
 import { openSpecimen } from './specimen-feedback.ts'
 
 /**
@@ -126,11 +127,17 @@ async function pressHeldSettingsPicture(
   const wordsPoint = await centerPointOf(words)
   await page.mouse.move(wordsPoint.x, wordsPoint.y)
   await page.mouse.down()
+  await pageHasAnswered(page)
   const rowFilterDuringPress = await row.evaluate(
     (el) => getComputedStyle(el).filter,
   )
   await page.mouse.up()
   const checkedAfterLabelClick = await toggle.isChecked()
+  const rowBox = await row.boundingBox()
+  // Press on the row background beside the switch to ensure row clicks are inert too
+  if (rowBox !== null) {
+    await page.mouse.click(rowBox.x + 4, rowBox.y + rowBox.height / 2)
+  }
   const togglePoint = await centerPointOf(toggle)
   await page.mouse.click(togglePoint.x, togglePoint.y)
   const checkedAfterSwitchClick = await toggle.isChecked()
@@ -459,6 +466,7 @@ test.describe('held-on labels on switch, track, hud-panel and aqua stay inert on
     await openSpecimen(page, '/specimens/hud-panel--states')
     const hudFrame = page.locator('div.hud[aria-label="Focus, held on"]')
     const hudLabel = hudFrame.locator('label.rg2')
+    const hudSlider = hudFrame.locator('input[type="range"]')
 
     // Act
     const hudPoint = await centerPointOf(hudLabel)
@@ -466,6 +474,7 @@ test.describe('held-on labels on switch, track, hud-panel and aqua stay inert on
     const hudInert = await hudLabel.evaluate(
       (el) => el.closest('[inert]') !== null,
     )
+    const hudValue = await hudSlider.inputValue()
     const hudFocused = await hudFrame.evaluate((el) =>
       el.contains(document.activeElement),
     )
@@ -483,8 +492,57 @@ test.describe('held-on labels on switch, track, hud-panel and aqua stay inert on
 
     // Assert
     expect(hudInert).toBe(true)
+    expect(hudValue).toBe('60')
     expect(hudFocused).toBe(false)
     expect(aquaInert).toBe(true)
+    expect(aquaFocused).toBe(false)
+  })
+})
+
+test.describe('held-on labels on switch, track, hud-panel and aqua stay inert on touch tap at 390 px (#1144)', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+
+  test('switch--states, track--grooves, hud-panel--states and aqua--states ignore touch taps at 390 px', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, '/specimens/switch--states')
+    const switchLabel = page.locator('label.sw', {
+      hasText: 'File sync (focus held on)',
+    })
+    const switchInput = switchLabel.locator('input[role="switch"]')
+
+    // Act
+    const switchPoint = await centerPointOf(switchLabel)
+    await page.touchscreen.tap(switchPoint.x, switchPoint.y)
+    const switchChecked = await switchInput.isChecked()
+
+    await openSpecimen(page, '/specimens/track--grooves')
+    const trackLabel = page.locator('label.swrow', { hasText: 'Focus held' })
+    const trackPoint = await centerPointOf(trackLabel)
+    await page.touchscreen.tap(trackPoint.x, trackPoint.y)
+    const trackChecked = await trackLabel
+      .locator('input[role="switch"]')
+      .isChecked()
+
+    await openSpecimen(page, '/specimens/hud-panel--states')
+    const hudFrame = page.locator('div.hud[aria-label="Focus, held on"]')
+    const hudPoint = await centerPointOf(hudFrame.locator('label.rg2'))
+    await page.touchscreen.tap(hudPoint.x, hudPoint.y)
+    const hudValue = await hudFrame.locator('input[type="range"]').inputValue()
+
+    await openSpecimen(page, '/specimens/aqua--states')
+    const aquaLabel = page.locator('label.field:has(input.is-focus)')
+    const aquaPoint = await centerPointOf(aquaLabel)
+    await page.touchscreen.tap(aquaPoint.x, aquaPoint.y)
+    const aquaFocused = await aquaLabel.evaluate((el) =>
+      el.contains(document.activeElement),
+    )
+
+    // Assert
+    expect(switchChecked).toBe(false)
+    expect(trackChecked).toBe(false)
+    expect(hudValue).toBe('60')
     expect(aquaFocused).toBe(false)
   })
 })
