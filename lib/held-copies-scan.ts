@@ -34,7 +34,7 @@ const HELD_NAME_WORD = /\bheld\b/iu
  * parsed: the parser is the cost of the scan, and under coverage it took 2.4 s of the test's 5 on a runner of CI.
  */
 export const HELD_COPY_WORDS = new RegExp(
-  `${HELD_STATE_CLASSES.join('|')}|class\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)|${HELD_NAME_WORD.source}|aria-label\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)|<legend\\b[^>]*>(?:(?!</legend>)[^&<])*(?:&|<(?!/legend>))|aria-labelledby`,
+  `${HELD_STATE_CLASSES.join('|')}|class\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)|${HELD_NAME_WORD.source}|aria-label\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)|<legend\\b[^>]*>(?:(?!</legend>)[^&<])*(?:&|<(?!/legend>))|aria-labelledby|\\binert\\b`,
   'iu',
 )
 
@@ -335,7 +335,59 @@ export function focusableHeldCopies(markup: string, file: string): string[] {
     ([control, frame]) =>
       `${file}: ${frameWords(frame, copiedFrames)} <${frame.localName} class="${frame.getAttribute('class') ?? ''}"> holds a live <${control.localName}>`,
   )
-  return [...copiesHoldingControls, ...framesHoldingControls]
+  return [
+    ...copiesHoldingControls,
+    ...framesHoldingControls,
+    ...liveLabelsForInert(document, file),
+  ]
+}
+
+/** The HTML labelable elements that a `<label>` associates with (HTML, "Labelable elements"). */
+const LABELABLE_CONTROL =
+  'button, input:not([type="hidden"]), meter, output, progress, select, textarea'
+
+/**
+ * Resolves the labelable control associated with a `<label>`: when a non-empty `for` attribute is present, the element
+ * with that id if it is labelable; otherwise the first labelable descendant inside the `<label>` (HTML, "The label
+ * element").
+ *
+ * @param label - One `<label>` element of a page.
+ * @returns The associated labelable control, or `null` when the label associates with none.
+ */
+function labeledControlOf(label: Element): Element | null {
+  const targetId = label.getAttribute('for')
+  // An explicit for attribute overrides descendant lookup per HTML's label association rules
+  if (targetId !== null && targetId !== '') {
+    const target = label.ownerDocument.getElementById(targetId)
+    return target !== null && target.matches(LABELABLE_CONTROL) ? target : null
+  }
+  return label.querySelector(LABELABLE_CONTROL)
+}
+
+/**
+ * Names each live `<label>` (one outside `[inert]`) whose associated labelable control stands in an `inert` part: a
+ * live label hands a pointer or touch press to its control even when that control is `inert`, flipping switches and
+ * dimming rows on a held-on picture (`DESIGN.md`, "A held-on state is a picture", #1144). Decorative `inert` elements
+ * inside a live label whose associated control is live are ignored.
+ *
+ * @param document - The parsed specimen markup.
+ * @param file - The specimen's path, which each finding names.
+ * @returns One line for each live `<label>` paired with an `inert` control.
+ */
+function liveLabelsForInert(document: Document, file: string): string[] {
+  return [...document.querySelectorAll('label')]
+    .filter((label) => {
+      // A label already inside an inert ancestor cannot forward clicks or taps
+      if (label.closest('[inert]') !== null) {
+        return false
+      }
+      const control = labeledControlOf(label)
+      return control !== null && control.closest('[inert]') !== null
+    })
+    .map(
+      (label) =>
+        `${file}: live <label class="${label.getAttribute('class') ?? ''}"> hands a press to an inert control`,
+    )
 }
 
 /**

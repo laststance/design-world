@@ -4196,7 +4196,10 @@ no list of exceptions kept in a test.
   `lib/held-states.ts`) beside its name, as the state key does ("State key"). A held-on copy of any of them is `inert`,
   so that Tab never lands on a control that already looks hovered, pressed or focused, a press on it takes no focus, and
   the accessibility tree does not list a second copy of the control; `inert` stands on the outermost held element that
-  holds a control. A copy that is only `aria-hidden` with a live link or button inside is still a Tab stop. The round-3
+  holds a control. **The label round or for a held-on copy is `inert` with it** (#1144): a live `<label>` hands a click
+  or tap to its control even when that control itself is `inert`, flipping switches to the opposite state while keeping
+  the held ring or stretched press knob frozen and dimming the row (`v1-wd-1850`, `v1-mi-1850`), so `inert` goes on the
+  `<label>` or the whole held picture frame rather than on the `<input>` alone. A copy that is only `aria-hidden` with a live link or button inside is still a Tab stop. The round-3
   review found 135 static files with a live copy of a hover or a press while only `is-focus` was read
   (`pr218-wd-101`, `pr218-dr-101`, `pr242-wd-103`). Tests: `specimen-rules.test.ts` (every static specimen, every held
   class, proved on a copy of each kind), and the walk of `tests/site/specimen-keyboard.spec.ts`, which fails on a Tab stop

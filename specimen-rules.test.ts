@@ -5,6 +5,7 @@ import type {
   Document as ParsedDocument,
   Element as ParsedElement,
 } from 'happy-dom'
+import ts from 'typescript'
 import { afterAll, expect, test } from 'vitest'
 
 import { projectFiles } from './git-files.ts'
@@ -925,6 +926,459 @@ test("the scan of held-on copies reads a frame's name written with a character r
   expect(foundBesideAnEmptyLabel).toEqual([
     't.html: the frame named "Size, hover held" <fieldset class=""> holds a live <input>',
   ])
+})
+
+/** Intrinsic HTML tag names that are labelable elements in JSX (HTML, "Labelable elements"). */
+const JSX_LABELABLE_TAGS: ReadonlySet<string> = new Set([
+  'button',
+  'input',
+  'meter',
+  'output',
+  'progress',
+  'select',
+  'textarea',
+])
+
+/**
+ * Reads an attribute's literal string value from a JSX element's attributes (`attr="x"` or `attr={'x'}`).
+ *
+ * @param attributes - The JSX element's attributes node.
+ * @param name - The attribute name to look up.
+ * @returns The string value when statically literal, or `undefined`.
+ */
+function jsxStringAttribute(
+  attributes: ts.JsxAttributes,
+  name: string,
+): string | undefined {
+  const attr = attributes.properties.find(
+    (prop): prop is ts.JsxAttribute =>
+      ts.isJsxAttribute(prop) &&
+      ts.isIdentifier(prop.name) &&
+      prop.name.text === name,
+  )
+  // Missing attribute or bare boolean attribute carries no string value
+  if (attr?.initializer === undefined) {
+    return undefined
+  }
+  // Plain string literal attribute (id="x")
+  if (ts.isStringLiteral(attr.initializer)) {
+    return attr.initializer.text
+  }
+  // Expression container holding a string literal (id={'x'})
+  if (
+    ts.isJsxExpression(attr.initializer) &&
+    attr.initializer.expression !== undefined &&
+    ts.isStringLiteralLike(attr.initializer.expression)
+  ) {
+    return attr.initializer.expression.text
+  }
+  return undefined
+}
+
+/**
+ * Tells whether a JSX element's attributes carry an active `inert` attribute (`inert`, `inert=""`, `inert={true}`, or
+ * a dynamic expression), excluding an explicit literal `inert={false}`.
+ *
+ * @param attributes - The JSX element's attributes node.
+ * @returns Whether the element itself is marked inert.
+ */
+function hasActiveInertAttribute(attributes: ts.JsxAttributes): boolean {
+  const attr = attributes.properties.find(
+    (prop): prop is ts.JsxAttribute =>
+      ts.isJsxAttribute(prop) &&
+      ts.isIdentifier(prop.name) &&
+      prop.name.text === 'inert',
+  )
+  // No inert attribute on this tag
+  if (attr === undefined) {
+    return false
+  }
+  return !(
+    attr.initializer !== undefined &&
+    ts.isJsxExpression(attr.initializer) &&
+    attr.initializer.expression?.kind === ts.SyntaxKind.FalseKeyword
+  )
+}
+
+/**
+ * Tells whether an intrinsic JSX opening or self-closing tag is an HTML labelable control.
+ *
+ * @param tag - The JSX opening or self-closing element.
+ * @returns Whether the tag is labelable (`input` other than `type="hidden"`, `button`, `select`, `textarea`, etc.).
+ */
+function isLabelableJsxTag(
+  tag: ts.JsxOpeningElement | ts.JsxSelfClosingElement,
+): boolean {
+  const name = ts.isIdentifier(tag.tagName) ? tag.tagName.text : ''
+  // Only intrinsic lowercase HTML labelable tags can be labeled controls
+  if (!JSX_LABELABLE_TAGS.has(name)) {
+    return false
+  }
+  return !(
+    name === 'input' &&
+    jsxStringAttribute(tag.attributes, 'type')?.toLowerCase() === 'hidden'
+  )
+}
+
+/**
+ * Finds the first descendant labelable control inside a JSX `<label>` in document order and reports whether that
+ * associated control stands in an `inert` subtree.
+ *
+ * @param children - The JSX children of the `<label>` or an intermediate element.
+ * @param inheritedInert - Whether an enclosing element inside the label carries `inert`.
+ * @returns `true` when the first labelable control is inert, `false` when it is live, or `undefined` when none exists.
+ */
+function firstDescendantLabelableInert(
+  children: readonly ts.JsxChild[],
+  inheritedInert: boolean,
+): boolean | undefined {
+  // Walk children in source order so the first labelable control wins
+  for (const child of children) {
+    const found = labelableInertInChild(child, inheritedInert)
+    // Stop at the first labelable control encountered
+    if (found !== undefined) {
+      return found
+    }
+  }
+  return undefined
+}
+
+/**
+ * Checks a JSX element (`<tag ...>...</tag>`) for the first labelable control and its inertness.
+ *
+ * @param element - A JSX element node.
+ * @param inheritedInert - Whether an enclosing wrapper inside the label is inert.
+ * @returns `true` if inert, `false` if live, or `undefined` if no labelable control is inside.
+ */
+function labelableInertInElement(
+  element: ts.JsxElement,
+  inheritedInert: boolean,
+): boolean | undefined {
+  const nextInert =
+    inheritedInert || hasActiveInertAttribute(element.openingElement.attributes)
+  return isLabelableJsxTag(element.openingElement)
+    ? nextInert
+    : firstDescendantLabelableInert(element.children, nextInert)
+}
+
+/**
+ * Checks one JSX child node for the first labelable control and its inertness.
+ *
+ * @param child - A JSX child node.
+ * @param inheritedInert - Whether an enclosing wrapper inside the label is inert.
+ * @returns `true` if the first labelable control is inert, `false` if live, or `undefined` if none is inside.
+ */
+function labelableInertInChild(
+  child: ts.JsxChild,
+  inheritedInert: boolean,
+): boolean | undefined {
+  // Self-closing element such as <input inert />
+  if (ts.isJsxSelfClosingElement(child)) {
+    return isLabelableJsxTag(child)
+      ? inheritedInert || hasActiveInertAttribute(child.attributes)
+      : undefined
+  }
+  // Element with children such as <span><input inert /></span>
+  if (ts.isJsxElement(child)) {
+    return labelableInertInElement(child, inheritedInert)
+  }
+  // Fragment child such as <><input inert /></> renders its children directly into the DOM
+  if (ts.isJsxFragment(child)) {
+    return firstDescendantLabelableInert(child.children, inheritedInert)
+  }
+  // Expression child such as {cond && <input inert />}
+  if (ts.isJsxExpression(child) && child.expression !== undefined) {
+    return firstLabelableInExpression(child.expression, inheritedInert)
+  }
+  return undefined
+}
+
+/**
+ * Merges the results of two mutually exclusive branches (such as a ternary expression): if either branch can render an
+ * inert first labelable control, the expression can violate the rule.
+ *
+ * @param left - Result of the truthy branch.
+ * @param right - Result of the falsy branch.
+ * @returns `true` if either branch renders an inert control, `false` if at least one renders a live control, else `undefined`.
+ */
+function mergeBranchResults(
+  left: boolean | undefined,
+  right: boolean | undefined,
+): boolean | undefined {
+  // Any branch that can render an inert associated control makes the label unsafe
+  if (left === true || right === true) {
+    return true
+  }
+  return left === false || right === false ? false : undefined
+}
+
+/**
+ * Walks a JS expression inside a `<label>` looking for the first JSX labelable element, checking both branches of a
+ * conditional expression.
+ *
+ * @param node - Any AST node inside a JSX expression.
+ * @param inheritedInert - Whether an enclosing wrapper inside the label is inert.
+ * @returns `true` if a branch's first labelable control is inert, `false` if live, or `undefined` if none is found.
+ */
+function firstLabelableInExpression(
+  node: ts.Node,
+  inheritedInert: boolean,
+): boolean | undefined {
+  // Handle JSX nodes directly when reached inside a conditional or call expression
+  if (
+    ts.isJsxSelfClosingElement(node) ||
+    ts.isJsxElement(node) ||
+    ts.isJsxFragment(node)
+  ) {
+    return labelableInertInChild(node, inheritedInert)
+  }
+  // Both branches of a ternary can become the rendered first control at runtime
+  if (ts.isConditionalExpression(node)) {
+    return mergeBranchResults(
+      firstLabelableInExpression(node.whenTrue, inheritedInert),
+      firstLabelableInExpression(node.whenFalse, inheritedInert),
+    )
+  }
+  let result: boolean | undefined
+  ts.forEachChild(node, (child) => {
+    // Keep the first labelable control found in source order
+    if (result === undefined) {
+      result = firstLabelableInExpression(child, inheritedInert)
+    }
+  })
+  return result
+}
+
+/**
+ * Extracts the opening or self-closing JSX tag from a node when it is a JSX element.
+ *
+ * @param node - Any TypeScript AST node.
+ * @returns The opening or self-closing tag, or `undefined`.
+ */
+function jsxTagOf(
+  node: ts.Node,
+): ts.JsxOpeningElement | ts.JsxSelfClosingElement | undefined {
+  // Normal JSX element with children
+  if (ts.isJsxElement(node)) {
+    return node.openingElement
+  }
+  return ts.isJsxSelfClosingElement(node) ? node : undefined
+}
+
+/**
+ * Records a static `id` -> inertness entry when a JSX tag is an intrinsic labelable control carrying a literal id.
+ *
+ * @param tag - A JSX opening or self-closing tag, if any.
+ * @param isInert - Whether this tag or an enclosing ancestor is inert.
+ * @param controlsById - Map collecting static control ids and their inertness.
+ */
+function recordLabelableControl(
+  tag: ts.JsxOpeningElement | ts.JsxSelfClosingElement | undefined,
+  isInert: boolean,
+  controlsById: Map<string, boolean>,
+): void {
+  // Only intrinsic labelable controls with a non-empty literal id can match htmlFor
+  if (tag === undefined || !isLabelableJsxTag(tag)) {
+    return
+  }
+  const id = jsxStringAttribute(tag.attributes, 'id')
+  // Dynamic or empty ids cannot be matched statically
+  if (id !== undefined && id !== '') {
+    controlsById.set(id, isInert)
+  }
+}
+
+/**
+ * Tells whether a JSX node is a live `<label>` element (outside any `inert` subtree).
+ *
+ * @param node - Current AST node.
+ * @param isInert - Whether this element or an enclosing ancestor is inert.
+ * @returns Whether the node is a live `<label>` element.
+ */
+function isLiveJsxLabel(
+  node: ts.Node,
+  isInert: boolean,
+): node is ts.JsxElement {
+  return (
+    !isInert &&
+    ts.isJsxElement(node) &&
+    ts.isIdentifier(node.openingElement.tagName) &&
+    node.openingElement.tagName.text === 'label'
+  )
+}
+
+/**
+ * Collects static `id` -> inertness for intrinsic labelable controls and all live `<label>` elements from a TSX AST.
+ *
+ * @param node - Current AST node.
+ * @param ancestorInert - Whether an enclosing JSX ancestor carries active `inert`.
+ * @param controlsById - Map filled with static labelable control ids and their inertness.
+ * @param liveLabels - Array filled with `<label>` elements outside any `inert` subtree.
+ */
+function collectJsxLabels(
+  node: ts.Node,
+  ancestorInert: boolean,
+  controlsById: Map<string, boolean>,
+  liveLabels: ts.JsxElement[],
+): void {
+  const tag = jsxTagOf(node)
+  const nextInert =
+    ancestorInert ||
+    (tag !== undefined && hasActiveInertAttribute(tag.attributes))
+  recordLabelableControl(tag, nextInert, controlsById)
+  // Collect live <label> elements (neither self nor ancestor inert)
+  if (isLiveJsxLabel(node, nextInert)) {
+    liveLabels.push(node)
+  }
+  ts.forEachChild(node, (child) => {
+    collectJsxLabels(child, nextInert, controlsById, liveLabels)
+  })
+}
+
+/**
+ * Tells whether a live JSX `<label>` points to or wraps an `inert` labelable control.
+ *
+ * @param label - One live `<label>` JSX element.
+ * @param controlsById - Static id -> inertness map of labelable controls in the same file.
+ * @returns Whether the label's associated control is inert.
+ */
+function jsxLabelTargetsInert(
+  label: ts.JsxElement,
+  controlsById: ReadonlyMap<string, boolean>,
+): boolean {
+  const htmlFor = jsxStringAttribute(label.openingElement.attributes, 'htmlFor')
+  // Explicit htmlFor resolves by id; otherwise the first labelable descendant is associated
+  if (htmlFor !== undefined && htmlFor !== '') {
+    return controlsById.get(htmlFor) === true
+  }
+  return firstDescendantLabelableInert(label.children, false) === true
+}
+
+/**
+ * Names each live `<label>` in a React specimen source (`.tsx`) whose associated control (either by `htmlFor` or its
+ * first labelable descendant) is `inert`, using TypeScript's JSX parser so nested braces, attribute values containing
+ * `"inert"`, `inert={false}`, and `inert` ancestors are handled accurately (`DESIGN.md`, "A held-on state is a
+ * picture", #1144).
+ *
+ * @param source - One `.tsx` specimen file's text.
+ * @param file - The file's path, which each finding names.
+ * @returns One line for each live `<label>` paired with an `inert` control.
+ *
+ * @example
+ * ```ts
+ * liveLabelsInReactSource('<label className="row"><input inert type="checkbox" /></label>', 'specimens/a/A.tsx')
+ * // => ['specimens/a/A.tsx: live <label> hands a press to an inert control']
+ * ```
+ */
+function liveLabelsInReactSource(source: string, file: string): Findings {
+  // Files without both a <label and inert cannot violate this rule
+  if (!source.includes('<label') || !source.includes('inert')) {
+    return []
+  }
+  const tree = ts.createSourceFile(
+    file,
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  )
+  const controlsById = new Map<string, boolean>()
+  const liveLabels: ts.JsxElement[] = []
+  collectJsxLabels(tree, false, controlsById, liveLabels)
+  return liveLabels
+    .filter((label) => jsxLabelTargetsInert(label, controlsById))
+    .map(() => `${file}: live <label> hands a press to an inert control`)
+}
+
+test('the scan of held-on copies names a live label round or for an inert control, and passes the label made inert itself, inside an inert frame, or holding only a decorative inert span (#1144)', () => {
+  // Arrange
+  const liveWrappingLabel = `
+    <div class="win" role="group" aria-label="Focus, held on">
+      <label class="row"><input inert class="swt is-focus" type="checkbox" role="switch" checked></label>
+    </div>`
+  const liveForLabel = `
+    <div class="field">
+      <label class="lbl" for="held-field">Project name</label>
+      <input inert id="held-field" class="is-focus" type="text" value="Sedgewhorl">
+    </div>`
+  const inertFrameAndSafeLabels = `
+    <div inert class="win" role="group" aria-label="Focus, held on">
+      <label class="row"><input class="swt is-focus" type="checkbox" role="switch" checked></label>
+    </div>
+    <label inert class="field">Client<input type="text" class="is-focus" value="Marlquoll Studio"></label>
+    <div inert class="field">
+      <label class="lbl" for="held-ok">Project name</label>
+      <input id="held-ok" class="is-focus" type="text" value="Sedgewhorl">
+    </div>
+    <label class="live-with-deco"><input type="checkbox"><span inert>Hint</span></label>
+    <label for="">Empty target</label>
+    <label for="missing">Missing target</label>
+    <label for="live-box">Live</label><input id="live-box" type="checkbox">`
+
+  // Act
+  const foundWrapping = focusableHeldCopies(
+    liveWrappingLabel,
+    'specimens/wrong/wrap.html',
+  )
+  const foundFor = focusableHeldCopies(liveForLabel, 'specimens/wrong/for.html')
+  const foundInert = focusableHeldCopies(inertFrameAndSafeLabels, 'ok.html')
+
+  // Assert
+  expect(foundWrapping).toEqual([
+    'specimens/wrong/wrap.html: live <label class="row"> hands a press to an inert control',
+  ])
+  expect(foundFor).toEqual([
+    'specimens/wrong/for.html: live <label class="lbl"> hands a press to an inert control',
+  ])
+  expect(foundInert).toEqual([])
+})
+
+test('no React specimen source puts inert inside or targeted by a live <label>, and the AST scan handles htmlFor, nested braces, inert in values, inert={false}, inert ancestors and decorative inert spans (#1144)', () => {
+  // Arrange
+  const sources = classSourcesOnce().filter(({ file }) => file.endsWith('.tsx'))
+  const wrongCases = [
+    '<label className="row"><input inert className="swt" type="checkbox" /></label>',
+    '<label htmlFor="held-id">On</label><input id="held-id" inert type="checkbox" />',
+    '<label style={{ color: "red" }}><input inert type="checkbox" /></label>',
+    '<label title="inert example"><input inert type="checkbox" /></label>',
+    '<label inert={false}><input inert type="checkbox" /></label>',
+    '<label><><input inert type="checkbox" /></></label>',
+    '<label>{showLive ? <input type="checkbox" /> : <input inert type="checkbox" />}</label>',
+  ]
+  const rightCases = [
+    '<label inert><input inert type="checkbox" /></label>',
+    '<div inert><label><input inert type="checkbox" /></label></div>',
+    '<label><input inert={false} type="checkbox" /></label>',
+    '<label><input type="checkbox" /><span inert>Hint</span></label>',
+    '<label className="row" inert={isOpen}><input className="swt" type="checkbox" /></label>',
+    '<label>{showLive ? <input type="checkbox" /> : <input type="radio" />}</label>',
+  ]
+
+  // Act
+  const foundInRepo = sources.flatMap(({ file, text }) =>
+    liveLabelsInReactSource(text, file),
+  )
+  const foundInWrong = wrongCases.flatMap((snippet, index) =>
+    liveLabelsInReactSource(snippet, `specimens/wrong/Wrong${index}.tsx`),
+  )
+  const foundInRight = rightCases.flatMap((snippet, index) =>
+    liveLabelsInReactSource(snippet, `specimens/right/Right${index}.tsx`),
+  )
+
+  // Assert
+  // A scan that read no React specimen source would pass on nothing
+  expect(sources.length).toBeGreaterThan(100)
+  expect(foundInRepo).toEqual([])
+  expect(foundInWrong).toEqual([
+    'specimens/wrong/Wrong0.tsx: live <label> hands a press to an inert control',
+    'specimens/wrong/Wrong1.tsx: live <label> hands a press to an inert control',
+    'specimens/wrong/Wrong2.tsx: live <label> hands a press to an inert control',
+    'specimens/wrong/Wrong3.tsx: live <label> hands a press to an inert control',
+    'specimens/wrong/Wrong4.tsx: live <label> hands a press to an inert control',
+    'specimens/wrong/Wrong5.tsx: live <label> hands a press to an inert control',
+    'specimens/wrong/Wrong6.tsx: live <label> hands a press to an inert control',
+  ])
+  expect(foundInRight).toEqual([])
 })
 
 test('no specimen animates a layout property unless it says that property is its subject, so that a movement is drawn by the graphics processor and never lays the page out on every frame', () => {
