@@ -217,7 +217,12 @@ export function passFocusFromGoneControls(root: HTMLElement): () => void {
   // The controls the focus could stand on as the latest press began, noted by its pointer or its key before the press
   // changed anything; none before the first such press (a click a script makes)
   let reachableAtStart: ReadonlySet<HTMLElement> | null = null
+  // Monotonic sequence number so an earlier press settling late never steals focus from a newer press; a label's
+  // click and the browser's synthetic click on its associated control share one control and therefore one sequence
+  let pressSequence = 0
+  let latestControl: HTMLElement | null = null
   const noteStart = (): void => {
+    latestControl = null
     reachableAtStart = new Set(
       Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
         isReachable,
@@ -228,10 +233,12 @@ export function passFocusFromGoneControls(root: HTMLElement): () => void {
     { pressed, control }: Press,
     before: ReadonlySet<HTMLElement> | null,
     filled: ReadonlySet<HTMLInputElement | HTMLTextAreaElement>,
+    sequence: number,
   ): Promise<void> => {
     await pressSettled(pressed, root)
-    // What was pressed stays, or a focus that stands on a control, has nothing to hand on
+    // Ignore an earlier press that settled after a newer press began, or a control that stayed reachable / kept focus
     if (
+      sequence !== pressSequence ||
       isReachable(pressed) ||
       !isFocusLost(root.ownerDocument.activeElement)
     ) {
@@ -269,8 +276,13 @@ export function passFocusFromGoneControls(root: HTMLElement): () => void {
     ) {
       return
     }
+    // Advance the sequence only for a new control so a label's click and its synthetic control click stay one press
+    if (press.control !== latestControl) {
+      pressSequence += 1
+      latestControl = press.control
+    }
     // The fields are read in the click's capture, before a reset empties them
-    void answerPress(press, before, fieldsWithWords(root))
+    void answerPress(press, before, fieldsWithWords(root), pressSequence)
   }
   // A pointer's press and a key's press begin before the click that the press makes
   root.addEventListener('pointerdown', noteStart, true)

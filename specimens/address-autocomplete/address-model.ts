@@ -213,7 +213,7 @@ function addressesPhrase(count: number): string {
  *
  * @example
  * ```ts
- * summaryOf(ADDRESSES[2]) // => '14 Chertwhorl Row, Flat 3, Marrowby, QX7 4TB'
+ * summaryOf(ADDRESSES[4]) // => '14 Chertwhorl Row, Flat 3, Marrowby, QX7 4TB'
  * ```
  */
 export function summaryOf(

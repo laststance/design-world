@@ -1,6 +1,6 @@
 import { Menu } from '@base-ui/react/menu'
 import { Popover } from '@base-ui/react/popover'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { ActionDispatch, ReactElement, RefObject } from 'react'
 
 import {
@@ -101,6 +101,8 @@ export function FlagsPanel({
   const reasonId = useId()
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [isApplyMenuOpen, setIsApplyMenuOpen] = useState(false)
+  // Live open flags read by onOpenChangeComplete so closing one menu never restores Tab stops while the other is open
+  const openMenusRef = useRef({ filter: false, apply: false })
   // Restore the popover portal's Tab stops once both nested menus have closed (#1133)
   useEffect(() => {
     // Only closed menus give the panel's Tab stops back; an open menu holds focus
@@ -109,8 +111,12 @@ export function FlagsPanel({
     }
   }, [isFilterOpen, isApplyMenuOpen, panelRef])
   const restoreWhenMenuCloses = (isOpen: boolean): void => {
-    // Give back Tab stops again once the menu portal finishes closing
-    if (!isOpen) {
+    // Give back Tab stops only when the closing menu finished and neither nested menu is currently open
+    if (
+      !isOpen &&
+      !openMenusRef.current.filter &&
+      !openMenusRef.current.apply
+    ) {
       giveBackTabStops(panelRef.current)
     }
   }
@@ -147,7 +153,10 @@ export function FlagsPanel({
             />
           </div>
           <Menu.Root
-            onOpenChange={setIsFilterOpen}
+            onOpenChange={(open) => {
+              openMenusRef.current.filter = open
+              setIsFilterOpen(open)
+            }}
             onOpenChangeComplete={restoreWhenMenuCloses}
             open={isFilterOpen}
           >
@@ -296,7 +305,10 @@ export function FlagsPanel({
               </span>
             )}
             <Menu.Root
-              onOpenChange={setIsApplyMenuOpen}
+              onOpenChange={(open) => {
+                openMenusRef.current.apply = open
+                setIsApplyMenuOpen(open)
+              }}
               onOpenChangeComplete={restoreWhenMenuCloses}
               open={isApplyMenuOpen}
             >

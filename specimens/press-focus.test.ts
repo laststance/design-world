@@ -249,6 +249,44 @@ test("gives the focus back to the field a search field's clear emptied, not to t
   expect(document.activeElement).toBe(field)
 })
 
+test('ignores an earlier clear press when a second clear press starts in the same specimen before the first settles', async () => {
+  // Arrange
+  const block = specimenOf(`
+    <form method="dialog">
+      <div class="field">
+        <input id="first" type="search" placeholder="First">
+        <button type="reset" class="clear-first">Clear first</button>
+      </div>
+    </form>
+    <form method="dialog">
+      <div class="field">
+        <input id="second" type="search" placeholder="Second">
+        <button type="reset" class="clear-second">Clear second</button>
+      </div>
+    </form>`)
+  const first = find<HTMLInputElement>('#first')
+  const second = find<HTMLInputElement>('#second')
+  const clearFirst = find<HTMLButtonElement>('.clear-first')
+  const clearSecond = find<HTMLButtonElement>('.clear-second')
+  first.value = 'aa'
+  second.value = 'bb'
+  // Hide each clear control as soon as its own form resets
+  block.addEventListener('reset', () => {
+    queueMicrotask(() => {
+      clearFirst.style.display = first.value === '' ? 'none' : ''
+      clearSecond.style.display = second.value === '' ? 'none' : ''
+    })
+  })
+
+  // Act
+  clearSecond.click()
+  clearFirst.click()
+  await pressAnswered()
+
+  // Assert
+  expect(document.activeElement).toBe(first)
+})
+
 test('leaves the focus where it stands when a press leaves its control in place', async () => {
   // Arrange
   specimenOf(`

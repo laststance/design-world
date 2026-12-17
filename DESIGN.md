@@ -2248,9 +2248,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   it on a phone. A line held for the sentences a press brings says something at rest in the room it keeps: the hint
   whose place an error takes, or what the press will do, and that sentence is the longest the line holds, so that its
   room is never taller than its words at rest (#689, `pr608-wd-103`: the browser bubble's card held 64px of blank card
-  between the email box and Log in at 390px, and the social login's one card 60px under Continue with Quillon; the
+  between the email box and Log in at 390px, and the social login's one card 60px under Continue with Chertwhorl; the
   first says "Use the address you sign in with, such as name@example.com." there now, with an icon as its error has, and
-  the second "Quillon confirms who you are, then brings you back to this card."). A row whose send can bring several
+  the second "Chertwhorl confirms who you are, then brings you back to this card."). A row whose send can bring several
   errors at once keeps the room of all of them, one line each, and that room is the one band this rule allows: the
   table form's Address and Phone number rows show three errors together when an empty form is sent, so one line for a
   row's longest error would push the rows under it and Send membership from under the pointer (#756, `pr321-mi-102`,

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 
+import { decodeHTML } from 'entities'
 import { expect, test } from 'vitest'
 
 import { mayHold } from '../text-words.ts'
@@ -429,8 +430,10 @@ const KEPT_CAPITALS = new RegExp(
  * @returns Whether the file has to be parsed.
  */
 function mayShowAName(file: string, text: string): boolean {
-  // The comments of a module are no text a reader sees, and the parser is what a comment would cost
-  const words = file.endsWith('.html') ? text : withoutComments(text)
+  // Decode HTML entities so names with `&amp;` (such as "Alder &amp; Finch") match before parsing; strip comments in modules
+  const words = file.endsWith('.html')
+    ? decodeHTML(text)
+    : withoutComments(text)
   return mayHold(words, ANY_CAPITALS) || mayHold(words, KEPT_CAPITALS)
 }
 
@@ -794,6 +797,19 @@ test('holds each name in the words that decide whether a file is parsed: in any 
 
   // Assert
   expect(missed).toEqual([])
+})
+
+test('finds a name written with an HTML entity such as &amp; in markup before parsing', () => {
+  // Arrange
+  const encoded = '<a class="brand" href="#top">Alder &amp; Finch</a>'
+
+  // Act
+  const found = realNamesIn('specimens/x/a.html', encoded)
+
+  // Assert
+  expect(found).toEqual([
+    'specimens/x/a.html: company, product or service "Alder & Finch" in "Alder & Finch"',
+  ])
 })
 
 test('leaves a file unparsed when it holds a name only in part of a word, in other capitals than the name keeps, or in a comment of a module', () => {

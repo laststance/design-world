@@ -582,10 +582,11 @@ test('after opening and closing either nested menu in the Flag overrides panel b
 
   await filter.focus()
   await page.keyboard.press('Enter')
-  await expect(
-    page.getByRole('menuitemradio', { name: 'Drafts' }),
-  ).toBeVisible()
+  const allFlagsItem = page.getByRole('menuitemradio', { name: 'All flags' })
+  const draftsItem = page.getByRole('menuitemradio', { name: 'Drafts' })
+  await expect(allFlagsItem).toBeFocused()
   await page.keyboard.press('ArrowDown')
+  await expect(draftsItem).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('menu')).toHaveCount(0)
   await assertPanelStaysTabbable(page)
@@ -598,8 +599,8 @@ test('after opening and closing either nested menu in the Flag overrides panel b
   await applyMore.focus()
   await page.keyboard.press('Enter')
   await expect(
-    page.getByRole('menuitem', { name: 'Apply and reload' }),
-  ).toBeVisible()
+    page.getByRole('menuitem', { name: 'Apply to this tab' }),
+  ).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('menu')).toHaveCount(0)
   await assertPanelStaysTabbable(page)
@@ -607,8 +608,8 @@ test('after opening and closing either nested menu in the Flag overrides panel b
   await applyMore.focus()
   await page.keyboard.press('Enter')
   await expect(
-    page.getByRole('menuitem', { name: 'Apply and reload' }),
-  ).toBeVisible()
+    page.getByRole('menuitem', { name: 'Apply to this tab' }),
+  ).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('menu')).toHaveCount(0)
   await assertPanelStaysTabbable(page)
