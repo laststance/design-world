@@ -49,8 +49,8 @@ What the agents take from it:
   `/gstack-ship` expects, and which findings of its secret scan are known to be harmless).
 - Never commit, move, change or delete `Web UI/`, the owner's found designs (their captures, recordings and the owner's
   notes beside them, 132 MB). The owner copied them into the main checkout's root on 2026-12-06 and told every worker to
-  read that copy: it stands there only, in no worktree, and git ignores it (`.gitignore`; `ignored-files.test.ts` fails
-  without the line), so that ESLint, fallow, Prettier and Tailwind's scanner leave it out as they leave `reference/` out.
+  read that copy: it stands there only, in no worktree, and git ignores it (`.gitignore`), so that ESLint, fallow,
+  Prettier and Tailwind's scanner leave it out as they leave `reference/` out.
   None of it goes into a commit, a pull request or a build: a variant made from a capture names it by `sourceHash` only.
   Never run `git add` in the main checkout.
 - Never run a command that walks `reference/`. Name folders in every glob (Vitest, `tsconfig.json`), or exclude it as
@@ -1218,7 +1218,13 @@ no-preference`.
   the bottom sheet at the height of the window before (#852). A read that changes the page to read it puts it back with
   no transition started: the fit read opens each folded section with the folds held still (`holdFoldsStill` of
   `specimen-fit.ts`), since the fold of `::details-content` is no animation that `getAnimations()` lists, and a section
-  put back opening over 200ms was read cut by the next read (#854).
+  put back opening over 200ms was read cut by the next read (#854). A state that a timer of the page ends (a copy's
+  400 ms, a load's 900 ms, a clock's second) is read on a clock held from before the action that arms the timer and
+  turned past it, never after frames or time of the wall's clock, since an expect that retries polls every 500 ms after
+  its first checks and no scan finds such a read (one found 5 of 55, #1081): a gap a test is named for is turned between
+  its actions (keys 50 ms apart, `advanced-search.spec.ts`), and a wait for the browser's own frames under the held
+  clock, which fakes `requestAnimationFrame`, waits on an animation of the document's timeline (`topInTheWindow` of
+  `five-ways-to-wait-presses.spec.ts`).
 - A sampler of a move starts once the move before it has ended, its starting style gone and its transitions settled
   (`waitForMenuToHaveEntered` of `accordion-meter-menu-bar.spec.ts`): Base UI takes a popup's starting style off a frame
   after it comes and React writes that a task later, so a loaded runner began a menu's opening fade as late as the
@@ -1226,11 +1232,17 @@ no-preference`.
   a page's work is a count of what the page holds (`page-change-work.spec.ts`: the page tree's animations against the
   covers it draws), never a time of the runner's processor, nor a time in units of another time: `main` read 70.2 to
   164.8 parses of its markup across GitHub's runners, and the faulty build 142.6 to 252.9 (#752).
-- What a loaded runner does to a read after a move (#881, #887, #913): React writes a pointer's move (a continuous event,
-  `pointermove`, `pointerenter`) in a task of its scheduler after the move's event (a press, in the event itself), so a
-  read after a move waits for the page's answer with an `expect` that retries, never one `evaluate`
-  (`editing-specimens.spec.ts`, the colour picker; `found-colour-misc.spec.ts`, the keepsake card, which read the lean
-  of a finger's first touch in WebKit); a CSS transition is read on its own `CSSTransition` in the task that
+- What a loaded runner does to a read after a move (#881, #887, #913, #1053): React writes a pointer's move (a continuous
+  event, `pointermove`, `pointerenter`, a wheel, an event a spec dispatches) in a task of its scheduler after the move's
+  event (a press, in the event itself), so a read after a move waits for the page's answer: with an `expect` that
+  retries where the test knows the value (`editing-specimens.spec.ts`, the colour picker; `found-colour-misc.spec.ts`,
+  the keepsake card, which read the lean of a finger's first touch in WebKit), or with `pageHasAnswered` of
+  `tests/site/page-clock.ts` before one read where the value is kept to compare (a picture, a colour at rest and under
+  the pointer), which covers React's task and the one after it and no frame or timer. `pointer-move-reads.test.ts`
+  fails on a read right after a move with neither (#1081): it reads statements, so a call over several lines, a comment
+  or a `waitForTimeout()` between hides nothing, and a call of a function of the spec that may end on a move counts as
+  the move (the node graph's `dragLine`, #1053), on every path the code can take (a `break`, a `continue`, a throw into
+  a `catch`, a wait that `&&` or `?:` may skip, the reads of a `Promise.all` together). A CSS transition is read on its own `CSSTransition` in the task that
   starts it, never by counting the frames after it (`page-tree.spec.ts`, the chevron: twenty frames drew none of its
   150 ms); and a test that leaves the Variants index by a tile opens a short list (`SHORT_LIST` of
   `variants-index.spec.ts`): Firefox's work to leave the page grows with the tiles it shows (its Reader View check, the

@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
+import { holdThePageClock } from './page-clock.ts'
 import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -173,7 +174,11 @@ test('"Report a problem" on the decision page opens a new GitHub issue that name
   page,
 }) => {
   // Arrange
+  // Blume's flash of the label stands for a timer of 1.5 s, which the test holds from the page's first moment: on the
+  // wall's clock a stall of a second and a gap of an expect's looks can pass the flash (#716, #1081)
+  await page.clock.install()
   await page.goto('/decisions/drawer-over-or-beside')
+  await holdThePageClock(page)
   const markdownCopy = await (
     await page.request.get('/decisions/drawer-over-or-beside.md')
   ).text()

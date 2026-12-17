@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -704,28 +705,32 @@ test.describe('the floating save bar', () => {
     page,
   }) => {
     // Arrange
+    // A save lasts the 1 s of a timer of the page and Changes saved its 4 s, which the test holds and turns: an expect
+    // that retries on the wall's clock can miss a state of 1 s on a loaded runner (#1081)
+    await page.clock.install()
     await openSpecimen(page, ADDRESS)
+    await holdThePageClock(page)
     const save = page.getByRole('button', { name: 'Save' })
     await save.focus()
 
     // Act
     await page.keyboard.press('Enter')
     await expect(save).toHaveAttribute('aria-disabled', 'true')
+    await turnThePageClock(page, 1000)
     await expect(
       page
         .getByRole('region', { name: 'Page changes' })
         .getByText('Changes saved'),
-    ).toBeVisible({ timeout: 10_000 })
+    ).toBeVisible()
 
     // Assert
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Fieldnote Beta',
     )
-    await expect(page.getByRole('region', { name: 'Page changes' })).toBeHidden(
-      {
-        timeout: 15_000,
-      },
-    )
+    await turnThePageClock(page, 4000)
+    await expect(
+      page.getByRole('region', { name: 'Page changes' }),
+    ).toBeHidden()
   })
 
   test('an empty name keeps the bar up with Save off and an error under the box', async ({

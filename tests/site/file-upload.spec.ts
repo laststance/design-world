@@ -3,7 +3,7 @@ import type { JSHandle, Locator, Page } from '@playwright/test'
 
 import { holdFilePickers } from './file-pickers.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
-import { holdThePageClock } from './page-clock.ts'
+import { holdThePageClock, pageHasAnswered } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the file upload specimen, which the tests open on its own. */
@@ -328,6 +328,8 @@ test('a paste works while a control has focus too, and a paste of text says that
 
   // Act
   const textWasCancelled = await pasteFiles(page, [])
+  // The read waits for the page's answer to the paste it dispatched: the status's words (#1081)
+  await pageHasAnswered(page)
   const textStatus = await page.getByRole('status').textContent()
   await pasteFiles(page, [
     { name: 'first.png', type: 'image/png', size: 1000 },

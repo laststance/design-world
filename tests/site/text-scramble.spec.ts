@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock, walkThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Text scramble specimen, which the tests open on its own. */
@@ -134,13 +135,18 @@ test('pressing Decode churns the letters, settles them from the left, and ends o
   page,
 }) => {
   // Arrange
+  // The run is a clock of 45 ms ticks, which the test holds from before the press and walks: on the wall's clock a stall
+  // could pass the Settling of about 1.2 s before it is read (#1081)
+  await page.clock.install()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 800 })
   await openScramble(page)
+  await holdThePageClock(page)
 
   // Act
   await decodeControl(page).click()
   const justAfter = await drawnLine(page)
+  await walkThePageClock(page, 300)
   await expect(stateName(page)).toHaveText('Settling', { timeout: 2000 })
   const firstLetters = await page.evaluate(() =>
     Array.from(
@@ -148,6 +154,7 @@ test('pressing Decode churns the letters, settles them from the left, and ends o
       (cell) => cell.textContent,
     ).join(''),
   )
+  await walkThePageClock(page, 1500)
 
   // Assert
   expect(justAfter).not.toBe('Access granted')

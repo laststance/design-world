@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The three specimens of the devtools group that need script: their pages. */
@@ -205,14 +206,19 @@ test('stopping the engine by mouse says so in the bar and empties the figures, a
   page,
 }) => {
   // Arrange
+  // The engine starts on a timer of 1200 ms, which the test holds from before the press: on the wall's clock a stall
+  // could pass the start before the read (#1081)
+  await page.clock.install()
   await openSpecimen(page, ENGINE_PAGE)
   const bar = page.getByRole('group', { name: 'Engine status' })
+  await holdThePageClock(page)
 
   // Act
   await page.getByRole('button', { name: 'Stop engine' }).click()
   const whenStopped = await bar.textContent()
   await page.getByRole('button', { name: 'Start engine' }).click()
   const whileStarting = await bar.getByRole('status').textContent()
+  await turnThePageClock(page, 1200)
 
   // Assert
   expect(whenStopped).toContain('Engine stopped')

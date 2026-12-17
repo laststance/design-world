@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -211,12 +212,13 @@ interface ExitFrame {
 }
 
 /**
- * Opens the wheel, then presses Escape and reads the menu on every frame for 600 ms.
+ * Opens the wheel with Tools and waits until its items have travelled out and show in full.
+ *
+ * The tests of the wheel's closing call it before they press Escape.
  *
  * @param page - The page, on the wheel.
- * @returns One entry for each frame since the press.
  */
-async function traceWheelClosing(page: Page): Promise<ExitFrame[]> {
+async function openWheel(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Tools' }).click()
   await expect(page.getByRole('menuitem', { name: 'Brush' })).toBeFocused()
   // The trip out has ended once every item shows in full
@@ -231,6 +233,132 @@ async function traceWheelClosing(page: Page): Promise<ExitFrame[]> {
         ),
     )
     .toBe(1)
+}
+
+/** The wheel a task after Escape, with the fade of each item read from its own timeline. */
+interface WheelAfterEscape {
+  /** Whether the menu is still in the page. */
+  readonly isMenuInPage: boolean
+  /** Whether the menu is inert, out of the keyboard and the screen reader. */
+  readonly isMenuInert: boolean
+  /** The length of each item's opacity transition, in ms. */
+  readonly fadeMs: readonly number[]
+  /** The opacity each item's transition goes to. */
+  readonly fadesTo: readonly string[]
+  /** Each item's opacity with its fade sought to the middle of its length: between its ends for a fade, at one for a jump. */
+  readonly halfwayOpacity: readonly number[]
+}
+
+/**
+ * Presses Escape on the open wheel and reads the menu in the key's own task, as soon as React has written the close:
+ * whether it is in the page and inert, and the fade of each item from its own timeline (the length of its opacity
+ * transition, the opacity it goes to and the opacity halfway), so that the answer does not depend on how far a slow
+ * machine has drawn the fade by then.
+ *
+ * A `MutationObserver` reads it: its callback is a microtask of the task that wrote the close, which no frame and no
+ * stall of the runner comes before, where a read a task later could find a fade that the document's timeline, which no
+ * held clock holds, had ended in a stall (#1081).
+ *
+ * The test of the wheel's closing calls it with the page's clock held, so that the menu's timer of 200 ms waits for the
+ * test's turns.
+ *
+ * @param page - The page, its wheel open ({@link openWheel}).
+ * @returns The wheel as the key leaves it.
+ */
+async function wheelAfterEscape(page: Page): Promise<WheelAfterEscape> {
+  // The reader stands in the page before the key is pressed (this call has returned): the key travels to the page by
+  // another road than a script
+  await page.evaluate(() => {
+    Reflect.set(
+      window,
+      'wheelAfterEscape',
+      new Promise<WheelAfterEscape>((resolve) => {
+        const menu = document.querySelector('[role="menu"]')
+        // With no menu open there is no close to read
+        if (menu === null) {
+          resolve({
+            isMenuInPage: false,
+            isMenuInert: false,
+            fadeMs: [],
+            fadesTo: [],
+            halfwayOpacity: [],
+          })
+          return
+        }
+        const observer = new MutationObserver(() => {
+          // Only the draw that makes the menu inert, or takes it out of the page, is the close
+          if (menu.isConnected && !menu.hasAttribute('inert')) {
+            return
+          }
+          observer.disconnect()
+          const fades = Array.from(
+            menu.querySelectorAll('[role="menuitem"]'),
+          ).map((item) =>
+            item
+              .getAnimations()
+              .find(
+                (animation) =>
+                  animation instanceof CSSTransition &&
+                  animation.transitionProperty === 'opacity',
+              ),
+          )
+          resolve({
+            isMenuInPage: menu.isConnected,
+            isMenuInert: menu.hasAttribute('inert'),
+            fadeMs: fades.map((fade) =>
+              Number(fade?.effect?.getTiming().duration ?? 0),
+            ),
+            fadesTo: fades.map((fade) =>
+              fade?.effect instanceof KeyframeEffect
+                ? String(fade.effect.getKeyframes().at(-1)?.opacity ?? '')
+                : '',
+            ),
+            halfwayOpacity: fades.map((fade) => {
+              const item =
+                fade?.effect instanceof KeyframeEffect
+                  ? fade.effect.target
+                  : null
+              // An item with no fade has no middle to read
+              if (fade === undefined || !(item instanceof Element)) {
+                return -1
+              }
+              // The fade is sought to its middle on its own timeline, read, and given back its place
+              const startedAt = fade.currentTime
+              fade.currentTime =
+                Number(fade.effect?.getTiming().duration ?? 0) / 2
+              const opacity = Number(getComputedStyle(item).opacity)
+              fade.currentTime = startedAt
+              return opacity
+            }),
+          })
+        })
+        // The menu's own attributes and its items', and the page's children, where a menu taken out would go
+        observer.observe(document.body, {
+          attributes: true,
+          childList: true,
+          subtree: true,
+        })
+      }),
+    )
+  })
+  await page.keyboard.press('Escape')
+  return page.evaluate(async () => {
+    const read: Promise<WheelAfterEscape> = Reflect.get(
+      window,
+      'wheelAfterEscape',
+    )
+    return read
+  })
+}
+
+/**
+ * Opens the wheel, then presses Escape and reads the menu on every frame for 600 ms.
+ *
+ * @param page - The page, on the wheel.
+ * @returns One entry for each frame since the press.
+ */
+async function traceWheelClosing(page: Page): Promise<ExitFrame[]> {
+  await openWheel(page)
   // The recorder stands in the page before the key is pressed (this call has returned): the key travels to the page by
   // another road than a script, and one that arrived first would find no listener and leave the trace waiting for ever
   await page.evaluate(() => {
@@ -284,26 +412,40 @@ test.describe('the wheel closing where motion is welcome', () => {
     page,
   }) => {
     // Arrange
+    // The menu leaves on a timer of 200 ms, which the test holds and turns: read on frames of the wall's clock, a loaded
+    // runner can draw the first frame after Escape past the 200 ms, when the menu is gone (#1081). The items' fade runs on
+    // the browser's own clock, so it is read a task after the key, where it has just begun
+    await page.clock.install()
     await openSpecimen(page, 'radial-menu--wheel', WINDOWS[2])
+    await openWheel(page)
+    await holdThePageClock(page)
+    const menu = page.locator('[role="menu"]')
 
     // Act
-    const frames = await traceWheelClosing(page)
+    const atTheKey = await wheelAfterEscape(page)
+    await turnThePageClock(page, 16)
+    const afterOneFrame = await menu.count()
+    await turnThePageClock(page, 134)
+    const after150Ms = await menu.count()
+    await turnThePageClock(page, 300)
 
     // Assert
-    const firstFrame = frames[0]
-    const goneAt = frames.find((frame) => !frame.isMenuInPage)?.at ?? 0
-    expect(firstFrame?.isMenuInPage).toBe(true)
-    expect(firstFrame?.isMenuInert).toBe(true)
+    expect(atTheKey).toEqual({
+      isMenuInPage: true,
+      isMenuInert: true,
+      fadeMs: [200, 200, 200, 200, 200, 200],
+      fadesTo: ['0', '0', '0', '0', '0', '0'],
+      halfwayOpacity: expect.any(Array),
+    })
+    // Each item halfway through its fade stands between its ends, as a fade does and a jump at its end does not
     expect(
-      frames.some(
-        (frame) =>
-          frame.lowestOpacity !== null &&
-          frame.lowestOpacity > 0.02 &&
-          frame.lowestOpacity < 0.98,
+      atTheKey.halfwayOpacity.filter(
+        (opacity) => !(opacity > 0.02 && opacity < 0.98),
       ),
-    ).toBe(true)
-    expect(goneAt).toBeGreaterThanOrEqual(150)
-    expect(goneAt).toBeLessThanOrEqual(450)
+    ).toEqual([])
+    expect(afterOneFrame).toBe(1)
+    expect(after150Ms).toBe(1)
+    await expect(menu).toHaveCount(0)
   })
 
   test('the items fade over at least 100 ms, on opacity and not on everything', async ({

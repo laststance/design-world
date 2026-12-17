@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { entryStates } from './content-state.ts'
+import { swappedIn } from './page-swap.ts'
 
 /** The longest a reduced-motion animation lasts: theme.css turns transitions off and cuts animations to 0.01 ms. */
 const INSTANT_MS = 0.01
@@ -611,6 +612,8 @@ test.describe('for a reader who welcomes motion', () => {
 
     // Act
     await rowTitle.click()
+    // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+    await swappedIn(page, '/atlas/components/drawer')
     await expect(page).toHaveURL('/atlas/components/drawer')
     const nameOnPage = await page
       .getByRole('heading', { level: 1, name: 'Drawer' })
@@ -644,6 +647,8 @@ test.describe('for a reader who welcomes motion', () => {
       .getByRole('main')
       .getByRole('link', { name: 'Drawer', exact: true })
       .click()
+    // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+    await swappedIn(page, '/atlas/components/drawer')
     await expect(page).toHaveURL('/atlas/components/drawer')
 
     // Assert
@@ -684,6 +689,8 @@ test.describe('for a reader who welcomes motion', () => {
             .find((name) => name !== 'none') ?? 'none',
       )
     await tile.first().click()
+    // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+    await swappedIn(page, '/atlas/components')
     await expect(page).toHaveURL('/atlas/components')
     const nameOnPage = await page
       .getByRole('heading', { level: 1, name: 'Components' })

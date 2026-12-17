@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { entryStates } from './content-state.ts'
+import { swappedIn, swappedOut } from './page-swap.ts'
 import { recordedVariants } from './recorded-variants.ts'
 import { pressTab } from './tab-key.ts'
 import { islandShowsItsList, showEveryVariant } from './variants-show-more.ts'
@@ -151,6 +152,8 @@ test('a tile shows the variant’s still with its title and one meta line, and o
   await tile.getByRole('link').click()
 
   // Assert
+  // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+  await swappedIn(page, '/atlas/effects/elevation')
   await expect(page).toHaveURL(
     '/atlas/effects/elevation?variant=elevation--levels',
   )
@@ -225,6 +228,8 @@ test('the whole tile is the link’s target: a press on its picture opens the en
   await tile.locator('img').click()
 
   // Assert
+  // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+  await swappedIn(page, '/atlas/effects/elevation')
   await expect(page).toHaveURL(
     '/atlas/effects/elevation?variant=elevation--levels',
   )
@@ -629,6 +634,8 @@ test('Back from an entry that a tile opened returns to the list with its filters
 
   // Act
   await page.locator(`[data-variant-id="${firstId}"]`).getByRole('link').click()
+  // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+  await swappedOut(page, '/variants')
   await expect(page).toHaveURL(new RegExp(`\\?variant=${firstId}$`, 'u'))
   await page.goBack()
   await islandShowsItsList(page)
@@ -922,6 +929,8 @@ test.describe('on a touch screen', () => {
       .tap()
 
     // Assert
+    // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+    await swappedIn(page, '/atlas/effects/elevation')
     await expect(page).toHaveURL(
       '/atlas/effects/elevation?variant=elevation--levels',
     )

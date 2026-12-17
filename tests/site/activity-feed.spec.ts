@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -215,7 +216,11 @@ test.describe('with a keyboard in a laptop window', () => {
     { tag: '@desktop' },
     async ({ page }) => {
       // Arrange
+      // A reload lasts the 900 ms of a timer of the page, which the test holds and turns: an expect that retries on the
+      // wall's clock can miss a state that short on a loaded runner (#1081)
+      await page.clock.install()
       await openSpecimen(page)
+      await holdThePageClock(page)
       const chipsTop = await topUnderTitle(chipsOf(page))
       const loaded = await slotBox(page)
 
@@ -223,6 +228,7 @@ test.describe('with a keyboard in a laptop window', () => {
       await buttonNamed(page, 'Reload feed').click()
       await expect(page.locator('[data-feed-phase]')).toHaveText('Loading')
       const loading = await slotBox(page)
+      await turnThePageClock(page, 900)
       await expect(page.locator('[data-feed-phase]')).toHaveText('Loaded')
 
       // Assert
@@ -257,7 +263,11 @@ test.describe('with a keyboard in a laptop window', () => {
     { tag: '@desktop' },
     async ({ page }) => {
       // Arrange
+      // Loading earlier lasts the 700 ms of a timer of the page, which the test holds and turns: an expect that retries
+      // on the wall's clock can miss a state that short on a loaded runner (#1081)
+      await page.clock.install()
       await openSpecimen(page)
+      await holdThePageClock(page)
       await buttonNamed(page, 'Simulate 2 new items').click()
       await expect(bannerOf(page)).toBeVisible()
       const waiting = await slotBox(page)
@@ -269,6 +279,7 @@ test.describe('with a keyboard in a laptop window', () => {
       )
       const duringLoad = await slotBox(page)
       await expect(bannerOf(page)).toHaveAttribute('aria-disabled', 'true')
+      await turnThePageClock(page, 700)
       await expect(page.locator('[data-feed-phase]')).toHaveText('New items')
 
       // Assert

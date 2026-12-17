@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The eight specimens of the search and pickers group: each needs script, so each has its page. */
@@ -876,9 +877,13 @@ test('pressing pay shows Processing, keeps the button where it is and ends with 
   page,
 }) => {
   // Arrange
+  // Processing lasts a timer of 1400 ms, which the test holds from before the press: on the wall's clock a stall could
+  // pass the work before its button is measured (#1081)
+  await page.clock.install()
   await page.setViewportSize(WIDTHS[1])
   await openSpecimen(page, BILLING_PAGE)
   const pay = page.getByRole('button', { name: /^Upgrade and pay/u })
+  await holdThePageClock(page)
 
   // Act
   await page.getByRole('radio', { name: /^Monthly/u }).focus()
@@ -888,6 +893,7 @@ test('pressing pay shows Processing, keeps the button where it is and ends with 
   const whileRunning = await page
     .getByRole('button', { name: 'Processing' })
     .boundingBox()
+  await turnThePageClock(page, 1400)
   await expect(page.getByRole('button', { name: 'Upgraded' })).toBeVisible({
     timeout: 5_000,
   })

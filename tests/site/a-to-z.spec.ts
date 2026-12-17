@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { entryStates } from './content-state.ts'
+import { swappedIn } from './page-swap.ts'
 
 /** Every entry as its file describes it: the index lists each one by its title. */
 const ENTRIES = entryStates()
@@ -115,6 +116,8 @@ test('an other name stands under its own letter as a pointer to its entry: "slid
   await pointer.click()
 
   // Assert
+  // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+  await swappedIn(page, '/atlas/components/drawer')
   await expect(page).toHaveURL('/atlas/components/drawer')
   await expect(
     page.getByRole('heading', { level: 1, name: 'Drawer' }),
@@ -135,6 +138,8 @@ test('a kind stands under its own letter as a pointer to its entry: "Multiply" u
   await pointer.click()
 
   // Assert
+  // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+  await swappedIn(page, '/atlas/color/blend-mode')
   await expect(page).toHaveURL('/atlas/color/blend-mode')
   await expect(
     page.getByRole('heading', { level: 1, name: 'Blend mode' }),
@@ -185,6 +190,8 @@ test('the Atlas index leads to the A to Z index with "Browse all entries"', asyn
   await page.getByRole('link', { name: 'Browse all entries' }).click()
 
   // Assert
+  // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+  await swappedIn(page, '/atlas/a-z')
   await expect(page).toHaveURL('/atlas/a-z')
   await expect(
     page.getByRole('heading', { level: 1, name: 'A to Z' }),
