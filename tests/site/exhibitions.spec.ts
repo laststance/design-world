@@ -1511,11 +1511,11 @@ const STICKY_TRACK_VIEWPORTS = [
 ] as const
 
 /**
- * Reads how far a target heading stands below the bottom of `.exhibition-pills`.
+ * Reads where a target heading stands relative to `.exhibition-pills` and the viewport after a jump.
  *
  * @param page - The exhibition page.
  * @param id - The target heading's `id`.
- * @returns The heading top, track bottom, and clearance in CSS pixels.
+ * @returns The heading top/bottom, track bottom, and viewport height in CSS pixels.
  * @throws When the track or heading is missing from the page.
  */
 async function exhibitionHeadingClearance(
@@ -1523,8 +1523,9 @@ async function exhibitionHeadingClearance(
   id: string,
 ): Promise<{
   readonly headingTop: number
+  readonly headingBottom: number
   readonly navBottom: number
-  readonly clearance: number
+  readonly viewportHeight: number
 }> {
   return page.evaluate((targetId) => {
     const nav = document.querySelector('.exhibition-pills')
@@ -1533,12 +1534,13 @@ async function exhibitionHeadingClearance(
     if (nav === null || heading === null) {
       throw new Error(`Missing .exhibition-pills or #${targetId}`)
     }
-    const navBottom = nav.getBoundingClientRect().bottom
-    const headingTop = heading.getBoundingClientRect().top
+    const navRect = nav.getBoundingClientRect()
+    const headingRect = heading.getBoundingClientRect()
     return {
-      headingTop: Math.round(headingTop),
-      navBottom: Math.round(navBottom),
-      clearance: Math.round(headingTop - navBottom),
+      headingTop: Math.round(headingRect.top),
+      headingBottom: Math.round(headingRect.bottom),
+      navBottom: Math.round(navRect.bottom),
+      viewportHeight: window.innerHeight,
     }
   }, id)
 }
@@ -1609,9 +1611,12 @@ async function pillClearanceFault(
   await expect.poll(() => new URL(page.url()).hash).toBe(href)
   await waitForScrollSettle(page)
   const measured = await exhibitionHeadingClearance(page, href.slice(1))
-  // A heading top above the sticky track's bottom is covered by the track
-  if (measured.headingTop < measured.navBottom) {
-    return `${href} (${via}): heading.top ${String(measured.headingTop)} < nav.bottom ${String(measured.navBottom)}`
+  const isClearAndInView =
+    measured.headingTop >= measured.navBottom &&
+    measured.headingBottom <= measured.viewportHeight
+  // A heading above the sticky track's bottom or past the viewport's bottom failed to land in view
+  if (!isClearAndInView) {
+    return `${href} (${via}): heading ${String(measured.headingTop)}..${String(measured.headingBottom)}, nav.bottom ${String(measured.navBottom)}, viewport ${String(measured.viewportHeight)}`
   }
   return null
 }
@@ -1620,7 +1625,7 @@ async function pillClearanceFault(
 for (const viewport of STICKY_TRACK_VIEWPORTS) {
   // Check each of the three exhibitions individually so smooth scroll stays well under timeout
   for (const [name, address] of CLEARANCE_EXHIBITIONS) {
-    // protects=every section-track pill on the three exhibitions lands its target h2 clear below the sticky .exhibition-pills (#1135, v1-dr-1250); fails_when=.exhibition-article > h2 has scroll-margin-top: 0px and lands behind the sticky track; no_claim=narrow viewports below 640px where the track is static
+    // protects=every section-track pill on the three exhibitions lands its target h2 clear below the sticky .exhibition-pills and inside the viewport (#1135, v1-dr-1250); fails_when=.exhibition-article > h2 has scroll-margin-top: 0px and lands behind the sticky track, fails to scroll into view, or article pills disappear; no_claim=narrow viewports below 640px where the track is static
     test(`${name}: every section-track pill lands its heading clear below the sticky track at ${String(viewport.width)}x${String(viewport.height)} (#1135)`, async ({
       page,
     }) => {
@@ -1632,32 +1637,38 @@ for (const viewport of STICKY_TRACK_VIEWPORTS) {
         .evaluateAll((links) =>
           links.map((link) => link.getAttribute('href') ?? ''),
         )
+      const articleHrefs = await page
+        .locator('.exhibition-article > h2[id]')
+        .evaluateAll((headings) => headings.map((heading) => `#${heading.id}`))
       const faults: string[] = []
 
       // Act
       // Click every pill in the track (article headings, In the Atlas, and Read)
       for (const href of hrefs) {
         const fault = await pillClearanceFault(page, href, 'click')
-        // Record any heading that landed behind the sticky track
+        // Record any heading that landed behind the sticky track or outside the viewport
         if (fault !== null) {
           faults.push(fault)
         }
       }
       // Also verify Enter on the first article pill from the top of the page
-      const firstHref = hrefs[0] ?? ''
+      const firstArticleHref = articleHrefs[0] ?? ''
       await page.evaluate(() => {
         window.scrollTo({ top: 0, behavior: 'instant' })
       })
-      const enterFault = await pillClearanceFault(page, firstHref, 'enter')
-      // Record if Enter landed the first article heading behind the sticky track
+      const enterFault = await pillClearanceFault(
+        page,
+        firstArticleHref,
+        'enter',
+      )
+      // Record if Enter landed the first article heading behind the sticky track or outside the viewport
       if (enterFault !== null) {
         faults.push(enterFault)
       }
 
       // Assert
-      expect(
-        hrefs.filter((href) => href === '#in-the-atlas' || href === '#read'),
-      ).toEqual(['#in-the-atlas', '#read'])
+      expect(articleHrefs.length).toBeGreaterThanOrEqual(4)
+      expect(hrefs).toEqual([...articleHrefs, '#in-the-atlas', '#read'])
       expect(faults).toEqual([])
     })
   }
