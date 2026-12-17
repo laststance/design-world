@@ -1059,8 +1059,8 @@ no-preference`.
   the measurement (issue #621). A `report` job merges the blobs of each project into an HTML report of its own, one
   merge after another, each in a process of its own (the folders of the artifact `playwright-report`): one merge of a
   whole run of the five projects held every step of its 50,024 tests at once, each with the lines of its code that the
-  HTML reporter writes beside it, and needed 4,076 MB of heap, past Node's default on the runner, where Chromium's
-  merge alone needs 1,184 MB (#1127). The report job
+  HTML reporter writes beside it: its heap reached 4,239 MB against Node's default limit of 4,288 MB on the runner and
+  it ended out of memory, where Chromium's merge alone peaks at 1,253 MB (#1127). The report job
   fails the run when the build or a job failed or was called off: it is the check `Report` that the branch rule of
   `main` requires for the whole workflow. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
   read, which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The build is served by

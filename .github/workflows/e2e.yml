@@ -1101,14 +1101,14 @@ jobs:
           merge-multiple: true
 
       # One merge for each project, one after another, each in a process of its own: a merge of the whole run of the five
-      # projects held every step of its 50,024 tests at once and needed 4,076 MB of heap, past Node's default on the
-      # runner, where Chromium's merge alone needs 1,184 MB and a peak of 2.4 GB of the runner's 16 GB (#1127)
+      # projects held every step of its 50,024 tests at once, its heap reached 4,239 MB against Node's default limit of
+      # 4,288 MB on the runner, and it ended out of memory, where Chromium's merge alone peaks at 1,253 MB (#1127)
       - name: Merge the blob reports into one HTML report for each project
         if: ${{ needs.build.result == 'success' && (needs.e2e.result != 'skipped' || needs.e2e_firefox.result != 'skipped' || needs.e2e_webkit.result != 'skipped' || needs.e2e_iphone.result != 'skipped' || needs.e2e_ipad.result != 'skipped') }}
         run: |
           # Each job's blob report names its project (report-<project>-<nn>.zip), and a file of another name fails the step
           for zip in all-blob-reports/*.zip; do
-            [[ "$(basename "$zip")" =~ ^report-(.+)-[0-9]+\.zip$ ]] || { echo "::error::$zip is not the blob report of a project"; exit 1; }
+            [[ "$(basename "$zip")" =~ ^report-([a-z0-9][a-z0-9-]*)-[0-9]+\.zip$ ]] || { echo "::error::$zip is not the blob report of a project"; exit 1; }
             mkdir -p "blob-reports/${BASH_REMATCH[1]}"
             mv "$zip" "blob-reports/${BASH_REMATCH[1]}/"
           done

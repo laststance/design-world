@@ -1165,7 +1165,7 @@ test("merges the blob reports of each project into an HTML report of its own, on
     [
       "# Each job's blob report names its project (report-<project>-<nn>.zip), and a file of another name fails the step",
       'for zip in all-blob-reports/*.zip; do',
-      '  [[ "$(basename "$zip")" =~ ^report-(.+)-[0-9]+\\.zip$ ]] || { echo "::error::$zip is not the blob report of a project"; exit 1; }',
+      '  [[ "$(basename "$zip")" =~ ^report-([a-z0-9][a-z0-9-]*)-[0-9]+\\.zip$ ]] || { echo "::error::$zip is not the blob report of a project"; exit 1; }',
       '  mkdir -p "blob-reports/${BASH_REMATCH[1]}"',
       '  mv "$zip" "blob-reports/${BASH_REMATCH[1]}/"',
       'done',
