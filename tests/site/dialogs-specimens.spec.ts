@@ -405,12 +405,17 @@ test.describe('the alert dialog', () => {
     page,
   }) => {
     // Arrange
+    // Discarding lasts a timer of 1200 ms, which the test holds from before the press: on the wall's clock a stall and
+    // a gap of an expect's looks can pass it (#1081, #1145)
+    await page.clock.install()
     await openSpecimen(page, ALERT_PAGE)
     const opener = page.getByRole('button', { name: 'Close draft' })
     await opener.click()
     const dialog = page.getByRole('alertdialog', {
       name: 'Discard this draft?',
     })
+    await expect(dialog).toBeVisible()
+    await holdThePageClock(page)
 
     // Act
     await dialog.getByRole('button', { name: 'Discard draft' }).click()
@@ -426,11 +431,18 @@ test.describe('the alert dialog', () => {
       'Discarding the draft. This takes a moment.',
     )
     await expect(dialog).toBeVisible()
-    await expect(dialog).toBeHidden({ timeout: WORK_WAIT_MS })
-    await expect(opener).toBeFocused()
+    await turnThePageClock(page, 1200)
+    // The work ends at its 1.2 s of the page's time and says so then, which bounds it as the wall's 3 s did
     await expect(pageStatus(page)).toContainText(
       'Draft discarded: 214 words were removed.',
     )
+    // The dialog leaves by Base UI's exit, which waits for frames of the held clock: a frame at a time until it is gone,
+    // bounded by the test's limit alone (#1069)
+    while (await dialog.isVisible()) {
+      await turnThePageClock(page, 16)
+    }
+    await expect(dialog).toBeHidden({ timeout: WORK_WAIT_MS })
+    await expect(opener).toBeFocused()
   })
 
   test('the long message wraps its unbroken file name inside the card, and its buttons stack on a narrow window', async ({

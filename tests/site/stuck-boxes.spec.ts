@@ -5,6 +5,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { builtAddresses, pagesDealtOut } from './built-pages.ts'
+import { holdThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -595,8 +596,12 @@ for (const address of COLUMN_PAGES) {
       { tag: '@desktop' },
       async ({ page }) => {
         // Arrange
+        // Blume's flash of "Copied!" stands for a timer of 1.5 s, which the test holds once the page stands at its end:
+        // on the wall's clock a stall and a gap of an expect's looks can pass the flash (#716, #1081, #1145)
+        await page.clock.install()
         await page.setViewportSize({ width, height })
         await openAtTheEnd(page, address)
+        await holdThePageClock(page)
         const actions = ['[data-blume-scroll-top]', '[data-blume-copy-page]']
 
         // Act
