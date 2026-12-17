@@ -41,11 +41,11 @@ function stateCell(page: Page, heading: string): Locator {
 }
 
 /**
- * Reads the horizontal and vertical geometry of `.txt` and `.swt` in the Saving row at one viewport width.
+ * Reads the horizontal and vertical geometry of `.txt` and `.swt` plus `Saving…` visibility at one viewport width.
  *
  * @param page - The specimen page.
  * @param width - The viewport width in CSS pixels.
- * @returns Whether the switch stands beside `.txt` (`switchLeft >= wordsRight` and `switchTop < wordsBottom`).
+ * @returns Whether the switch stands beside `.txt` and `Saving…` is visible at that width.
  */
 async function readSavingRowAtWidth(
   page: Page,
@@ -54,9 +54,11 @@ async function readSavingRowAtWidth(
   readonly width: number
   readonly besideWords: boolean
   readonly aboveBottom: boolean
+  readonly savingVisible: boolean
 }> {
   await page.setViewportSize({ width, height: 900 })
-  const row = stateCell(page, 'Saving').locator('label.row')
+  const cell = stateCell(page, 'Saving')
+  const row = cell.locator('label.row')
   const place = await row.evaluate((element) => {
     const words = element.querySelector('.txt')?.getBoundingClientRect()
     const toggle = element.querySelector('.swt')?.getBoundingClientRect()
@@ -71,6 +73,7 @@ async function readSavingRowAtWidth(
     width,
     besideWords: place.switchLeft >= place.wordsRight,
     aboveBottom: place.switchTop < place.wordsBottom,
+    savingVisible: await cell.getByText('Saving…').isVisible(),
   }
 }
 
@@ -112,11 +115,36 @@ test.describe('the Saving row keeps its switch beside its words across all five 
 
       // Assert
       expect(results).toEqual([
-        { width: 342, besideWords: true, aboveBottom: true },
-        { width: 390, besideWords: true, aboveBottom: true },
-        { width: 700, besideWords: true, aboveBottom: true },
-        { width: 768, besideWords: true, aboveBottom: true },
-        { width: 1280, besideWords: true, aboveBottom: true },
+        {
+          width: 342,
+          besideWords: true,
+          aboveBottom: true,
+          savingVisible: true,
+        },
+        {
+          width: 390,
+          besideWords: true,
+          aboveBottom: true,
+          savingVisible: true,
+        },
+        {
+          width: 700,
+          besideWords: true,
+          aboveBottom: true,
+          savingVisible: true,
+        },
+        {
+          width: 768,
+          besideWords: true,
+          aboveBottom: true,
+          savingVisible: true,
+        },
+        {
+          width: 1280,
+          besideWords: true,
+          aboveBottom: true,
+          savingVisible: true,
+        },
       ])
       await expect(savingCell.getByText('Saving…')).toBeVisible()
     })
