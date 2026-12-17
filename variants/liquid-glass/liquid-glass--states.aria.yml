@@ -2,7 +2,7 @@
   - heading "Rest" [level=2]
   - paragraph: "One work screen: a glass bar and a glass button float; the card stays solid."
   - text: Invoice 1041 Draft Client
-  - textbox "Client": Northwind Studio
+  - textbox "Client": Marlquoll Studio
   - switch "Auto-remind On" [checked]
   - text: Auto-remind On Export 62%
   - progressbar "Export"
@@ -16,7 +16,7 @@
   - button "Send invoice"
   - button "Send invoice"
   - text: Client
-  - textbox "Client": Northwind Studio
+  - textbox "Client": Marlquoll Studio
   - heading "Pressed" [level=2]
   - paragraph: Hold the first down. The second is held on. The glass shrinks and darkens, with a shadow inside.
   - button "Send invoice"
@@ -25,7 +25,7 @@
   - paragraph: "Real disabled controls take no focus. Flat dull glass: no rim, no shine, no shadow."
   - button "Send invoice" [disabled]
   - text: Client
-  - textbox "Client" [disabled]: Northwind Studio
+  - textbox "Client" [disabled]: Marlquoll Studio
   - switch "Auto-remind On" [checked] [disabled]
   - text: Auto-remind On
   - heading "On and off" [level=2]

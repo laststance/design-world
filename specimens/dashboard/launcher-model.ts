@@ -69,22 +69,22 @@ interface LauncherApp {
 /** The three recent apps. */
 export const APPS: readonly LauncherApp[] = [
   {
-    id: 'pressroom',
-    name: 'Pressroom',
+    id: 'woadplinth',
+    name: 'Woadplinth',
     blurb: 'Page layout and print proofs',
     icon: 'book',
     tint: 'bg-violet-100 text-violet-700',
   },
   {
-    id: 'inkwell',
-    name: 'Inkwell',
+    id: 'siskinnib',
+    name: 'Siskinnib',
     blurb: 'Drawing and hand lettering',
     icon: 'pencil',
     tint: 'bg-orange-100 text-orange-800',
   },
   {
-    id: 'reelcut',
-    name: 'Reelcut',
+    id: 'screefinch',
+    name: 'Screefinch',
     blurb: 'Cutting short films',
     icon: 'bolt',
     tint: 'bg-rose-100 text-rose-700',
@@ -108,19 +108,19 @@ export const FILES: readonly LauncherFile[] = [
   {
     id: 'autumn',
     name: 'Autumn catalogue',
-    meta: 'Pressroom, 2 hours ago',
+    meta: 'Woadplinth, 2 hours ago',
     people: 3,
   },
   {
     id: 'lettering',
     name: 'Shopfront lettering',
-    meta: 'Inkwell, yesterday',
+    meta: 'Siskinnib, yesterday',
     people: 1,
   },
   {
     id: 'teaser',
     name: 'Harbour teaser',
-    meta: 'Reelcut, 3 days ago',
+    meta: 'Screefinch, 3 days ago',
     people: 2,
   },
 ]
@@ -251,7 +251,7 @@ export function visibleSections(tabId: string): readonly LauncherSection[] {
  *
  * @example
  * ```ts
- * launcherReducer(initialLauncherState(false), { type: 'toggle-star', id: 'inkwell' }).starredIds // => ['inkwell']
+ * launcherReducer(initialLauncherState(false), { type: 'toggle-star', id: 'siskinnib' }).starredIds // => ['siskinnib']
  * ```
  */
 export function launcherReducer(

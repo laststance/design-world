@@ -60,7 +60,7 @@
     - option "Dark"
   - paragraph: Brand and a line about it, three headed columns of links, then the legal line, the legal links and two native selects. On a narrow window the columns stack.
   - heading "Minimal footer" [level=2]
-  - paragraph: © 2026 Gannet Studio (made up)
+  - paragraph: © 2026 Brimsedge Studio (made up)
   - 'navigation "Minimal footer: links"':
     - list:
       - listitem:

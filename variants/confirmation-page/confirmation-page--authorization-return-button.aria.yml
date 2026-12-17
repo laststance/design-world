@@ -2,7 +2,7 @@
   - region "Authorisation complete":
     - heading "Authorisation complete" [level=1]
     - paragraph: You can close this tab.
-    - link "Return to Tillow":
+    - link "Return to Flaxquoll":
       - /url: "#cp-returned"
   - region "States":
     - heading "States" [level=2]

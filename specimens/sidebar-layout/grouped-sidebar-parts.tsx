@@ -47,7 +47,7 @@ interface WorkspaceSwitcherProps {
  *
  * @example
  * ```tsx
- * <WorkspaceSwitcher dispatch={dispatch} popupHost={host} workspaceId="brindle" />
+ * <WorkspaceSwitcher dispatch={dispatch} popupHost={host} workspaceId="tarnquoll" />
  * ```
  */
 export function WorkspaceSwitcher({

@@ -18,8 +18,8 @@
       - paragraph: Score 76 more to reach the top 25%.
     - button "Leaderboard"
     - button "How to play"
-  - region "Thimblebox":
-    - heading "Thimblebox" [level=1]
+  - region "Sorrelquoll":
+    - heading "Sorrelquoll" [level=1]
     - searchbox "Search games"
     - group "Genres":
       - button "puzzle"

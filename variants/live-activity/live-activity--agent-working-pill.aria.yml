@@ -1,11 +1,11 @@
 - main:
   - heading "Agent working pill" [level=1]
   - region "Workspace":
-    - group "Brindle status":
-      - paragraph: Brindle is using the computer
+    - group "Tarnquoll status":
+      - paragraph: Tarnquoll is using the computer
       - button "Stop"
   - paragraph: Press Stop and the pill says "Stopping", then settles on "stopped". Resume starts the work again.
-  - status: Brindle is using the computer.
+  - status: Tarnquoll is using the computer.
   - region "States":
     - heading "States" [level=2]
     - paragraph: Every look of the pill above, held still and named.

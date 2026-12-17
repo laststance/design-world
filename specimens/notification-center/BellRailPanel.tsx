@@ -9,6 +9,7 @@ import {
   PAGE_HEADING_CLASS,
   PAGE_TEXT_CLASS,
 } from '../shared/overlay-class-names.ts'
+import { giveBackTabStops } from '../shared/portal-tab-stops.ts'
 import { ReservedNote } from '../shared/ReservedNote.tsx'
 import { useMediaMatch } from '../shared/use-media-match.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
@@ -48,63 +49,19 @@ const PANEL_GAP_PX = 12
 const PANEL_EDGE_PX = 8
 
 /**
- * Puts one element's `tabindex` back to the value Base UI saved in `data-tabindex`, or removes `tabindex` when it had
- * none.
- *
- * Called by {@link giveBackTabStops}.
- *
- * @param control - An element inside the popover portal carrying `data-tabindex`.
- */
-function restoreTabIndex(control: HTMLElement): void {
-  const tabIndex = control.dataset.tabindex ?? ''
-  delete control.dataset.tabindex
-  // A control that had no tabindex of its own gets none back
-  if (tabIndex === '') {
-    control.removeAttribute('tabindex')
-  } else {
-    control.setAttribute('tabindex', tabIndex)
-  }
-}
-
-/**
- * Gives the panel's controls and focus guards back their places in the Tab order, which Base UI took while the settings
- * dialog held the focus. A non-modal popover's portal takes its controls out of the Tab order (`tabindex="-1"`, the old
- * value kept in `data-tabindex`) when the focus leaves for another portal, and gives them back only on a focus that
- * comes in from a named element. The dialog gives the focus back to Notification settings once its own focused control
- * has gone, from nowhere, so Base UI 1.9 left every control of the open panel out of the Tab order and Tab passed over
- * the list (#1131; Base UI's own fix, mui/base-ui#6339, is not released yet). Once Base UI gives them back itself,
- * nothing is left here to give back.
- *
- * Called by {@link BellRailPanel} when the settings dialog closes.
- *
- * @param panel - The open panel.
- */
-function giveBackTabStops(panel: HTMLElement): void {
-  const portal = panel.closest<HTMLElement>('[data-base-ui-portal]') ?? panel
-  // Each control and focus guard that Base UI took out of the Tab order gets back the tabindex it had, or none
-  for (const control of portal.querySelectorAll<HTMLElement>(
-    '[data-tabindex]',
-  )) {
-    // Keep Base UI's own marker on the popup container itself so FloatingFocusManager continues to manage it
-    if (control !== panel) {
-      restoreTabIndex(control)
-    }
-  }
-}
-
-/**
  * Hands focus to the requested replacement element once the draw puts it on the page, or back to the panel when none is
  * found, so focus never falls to the page body.
  *
  * Called by {@link BellRailPanel}.
  *
- * @param pendingFocusId - Ref holding the next element id to focus, cleared after handling.
  * @param panel - Ref to the open panel element used as fallback.
+ * @returns Callback to queue an element id for focus after the next draw.
  */
 function usePendingFocus(
-  pendingFocusId: RefObject<string | null>,
   panel: RefObject<HTMLDivElement | null>,
-): void {
+): (id: string) => void {
+  // The id of the element that takes the focus once the next draw has put it on the page; the panel when none is named
+  const pendingFocusId = useRef<string | null>(null)
   // A control that left the page hands the focus on once its replacement is there, so that it never falls to the page's
   // body, which would close the panel
   useEffect(() => {
@@ -116,6 +73,9 @@ function usePendingFocus(
       element?.focus()
     }
   })
+  return (id: string): void => {
+    pendingFocusId.current = id
+  }
 }
 
 /**
@@ -239,12 +199,9 @@ export default function BellRailPanel({
   const isNarrow = useMediaMatch(NARROW_QUERY)
   const panel = useRef<HTMLDivElement>(null)
   const settingsTrigger = useRef<HTMLButtonElement>(null)
-  // The id of the element that takes the focus once the next draw has put it on the page; the panel when none is named
-  const pendingFocusId = useRef<string | null>(null)
   const count = unreadCount(state)
   const panelPosition = panelPositionOf(isNarrow, appWindow)
-
-  usePendingFocus(pendingFocusId, panel)
+  const queueFocus = usePendingFocus(panel)
   useGiveBackTabStops(panel, isSettingsOpen)
 
   return (
@@ -335,7 +292,7 @@ export default function BellRailPanel({
                         // The button that was pressed goes with the empty list: the panel holds the focus until the
                         // first row is there
                         panel.current?.focus()
-                        pendingFocusId.current = 'notice-row-summary'
+                        queueFocus('notice-row-summary')
                         dispatch({ type: 'restore-samples' })
                       }}
                       settingsTriggerRef={settingsTrigger}

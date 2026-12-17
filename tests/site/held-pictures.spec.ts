@@ -275,7 +275,7 @@ test.describe('the Tab walk of each page stops only on controls that act, never 
     expect(stops).toEqual([
       // Rest
       'Skip to content',
-      'Tallybox',
+      'Vetchbox',
       'Projects',
       'Invoices',
       'Tasks',
@@ -283,7 +283,7 @@ test.describe('the Tab walk of each page stops only on controls that act, never 
       'Search',
       'Sign in',
       // Scrolled shadow: the two held strips before it hold no stop
-      'Tallybox',
+      'Vetchbox',
       'Projects',
       'Invoices',
       'Tasks',
@@ -292,14 +292,14 @@ test.describe('the Tab walk of each page stops only on controls that act, never 
       'Sign in',
       // Sticky
       'Page preview, scroll to test the sticky bar',
-      'Tallybox',
+      'Vetchbox',
       'Projects',
       'Invoices',
       'Tasks',
       // Mobile collapsed, then Mobile open
-      'Tallybox',
+      'Vetchbox',
       'Menu',
-      'Tallybox',
+      'Vetchbox',
       'Menu',
       'Projects',
       'Invoices',

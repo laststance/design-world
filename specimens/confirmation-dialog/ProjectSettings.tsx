@@ -85,7 +85,7 @@ export default function ProjectSettings({
           title="Project settings"
         >
           <h2 className="text-sm font-semibold text-neutral-50">
-            Harbor Notes, project actions
+            Ploverpip Notes, project actions
           </h2>
           <ul aria-label="Project actions" className="flex flex-col gap-3">
             {CONFIRM_CASES.map((candidate, index) => (

@@ -21,8 +21,8 @@ interface TourStep {
 export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'welcome',
-    title: 'Welcome to Quillmark',
-    body: 'Quillmark keeps your notes in notebooks. This welcome takes under a minute, and you can leave it at any step.',
+    title: 'Welcome to Madderwren',
+    body: 'Madderwren keeps your notes in notebooks. This welcome takes under a minute, and you can leave it at any step.',
     hint: 'Nothing here changes your notes.',
   },
   {

@@ -37,7 +37,7 @@ test('typing the saved name back makes the bar go away, since nothing differs an
   // Act
   const back = saveReducer(state, {
     type: 'edit',
-    change: { name: 'Fieldnote' },
+    change: { name: 'Teaselpip' },
   })
 
   // Assert
@@ -79,7 +79,7 @@ test('Reset puts the saved values back and the bar leaves', () => {
   const reset = saveReducer(state, { type: 'reset' })
 
   // Assert
-  expect(reset.draft.name).toBe('Fieldnote')
+  expect(reset.draft.name).toBe('Teaselpip')
   expect(barView(reset)).toBe('hidden')
 })
 
@@ -107,7 +107,7 @@ test('a finished save keeps the new name and the same bar says the changes were 
   const saved = saveReducer(saving, { type: 'finish' })
 
   // Assert
-  expect(saved.saved.name).toBe('Fieldnote Beta')
+  expect(saved.saved.name).toBe('Teaselpip Beta')
   expect(barView(saved)).toBe('saved')
 })
 

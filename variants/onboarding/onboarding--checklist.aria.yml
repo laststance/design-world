@@ -1,5 +1,5 @@
 - main:
-  - heading "Quillmark" [level=1]
+  - heading "Madderwren" [level=1]
   - paragraph: A pretend notes app, with a first-run checklist. Nothing is saved or sent.
   - button "Start the demo again"
   - paragraph:
@@ -8,10 +8,10 @@
     - text: "· Motion:"
     - strong: reduced
   - status: "Setup checklist: 0 of 4 done. Each item is done by using the app, not by ticking a box."
-  - region "Set up Quillmark":
+  - region "Set up Madderwren":
     - paragraph: 0 of 4 done
     - progressbar "Setup progress"
-    - heading "Set up Quillmark" [level=2]
+    - heading "Set up Madderwren" [level=2]
     - paragraph: "Each item ticks itself when you do it in the cards. Skip any of them: Dismiss closes the checklist at any time."
     - list:
       - listitem:

@@ -58,7 +58,7 @@ export default function CenteredField({
   return (
     <AppScreen>
       <div className={PAGE_CLASS}>
-        <h1 className="sr-only">Fernlight home</h1>
+        <h1 className="sr-only">Plinthwren home</h1>
         <div className={STAGE_CLASS}>
           <div aria-hidden="true" className={BACKDROP_CLASS}>
             <span

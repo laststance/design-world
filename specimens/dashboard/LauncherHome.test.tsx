@@ -84,7 +84,7 @@ beforeEach(async () => {
 
 test('stars an app with a pressed toggle and says so', async () => {
   // Arrange
-  const star = find('button', 'Star Inkwell')
+  const star = find('button', 'Star Siskinnib')
 
   // Act
   await press(star)
@@ -92,7 +92,7 @@ test('stars an app with a pressed toggle and says so', async () => {
   // Assert
   expect(star.getAttribute('aria-pressed')).toBe('true')
   expect(container.querySelector('[role="status"]')?.textContent).toBe(
-    'Inkwell added to your starred apps.',
+    'Siskinnib added to your starred apps.',
   )
 })
 

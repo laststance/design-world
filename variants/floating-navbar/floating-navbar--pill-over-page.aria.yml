@@ -5,7 +5,7 @@
   - text: Reduce transparency
   - region "Sample page with a floating bar, scrollable":
     - navigation "Main":
-      - link "Alder & Finch":
+      - link "Vetch & Burl":
         - /url: "#sp-top"
       - list:
         - listitem:
@@ -51,7 +51,7 @@
   - 'heading "Narrow screen: Menu closed" [level=2]'
   - paragraph: Below about 30 rem of width the links fold into one Menu button. Press it, or Tab to it and press Enter. Escape, a press outside or Menu again closes the panel.
   - navigation "Main, narrow screen":
-    - link "Alder & Finch":
+    - link "Vetch & Burl":
       - /url: "#sp-top"
     - button "Menu"
   - paragraph: Spring batch

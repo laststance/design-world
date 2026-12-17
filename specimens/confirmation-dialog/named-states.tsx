@@ -32,7 +32,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <MiniDialogCard
         body="Alex Sample becomes the owner."
-        title="Transfer ownership of Harbor Notes?"
+        title="Transfer ownership of Ploverpip Notes?"
       >
         <MiniDialogButton look="focus" tone="quiet">
           Cancel
@@ -51,7 +51,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <MiniDialogCard
         body="48 notes are removed for good."
-        title="Delete Harbor Notes?"
+        title="Delete Ploverpip Notes?"
       >
         <MiniDialogButton look="rest" tone="quiet">
           Keep project
@@ -68,8 +68,8 @@ export const NAMED_STATES: readonly NamedState[] = [
     description:
       'The confirm is dashed and dim, and a line says what turns it on. It stays focusable and presses nothing.',
     sample: (
-      <MiniDialogCard title="Delete Harbor Notes?">
-        <span className={SAMPLE_FIELD_CLASS}>harbor</span>
+      <MiniDialogCard title="Delete Ploverpip Notes?">
+        <span className={SAMPLE_FIELD_CLASS}>ploverpip</span>
         <MiniDialogButton look="disabled" tone="danger">
           Delete project
         </MiniDialogButton>
@@ -82,8 +82,8 @@ export const NAMED_STATES: readonly NamedState[] = [
     description:
       'When the typed name matches the field turns green, a line says so, and the confirm takes its colour and its press.',
     sample: (
-      <MiniDialogCard title="Delete Harbor Notes?">
-        <span className={SAMPLE_FIELD_MATCHED_CLASS}>harbor-notes</span>
+      <MiniDialogCard title="Delete Ploverpip Notes?">
+        <span className={SAMPLE_FIELD_MATCHED_CLASS}>ploverpip-notes</span>
         <MiniDialogButton look="rest" tone="danger">
           Delete project
         </MiniDialogButton>
@@ -115,7 +115,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     description:
       'The pointer is over the confirm button: its surface gets lighter. A touch screen has no hover.',
     sample: (
-      <MiniDialogCard title="Delete Harbor Notes?">
+      <MiniDialogCard title="Delete Ploverpip Notes?">
         <MiniDialogButton look="hover" tone="danger">
           Delete project
         </MiniDialogButton>
@@ -128,7 +128,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     description:
       'Tab onto the confirm button: a white ring stands off its edge. Enter or Space presses it, and so does Enter in the name field.',
     sample: (
-      <MiniDialogCard title="Delete Harbor Notes?">
+      <MiniDialogCard title="Delete Ploverpip Notes?">
         <MiniDialogButton look="focus" tone="danger">
           Delete project
         </MiniDialogButton>
@@ -141,7 +141,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     description:
       'A mouse button or a finger is down on the confirm button: its surface is at its darkest until it is let go.',
     sample: (
-      <MiniDialogCard title="Delete Harbor Notes?">
+      <MiniDialogCard title="Delete Ploverpip Notes?">
         <MiniDialogButton look="press" tone="danger">
           Delete project
         </MiniDialogButton>
@@ -154,7 +154,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     description:
       'After the confirm press both buttons go dim and dashed, the confirm says what is happening, and a second press does nothing.',
     sample: (
-      <MiniDialogCard title="Delete Harbor Notes?">
+      <MiniDialogCard title="Delete Ploverpip Notes?">
         <MiniDialogButton look="disabled" tone="quiet">
           Keep project
         </MiniDialogButton>
@@ -169,7 +169,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     name: 'Result line',
     description:
       'The dialog closes, focus goes back to its opener, and a live region under the settings says what changed.',
-    sample: <p className={SAMPLE_RESULT_CLASS}>Harbor Notes was deleted.</p>,
+    sample: <p className={SAMPLE_RESULT_CLASS}>Ploverpip Notes was deleted.</p>,
   },
   {
     id: 'cancelled',
@@ -178,7 +178,7 @@ export const NAMED_STATES: readonly NamedState[] = [
       'Cancel, Escape and the safe button leave everything as it was, and the same line says nothing changed.',
     sample: (
       <p className={SAMPLE_RESULT_CLASS}>
-        Nothing changed: Harbor Notes was kept.
+        Nothing changed: Ploverpip Notes was kept.
       </p>
     ),
   },

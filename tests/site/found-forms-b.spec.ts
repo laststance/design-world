@@ -436,7 +436,9 @@ test.describe('the one card with two modes', () => {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await openSpecimen(page, ADDRESS)
-    const button = page.getByRole('button', { name: 'Continue with Quillon' })
+    const button = page.getByRole('button', {
+      name: 'Continue with Chertwhorl',
+    })
 
     // Act
     await button.focus()
@@ -445,7 +447,7 @@ test.describe('the one card with two modes', () => {
     // Assert
     await expect(button).toHaveAttribute('aria-busy', 'true')
     await expect(button).toHaveAttribute('aria-disabled', 'true')
-    await expect(page.getByRole('status')).toHaveText('Waiting for Quillon…')
+    await expect(page.getByRole('status')).toHaveText('Waiting for Chertwhorl…')
     await expect(page.getByRole('button', { name: 'Sign up' })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -460,7 +462,7 @@ test.describe('the one card with two modes', () => {
     await page.getByRole('radio', { name: 'Refuses' }).click()
 
     // Act
-    await page.getByRole('button', { name: 'Continue with Quillon' }).click()
+    await page.getByRole('button', { name: 'Continue with Chertwhorl' }).click()
     const line = page.getByRole('status')
     await expect(line).toContainText('did not confirm who you are', {
       timeout: 15_000,
@@ -469,7 +471,7 @@ test.describe('the one card with two modes', () => {
     // Assert
     await expect(line).toContainText('Nothing was created.')
     await expect(
-      page.getByRole('button', { name: 'Continue with Quillon' }),
+      page.getByRole('button', { name: 'Continue with Chertwhorl' }),
     ).not.toHaveAttribute('aria-disabled', 'true')
   })
 
@@ -544,19 +546,21 @@ test.describe('the providers above the email form', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await openSpecimen(page, OPEN)
     const dialog = page.getByRole('dialog', { name: 'Welcome back' })
-    const quillon = dialog.getByRole('button', {
-      name: 'Continue with Quillon',
+    const chertwhorl = dialog.getByRole('button', {
+      name: 'Continue with Chertwhorl',
     })
 
     // Act
-    await quillon.click()
+    await chertwhorl.click()
 
     // Assert
-    await expect(quillon).toHaveAttribute('aria-busy', 'true')
+    await expect(chertwhorl).toHaveAttribute('aria-busy', 'true')
     await expect(
       dialog.getByRole('button', { name: 'Continue with single sign-on' }),
     ).toHaveAttribute('aria-disabled', 'true')
-    await expect(dialog.getByRole('status')).toHaveText('Waiting for Quillon…')
+    await expect(dialog.getByRole('status')).toHaveText(
+      'Waiting for Chertwhorl…',
+    )
   })
 
   test('Log in with the boxes empty keeps the dialog open with an error for each box', async ({
@@ -630,7 +634,7 @@ test.describe('the floating save bar', () => {
     const name = page.getByRole('textbox', { name: 'Application name' })
 
     // Assert
-    await expect(name).toHaveValue('Fieldnote')
+    await expect(name).toHaveValue('Teaselpip')
     await expect(
       page.getByRole('region', { name: 'Page changes' }),
     ).toBeHidden()
@@ -648,7 +652,7 @@ test.describe('the floating save bar', () => {
     const before = await bar.isVisible()
     await page
       .getByRole('textbox', { name: 'Application name' })
-      .fill('Fieldnote Beta')
+      .fill('Teaselpip Beta')
 
     // Assert
     expect(before).toBe(false)
@@ -662,11 +666,11 @@ test.describe('the floating save bar', () => {
     await openSpecimen(page, CLOSED)
     const name = page.getByRole('textbox', { name: 'Application name' })
     const bar = page.getByRole('region', { name: 'Page changes' })
-    await name.fill('Fieldnote Beta')
+    await name.fill('Teaselpip Beta')
     await expect(bar).toBeVisible()
 
     // Act
-    await name.fill('Fieldnote')
+    await name.fill('Teaselpip')
 
     // Assert
     await expect(bar).toBeHidden()
@@ -694,7 +698,7 @@ test.describe('the floating save bar', () => {
     await page.getByRole('button', { name: 'Reset' }).click()
 
     // Assert
-    await expect(name).toHaveValue('Fieldnote')
+    await expect(name).toHaveValue('Teaselpip')
     await expect(
       page.getByRole('region', { name: 'Page changes' }),
     ).toBeHidden()
@@ -725,7 +729,7 @@ test.describe('the floating save bar', () => {
 
     // Assert
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Fieldnote Beta',
+      'Teaselpip Beta',
     )
     await turnThePageClock(page, 4000)
     await expect(
@@ -808,7 +812,7 @@ test.describe('the three emails', () => {
 
     // Act
     await page
-      .getByRole('link', { name: /^https:\/\/cindermoss\.example\// })
+      .getByRole('link', { name: /^https:\/\/linnetwisp\.example\// })
       .click()
 
     // Assert

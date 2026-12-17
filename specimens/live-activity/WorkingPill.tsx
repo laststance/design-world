@@ -56,7 +56,7 @@ export default function WorkingPill(): ReactElement {
             <span className={`${GHOST_BAR_CLASS} w-3/4`} />
             <span className={`${GHOST_BAR_CLASS} w-2/5`} />
           </div>
-          <div aria-label="Brindle status" role="group">
+          <div aria-label="Tarnquoll status" role="group">
             <PillFace
               control={
                 <PillButton

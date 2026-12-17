@@ -16,21 +16,21 @@ interface PillWords {
 /** What the pill says in each phase, so that the component reads a row and never branches on a phase. */
 export const PILL_WORDS: Readonly<Record<PillPhase, PillWords>> = {
   working: {
-    label: 'Brindle is using the computer',
+    label: 'Tarnquoll is using the computer',
     button: 'Stop',
-    status: 'Brindle is using the computer.',
+    status: 'Tarnquoll is using the computer.',
     isMoving: true,
   },
   stopping: {
-    label: 'Stopping Brindle',
+    label: 'Stopping Tarnquoll',
     button: 'Stopping',
-    status: 'Stopping Brindle.',
+    status: 'Stopping Tarnquoll.',
     isMoving: true,
   },
   stopped: {
-    label: 'Brindle stopped. Nothing else runs.',
+    label: 'Tarnquoll stopped. Nothing else runs.',
     button: 'Resume',
-    status: 'Brindle has stopped.',
+    status: 'Tarnquoll has stopped.',
     isMoving: false,
   },
 }

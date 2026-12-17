@@ -1,10 +1,10 @@
 - main:
-  - region "Sign in to Brindlewick":
-    - heading "Sign in to Brindlewick" [level=1]
+  - region "Sign in to Speltquoll":
+    - heading "Sign in to Speltquoll" [level=1]
     - paragraph: Welcome back. Use the account you made your notebook with.
-    - button "Continue with Quillon"
-    - status: Quillon confirms who you are, then brings you back to this card.
-    - text: New to Brindlewick?
+    - button "Continue with Chertwhorl"
+    - status: Chertwhorl confirms who you are, then brings you back to this card.
+    - text: New to Speltquoll?
     - button "Sign up"
   - text: Provider
   - radiogroup "Provider":

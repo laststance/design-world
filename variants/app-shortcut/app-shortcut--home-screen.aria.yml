@@ -2,8 +2,8 @@
   - 'heading "Phone: home screen" [level=1]'
   - paragraph: "Right click an icon, hold a finger on it, or Tab to it and press Shift+F10. Nothing is installed: the card says which screen would show."
   - region "Try it":
-    - button "Fernnote"
-    - button "Tidewatch"
+    - button "Sorrelnib"
+    - button "Curlewbox"
     - button "Pocketbook"
     - button "Beacon"
     - button "Orchard"

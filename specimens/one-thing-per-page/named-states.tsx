@@ -140,7 +140,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     description:
       'The field is read-only, the button says Sending and cannot be pressed again, and the form is marked busy.',
     sample: (
-      <SampleScreen words="What would you plan with Brindle first?">
+      <SampleScreen words="What would you plan with Tarnquoll first?">
         <>
           <p className={SAMPLE_FIELD_REST_CLASS}>A week of choir rehearsals</p>
           <span

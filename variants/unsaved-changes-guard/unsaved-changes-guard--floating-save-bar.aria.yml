@@ -1,9 +1,9 @@
 - main:
-  - heading "Fieldnote" [level=1]
+  - heading "Teaselpip" [level=1]
   - paragraph: Created on 12 March 2026
   - text: Application name
   - paragraph: Shown in the console and in the messages it sends.
-  - textbox "Application name": Fieldnote
+  - textbox "Application name": Teaselpip
   - text: Support email
   - paragraph: Shown to the people who use the application, when they need help.
   - textbox "Support email":

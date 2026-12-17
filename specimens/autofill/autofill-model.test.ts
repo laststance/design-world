@@ -89,7 +89,7 @@ test('the fill puts the saved details in all seven fields and marks them autofil
     origin: 'autofilled',
   })
   expect(after.fields['postal-code'].value).toBe('QX7 4TB')
-  expect(after.fields['street-address'].value).toBe('14 Quillon Row\nFlat 3')
+  expect(after.fields['street-address'].value).toBe('14 Chertwhorl Row\nFlat 3')
   expect(phaseOf(after)).toBe('autofilled')
   expect(after.message).toBe(
     'Filled 7 fields from the saved details. The pale blue tint marks what the browser filled.',

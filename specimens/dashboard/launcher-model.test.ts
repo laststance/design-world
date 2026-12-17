@@ -28,17 +28,20 @@ test('stars an app and says so, and takes the star away when it is pressed again
   const state = initialLauncherState(false)
 
   // Act
-  const starred = launcherReducer(state, { type: 'toggle-star', id: 'inkwell' })
+  const starred = launcherReducer(state, {
+    type: 'toggle-star',
+    id: 'siskinnib',
+  })
   const unstarred = launcherReducer(starred, {
     type: 'toggle-star',
-    id: 'inkwell',
+    id: 'siskinnib',
   })
 
   // Assert
-  expect(starred.starredIds).toEqual(['inkwell'])
-  expect(starred.message).toBe('Inkwell added to your starred apps.')
+  expect(starred.starredIds).toEqual(['siskinnib'])
+  expect(starred.message).toBe('Siskinnib added to your starred apps.')
   expect(unstarred.starredIds).toEqual([])
-  expect(unstarred.message).toBe('Inkwell removed from your starred apps.')
+  expect(unstarred.message).toBe('Siskinnib removed from your starred apps.')
 })
 
 test('opens a row of the navigation in place and folds it again', () => {
@@ -71,7 +74,7 @@ test('switches the tab and keeps the stars when it does', () => {
   // Arrange
   const starred = launcherReducer(initialLauncherState(false), {
     type: 'toggle-star',
-    id: 'reelcut',
+    id: 'screefinch',
   })
 
   // Act
@@ -79,5 +82,5 @@ test('switches the tab and keeps the stars when it does', () => {
 
   // Assert
   expect(next.tabId).toBe('files')
-  expect(next.starredIds).toEqual(['reelcut'])
+  expect(next.starredIds).toEqual(['screefinch'])
 })

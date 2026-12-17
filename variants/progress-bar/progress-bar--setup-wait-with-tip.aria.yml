@@ -4,7 +4,7 @@
       - text: Saving setup of
       - strong: field-notes-app
     - progressbar "Saving setup"
-    - paragraph: "Tip: Brindle is good at small fixes and tidy-ups. Hand it a short backlog and see what comes back."
+    - paragraph: "Tip: Tarnquoll is good at small fixes and tidy-ups. Hand it a short backlog and see what comes back."
     - link "See how teams use it":
       - /url: "#"
     - status

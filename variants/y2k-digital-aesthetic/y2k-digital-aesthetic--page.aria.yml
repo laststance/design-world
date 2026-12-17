@@ -1,7 +1,7 @@
 - main:
   - heading "The page" [level=2]
   - paragraph: "Gloss is the control's affordance here: only things you can press have the bright top highlight. Hover, press and focus change that gloss."
-  - paragraph: Zephyrion
+  - paragraph: Lichenquoll
   - navigation "Station":
     - link "Radio":
       - /url: "#sp-top"

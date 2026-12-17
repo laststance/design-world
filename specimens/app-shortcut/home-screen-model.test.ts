@@ -21,8 +21,8 @@ test('the home screen has six apps, four of them with three or four shortcuts, o
 
   // Assert
   expect(counts).toEqual([
-    ['fernnote', 4, false],
-    ['tidewatch', 3, false],
+    ['sorrelnib', 4, false],
+    ['curlewbox', 3, false],
     ['pocketbook', 3, false],
     ['beacon', 3, false],
     ['orchard', 0, false],
@@ -47,11 +47,11 @@ test('pressing an icon opens its app on the start screen', () => {
   const state = initialHomeScreenState()
 
   // Act
-  const after = reduceHomeScreen(state, { type: 'launch', appId: 'tidewatch' })
+  const after = reduceHomeScreen(state, { type: 'launch', appId: 'curlewbox' })
 
   // Assert
-  expect(after.message).toBe('Tidewatch opened on its start screen.')
-  expect(screenNameOf(after)).toBe('Tidewatch: start screen')
+  expect(after.message).toBe('Curlewbox opened on its start screen.')
+  expect(screenNameOf(after)).toBe('Curlewbox: start screen')
 })
 
 test('choosing a shortcut opens the app already inside that action and says its start screen was skipped', () => {
@@ -61,15 +61,15 @@ test('choosing a shortcut opens the app already inside that action and says its 
   // Act
   const after = reduceHomeScreen(state, {
     type: 'shortcut',
-    appId: 'fernnote',
+    appId: 'sorrelnib',
     actionId: 'new-note',
   })
 
   // Assert
   expect(after.message).toBe(
-    'Fernnote opened straight on "New note". Its start screen was skipped.',
+    'Sorrelnib opened straight on "New note". Its start screen was skipped.',
   )
-  expect(screenNameOf(after)).toBe('Fernnote: New note')
+  expect(screenNameOf(after)).toBe('Sorrelnib: New note')
 })
 
 test('an app that is updating cannot open, by press or by shortcut, and the screen stays as it was', () => {
@@ -100,7 +100,7 @@ test('an app or a shortcut that does not exist changes nothing', () => {
   const noApp = reduceHomeScreen(state, { type: 'launch', appId: 'missing' })
   const noShortcut = reduceHomeScreen(state, {
     type: 'shortcut',
-    appId: 'fernnote',
+    appId: 'sorrelnib',
     actionId: 'missing',
   })
 

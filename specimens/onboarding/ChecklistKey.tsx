@@ -64,7 +64,7 @@ const NAMED_STATES: readonly NamedState[] = [
         count="0 of 4 done"
         id="empty"
         reached={0}
-        title="Set up Quillmark"
+        title="Set up Madderwren"
       />
     ),
   },
@@ -93,7 +93,7 @@ const NAMED_STATES: readonly NamedState[] = [
         count="2 of 4 done"
         id="in-progress"
         reached={2}
-        title="Set up Quillmark"
+        title="Set up Madderwren"
       />
     ),
   },

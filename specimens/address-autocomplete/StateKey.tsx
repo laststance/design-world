@@ -53,9 +53,9 @@ interface SampleMatchesProps {
 
 /** The matches of the suggestions sample: three of the made-up addresses. */
 const SAMPLE_MATCHES: readonly { title: string; detail: string }[] = [
-  { title: '5 Quillon Row', detail: 'Marrowby · QX7 4TB' },
-  { title: '9 Quillon Row', detail: 'Marrowby · QX7 4TB' },
-  { title: '14 Quillon Row, Flat 3', detail: 'Marrowby · QX7 4TB' },
+  { title: '5 Chertwhorl Row', detail: 'Marrowby · QX7 4TB' },
+  { title: '9 Chertwhorl Row', detail: 'Marrowby · QX7 4TB' },
+  { title: '14 Chertwhorl Row, Flat 3', detail: 'Marrowby · QX7 4TB' },
 ]
 
 /**
@@ -121,7 +121,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'The list is open under the input. The highlighted match has a white bar and a lighter surface, and the focus stays in the input.',
     sample: (
       <span className={SAMPLE_STACK_CLASS} data-sample="suggestions">
-        <SampleInput value="Quillon" />
+        <SampleInput value="Chertwhorl" />
         <SampleMatches active={1} />
       </span>
     ),
@@ -148,7 +148,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'A match was chosen: the four structured fields are filled and stay editable, because the list can be wrong.',
     sample: (
       <span className={SAMPLE_STACK_CLASS} data-sample="chosen">
-        <SampleInput value="14 Quillon Row" />
+        <SampleInput value="14 Chertwhorl Row" />
         <SampleInput value="Flat 3" />
         <SampleInput value="Marrowby" />
         <SampleInput value="QX7 4TB" />

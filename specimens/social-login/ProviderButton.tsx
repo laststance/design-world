@@ -25,7 +25,7 @@ interface ProviderMarkProps {
  *
  * @example
  * ```tsx
- * <ProviderMark provider="quillon" />
+ * <ProviderMark provider="chertwhorl" />
  * ```
  */
 export function ProviderMark({ provider }: ProviderMarkProps): ReactElement {
@@ -41,7 +41,7 @@ export function ProviderMark({ provider }: ProviderMarkProps): ReactElement {
       viewBox="0 0 24 24"
     >
       {/* The account service is a ring round a dot, the single sign-on a person */}
-      {provider === 'quillon' ? (
+      {provider === 'chertwhorl' ? (
         <>
           <circle cx="12" cy="12" r="8.5" />
           <circle cx="12" cy="12" fill="currentColor" r="2.6" />
@@ -86,7 +86,7 @@ interface ProviderButtonProps {
  *
  * @example
  * ```tsx
- * <ProviderButton className={LIGHT_PROVIDER_CLASS} isBlocked={false} isLoading={false} label="Continue with Quillon" onPress={start} provider="quillon" />
+ * <ProviderButton className={LIGHT_PROVIDER_CLASS} isBlocked={false} isLoading={false} label="Continue with Chertwhorl" onPress={start} provider="chertwhorl" />
  * ```
  */
 export function ProviderButton({

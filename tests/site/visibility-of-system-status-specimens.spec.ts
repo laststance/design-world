@@ -260,7 +260,7 @@ async function momentsOfTheJob(page: Page): Promise<TakeoverMoment[]> {
 
 // protects=a reader who asked for less motion reads that the job is ready to start over a page where it has not begun,
 // and Play runs it from its first step, its words true of its page at every step (#1019, `v1-vl-701`: the page stood at
-// the open dialog with "Spring see" typed under "Brindle is ready to start"; #985 gave the words); fails_when=the job
+// the open dialog with "Spring see" typed under "Tarnquoll is ready to start"; #985 gave the words); fails_when=the job
 // waits for Play over a dialog or typed letters, Play starts it past its first step, or a step's words disagree with
 // the page; no_claim=the frame's colours
 test('under reduced motion the take-over job that waits for Play says in its bar that it is ready to start over the page before its first step, in the held frame, and Play runs it from that step with words true of its page', async ({
@@ -286,13 +286,13 @@ test('under reduced motion the take-over job that waits for Play says in its bar
   // Assert
   expect(tone).toBe('held')
   expect(waiting).toEqual({
-    banner: 'Brindle is ready to start. Press Play, or take control.',
+    banner: 'Tarnquoll is ready to start. Press Play, or take control.',
     step: 'Ready to start',
     isDialogOpen: false,
     typed: '',
   })
   expect(started).toEqual({
-    banner: 'Brindle is working in this window.',
+    banner: 'Tarnquoll is working in this window.',
     step: 'Opening the rename dialog',
     isDialogOpen: false,
     typed: '',

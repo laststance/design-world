@@ -102,7 +102,7 @@ test('the window arrives with the assistant in charge: the bar, the frame and th
 
   // Assert
   expect(words).toEqual({
-    banner: 'Brindle is working in this window.',
+    banner: 'Tarnquoll is working in this window.',
     chip: 'Opening the rename dialog',
   })
   expect(container.querySelector('section')?.getAttribute('data-tone')).toBe(
@@ -168,7 +168,7 @@ test('Take control, or a press on the page, stops the assistant where it is and 
 
   // Assert
   expect(afterButton).toEqual({
-    banner: 'You are in control. Brindle waits for you.',
+    banner: 'You are in control. Tarnquoll waits for you.',
     chip: 'You are in control',
   })
   expect(cues().chip).toBe('You are in control')
@@ -217,7 +217,7 @@ test('at the end of the job the page is handed back: the bar says the assistant 
 
   // Assert
   expect(cues()).toEqual({
-    banner: 'Brindle finished. You are in control.',
+    banner: 'Tarnquoll finished. You are in control.',
     chip: 'Finished',
   })
 })

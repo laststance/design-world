@@ -103,7 +103,7 @@ export default function LauncherHome(): ReactElement {
               <ScreenIcon className="size-5" name="sidebar" />
             </button>
             <h1 className="min-w-0 flex-1 truncate px-2 text-lg font-semibold text-neutral-950">
-              Foldwork Studio
+              Weftquoll Studio
             </h1>
             <button
               aria-label="Sync status"

@@ -231,7 +231,7 @@ test('the working pill stops by the keyboard alone: Stop says Stopping, then Res
   await page.clock.install()
   await openSpecimen(page, 'live-activity--agent-working-pill')
   await holdThePageClock(page)
-  const pill = page.getByRole('group', { name: 'Brindle status' })
+  const pill = page.getByRole('group', { name: 'Tarnquoll status' })
 
   // Act
   const stop = pill.getByRole('button', { name: 'Stop' })

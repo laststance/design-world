@@ -86,7 +86,9 @@ export default function Checklist(): ReactElement {
       >
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <h1 className="text-xl font-semibold text-neutral-50">Quillmark</h1>
+            <h1 className="text-xl font-semibold text-neutral-50">
+              Madderwren
+            </h1>
             <p data-specimen-intro className="text-sm text-neutral-300">
               A pretend notes app, with a first-run checklist. Nothing is saved
               or sent.

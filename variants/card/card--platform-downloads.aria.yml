@@ -1,6 +1,6 @@
 - main:
-  - region "Get Brindle on every device":
-    - heading "Get Brindle on every device" [level=1]
+  - region "Get Tarnquoll on every device":
+    - heading "Get Tarnquoll on every device" [level=1]
     - article "Desktop app":
       - heading "Desktop app" [level=2]
       - paragraph: Write on your desktop
@@ -19,8 +19,8 @@
         - /url: "#pd-top"
         - img
         - text: Download for phone
-    - article "Hedgerow":
-      - heading "Hedgerow" [level=2]
+    - article "Gorsewhorl":
+      - heading "Gorsewhorl" [level=2]
       - paragraph: A browser that files pages for you
       - link "Join the waitlist":
         - /url: "#pd-top"

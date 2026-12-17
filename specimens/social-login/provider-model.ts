@@ -1,5 +1,5 @@
 /** The two ways of signing in through another service that the social login specimens offer. */
-export type ProviderId = 'quillon' | 'sso'
+export type ProviderId = 'chertwhorl' | 'sso'
 
 /**
  * The four moments of a hand-off to a provider: nothing was pressed, the hand-off is on its way, the provider
@@ -33,7 +33,7 @@ export const PROVIDER_DELAY_MS = 2600
 
 /** How each provider is named in a sentence. */
 const PROVIDER_NAMES: Readonly<Record<ProviderId, string>> = {
-  quillon: 'Quillon',
+  chertwhorl: 'Chertwhorl',
   sso: 'single sign-on',
 }
 
@@ -54,7 +54,7 @@ export const INITIAL_PROVIDER_STATE: ProviderState = {
  *
  * @example
  * ```ts
- * providerReducer(INITIAL_PROVIDER_STATE, { type: 'press', provider: 'quillon' }).phase // => 'loading'
+ * providerReducer(INITIAL_PROVIDER_STATE, { type: 'press', provider: 'chertwhorl' }).phase // => 'loading'
  * ```
  */
 export function providerReducer(
@@ -104,11 +104,11 @@ function capitalised(name: string): string {
  *
  * @example
  * ```ts
- * providerLine({ phase: 'loading', provider: 'quillon', willRefuse: false }) // => 'Waiting for Quillon…'
+ * providerLine({ phase: 'loading', provider: 'chertwhorl', willRefuse: false }) // => 'Waiting for Chertwhorl…'
  * ```
  */
 export function providerLine(state: ProviderState): string {
-  const name = PROVIDER_NAMES[state.provider ?? 'quillon']
+  const name = PROVIDER_NAMES[state.provider ?? 'chertwhorl']
   // The sentence follows the moment, and a button at rest says nothing
   switch (state.phase) {
     case 'idle':

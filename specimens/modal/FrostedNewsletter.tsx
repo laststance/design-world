@@ -141,7 +141,7 @@ export default function FrostedNewsletter({
           <Dialog.Description className={SENTENCE_CLASS}>
             {state.isSubmitted
               ? 'A first note will arrive next week. You can leave the list from any note.'
-              : 'Join the Brindle newsletter and each week we send a few lines about what changed and what is next.'}
+              : 'Join the Tarnquoll newsletter and each week we send a few lines about what changed and what is next.'}
           </Dialog.Description>
           {state.isSubmitted ? (
             <Dialog.Close

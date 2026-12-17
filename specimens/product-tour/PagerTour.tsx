@@ -156,7 +156,7 @@ export default function PagerTour({
           <Dialog.Close aria-label="Close tour" className={TOUR_CLOSE_CLASS}>
             <CrossIcon />
           </Dialog.Close>
-          <Dialog.Title className="sr-only">Brindle tour</Dialog.Title>
+          <Dialog.Title className="sr-only">Tarnquoll tour</Dialog.Title>
           <Dialog.Description className="sr-only">
             Three steps. The arrow buttons and the left and right arrow keys
             move between them, and Escape closes the tour.

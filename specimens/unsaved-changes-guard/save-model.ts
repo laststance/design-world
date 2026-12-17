@@ -49,13 +49,13 @@ export const SAVED_SHOWN_MS = 4000
 
 /** What the page keeps from the start: a made-up application with its saved values. */
 const SAVED_VALUES: SettingsValues = {
-  name: 'Fieldnote',
+  name: 'Teaselpip',
   support: '',
   isTestMode: true,
 }
 
 /** The one edit that `?state=open` starts with: the name was typed over, so the bar is up. The page arrives without it. */
-const EDITED_NAME = 'Fieldnote Beta'
+const EDITED_NAME = 'Teaselpip Beta'
 
 /**
  * Gives the state the specimen starts in. The page arrives closed: nothing is changed and no bar stands, as the key
@@ -68,8 +68,8 @@ const EDITED_NAME = 'Fieldnote Beta'
  *
  * @example
  * ```ts
- * initialSaveState('closed').draft.name // => 'Fieldnote'
- * initialSaveState('open').draft.name // => 'Fieldnote Beta'
+ * initialSaveState('closed').draft.name // => 'Teaselpip'
+ * initialSaveState('open').draft.name // => 'Teaselpip Beta'
  * ```
  */
 export function initialSaveState(initial: SpecimenState): SaveState {
@@ -173,7 +173,7 @@ export const BAR_LABEL: Readonly<Record<BarView, string>> = {
  *
  * @example
  * ```ts
- * saveReducer(initialSaveState('open'), { type: 'reset' }).draft.name // => 'Fieldnote'
+ * saveReducer(initialSaveState('open'), { type: 'reset' }).draft.name // => 'Teaselpip'
  * ```
  */
 export function saveReducer(state: SaveState, action: SaveAction): SaveState {

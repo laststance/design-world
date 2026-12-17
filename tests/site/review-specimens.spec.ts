@@ -170,7 +170,7 @@ test('the app shortcut keeps three icons to a row where its panel shares the wid
   // Act
   const columns = await page.evaluate(() => {
     const icon = Array.from(document.querySelectorAll('button')).find(
-      (button) => button.textContent?.includes('Tidewatch'),
+      (button) => button.textContent?.includes('Curlewbox'),
     )
     const grid = icon?.closest('.grid')
     return grid === null || grid === undefined

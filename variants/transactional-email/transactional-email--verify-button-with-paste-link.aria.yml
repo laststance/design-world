@@ -1,12 +1,12 @@
 - main:
-  - region "Verify your email for Cindermoss":
-    - heading "Verify your email for Cindermoss" [level=1]
-    - paragraph: The Cindermoss Company to me
+  - region "Verify your email for Linnetwisp":
+    - heading "Verify your email for Linnetwisp" [level=1]
+    - paragraph: The Linnetwisp Company to me
     - paragraph: Almost there. To finish verifying your email, press the big blue button.
     - link "Verify email address":
       - /url: "#evl-result"
-    - paragraph: "Or paste this link into Cindermoss:"
-    - link "https://cindermoss.example/verify?mode=email&token=demo-7xq2-not-real":
+    - paragraph: "Or paste this link into Linnetwisp:"
+    - link "https://linnetwisp.example/verify?mode=email&token=demo-7xq2-not-real":
       - /url: "#evl-result"
     - paragraph: Thanks,
     - paragraph: The Membership Team

@@ -1,7 +1,7 @@
 - main:
   - heading "Theme of a docs page" [level=1]
   - region "Preview of a docs page":
-    - paragraph: Alder docs
+    - paragraph: Bramblepip docs
     - radiogroup "Colour theme":
       - radio "Auto" [checked]
       - radio "Light"

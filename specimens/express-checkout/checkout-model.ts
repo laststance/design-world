@@ -18,7 +18,7 @@ export const FIRST_WALLET: Wallet = {
 
 /** The other wallets that work on this device: they stand behind "See more". */
 export const OTHER_WALLETS: readonly Wallet[] = [
-  { id: 'marlow', name: 'Marlow Pay' },
+  { id: 'marlow', name: 'Ploverpip Pay' },
 ]
 
 /** The last four digits of the made-up saved card. Not a real number. */
@@ -220,7 +220,7 @@ export function payLabelOf(phase: Phase): string {
  *
  * @example
  * ```ts
- * receiptOf({ ...initialCheckoutState(), paidWith: 'Marlow Pay' }) // => '£5.00 paid with Marlow Pay.'
+ * receiptOf({ ...initialCheckoutState(), paidWith: 'Ploverpip Pay' }) // => '£5.00 paid with Ploverpip Pay.'
  * ```
  */
 export function receiptOf(state: CheckoutState): string {

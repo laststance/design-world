@@ -177,7 +177,7 @@ test('grouped sidebar opens a second group in place, marks the chosen page in th
   await expect(registry).toHaveAttribute('aria-expanded', 'true')
   await page.getByRole('link', { name: 'Tokens' }).click()
   const crumb = page.getByRole('navigation', { name: 'Breadcrumb' })
-  await page.getByRole('button', { name: /Brindle Labs/u }).click()
+  await page.getByRole('button', { name: /Tarnquoll Labs/u }).click()
   await expect(
     page.getByRole('menuitemradio', { name: 'Alder Yard' }),
   ).toBeVisible()
@@ -610,7 +610,7 @@ test('the launcher stars an app with a pressed toggle and says so, and takes the
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, LAUNCHER)
-  const star = page.getByRole('button', { name: 'Star Inkwell' })
+  const star = page.getByRole('button', { name: 'Star Siskinnib' })
 
   // Act
   await star.click()
@@ -618,7 +618,7 @@ test('the launcher stars an app with a pressed toggle and says so, and takes the
   // Assert
   await expect(star).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('status')).toHaveText(
-    'Inkwell added to your starred apps.',
+    'Siskinnib added to your starred apps.',
   )
   await star.click()
   await expect(star).toHaveAttribute('aria-pressed', 'false')

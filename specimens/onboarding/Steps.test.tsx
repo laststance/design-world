@@ -137,7 +137,7 @@ test('the welcome opens on step 1 with Back dashed and no focus taken from the p
   const back = buttonNamed('Back')
 
   // Assert
-  expect(panelHeading()).toBe('Welcome to Quillmark')
+  expect(panelHeading()).toBe('Welcome to Madderwren')
   expect(back.getAttribute('aria-disabled')).toBe('true')
   expect(focusedWords()).toBe('')
 })
@@ -168,8 +168,8 @@ test('Back on step 1 changes nothing, and Back on step 2 returns to step 1', asy
   press('Back')
 
   // Assert
-  expect(afterBackOnFirst).toBe('Welcome to Quillmark')
-  expect(panelHeading()).toBe('Welcome to Quillmark')
+  expect(afterBackOnFirst).toBe('Welcome to Madderwren')
+  expect(panelHeading()).toBe('Welcome to Madderwren')
   expect(buttonNamed('Back').getAttribute('aria-disabled')).toBe('true')
 })
 
@@ -220,8 +220,8 @@ test('taking the welcome again after a skip opens step 1 with its heading in foc
   press('Take the welcome again')
 
   // Assert
-  expect(panelHeading()).toBe('Welcome to Quillmark')
-  expect(focusedWords()).toBe('Welcome to Quillmark')
+  expect(panelHeading()).toBe('Welcome to Madderwren')
+  expect(focusedWords()).toBe('Welcome to Madderwren')
 })
 
 test('Close for now keeps the step, and Resume welcome opens the same step again', async () => {
@@ -257,7 +257,7 @@ test('Start over after Close for now returns to step 1', async () => {
   press('Start over')
 
   // Assert
-  expect(panelHeading()).toBe('Welcome to Quillmark')
+  expect(panelHeading()).toBe('Welcome to Madderwren')
 })
 
 test('the welcome card stays one element across Next, Back and Skip tour, so that it never blinks out and back', async () => {
@@ -304,7 +304,7 @@ test('the welcome card stays one element across Close for now, Resume welcome, D
   expect(cardWhenDone).toBe(cardAtStart)
   expect(cardAfterReplay).toBe(cardAtStart)
   expect(cardAfterReplay.getAttribute('aria-label')).toBe(
-    'Welcome to Quillmark',
+    'Welcome to Madderwren',
   )
 })
 
@@ -382,7 +382,7 @@ test('each press asks for one focus: the heading of the card takes it once, what
   // Assert
   expect(focusedHeadings).toEqual([
     'Write a note in one move',
-    'Welcome to Quillmark',
+    'Welcome to Madderwren',
     'Welcome skipped',
   ])
 })

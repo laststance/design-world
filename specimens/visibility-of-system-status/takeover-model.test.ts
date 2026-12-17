@@ -80,7 +80,7 @@ test('the last step ends the job and hands the page back: the bar says so and of
 
   // Assert
   expect(finished.mode).toBe('finished')
-  expect(words.banner).toBe('Brindle finished. You are in control.')
+  expect(words.banner).toBe('Tarnquoll finished. You are in control.')
   expect(words.isAgentWorking).toBe(false)
   expect(delayOf(finished)).toBeNull()
 })
@@ -95,7 +95,7 @@ test('Take control stops the assistant at the step it is on and says who is in c
   // Assert
   expect(taken.tick).toBe(10)
   expect(cueWordsOf(taken)).toEqual({
-    banner: 'You are in control. Brindle waits for you.',
+    banner: 'You are in control. Tarnquoll waits for you.',
     chip: 'You are in control',
     tone: 'taken',
     isAgentWorking: false,
@@ -158,11 +158,11 @@ test('a job that waits for Play, as it arrives for a reader who asked for less m
 
   // Assert
   expect(words).toEqual({
-    banner: 'Brindle is ready to start. Press Play, or take control.',
+    banner: 'Tarnquoll is ready to start. Press Play, or take control.',
     chip: 'Ready to start',
     tone: 'held',
     isAgentWorking: true,
   })
-  expect(played.banner).toBe('Brindle is working in this window.')
+  expect(played.banner).toBe('Tarnquoll is working in this window.')
   expect(played.tone).toBe('agent')
 })

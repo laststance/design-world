@@ -1,7 +1,7 @@
 - main:
   - heading "Rest" [level=2]
   - paragraph: "Press the settings button: the bar itself grows upward into a tray. Switches become big tiles that show On or Off at a glance, values become sliders, and actions become buttons. No new window appears. Press the button again to shrink it. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
-  - group "Cueboard bar that grows into a tray":
+  - group "Tineburl bar that grows into a tray":
     - group "Settings tray":
       - checkbox "Transcript On" [checked]
       - text: Transcript On
@@ -27,57 +27,57 @@
     - button "Stop"
   - heading "Folded" [level=2]
   - paragraph: "With the settings folded away the bar holds only what a running session needs: its state, the transcript and one red Stop."
-  - group "Cueboard bar, tray folded":
+  - group "Tineburl bar, tray folded":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
   - heading "Hover" [level=2]
   - paragraph: The control under the pointer brightens. The second bar holds the settings button hovered.
-  - group "Cueboard bar, tray hover live":
+  - group "Tineburl bar, tray hover live":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
-  - group "Cueboard bar, tray hover held":
+  - group "Tineburl bar, tray hover held":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
   - heading "Focus" [level=2]
   - paragraph: Tab to a button for the real ring. The second bar holds it on the settings button.
-  - group "Cueboard bar, tray focus live":
+  - group "Tineburl bar, tray focus live":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
-  - group "Cueboard bar, tray focus held":
+  - group "Tineburl bar, tray focus held":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
   - heading "Press" [level=2]
   - paragraph: "While Stop is held down it darkens: press it in the first bar to see it. The second bar holds the press on. On a real bar one press stops the session, with no question asked."
-  - group "Cueboard bar, tray press live":
+  - group "Tineburl bar, tray press live":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
-  - group "Cueboard bar, tray press held":
+  - group "Tineburl bar, tray press held":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
   - heading "Disabled" [level=2]
   - paragraph: With nothing running there is nothing to stop, so Stop is switched off and takes no focus.
-  - group "Cueboard bar, tray idle":
+  - group "Tineburl bar, tray idle":
     - text: Idle
     - button "Show transcript"
     - button "Settings"
     - button "Stop" [disabled]
   - heading "Not in front" [level=2]
   - paragraph: When its app is not in front the bar dims but stays on top, so the Stop stays one press away.
-  - group "Cueboard bar, tray dim":
+  - group "Tineburl bar, tray dim":
     - text: Running
     - button "Show transcript"
     - button "Settings"

@@ -131,8 +131,8 @@ test.describe('a menu on arrival', () => {
     // Act
     const arrival = await page.evaluate(() => {
       const names = [
-        'Fernnote',
-        'Tidewatch',
+        'Sorrelnib',
+        'Curlewbox',
         'Pocketbook',
         'Beacon',
         'Orchard',

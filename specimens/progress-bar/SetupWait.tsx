@@ -107,7 +107,7 @@ export default function SetupWait(): ReactElement {
             />
           </div>
           <p className={TIP_CLASS}>
-            Tip: Brindle is good at small fixes and tidy-ups. Hand it a short
+            Tip: Tarnquoll is good at small fixes and tidy-ups. Hand it a short
             backlog and see what comes back.
           </p>
           {/* A failed wait offers the way on in the column, in the place of the tip's link, which is as tall: the button

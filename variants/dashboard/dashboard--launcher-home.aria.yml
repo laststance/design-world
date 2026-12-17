@@ -1,11 +1,11 @@
 - banner:
   - button "Hide sidebar" [expanded]
-  - heading "Foldwork Studio" [level=1]
+  - heading "Weftquoll Studio" [level=1]
   - button "Sync status"
   - button "Messages"
   - button "Notifications, 5 new"
 - navigation "Main":
-  - text: Foldwork Studio suite
+  - text: Weftquoll Studio suite
   - searchbox "Search the suite"
   - list:
     - listitem:
@@ -47,32 +47,32 @@
       - button "View all of Recent apps": View all
       - list:
         - listitem:
-          - button "Star Pressroom"
-          - heading "Pressroom" [level=3]
+          - button "Star Woadplinth"
+          - heading "Woadplinth" [level=3]
           - paragraph: Page layout and print proofs
-          - button "Open Pressroom": Open
+          - button "Open Woadplinth": Open
         - listitem:
-          - button "Star Inkwell"
-          - heading "Inkwell" [level=3]
+          - button "Star Siskinnib"
+          - heading "Siskinnib" [level=3]
           - paragraph: Drawing and hand lettering
-          - button "Open Inkwell": Open
+          - button "Open Siskinnib": Open
         - listitem:
-          - button "Star Reelcut"
-          - heading "Reelcut" [level=3]
+          - button "Star Screefinch"
+          - heading "Screefinch" [level=3]
           - paragraph: Cutting short films
-          - button "Open Reelcut": Open
+          - button "Open Screefinch": Open
     - region "Recent files":
       - heading "Recent files" [level=2]
       - button "View all of Recent files": View all
       - list:
         - listitem:
-          - text: Autumn catalogue Pressroom, 2 hours ago 3
+          - text: Autumn catalogue Woadplinth, 2 hours ago 3
           - button "Open Autumn catalogue": Open
         - listitem:
-          - text: Shopfront lettering Inkwell, yesterday 1
+          - text: Shopfront lettering Siskinnib, yesterday 1
           - button "Open Shopfront lettering": Open
         - listitem:
-          - text: Harbour teaser Reelcut, 3 days ago 2
+          - text: Harbour teaser Screefinch, 3 days ago 2
           - button "Open Harbour teaser": Open
     - region "Active projects":
       - heading "Active projects" [level=2]

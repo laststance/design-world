@@ -179,7 +179,7 @@ export function ChecklistPanel({
         id="checklist-heading"
         tabIndex={-1}
       >
-        {isAllSet ? 'You are all set' : 'Set up Quillmark'}
+        {isAllSet ? 'You are all set' : 'Set up Madderwren'}
       </h2>
       <p className={BODY_CLASS}>
         {isAllSet

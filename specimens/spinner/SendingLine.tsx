@@ -94,7 +94,7 @@ export default function SendingLine({
             className="mb-1 text-sm font-semibold text-neutral-50"
             id="order-heading"
           >
-            Wrenfield shop, order of 3 items
+            Vetchquoll shop, order of 3 items
           </h2>
           <ul>
             {ORDER_LINES.map((line) => (

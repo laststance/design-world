@@ -85,11 +85,11 @@ export default function OneCard(): ReactElement {
               isBlocked={isLoading}
               isLoading={isLoading}
               isStart
-              label="Continue with Quillon"
+              label="Continue with Chertwhorl"
               onPress={() => {
-                dispatch({ type: 'press', provider: 'quillon' })
+                dispatch({ type: 'press', provider: 'chertwhorl' })
               }}
-              provider="quillon"
+              provider="chertwhorl"
             />
             <p className={CARD_LINE_CLASS} role="status">
               {/* A refusal has a cross and a hand-off that went through has a tick, so that no state is told by colour alone */}

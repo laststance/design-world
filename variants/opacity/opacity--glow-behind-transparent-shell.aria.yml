@@ -2,7 +2,7 @@
   - heading "Chat shell on one glow" [level=1]
   - checkbox "Solid panels"
   - text: Solid panels
-  - navigation "Brindle sidebar":
+  - navigation "Tarnquoll sidebar":
     - button "New chat"
     - list:
       - listitem:
@@ -24,13 +24,13 @@
       - listitem:
         - button "Trip to the coast"
     - paragraph: Visitor, free plan
-  - text: Brindle 2
+  - text: Tarnquoll 2
   - button "Share chat"
   - region "New chat":
     - heading "What shall we plan today?" [level=2]
     - group "Message":
-      - text: Ask Brindle
-      - textbox "Ask Brindle":
+      - text: Ask Tarnquoll
+      - textbox "Ask Tarnquoll":
         - /placeholder: Ask anything
       - button "Send"
   - list "Fill of each layer":

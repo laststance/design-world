@@ -1,5 +1,5 @@
 - main:
-  - heading "Fernlight home" [level=1]
+  - heading "Plinthwren home" [level=1]
   - search:
     - text: Search the notebook
     - searchbox "Search the notebook": soil

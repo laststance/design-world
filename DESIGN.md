@@ -2500,6 +2500,16 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   the page body or stays in it, the focus goes to the button that opened it, unless the press chose another control,
   and a keyboard's focus on the button is brought into the window. Measured in `specimens/popover-focus.test.ts` and,
   by mouse, keyboard and touch, in `tests/site/focus-after-press.spec.ts`.
+- **A non-modal popover whose nested popup closes gives its controls their Tab stops back.** In Base UI 1.9, a non-modal
+  popover's portal sets `tabindex="-1"` (saving the old value in `data-tabindex`) on its controls when focus moves to a
+  nested dialog or menu portal, and restores them only when focus returns with a named `relatedTarget` (upstream fix
+  `mui/base-ui#6339` is not released yet). When the nested popup closes after removing its focused control, `relatedTarget`
+  is null and every control inside the open panel stays at `tabindex="-1"`, so Tab leaves the panel for the page (#1131,
+  #1133). A specimen with a dialog or menu nested inside a non-modal popover calls `giveBackTabStops(panelRef.current)`
+  (`specimens/shared/portal-tab-stops.ts`) when the nested popup closes, which restores each `data-tabindex` attribute
+  without touching the popup container itself and becomes a no-op once Base UI ships the fix. Measured in
+  `specimens/shared/portal-tab-stops.test.ts`, `tests/site/notification-center.spec.ts` (#1131) and
+  `tests/site/found-search.spec.ts` (#1133).
 - **A row of toggles that is one Tab stop is marked so.** A static specimen's row of check boxes drawn as toggles was a
   Tab stop for each, and no arrow key moved along it, while its entry's check says the group takes one Tab stop that
   the arrows walk (`v1-dr-105`, #943). A static specimen has no script of its own, so the element that holds such a row

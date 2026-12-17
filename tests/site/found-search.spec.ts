@@ -537,6 +537,90 @@ test('Escape shuts the overrides panel and gives the focus back to its pill, and
   ).toBeVisible()
 })
 
+/**
+ * Checks that no interactive control inside the open Flag overrides panel carries `tabindex="-1"` and that Tab from
+ * Filter moves to the Scope select inside the panel rather than leaving the panel (#1133).
+ *
+ * @param page - The Playwright page showing `popover--overrides-panel-with-apply`.
+ */
+async function assertPanelStaysTabbable(page: Page): Promise<void> {
+  const panel = page.getByRole('dialog', { name: 'Flag overrides' })
+  await expect(panel).toBeVisible()
+  await expect(
+    panel.locator(
+      'button[tabindex="-1"], input[tabindex="-1"], select[tabindex="-1"]',
+    ),
+  ).toHaveCount(0)
+  const filter = panel.getByRole('button', { name: /^Filter/u })
+  await filter.focus()
+  await pressTab(page)
+  await expect(panel.getByLabel('Scope')).toBeFocused()
+}
+
+test('after opening and closing either nested menu in the Flag overrides panel by Escape, keyboard selection, or pointer, Tab walks the panel controls and none carries tabindex="-1" (#1133)', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openSpecimen(page, OVERRIDES_PAGE)
+  const panel = page.getByRole('dialog', { name: 'Flag overrides' })
+  const filter = panel.getByRole('button', { name: /^Filter/u })
+  const applyMore = panel.getByRole('button', { name: 'More ways to apply' })
+
+  // Act
+  await filter.focus()
+  await page.keyboard.press('Enter')
+  await expect(
+    page.getByRole('menuitemradio', { name: 'Drafts' }),
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await expect(filter).toBeFocused()
+  await pressTab(page)
+  await expect(panel.getByLabel('Scope')).toBeFocused()
+  await assertPanelStaysTabbable(page)
+
+  await filter.focus()
+  await page.keyboard.press('Enter')
+  await expect(
+    page.getByRole('menuitemradio', { name: 'Drafts' }),
+  ).toBeVisible()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await assertPanelStaysTabbable(page)
+
+  await filter.click()
+  await page.getByRole('menuitemradio', { name: 'All flags' }).click()
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await assertPanelStaysTabbable(page)
+
+  await applyMore.focus()
+  await page.keyboard.press('Enter')
+  await expect(
+    page.getByRole('menuitem', { name: 'Apply and reload' }),
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await assertPanelStaysTabbable(page)
+
+  await applyMore.focus()
+  await page.keyboard.press('Enter')
+  await expect(
+    page.getByRole('menuitem', { name: 'Apply and reload' }),
+  ).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await assertPanelStaysTabbable(page)
+
+  await applyMore.click()
+  await page.getByRole('menuitem', { name: 'Apply and reload' }).click()
+  await expect(page.getByRole('menu')).toHaveCount(0)
+
+  // Assert
+  await assertPanelStaysTabbable(page)
+})
+
 test('a tap on a dashed button chooses the override and a tap on Apply makes it real on a phone @chromium', async ({
   baseURL,
 }) => {

@@ -117,7 +117,7 @@ export function HubPanel({
     <>
       <div className="flex min-h-11 items-center justify-between">
         <h1 className="text-base font-semibold text-neutral-50" id="hub-title">
-          Thimblebox
+          Sorrelquoll
         </h1>
         <span aria-hidden="true" className="flex gap-3 text-neutral-400">
           <svg

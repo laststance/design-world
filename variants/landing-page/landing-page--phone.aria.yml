@@ -1,10 +1,10 @@
 - main:
   - heading "The page, 300 px wide" [level=2]
   - region "Landing page of a made-up habit app, scrollable":
-    - text: Tallymark
+    - text: Brimsedge
     - button "Menu"
     - heading "Keep a streak without keeping a spreadsheet" [level=3]
-    - paragraph: Tap once a day. Tallymark counts the days and tells you when one slips.
+    - paragraph: Tap once a day. Brimsedge counts the days and tells you when one slips.
     - link "Start free":
       - /url: "#sp-top"
     - link "See how it works":

@@ -57,7 +57,7 @@ export const MAIN_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 curs
 
 /**
  * The banner: a flat ink surface, the colour of the page's main button, with three folded sheets drawn at its end. It is the
- * launcher's own art, since the studio is called Foldwork, in place of a stock gradient with circles (the review of #279,
+ * launcher's own art, since the studio is called Weftquoll, in place of a stock gradient with circles (the review of #279,
  * `pr279-dr-102`).
  */
 export const BANNER_CLASS =

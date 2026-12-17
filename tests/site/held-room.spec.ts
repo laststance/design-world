@@ -280,26 +280,26 @@ async function emptyUnder(
 
 // One test for each window: the line under the one card's button at rest, and after a press
 for (const width of WINDOWS) {
-  test(`at ${String(width)}px the line under the one card's Continue with Quillon says what a press does in the room it keeps, and a press moves nothing under it (#689)`, async ({
+  test(`at ${String(width)}px the line under the one card's Continue with Chertwhorl says what a press does in the room it keeps, and a press moves nothing under it (#689)`, async ({
     page,
   }) => {
-    // protects=the room the card keeps for the line a press writes is filled at rest (#689: 60px of blank card under Continue with Quillon); fails_when=the line is empty at rest, its words leave part of its room blank, or a press changes the card's height; no_claim=the words a press brings, which the specimen's own tests read
+    // protects=the room the card keeps for the line a press writes is filled at rest (#689: 60px of blank card under Continue with Chertwhorl); fails_when=the line is empty at rest, its words leave part of its room blank, or a press changes the card's height; no_claim=the words a press brings, which the specimen's own tests read
     // Arrange
     await openSpecimen(page, ONE_CARD_PAGE, width)
-    const line = page.getByRole('status').filter({ hasText: /Quillon/ })
+    const line = page.getByRole('status').filter({ hasText: /Chertwhorl/ })
     const footer = page.getByRole('button', { name: 'Sign up' })
 
     // Act
     const atRest = await emptyUnder(line.locator('span').last(), line)
     const footerAtRest = await boxOf(footer)
-    await page.getByRole('button', { name: 'Continue with Quillon' }).click()
-    await expect(line).toContainText('Waiting for Quillon')
+    await page.getByRole('button', { name: 'Continue with Chertwhorl' }).click()
+    await expect(line).toContainText('Waiting for Chertwhorl')
     const footerPressed = await boxOf(footer)
 
     // Assert
     expect(atRest).toEqual({
       emptyPx: 0,
-      text: 'Quillon confirms who you are, then brings you back to this card.',
+      text: 'Chertwhorl confirms who you are, then brings you back to this card.',
     })
     expect(footerPressed.top).toBe(footerAtRest.top)
   })
@@ -307,13 +307,13 @@ for (const width of WINDOWS) {
 
 // One test for each window: the line under the one card's button once the provider has refused
 for (const width of WINDOWS) {
-  test(`at ${String(width)}px a refusal under the one card's Continue with Quillon says it in the room the line keeps, and moves nothing under it (#880)`, async ({
+  test(`at ${String(width)}px a refusal under the one card's Continue with Chertwhorl says it in the room the line keeps, and moves nothing under it (#880)`, async ({
     page,
   }) => {
     // protects=the refusal, with the cross in front of it, fits the two lines the card keeps for the line a press writes (#880: it took three, and the Provider choice under the card went 20px down as the refusal came, in WebKit on CI); fails_when=the card grows when the refusal comes; no_claim=the words of the refusal, which the specimen's own tests read
     // Arrange
     await openSpecimen(page, ONE_CARD_PAGE, width)
-    const line = page.getByRole('status').filter({ hasText: /Quillon/ })
+    const line = page.getByRole('status').filter({ hasText: /Chertwhorl/ })
     const footer = page.getByRole('button', { name: 'Sign up' })
     const refuses = page.getByRole('radio', { name: 'Refuses' })
     await refuses.click()
@@ -321,7 +321,7 @@ for (const width of WINDOWS) {
     const refusesAtRest = await boxOf(refuses)
 
     // Act
-    await page.getByRole('button', { name: 'Continue with Quillon' }).click()
+    await page.getByRole('button', { name: 'Continue with Chertwhorl' }).click()
     await expect(line).toContainText('did not confirm who you are', {
       timeout: 15_000,
     })

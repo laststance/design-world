@@ -72,10 +72,10 @@ export default function DemoLoop(): ReactElement {
               aria-hidden="true"
               className="size-7 rounded-lg bg-linear-to-br from-amber-300 to-rose-400"
             />
-            Quarrow
+            Stoatwhorl
           </p>
           <h1 className={HEADLINE_CLASS} id="demo-title">
-            You are about to get Quarrow
+            You are about to get Stoatwhorl
           </h1>
           <p className={SENTENCE_CLASS}>
             Your download starts by itself. If it does not, use the link below.

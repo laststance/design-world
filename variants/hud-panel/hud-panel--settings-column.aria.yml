@@ -4,7 +4,7 @@
   - group "Transcript window":
     - text: Transcript
     - checkbox "Settings column" [checked]
-    - text: You Open the report and check the totals. Cueboard Opened the report. Totals match the sheet. Asking Create the folder "Q3 notes"? Press OK to continue. Cueboard Created the folder and moved three files.
+    - text: You Open the report and check the totals. Tineburl Opened the report. Totals match the sheet. Asking Create the folder "Q3 notes"? Press OK to continue. Tineburl Created the folder and moved three files.
     - group "Settings":
       - text: Transcript Show transcript
       - switch "Show transcript" [checked]
@@ -27,53 +27,53 @@
   - group "Transcript window, column folded":
     - text: Transcript
     - button "Settings column"
-    - text: You Open the report and check the totals. Cueboard Opened the report. Totals match the sheet. Asking Create the folder "Q3 notes"? Press OK to continue. Cueboard Created the folder and moved three files.
+    - text: You Open the report and check the totals. Tineburl Opened the report. Totals match the sheet. Asking Create the folder "Q3 notes"? Press OK to continue. Tineburl Created the folder and moved three files.
   - heading "Hover" [level=2]
   - paragraph: The control under the pointer brightens. The second bar holds the settings button hovered.
-  - group "Cueboard bar, column hover live":
+  - group "Tineburl bar, column hover live":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
-  - group "Cueboard bar, column hover held":
+  - group "Tineburl bar, column hover held":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
   - heading "Focus" [level=2]
   - paragraph: Tab to a button for the real ring. The second bar holds it on the settings button.
-  - group "Cueboard bar, column focus live":
+  - group "Tineburl bar, column focus live":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
-  - group "Cueboard bar, column focus held":
+  - group "Tineburl bar, column focus held":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
   - heading "Press" [level=2]
   - paragraph: "While Stop is held down it darkens: press it in the first bar to see it. The second bar holds the press on. On a real bar one press stops the session, with no question asked."
-  - group "Cueboard bar, column press live":
+  - group "Tineburl bar, column press live":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
-  - group "Cueboard bar, column press held":
+  - group "Tineburl bar, column press held":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
   - heading "Disabled" [level=2]
   - paragraph: With nothing running there is nothing to stop, so Stop is switched off and takes no focus.
-  - group "Cueboard bar, column idle":
+  - group "Tineburl bar, column idle":
     - text: Idle
     - button "Show transcript"
     - button "Settings"
     - button "Stop" [disabled]
   - heading "Not in front" [level=2]
   - paragraph: When its app is not in front the bar dims but stays on top, so the Stop stays one press away.
-  - group "Cueboard bar, column dim":
+  - group "Tineburl bar, column dim":
     - text: Running
     - button "Show transcript"
     - button "Settings"

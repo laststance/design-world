@@ -59,10 +59,10 @@ export function LauncherSidebar({
           aria-hidden="true"
           className="grid size-10 place-items-center rounded-xl bg-violet-700 text-base font-bold text-white"
         >
-          F
+          W
         </span>
         <span className="flex flex-col leading-tight">
-          <span className="text-base font-semibold">Foldwork</span>
+          <span className="text-base font-semibold">Weftquoll</span>
           <span className="text-xs text-neutral-600">Studio suite</span>
         </span>
       </div>

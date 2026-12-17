@@ -148,7 +148,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <div className={SCREEN_CARD_CLASS}>
         <p className={CARD_LABEL_CLASS}>Screen now</p>
-        <p className={CARD_SCREEN_CLASS}>Fernnote: New note</p>
+        <p className={CARD_SCREEN_CLASS}>Sorrelnib: New note</p>
       </div>
     ),
   },

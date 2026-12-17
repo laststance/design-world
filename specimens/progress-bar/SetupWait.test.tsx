@@ -101,7 +101,9 @@ test('the bar arrives a third full with a tip under it and a link to more', asyn
   // Assert
   expect(fillScale()).toBeCloseTo(0.33, 2)
   expect(lead).toBe('Saving setup of field-notes-app')
-  expect(container.textContent).toContain('Tip: Brindle is good at small fixes')
+  expect(container.textContent).toContain(
+    'Tip: Tarnquoll is good at small fixes',
+  )
   expect(container.querySelector('a')?.textContent).toBe('See how teams use it')
 })
 

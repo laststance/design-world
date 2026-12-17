@@ -1,31 +1,31 @@
 - main:
   - heading "Full" [level=2]
   - paragraph: Mark and wordmark together. The default lockup for a header.
-  - img "Tallybox logo": Tallybox
+  - img "Vetchbox logo": Vetchbox
   - heading "Mark only" [level=2]
   - paragraph: The sign alone, for small spaces such as a tab or an app tile. It needs a name of its own.
-  - img "Tallybox mark"
+  - img "Vetchbox mark"
   - heading "Wordmark only" [level=2]
   - paragraph: The name drawn in its own letters, with no sign.
-  - text: Tallybox
+  - text: Vetchbox
   - heading "Light" [level=2]
   - paragraph: On a light ground the ink turns dark.
-  - img "Tallybox logo, light ground": Tallybox
+  - img "Vetchbox logo, light ground": Vetchbox
   - heading "Dark" [level=2]
   - paragraph: On a dark ground the ink turns light.
-  - img "Tallybox logo, dark ground": Tallybox
+  - img "Vetchbox logo, dark ground": Vetchbox
   - heading "Linked to home" [level=2]
   - paragraph: In a header the logo is a link to the front page. The name starts with the visible word.
-  - link "Tallybox home":
+  - link "Vetchbox home":
     - /url: "#sp-top"
-    - text: Tallybox
-  - link "Tallybox home, mark only":
+    - text: Vetchbox
+  - link "Vetchbox home, mark only":
     - /url: "#sp-top"
   - heading "Link, held on" [level=2]
   - paragraph: The first holds hover on, the second holds focus on.
-  - link "Tallybox home, hover held on":
+  - link "Vetchbox home, hover held on":
     - /url: "#sp-top"
-    - text: Tallybox
-  - link "Tallybox home, focus held on":
+    - text: Vetchbox
+  - link "Vetchbox home, focus held on":
     - /url: "#sp-top"
-    - text: Tallybox
+    - text: Vetchbox

@@ -3,10 +3,10 @@
   - text: Play motion
   - heading "Rest" [level=2]
   - paragraph: "The strip as it loads: still, with the soft fade at both ends. Customers are named by made-up sample names."
-  - text: Pinecrest Alder & Co Harborline Quillon Tidewell
+  - text: Loamfinch Sorrel & Weft Firthwren Chertwhorl Shalewren
   - heading "Running" [level=2]
   - paragraph: Tick Play motion. The track is two identical groups and slides left by half its width, then repeats. Pick a speed.
-  - text: Pinecrest Alder & Co Harborline Quillon Tidewell
+  - text: Loamfinch Sorrel & Weft Firthwren Chertwhorl Shalewren
   - group "Speed":
     - text: Speed
     - radio "Slow"
@@ -17,19 +17,19 @@
     - text: Fast
   - heading "Paused" [level=2]
   - paragraph: "Point at the first strip, Tab to its two links, or tick Pause: it stops and says so. The second strip holds hover on."
-  - link "Pinecrest":
+  - link "Loamfinch":
     - /url: "#sp-top"
-  - link "Alder & Co":
+  - link "Sorrel & Weft":
     - /url: "#sp-top"
-  - text: Harborline Quillon Tidewell Paused Pinecrest Alder & Co Harborline Quillon
+  - text: Firthwren Chertwhorl Shalewren Paused Loamfinch Sorrel & Weft Firthwren Chertwhorl
   - checkbox "Pause"
   - text: Pause Stopped
   - heading "Edge fade" [level=2]
   - paragraph: A mask on the window, not painted colour. Without it the items are cut hard at the edges.
   - paragraph: No fade
-  - text: Pinecrest Alder & Co Harborline
+  - text: Loamfinch Sorrel & Weft Firthwren
   - paragraph: With fade
-  - text: Pinecrest Alder & Co Harborline
+  - text: Loamfinch Sorrel & Weft Firthwren
   - heading "The seam" [level=2]
   - paragraph: The loop is invisible only if the copy lands where the group began, so the space behind the last item is part of the group too.
   - heading "Text ticker" [level=2]
@@ -37,4 +37,4 @@
   - text: Invoice 1041 paid Stand-up moved to 10:30 3 files shared with you
   - heading "Reduced motion" [level=2]
   - paragraph: When the system asks for less motion, the strip holds still and its items wrap, so every one is readable.
-  - text: Pinecrest Alder & Co Harborline Quillon Tidewell
+  - text: Loamfinch Sorrel & Weft Firthwren Chertwhorl Shalewren

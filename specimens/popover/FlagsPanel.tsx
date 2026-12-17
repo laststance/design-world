@@ -1,6 +1,6 @@
 import { Menu } from '@base-ui/react/menu'
 import { Popover } from '@base-ui/react/popover'
-import { useId } from 'react'
+import { useEffect, useId, useState } from 'react'
 import type { ActionDispatch, ReactElement, RefObject } from 'react'
 
 import {
@@ -9,6 +9,7 @@ import {
   MENU_POPUP_CLASS,
 } from '../shared/popup-class-names.ts'
 import { CheckIcon, ChevronDownIcon } from '../shared/popup-icons.tsx'
+import { giveBackTabStops } from '../shared/portal-tab-stops.ts'
 import { UiIcon } from '../shared/ui-icons.tsx'
 
 import {
@@ -60,6 +61,8 @@ interface FlagsPanelProps {
   readonly dispatch: ActionDispatch<[event: OverridesEvent]>
   /** The element inside the page that the panel's menus are drawn into, so that no part of the page lies outside a landmark. */
   readonly host: HTMLElement | null
+  /** The open popover popup element, whose Tab stops are restored once a nested menu closes (#1133). */
+  readonly panelRef: RefObject<HTMLDivElement | null>
   /** The search field's ref, which the popover focuses when it opens. */
   readonly searchRef: RefObject<HTMLInputElement | null>
 }
@@ -83,18 +86,34 @@ const CHIP_OF = {
  *
  * @example
  * ```tsx
- * <FlagsPanel dispatch={dispatch} host={host} searchRef={searchRef} state={state} />
+ * <FlagsPanel dispatch={dispatch} host={host} panelRef={panelRef} searchRef={searchRef} state={state} />
  * ```
  */
 export function FlagsPanel({
   state,
   dispatch,
   host,
+  panelRef,
   searchRef,
 }: FlagsPanelProps): ReactElement {
   const rows = visibleFlags(state)
   const scopeId = useId()
   const reasonId = useId()
+  const [isFilterOpen, setIsFilterOpen] = useState(false)
+  const [isApplyMenuOpen, setIsApplyMenuOpen] = useState(false)
+  // Restore the popover portal's Tab stops once both nested menus have closed (#1133)
+  useEffect(() => {
+    // Only closed menus give the panel's Tab stops back; an open menu holds focus
+    if (!isFilterOpen && !isApplyMenuOpen) {
+      giveBackTabStops(panelRef.current)
+    }
+  }, [isFilterOpen, isApplyMenuOpen, panelRef])
+  const restoreWhenMenuCloses = (isOpen: boolean): void => {
+    // Give back Tab stops again once the menu portal finishes closing
+    if (!isOpen) {
+      giveBackTabStops(panelRef.current)
+    }
+  }
   const filterWords = FILTERS.find(
     (candidate) => candidate.id === state.filter,
   )?.label
@@ -127,7 +146,11 @@ export function FlagsPanel({
               value={state.query}
             />
           </div>
-          <Menu.Root>
+          <Menu.Root
+            onOpenChange={setIsFilterOpen}
+            onOpenChangeComplete={restoreWhenMenuCloses}
+            open={isFilterOpen}
+          >
             <Menu.Trigger
               aria-label={
                 state.filter === 'all' ? 'Filter' : `Filter: ${filterWords}`
@@ -272,7 +295,11 @@ export function FlagsPanel({
                 Nothing to apply yet.
               </span>
             )}
-            <Menu.Root>
+            <Menu.Root
+              onOpenChange={setIsApplyMenuOpen}
+              onOpenChangeComplete={restoreWhenMenuCloses}
+              open={isApplyMenuOpen}
+            >
               <Menu.Trigger
                 aria-label="More ways to apply"
                 className={APPLY_MORE_CLASS}

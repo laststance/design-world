@@ -881,7 +881,10 @@ async function enterStage(page: Page, way: Way): Promise<FrameLocator> {
   const operate = page.getByRole('button', { name: 'Operate the specimen' })
   await expect(operate).toBeAttached({ timeout: 15_000 })
   await press(page, operate, way)
-  return page.frameLocator('iframe.stage-frame')
+  const frame = page.frameLocator('iframe.stage-frame')
+  // Wait for the frame root to drop inert once the asynchronous enter message arrives (tests/site/stage.spec.ts)
+  await expect(frame.locator('html')).not.toHaveAttribute('inert')
+  return frame
 }
 
 /** The entries whose stage a reader enters, with the control where the work starts (issue #655, `pr608-mi-104`). */
@@ -1347,6 +1350,7 @@ async function typeIntoTheEmptyField(
   } else {
     await press(page, field, way)
   }
+  await expect(field).toBeFocused()
   await page.keyboard.type('ab')
   const clear = form.getByRole('button', { name: 'Clear search' })
   await expect(clear).toBeVisible()

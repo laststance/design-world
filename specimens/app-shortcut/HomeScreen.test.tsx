@@ -124,8 +124,8 @@ test('the home screen shows six icons, the card says Home screen, and Back is of
 
   // Assert
   expect(names).toEqual([
-    'FFernnote',
-    'TTidewatch',
+    'SSorrelnib',
+    'CCurlewbox',
     'PPocketbook',
     'BBeacon',
     'OOrchard',
@@ -147,15 +147,15 @@ test('pressing an icon opens its app on the start screen and the result line say
 
   // Act
   await act(async () => {
-    icon('Tidewatch').click()
+    icon('Curlewbox').click()
   })
 
   // Assert
   expect(statusText()).toBe(
-    'Last result: Tidewatch opened on its start screen.',
+    'Last result: Curlewbox opened on its start screen.',
   )
   expect(container.querySelector('section')?.textContent).toContain(
-    'Tidewatch: start screen',
+    'Curlewbox: start screen',
   )
 })
 
@@ -175,12 +175,12 @@ test('the app that is updating says aria-disabled and a press says it cannot ope
   )
 })
 
-test('a right click on Fernnote opens its four shortcuts with the quiet line under the last', async () => {
+test('a right click on Sorrelnib opens its four shortcuts with the quiet line under the last', async () => {
   // Arrange
   await drawSpecimen('closed')
 
   // Act
-  await rightClick(icon('Fernnote'))
+  await rightClick(icon('Sorrelnib'))
 
   // Assert
   expect(openShortcuts()).toEqual([
@@ -194,7 +194,7 @@ test('a right click on Fernnote opens its four shortcuts with the quiet line und
 test('choosing a shortcut opens the app already inside that action and the card names the screen', async () => {
   // Arrange
   await drawSpecimen('closed')
-  await rightClick(icon('Tidewatch'))
+  await rightClick(icon('Curlewbox'))
 
   // Act
   await act(async () => {
@@ -209,10 +209,10 @@ test('choosing a shortcut opens the app already inside that action and the card 
 
   // Assert
   expect(statusText()).toBe(
-    'Last result: Tidewatch opened straight on "Set an alert". Its start screen was skipped.',
+    'Last result: Curlewbox opened straight on "Set an alert". Its start screen was skipped.',
   )
   expect(container.querySelector('section')?.textContent).toContain(
-    'Tidewatch: Set an alert',
+    'Curlewbox: Set an alert',
   )
 })
 

@@ -58,7 +58,7 @@ export function ThemePreview({
         className={MODE_HEADER_CLASS}
         style={{ borderColor: tokens.line }}
       >
-        <p className="text-base font-semibold">Alder docs</p>
+        <p className="text-base font-semibold">Bramblepip docs</p>
         <ThemeSwitch choice={choice} onChoose={onChoose} tokens={tokens} />
       </header>
       <div className={MODE_BODY_CLASS}>
