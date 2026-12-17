@@ -221,8 +221,12 @@ export function passFocusFromGoneControls(root: HTMLElement): () => void {
   // click and the browser's synthetic click on its associated control share one control and therefore one sequence
   let pressSequence = 0
   let latestControl: HTMLElement | null = null
-  const noteStart = (): void => {
+  const noteStart = (event: Event): void => {
     latestControl = null
+    // A pointer press beginning on a control supersedes any earlier press still waiting on an exit transition
+    if (event.type === 'pointerdown' && pressOf(event.target) !== null) {
+      pressSequence += 1
+    }
     reachableAtStart = new Set(
       Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
         isReachable,
