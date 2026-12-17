@@ -627,8 +627,9 @@ The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
 test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project as a matrix of
 jobs (the Chromium project 48 jobs, Firefox 43, WebKit 57, the iPhone 38 and the iPad 30, each of 2 workers, so that each project's slowest test step stays under two thirds of its 18 minutes, #1082; the tests dealt out to it, a blob
-report for each; "How the run is split"), and a report job merges the blob reports into
-one HTML report. A pull request to `main` and a merge group run the Chromium project alone; the five projects run every
+report for each; "How the run is split"), and a report job merges each project's blob reports into an HTML report of
+its own, one merge after another: one merge of the five projects' 50,024 tests needed more heap than Node gives it on
+the runner (#1127). A pull request to `main` and a merge group run the Chromium project alone; the five projects run every
 day at 03:00 UTC and on demand (`gh workflow run e2e.yml --ref <branch>`, or before a version is tagged): the other four
 projects' 168 jobs of ten minutes on every pull request would hold the account's runners, which run 60 jobs at a time
 (GitHub Team, since 2026-12-10).

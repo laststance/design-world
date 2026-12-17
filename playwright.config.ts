@@ -124,7 +124,8 @@ export default defineConfig({
     SHARD_CURRENT > 0 && SHARD_TOTAL > 0
       ? { current: SHARD_CURRENT, total: SHARD_TOTAL }
       : null,
-  // CI writes a blob report for each job and merges the blobs into one HTML report (`.github/workflows/e2e.yml`)
+  // CI writes a blob report for each job and merges each project's blobs into an HTML report of its own
+  // (`.github/workflows/e2e.yml`)
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report' }],
