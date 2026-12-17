@@ -892,7 +892,7 @@
       "page": "/specimens/floating-navbar--inset-blurred-bar",
       "width": 1280,
       "sentence": "With the article scrolled, the Tab that reaches the inset bar throws the article back up (to its top in Chromium), so a keyboard reader never sees the bar and its Product dropdown floating over the scrolled article that the specimen is about.",
-      "evidence": "main.scrollTop after a wheel of 600: Chromium Tab to Cindermoth 238, Tab to Product 0; WebKit Tab to Product 238 (WebKit skips links); Firefox stays 600. Open, ArrowDown, ArrowUp and Escape then move nothing in all three. Pictures ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-A-shots/r7-ch-desk-insettab-0-scrolled.jpg, -1.jpg, -2.jpg.",
+      "evidence": "main.scrollTop after a wheel of 600: Chromium Tab to Cindermoth 238, Tab to Product 0; WebKit Tab to Product 238 (WebKit skips links); Firefox stays 600. Open, ArrowDown, ArrowUp and Escape then move nothing in all three. Pictures design-review/part-A-shots/r7-ch-desk-insettab-0-scrolled.jpg, -1.jpg, -2.jpg.",
       "status": "fixed-with-rule",
       "fixedBy": 961,
       "rule": {
@@ -907,7 +907,7 @@
       "page": "/specimens/data-table--sortable",
       "width": 1280,
       "sentence": "Choosing 5 rows per page from 25 moves the Rows per page field 88px left, because the pager beside it grows from 2 to 6 page buttons, so the pointer that chose is left on the gap, against DESIGN.md's \"A press holds in every state of its specimen\".",
-      "evidence": "#table-page-size box x 676 -> 588 (y 380 both) in Chromium, Firefox and WebKit at 1280x800; at 390 it stays (120,400). Crop ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-A-sheets/r7-ch-pagesize.jpg (before: \"Rows per page 25\" with pager 1 2; after: \"Rows per page 5\" with pager 1 to 6).",
+      "evidence": "#table-page-size box x 676 -> 588 (y 380 both) in Chromium, Firefox and WebKit at 1280x800; at 390 it stays (120,400). Crop design-review/part-A-sheets/r7-ch-pagesize.jpg (before: \"Rows per page 25\" with pager 1 2; after: \"Rows per page 5\" with pager 1 to 6).",
       "status": "fixed-with-rule",
       "fixedBy": 961,
       "rule": {
@@ -922,7 +922,7 @@
       "page": "/specimens/hamburger-menu--states",
       "width": 1280,
       "sentence": "The live Menu of the hamburger specimen opens on Space but not on Enter, and neither Escape nor a press outside closes it, while the entry page's checks say Enter and Space open and close it and Escape or a tap outside closes it, so the specimen shows a menu that breaks the rules its own page states.",
-      "evidence": "Focus on the Closed frame's Menu, then Enter: closed; Space: open; Escape: still open; click (tap at 390) outside: still open. Same in Chromium and Firefox at 1280 and WebKit at 390 by finger. Pictures ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-A-shots/r7-ch-desk-ham-space.jpg and r7-ch-desk-ham-after-outside.jpg; check 2 under the stage on /atlas/components/hamburger-menu (r2-hamburger-menu-1280-s1.jpg).",
+      "evidence": "Focus on the Closed frame's Menu, then Enter: closed; Space: open; Escape: still open; click (tap at 390) outside: still open. Same in Chromium and Firefox at 1280 and WebKit at 390 by finger. Pictures design-review/part-A-shots/r7-ch-desk-ham-space.jpg and r7-ch-desk-ham-after-outside.jpg; check 2 under the stage on /atlas/components/hamburger-menu (r2-hamburger-menu-1280-s1.jpg).",
       "status": "fixed",
       "fixedBy": 961
     },
@@ -933,7 +933,7 @@
       "page": "/atlas/components/character-counter?variant=character-counter--per-field-limits",
       "width": 390,
       "sentence": "In the stage, Per-field limits says \"Said aloud: Family name: 1 characters over the limit of 20.\" (and its error and near-limit lines are built the same way), where Note to the crew on the same page says \"1 character\".",
-      "evidence": "Typed past the 20-character Family name box in the 342 px stage: the Said aloud line reads \"Family name: 1 characters over the limit of 20.\" in Chromium and WebKit. Picture ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-A-shots/r5-ch-counter-typed.jpg.",
+      "evidence": "Typed past the 20-character Family name box in the 342 px stage: the Said aloud line reads \"Family name: 1 characters over the limit of 20.\" in Chromium and WebKit. Picture design-review/part-A-shots/r5-ch-counter-typed.jpg.",
       "status": "fixed",
       "fixedBy": 974
     },
@@ -944,7 +944,7 @@
       "page": "/systems/apple-hig",
       "width": 1280,
       "sentence": "Every row of a system page's Atlas list repeats the system's whole name before the one word a reader scans for (\"Apple Human Interface Guidelines calls it \\\"Action button\\\".\" 57 times on Apple HIG, 51 on Atlassian, 46 on Astryx, 2 on Airbnb), so the system's own name for the thing sits at the end of a long repeated sentence.",
-      "evidence": "Seen on /systems/apple-hig, /systems/atlassian-design-system, /systems/astryx and /systems/airbnb at 1280 and 390; pictures ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-A-shots/r1-sys-apple-1280-s2.jpg, r1-sys-astryx-1280-s2.jpg.",
+      "evidence": "Seen on /systems/apple-hig, /systems/atlassian-design-system, /systems/astryx and /systems/airbnb at 1280 and 390; pictures design-review/part-A-shots/r1-sys-apple-1280-s2.jpg, r1-sys-astryx-1280-s2.jpg.",
       "status": "declined",
       "reason": "The row's heading is the entry's name that a reader scans, and the sentence that writes the system's whole name before its own name of the thing is right. Its words are part of what the search indexes, so they help a person find the name."
     },
@@ -1081,7 +1081,7 @@
       "page": "/specimens/z-pattern--landing-scan",
       "width": 390,
       "sentence": "On a phone and in the phone stage at 342px, the Z pattern shows no Z: with Path on, no dashed path is drawn and 3 and 4 sit at the left, so the closing action is bottom left. Yet the line still says \"Showing: Single Z sweep - four anchors move attention ... to the closing action at bottom right\", and the specimen's own \"At 390 px\" card promises \"one vertical column in order 1 to 4\", which the live frame is not either. A phone reader never sees the shape the name means.",
-      "evidence": "Chromium 390 phone and 342: badges 1 and 2 share the top row, 3 and 4 stack at the left, no dashed line with Path on (Path off only dims the badges); at 768 and 1280 the dashed Z is drawn. Pictures /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-C-sheets/sp-z-pattern--landing-scan-phone-0.jpg, /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-C-sheets/r4-z390.jpg, /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-C-sheets/r4-z.jpg",
+      "evidence": "Chromium 390 phone and 342: badges 1 and 2 share the top row, 3 and 4 stack at the left, no dashed line with Path on (Path off only dims the badges); at 768 and 1280 the dashed Z is drawn. Pictures design-review/part-C-sheets/sp-z-pattern--landing-scan-phone-0.jpg, design-review/part-C-sheets/r4-z390.jpg, design-review/part-C-sheets/r4-z.jpg",
       "status": "fixed",
       "fixedBy": 995
     },
@@ -1092,7 +1092,7 @@
       "page": "/specimens/gutter--states",
       "width": 1280,
       "sentence": "Each of the three gutter pictures draws a horizontal amber band, the gap between its two rows, but its caption says \"The amber lines are the space between columns\". The picture teaches a row gutter that the words leave out.",
-      "evidence": "Same caption under 16, 24 and 32 px at 342, 390, 768 and 1280 in Chromium; the lead says \"between columns, and between rows\". Pictures /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-C-sheets/sp-gutter--states-desk.jpg, /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-C-sheets/sp-gutter--states-phone-0.jpg",
+      "evidence": "Same caption under 16, 24 and 32 px at 342, 390, 768 and 1280 in Chromium; the lead says \"between columns, and between rows\". Pictures design-review/part-C-sheets/sp-gutter--states-desk.jpg, design-review/part-C-sheets/sp-gutter--states-phone-0.jpg",
       "status": "fixed",
       "fixedBy": 995
     },
@@ -1103,7 +1103,7 @@
       "page": "/specimens/product-listing-page--catalog",
       "width": 1280,
       "sentence": "With the In stock and Gift wrap chips on, the catalogue says \"1 products on this page\", so the count line is wrong for exactly one good.",
-      "evidence": "Chromium 1280: In stock, List, Compact, Gift wrap pressed: one card (Clay mug), line \"1 products on this page\". Picture /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-C-shots/r4-1280-product-listing-page--catalog-op3.png",
+      "evidence": "Chromium 1280: In stock, List, Compact, Gift wrap pressed: one card (Clay mug), line \"1 products on this page\". Picture design-review/part-C-shots/r4-1280-product-listing-page--catalog-op3.png",
       "status": "fixed-with-rule",
       "fixedBy": 995,
       "rule": {
@@ -1118,7 +1118,7 @@
       "page": "/specimens/anchor-positioning--states",
       "width": 390,
       "sentence": "In the phone stage at 342px, the panel title \"anchor() and anchor-size(): as wide as the field\" breaks inside the function name (\"anchor-\" then \"size(): ...\"), so the CSS name a reader would copy is split across two lines.",
-      "evidence": "Chromium phone context resized to 342: the title is set in two lines with the break at the hyphen of anchor-size(); at 390 it is one line. Picture /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-C-sheets/ap342-00.jpg",
+      "evidence": "Chromium phone context resized to 342: the title is set in two lines with the break at the hyphen of anchor-size(); at 390 it is one line. Picture design-review/part-C-sheets/ap342-00.jpg",
       "status": "fixed-with-rule",
       "fixedBy": 995,
       "rule": {
@@ -1133,7 +1133,7 @@
       "page": "/specimens/gutter--states",
       "width": 1280,
       "sentence": "In WebKit (Safari), once an arrow key moves the choice in a row of radio pills, the focus ring disappears from the new pill, so a keyboard reader trying the states cannot see which pill the keyboard is on. Seen on gutter, padding, spacing scale, Z pattern, home page and holy grail three columns; Chromium and Firefox keep the ring.",
-      "evidence": "WebKit 1280: Option+Tab to \"24 px\" draws the white ring; ArrowRight checks \"32 px\", whose input then has :focus-visible false and its label outline none. Same on holy grail (\"Fixed sides\" to \"Equal\") and in run6.log for padding, spacing scale, Z pattern and home page. Chromium and Firefox: :focus-visible stays true and the ring follows. Pictures /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-C-sheets/r7-arrow.jpg; logs /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/design-review/part-C-scripts/run6.log, run7.log",
+      "evidence": "WebKit 1280: Option+Tab to \"24 px\" draws the white ring; ArrowRight checks \"32 px\", whose input then has :focus-visible false and its label outline none. Same on holy grail (\"Fixed sides\" to \"Equal\") and in run6.log for padding, spacing scale, Z pattern and home page. Chromium and Firefox: :focus-visible stays true and the ring follows. Pictures design-review/part-C-sheets/r7-arrow.jpg; logs design-review/part-C-scripts/run6.log, run7.log",
       "status": "declined",
       "reason": "Only WebKit drops the ring, by its own rule of :focus-visible, and the pill the keyboard is on is still drawn as chosen, since the arrow key moves both. A keyboard reader still sees where they are."
     },
@@ -2231,7 +2231,7 @@
       "page": "/atlas/components/data-grid",
       "width": 390,
       "sentence": "On a phone and in the phone's 342px stage the data grid's first column (Item) scrolls away with the others and \"Pin first column\" stands greyed out with no word why, while the entry's check 5 says \"On a 390 px screen the grid scrolls inside itself with its header and its first column in place\" and the specimen's key \"Pinned column\" says the first column stays, so a reader who came for the frozen first column (the entry's own phrase) never sees it on a phone; also /specimens/data-grid--editable-records. The round did not open these pages; #783's fix (closed 2026-12-12) made the column scroll there.",
-      "evidence": "A sideways scroll of 260px moves the Item header from x 77 to x -183 in Chromium, Firefox and WebKit at 390 by 844 (touch) and at 342 by 576, with the Pin button disabled; at 1280 the grid has 32px of sideways room and Item stays at x 141. Pictures: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/second-look/visual-lint/part-K/shots/grid/webkit-phone-sideways.png, /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/second-look/visual-lint/part-K/shots/grid/firefox-stage-sideways.png, /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/second-look/visual-lint/part-K/shots/explore/op-phone-grid-sideways.png; check 5 in /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/second-look/visual-lint/part-K/shots/phone/atlas_components_data-grid.full.png; key in /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/second-look/visual-lint/part-K/sheets/grid-phone.jpg. Code: specimens/data-grid/EditableRecords.tsx line 77 (\"on a phone the first column scrolls with the rest\").",
+      "evidence": "A sideways scroll of 260px moves the Item header from x 77 to x -183 in Chromium, Firefox and WebKit at 390 by 844 (touch) and at 342 by 576, with the Pin button disabled; at 1280 the grid has 32px of sideways room and Item stays at x 141. Pictures: second-look/visual-lint/part-K/shots/grid/webkit-phone-sideways.png, second-look/visual-lint/part-K/shots/grid/firefox-stage-sideways.png, second-look/visual-lint/part-K/shots/explore/op-phone-grid-sideways.png; check 5 in second-look/visual-lint/part-K/shots/phone/atlas_components_data-grid.full.png; key in second-look/visual-lint/part-K/sheets/grid-phone.jpg. Code: specimens/data-grid/EditableRecords.tsx line 77 (\"on a phone the first column scrolls with the rest\").",
       "status": "fixed-with-rule",
       "fixedBy": 1047,
       "rule": {
@@ -2246,7 +2246,7 @@
       "page": "/specimens/floating-toolbar--folding-pill",
       "width": 1280,
       "sentence": "The folding pill's held pills (Expanded, \"The whole pill: formatting tools, a divider, Undo, and the fold button\", and Hover, Focus, Pressed, Disabled, Selected) draw Bold, Italic, Link, Undo and the fold with no List button, while the live pill above draws Bold, Italic, List, Link, Undo and the fold, so the key's \"whole pill\" is one tool short of the pill it names; also in the stage of /atlas/components/floating-toolbar. The round did not open these pages.",
-      "evidence": "Seen at 390, 342, 768 and 1280: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/second-look/visual-lint/part-K/sheets/p1280-spec-long-05.jpg, /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/second-look/visual-lint/part-K/sheets/p390-spec-long-03.jpg, /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/second-look/visual-lint/part-K/sheets/t768-spec-long-03.jpg. specimens/floating-toolbar/folding-pill.html holds the List tool once (line 108, the live pill) and Bold in six held pills (lines 212 to 733).",
+      "evidence": "Seen at 390, 342, 768 and 1280: second-look/visual-lint/part-K/sheets/p1280-spec-long-05.jpg, second-look/visual-lint/part-K/sheets/p390-spec-long-03.jpg, second-look/visual-lint/part-K/sheets/t768-spec-long-03.jpg. specimens/floating-toolbar/folding-pill.html holds the List tool once (line 108, the live pill) and Bold in six held pills (lines 212 to 733).",
       "status": "fixed-with-rule",
       "fixedBy": 1049,
       "rule": {
@@ -2346,7 +2346,7 @@
       "page": "/specimens/rating--stars",
       "width": 1280,
       "sentence": "The Hover preview cell's second row, \"Rate this recipe, hover held at four\", keeps its five stars and No rating live (the class of #1035, a held row that #1048 did not make inert): a Tab stops on it, a pointer lights its stars, and a press on its fifth star turns the held picture into a solid fifth star beside the four held preview stars and its line into \"Your rating: 5 of 5\", so the row no longer shows the preview it names.",
-      "evidence": "Chromium, Firefox and WebKit (Alt+Tab), two runs each: the Tab walk from the top stops on input[name=rt-hover-held] (value 2) as its 4th of 8 stops; a press on that row's star 5 at 1280 and a tap at 390 turn its checked value from 2 to 5 and its line from \"2 of 5\" to \"5 of 5\"; elementFromPoint at star 5 finds its input. specimens/rating/stars.html line 231 is <fieldset class=\"rate\"> with no inert (the Focus held fieldset, line 364, is inert since #1048). Pictures: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-sheets/z-rating-hoverheld.jpg (before, pointer on star 5, after the press); /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-shots/ops/chromium-r1-rating-hoverheld-after5.png; logs /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-shots/ops1-<engine>-r1.log and -r2.log. The page showed it before the fixes too.",
+      "evidence": "Chromium, Firefox and WebKit (Alt+Tab), two runs each: the Tab walk from the top stops on input[name=rt-hover-held] (value 2) as its 4th of 8 stops; a press on that row's star 5 at 1280 and a tap at 390 turn its checked value from 2 to 5 and its line from \"2 of 5\" to \"5 of 5\"; elementFromPoint at star 5 finds its input. specimens/rating/stars.html line 231 is <fieldset class=\"rate\"> with no inert (the Focus held fieldset, line 364, is inert since #1048). Pictures: third-look/visual-lint/part-P-sheets/z-rating-hoverheld.jpg (before, pointer on star 5, after the press); third-look/visual-lint/part-P-shots/ops/chromium-r1-rating-hoverheld-after5.png; logs third-look/visual-lint/part-P-shots/ops1-<engine>-r1.log and -r2.log. The page showed it before the fixes too.",
       "status": "fixed-with-rule",
       "fixedBy": 1122,
       "rule": {
@@ -2361,7 +2361,7 @@
       "page": "/atlas/components/floating-navbar",
       "width": 1280,
       "sentence": "The variant \"Inset blurred bar with dropdown\" says under Kept because that \"its dropdown opens on hover, focus and press\", and a Tab onto its Product button opens nothing (the class of #1025, on another page): a keyboard reader who trusts the line sees no dropdown until Enter or Space.",
-      "evidence": "/specimens/floating-navbar--inset-blurred-bar at 1280 in Chromium, Firefox and WebKit, two runs each: two Tabs reach Product, aria-expanded stays \"false\" 400 ms later, Enter gives \"true\", Escape \"false\"; a hover opens it. Words: variants/floating-navbar/floating-navbar--inset-blurred-bar.json keptBecause (unchanged since 2026-12-07); BarDropdown.tsx's own docstring lists hover, press, tap, Enter and Space, no focus. Picture: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-shots/ops/chromium-r1-inset-product-focus-1280.png. The page showed it before the fixes too.",
+      "evidence": "/specimens/floating-navbar--inset-blurred-bar at 1280 in Chromium, Firefox and WebKit, two runs each: two Tabs reach Product, aria-expanded stays \"false\" 400 ms later, Enter gives \"true\", Escape \"false\"; a hover opens it. Words: variants/floating-navbar/floating-navbar--inset-blurred-bar.json keptBecause (unchanged since 2026-12-07); BarDropdown.tsx's own docstring lists hover, press, tap, Enter and Space, no focus. Picture: third-look/visual-lint/part-P-shots/ops/chromium-r1-inset-product-focus-1280.png. The page showed it before the fixes too.",
       "status": "fixed",
       "fixedBy": 1122
     },
@@ -2372,7 +2372,7 @@
       "page": "/specimens/scheduler--week-grid-with-suggestion",
       "width": 390,
       "sentence": "At the end of the page the suggestion card lies over the last state of the key, \"Arrow at the end of the week\" and its sentence, at 390, 768 and 1280 px, and the app screen has no room below to scroll it clear, so a reader cannot read that state without dismissing the card.",
-      "evidence": "Chromium, the app screen's scroller at its end (padding-bottom 0px): the card [data-suggestion] 358x162 at 16,666 covers the h3 (358x20) and its sentence (358x40) at 390; 352x162 at 912,622 covers 352x20 and 352x40 at 1280; at 768 it covers 184x20 and 184x40. Pictures: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-shots/ops/chromium-r1-sched-end-390.png, -768.png, -1280.png (/Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-sheets/z-sched-end-390.jpg, z-sched-end-1280.jpg); log /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-shots/ops2-chromium-r1.log. The page showed it before the fixes too (#1049 changed one count of its model).",
+      "evidence": "Chromium, the app screen's scroller at its end (padding-bottom 0px): the card [data-suggestion] 358x162 at 16,666 covers the h3 (358x20) and its sentence (358x40) at 390; 352x162 at 912,622 covers 352x20 and 352x40 at 1280; at 768 it covers 184x20 and 184x40. Pictures: third-look/visual-lint/part-P-shots/ops/chromium-r1-sched-end-390.png, -768.png, -1280.png (third-look/visual-lint/part-P-sheets/z-sched-end-390.jpg, z-sched-end-1280.jpg); log third-look/visual-lint/part-P-shots/ops2-chromium-r1.log. The page showed it before the fixes too (#1049 changed one count of its model).",
       "status": "fixed",
       "fixedBy": 1122
     },
@@ -2383,7 +2383,7 @@
       "page": "/specimens/image-cropper--crop-box",
       "width": 1280,
       "sentence": "The key's \"Error (the image failed)\" says \"a red message and a Retry button stand where it was\", and its picture draws \"Could not load.\" with no Retry button, while the live error shows its message and a Retry button.",
-      "evidence": "Seen at 342, 768 and 1280 in Chromium: the key card holds 0 buttons (specimens/image-cropper/StateKey.tsx lines 251-262: the sample holds one <p>); the live stage after \"Make the next load fail\" and Reload image says \"The image could not be loaded.\" with one button Retry (/Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-shots/ops2-chromium-r1.log, J). Pictures: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-sheets/i342-03.jpg (crop-box-342in07, in08), i768-03.jpg, l1280-in-02.jpg.",
+      "evidence": "Seen at 342, 768 and 1280 in Chromium: the key card holds 0 buttons (specimens/image-cropper/StateKey.tsx lines 251-262: the sample holds one <p>); the live stage after \"Make the next load fail\" and Reload image says \"The image could not be loaded.\" with one button Retry (third-look/visual-lint/part-P-shots/ops2-chromium-r1.log, J). Pictures: third-look/visual-lint/part-P-sheets/i342-03.jpg (crop-box-342in07, in08), i768-03.jpg, l1280-in-02.jpg.",
       "status": "declined",
       "reason": "A key's sample that leaves out a part the live specimen on the page shows (the image cropper's Retry button, the inline edit's status lines) or describes its own sample loosely (the ornament's \"second drawing\"), with nothing false said of the thing. The reader knows the thing and its name from the live specimen."
     },
@@ -2394,7 +2394,7 @@
       "page": "/specimens/inline-edit--project-details",
       "width": 1280,
       "sentence": "The key's \"Saving\" says \"the line under the row says Saving\" and \"Saved\" says \"A status line says the value is saved\", and neither picture draws a line under its row, while \"Cancelled\" draws its line \"Edit cancelled. Nothing changed.\"",
-      "evidence": "Seen at 342, 768 and 1280 in Chromium. specimens/inline-edit/named-states.tsx: the Saving sample is <EditSample isSaving look=\"rest\" value=\"Harbour Cup 2027\" />, the Saved sample <ReadSample look=\"saved\" ...>, and only the Cancelled sample adds statusSentencesOf(...).cancelled. Pictures: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-sheets/i342-03.jpg, i342-04.jpg, i768-03.jpg (inline-edit in01, in02).",
+      "evidence": "Seen at 342, 768 and 1280 in Chromium. specimens/inline-edit/named-states.tsx: the Saving sample is <EditSample isSaving look=\"rest\" value=\"Harbour Cup 2027\" />, the Saved sample <ReadSample look=\"saved\" ...>, and only the Cancelled sample adds statusSentencesOf(...).cancelled. Pictures: third-look/visual-lint/part-P-sheets/i342-03.jpg, i342-04.jpg, i768-03.jpg (inline-edit in01, in02).",
       "status": "declined",
       "reason": "A key's sample that leaves out a part the live specimen on the page shows (the image cropper's Retry button, the inline edit's status lines) or describes its own sample loosely (the ornament's \"second drawing\"), with nothing false said of the thing. The reader knows the thing and its name from the live specimen."
     },
@@ -2405,7 +2405,7 @@
       "page": "/specimens/menu-bar-extra--states",
       "width": 1280,
       "sentence": "The Error panel picture draws the bar's icon in the Idle shape, a plain ring, while its panel says \"Error: cannot reach the server\", against the page's own Icon states cell, \"The icon is the status. Each state has its own shape\", whose Error icon is a ring with \"!\".",
-      "evidence": "Chromium at 1280 (seen at 342 and 390 too): the Error panel bar icon has class \"gl\" and no ::after content; the Icon states Error icon has class \"gl e\" and ::after \"!\" (/Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-shots/ops2-chromium-r1.log, L); specimens/menu-bar-extra/states.html line 192. Picture: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-shots/ops/chromium-r1-mbe-error-panel.png; /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-sheets/p390-spec-06.jpg. The page showed it before the fixes too (the line dates from 920abf7c, 2026-12-05).",
+      "evidence": "Chromium at 1280 (seen at 342 and 390 too): the Error panel bar icon has class \"gl\" and no ::after content; the Icon states Error icon has class \"gl e\" and ::after \"!\" (third-look/visual-lint/part-P-shots/ops2-chromium-r1.log, L); specimens/menu-bar-extra/states.html line 192. Picture: third-look/visual-lint/part-P-shots/ops/chromium-r1-mbe-error-panel.png; third-look/visual-lint/part-P-sheets/p390-spec-06.jpg. The page showed it before the fixes too (the line dates from 920abf7c, 2026-12-05).",
       "status": "fixed",
       "fixedBy": 1122
     },
@@ -2416,7 +2416,7 @@
       "page": "/atlas/components/ornament",
       "width": 390,
       "sentence": "On a phone the Read source title \"ornament(visibility:attachmentAnchor:contentAlignment:ornament:)\", the API name a coding agent would use, breaks inside a word, \"conte\" at the end of one line and \"ntAlignment\" at the start of the next (not #1072's class: no hyphen and no Look for line).",
-      "evidence": "Chromium 390 phone: the Apple Developer Documentation row of Read, /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-sheets/p390-entry-09.jpg (E_ornament-full 3of4); the full page /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-shots/c-phone/phone-atlas_components_ornament-full.png. At 768 and 1280 it breaks only before its last \":)\", every word whole (/Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-sheets/z-orn-title-1280.jpg). The page showed it before the fixes too.",
+      "evidence": "Chromium 390 phone: the Apple Developer Documentation row of Read, third-look/visual-lint/part-P-sheets/p390-entry-09.jpg (E_ornament-full 3of4); the full page third-look/visual-lint/part-P-shots/c-phone/phone-atlas_components_ornament-full.png. At 768 and 1280 it breaks only before its last \":)\", every word whole (third-look/visual-lint/part-P-sheets/z-orn-title-1280.jpg). The page showed it before the fixes too.",
       "status": "fixed-with-rule",
       "fixedBy": 1115,
       "rule": {
@@ -2431,7 +2431,7 @@
       "page": "/specimens/ornament--window-edges",
       "width": 1280,
       "sentence": "The \"Gaze or hover held\" cell says \"The second drawing holds that state on.\" and holds one drawing, captioned \"Hover held\", so a reader looks in the cell for a first, live drawing that is not there (the live strip stands in the Leading edge cell).",
-      "evidence": "Seen at 342, 390 and 1280 in Chromium: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-sheets/p390-spec-07.jpg, p342-spec-05.jpg, l1280-spec-04.jpg; specimens/ornament/window-edges.html lines 154-231 hold one .room with one inert strip and one window. The page showed it before the fixes too.",
+      "evidence": "Seen at 342, 390 and 1280 in Chromium: third-look/visual-lint/part-P-sheets/p390-spec-07.jpg, p342-spec-05.jpg, l1280-spec-04.jpg; specimens/ornament/window-edges.html lines 154-231 hold one .room with one inert strip and one window. The page showed it before the fixes too.",
       "status": "declined",
       "reason": "A key's sample that leaves out a part the live specimen on the page shows (the image cropper's Retry button, the inline edit's status lines) or describes its own sample loosely (the ornament's \"second drawing\"), with nothing false said of the thing. The reader knows the thing and its name from the live specimen."
     },
@@ -2442,7 +2442,7 @@
       "page": "/specimens/data-table--tabbed-selectable-table",
       "width": 390,
       "sentence": "The key's \"Header box, some ticked\" says \"A dash in the header box\" and draws the dash in a body row labelled \"Cover sheet\", while the live table draws its header box beside TASK, so the picture shows a row's box, not the header's.",
-      "evidence": "Seen at 342, 390 and 1280 in Chromium: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/visual-lint/part-P-sheets/p390-spec-01.jpg (column 2), p342-spec-01.jpg, l1280-spec-01.jpg; the sortable table's key draws the same state as \"Select all\" beside its box. The page showed it before the fixes too.",
+      "evidence": "Seen at 342, 390 and 1280 in Chromium: third-look/visual-lint/part-P-sheets/p390-spec-01.jpg (column 2), p342-spec-01.jpg, l1280-spec-01.jpg; the sortable table's key draws the same state as \"Select all\" beside its box. The page showed it before the fixes too.",
       "status": "fixed",
       "fixedBy": 1115
     },
@@ -2863,7 +2863,7 @@
       "page": "/decisions/contents-beside-or-sections-folded",
       "width": 390,
       "sentence": "On a phone in Chromium and Firefox a tap on a pill of the section track that stands near the row's faded edge takes the focus, the focus slides the row sideways before the tap ends, the tap lands on the next pill or on the list and nothing happens (also on /decisions/drawer-over-or-beside; the skeleton decision shares the row), so the page that is its own Scrollspy specimen fails the reader's first tap.",
-      "evidence": "tapprobe2/3.mjs event traces. 390 Chromium, tap at the middle of \"Sections folded\" (x 318): pointerdown and pointerup on the pill, click on OL, scrollY 2876 unchanged, no hash; mouse: pointerdown \"Sections folded\", pointerup \"Side by side\", click OL. 768 Chromium mouse on \"Read\": pointerdown@scrollLeft 0, focusin@0, pointerup on \"Used for\"@35, click OL, y 1483 unchanged (touch the same). Firefox 390: taps on \"Sections folded\" and \"Side by side\" leave y and hash unchanged. Drawer decision 390 Chromium: \"Side by side\" (x 320) and \"Beside the page\" (x 70) do nothing. WebKit (does not focus a link on press): every tap goes to its part. A tap on a pill's left part works. Notes: ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/web-designer/part-E/../part-E.notes.md, decision section.",
+      "evidence": "tapprobe2/3.mjs event traces. 390 Chromium, tap at the middle of \"Sections folded\" (x 318): pointerdown and pointerup on the pill, click on OL, scrollY 2876 unchanged, no hash; mouse: pointerdown \"Sections folded\", pointerup \"Side by side\", click OL. 768 Chromium mouse on \"Read\": pointerdown@scrollLeft 0, focusin@0, pointerup on \"Used for\"@35, click OL, y 1483 unchanged (touch the same). Firefox 390: taps on \"Sections folded\" and \"Side by side\" leave y and hash unchanged. Drawer decision 390 Chromium: \"Side by side\" (x 320) and \"Beside the page\" (x 70) do nothing. WebKit (does not focus a link on press): every tap goes to its part. A tap on a pill's left part works. Notes: web-designer/part-E/../part-E.notes.md, decision section.",
       "status": "fixed-with-rule",
       "fixedBy": 1001,
       "rule": {
@@ -2878,7 +2878,7 @@
       "page": "/specimens/visibility-of-system-status--states",
       "width": 1280,
       "sentence": "The held state cards draw live controls that take a press and change nothing: the Idle card's \"Upload file\", the Working card's \"Cancel\" and the Done card's \"Upload another file\" are Tab stops and presses with no result, so the good Idle card acts like the \"No feedback (avoid)\" card beside it, against the entry's first check \"A press that starts work changes the screen within one second\" and DESIGN.md's rule that a held state is a picture, never a Tab stop.",
-      "evidence": "operate.mjs in Chromium (mouse and touch), Firefox and WebKit: the page text before and after each of the three presses is the same (only the \"Try it\" radios change the status line: \"Uploading, 3 files left…\", \"All 3 files saved.\"); keyboard walk stops on all three; clips ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/web-designer/part-E/shots/op-chromium-mouse/visibility-of-system-status--states.c01-c03.png, sheet sheets/op-c2-d_00.jpg.",
+      "evidence": "operate.mjs in Chromium (mouse and touch), Firefox and WebKit: the page text before and after each of the three presses is the same (only the \"Try it\" radios change the status line: \"Uploading, 3 files left…\", \"All 3 files saved.\"); keyboard walk stops on all three; clips web-designer/part-E/shots/op-chromium-mouse/visibility-of-system-status--states.c01-c03.png, sheet sheets/op-c2-d_00.jpg.",
       "status": "fixed",
       "fixedBy": 998
     },
@@ -2889,7 +2889,7 @@
       "page": "/specimens/fitts-law--magic-corners",
       "width": 1280,
       "sentence": "The drawn label of the pointer's path is cut and covered: \"On the right edge\" draws \"the edge stops the po\" cut at the yellow edge, and \"In the top right corner\" draws \"two edges stop the pointer\" with the blue target over \"ter\" and the dashed path through the word, at 1280, 768, 390 and 342 px in all three engines.",
-      "evidence": "Element pictures of the card ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/web-designer/part-E/shots/targeted/magic-{1280,768,390}-{edge,corner}.png, magic-342-corner.png, shots/engines2/{firefox,webkit}-magic-{edge,corner}.png; sheets magic-a.jpg, magic-b.jpg, magic-engines.jpg.",
+      "evidence": "Element pictures of the card web-designer/part-E/shots/targeted/magic-{1280,768,390}-{edge,corner}.png, magic-342-corner.png, shots/engines2/{firefox,webkit}-magic-{edge,corner}.png; sheets magic-a.jpg, magic-b.jpg, magic-engines.jpg.",
       "status": "fixed-with-rule",
       "fixedBy": 998,
       "rule": {
@@ -2904,7 +2904,7 @@
       "page": "/specimens/word-break--breaking",
       "width": 390,
       "sentence": "In the phone's 342 px stage the card \"word-break: keep-all, for CJK text\" draws its \"normal\" and \"keep-all\" boxes alike in Chromium and Firefox (\"새로운 기능을 지금 / 사용해 보세요\" in both), under words that say keep-all forbids the breaks normal makes, so a phone reader sees no difference.",
-      "evidence": "Page resized to 342 in a phone context: ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/web-designer/part-E/shots/engines2/{chromium,firefox}-cjk-342.png (alike) against -390.png (normal \"...지금 사 / 용해 보세요\", keep-all \"...지금 / 사용해 보세요\"); WebKit at 342 differs; 768 and 1280 differ; sheet sheets/cjk-engines.jpg, z-cjk-342.jpg.",
+      "evidence": "Page resized to 342 in a phone context: web-designer/part-E/shots/engines2/{chromium,firefox}-cjk-342.png (alike) against -390.png (normal \"...지금 사 / 용해 보세요\", keep-all \"...지금 / 사용해 보세요\"); WebKit at 342 differs; 768 and 1280 differ; sheet sheets/cjk-engines.jpg, z-cjk-342.jpg.",
       "status": "fixed-with-rule",
       "fixedBy": 998,
       "rule": {
@@ -2919,7 +2919,7 @@
       "page": "/specimens/choice-overload--tea-shelf",
       "width": 1280,
       "sentence": "The lead says \"The same shelf of tea blends shown three ways\", but the narrowed shelf holds \"Mint green\" and \"Smoked\" and lacks the \"Nettle\" and \"Rosehip\" of the twenty-four shelf, so \"All\" is not the shelf above it.",
-      "evidence": "Page text: twenty-four shelf lists Nettle, Rosehip; narrowed shelf (All) lists Mint green, Smoked in their place (Green, Black, Herbal 8 each); ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/web-designer/part-E/shots/laptop/specimens_choice-overload--tea-shelf.png, sheet sheets/l-spec-ux_00.jpg.",
+      "evidence": "Page text: twenty-four shelf lists Nettle, Rosehip; narrowed shelf (All) lists Mint green, Smoked in their place (Green, Black, Herbal 8 each); web-designer/part-E/shots/laptop/specimens_choice-overload--tea-shelf.png, sheet sheets/l-spec-ux_00.jpg.",
       "status": "fixed",
       "fixedBy": 998
     },
@@ -2930,7 +2930,7 @@
       "page": "/specimens/visibility-of-system-status--agent-takeover-cues",
       "width": 1280,
       "sentence": "Under reduced motion the assistant holds still at \"Spring see\" with Play offered, while its bar still says \"Brindle is working in this window.\" in the blue working frame, so a specimen of system status says it is working when nothing runs (the paused look exists: amber dashed frame, \"Paused\").",
-      "evidence": "agent.mjs, reducedMotion reduce: bar text unchanged for 9 s, field \"Spring see\", button \"Play\"; with motion it reaches \"Brindle finished\" at 5.8 s. Frames ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/web-designer/part-E/shots/agent/f-reduce/, sheets agent-reduce.jpg, agent-motion.jpg.",
+      "evidence": "agent.mjs, reducedMotion reduce: bar text unchanged for 9 s, field \"Spring see\", button \"Play\"; with motion it reaches \"Brindle finished\" at 5.8 s. Frames web-designer/part-E/shots/agent/f-reduce/, sheets agent-reduce.jpg, agent-motion.jpg.",
       "status": "fixed",
       "fixedBy": 998
     },
@@ -3315,7 +3315,7 @@
       "page": "/specimens/hamburger-menu--states",
       "width": 1280,
       "sentence": "The specimen's live Menu opens on a click or Space but Enter does nothing, and neither Escape nor a press on the dimmed page nor a press elsewhere closes its drawer, where the entry's own check beside the stage says \"Enter and Space open and close it, and the open panel closes on Escape or a tap outside\": a person who tries the hamburger as the page tells them sees it fail.",
-      "evidence": "Chromium, Firefox and WebKit at 1280 px, the first .hb input: after Enter unchecked, after Space checked, after Escape still checked, after a press on the dimmed area (.sc) still checked, after a press at the page's corner still checked (run6-engines.mjs). Escape frames: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/shots/strips/ham-esc.jpg (2.40 to 2.80 s, drawer open throughout). The live part is a CSS check box (specimens/hamburger-menu/states.html, .hb input, no script).",
+      "evidence": "Chromium, Firefox and WebKit at 1280 px, the first .hb input: after Enter unchecked, after Space checked, after Escape still checked, after a press on the dimmed area (.sc) still checked, after a press at the page's corner still checked (run6-engines.mjs). Escape frames: make-interfaces-feel-better/shots/strips/ham-esc.jpg (2.40 to 2.80 s, drawer open throughout). The live part is a CSS check box (specimens/hamburger-menu/states.html, .hb input, no script).",
       "status": "fixed",
       "fixedBy": 961
     },
@@ -3326,7 +3326,7 @@
       "page": "/specimens/floating-navbar--inset-blurred-bar",
       "width": 1280,
       "sentence": "A keyboard reader who has scrolled the article under the inset bar and presses Shift+Tab back into the bar has the article thrown back up, 362 to 408 px for each control in Chromium (to the top by Product) and 362 px at Product in WebKit, the fault class of #875 on the browser's own Tab path, which #889's preventScroll for script-moved focus does not cover: the floating bar no longer floats over the place the reader left.",
-      "evidence": "Click in the article's words, PageDown twice: the main scroller at 1264. Shift+Tab, scrollTop after each: Chromium Get Cindermoth 856, Contact us 494, Careers 132, Pricing 0, Learn 0, Product 0; WebKit Product 902; Firefox 1264 at every stop (run10-quick.mjs; /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/shots/c8-navbar.jpg, the three engines with Product focused). With focus put on Product without scrolling, Enter, ArrowDown, ArrowUp and Escape scroll nothing in the three engines (#875's own path holds).",
+      "evidence": "Click in the article's words, PageDown twice: the main scroller at 1264. Shift+Tab, scrollTop after each: Chromium Get Cindermoth 856, Contact us 494, Careers 132, Pricing 0, Learn 0, Product 0; WebKit Product 902; Firefox 1264 at every stop (run10-quick.mjs; make-interfaces-feel-better/shots/c8-navbar.jpg, the three engines with Product focused). With focus put on Product without scrolling, Enter, ArrowDown, ArrowUp and Escape scroll nothing in the three engines (#875's own path holds).",
       "status": "fixed-with-rule",
       "fixedBy": 961,
       "rule": {
@@ -3341,7 +3341,7 @@
       "page": "/specimens/chevron--directions-and-turns",
       "width": 1280,
       "sentence": "In Four directions the Down card's label and words stand 6 px lower than those of Right, Up and Left while the four glyphs stand on one line, so the row of four pictures that compares the glyph's turns looks uneven.",
-      "evidence": "Label tops Down 276, Right 270, Up 270, Left 270 px, glyphs all at 242 px, in Chromium, Firefox and WebKit at 1280 px (run6-engines.mjs); /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/shots/r5-chevron-four-x2.jpg.",
+      "evidence": "Label tops Down 276, Right 270, Up 270, Left 270 px, glyphs all at 242 px, in Chromium, Firefox and WebKit at 1280 px (run6-engines.mjs); make-interfaces-feel-better/shots/r5-chevron-four-x2.jpg.",
       "status": "declined",
       "reason": "The chevron's Down card words standing 6px lower than its neighbours' is a matter of balance, which the round counts as no finding: it costs a person looking for a name nothing."
     },
@@ -3352,7 +3352,7 @@
       "page": "/specimens/hamburger-menu--states",
       "width": 1280,
       "sentence": "The live Menu swaps its three lines for the cross and shows the drawer and the dim in one frame, with no cross-fade of the icon and no movement of the panel, while its cell keeps the title Closed: the turn of lines into a cross that people know the part by is never seen happening.",
-      "evidence": "Frames every 40 ms in Chromium, no-preference: lines at 1.32 s, cross with the drawer fully open at 1.36 s (/Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/shots/strips/ham-open2.jpg). states.html sets .ln display none and .cr, .sc, .dr display block on :checked with no transition of them.",
+      "evidence": "Frames every 40 ms in Chromium, no-preference: lines at 1.32 s, cross with the drawer fully open at 1.36 s (make-interfaces-feel-better/shots/strips/ham-open2.jpg). states.html sets .ln display none and .cr, .sc, .dr display block on :checked with no transition of them.",
       "status": "declined",
       "reason": "A person knows the hamburger menu by its picture, so its icon and drawer swapping in one frame takes nothing from them. A movement would add nothing to finding its name."
     },
@@ -3363,7 +3363,7 @@
       "page": "/specimens/image--states",
       "width": 390,
       "sentence": "The Broken picture's alt line ends with \"sun\" alone on its last line at 342, 390 and 1280 px, the one orphan of the specimen's centred captions.",
-      "evidence": "\"Alt text shows instead: Hills at dusk under a low / sun\" in Chromium at 342, 390 and 1280 px (/Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/shots/r4-image--states-narrow.jpg, r4-image--states-desk.jpg, r5-image-zoom.jpg).",
+      "evidence": "\"Alt text shows instead: Hills at dusk under a low / sun\" in Chromium at 342, 390 and 1280 px (make-interfaces-feel-better/shots/r4-image--states-narrow.jpg, r4-image--states-desk.jpg, r5-image-zoom.jpg).",
       "status": "declined",
       "reason": "One word alone on the last line of an image caption is a matter of balance, which the round counts as no finding: it costs a person looking for a name nothing."
     },
@@ -3374,7 +3374,7 @@
       "page": "/specimens/list--resource-list-with-undo",
       "width": 390,
       "sentence": "On a phone and in the 342 px stage the live list draws the three row buttons on every row at rest and cuts the names (\"Notes on tide t...\"), while the Row at rest cell under it says the buttons are not drawn until the row is reached, so the words and the live list disagree at those widths.",
-      "evidence": "Chromium, 342 px window and 390 px phone: every row shows send, edit and remove at rest, names cut \"Notes on tide t...\", \"A short history ...\"; at 1280 the buttons show only on the reached row (/Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/shots/r4-list--resource-list-with-undo-narrow.jpg, -desk.jpg).",
+      "evidence": "Chromium, 342 px window and 390 px phone: every row shows send, edit and remove at rest, names cut \"Notes on tide t...\", \"A short history ...\"; at 1280 the buttons show only on the reached row (make-interfaces-feel-better/shots/r4-list--resource-list-with-undo-narrow.jpg, -desk.jpg).",
       "status": "fixed",
       "fixedBy": 974
     },
@@ -3433,7 +3433,7 @@
       "page": "/specimens/anchor-positioning--states",
       "width": 390,
       "sentence": "In the 342 px stage of a phone the fallback and misspelt-name notes still say \"the tooltip on the left\" and \"the one on the right\" while the two boxes stand one above the other, so a reader matching the words to the picture looks for a side that is not there.",
-      "evidence": "At 342 px `.pair` (flex-wrap, items min 8.5rem) stacks \"no fallback\" over \"with a fallback\" and \"the name exists\" over \"a misspelt name\" (specimens/anchor-positioning/states.html:327-328 and :434); at 390 and 1280 they stand side by side. Chromium: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-C/view/s-aps342-b.jpg (342), /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-C/view/s-ap-crops.jpg (390), /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-C/view/aps1280-s0.jpg (1280).",
+      "evidence": "At 342 px `.pair` (flex-wrap, items min 8.5rem) stacks \"no fallback\" over \"with a fallback\" and \"the name exists\" over \"a misspelt name\" (specimens/anchor-positioning/states.html:327-328 and :434); at 390 and 1280 they stand side by side. Chromium: make-interfaces-feel-better/part-C/view/s-aps342-b.jpg (342), make-interfaces-feel-better/part-C/view/s-ap-crops.jpg (390), make-interfaces-feel-better/part-C/view/aps1280-s0.jpg (1280).",
       "status": "fixed-with-rule",
       "fixedBy": 995,
       "rule": {
@@ -3448,7 +3448,7 @@
       "page": "/specimens/z-pattern--landing-scan",
       "width": 390,
       "sentence": "On a phone (390 px, and the 342 px stage) the Z pattern specimen draws no Z: the path is hidden and the hero stacks, yet \"Path on\" stays offered and the line says the anchors run \"to the closing action at bottom right\" while 4 stands at the left under 3, so the shape that gives the thing its name is never seen on the live sample.",
-      "evidence": "`@container (max-width: 33.99rem) { .sp .z-overlay { display: none } }` (specimens/z-pattern/landing-scan.html:474-478) with the summary at :49-51. Chromium 390 with Path on: no dashed path, \"4 Open live chart\" at the left under 3 (/Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-C/view/s-zp-narrow.jpg, also the 342 picture there); WebKit 390 (after the taps, Path off) the same stacked hero with 4 at the left (/Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-C/view/c-zp-wk390.jpg); at 1280 the Z and its path are drawn (/Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-C/view/s-zp-a.jpg).",
+      "evidence": "`@container (max-width: 33.99rem) { .sp .z-overlay { display: none } }` (specimens/z-pattern/landing-scan.html:474-478) with the summary at :49-51. Chromium 390 with Path on: no dashed path, \"4 Open live chart\" at the left under 3 (make-interfaces-feel-better/part-C/view/s-zp-narrow.jpg, also the 342 picture there); WebKit 390 (after the taps, Path off) the same stacked hero with 4 at the left (make-interfaces-feel-better/part-C/view/c-zp-wk390.jpg); at 1280 the Z and its path are drawn (make-interfaces-feel-better/part-C/view/s-zp-a.jpg).",
       "status": "fixed",
       "fixedBy": 995
     },
@@ -3459,7 +3459,7 @@
       "page": "/specimens/anchor-positioning--states",
       "width": 390,
       "sentence": "In the 342 px stage the state heading \"anchor() and anchor-size(): as wide as the field\" breaks the CSS name at its hyphen (\"anchor-\" over \"size()\"), so the name a reader would hand to an agent is split.",
-      "evidence": "Balanced h2.state at 342 px breaks after \"anchor-\" (one line at 390 and 1280): /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-C/view/s-aps342-b.jpg, left column top.",
+      "evidence": "Balanced h2.state at 342 px breaks after \"anchor-\" (one line at 390 and 1280): make-interfaces-feel-better/part-C/view/s-aps342-b.jpg, left column top.",
       "status": "fixed-with-rule",
       "fixedBy": 995,
       "rule": {
@@ -3474,7 +3474,7 @@
       "page": "/atlas/pages/product-listing-page",
       "width": 390,
       "sentence": "On a phone the page's headline ends on one word: \"Product listing / page\" here, \"Bento layouts on a / phone\" on /galleries/picks/bento-layouts-on-a-phone and \"Dark themes that / keep their / hierarchy\" on /galleries/picks/dark-themes-that-keep-their-hierarchy, so the name a reader came for breaks with its last word alone.",
-      "evidence": "The h1 is set with the plain `text-wrap: wrap` on purpose (DESIGN.md \"Type\": balance broke hyphenated names such as \"Hide-on-\"); measured lines at 390: \"Product listing / page\" (results-pages.json). Pictures: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-C/view/s-pe390b.jpg (left), /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-C/view/s-p390-a.jpg (first and third). A balanced h1 with each hyphenated name held by a no-break hyphen would keep both.",
+      "evidence": "The h1 is set with the plain `text-wrap: wrap` on purpose (DESIGN.md \"Type\": balance broke hyphenated names such as \"Hide-on-\"); measured lines at 390: \"Product listing / page\" (results-pages.json). Pictures: make-interfaces-feel-better/part-C/view/s-pe390b.jpg (left), make-interfaces-feel-better/part-C/view/s-p390-a.jpg (first and third). A balanced h1 with each hyphenated name held by a no-break hyphen would keep both.",
       "status": "declined",
       "reason": "A headline ending on one word at 390px is balance. DESIGN.md chose plain wrap for headlines on purpose, because balanced wrap broke hyphenated names, which a person needs to read whole."
     },
@@ -3485,7 +3485,7 @@
       "page": "/exhibitions/liquid-glass-layer-by-layer",
       "width": 390,
       "sentence": "On a phone, a tap on Blur in the piece \"Turn each layer on and off\" moves the Blur switch about 24 px up from under the finger, because \"Layers on: Blur, Tint, Highlight, Edge, Shadow.\" above it wraps to two lines and the shorter list fits on one, so a reader who taps again to turn the blur back on and compare presses the description instead.",
-      "evidence": "Blur switch top before and after one tap, scrolled to the middle of a 390x844 touch window: Chromium 436 -> 412, WebKit 436 -> 412, Firefox (hasTouch) 436 -> 411; the point under the finger afterwards is the description <li>, not the button; Tint, All off and All on stay put (436 -> 436). Against DESIGN.md \"A press moves nothing under the pointer\". Pictures ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-D/view/exh-blur-jump.jpg (before, Chromium after, WebKit after); ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-D/shots/g5/results.json; ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-D/shots/g5ff/.",
+      "evidence": "Blur switch top before and after one tap, scrolled to the middle of a 390x844 touch window: Chromium 436 -> 412, WebKit 436 -> 412, Firefox (hasTouch) 436 -> 411; the point under the finger afterwards is the description <li>, not the button; Tint, All off and All on stay put (436 -> 436). Against DESIGN.md \"A press moves nothing under the pointer\". Pictures make-interfaces-feel-better/part-D/view/exh-blur-jump.jpg (before, Chromium after, WebKit after); make-interfaces-feel-better/part-D/shots/g5/results.json; make-interfaces-feel-better/part-D/shots/g5ff/.",
       "status": "fixed-with-rule",
       "fixedBy": 995,
       "rule": {
@@ -3500,7 +3500,7 @@
       "page": "/specimens/color-alias--amber",
       "width": 1280,
       "sentence": "The banner card's caption says \"A theme switch changes only the table of aliases.\", but pressing Dark turns the banner beside it from cream to dark brown, so the words deny the change the reader sees and blur the lesson that the banner's code stays while its alias resolves to another step.",
-      "evidence": "Light: banner fill #fbefd2 (amber-100); after pressing Dark: #4d3205 (amber-900), caption unchanged, at 1280 and at 342. Pictures ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-D/view/sp-color-alias--amber-1280.jpg and ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-D/view/sp-color-alias-dark.jpg.",
+      "evidence": "Light: banner fill #fbefd2 (amber-100); after pressing Dark: #4d3205 (amber-900), caption unchanged, at 1280 and at 342. Pictures make-interfaces-feel-better/part-D/view/sp-color-alias--amber-1280.jpg and make-interfaces-feel-better/part-D/view/sp-color-alias-dark.jpg.",
       "status": "declined",
       "reason": "The caption is true of the code, which is its subject, and the banner taking its alias's new colour is the lesson the specimen shows, so its words and picture say nothing untrue."
     },
@@ -3511,7 +3511,7 @@
       "page": "/specimens/y2k-digital-aesthetic--page",
       "width": 390,
       "sentence": "On a phone and in the phone's 342 px stage the station nav's gel pills grow to fill their rows but keep their labels at the left end (RADIO, CHARTS, and CHAT alone across the whole second row with most of the pill empty to its right), so the gel buttons look unfinished beside the centred gel buttons the page is there to show.",
-      "evidence": "`.y2-nav:has(> :nth-child(3)) > * { flex-grow: 1 }` with `.y2-tab { display: inline-flex; align-items: center }` and no `justify-content`; CHAT's label starts 16 px inside a pill as wide as the panel. Pictures ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-D/view/st-342-crops.jpg (right half) and ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-D/view/st-390-crops.jpg (right half).",
+      "evidence": "`.y2-nav:has(> :nth-child(3)) > * { flex-grow: 1 }` with `.y2-tab { display: inline-flex; align-items: center }` and no `justify-content`; CHAT's label starts 16 px inside a pill as wide as the panel. Pictures make-interfaces-feel-better/part-D/view/st-342-crops.jpg (right half) and make-interfaces-feel-better/part-D/view/st-390-crops.jpg (right half).",
       "status": "declined",
       "reason": "On a phone the Y2K page's nav pills growing with their labels at the left is a matter of balance, which the round counts as no finding: it costs a person looking for a name nothing."
     },
@@ -3522,7 +3522,7 @@
       "page": "/specimens/acid-graphics--page",
       "width": 390,
       "sentence": "On a phone and in the 342 px stage the line-up's three rows lay out two ways, a time beside its act where the act fits and a time over its act where it does not (\"02:00\" over \"Quillon and Sparrow, back to back\" at 390; \"23:00\" and \"02:00\" stacked and \"00:30 Ferric Tide\" side by side at 342), so the list reads unevenly.",
-      "evidence": "The rows of the Line-up card wrap one by one (flex-wrap). Pictures ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-D/view/st-390-crops.jpg (left half) and ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-D/view/st-342-crops.jpg (left half).",
+      "evidence": "The rows of the Line-up card wrap one by one (flex-wrap). Pictures make-interfaces-feel-better/part-D/view/st-390-crops.jpg (left half) and make-interfaces-feel-better/part-D/view/st-342-crops.jpg (left half).",
       "status": "declined",
       "reason": "On a phone the acid graphics line-up's rows wrapping two ways is a matter of balance, which the round counts as no finding: it costs a person looking for a name nothing."
     },
@@ -3533,7 +3533,7 @@
       "page": "/specimens/visibility-of-system-status--states",
       "width": 1280,
       "sentence": "The four state cards (Idle, Working, Done, No feedback) hold live buttons (Upload file, Cancel, Upload another file, Upload file) that hover, darken and take Tab, and a press changes nothing, so the Idle card that says \"The button says what it will do\" acts out the very \"No feedback (avoid)\" it warns of, on the page that teaches visibility of system status.",
-      "evidence": "Each button pressed in Chromium (filter brightness 0.83 to 0.85 while held, nothing else; ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-E/shots/A-specimens_visibility-of-system-status--states/w1280-press01.jpg shows Idle unchanged) and in Firefox and WebKit (main picture and markup identical before and after each of the four presses, runD.json). states.html lines 12, 25, 47, 53: plain <button>s with no script, no inert, no aria-hidden.",
+      "evidence": "Each button pressed in Chromium (filter brightness 0.83 to 0.85 while held, nothing else; make-interfaces-feel-better/part-E/shots/A-specimens_visibility-of-system-status--states/w1280-press01.jpg shows Idle unchanged) and in Firefox and WebKit (main picture and markup identical before and after each of the four presses, runD.json). states.html lines 12, 25, 47, 53: plain <button>s with no script, no inert, no aria-hidden.",
       "status": "fixed",
       "fixedBy": 998
     },
@@ -3544,7 +3544,7 @@
       "page": "/specimens/text-truncation--states",
       "width": 1280,
       "sentence": "A press on \"Show more\" puts \"Show less\" where the cut text stood, 24 px higher in the one-line box, 48 px in the two-line box and 19 px in the middle cut, with the full text under it, so the control leaves the pointer and a second press at the same place on the two-line box lands on the text and does not close it.",
-      "evidence": "Measured in Chromium, Firefox and WebKit at 1280 and by tap on a WebKit phone at 390: dy -24/-48/-19; two-line box: element under the pointer after the press is the full text (not the summary), open stays true after a second press (runD.json). Pictures ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-E/view/tt-before-after.jpg (rest against pressed, 1280). Markup: the summary holds .pre with .lab-more/.lab-less (states.html 40-64).",
+      "evidence": "Measured in Chromium, Firefox and WebKit at 1280 and by tap on a WebKit phone at 390: dy -24/-48/-19; two-line box: element under the pointer after the press is the full text (not the summary), open stays true after a second press (runD.json). Pictures make-interfaces-feel-better/part-E/view/tt-before-after.jpg (rest against pressed, 1280). Markup: the summary holds .pre with .lab-more/.lab-less (states.html 40-64).",
       "status": "fixed-with-rule",
       "fixedBy": 998,
       "rule": {
@@ -3559,7 +3559,7 @@
       "page": "/specimens/fitts-law--magic-corners",
       "width": 1280,
       "sentence": "In \"On the right edge\" the drawing's label runs past the drawing and reads \"the edge stops the po\", and in \"In the top right corner\" the last word of \"two edges stop the pointer\" is drawn in yellow over the light-blue target, at every width, so the sentence that names what an edge does is cut or hard to read.",
-      "evidence": "SVG viewBox 160 wide: edge label x 78..176.1 (16.1 past the edge), corner label x 46..145.7 over the target 134..159 (11.7 units), the same in Chromium, Firefox and WebKit at 1280, 768, 390 and 342 (runE-*.json). Pictures ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-E/view/mc-edge-corner.jpg (1280 and 342). magic-corners.html lines 52 and 66.",
+      "evidence": "SVG viewBox 160 wide: edge label x 78..176.1 (16.1 past the edge), corner label x 46..145.7 over the target 134..159 (11.7 units), the same in Chromium, Firefox and WebKit at 1280, 768, 390 and 342 (runE-*.json). Pictures make-interfaces-feel-better/part-E/view/mc-edge-corner.jpg (1280 and 342). magic-corners.html lines 52 and 66.",
       "status": "fixed-with-rule",
       "fixedBy": 998,
       "rule": {
@@ -3574,7 +3574,7 @@
       "page": "/decisions/contents-beside-or-sections-folded",
       "width": 1280,
       "sentence": "At the end of each decision page (contents beside or sections folded, drawer over or beside, skeleton or spinner) the \"On this page\" column slides up behind the top bar, its title and first links under the glass, so the list that says where the reader is half hides just as they reach Read and Used for, against the rule #883 wrote for a box that sticks under the top bar inside a container that ends before the page.",
-      "evidence": "Column top at the page end: -93 px under a bar of 0..64 in Chromium on all three pages (runA.json spy), -93 in Firefox and -94 in WebKit (runC-*-desktop.json). Picture ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-E/shots/A-decisions_contents-beside-or-sections-folded/w1280-scrolled-end.jpg (only What does not differ, Read, Used for show).",
+      "evidence": "Column top at the page end: -93 px under a bar of 0..64 in Chromium on all three pages (runA.json spy), -93 in Firefox and -94 in WebKit (runC-*-desktop.json). Picture make-interfaces-feel-better/part-E/shots/A-decisions_contents-beside-or-sections-folded/w1280-scrolled-end.jpg (only What does not differ, Read, Used for show).",
       "status": "fixed-with-rule",
       "fixedBy": 1001,
       "rule": {
@@ -3589,7 +3589,7 @@
       "page": "/specimens/word-break--breaking",
       "width": 390,
       "sentence": "In the phone's 342 px stage the keep-all card's \"normal\" box breaks at the same space as the keep-all box (both \"새로운 기능을 지금 / 사용해 보세요\") in Chromium and Firefox, so a reader on a phone sees no difference where the words say Korean text may break inside a word and keep-all forbids it.",
-      "evidence": "Line tops read per character at 342: normal 2 lines, no split inside 사용해, the same as keep-all, in Chromium and Firefox; WebKit splits (3 lines); at 390 all three split inside (runD.json). Picture ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-E/view/wb342-3engines.jpg.",
+      "evidence": "Line tops read per character at 342: normal 2 lines, no split inside 사용해, the same as keep-all, in Chromium and Firefox; WebKit splits (3 lines); at 390 all three split inside (runD.json). Picture make-interfaces-feel-better/part-E/view/wb342-3engines.jpg.",
       "status": "fixed-with-rule",
       "fixedBy": 998,
       "rule": {
@@ -3604,7 +3604,7 @@
       "page": "/specimens/use-of-color--states",
       "width": 390,
       "sentence": "With View in greyscale ticked the Colour only card's amber dot stays plainly lighter than the green and red ones, while the card says the parts differ by hue alone and \"Tick greyscale and the difference is gone\", so the sample does not show what its words say.",
-      "evidence": "Grey levels of the three dots after the tick, sampled from the 342 picture: 165, 151, 193 ~/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/make-interfaces-feel-better/part-E/shots/B-specimens_use-of-color--states/w342-full.jpg; the filter is grayscale(1) on .demo (states.html 401-402).",
+      "evidence": "Grey levels of the three dots after the tick, sampled from the 342 picture: 165, 151, 193 make-interfaces-feel-better/part-E/shots/B-specimens_use-of-color--states/w342-full.jpg; the filter is grayscale(1) on .demo (states.html 401-402).",
       "status": "fixed",
       "fixedBy": 998
     },
@@ -3942,7 +3942,7 @@
       "page": "/specimens/menu-bar-extra--states",
       "width": 1280,
       "sentence": "In Chromium, closing the Rest card's live panel (Escape, or the icon again) brings the dashed placeholder and its words \"The panel opens here\" back at once while the panel still fades out, so for about 130 ms the panel's timer, status and buttons stand over the placeholder's words: a person who closes the menu bar extra's panel sees two texts flicker in one box (also the first variant of /atlas/components/menu-bar-extra's stage).",
-      "evidence": "scripts/closefade.mjs, logs/closefade.json (in /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/make-interfaces-feel-better/part-P/): every frame for 260 ms after the close at 1280, three rounds (Escape, Escape, the icon again): in Chromium the placeholder's words are rgb(179,179,179) and its edge rgb(90,90,90) from the first frame after the close while the panel's opacity reads 1.00, 0.66, 0.38, 0.16, 0.02, all three rounds; Firefox and WebKit take the panel away at once (opacity 0 in the first frame), so no overlap there. At a tenth of the speed: /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/make-interfaces-feel-better/part-P/sheets/m-mbe-close.jpg (frames 49 to 55 of /Users/ryotamurakami/.local/state/design-world-goal/reviews/v1-after-audit-fixes/version-round-of-v1/third-look/make-interfaces-feel-better/part-P/frames/mbe/). Cause: specimens/menu-bar-extra/states.html lines 669 to 672 (.stg:has(.pn:popover-open) .gh { border-color: transparent; color: transparent } ends with the popover) against lines 766 to 771 (the panel's 150 ms opacity exit).",
+      "evidence": "scripts/closefade.mjs, logs/closefade.json (in third-look/make-interfaces-feel-better/part-P/): every frame for 260 ms after the close at 1280, three rounds (Escape, Escape, the icon again): in Chromium the placeholder's words are rgb(179,179,179) and its edge rgb(90,90,90) from the first frame after the close while the panel's opacity reads 1.00, 0.66, 0.38, 0.16, 0.02, all three rounds; Firefox and WebKit take the panel away at once (opacity 0 in the first frame), so no overlap there. At a tenth of the speed: third-look/make-interfaces-feel-better/part-P/sheets/m-mbe-close.jpg (frames 49 to 55 of third-look/make-interfaces-feel-better/part-P/frames/mbe/). Cause: specimens/menu-bar-extra/states.html lines 669 to 672 (.stg:has(.pn:popover-open) .gh { border-color: transparent; color: transparent } ends with the popover) against lines 766 to 771 (the panel's 150 ms opacity exit).",
       "status": "declined",
       "reason": "For about 130 ms in Chromium alone, the placeholder shows under the menu bar extra's panel while it fades out. Nothing is hidden, cut or false once the fade ends, no press or key is lost, and a person still knows the thing and its name."
     },
