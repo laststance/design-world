@@ -93,7 +93,7 @@ export function StepChip({ words, isMoving }: StepChipProps): ReactElement {
     <div className={STRIP_CLASS}>
       <div className={CHIP_CLASS}>
         <span aria-hidden="true" className={AVATAR_CLASS}>
-          B
+          T
         </span>
         <span
           className="status-shimmer min-w-0 truncate"
