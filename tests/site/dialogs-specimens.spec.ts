@@ -436,9 +436,13 @@ test.describe('the alert dialog', () => {
     await expect(pageStatus(page)).toContainText(
       'Draft discarded: 214 words were removed.',
     )
-    // The dialog leaves by Base UI's exit, which waits for frames of the held clock: a frame at a time until it is gone,
-    // bounded by the test's limit alone (#1069)
-    while (await dialog.isVisible()) {
+    // The dialog leaves by Base UI's exit, which waits for frames of the held clock: step within the remaining 1.8 s of
+    // WORK_WAIT_MS so a regression that delays dismissal past 3 s of page time still fails (#1069, #1145)
+    for (
+      let elapsedMs = 1200;
+      elapsedMs < WORK_WAIT_MS && (await dialog.isVisible());
+      elapsedMs += 16
+    ) {
       await turnThePageClock(page, 16)
     }
     await expect(dialog).toBeHidden({ timeout: WORK_WAIT_MS })
@@ -571,9 +575,13 @@ test.describe('the confirmation dialog', () => {
     await turnThePageClock(page, 1200)
     // The work ends at its 1.2 s of the page's time and says so then, which bounds it as the wall's 3 s did
     await expect(pageStatus(page)).toContainText('Ploverpip Notes was deleted.')
-    // The dialog leaves by Base UI's exit, which waits for frames of the held clock: a frame at a time until it is gone,
-    // bounded by the test's limit alone (#1069)
-    while (await dialog.isVisible()) {
+    // The dialog leaves by Base UI's exit, which waits for frames of the held clock: step within the remaining 1.8 s of
+    // WORK_WAIT_MS so a regression that delays dismissal past 3 s of page time still fails (#1069, #1145)
+    for (
+      let elapsedMs = 1200;
+      elapsedMs < WORK_WAIT_MS && (await dialog.isVisible());
+      elapsedMs += 16
+    ) {
       await turnThePageClock(page, 16)
     }
     await expect(dialog).toBeHidden({ timeout: WORK_WAIT_MS })
