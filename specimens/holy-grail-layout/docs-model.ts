@@ -20,7 +20,7 @@ interface DocsSection {
   readonly entries: readonly DocsEntry[]
 }
 
-/** The made-up manual of a bookkeeping tool called Tallyfox. */
+/** The made-up manual of a bookkeeping tool called Pennyquoll. */
 export const DOCS_SECTIONS: readonly DocsSection[] = [
   {
     id: 'start',

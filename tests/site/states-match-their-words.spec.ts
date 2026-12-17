@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { holdThePageClock } from './page-clock.ts'
+import { holdThePageClock, pageHasAnswered } from './page-clock.ts'
 import { paintedPictureOf } from './painted-picture.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -12,7 +12,8 @@ import { pressTab } from './tab-key.ts'
  * than the live field's (#676), the responsive layout's laptop drawing broke its header in the tablet's stage (#681),
  * the image's zoom row drew a stray mark when open (#683), WebKit drew today's date in an empty date field (#685), the
  * microcopy's two columns did not line their rows up (#687), and the inline edit's samples showed no selection, a
- * bolder spinner and a broken sentence (#688).
+ * bolder spinner and a broken sentence (#688). The fourth look of version 1's round found the choice cards' chosen card
+ * that is switched off lighting up under a mouse as a live chosen card does (#1130).
  */
 
 /** The windows a specimen must hold in: the stage's 342 px window, a phone, a tablet and a laptop. */
@@ -490,3 +491,67 @@ for (const width of WINDOWS) {
     expect(offsets.every((offset) => offset <= 1)).toBe(true)
   })
 }
+
+/**
+ * Reads the ground and the edge a choice card draws: its background colour and its box shadow.
+ *
+ * @param card - The card.
+ * @returns The two values, in the browser's own words.
+ */
+async function groundAndEdgeOf(
+  card: Locator,
+): Promise<{ ground: string; edge: string }> {
+  return card.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return { ground: style.backgroundColor, edge: style.boxShadow }
+  })
+}
+
+test(
+  "a mouse on either card of the choice cards' Disabled cell changes neither its ground nor its edge, while the live chosen card takes its hover look (#1130)",
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openSpecimen(page, 'choice-cards--states', 1280)
+    const disabledCards = cellOf(page, 'Disabled').locator('label.cd')
+    const soldOut = disabledCards.filter({ hasText: 'Sold out' })
+    const locked = disabledCards.filter({
+      hasText: 'Locked to your current plan.',
+    })
+    const liveTeam = cellOf(page, 'Rest and selected, pick one')
+      .locator('label.cd')
+      .filter({ hasText: 'Ten projects, 50 GB of files.' })
+    await expect(locked.locator('input')).toBeChecked()
+    await expect(liveTeam.locator('input')).toBeChecked()
+    const soldOutAtRest = await groundAndEdgeOf(soldOut)
+    const lockedAtRest = await groundAndEdgeOf(locked)
+    const liveTeamAtRest = await groundAndEdgeOf(liveTeam)
+
+    // Act
+    await soldOut.hover()
+    await pageHasAnswered(page)
+    const soldOutUnderPointer = await groundAndEdgeOf(soldOut)
+    await locked.hover()
+    await pageHasAnswered(page)
+    const lockedUnderPointer = await groundAndEdgeOf(locked)
+    await liveTeam.hover()
+    await pageHasAnswered(page)
+    const liveTeamUnderPointer = await groundAndEdgeOf(liveTeam)
+
+    // Assert
+    expect(lockedAtRest).toEqual({ ground: 'rgba(0, 0, 0, 0)', edge: 'none' })
+    expect(lockedUnderPointer).toEqual({
+      ground: 'rgba(0, 0, 0, 0)',
+      edge: 'none',
+    })
+    expect(soldOutAtRest).toEqual({ ground: 'rgba(0, 0, 0, 0)', edge: 'none' })
+    expect(soldOutUnderPointer).toEqual({
+      ground: 'rgba(0, 0, 0, 0)',
+      edge: 'none',
+    })
+    expect(liveTeamAtRest.ground).toBe('rgb(27, 42, 63)')
+    expect(liveTeamUnderPointer.ground).toBe('rgb(34, 54, 79)')
+    expect(liveTeamUnderPointer.edge).toContain('rgb(124, 183, 255)')
+  },
+)

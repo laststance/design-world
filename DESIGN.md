@@ -2468,6 +2468,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   it has fallen, to the check box of a pressed label where that box still stands (the alert's and the inline alert's
   Close left the box that "Show it again" drew, which Chromium and Firefox focused on the press and Safari never did,
   issue #628, until both became buttons, #1039),
+  else to the field that the press emptied, where that field still stands (the search field states' clear control,
+  which goes once its field is empty, handed it to the next state's field, and the next letters typed changed that
+  state's sample, #1129),
   else to the control whose press brought it, when that one is back (the detail's Back
   gives it to the row that
   opened the detail, Start again to Send), else to the next control of the page that can take it (what takes its place:
@@ -2478,7 +2481,8 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   picture held in hover) moves nothing, since focusing the next field scrolled a phone's page 78px (the placeholder
   text's States). A press inside a popover is the popover rule's, below. Measured in `specimens/press-focus.test.ts`,
   and on the pages of issue #614 by `tests/site/specimen-presses.spec.ts` (the alerts' Close in WebKit too); the
-  controls of issues #626, #594 and #628 by a mouse, the keyboard and a finger in `tests/site/focus-after-press.spec.ts`.
+  controls of issues #626, #594, #628 and #1129 by a mouse, the keyboard and a finger in
+  `tests/site/focus-after-press.spec.ts`.
 - **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
   fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
   in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,

@@ -1,6 +1,6 @@
 import { Popover } from '@base-ui/react/popover'
 import { useEffect, useReducer, useRef, useState } from 'react'
-import type { ReactElement } from 'react'
+import type { ReactElement, RefObject } from 'react'
 
 import { isEscapeOfPage } from '../escape-key.ts'
 import { AppScreen } from '../shared/AppScreen.tsx'
@@ -48,6 +48,167 @@ const PANEL_GAP_PX = 12
 const PANEL_EDGE_PX = 8
 
 /**
+ * Puts one element's `tabindex` back to the value Base UI saved in `data-tabindex`, or removes `tabindex` when it had
+ * none.
+ *
+ * Called by {@link giveBackTabStops}.
+ *
+ * @param control - An element inside the popover portal carrying `data-tabindex`.
+ */
+function restoreTabIndex(control: HTMLElement): void {
+  const tabIndex = control.dataset.tabindex ?? ''
+  delete control.dataset.tabindex
+  // A control that had no tabindex of its own gets none back
+  if (tabIndex === '') {
+    control.removeAttribute('tabindex')
+  } else {
+    control.setAttribute('tabindex', tabIndex)
+  }
+}
+
+/**
+ * Gives the panel's controls and focus guards back their places in the Tab order, which Base UI took while the settings
+ * dialog held the focus. A non-modal popover's portal takes its controls out of the Tab order (`tabindex="-1"`, the old
+ * value kept in `data-tabindex`) when the focus leaves for another portal, and gives them back only on a focus that
+ * comes in from a named element. The dialog gives the focus back to Notification settings once its own focused control
+ * has gone, from nowhere, so Base UI 1.9 left every control of the open panel out of the Tab order and Tab passed over
+ * the list (#1131; Base UI's own fix, mui/base-ui#6339, is not released yet). Once Base UI gives them back itself,
+ * nothing is left here to give back.
+ *
+ * Called by {@link BellRailPanel} when the settings dialog closes.
+ *
+ * @param panel - The open panel.
+ */
+function giveBackTabStops(panel: HTMLElement): void {
+  const portal = panel.closest<HTMLElement>('[data-base-ui-portal]') ?? panel
+  // Each control and focus guard that Base UI took out of the Tab order gets back the tabindex it had, or none
+  for (const control of portal.querySelectorAll<HTMLElement>(
+    '[data-tabindex]',
+  )) {
+    // Keep Base UI's own marker on the popup container itself so FloatingFocusManager continues to manage it
+    if (control !== panel) {
+      restoreTabIndex(control)
+    }
+  }
+}
+
+/**
+ * Hands focus to the requested replacement element once the draw puts it on the page, or back to the panel when none is
+ * found, so focus never falls to the page body.
+ *
+ * Called by {@link BellRailPanel}.
+ *
+ * @param pendingFocusId - Ref holding the next element id to focus, cleared after handling.
+ * @param panel - Ref to the open panel element used as fallback.
+ */
+function usePendingFocus(
+  pendingFocusId: RefObject<string | null>,
+  panel: RefObject<HTMLDivElement | null>,
+): void {
+  // A control that left the page hands the focus on once its replacement is there, so that it never falls to the page's
+  // body, which would close the panel
+  useEffect(() => {
+    const target = pendingFocusId.current
+    pendingFocusId.current = null
+    // Only a draw that follows a request moves the focus
+    if (target !== null) {
+      const element = document.getElementById(target) ?? panel.current
+      element?.focus()
+    }
+  })
+}
+
+/**
+ * Moves focus to the neighbouring notification row (or the panel when the last row leaves) without scrolling before a
+ * row is dismissed, so focus never drops to the page body and the list never slides under the pointer (#657).
+ *
+ * Called by {@link BellRailPanel} when a row is dismissed.
+ *
+ * @param ids - Currently visible notification ids in display order.
+ * @param id - The id of the notification being dismissed.
+ * @param panel - The open panel element used when no neighbour remains.
+ */
+function focusNeighbourBeforeRemove(
+  ids: readonly string[],
+  id: string,
+  panel: HTMLDivElement | null,
+): void {
+  const next = neighbourOf(ids, id)
+  const target =
+    next === null ? panel : document.getElementById(`notice-row-${next}`)
+  target?.focus({ preventScroll: true })
+}
+
+/**
+ * Computes the popover positioner's side, alignment and collision boundary from the viewport width and fake window box.
+ *
+ * Called by {@link BellRailPanel}.
+ *
+ * @param isNarrow - Whether the viewport is narrower than a tablet.
+ * @param appWindow - The fake application window element, or `null` before mount.
+ * @returns Positioner props for Base UI's `Popover.Positioner`.
+ */
+function panelPositionOf(
+  isNarrow: boolean,
+  appWindow: HTMLDivElement | null,
+): {
+  readonly align: 'start' | 'end'
+  readonly side: 'top' | 'right'
+  readonly collisionBoundary: HTMLDivElement | 'clipping-ancestors'
+} {
+  return {
+    align: isNarrow ? 'start' : 'end',
+    side: isNarrow ? 'top' : 'right',
+    collisionBoundary: appWindow ?? 'clipping-ancestors',
+  }
+}
+
+/**
+ * Decides whether a keydown inside the open panel should close it: a header control's tooltip takes Escape on its own
+ * control even while closed, so the panel checks both the dialog and any open tooltip before closing.
+ *
+ * Called by {@link BellRailPanel}'s `onKeyDownCapture` handler.
+ *
+ * @param event - The keyboard event.
+ * @param isSettingsOpen - Whether the settings dialog is open over the panel.
+ * @param host - The popup host container where tooltips render.
+ * @returns Whether the panel should close on this key.
+ */
+function shouldClosePanelOnKey(
+  event: KeyboardEvent,
+  isSettingsOpen: boolean,
+  host: HTMLDivElement | null,
+): boolean {
+  return canPanelTakeEscape({
+    isEscape: isEscapeOfPage(event),
+    isSettingsOpen,
+    isTooltipShowing:
+      (host?.querySelector('[role="tooltip"]') ?? null) !== null,
+  })
+}
+
+/**
+ * Runs {@link giveBackTabStops} on the open panel once the settings dialog has closed.
+ *
+ * Called by {@link BellRailPanel}.
+ *
+ * @param panel - Ref to the open panel element.
+ * @param isSettingsOpen - Whether the settings dialog is currently open.
+ */
+function useGiveBackTabStops(
+  panel: RefObject<HTMLDivElement | null>,
+  isSettingsOpen: boolean,
+): void {
+  // The panel's controls take back their Tab stops once the settings dialog has closed
+  useEffect(() => {
+    // Only a closed dialog gives them back; an open one holds the focus
+    if (!isSettingsOpen && panel.current !== null) {
+      giveBackTabStops(panel.current)
+    }
+  }, [isSettingsOpen, panel])
+}
+
+/**
  * Notification center, Bell panel beside a rail: a made-up workspace with a narrow rail whose bell sits at its foot. The
  * bell is a toggle with `aria-expanded` and a dot while anything is unread, and its name says how many. It opens a
  * non-modal panel beside the rail (above it in a narrow window, as a sheet) that stays inside the window, scrolls its
@@ -81,18 +242,10 @@ export default function BellRailPanel({
   // The id of the element that takes the focus once the next draw has put it on the page; the panel when none is named
   const pendingFocusId = useRef<string | null>(null)
   const count = unreadCount(state)
+  const panelPosition = panelPositionOf(isNarrow, appWindow)
 
-  // A control that left the page hands the focus on once its replacement is there, so that it never falls to the page's
-  // body, which would close the panel
-  useEffect(() => {
-    const target = pendingFocusId.current
-    pendingFocusId.current = null
-    // Only a draw that follows a request moves the focus
-    if (target !== null) {
-      const element = document.getElementById(target) ?? panel.current
-      element?.focus()
-    }
-  })
+  usePendingFocus(pendingFocusId, panel)
+  useGiveBackTabStops(panel, isSettingsOpen)
 
   return (
     <AppScreen>
@@ -131,11 +284,11 @@ export default function BellRailPanel({
               </Popover.Trigger>
               <Popover.Portal container={host}>
                 <Popover.Positioner
-                  align={isNarrow ? 'start' : 'end'}
+                  align={panelPosition.align}
                   className="z-20"
-                  collisionBoundary={appWindow ?? 'clipping-ancestors'}
+                  collisionBoundary={panelPosition.collisionBoundary}
                   collisionPadding={PANEL_EDGE_PX}
-                  side={isNarrow ? 'top' : 'right'}
+                  side={panelPosition.side}
                   sideOffset={PANEL_GAP_PX}
                 >
                   <Popover.Popup
@@ -144,16 +297,13 @@ export default function BellRailPanel({
                     data-specimen-overlay=""
                     initialFocus={panel}
                     onKeyDownCapture={(event) => {
-                      // A header control's tooltip takes Escape on its own control even while it is closed, so the panel
-                      // asks here whether the key is its own
+                      // Close the panel when Escape belongs to it rather than the dialog or a header tooltip
                       if (
-                        canPanelTakeEscape({
-                          isEscape: isEscapeOfPage(event.nativeEvent),
+                        shouldClosePanelOnKey(
+                          event.nativeEvent,
                           isSettingsOpen,
-                          isTooltipShowing:
-                            (host?.querySelector('[role="tooltip"]') ??
-                              null) !== null,
-                        })
+                          host,
+                        )
                       ) {
                         setIsOpen(false)
                       }
@@ -174,19 +324,11 @@ export default function BellRailPanel({
                         setIsSettingsOpen(true)
                       }}
                       onRemoveNotice={(id) => {
-                        // The row is leaving: the focus goes to its neighbour, or to the panel when none is left, before
-                        // the row goes, so that the focus is never on the page's body, which would close the panel. It
-                        // goes with no scroll: near the window's foot the list scrolled to the neighbour and slid
-                        // another row's Remove under the finger (#657)
-                        const next = neighbourOf(
+                        focusNeighbourBeforeRemove(
                           visibleNotices(state).map((notice) => notice.id),
                           id,
+                          panel.current,
                         )
-                        const target =
-                          next === null
-                            ? panel.current
-                            : document.getElementById(`notice-row-${next}`)
-                        target?.focus({ preventScroll: true })
                         dispatch({ type: 'dismiss', id })
                       }}
                       onRestore={() => {

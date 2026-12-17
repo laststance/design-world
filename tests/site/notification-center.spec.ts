@@ -1,10 +1,14 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { pressTab } from './tab-key.ts'
+
 /**
  * Holds check 2 of the notification centre's entry on `notification-center--bell-rail-panel` (#946): the panel closes on
  * one Escape and gives the focus back to the bell, also once its settings dialog has closed, whichever way it closed.
- * Before the fix the dialog's Escape left the settings button's tooltip open, which took the next Escape.
+ * Before the fix the dialog's Escape left the settings button's tooltip open, which took the next Escape. And check 4,
+ * every control of a row works by keys, after the dialog too (#1131): once the dialog had closed, Base UI left every
+ * control of the open panel out of the Tab order, and Tab from Notification settings left the panel for the page.
  */
 
 /** The specimen page, which starts with the panel open. */
@@ -99,5 +103,44 @@ test.describe('the notification centre after its settings dialog', () => {
         await expect(bell).toBeFocused()
       })
     }
+  }
+
+  // Each way the dialog closes: the review found the fault after Escape, Enter on Cancel and a press on Cancel (v1-mi-1150)
+  for (const closing of DIALOG_CLOSINGS) {
+    test(`Tab from Notification settings walks the rows of the open panel and their Remove buttons once the dialog has closed by ${closing.name} (#1131)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page)
+      const panel = page.getByRole('dialog', { name: 'Notifications' })
+      const settings = panel.getByRole('button', {
+        name: 'Notification settings',
+      })
+      const dialog = page.getByRole('dialog', {
+        name: 'Choose what rings the bell',
+      })
+      const rows = panel.getByRole('listitem')
+      await settings.press('Enter')
+      await expect(dialog).toBeVisible()
+      await closing.close(page)
+      await expect(dialog).toBeHidden()
+      await expect(settings).toBeFocused()
+
+      // Act
+      await pressTab(page)
+
+      // Assert
+      await expect(rows.nth(0).getByRole('button').nth(0)).toBeFocused()
+      await pressTab(page)
+      await expect(
+        rows
+          .nth(0)
+          .getByRole('button', { name: 'Remove: Weekly summary is ready' }),
+      ).toBeFocused()
+      await pressTab(page)
+      await expect(rows.nth(1).getByRole('button').nth(0)).toBeFocused()
+      await expect(panel.locator('button[tabindex="-1"]')).toHaveCount(0)
+      await expect(panel).toBeVisible()
+    })
   }
 })

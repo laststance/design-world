@@ -9,6 +9,7 @@ import type {
 
 import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { openSpecimen } from './specimen-feedback.ts'
+import { pressTab } from './tab-key.ts'
 
 /**
  * Focus never falls to the page body, and a focus that a script hands on says whose it is (`DESIGN.md`, "Focus never
@@ -1321,4 +1322,117 @@ for (const { page: variant, close } of ALERT_CLOSES) {
       await context.close()
     })
   }
+}
+
+/**
+ * Goes into the search field states' Empty field the reader's way and types two letters, so that its Clear search
+ * shows (#1129).
+ *
+ * @param page - The page, whose keyboard types.
+ * @param scope - The page, or the stage's frame, that holds the specimen.
+ * @param way - How the reader presses.
+ * @returns The Empty field and its Clear search.
+ */
+async function typeIntoTheEmptyField(
+  page: Page,
+  scope: Page | FrameLocator,
+  way: Way,
+): Promise<{ field: Locator; clear: Locator }> {
+  const form = scope.getByRole('search', { name: 'Search, empty' })
+  // The Empty field has a native datalist, so its role is combobox rather than searchbox
+  const field = form.getByLabel('Search invoices')
+  // A mouse clicks the field and a finger taps it; the keyboard's focus stands in it
+  if (way === 'keyboard') {
+    await field.focus()
+  } else {
+    await press(page, field, way)
+  }
+  await page.keyboard.type('ab')
+  const clear = form.getByRole('button', { name: 'Clear search' })
+  await expect(clear).toBeVisible()
+  return { field, clear }
+}
+
+/**
+ * Uses a field's Clear search the reader's way: a click, a tap, or Tab from the field to it and then Enter.
+ *
+ * @param page - The page, whose keyboard presses.
+ * @param clear - The Clear search.
+ * @param way - How the reader presses.
+ */
+async function useClearSearch(
+  page: Page,
+  clear: Locator,
+  way: Way,
+): Promise<void> {
+  // The keyboard reaches Clear search by Tab from its field, as a reader does, and presses Enter on it
+  if (way === 'keyboard') {
+    await pressTab(page)
+    await expect(clear).toBeFocused()
+  }
+  await press(page, clear, way)
+}
+
+// One test for each way of pressing, on the specimen's page and in the entry's stage (#1129, v1-wd-1200)
+for (const way of WAYS) {
+  test(`the search field states' Clear search gives the focus back to the Empty field it emptied, so that the next letters land there and no other state's words change (${way})`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const { context, page } = await windowFor(browser, way, widthFor(way))
+    await openSpecimen(page, '/specimens/search-field--states')
+    const { field, clear } = await typeIntoTheEmptyField(page, page, way)
+
+    // Act
+    await useClearSearch(page, clear, way)
+
+    // Assert
+    await expect(field).toHaveValue('')
+    await expect(field).toBeFocused()
+    await page.keyboard.type('cd')
+    await expect(field).toHaveValue('cd')
+    await expect(
+      page
+        .getByRole('search', { name: 'Search, with text' })
+        .getByRole('searchbox'),
+    ).toHaveValue('invoice 1041')
+    await expect(
+      page
+        .getByRole('search', { name: 'Search, no result' })
+        .getByRole('searchbox'),
+    ).toHaveValue('invoce')
+    await context.close()
+  })
+
+  test(`in the search field's stage, the states' Clear search gives the focus back to the Empty field it emptied, so that the next letters land there and no other state's words change (${way})`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const { context, page } = await windowFor(browser, way, widthFor(way))
+    await page.goto(
+      '/atlas/components/search-field?variant=search-field--states',
+    )
+    const frame = await enterStage(page, way)
+    const { field, clear } = await typeIntoTheEmptyField(page, frame, way)
+
+    // Act
+    await useClearSearch(page, clear, way)
+
+    // Assert
+    await expect(field).toHaveValue('')
+    await expect(field).toBeFocused()
+    await page.keyboard.type('cd')
+    await expect(field).toHaveValue('cd')
+    await expect(
+      frame
+        .getByRole('search', { name: 'Search, with text' })
+        .getByRole('searchbox'),
+    ).toHaveValue('invoice 1041')
+    await expect(
+      frame
+        .getByRole('search', { name: 'Search, no result' })
+        .getByRole('searchbox'),
+    ).toHaveValue('invoce')
+    await context.close()
+  })
 }

@@ -220,6 +220,7 @@ const REAL_NAMES: readonly KindOfName[] = [
       'Nielsen Norman Group',
       'easings.net',
       'apcacontrast.com',
+      'Tallyfox',
     ],
     exactCase: ['Slack', 'Notion', 'Stripe', 'Amazon', 'Claude', 'Outlook'],
   },

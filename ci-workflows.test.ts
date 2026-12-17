@@ -3386,6 +3386,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'spreadsheet-touch.spec.ts': ['@chromium'],
     'spreadsheet.spec.ts': ['@desktop'],
     'site-rules.spec.ts': ['@desktop'],
+    'states-match-their-words.spec.ts': ['@desktop'],
     'still-pictures.spec.ts': ['@desktop', '@desktop', '@desktop', '@desktop'],
     'stage-keyboard.spec.ts': ['@desktop'],
     'stage-more-below.spec.ts': ['@desktop'],
