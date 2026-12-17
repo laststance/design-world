@@ -927,6 +927,125 @@ test("the scan of held-on copies reads a frame's name written with a character r
   ])
 })
 
+/**
+ * Matches a `<label>` element in a React specimen source (`.tsx`): its start tag attributes and its inner body up to
+ * its closing `</label>`.
+ */
+const JSX_LABEL =
+  /<label\b((?:[^>"'{}]|"[^"]*"|'[^']*'|\{[^{}]*\})*)>([\s\S]*?)<\/label>/gu
+
+/**
+ * Matches an `inert` JSX attribute on a start tag (`inert`, `inert={...}`, `inert=""`).
+ */
+const JSX_INERT_ATTR = /(?<![\w-])inert(?:\s*=|(?=[\s/>]))/u
+
+/**
+ * Matches an element inside a JSX `<label>` whose start tag carries `inert`.
+ */
+const JSX_INERT_DESCENDANT =
+  /<[a-zA-Z][\w.-]*\b(?:[^>"'{}]|"[^"]*"|'[^']*'|\{[^{}]*\})*(?<![\w-])inert(?:\s*=|(?=[\s/>]))/u
+
+/**
+ * Names each live `<label>` in a React specimen source (`.tsx`) that wraps an `inert` element: a live label hands a
+ * press to the control inside it even when the control is `inert` (`DESIGN.md`, "A held-on state is a picture", #1144).
+ *
+ * @param source - One `.tsx` specimen file's text.
+ * @param file - The file's path, which each finding names.
+ * @returns One line for each live `<label>` wrapping an `inert` element.
+ *
+ * @example
+ * ```ts
+ * liveLabelsInReactSource('<label className="row"><input inert type="checkbox" /></label>', 'specimens/a/A.tsx')
+ * // => ['specimens/a/A.tsx: live <label> wraps an inert control']
+ * ```
+ */
+function liveLabelsInReactSource(source: string, file: string): Findings {
+  return [...source.matchAll(JSX_LABEL)]
+    .filter(
+      ([, attrs = '', body = '']) =>
+        !JSX_INERT_ATTR.test(attrs) && JSX_INERT_DESCENDANT.test(body),
+    )
+    .map(() => `${file}: live <label> wraps an inert control`)
+}
+
+test('the scan of held-on copies names a live label round or for an inert control, and passes the label made inert itself or inside an inert frame (#1144)', () => {
+  // Arrange
+  const liveWrappingLabel = `
+    <div class="win" role="group" aria-label="Focus, held on">
+      <label class="row"><input inert class="swt is-focus" type="checkbox" role="switch" checked></label>
+    </div>`
+  const liveForLabel = `
+    <div class="field">
+      <label class="lbl" for="held-field">Project name</label>
+      <input inert id="held-field" class="is-focus" type="text" value="Sedgewhorl">
+    </div>`
+  const inertFrameAndLabel = `
+    <div inert class="win" role="group" aria-label="Focus, held on">
+      <label class="row"><input class="swt is-focus" type="checkbox" role="switch" checked></label>
+    </div>
+    <label inert class="field">Client<input type="text" class="is-focus" value="Marlquoll Studio"></label>
+    <div inert class="field">
+      <label class="lbl" for="held-ok">Project name</label>
+      <input id="held-ok" class="is-focus" type="text" value="Sedgewhorl">
+    </div>
+    <label for="">Empty target</label>
+    <label for="missing">Missing target</label>
+    <label for="live-box">Live</label><input id="live-box" type="checkbox">`
+
+  // Act
+  const foundWrapping = focusableHeldCopies(
+    liveWrappingLabel,
+    'specimens/wrong/wrap.html',
+  )
+  const foundFor = focusableHeldCopies(liveForLabel, 'specimens/wrong/for.html')
+  const foundInert = focusableHeldCopies(inertFrameAndLabel, 'ok.html')
+
+  // Assert
+  expect(foundWrapping).toEqual([
+    'specimens/wrong/wrap.html: live <label class="row"> hands a press to an inert control',
+  ])
+  expect(foundFor).toEqual([
+    'specimens/wrong/for.html: live <label class="lbl"> hands a press to an inert control',
+  ])
+  expect(foundInert).toEqual([])
+})
+
+test('no React specimen source puts inert inside a live <label>, and the scan names a wrong source that does (#1144)', () => {
+  // Arrange
+  const sources = projectFiles().filter(
+    (file) =>
+      SPECIMEN_SOURCE.test(file) &&
+      file.endsWith('.tsx') &&
+      !TEST_FILE.test(file),
+  )
+  const wrongReact =
+    '<label className="row"><input inert className="swt" type="checkbox" /></label>'
+  const rightReact =
+    '<label className="row" inert><input className="swt" type="checkbox" /></label><label className="row" inert={isOpen}><input className="swt" type="checkbox" /></label>'
+
+  // Act
+  const foundInRepo = sources.flatMap((file) =>
+    liveLabelsInReactSource(readFileSync(file, 'utf8'), file),
+  )
+  const foundInWrong = liveLabelsInReactSource(
+    wrongReact,
+    'specimens/wrong/Wrong.tsx',
+  )
+  const foundInRight = liveLabelsInReactSource(
+    rightReact,
+    'specimens/right/Right.tsx',
+  )
+
+  // Assert
+  // A scan that read no React specimen source would pass on nothing
+  expect(sources.length).toBeGreaterThan(100)
+  expect(foundInRepo).toEqual([])
+  expect(foundInWrong).toEqual([
+    'specimens/wrong/Wrong.tsx: live <label> wraps an inert control',
+  ])
+  expect(foundInRight).toEqual([])
+})
+
 test('no specimen animates a layout property unless it says that property is its subject, so that a movement is drawn by the graphics processor and never lays the page out on every frame', () => {
   // Arrange
   const staticFindings = staticSpecimensOnce().flatMap(

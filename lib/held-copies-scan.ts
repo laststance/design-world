@@ -34,7 +34,7 @@ const HELD_NAME_WORD = /\bheld\b/iu
  * parsed: the parser is the cost of the scan, and under coverage it took 2.4 s of the test's 5 on a runner of CI.
  */
 export const HELD_COPY_WORDS = new RegExp(
-  `${HELD_STATE_CLASSES.join('|')}|class\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)|${HELD_NAME_WORD.source}|aria-label\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)|<legend\\b[^>]*>(?:(?!</legend>)[^&<])*(?:&|<(?!/legend>))|aria-labelledby`,
+  `${HELD_STATE_CLASSES.join('|')}|class\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)|${HELD_NAME_WORD.source}|aria-label\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)|<legend\\b[^>]*>(?:(?!</legend>)[^&<])*(?:&|<(?!/legend>))|aria-labelledby|\\binert\\b`,
   'iu',
 )
 
@@ -335,7 +335,50 @@ export function focusableHeldCopies(markup: string, file: string): string[] {
     ([control, frame]) =>
       `${file}: ${frameWords(frame, copiedFrames)} <${frame.localName} class="${frame.getAttribute('class') ?? ''}"> holds a live <${control.localName}>`,
   )
-  return [...copiesHoldingControls, ...framesHoldingControls]
+  return [
+    ...copiesHoldingControls,
+    ...framesHoldingControls,
+    ...liveLabelsForInert(document, file),
+  ]
+}
+
+/**
+ * Tells whether a `<label>` points by its `for` attribute to an element that stands in an `inert` part: a live label
+ * hands a click or tap to its associated control even when that control is `inert` (#1144).
+ *
+ * @param label - One `<label>` element of a page.
+ * @returns Whether `for` names an element whose own attribute or ancestor carries `inert`.
+ */
+function isForInertElement(label: Element): boolean {
+  const targetId = label.getAttribute('for')
+  // A label without a for attribute targets no control by id
+  if (targetId === null || targetId === '') {
+    return false
+  }
+  const target = label.ownerDocument.getElementById(targetId)
+  return target !== null && target.closest('[inert]') !== null
+}
+
+/**
+ * Names each live `<label>` (one outside `[inert]`) that wraps or points by `for` to an `inert` control or subtree: a
+ * label hands a pointer or touch press to its control even when that control is `inert`, flipping switches and dimming
+ * rows on a held-on picture (`DESIGN.md`, "A held-on state is a picture", #1144).
+ *
+ * @param document - The parsed specimen markup.
+ * @param file - The specimen's path, which each finding names.
+ * @returns One line for each live `<label>` paired with an `inert` target.
+ */
+function liveLabelsForInert(document: Document, file: string): string[] {
+  return [...document.querySelectorAll('label')]
+    .filter(
+      (label) =>
+        label.closest('[inert]') === null &&
+        (label.querySelector('[inert]') !== null || isForInertElement(label)),
+    )
+    .map(
+      (label) =>
+        `${file}: live <label class="${label.getAttribute('class') ?? ''}"> hands a press to an inert control`,
+    )
 }
 
 /**
