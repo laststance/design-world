@@ -899,8 +899,10 @@ for (const { width, height, isTouch } of [
       await openSpecimen(page, 'comment--thread')
       const liveFold = page.locator('#cm-fold-closed')
       const liveSummary = liveFold.locator('summary')
+      const liveReplies = liveFold.locator('.folded')
       const heldFold = page.locator('#cm-fold-open')
       const heldSummary = heldFold.locator('summary')
+      const heldReplies = heldFold.locator('.folded')
 
       // Act
       await liveSummary.focus()
@@ -913,32 +915,22 @@ for (const { width, height, isTouch } of [
         (element) => element instanceof HTMLDetailsElement && element.open,
       )
       await pressSummaryMiddle(page, liveSummary, isTouch)
-      const liveAfterPointerOpen = await liveFold.evaluate(
-        (element) => element instanceof HTMLDetailsElement && element.open,
-      )
+      await expect(liveReplies).toBeVisible()
       await pressSummaryMiddle(page, liveSummary, isTouch)
-      const liveAfterPointerClose = await liveFold.evaluate(
-        (element) => element instanceof HTMLDetailsElement && element.open,
-      )
+      await expect(liveReplies).toBeHidden()
       await liveSummary.focus()
       await page.keyboard.press('Enter')
-      const liveAfterEnter = await liveFold.evaluate(
-        (element) => element instanceof HTMLDetailsElement && element.open,
-      )
+      await expect(liveReplies).toBeVisible()
       await page.keyboard.press('Space')
-      const liveAfterSpace = await liveFold.evaluate(
-        (element) => element instanceof HTMLDetailsElement && element.open,
-      )
+      await expect(liveReplies).toBeHidden()
 
       // Assert
       await expect(heldFold).toHaveAttribute('inert', '')
       await expect(heldFold.locator('.when-open')).toBeVisible()
+      await expect(heldReplies).toBeVisible()
       expect(focusedInsideHeld).toBe(false)
       expect(heldStillOpen).toBe(true)
-      expect(liveAfterPointerOpen).toBe(true)
-      expect(liveAfterPointerClose).toBe(false)
-      expect(liveAfterEnter).toBe(true)
-      expect(liveAfterSpace).toBe(false)
+      await expect(liveFold).not.toHaveAttribute('open', '')
     } finally {
       await context.close()
     }
