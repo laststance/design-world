@@ -329,15 +329,28 @@ test('the changelog gives agents its Markdown copy with the newest version, the 
   // Arrange
   const { newest, reviews } = await newestVersion()
   const markdownPath = '/changelog.md'
+  const heading = `## ${newest.label} (${newest.date})`
 
   // Act
   const markdown = await (await request.get(markdownPath)).text()
+  const start = markdown.indexOf(heading)
+  const nextHeading = markdown.indexOf('\n## ', start + heading.length)
+  // Scope newest-version assertions to its own section so an older version cannot satisfy them
+  const newestSection =
+    start === -1
+      ? ''
+      : nextHeading === -1
+        ? markdown.slice(start)
+        : markdown.slice(start, nextHeading)
 
   // Assert
-  expect(markdown).toContain(`## ${newest.label} (${newest.date})`)
-  // Every review count of the newest version stands in the Markdown copy
+  expect(start).toBeGreaterThanOrEqual(0)
+  expect(newestSection).toContain(
+    `[Commit ${newest.commit}](https://github.com/laststance/design-world/commit/${newest.commit})`,
+  )
+  // Every review count of the newest version stands in its own Markdown section
   for (const { id, label } of reviews) {
-    expect(markdown).toContain(`- ${label}: ${newest.findings[id]}\n`)
+    expect(newestSection).toContain(`- ${label}: ${newest.findings[id]}\n`)
   }
   expect(markdown).toContain('## Baseline (2026-12-03)')
   expect(markdown).toContain('- /design-review: not run\n')
