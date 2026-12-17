@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The page of the Waffle menu specimen, which the tests open on its own, with the panel closed. */
@@ -457,9 +458,13 @@ test('on a slow network the panel shows nine placeholders and says it is loading
   page,
 }) => {
   // Arrange
+  // The panel loads on a timer of 1200 ms, which the test holds from before Apps is pressed: on the wall's clock a stall
+  // could pass the wait before its four reads (#1081)
+  await page.clock.install()
   await page.setViewportSize({ width: 1280, height: 800 })
   await openPage(page)
   await page.getByRole('radio', { name: 'Slow network' }).click()
+  await holdThePageClock(page)
 
   // Act
   await appsButton(page).click()
@@ -471,6 +476,7 @@ test('on a slow network the panel shows nine placeholders and says it is loading
     tiles: await page.locator('[data-tile]').count(),
     phase: await page.locator('[data-waffle-phase]').textContent(),
   }
+  await turnThePageClock(page, 1200)
 
   // Assert
   expect(whileWaiting).toEqual({

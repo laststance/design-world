@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { pageHasAnswered } from '../site/page-clock.ts'
+
 /** The controls a press is looked for at, wherever they are on the page, by the part of the page they belong to. */
 const CONTROLS = {
   stageTabs: '.stage-tab',
@@ -640,6 +642,8 @@ test.describe('on a device with a touch screen', () => {
 
     // Act
     await leave.hover()
+    // The read waits for the page's answer to the hover: the control's face and label under the pointer (#1081)
+    await pageHasAnswered(page)
     // The control's face and its label, and where the focus is, under the pointer before it goes down
     const atRest = await leave.evaluate((control) => ({
       face: getComputedStyle(control).filter,

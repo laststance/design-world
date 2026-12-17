@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { measureHitAreas } from './hit-area.ts'
+import { pageHasAnswered } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -158,6 +159,8 @@ for (const part of CHANGEABLE_PARTS) {
       }
       const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
       await page.mouse.move(centre.x, centre.y)
+      // The picture waits for the page's answer to the move: the part's name under the pointer (#1081)
+      await pageHasAnswered(page)
       const hovered = await page.screenshot({ clip: box })
 
       // Act

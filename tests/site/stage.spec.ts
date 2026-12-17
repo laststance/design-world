@@ -7,6 +7,7 @@ import { decodePng } from '../../lib/png-pixels.ts'
 
 import { entryStates } from './content-state.ts'
 import { measureHitAreas } from './hit-area.ts'
+import { swappedIn } from './page-swap.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 
 test('the Drawer page shows the stage running the Overlay drawer, styled, inside its frame', async ({
@@ -89,6 +90,8 @@ test('switching the variant replaces the history entry, so one Back leaves the p
   await page.goBack()
 
   // Assert
+  // Back brings the index of many rows by a swap of the router, which ends before the page is read (#1101)
+  await swappedIn(page, '/atlas/components')
   await expect(page).toHaveURL('/atlas/components')
 })
 

@@ -3,6 +3,7 @@ import type { Browser, Page } from '@playwright/test'
 
 import { unfinishedAnimationsOf } from './animation-end.ts'
 import { measureHitAreas } from './hit-area.ts'
+import { pageHasAnswered } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The two specimens that run script: the floating bar with its dropdown, and the games hub with its edge-handle drawer. */
@@ -211,6 +212,8 @@ test('a mouse over Product opens the dropdown, stays open while the pointer cros
     (watchBox?.x ?? 0) + (watchBox?.width ?? 0) / 2,
     (watchBox?.y ?? 0) + (watchBox?.height ?? 0) / 2,
   )
+  // The read waits for the page's answer to the move into the panel: whether the panel stays open (#1081)
+  await pageHasAnswered(page)
   const openInsidePanel = await pages.isVisible()
   await page.mouse.move(1100, 500)
 
@@ -236,6 +239,8 @@ test('a press on Product after a hover pins the dropdown, which then stays open 
   await page.mouse.move(1100, 500)
   // Longer than the grace the dropdown gives a pointer that has left
   await page.waitForTimeout(400)
+  // The read waits for the page's answer to the move away: whether the pinned panel stays open (#1081)
+  await pageHasAnswered(page)
   const stillOpen = await pages.isVisible()
   await product.click()
 

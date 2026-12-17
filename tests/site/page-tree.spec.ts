@@ -5,6 +5,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import { builtAddresses } from './built-pages.ts'
 import { hitAreaOf } from './hit-area.ts'
+import { pageHasAnswered } from './page-clock.ts'
 import { PAGE_TREE_SELECTOR } from './page-tree.ts'
 import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
@@ -882,10 +883,14 @@ test(
     const box = await boxOf(name)
     const clip = { x: 0, y: box.y, width: 280, height: box.height }
     await page.mouse.move(2, 2)
+    // The picture waits for the page's answer to the move away: the group's name at rest (#1081)
+    await pageHasAnswered(page)
     const atRest = await page.screenshot({ clip })
 
     // Act
     await name.hover()
+    // The picture waits for the page's answer to the hover: the name's CSS hover shade (#1081)
+    await pageHasAnswered(page)
     const underPointer = await page.screenshot({ clip })
 
     // Assert

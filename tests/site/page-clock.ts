@@ -25,9 +25,20 @@ const WALK_BEAT_MS = 1
  * across two channels, so the second trip, sent from the first's answer, comes after whatever was delivered with it. It
  * covers an effect that arms the timer one or two tasks after the step, not a longer chain of them.
  *
+ * The three helpers of the clock call it first, and a spec calls it between a pointer's move (`hover()`, `mouse.move()`,
+ * `mouse.wheel()`, `dispatchEvent()`) and a read of what the move brings: the node graph's status was read 4.8 ms after
+ * a move in WebKit, before React had drawn it (#1053), and `pointer-move-reads.test.ts` holds every such read (#1081).
+ *
  * @param page - The page.
+ *
+ * @example
+ * ```ts
+ * await option.hover()
+ * await pageHasAnswered(page)
+ * const preview = await panel.innerText()
+ * ```
  */
-async function pageHasAnswered(page: Page): Promise<void> {
+export async function pageHasAnswered(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const channel = new MessageChannel()
     // One trip round the channel: it ends in a task after the messages sent before it

@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { holdThePageClock, turnThePageClock } from './page-clock.ts'
+import {
+  holdThePageClock,
+  pageHasAnswered,
+  turnThePageClock,
+} from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -395,6 +399,8 @@ test.describe('cursor-spotlight, Card grid', () => {
     // Act
     await page.mouse.move(box.x + 1, box.y + 60)
     await page.mouse.move(box.x + 1, box.y + 62)
+    // The read waits for the page's answer to the move: the light's place on the card (#1081)
+    await pageHasAnswered(page)
 
     // Assert
     expect(

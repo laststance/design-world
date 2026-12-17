@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
+import { pageHasAnswered } from './page-clock.ts'
 import { searchIsBuilt } from './search-index.ts'
 
 /** The shade of a pressed control: `--press-brightness`, as the browser computes the filter. */
@@ -212,6 +213,8 @@ test(
     const transitionsAfterHover = async (): Promise<string[]> => {
       await page.mouse.move(2, 2)
       await page.waitForTimeout(400)
+      // The listener goes on once the page has answered the move away (#1081)
+      await pageHasAnswered(page)
       const started = await link.evaluateHandle((element) => {
         const names: string[] = []
         element.addEventListener('transitionrun', (event) => {
@@ -243,9 +246,13 @@ test(
     // Act
     await page.mouse.move(2, 2)
     await page.waitForTimeout(400)
+    // The picture waits for the page's answer to the move away: the link at rest (#1081)
+    await pageHasAnswered(page)
     const rest = await page.screenshot({ clip })
     await page.mouse.move(box.x + 30, box.y + box.height / 2)
     await page.waitForTimeout(400)
+    // The picture waits for the page's answer to the move: the link under the pointer (#1081)
+    await pageHasAnswered(page)
     const hover = await page.screenshot({ clip })
     await page.mouse.down()
     await page.waitForTimeout(400)
@@ -469,10 +476,14 @@ test(
       control: Locator,
     ): Promise<void> => {
       await page.mouse.move(2, 2)
+      // The read waits for the page's answer to the move away: the pill's shade at rest (#1081)
+      await pageHasAnswered(page)
       const restBg = await control.evaluate(
         (element) => getComputedStyle(element).backgroundColor,
       )
       await control.hover()
+      // The read waits for the page's answer to the hover: the pill's shade under the pointer (#1081)
+      await pageHasAnswered(page)
       const hoverBg = await control.evaluate(
         (element) => getComputedStyle(element).backgroundColor,
       )

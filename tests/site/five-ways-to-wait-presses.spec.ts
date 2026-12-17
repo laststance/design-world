@@ -57,20 +57,18 @@ async function openFiveWays(page: Page, seconds: number): Promise<Locator> {
  * Says where a control stands in the window, in px from its top: what stands under a finger or a pointer that has not
  * moved.
  *
+ * The tests of a press call it with the page's clock held, which fakes `requestAnimationFrame` (frames of the page come
+ * only with the test's turns), so it waits for two frames of the browser's own: an animation of nothing on the
+ * document's timeline, which ends as the browser draws its frames.
+ *
  * @param control - The control.
  * @returns Its top in the window, once the next frame is drawn.
  */
 async function topInTheWindow(control: Locator): Promise<number> {
-  return control.evaluate(
-    async (element) =>
-      new Promise<number>((resolve) => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            resolve(element.getBoundingClientRect().top)
-          })
-        })
-      }),
-  )
+  return control.evaluate(async (element) => {
+    await element.animate([], { duration: 32 }).finished
+    return element.getBoundingClientRect().top
+  })
 }
 
 /**
@@ -123,7 +121,12 @@ for (const width of WIDTHS) {
     // Arrange
     const hasTouch = testInfo.project.use.hasTouch === true
     await page.setViewportSize({ width, height: 844 })
+    // A run lasts the 1 s of a timer of the page, which the test holds and turns: Run again's change, read by an expect
+    // that retries on the wall's clock, can end before the read on a loaded runner, and the read then waits for ever
+    // (#1081)
+    await page.clock.install()
     const piece = await openFiveWays(page, 1)
+    await holdThePageClock(page)
     const moves: string[] = []
 
     // Act
@@ -135,6 +138,7 @@ for (const width of WIDTHS) {
       const start = await moveOfThePress(page, control, hasTouch, async () => {
         await expect(card).not.toHaveAttribute('data-phase', 'idle')
       })
+      await turnThePageClock(page, 1000)
       await expect(card).toHaveAttribute('data-phase', 'done')
       const runAgain = await moveOfThePress(
         page,
@@ -144,6 +148,7 @@ for (const width of WIDTHS) {
           await expect(card).not.toHaveAttribute('data-phase', 'done')
         },
       )
+      await turnThePageClock(page, 1000)
       await expect(card).toHaveAttribute('data-phase', 'done')
       moves.push(
         `${wait} Start ${String(start)}`,
@@ -173,7 +178,12 @@ for (const width of WIDTHS) {
     // Arrange
     const hasTouch = testInfo.project.use.hasTouch === true
     await page.setViewportSize({ width, height: 844 })
+    // A save lasts the 1 s of a timer of the page, which the test holds and turns: the new task, read by an expect that
+    // retries on the wall's clock, can be saved before the read on a loaded runner, and the read then waits for ever
+    // (#1081)
+    await page.clock.install()
     const piece = await openFiveWays(page, 1)
+    await holdThePageClock(page)
     const card = piece.locator('[data-wait="optimistic-update"]')
     const add = card.getByRole('button', { name: 'Add a task' })
     const fail = card.getByRole('switch', { name: 'Make the save fail' })
@@ -183,6 +193,7 @@ for (const width of WIDTHS) {
     const firstAdd = await moveOfThePress(page, add, hasTouch, async () => {
       await expect(pending).toHaveCount(1)
     })
+    await turnThePageClock(page, 1000)
     await expect(pending).toHaveCount(0)
     const failOn = await moveOfThePress(page, fail, hasTouch, async () => {
       await expect(fail).toHaveAttribute('aria-checked', 'true')
@@ -190,6 +201,7 @@ for (const width of WIDTHS) {
     const failingAdd = await moveOfThePress(page, add, hasTouch, async () => {
       await expect(pending).toHaveCount(1)
     })
+    await turnThePageClock(page, 1000)
     await expect(pending).toHaveCount(0)
     const failOff = await moveOfThePress(page, fail, hasTouch, async () => {
       await expect(fail).toHaveAttribute('aria-checked', 'false')

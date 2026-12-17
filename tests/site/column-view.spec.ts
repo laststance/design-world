@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 const COLUMN_VIEW_PAGE = '/specimens/column-view--states'
@@ -301,7 +302,11 @@ test('a folder whose rows come slowly shows Loading with its spinner in its colu
   // protects=the CLI review of #1047: the component tests read the words of the states and not what is on screen
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
+  // The slow folder loads for the 900 ms of a timer of the page, which the test holds and turns: an expect that retries
+  // on the wall's clock can miss a state that short on a loaded runner (#1081)
+  await page.clock.install()
   await openColumnView(page)
+  await holdThePageClock(page)
   await rowOf(page, 'invoices').click()
 
   // Act
@@ -310,6 +315,7 @@ test('a folder whose rows come slowly shows Loading with its spinner in its colu
 
   // Assert
   await expect(loading).toBeVisible()
+  await turnThePageClock(page, 900)
   await expect(rowOf(page, 'march-2026')).toBeVisible()
   await expect(loading).toHaveCount(0)
 })

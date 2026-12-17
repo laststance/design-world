@@ -1,6 +1,7 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
+import { pageHasAnswered } from './page-clock.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** The five specimens this file operates: the tooltip, the dropdown menu, the pull-down button, the account menu and the chip. */
@@ -469,6 +470,8 @@ test('hovering the avatar opens nothing, and a click opens a panel with the name
 
   // Act
   await avatar.hover()
+  // The read waits for the page's answer to the hover: a menu, were the hover to open one (#1081)
+  await pageHasAnswered(page)
   const wasOpenOnHover = await page.getByRole('menu').count()
   await avatar.click()
 

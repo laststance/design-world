@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { touchPointers } from './touch-gesture.ts'
 
 /** The four specimens of the colour and miscellany group that need script: the others are markup and style alone. */
@@ -474,10 +475,14 @@ test('See more opens the other wallets, and one press on a wallet pays and ends 
   page,
 }) => {
   // Arrange
+  // Paying lasts a timer of 1200 ms, which the test holds from before the press: on the wall's clock a stall and a gap
+  // of an expect's looks could pass it (#1081)
+  await page.clock.install()
   await page.setViewportSize({ width: 1280, height: 900 })
   await openSpecimen(page, CHECKOUT_PAGE)
   const sheet = page.getByRole('dialog')
   const more = sheet.getByRole('button', { name: 'See more' })
+  await holdThePageClock(page)
 
   // Act
   await more.click()
@@ -492,6 +497,7 @@ test('See more opens the other wallets, and one press on a wallet pays and ends 
   await expect(sheet.getByRole('status')).toHaveText(
     'Paying £5.00 with Quillmere Wallet.',
   )
+  await turnThePageClock(page, 1200)
   await expect(sheet).toContainText('Thank you')
   await expect(sheet.getByRole('button', { name: 'Done' })).toBeFocused()
 })
@@ -500,11 +506,15 @@ test('a saved way to pay can be changed with the arrow keys, and Pay with an add
   page,
 }) => {
   // Arrange
+  // Paying lasts a timer of 1200 ms, which the test holds from before the press: on the wall's clock a stall and a gap
+  // of an expect's looks could pass it (#1081)
+  await page.clock.install()
   await page.setViewportSize({ width: 1280, height: 900 })
   await openSpecimen(page, CHECKOUT_PAGE)
   const sheet = page.getByRole('dialog')
   await sheet.getByRole('textbox', { name: 'Email' }).fill('ines@example.com')
   await sheet.getByRole('radio', { name: 'Saved card ending 0000' }).focus()
+  await holdThePageClock(page)
 
   // Act
   await page.keyboard.press('ArrowDown')
@@ -514,6 +524,7 @@ test('a saved way to pay can be changed with the arrow keys, and Pay with an add
   await expect(sheet.getByRole('status')).toHaveText(
     'Paying £5.00 with Bank transfer.',
   )
+  await turnThePageClock(page, 1200)
   await expect(sheet).toContainText('£5.00 paid with Bank transfer.')
 })
 

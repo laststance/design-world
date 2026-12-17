@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { swappedIn } from './page-swap.ts'
 import { islandShowsItsList } from './variants-show-more.ts'
 
 /** What the picture of the page that leaves holds, read as the router swaps the next page in. */
@@ -83,6 +84,8 @@ test('a tile pressed on the Variants index, a column of many windows, leaves a p
 
   // Act
   await tile.locator('img').click()
+  // The router's swap of an index of many rows ends before the address is read: Astro changes it in the same step (#1101)
+  await swappedIn(page, new URL(address ?? '', 'http://localhost').pathname)
   await expect(page).toHaveURL(address ?? '')
   const picture = await leavingPictureOf(page)
 
@@ -106,6 +109,7 @@ test('an entry of a few windows leaves as one picture of its whole column', asyn
   await page.evaluate(() => {
     document.querySelector<HTMLAnchorElement>('a[href="/variants"]')?.click()
   })
+  await swappedIn(page, '/variants')
   await expect(page).toHaveURL('/variants')
   const picture = await leavingPictureOf(page)
 

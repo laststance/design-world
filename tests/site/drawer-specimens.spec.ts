@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { JSHandle, Locator, Page } from '@playwright/test'
 
+import { pageHasAnswered } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -446,6 +447,8 @@ test.describe(
         await openSpecimen(page, id, 'open')
         const close = page.getByRole('button', { name: 'Close' })
         await page.mouse.move(0, 0)
+        // The read waits for the page's answer to the move away: the button's shade at rest (#1081)
+        await pageHasAnswered(page)
         const rest = alphaOf(
           await close.evaluate(
             (element) => window.getComputedStyle(element).backgroundColor,

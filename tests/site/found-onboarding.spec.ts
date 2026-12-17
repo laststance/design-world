@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { holdThePageClock, turnThePageClock } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The seven variants of the onboarding group, by id: the slug after the entry's id says which. */
@@ -361,11 +362,15 @@ test('name and phrase: a press on Delete keeps what was typed, says Deleting and
   page,
 }) => {
   // Arrange
+  // Deleting lasts a timer of 1200 ms, which the test holds from before the press: on the wall's clock a stall and a gap
+  // of an expect's looks could pass it (#1081)
+  await page.clock.install()
   await page.setViewportSize({ width: 1280, height: 900 })
   await openSpecimen(page, SPECIMENS[4], 'closed')
   await page.getByRole('button', { name: 'Delete project' }).click()
   const dialog = page.getByRole('alertdialog')
   await typeBothAnswers(page)
+  await holdThePageClock(page)
 
   // Act
   await dialog.getByRole('button', { name: 'Delete project' }).click()
@@ -382,10 +387,17 @@ test('name and phrase: a press on Delete keeps what was typed, says Deleting and
   await expect(
     dialog.getByText('Deleting ledger-notes. Please wait.'),
   ).toBeVisible()
-  await expect(dialog).toBeHidden()
+  await turnThePageClock(page, 1200)
+  // The work ends at its 1.2 s of the page's time and says so then, which bounds it as the wall's clock did
   await expect(
     page.getByText('ledger-notes was deleted.').first(),
   ).toBeVisible()
+  // The dialog leaves by Base UI's exit, which waits for frames of the held clock: a frame at a time until it is gone,
+  // bounded by the test's limit alone (#1069)
+  while (await dialog.isVisible()) {
+    await turnThePageClock(page, 16)
+  }
+  await expect(dialog).toBeHidden()
   await expect(
     page.getByRole('button', { name: 'Bring the project back' }),
   ).toBeVisible()
@@ -486,10 +498,14 @@ test('combo button: pressing the main half shows the word for the work, ignores 
   page,
 }) => {
   // Arrange
+  // Publishing lasts a timer of 1200 ms, which the test holds from before the press: on the wall's clock a stall and a gap
+  // of an expect's looks could pass it (#1081)
+  await page.clock.install()
   await page.setViewportSize({ width: 1280, height: 900 })
   await openSpecimen(page, SPECIMENS[5], 'closed')
   const group = page.getByRole('group', { name: 'Publish the post' })
   const main = group.getByRole('button').first()
+  await holdThePageClock(page)
 
   // Act
   await main.click()
@@ -497,6 +513,7 @@ test('combo button: pressing the main half shows the word for the work, ignores 
   // Assert
   await expect(main).toHaveText('Publishing')
   await expect(main).toHaveAttribute('aria-busy', 'true')
+  await turnThePageClock(page, 1200)
   await expect(main).toHaveText('Publish now')
   await expect(
     page.getByText('The post is live and the email is on its way.'),

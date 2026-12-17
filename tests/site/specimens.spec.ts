@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { pageHasAnswered } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 import { touchEventSwipe } from './touch-gesture.ts'
 
@@ -666,6 +667,8 @@ test('Push and Inline stay open on the Escape that Safari reports after the inpu
         }),
       )
     })
+    // The read waits for the page's answer to the Escape it dispatched: whether the drawer stays open (#1081)
+    await pageHasAnswered(page)
     open.push(
       await page.getByRole('heading', { name: 'Release notes' }).isVisible(),
     )

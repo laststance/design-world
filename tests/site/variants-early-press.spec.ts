@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { entryStates } from './content-state.ts'
+import { swappedIn } from './page-swap.ts'
 import { recordedVariants } from './recorded-variants.ts'
 import { islandShowsItsList } from './variants-show-more.ts'
 
@@ -156,6 +157,7 @@ test('a press on Trial once Back has put the entry’s address in the bar, befor
   await page.evaluate(() => {
     document.querySelector<HTMLAnchorElement>('a[href="/variants"]')?.click()
   })
+  await swappedIn(page, '/variants')
   await expect(page.locator('[data-variants-filters]')).toBeVisible()
   let letTheEntryCome = (): void => undefined
   const entryMayCome = new Promise<void>((resolve) => {
@@ -180,6 +182,7 @@ test('a press on Trial once Back has put the entry’s address in the bar, befor
   await page.getByRole('button', { name: /^Trial/u }).click()
   const whileTheEntryComes = new URL(page.url()).search
   letTheEntryCome()
+  await swappedIn(page, '/atlas/components/drawer')
   await expect(page.locator('[data-variants-filters]')).toHaveCount(0)
 
   // Assert

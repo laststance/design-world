@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { holdThePageClock } from './page-clock.ts'
+
 /**
  * Four findings of the visual reviews of sets G and H1 that stand on four specimens (`pr266-dr-2`, `pr245-mi-5`,
  * `pr235-mi-3` and `pr235-dr-1`): a row that broke so that one box stood alone, a spinner of a state key that never
@@ -64,8 +66,12 @@ test('the state key of the combo button runs no animation that never ends, and t
   page,
 }) => {
   // Arrange
+  // Publishing lasts a timer of 1200 ms, which the test holds from before the press, so that the spinner it reads still
+  // turns: on the wall's clock a stall could pass the work before the read (#1081)
+  await page.clock.install()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await openSpecimen(page, 'combo-button--option-with-consequence', 1280)
+  await holdThePageClock(page)
 
   // Act
   const atLoad = await page.evaluate(

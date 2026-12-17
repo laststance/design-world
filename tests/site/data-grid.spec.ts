@@ -2,7 +2,11 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
-import { holdThePageClock, turnThePageClock } from './page-clock.ts'
+import {
+  holdThePageClock,
+  pageHasAnswered,
+  turnThePageClock,
+} from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 import { touchDrag } from './touch-gesture.ts'
 
@@ -725,6 +729,8 @@ test('dragging the edge of a header with the mouse makes the column wider while 
   await page.mouse.down()
   await page.mouse.move(x + 30, y, { steps: 4 })
   await page.mouse.move(x + 60, y, { steps: 4 })
+  // The reads wait for the page's answer to the last move: the grid's phase and the column's width (#1081)
+  await pageHasAnswered(page)
   const phaseWhileDragging = await page
     .locator('[data-grid-phase]')
     .textContent()

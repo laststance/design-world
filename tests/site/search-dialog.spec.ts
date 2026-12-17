@@ -5,7 +5,11 @@ import { AREA_IDS, AREA_LABELS } from '../../lib/schemas.ts'
 
 import { entryStates } from './content-state.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
-import { holdThePageClock, turnThePageClock } from './page-clock.ts'
+import {
+  holdThePageClock,
+  pageHasAnswered,
+  turnThePageClock,
+} from './page-clock.ts'
 import { contrastOutside } from './page-contrast.ts'
 import { colourAt, paintedPictureOf } from './painted-picture.ts'
 import { searchIsBuilt } from './search-index.ts'
@@ -2128,6 +2132,8 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       // The first three rows, one after the other
       for (let row = 0; row < 3; row += 1) {
         await dialog.getByRole('option').nth(row).hover()
+        // The read waits for the page's answer to the hover: the preview of the row under the pointer (#1081)
+        await pageHasAnswered(page)
         const text = (await preview.innerText()).trim()
         // A window that ends badly is kept to be named
         if (endsBadly.test(text)) {
@@ -3227,6 +3233,8 @@ test.describe(
       // Each result in turn: the pane shows its page, and its first line is read
       for (let index = 0; index < (await rows.count()); index += 1) {
         await rows.nth(index).hover()
+        // The read waits for the page's answer to the hover: the first line of the row's preview (#1081)
+        await pageHasAnswered(page)
         firstLines.push(
           (await dialog
             .locator('[data-blume-search-preview] [data-preview-line]')
@@ -3732,7 +3740,11 @@ for (const [width, height] of [
       }) => {
         // Arrange
         await refuseTheClipboard(page)
+        // Blume's flash of the label stands for a timer of 1.5 s, which the test holds from the page's first moment: on
+        // the wall's clock a stall of a second and a gap of an expect's looks can pass the flash (#716, #1081)
+        await page.clock.install()
         await page.goto('/atlas/components/drawer')
+        await holdThePageClock(page)
         const markdown = await (
           await page.request.get('/atlas/components/drawer.md')
         ).text()

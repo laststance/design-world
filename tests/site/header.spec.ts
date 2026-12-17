@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { pageHasAnswered } from './page-clock.ts'
 import { pressTab } from './tab-key.ts'
 
 test('the top bar links the sections that have something published, in the order of the sections, About among them, and marks Atlas as the section of an entry page', async ({
@@ -451,12 +452,16 @@ test(
     for (const control of controls) {
       await page.mouse.move(640, 400)
       await page.waitForTimeout(250)
+      // The read waits for the page's answer to the move away: the control's colours at rest (#1081)
+      await pageHasAnswered(page)
       const before = await control.evaluate((element) => {
         const style = getComputedStyle(element)
         return `${style.backgroundColor} ${style.color}`
       })
       await control.hover()
       await page.waitForTimeout(250)
+      // The read waits for the page's answer to the hover: the control's colours under the pointer (#1081)
+      await pageHasAnswered(page)
       const after = await control.evaluate((element) => {
         const style = getComputedStyle(element)
         return {

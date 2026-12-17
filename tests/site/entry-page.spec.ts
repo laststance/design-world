@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { holdThePageClock } from './page-clock.ts'
+
 test('the Drawer page shows its name and its one-sentence definition', async ({
   page,
 }) => {
@@ -322,7 +324,11 @@ test('"Copy page" copies the Markdown copy of the Drawer page', async ({
   page,
 }) => {
   // Arrange
+  // Blume's flash of the label stands for a timer of 1.5 s, which the test holds from the page's first moment: on the
+  // wall's clock a stall of a second and a gap of an expect's looks can pass the flash (#716, #1081)
+  await page.clock.install()
   await page.goto('/atlas/components/drawer')
+  await holdThePageClock(page)
   const markdownCopy = await (
     await page.request.get('/atlas/components/drawer.md')
   ).text()

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+import { pageHasAnswered } from './page-clock.ts'
 import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
 import { touchPointers } from './touch-gesture.ts'
@@ -143,7 +144,8 @@ function phaseOf(page: Page): Locator {
 
 /**
  * Draws a line with the mouse: down on one port, a move in small steps to another, and up. It stops before the
- * release when `holdAtEnd` is set, so that a test reads the states on the way.
+ * release when `holdAtEnd` is set, so that a test reads the states on the way, and it ends once the page has answered
+ * the last move or the release: the red of #1053 read the status right after a call of it with the button held.
  *
  * @param page - The page.
  * @param from - The port the line starts at.
@@ -165,6 +167,8 @@ async function dragLine(
   if (!holdAtEnd) {
     await page.mouse.up()
   }
+  // A caller's read waits for the page's answer to the last move: the phase and the status it draws (#1081)
+  await pageHasAnswered(page)
 }
 
 test('a mouse drags a node by its title, the node is selected while it moves, and the lines joined to it follow it', async ({
