@@ -348,14 +348,17 @@ function placeInTheBranchRule(
 }
 
 /**
- * Says whether a step fails its job when a job it needs did not pass: its condition reads `needs.` and it exits 1.
+ * Says whether a step fails its job when a job it needs did not pass: its condition asks whether a needed job's result
+ * is other than success, and it exits 1. A step that only runs after a needed job passed and exits 1 on a fault of its
+ * own (the Report job's merge, which stops on a file that is no project's blob report) is no such guard.
  *
  * @param step - A step of a job.
  * @returns Whether the step is such a guard.
  */
 function failsWhenANeedDidNotPass(step: Step): boolean {
   return (
-    (step.if ?? '').includes('needs.') && (step.run ?? '').includes('exit 1')
+    /\bneeds\.[\w-]+\.result != 'success'/u.test(step.if ?? '') &&
+    (step.run ?? '').includes('exit 1')
   )
 }
 
@@ -1147,19 +1150,31 @@ test('takes the same steps in the job of each of the other four projects as in t
   expect(stepsOfTheOthers).toEqual(E2E_JOBS.slice(1).map(() => stepsOfChromium))
 })
 
-test('merges the blob reports of every job into one HTML report in a job that runs unless the run is cancelled, and fails the run when the build or a job failed, a skipped job of the other projects (a push runs Chromium alone) being no failure', () => {
+test("merges the blob reports of each project into an HTML report of its own, one merge after another, in a job that runs unless the run is cancelled, and fails the run when the build or a job failed, a skipped job of the other projects (a push runs Chromium alone) being no failure: one merge of the five projects' 50,024 tests outgrew Node's heap on the runner (#1127)", () => {
   // Arrange
   const report = readWorkflow('e2e.yml').jobs.report
   const steps = report?.steps ?? []
 
   // Act
-  const failStep = steps.find((step) => step.run?.includes('exit 1'))
+  const failStep = steps.find((step) => step.run?.startsWith('echo "build: '))
 
   // Assert
   expect(report?.needs).toEqual(['build', ...E2E_JOBS])
   expect(report?.if).toBe('${{ !cancelled() }}')
   expect(runCommandsOf(report)[0]).toBe(
-    'pnpm exec playwright merge-reports --reporter=html ./all-blob-reports',
+    [
+      "# Each job's blob report names its project (report-<project>-<nn>.zip), and a file of another name fails the step",
+      'for zip in all-blob-reports/*.zip; do',
+      '  [[ "$(basename "$zip")" =~ ^report-(.+)-[0-9]+\\.zip$ ]] || { echo "::error::$zip is not the blob report of a project"; exit 1; }',
+      '  mkdir -p "blob-reports/${BASH_REMATCH[1]}"',
+      '  mv "$zip" "blob-reports/${BASH_REMATCH[1]}/"',
+      'done',
+      "# The largest project's merge alone sets the peak",
+      'for folder in blob-reports/*/; do',
+      '  PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/$(basename "$folder")" pnpm exec playwright merge-reports --reporter=html "$folder"',
+      'done',
+      '',
+    ].join('\n'),
   )
   expect(failStep?.if).toBe(
     "${{ needs.build.result != 'success' || contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}",
@@ -2358,7 +2373,7 @@ test('lets a run by hand name the projects to run, all five by default, and skip
   const report = workflow.jobs.report
   expect(report?.if).toBe('${{ !cancelled() }}')
   expect(
-    report?.steps.find((step) => step.run?.includes('exit 1'))?.if,
+    report?.steps.find((step) => step.run?.startsWith('echo "build: '))?.if,
   ).not.toContain('skipped')
 })
 
