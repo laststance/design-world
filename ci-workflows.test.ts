@@ -1150,7 +1150,7 @@ test('takes the same steps in the job of each of the other four projects as in t
   expect(stepsOfTheOthers).toEqual(E2E_JOBS.slice(1).map(() => stepsOfChromium))
 })
 
-test("merges the blob reports of each project into an HTML report of its own, one merge after another, in a job that runs unless the run is cancelled, and fails the run when the build or a job failed, a skipped job of the other projects (a push runs Chromium alone) being no failure: one merge of the five projects' 50,024 tests outgrew Node's heap on the runner (#1127)", () => {
+test('runs the Report job unless the run is cancelled, and fails the run when the build or a job failed, a skipped job of the other projects (a push runs Chromium alone) being no failure', () => {
   // Arrange
   const report = readWorkflow('e2e.yml').jobs.report
   const steps = report?.steps ?? []
@@ -1161,24 +1161,117 @@ test("merges the blob reports of each project into an HTML report of its own, on
   // Assert
   expect(report?.needs).toEqual(['build', ...E2E_JOBS])
   expect(report?.if).toBe('${{ !cancelled() }}')
-  expect(runCommandsOf(report)[0]).toBe(
-    [
-      "# Each job's blob report names its project (report-<project>-<nn>.zip), and a file of another name fails the step",
-      'for zip in all-blob-reports/*.zip; do',
-      '  [[ "$(basename "$zip")" =~ ^report-([a-z0-9][a-z0-9-]*)-[0-9]+\\.zip$ ]] || { echo "::error::$zip is not the blob report of a project"; exit 1; }',
-      '  mkdir -p "blob-reports/${BASH_REMATCH[1]}"',
-      '  mv "$zip" "blob-reports/${BASH_REMATCH[1]}/"',
-      'done',
-      "# The largest project's merge alone sets the peak",
-      'for folder in blob-reports/*/; do',
-      '  PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/$(basename "$folder")" pnpm exec playwright merge-reports --reporter=html "$folder"',
-      'done',
-      '',
-    ].join('\n'),
-  )
   expect(failStep?.if).toBe(
     "${{ needs.build.result != 'success' || contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}",
   )
+})
+
+/** Stands for `pnpm` in the Report job's merge step: notes each merge, the folder it reads, its blob files and its report's folder. */
+const FAKE_PNPM = `#!/bin/sh
+for folder; do :; done
+echo "$* > $PLAYWRIGHT_HTML_OUTPUT_DIR: $(ls "$folder" | paste -sd ' ' -)" >> "$FAKE_DIR/merges.log"
+`
+
+/** What the Report job's merge step did with a run's blob reports. */
+interface ReportMerge {
+  /** Whether the step ended with an exit status of 0. */
+  readonly passed: boolean
+  /** Each merge it started, in order: its command, its report's folder and the blob files of its folder. */
+  readonly merges: readonly string[]
+}
+
+/**
+ * Runs the Report job's merge step as a runner runs a step (`bash -e`), in a folder whose `all-blob-reports` holds
+ * empty files of the given names, as the job's download leaves the blob reports, with a fake `pnpm` first on the PATH
+ * that notes each merge, so that the test reads which merges the step starts with which files (#1127).
+ *
+ * @param blobFiles - The names of the files the download left in `all-blob-reports`.
+ * @returns Whether the step passed, and the merges it started.
+ */
+function runTheReportMerge(blobFiles: readonly string[]): ReportMerge {
+  const step = jobOf('e2e.yml', 'report').steps.find((candidate) =>
+    candidate.name?.startsWith('Merge the blob reports'),
+  )
+  const folder = mkdtempSync(join(tmpdir(), 'report-merge-'))
+  try {
+    mkdirSync(join(folder, 'all-blob-reports'))
+    writeFileSync(join(folder, 'merges.log'), '')
+    writeFileSync(join(folder, 'pnpm'), FAKE_PNPM, { mode: 0o755 })
+    // Each blob report is an empty file: the fake merge reads only its name
+    for (const name of blobFiles) {
+      writeFileSync(join(folder, 'all-blob-reports', name), '')
+    }
+    let passed = true
+    try {
+      execFileSync(
+        'bash',
+        ['--noprofile', '--norc', '-e', '-c', step?.run ?? 'exit 1'],
+        {
+          cwd: folder,
+          env: {
+            PATH: `${folder}:${process.env.PATH ?? ''}`,
+            FAKE_DIR: folder,
+          },
+          stdio: 'pipe',
+          timeout: 10_000,
+        },
+      )
+    } catch {
+      // The step ended with a status other than 0
+      passed = false
+    }
+    const merges = readFileSync(join(folder, 'merges.log'), 'utf8')
+      .split('\n')
+      .filter((merge) => merge !== '')
+    return { passed, merges }
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+}
+
+test("merges each project's blob reports in a merge of its own, one after another, each into its own folder of the HTML report, so that no merge holds the five projects' steps at once: one merge of a whole run outgrew Node's heap on the runner (#1127)", () => {
+  // Arrange
+  const blobFiles = [
+    'report-chromium-01.zip',
+    'report-chromium-02.zip',
+    'report-firefox-01.zip',
+    'report-iphone-12.zip',
+  ]
+
+  // Act
+  const run = runTheReportMerge(blobFiles)
+
+  // Assert
+  expect(run.passed).toBe(true)
+  expect(run.merges).toEqual([
+    'exec playwright merge-reports --reporter=html blob-reports/chromium/ > playwright-report/chromium: report-chromium-01.zip report-chromium-02.zip',
+    'exec playwright merge-reports --reporter=html blob-reports/firefox/ > playwright-report/firefox: report-firefox-01.zip',
+    'exec playwright merge-reports --reporter=html blob-reports/iphone/ > playwright-report/iphone: report-iphone-12.zip',
+  ])
+})
+
+test('fails the Report job before any merge when a blob report names no project, so that no blob report is left out of every report unseen: a name that begins with a dot would go to a hidden folder that no merge reads (#1127)', () => {
+  // Arrange
+  const blobFiles = ['report-chromium-01.zip', 'report-.chromium-02.zip']
+
+  // Act
+  const run = runTheReportMerge(blobFiles)
+
+  // Assert
+  expect(run.passed).toBe(false)
+  expect(run.merges).toEqual([])
+})
+
+test('fails the Report job when the download left no blob report, as one merge of an empty folder failed (#1127)', () => {
+  // Arrange
+  const blobFiles: readonly string[] = []
+
+  // Act
+  const run = runTheReportMerge(blobFiles)
+
+  // Assert
+  expect(run.passed).toBe(false)
+  expect(run.merges).toEqual([])
 })
 
 test('pins every action of every workflow to a full commit with its version in a comment, gives the end-to-end and walk workflows read-only permissions and a concurrency group, and never lets a checkout keep the token', () => {
