@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
+import { pressTab } from './tab-key.ts'
 
 /**
  * The eight specimens of content and page parts (figure, quote, comment, footer, page layout, description list, blame
@@ -846,3 +847,100 @@ test('the held hover and press copies of the Change button are pictures that no 
   // Assert
   expect(reachable.filter((name) => name.includes('held'))).toEqual([])
 })
+
+/**
+ * Presses at the visual middle of a summary element using a touch tap or mouse click, bypassing Playwright's inert check
+ * so the test exercises real user input on an inert picture.
+ *
+ * @param page - The specimen page.
+ * @param summary - The `<summary>` locator.
+ * @param isTouch - Whether to tap with touch instead of clicking with a mouse.
+ * @throws When the summary has no bounding box on screen.
+ */
+async function pressSummaryMiddle(
+  page: Page,
+  summary: Locator,
+  isTouch: boolean,
+): Promise<void> {
+  await summary.scrollIntoViewIfNeeded()
+  const box = await summary.boundingBox()
+  // A summary without a box cannot be pressed
+  if (box === null) {
+    throw new Error('The summary has no box on screen.')
+  }
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  // Tap on touch viewports and click on pointer viewports
+  if (isTouch) {
+    await page.touchscreen.tap(x, y)
+  } else {
+    await page.mouse.click(x, y)
+  }
+}
+
+// Each site width holds #cm-fold-open inert and #cm-fold-closed live (#1136, v1-dr-1300)
+for (const { width, height, isTouch } of [
+  { width: 390, height: 844, isTouch: true },
+  { width: 768, height: 1024, isTouch: false },
+  { width: 1280, height: 720, isTouch: false },
+]) {
+  // protects=#cm-fold-open ("The second thread is held open.") stays inert and open while #cm-fold-closed remains interactive by click, tap, Enter and Space (#1136, v1-dr-1300); fails_when=#cm-fold-open takes Tab focus or collapses to "Show 2 replies" on press; no_claim=other specimens in this file
+  test(`comment holds #cm-fold-open inert and open while #cm-fold-closed stays live at ${String(width)} px (#1136)`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const context = await browser.newContext({
+      viewport: { width, height },
+      hasTouch: isTouch,
+    })
+    const page = await context.newPage()
+    // Ensure context closes even if an assertion fails
+    try {
+      await openSpecimen(page, 'comment--thread')
+      const liveFold = page.locator('#cm-fold-closed')
+      const liveSummary = liveFold.locator('summary')
+      const heldFold = page.locator('#cm-fold-open')
+      const heldSummary = heldFold.locator('summary')
+
+      // Act
+      await liveSummary.focus()
+      await pressTab(page)
+      const focusedInsideHeld = await heldFold.evaluate((element) =>
+        element.contains(document.activeElement),
+      )
+      await pressSummaryMiddle(page, heldSummary, isTouch)
+      const heldStillOpen = await heldFold.evaluate(
+        (element) => element instanceof HTMLDetailsElement && element.open,
+      )
+      await pressSummaryMiddle(page, liveSummary, isTouch)
+      const liveAfterPointerOpen = await liveFold.evaluate(
+        (element) => element instanceof HTMLDetailsElement && element.open,
+      )
+      await pressSummaryMiddle(page, liveSummary, isTouch)
+      const liveAfterPointerClose = await liveFold.evaluate(
+        (element) => element instanceof HTMLDetailsElement && element.open,
+      )
+      await liveSummary.focus()
+      await page.keyboard.press('Enter')
+      const liveAfterEnter = await liveFold.evaluate(
+        (element) => element instanceof HTMLDetailsElement && element.open,
+      )
+      await page.keyboard.press('Space')
+      const liveAfterSpace = await liveFold.evaluate(
+        (element) => element instanceof HTMLDetailsElement && element.open,
+      )
+
+      // Assert
+      await expect(heldFold).toHaveAttribute('inert', '')
+      await expect(heldFold.locator('.when-open')).toBeVisible()
+      expect(focusedInsideHeld).toBe(false)
+      expect(heldStillOpen).toBe(true)
+      expect(liveAfterPointerOpen).toBe(true)
+      expect(liveAfterPointerClose).toBe(false)
+      expect(liveAfterEnter).toBe(true)
+      expect(liveAfterSpace).toBe(false)
+    } finally {
+      await context.close()
+    }
+  })
+}

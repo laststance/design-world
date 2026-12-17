@@ -1503,3 +1503,162 @@ test('exhibition tiles wrap meta segments cleanly without a trailing dot, balanc
   expect(phoneTitleSizes).toEqual(['17px'])
   expect(keepLookingCoverage).toBeGreaterThan(0.95)
 })
+
+/** The viewports from 640px wide where `.exhibition-pills` sticks under the top bar (`#1135`). */
+const STICKY_TRACK_VIEWPORTS = [
+  { width: 768, height: 700 },
+  { width: 1280, height: 720 },
+] as const
+
+/**
+ * Reads how far a target heading stands below the bottom of `.exhibition-pills`.
+ *
+ * @param page - The exhibition page.
+ * @param id - The target heading's `id`.
+ * @returns The heading top, track bottom, and clearance in CSS pixels.
+ * @throws When the track or heading is missing from the page.
+ */
+async function exhibitionHeadingClearance(
+  page: Page,
+  id: string,
+): Promise<{
+  readonly headingTop: number
+  readonly navBottom: number
+  readonly clearance: number
+}> {
+  return page.evaluate((targetId) => {
+    const nav = document.querySelector('.exhibition-pills')
+    const heading = document.getElementById(targetId)
+    // A missing track or target heading cannot be measured
+    if (nav === null || heading === null) {
+      throw new Error(`Missing .exhibition-pills or #${targetId}`)
+    }
+    const navBottom = nav.getBoundingClientRect().bottom
+    const headingTop = heading.getBoundingClientRect().top
+    return {
+      headingTop: Math.round(headingTop),
+      navBottom: Math.round(navBottom),
+      clearance: Math.round(headingTop - navBottom),
+    }
+  }, id)
+}
+
+/** The three exhibitions checked for section-track heading clearance (`#1135`). */
+const CLEARANCE_EXHIBITIONS = [
+  ['Five ways to wait', WAITING],
+  ['Liquid Glass', GLASS],
+  ['Easing', EASING],
+] as const
+
+/**
+ * Waits until the page's vertical scroll position holds steady for six animation frames.
+ *
+ * @param page - The page.
+ */
+async function waitForScrollSettle(page: Page): Promise<void> {
+  await page.evaluate(
+    async () =>
+      new Promise<void>((resolve) => {
+        let lastY = window.scrollY
+        let stableFrames = 0
+        const step = (): void => {
+          const y = window.scrollY
+          // Count consecutive frames with the same vertical scroll offset
+          if (Math.abs(y - lastY) < 0.5) {
+            stableFrames += 1
+          } else {
+            stableFrames = 0
+            lastY = y
+          }
+          // Six stable frames confirms the jump has settled
+          if (stableFrames >= 6) {
+            resolve()
+          } else {
+            requestAnimationFrame(step)
+          }
+        }
+        requestAnimationFrame(step)
+      }),
+  )
+}
+
+/**
+ * Triggers one section-track pill by click or Enter and returns a fault message if the heading lands behind the track.
+ *
+ * @param page - The exhibition page.
+ * @param href - The pill's `#id` fragment.
+ * @param via - Whether to trigger the pill by `'click'` or `'enter'`.
+ * @returns A fault string when `headingTop < navBottom`, or `null` when clear.
+ */
+async function pillClearanceFault(
+  page: Page,
+  href: string,
+  via: 'click' | 'enter',
+): Promise<string | null> {
+  const pill = page.locator(`.exhibition-pills a[href="${href}"]`)
+  await pill.evaluate((element) => {
+    element.scrollIntoView({ inline: 'center', block: 'nearest' })
+  })
+  // Trigger by Enter from keyboard focus or by a pointer click
+  if (via === 'enter') {
+    await pill.focus()
+    await page.keyboard.press('Enter')
+  } else {
+    await pill.click()
+  }
+  await expect.poll(() => new URL(page.url()).hash).toBe(href)
+  await waitForScrollSettle(page)
+  const measured = await exhibitionHeadingClearance(page, href.slice(1))
+  // A heading top above the sticky track's bottom is covered by the track
+  if (measured.headingTop < measured.navBottom) {
+    return `${href} (${via}): heading.top ${String(measured.headingTop)} < nav.bottom ${String(measured.navBottom)}`
+  }
+  return null
+}
+
+// Each sticky-track viewport and exhibition gets its own fast test
+for (const viewport of STICKY_TRACK_VIEWPORTS) {
+  // Check each of the three exhibitions individually so smooth scroll stays well under timeout
+  for (const [name, address] of CLEARANCE_EXHIBITIONS) {
+    // protects=every section-track pill on the three exhibitions lands its target h2 clear below the sticky .exhibition-pills (#1135, v1-dr-1250); fails_when=.exhibition-article > h2 has scroll-margin-top: 0px and lands behind the sticky track; no_claim=narrow viewports below 640px where the track is static
+    test(`${name}: every section-track pill lands its heading clear below the sticky track at ${String(viewport.width)}x${String(viewport.height)} (#1135)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize(viewport)
+      await page.goto(address)
+      const hrefs = await page
+        .locator('.exhibition-pills a.pill')
+        .evaluateAll((links) =>
+          links.map((link) => link.getAttribute('href') ?? ''),
+        )
+      const faults: string[] = []
+
+      // Act
+      // Click every pill in the track (article headings, In the Atlas, and Read)
+      for (const href of hrefs) {
+        const fault = await pillClearanceFault(page, href, 'click')
+        // Record any heading that landed behind the sticky track
+        if (fault !== null) {
+          faults.push(fault)
+        }
+      }
+      // Also verify Enter on the first article pill from the top of the page
+      const firstHref = hrefs[0] ?? ''
+      await page.evaluate(() => {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      })
+      const enterFault = await pillClearanceFault(page, firstHref, 'enter')
+      // Record if Enter landed the first article heading behind the sticky track
+      if (enterFault !== null) {
+        faults.push(enterFault)
+      }
+
+      // Assert
+      expect(
+        hrefs.filter((href) => href === '#in-the-atlas' || href === '#read'),
+      ).toEqual(['#in-the-atlas', '#read'])
+      expect(faults).toEqual([])
+    })
+  }
+}

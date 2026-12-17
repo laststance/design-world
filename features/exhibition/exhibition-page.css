@@ -405,6 +405,8 @@
 
 [data-exhibition-page] .exhibition-article > h2 {
   margin-top: var(--space-64);
+  /* Matches `entry-page.css` ("In the Atlas" and "Read"): with `:root`'s 72px scroll-padding-top, lands clear below the sticky `.exhibition-pills`. */
+  scroll-margin-top: 96px;
 }
 
 /* A piece: the stage where it runs, then its number, its title and the sentence that asks the reader to try it. */
