@@ -866,3 +866,73 @@ for (const address of [
     expect(stops).toEqual([])
   })
 }
+
+/**
+ * Measures horizontal overflow of `.pic.log.mini` and whether each `.whole` path stays inside its inner right edge.
+ *
+ * @param page - The job log specimen page.
+ * @returns The box overflow in px and each path's text and clipping amount in px.
+ * @throws When `.pic.log.mini` is missing from the page.
+ */
+async function measureJobLogMini(page: Page): Promise<{
+  readonly overflowPx: number
+  readonly paths: readonly {
+    readonly text: string
+    readonly clippedPx: number
+  }[]
+}> {
+  return page.evaluate(async () => {
+    await document.fonts.ready
+    const mini = document.querySelector('.pic.log.mini')
+    // A missing key picture cannot be measured
+    if (mini === null) {
+      throw new Error('Missing .pic.log.mini on job log specimen.')
+    }
+    const borderRight = parseFloat(getComputedStyle(mini).borderRightWidth) || 0
+    const innerRight = mini.getBoundingClientRect().right - borderRight
+    const paths = [...mini.querySelectorAll('.whole')].map((span) => {
+      const range = document.createRange()
+      range.selectNodeContents(span)
+      const textRight = range.getBoundingClientRect().right
+      return {
+        text: span.textContent?.trim() ?? '',
+        clippedPx: Math.max(0, Math.ceil(textRight - innerRight)),
+      }
+    })
+    return {
+      overflowPx: mini.scrollWidth - mini.clientWidth,
+      paths,
+    }
+  })
+}
+
+// Phone stage (342px) and phone (390px) with touch must hold both test paths whole inside .pic.log.mini (#1137, v1-vl-1300)
+for (const width of [342, 390]) {
+  // protects=.pic.log.mini never clips the trailing digit of checks/slots.spec.ts:22:3 or :41:3 on a phone (#1137, v1-vl-1300); fails_when=.pic.log.mini has scrollWidth > clientWidth or textRight > boxRight; no_claim=the live .steps .log above, which found-review-fc.spec.ts reads
+  test(`the job log Line selected key picture fits both test paths without horizontal clipping at ${String(width)} px with touch (#1137)`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const context = await browser.newContext({
+      viewport: { width, height: 844 },
+      hasTouch: true,
+    })
+    const page = await context.newPage()
+    // Ensure context closes even if an assertion fails
+    try {
+      await openSpecimen(page, '/specimens/code-block--job-log-with-digest')
+
+      // Act
+      const measured = await measureJobLogMini(page)
+
+      // Assert
+      expect(measured.overflowPx).toBeLessThanOrEqual(0)
+      expect(measured.paths).toEqual([
+        { text: 'checks/slots.spec.ts:22:3', clippedPx: 0 },
+        { text: 'checks/slots.spec.ts:41:3', clippedPx: 0 },
+      ])
+    } finally {
+      await context.close()
+    }
+  })
+}

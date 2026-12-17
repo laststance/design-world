@@ -625,6 +625,18 @@
     .sp .tx {
       padding-right: 12px;
     }
+    /* Inside .cell (16px padding) at 342px, .pic.log.mini is 258px wide and non-interactive (aria-hidden): tighten its
+       gutter and line padding so `checks/slots.spec.ts:22:3` and `:41:3` stand whole without clipping. */
+    .sp .pic.log.mini .lines li {
+      grid-template-columns: 2.75rem minmax(0, 1fr);
+    }
+    .sp .pic.log.mini .ln {
+      min-width: 0;
+      padding: 0 6px 0 4px;
+    }
+    .sp .pic.log.mini .tx {
+      padding: 8px 8px 8px 4px;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .head {

@@ -1503,3 +1503,161 @@ test('exhibition tiles wrap meta segments cleanly without a trailing dot, balanc
   expect(phoneTitleSizes).toEqual(['17px'])
   expect(keepLookingCoverage).toBeGreaterThan(0.95)
 })
+
+/** The viewports from 640px wide where `.exhibition-pills` sticks under the top bar (`#1135`). */
+const STICKY_TRACK_VIEWPORTS = [
+  { width: 768, height: 700 },
+  { width: 1280, height: 720 },
+] as const
+
+/**
+ * Reads where a target heading stands relative to `.exhibition-pills` and the viewport after a jump.
+ *
+ * @param page - The exhibition page.
+ * @param id - The target heading's `id`.
+ * @returns The heading top/bottom, track bottom, and viewport height in CSS pixels.
+ * @throws When the track or heading is missing from the page.
+ */
+async function exhibitionHeadingClearance(
+  page: Page,
+  id: string,
+): Promise<{
+  readonly headingTop: number
+  readonly headingBottom: number
+  readonly navBottom: number
+  readonly viewportHeight: number
+}> {
+  return page.evaluate((targetId) => {
+    const nav = document.querySelector('.exhibition-pills')
+    const heading = document.getElementById(targetId)
+    // A missing track or target heading cannot be measured
+    if (nav === null || heading === null) {
+      throw new Error(`Missing .exhibition-pills or #${targetId}`)
+    }
+    const navRect = nav.getBoundingClientRect()
+    const headingRect = heading.getBoundingClientRect()
+    return {
+      headingTop: Math.round(headingRect.top),
+      headingBottom: Math.round(headingRect.bottom),
+      navBottom: Math.round(navRect.bottom),
+      viewportHeight: window.innerHeight,
+    }
+  }, id)
+}
+
+/** The three exhibitions checked for section-track heading clearance (`#1135`). */
+const CLEARANCE_EXHIBITIONS = [
+  ['Five ways to wait', WAITING],
+  ['Liquid Glass', GLASS],
+  ['Easing', EASING],
+] as const
+
+/**
+ * Waits two animation frames so layout and sticky positioning reflect a hash jump.
+ *
+ * @param page - The page.
+ */
+async function waitTwoFrames(page: Page): Promise<void> {
+  await page.evaluate(
+    async () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      }),
+  )
+}
+
+/**
+ * Triggers one section-track pill by click or Enter and returns a fault message if the heading lands behind the track.
+ *
+ * @param page - The exhibition page.
+ * @param href - The pill's `#id` fragment.
+ * @param via - Whether to trigger the pill by `'click'` or `'enter'`.
+ * @returns A fault string when `headingTop < navBottom` or outside the viewport, or `null` when clear.
+ */
+async function pillClearanceFault(
+  page: Page,
+  href: string,
+  via: 'click' | 'enter',
+): Promise<string | null> {
+  const pill = page.locator(`.exhibition-pills a[href="${href}"]`)
+  await pill.evaluate((element) => {
+    element.scrollIntoView({ inline: 'center', block: 'nearest' })
+  })
+  // Trigger by Enter from keyboard focus or by a pointer click
+  if (via === 'enter') {
+    await pill.focus()
+    await page.keyboard.press('Enter')
+  } else {
+    await pill.click()
+  }
+  await expect.poll(() => new URL(page.url()).hash).toBe(href)
+  await waitTwoFrames(page)
+  const measured = await exhibitionHeadingClearance(page, href.slice(1))
+  const isClearAndInView =
+    measured.headingTop >= measured.navBottom &&
+    measured.headingBottom <= measured.viewportHeight
+  // A heading above the sticky track's bottom or past the viewport's bottom failed to land in view
+  if (!isClearAndInView) {
+    return `${href} (${via}): heading ${String(measured.headingTop)}..${String(measured.headingBottom)}, nav.bottom ${String(measured.navBottom)}, viewport ${String(measured.viewportHeight)}`
+  }
+  return null
+}
+
+// Each sticky-track viewport and exhibition gets its own fast test
+for (const viewport of STICKY_TRACK_VIEWPORTS) {
+  // Check each of the three exhibitions individually
+  for (const [name, address] of CLEARANCE_EXHIBITIONS) {
+    // protects=every section-track pill on the three exhibitions lands its target h2 clear below the sticky .exhibition-pills and inside the viewport (#1135, v1-dr-1250); fails_when=.exhibition-article > h2 has scroll-margin-top: 0px and lands behind the sticky track, fails to scroll into view, or article pills disappear; no_claim=narrow viewports below 640px where the track is static
+    test(`${name}: every section-track pill lands its heading clear below the sticky track at ${String(viewport.width)}x${String(viewport.height)} (#1135)`, async ({
+      page,
+    }) => {
+      // Arrange
+      // Instant scroll (`scroll-behavior: auto`) isolates scroll-margin-top clearance from smooth-scroll compositor timing
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.setViewportSize(viewport)
+      await page.goto(address)
+      const hrefs = await page
+        .locator('.exhibition-pills a.pill')
+        .evaluateAll((links) =>
+          links.map((link) => link.getAttribute('href') ?? ''),
+        )
+      const articleHrefs = await page
+        .locator('.exhibition-article > h2[id]')
+        .evaluateAll((headings) => headings.map((heading) => `#${heading.id}`))
+      const faults: string[] = []
+
+      // Act
+      // Click every pill in the track (article headings, In the Atlas, and Read)
+      for (const href of hrefs) {
+        const fault = await pillClearanceFault(page, href, 'click')
+        // Record any heading that landed behind the sticky track or outside the viewport
+        if (fault !== null) {
+          faults.push(fault)
+        }
+      }
+      // Also verify Enter on the first article pill from the top of the page
+      const firstArticleHref = articleHrefs[0] ?? ''
+      await page.evaluate(() => {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      })
+      const enterFault = await pillClearanceFault(
+        page,
+        firstArticleHref,
+        'enter',
+      )
+      // Record if Enter landed the first article heading behind the sticky track or outside the viewport
+      if (enterFault !== null) {
+        faults.push(enterFault)
+      }
+
+      // Assert
+      expect(articleHrefs.length).toBeGreaterThanOrEqual(4)
+      expect(hrefs).toEqual([...articleHrefs, '#in-the-atlas', '#read'])
+      expect(faults).toEqual([])
+    })
+  }
+}

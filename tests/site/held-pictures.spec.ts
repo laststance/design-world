@@ -184,7 +184,7 @@ test.describe('the Tab walk of each page stops only on controls that act, never 
     expect(stops).toEqual(['Time tracker', 'Time tracker', 'Time tracker'])
   })
 
-  test('the comment thread walks the resting comment and the two folds, and no picture of a thread, a failure or a reply box (#1024)', async ({
+  test('the comment thread walks the resting comment and the live fold, and no picture of a thread, a failure, a held-open fold or a reply box (#1024, #1136)', async ({
     page,
   }) => {
     // Arrange
@@ -194,13 +194,7 @@ test.describe('the Tab walk of each page stops only on controls that act, never 
     const stops = await tabWalk(page)
 
     // Assert
-    expect(stops).toEqual([
-      'Reply',
-      'Edit',
-      'Delete',
-      'Show 4 replies',
-      'Hide 2 replies',
-    ])
+    expect(stops).toEqual(['Reply', 'Edit', 'Delete', 'Show 4 replies'])
   })
 
   test('the star rating walks one stop for each live row, and none in the rows that hold the hover preview and the focus on (#1085)', async ({
