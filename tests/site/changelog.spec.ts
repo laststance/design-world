@@ -1,16 +1,22 @@
 import { expect, test } from '@playwright/test'
 import { createJiti } from 'jiti'
 
-import type {
-  Changelog,
-  ChangelogVersion,
-  REVIEWS,
-} from '../../lib/changelog.ts'
+import type { Changelog, ChangelogVersion } from '../../lib/changelog.ts'
+
+/** The four reviews every version row shows, hard-coded so a missing review in `lib/changelog.ts` fails this spec. */
+const FOUR_REVIEWS = [
+  { id: 'design-review', label: '/design-review' },
+  { id: 'visual-lint', label: '/visual-lint' },
+  { id: 'web-designer', label: 'web-designer agent' },
+  {
+    id: 'make-interfaces-feel-better',
+    label: '/make-interfaces-feel-better',
+  },
+] as const
 
 /** The slice of `lib/changelog.ts` this spec reads at runtime through jiti. */
 interface ChangelogModule {
   readonly readChangelog: () => Changelog
-  readonly REVIEWS: typeof REVIEWS
 }
 
 /** Loader that lets Playwright's Node process import `lib/changelog.ts`, whose catalog error import reaches `blume`'s `.ts` files under `node_modules`. */
@@ -22,7 +28,7 @@ let loadedChangelogModule: Promise<ChangelogModule> | undefined
 /**
  * Loads `lib/changelog.ts` through jiti once per worker.
  *
- * @returns The changelog reader and {@link REVIEWS} list from `lib/changelog.ts`.
+ * @returns The changelog reader from `lib/changelog.ts`.
  */
 async function changelogModule(): Promise<ChangelogModule> {
   loadedChangelogModule ??= jiti.import<ChangelogModule>(
@@ -60,19 +66,16 @@ function dayLabel(date: string): string {
 /**
  * Reads the newest numbered version from `CHANGELOG.md` so the spec holds any version record without editing tests.
  *
- * @returns The newest version entry in `CHANGELOG.md` and the ordered review list.
+ * @returns The newest version entry in `CHANGELOG.md`.
  */
-async function newestVersion(): Promise<{
-  readonly newest: ChangelogVersion
-  readonly reviews: typeof REVIEWS
-}> {
-  const { readChangelog, REVIEWS: reviewList } = await changelogModule()
+async function newestVersion(): Promise<ChangelogVersion> {
+  const { readChangelog } = await changelogModule()
   const [newest] = readChangelog().versions
   // A released changelog always lists a version above Baseline
   if (newest === undefined || newest.label === 'Baseline') {
     throw new Error('CHANGELOG.md lists no version above Baseline.')
   }
-  return { newest, reviews: reviewList }
+  return newest
 }
 
 /**
@@ -104,7 +107,7 @@ test('the Changelog page shows the newest version from CHANGELOG.md with its cou
   page,
 }) => {
   // Arrange
-  const { newest, reviews: reviewList } = await newestVersion()
+  const newest = await newestVersion()
   const addedCount = newest.added.reduce(
     (total, { names }) => total + names.length,
     0,
@@ -114,7 +117,7 @@ test('the Changelog page shows the newest version from CHANGELOG.md with its cou
     `${newest.liveAreaCount} of ${newest.areaCount} areas`,
     `${plural(addedCount, 'name', 'names')} added`,
   ].join(' · ')
-  const expectedReviews = reviewList.map(
+  const expectedReviews = FOUR_REVIEWS.map(
     ({ id, label }) => `${label} ${newest.findings[id]}`,
   )
   await page.goto('/changelog')
@@ -327,7 +330,7 @@ test('the changelog gives agents its Markdown copy with the newest version, the 
   request,
 }) => {
   // Arrange
-  const { newest, reviews } = await newestVersion()
+  const newest = await newestVersion()
   const markdownPath = '/changelog.md'
   const heading = `## ${newest.label} (${newest.date})`
 
@@ -349,7 +352,7 @@ test('the changelog gives agents its Markdown copy with the newest version, the 
     `[Commit ${newest.commit}](https://github.com/laststance/design-world/commit/${newest.commit})`,
   )
   // Every review count of the newest version stands in its own Markdown section
-  for (const { id, label } of reviews) {
+  for (const { id, label } of FOUR_REVIEWS) {
     expect(newestSection).toContain(`- ${label}: ${newest.findings[id]}\n`)
   }
   expect(markdown).toContain('## Baseline (2026-12-03)')
