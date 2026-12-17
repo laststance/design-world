@@ -1,7 +1,7 @@
 - main:
   - heading "Review your order" [level=1]
-  - region "Wrenfield shop, order of 3 items":
-    - heading "Wrenfield shop, order of 3 items" [level=2]
+  - region "Vetchquoll shop, order of 3 items":
+    - heading "Vetchquoll shop, order of 3 items" [level=2]
     - list:
       - listitem: Linen apron $24.00
       - listitem: Clay mug, set of two $18.00

@@ -267,21 +267,21 @@ export function cueWordsOf(state: TakeoverState): CueWords {
   switch (state.mode) {
     case 'taken':
       return {
-        banner: 'You are in control. Brindle waits for you.',
+        banner: 'You are in control. Tarnquoll waits for you.',
         chip: 'You are in control',
         tone: 'taken',
         isAgentWorking: false,
       }
     case 'stopped':
       return {
-        banner: 'Brindle was stopped. Nothing else will run.',
+        banner: 'Tarnquoll was stopped. Nothing else will run.',
         chip: 'Stopped',
         tone: 'stopped',
         isAgentWorking: false,
       }
     case 'finished':
       return {
-        banner: 'Brindle finished. You are in control.',
+        banner: 'Tarnquoll finished. You are in control.',
         chip: 'Finished',
         tone: 'finished',
         isAgentWorking: false,
@@ -290,7 +290,7 @@ export function cueWordsOf(state: TakeoverState): CueWords {
       // A held job says so in the bar and the strip, and still offers the take-over
       if (state.isHeld) {
         return {
-          banner: 'Brindle is paused. Resume it or take control.',
+          banner: 'Tarnquoll is paused. Resume it or take control.',
           chip: `Paused: ${step}`,
           tone: 'held',
           isAgentWorking: true,
@@ -300,14 +300,14 @@ export function cueWordsOf(state: TakeoverState): CueWords {
       // frame, and never says it is working while it stands still (#985, v1-wd-405)
       if (!state.isPlaying) {
         return {
-          banner: 'Brindle is ready to start. Press Play, or take control.',
+          banner: 'Tarnquoll is ready to start. Press Play, or take control.',
           chip: 'Ready to start',
           tone: 'held',
           isAgentWorking: true,
         }
       }
       return {
-        banner: 'Brindle is working in this window.',
+        banner: 'Tarnquoll is working in this window.',
         chip: step,
         tone: 'agent',
         isAgentWorking: true,

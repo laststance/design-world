@@ -55,7 +55,7 @@ const PROVIDERS: readonly {
   readonly id: ProviderId
   readonly label: string
 }[] = [
-  { id: 'quillon', label: 'Continue with Quillon' },
+  { id: 'chertwhorl', label: 'Continue with Chertwhorl' },
   { id: 'sso', label: 'Continue with single sign-on' },
 ]
 

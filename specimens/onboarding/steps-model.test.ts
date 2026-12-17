@@ -201,7 +201,7 @@ test('Restart after Skip returns to step 1 with only the first segment filled', 
   expect(restarted.stepIndex).toBe(0)
   expect(isSegmentReached(restarted, 1)).toBe(false)
   expect(restarted.message).toBe(
-    'Started again at Step 1 of 4: Welcome to Quillmark.',
+    'Started again at Step 1 of 4: Welcome to Madderwren.',
   )
 })
 

@@ -62,7 +62,7 @@ export default function Choices(): ReactElement {
         lead="Tab into a list, then use the arrow keys, Home, End or a letter. Nothing is saved: the line under the lists says what changed."
         states={NAMED_STATES}
         statesIntro={STATES_INTRO}
-        title="Settings: Fernlight"
+        title="Settings: Plinthwren"
       >
         <div className={LISTS_ROW_CLASS}>
           <section>

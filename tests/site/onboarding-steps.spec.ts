@@ -262,7 +262,7 @@ test.describe('on a laptop with a mouse and a keyboard', () => {
 
     // Assert
     await expect(
-      page.getByRole('heading', { name: 'Welcome to Quillmark' }),
+      page.getByRole('heading', { name: 'Welcome to Madderwren' }),
     ).toBeFocused()
     expect(reading.lowest).toBe(1)
     expect(reading.withoutCard).toBe(0)
@@ -287,7 +287,7 @@ test.describe('on a laptop with a mouse and a keyboard', () => {
 
     // Assert
     await expect(
-      page.getByRole('heading', { name: 'Welcome to Quillmark' }),
+      page.getByRole('heading', { name: 'Welcome to Madderwren' }),
     ).toBeFocused()
     expect(reading.lowest).toBe(1)
     expect(reading.withoutCard).toBe(0)
@@ -310,7 +310,7 @@ test.describe('on a laptop with a mouse and a keyboard', () => {
 
     // Assert
     await expect(
-      page.getByRole('heading', { name: 'Welcome to Quillmark' }),
+      page.getByRole('heading', { name: 'Welcome to Madderwren' }),
     ).toBeFocused()
     expect(reading.lowest).toBe(1)
     expect(reading.withoutCard).toBe(0)
@@ -336,7 +336,7 @@ test.describe('on a laptop with a mouse and a keyboard', () => {
 
     // Assert
     await expect(
-      page.getByRole('heading', { name: 'Welcome to Quillmark' }),
+      page.getByRole('heading', { name: 'Welcome to Madderwren' }),
     ).toBeFocused()
     expect(reading.lowest).toBe(1)
     expect(reading.withoutCard).toBe(0)
@@ -556,7 +556,7 @@ test.describe('on a phone with a finger', () => {
 
     // Assert
     await expect(
-      page.getByRole('heading', { name: 'Welcome to Quillmark' }),
+      page.getByRole('heading', { name: 'Welcome to Madderwren' }),
     ).toBeFocused()
     expect(await focusCountOf(counter)).toBe(2)
     expect(reading.lowest).toBe(1)

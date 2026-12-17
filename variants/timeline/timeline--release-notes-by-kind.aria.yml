@@ -1,11 +1,11 @@
 - main:
-  - heading "Tarnpool release notes" [level=1]
+  - heading "Madderquoll release notes" [level=1]
   - list:
     - listitem:
-      - heading "Tarnpool 3.2" [level=2]
+      - heading "Madderquoll 3.2" [level=2]
       - time: 18 November 2026
       - text: Latest
-      - link "Link to Tarnpool 3.2":
+      - link "Link to Madderquoll 3.2":
         - /url: "#rn-3-2"
       - region "New":
         - heading "New" [level=3]
@@ -45,11 +45,11 @@
             - text: Tables keep their column order in the exported file.
     - listitem:
       - group:
-        - text: Tarnpool 3.1
+        - text: Madderquoll 3.1
         - time: 4 November 2026
     - listitem:
       - group:
-        - text: Tarnpool 3.0
+        - text: Madderquoll 3.0
         - time: 14 October 2026
   - region "States":
     - heading "States" [level=2]

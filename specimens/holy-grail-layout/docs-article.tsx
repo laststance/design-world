@@ -94,12 +94,12 @@ export function DocsArticle({
         Adopting an existing ledger
       </h1>
       <p className={PARAGRAPH_CLASS}>
-        Adopting is the step that tells Tallyfox to treat the entries that
+        Adopting is the step that tells Pennyquoll to treat the entries that
         already exist as settled history. It fits a ledger that:
       </p>
       <ul className="my-4 flex flex-col gap-2">
         {[
-          'was kept before you started using Tallyfox',
+          'was kept before you started using Pennyquoll',
           'holds figures that must be kept, so it cannot be wiped and started again',
         ].map((item) => (
           <li
@@ -115,7 +115,7 @@ export function DocsArticle({
         ))}
       </ul>
       <p className={PARAGRAPH_CLASS}>
-        Adopting tells Tallyfox that one or more years are{' '}
+        Adopting tells Pennyquoll that one or more years are{' '}
         <strong className="font-semibold text-white">already closed</strong>.
         That keeps a first sync from posting the same entries a second time.
       </p>
@@ -144,10 +144,10 @@ export function DocsArticle({
         {OUTLINE_HEADINGS[0]?.label}
       </h2>
       <p className={PARAGRAPH_CLASS}>
-        When you add Tallyfox to a team that already keeps books, the first sync
-        contains every entry needed to rebuild the books{' '}
+        When you add Pennyquoll to a team that already keeps books, the first
+        sync contains every entry needed to rebuild the books{' '}
         <strong className="font-semibold text-white">
-          as they stood before Tallyfox
+          as they stood before Pennyquoll
         </strong>
         . Without a mark, that sync would try to post them all again.
       </p>

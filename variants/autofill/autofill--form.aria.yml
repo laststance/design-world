@@ -35,7 +35,7 @@
     - option "Choose a country" [selected]
     - option "Aldermere"
     - option "Valdrenn"
-    - option "Quillon Isles"
+    - option "Chertwhorl Isles"
   - button "Save details"
   - region "States":
     - heading "States" [level=2]

@@ -1,11 +1,11 @@
 - main:
   - heading "Rest" [level=2]
   - paragraph: "Each section is a heading with an arrow. Press a heading, or Tab to it and press Enter or Space: it opens or closes and no other section changes, so the heading stays under the pointer."
-  - group "Fernbook settings, collapsible sections":
+  - group "Sedgewhorl settings, collapsible sections":
     - text: Settings
     - group:
-      - text: Application Open at login Start Fernbook when you sign in.
-      - switch "Open at login Start Fernbook when you sign in."
+      - text: Application Open at login Start Sedgewhorl when you sign in.
+      - switch "Open at login Start Sedgewhorl when you sign in."
       - text: Show in menu bar Keep a small icon in the menu bar.
       - switch "Show in menu bar Keep a small icon in the menu bar." [checked]
       - text: Hide Dock icon Run without an icon in the Dock.
@@ -56,13 +56,13 @@
   - heading "Saving" [level=2]
   - paragraph: A change that takes a moment shows the work and keeps the switch still until it ends.
   - group "Saving":
-    - text: Open at login Start Fernbook when you sign in. Saving…
-    - switch "Open at login Start Fernbook when you sign in. Saving…" [checked] [disabled]
+    - text: Open at login Start Sedgewhorl when you sign in. Saving…
+    - switch "Open at login Start Sedgewhorl when you sign in. Saving…" [checked] [disabled]
   - heading "Error" [level=2]
   - paragraph: A change that did not stick says so next to the setting and offers one way to try again.
   - group "Error":
-    - text: Open at login Start Fernbook when you sign in.
-    - switch "Open at login Start Fernbook when you sign in."
+    - text: Open at login Start Sedgewhorl when you sign in.
+    - switch "Open at login Start Sedgewhorl when you sign in."
     - paragraph: Could not save. The change was not kept.
     - button "Try again"
   - heading "Long label" [level=2]

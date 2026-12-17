@@ -645,7 +645,7 @@ test('Shift and F10 on an icon open the shortcuts with the first shortcut focuse
   // Arrange
   await page.setViewportSize(LAPTOP)
   await openSpecimen(page, '/specimens/app-shortcut--home-screen?state=closed')
-  await page.getByRole('button', { name: /^Fernnote/ }).focus()
+  await page.getByRole('button', { name: /^Sorrelnib/ }).focus()
 
   // Act
   await page.keyboard.press('Shift+F10')

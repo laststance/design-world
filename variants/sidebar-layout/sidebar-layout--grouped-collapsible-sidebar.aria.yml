@@ -1,5 +1,5 @@
 - navigation "Workspace":
-  - button "Brindle Labs Team plan"
+  - button "Tarnquoll Labs Team plan"
   - paragraph: Platform
   - list "Platform":
     - listitem:

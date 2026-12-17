@@ -50,18 +50,6 @@ const ALLOWED_SPELLINGS: readonly AllowedSpelling[] = [
     reason: 'The title of the W3C specification of the gamut map.',
   },
   {
-    scope: 'specimens/confirmation-dialog/',
-    phrase: 'Harbor',
-    reason:
-      'Harbor Notes is the name of the made-up project that the dialogs delete, transfer and clean, in every sentence and in the slug a reader types to confirm it.',
-  },
-  {
-    scope: 'specimens/confirmation-dialog/',
-    phrase: 'harbor',
-    reason:
-      'The first letters of the slug (`harbor-notes`) that a reader types to confirm the deletion, shown typed into a sample.',
-  },
-  {
     scope: 'specimens/flexbox-layout/',
     phrase: 'Center',
     reason:

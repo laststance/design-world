@@ -8,7 +8,7 @@ export interface ChoiceOption extends ListboxOption {
   readonly detail?: string
 }
 
-/** The reminder sounds of the made-up app Fernlight, in order. One of them is not downloaded, so it cannot be chosen. */
+/** The reminder sounds of the made-up app Plinthwren, in order. One of them is not downloaded, so it cannot be chosen. */
 export const SOUND_OPTIONS: readonly ChoiceOption[] = [
   { id: 'chime', label: 'Chime' },
   { id: 'dewdrop', label: 'Dewdrop' },
@@ -20,7 +20,7 @@ export const SOUND_OPTIONS: readonly ChoiceOption[] = [
   { id: 'marimba', label: 'Marimba' },
 ]
 
-/** The kinds of notice Fernlight can send, in two groups. Security alerts are always on, so that option is off to change. */
+/** The kinds of notice Plinthwren can send, in two groups. Security alerts are always on, so that option is off to change. */
 export const TOPIC_OPTIONS: readonly ChoiceOption[] = [
   { id: 'mentions', label: 'Mentions', group: 'Activity' },
   { id: 'replies', label: 'Replies', group: 'Activity' },

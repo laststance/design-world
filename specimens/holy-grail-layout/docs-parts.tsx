@@ -64,10 +64,10 @@ export function DocsHeader({
           aria-hidden="true"
           className="grid size-8 place-items-center rounded-lg bg-teal-300 text-sm font-bold text-slate-950"
         >
-          T
+          P
         </span>
         <span className="text-base font-semibold text-white">
-          Tallyfox <span className="font-normal text-slate-400">docs</span>
+          Pennyquoll <span className="font-normal text-slate-400">docs</span>
         </span>
         <nav
           aria-label="Sections"

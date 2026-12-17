@@ -58,7 +58,7 @@ interface PaymentSheetProps {
  *
  * @example
  * ```ts
- * statusOf({ ...initialCheckoutState(), phase: 'paying', paidWith: 'Marlow Pay' }) // => 'Paying £5.00 with Marlow Pay.'
+ * statusOf({ ...initialCheckoutState(), phase: 'paying', paidWith: 'Ploverpip Pay' }) // => 'Paying £5.00 with Ploverpip Pay.'
  * ```
  */
 function statusOf(state: CheckoutState): string {
@@ -140,7 +140,7 @@ export function PaymentSheet({
     <>
       <div className={CHECKOUT_HEAD_CLASS}>
         <span aria-hidden="true" className={CHECKOUT_AVATAR_CLASS}>
-          TW
+          CW
         </span>
         <Dialog.Close
           aria-label="Close"
@@ -160,7 +160,7 @@ export function PaymentSheet({
           </svg>
         </Dialog.Close>
         <Dialog.Title className="mt-2 text-xl font-semibold">
-          Support Thistle Works
+          Support Chertwhorl Works
         </Dialog.Title>
         <Dialog.Description className="text-sm text-neutral-700">
           You will be charged {AMOUNT_TEXT}.

@@ -57,17 +57,17 @@ test('the footer button swaps the heading and its own words and nothing else, so
   })
 
   // Assert
-  expect(before).toBe('Sign in to Brindlewick')
+  expect(before).toBe('Sign in to Speltquoll')
   expect(container.querySelector('h1')?.textContent).toBe('Create your account')
   expect(cardButton('Sign in').textContent).toBe('Sign in')
-  expect(cardButton('Continue with Quillon').textContent).toBe(
-    'Continue with Quillon',
+  expect(cardButton('Continue with Chertwhorl').textContent).toBe(
+    'Continue with Chertwhorl',
   )
 })
 
 test('a press on the provider button keeps its words, marks it busy and says what is waited for', async () => {
   // Arrange
-  const button = cardButton('Continue with Quillon')
+  const button = cardButton('Continue with Chertwhorl')
 
   // Act
   await act(async () => {
@@ -75,18 +75,18 @@ test('a press on the provider button keeps its words, marks it busy and says wha
   })
 
   // Assert
-  expect(cardButton('Continue with Quillon').getAttribute('aria-busy')).toBe(
+  expect(cardButton('Continue with Chertwhorl').getAttribute('aria-busy')).toBe(
     'true',
   )
   expect(container.querySelector('[role="status"]')?.textContent).toBe(
-    'Waiting for Quillon…',
+    'Waiting for Chertwhorl…',
   )
 })
 
 test('the footer button takes no press while the hand-off is on its way', async () => {
   // Arrange
   await act(async () => {
-    cardButton('Continue with Quillon').click()
+    cardButton('Continue with Chertwhorl').click()
   })
 
   // Act
@@ -96,14 +96,14 @@ test('the footer button takes no press while the hand-off is on its way', async 
 
   // Assert
   expect(container.querySelector('h1')?.textContent).toBe(
-    'Sign in to Brindlewick',
+    'Sign in to Speltquoll',
   )
 })
 
 test('when the provider agrees the line says who confirmed the person', async () => {
   // Arrange
   await act(async () => {
-    cardButton('Continue with Quillon').click()
+    cardButton('Continue with Chertwhorl').click()
   })
 
   // Act
@@ -113,6 +113,6 @@ test('when the provider agrees the line says who confirmed the person', async ()
 
   // Assert
   expect(container.querySelector('[role="status"]')?.textContent).toBe(
-    'Quillon confirmed who you are. A real page opens your account here.',
+    'Chertwhorl confirmed who you are. A real page opens your account here.',
   )
 })

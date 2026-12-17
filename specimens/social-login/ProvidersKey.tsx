@@ -70,7 +70,7 @@ const NAMED_STATES: readonly NamedState[] = [
         <span
           className={`${PINNED_PROVIDER_SHAPE_CLASS} ${PINNED_DARK_PROVIDER_CLASS.rest}`}
         >
-          Continue with Quillon
+          Continue with Chertwhorl
         </span>
         <div className={DIVIDER_CLASS}>
           <span className={DIVIDER_RULE_CLASS} />
@@ -117,7 +117,7 @@ const NAMED_STATES: readonly NamedState[] = [
         refusalLine={SAMPLE_DARK_REFUSAL_CLASS}
         surface={SAMPLE_DIALOG_CLASS}
         look={PINNED_DARK_PROVIDER_CLASS.rest}
-        refusal="Quillon did not confirm who you are. Nothing was created."
+        refusal="Chertwhorl did not confirm who you are. Nothing was created."
       />
     ),
   },

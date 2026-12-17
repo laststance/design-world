@@ -54,7 +54,7 @@ export default function Steps(): ReactElement {
     <AppScreen>
       <div className="flex flex-col gap-5 px-4 py-5 md:px-6" ref={rootRef}>
         <header className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold text-neutral-50">Quillmark</h1>
+          <h1 className="text-xl font-semibold text-neutral-50">Madderwren</h1>
           <p data-specimen-intro className="text-sm text-neutral-300">
             A pretend notes app, with a first-run welcome. Nothing is saved or
             sent.

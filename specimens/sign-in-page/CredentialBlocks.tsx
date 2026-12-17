@@ -92,7 +92,7 @@ export default function CredentialBlocks(): ReactElement {
               strokeWidth="2"
             />
           </svg>
-          Alderfold Credit
+          Peatwhorl Credit
         </p>
         <h1 className={HEADING_CLASS}>Sign in to online banking</h1>
         <p className={LEAD_CLASS}>

@@ -113,7 +113,7 @@ test('the sheet starts open with the sum written under its title, before any but
   await drawSpecimen('open')
 
   // Assert
-  expect(sheet()?.textContent).toContain('Support Thistle Works')
+  expect(sheet()?.textContent).toContain('Support Chertwhorl Works')
   expect(sheet()?.textContent).toContain('You will be charged £5.00.')
 })
 
@@ -151,13 +151,13 @@ test('See more opens the other wallets that work here and says so again when it 
   await press(more)
   const whileOpen = {
     expanded: more.getAttribute('aria-expanded'),
-    hasOtherWallet: sheet()?.textContent.includes('Marlow Pay') ?? false,
+    hasOtherWallet: sheet()?.textContent.includes('Ploverpip Pay') ?? false,
   }
   await press(more)
 
   // Assert
   expect(whileOpen).toEqual({ expanded: 'true', hasOtherWallet: true })
-  expect(sheet()?.textContent).not.toContain('Marlow Pay')
+  expect(sheet()?.textContent).not.toContain('Ploverpip Pay')
 })
 
 test('Pay with an empty email shows the fault, ties it to the field and pays nothing', async () => {

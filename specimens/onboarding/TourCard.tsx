@@ -77,7 +77,7 @@ export function TourCard({ state, children }: TourCardProps): ReactElement {
   const isOpen = state.status === 'open'
   return (
     <section
-      aria-label={isOpen ? 'Welcome to Quillmark' : 'Welcome status'}
+      aria-label={isOpen ? 'Welcome to Madderwren' : 'Welcome status'}
       className={STEP_CARD_CLASS}
       data-tour-card=""
       data-tour-notice={isOpen ? undefined : state.status}

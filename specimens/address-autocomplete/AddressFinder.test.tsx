@@ -228,7 +228,7 @@ test('the Up Arrow from nothing highlights the last match', async () => {
 test('Enter on the highlighted match fills the four fields and shuts the list', async () => {
   // Arrange
   await drawSpecimen()
-  typeInto(finderInput(), '14 quillon')
+  typeInto(finderInput(), '14 chertwhorl')
   pressKey(finderInput(), 'ArrowDown')
 
   // Act
@@ -236,7 +236,7 @@ test('Enter on the highlighted match fills the four fields and shuts the list', 
 
   // Assert
   expect(fieldValues()).toEqual([
-    '14 Quillon Row',
+    '14 Chertwhorl Row',
     'Flat 3',
     'Marrowby',
     'QX7 4TB',

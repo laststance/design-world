@@ -1,6 +1,6 @@
-- dialog "Support Thistle Works":
+- dialog "Support Chertwhorl Works":
   - button "Close"
-  - heading "Support Thistle Works" [level=2]
+  - heading "Support Chertwhorl Works" [level=2]
   - paragraph: You will be charged £5.00.
   - button "Quillmere Wallet Card 0000 , pay £5.00"
   - button "See more"

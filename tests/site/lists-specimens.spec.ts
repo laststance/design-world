@@ -940,11 +940,11 @@ test.describe('the app shortcut, Home screen', () => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 720 })
     await openSpecimen(page, `${PAGES.appShortcut}${CLOSED}`)
-    const tidewatch = page.getByRole('button', { name: 'Tidewatch' })
-    const box = await tidewatch.boundingBox()
+    const curlewbox = page.getByRole('button', { name: 'Curlewbox' })
+    const box = await curlewbox.boundingBox()
 
     // Act
-    await tidewatch.click({ button: 'right' })
+    await curlewbox.click({ button: 'right' })
     const menu = page.getByRole('menu')
     await expect(menu).toBeVisible()
     const menuBox = await menu.boundingBox()
@@ -954,10 +954,10 @@ test.describe('the app shortcut, Home screen', () => {
     expect(menuBox?.x).toBeGreaterThanOrEqual((box?.x ?? 0) - 1)
     expect(menuBox?.y).toBeGreaterThanOrEqual((box?.y ?? 0) - 1)
     await expect(statusLine(page)).toContainText(
-      'Tidewatch opened straight on "Set an alert". Its start screen was skipped.',
+      'Curlewbox opened straight on "Set an alert". Its start screen was skipped.',
     )
     await expect(page.getByLabel('Screen now')).toContainText(
-      'Tidewatch: Set an alert',
+      'Curlewbox: Set an alert',
     )
     await page.getByRole('button', { name: 'Back to the home screen' }).click()
     await expect(page.getByLabel('Screen now')).toContainText('Home screen')
@@ -968,10 +968,10 @@ test.describe('the app shortcut, Home screen', () => {
   }) => {
     // Arrange
     await openSpecimen(page, `${PAGES.appShortcut}${CLOSED}`)
-    const fernnote = page.getByRole('button', { name: 'Fernnote' })
+    const sorrelnib = page.getByRole('button', { name: 'Sorrelnib' })
     await pressTabToControl(page)
-    await expect(fernnote).toBeFocused()
-    expect(await hasFocusOutline(fernnote)).toBe(true)
+    await expect(sorrelnib).toBeFocused()
+    expect(await hasFocusOutline(sorrelnib)).toBe(true)
 
     // Act
     await page.keyboard.press('Shift+F10')
@@ -980,12 +980,12 @@ test.describe('the app shortcut, Home screen', () => {
     await expect(page.getByRole('menuitem', { name: 'New note' })).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('menu')).toHaveCount(0)
-    await expect(fernnote).toBeFocused()
+    await expect(sorrelnib).toBeFocused()
     await page.keyboard.press('Enter')
 
     // Assert
     await expect(statusLine(page)).toContainText(
-      'Fernnote opened on its start screen.',
+      'Sorrelnib opened on its start screen.',
     )
     await expect(page.getByRole('menu')).toHaveCount(0)
   })

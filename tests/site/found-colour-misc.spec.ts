@@ -435,7 +435,7 @@ test('the payment sheet starts open with the wallet button first, and Escape clo
   // Arrange
   await page.setViewportSize({ width: 1280, height: 900 })
   await openSpecimen(page, CHECKOUT_PAGE)
-  const sheet = page.getByRole('dialog', { name: 'Support Thistle Works' })
+  const sheet = page.getByRole('dialog', { name: 'Support Chertwhorl Works' })
   await expect(sheet).toBeVisible()
 
   // Act
@@ -492,7 +492,7 @@ test('See more opens the other wallets, and one press on a wallet pays and ends 
   // Assert
   expect(expanded).toBe('true')
   await expect(
-    sheet.getByRole('button', { name: /^Marlow Pay/u }),
+    sheet.getByRole('button', { name: /^Ploverpip Pay/u }),
   ).toBeVisible()
   await expect(sheet.getByRole('status')).toHaveText(
     'Paying £5.00 with Quillmere Wallet.',

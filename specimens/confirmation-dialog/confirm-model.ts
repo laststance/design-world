@@ -51,9 +51,9 @@ const CASES_BY_ID: Readonly<Record<ConfirmCaseId, ConfirmCase>> = {
   transfer: {
     id: 'transfer',
     rowTitle: 'Transfer ownership',
-    rowText: 'Hand Harbor Notes to another member. You stay on as an admin.',
+    rowText: 'Hand Ploverpip Notes to another member. You stay on as an admin.',
     triggerLabel: 'Transfer ownership',
-    title: 'Transfer ownership of Harbor Notes?',
+    title: 'Transfer ownership of Ploverpip Notes?',
     description:
       'Alex Sample becomes the owner and you become an admin. Only the new owner can undo this.',
     confirmLabel: 'Transfer ownership',
@@ -63,7 +63,7 @@ const CASES_BY_ID: Readonly<Record<ConfirmCaseId, ConfirmCase>> = {
     tone: 'default',
     gate: { kind: 'none' },
     gateHint: '',
-    resultLine: 'Ownership of Harbor Notes moved to Alex Sample.',
+    resultLine: 'Ownership of Ploverpip Notes moved to Alex Sample.',
     cancelLine: 'Nothing changed: the transfer was cancelled.',
   },
   'remove-members': {
@@ -71,7 +71,7 @@ const CASES_BY_ID: Readonly<Record<ConfirmCaseId, ConfirmCase>> = {
     rowTitle: 'Remove all members',
     rowText: 'Everyone but you loses access to the project at once.',
     triggerLabel: 'Remove all members',
-    title: 'Remove 6 members from Harbor Notes?',
+    title: 'Remove 6 members from Ploverpip Notes?',
     description:
       'They lose access to its 48 notes now. You can invite them again, one by one, later.',
     confirmLabel: 'Remove 6 members',
@@ -81,15 +81,15 @@ const CASES_BY_ID: Readonly<Record<ConfirmCaseId, ConfirmCase>> = {
     tone: 'danger',
     gate: { kind: 'tick', label: 'I understand that 6 members lose access.' },
     gateHint: 'Remove 6 members stays off until the box is ticked.',
-    resultLine: 'All 6 members were removed from Harbor Notes.',
+    resultLine: 'All 6 members were removed from Ploverpip Notes.',
     cancelLine: 'Nothing changed: the 6 members still have access.',
   },
   delete: {
     id: 'delete',
     rowTitle: 'Delete this project',
-    rowText: 'Remove Harbor Notes and its 48 notes for good.',
+    rowText: 'Remove Ploverpip Notes and its 48 notes for good.',
     triggerLabel: 'Delete project',
-    title: 'Delete Harbor Notes?',
+    title: 'Delete Ploverpip Notes?',
     description:
       'This removes its 48 notes and the access of 6 members for good. Projects have no bin, so nothing can be brought back.',
     confirmLabel: 'Delete project',
@@ -97,10 +97,10 @@ const CASES_BY_ID: Readonly<Record<ConfirmCaseId, ConfirmCase>> = {
     workingLine: 'Deleting the project. This takes a moment.',
     cancelLabel: 'Keep project',
     tone: 'danger',
-    gate: { kind: 'type-name', name: 'harbor-notes' },
+    gate: { kind: 'type-name', name: 'ploverpip-notes' },
     gateHint: 'Delete project stays off until the name matches.',
-    resultLine: 'Harbor Notes was deleted.',
-    cancelLine: 'Nothing changed: Harbor Notes was kept.',
+    resultLine: 'Ploverpip Notes was deleted.',
+    cancelLine: 'Nothing changed: Ploverpip Notes was kept.',
   },
 }
 
@@ -201,8 +201,8 @@ export function caseIdOfTrigger(
  *
  * @example
  * ```ts
- * isGateMet(caseById('delete'), 'harbor-notes', false) // => true
- * isGateMet(caseById('delete'), 'harbor', false) // => false
+ * isGateMet(caseById('delete'), 'ploverpip-notes', false) // => true
+ * isGateMet(caseById('delete'), 'ploverpip', false) // => false
  * ```
  */
 export function isGateMet(
@@ -319,7 +319,7 @@ export function initialConfirmState(initialState: SpecimenState): ConfirmState {
  *
  * @example
  * ```ts
- * confirmReducer(initialConfirmState('open'), { type: 'type', text: 'harbor-notes' }).typed // => 'harbor-notes'
+ * confirmReducer(initialConfirmState('open'), { type: 'type', text: 'ploverpip-notes' }).typed // => 'ploverpip-notes'
  * ```
  */
 export function confirmReducer(

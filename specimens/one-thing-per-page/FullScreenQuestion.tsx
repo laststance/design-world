@@ -81,7 +81,7 @@ export default function FullScreenQuestion(): ReactElement {
       <style>{QUESTION_KEYFRAMES}</style>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-4 md:px-8 md:py-6">
         <section
-          aria-label="Brindle waitlist"
+          aria-label="Tarnquoll waitlist"
           className={SCREEN_CLASS}
           ref={screenRef}
         >

@@ -10,7 +10,7 @@ import {
 const EXAMPLE_QUERIES: readonly string[] = [
   'QX7 4TB',
   'Corvane',
-  '14 Quillon',
+  '14 Chertwhorl',
   'ZZ9 9ZZ',
 ]
 

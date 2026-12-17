@@ -394,7 +394,7 @@ const PRESSES = [
   { page: SHARE_PAGE, name: 'View order details' },
   { page: STEPS_PAGE, name: 'Download Finchley again' },
   { page: RECEIPT_PAGE, name: 'Back to billing' },
-  { page: RETURN_PAGE, name: 'Return to Tillow' },
+  { page: RETURN_PAGE, name: 'Return to Flaxquoll' },
 ] as const
 
 /**

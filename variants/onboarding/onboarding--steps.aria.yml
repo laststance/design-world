@@ -1,5 +1,5 @@
 - main:
-  - heading "Quillmark" [level=1]
+  - heading "Madderwren" [level=1]
   - paragraph: A pretend notes app, with a first-run welcome. Nothing is saved or sent.
   - paragraph:
     - text: "State:"
@@ -7,10 +7,10 @@
     - text: "· Motion:"
     - strong: reduced
   - status: Welcome is open at step 1. Choose Next to go on, or Skip tour to leave it.
-  - region "Welcome to Quillmark":
+  - region "Welcome to Madderwren":
     - paragraph: Step 1 of 4
-    - heading "Welcome to Quillmark" [level=2]
-    - paragraph: Quillmark keeps your notes in notebooks. This welcome takes under a minute, and you can leave it at any step.
+    - heading "Welcome to Madderwren" [level=2]
+    - paragraph: Madderwren keeps your notes in notebooks. This welcome takes under a minute, and you can leave it at any step.
     - paragraph: Nothing here changes your notes.
     - button "Skip tour"
     - button "Close for now"

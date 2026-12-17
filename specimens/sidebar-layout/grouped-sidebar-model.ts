@@ -91,7 +91,12 @@ export const PROJECT_ROWS: readonly ProjectRow[] = [
 
 /** The workspaces of the switcher. */
 export const WORKSPACES: readonly Workspace[] = [
-  { id: 'brindle', name: 'Brindle Labs', plan: 'Team plan', initials: 'BL' },
+  {
+    id: 'tarnquoll',
+    name: 'Tarnquoll Labs',
+    plan: 'Team plan',
+    initials: 'TL',
+  },
   { id: 'alder', name: 'Alder Yard', plan: 'Free plan', initials: 'AY' },
   { id: 'wick', name: 'Wick and Sons', plan: 'Business plan', initials: 'WS' },
 ]
@@ -169,7 +174,7 @@ export function findPage(id: string):
  */
 export function initialSidebarState(isNarrow: boolean): SidebarState {
   return {
-    workspaceId: 'brindle',
+    workspaceId: 'tarnquoll',
     currentId: 'schedules',
     openGroupIds: ['pipelines'],
     isSidebarOpen: !isNarrow,

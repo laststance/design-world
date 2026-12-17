@@ -48,13 +48,13 @@ export function DemoScreen({
         <span className={BAR_DOT_CLASS} />
         <span className={BAR_DOT_CLASS} />
         <span className={BAR_DOT_CLASS} />
-        <span className={BAR_TITLE_CLASS}>Quarrow, upload-sync</span>
+        <span className={BAR_TITLE_CLASS}>Stoatwhorl, upload-sync</span>
       </div>
       <div className={BODY_CLASS}>
         {/* The first scene shows the request; the others show what follows it */}
         {state.sceneIndex === 0 ? (
           <div className={ASK_BOX_CLASS}>
-            <p className={ASK_LABEL_CLASS}>Ask Quarrow</p>
+            <p className={ASK_LABEL_CLASS}>Ask Stoatwhorl</p>
             <p>
               {typedTextOf(state)}
               <span className={CARET_CLASS} />

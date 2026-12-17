@@ -67,10 +67,10 @@ test('the transfer needs nothing before its confirm turns on, the delete needs t
   const results = [
     isGateMet(transfer, '', false),
     isGateMet(deletion, '', false),
-    isGateMet(deletion, 'harbor', false),
-    isGateMet(deletion, 'harbor-notes', false),
-    isGateMet(deletion, '  harbor-notes ', false),
-    isGateMet(deletion, 'Harbor-Notes', false),
+    isGateMet(deletion, 'ploverpip', false),
+    isGateMet(deletion, 'ploverpip-notes', false),
+    isGateMet(deletion, '  ploverpip-notes ', false),
+    isGateMet(deletion, 'Ploverpip-Notes', false),
     isGateMet(remove, '', false),
     isGateMet(remove, '', true),
   ]
@@ -101,7 +101,7 @@ test('opening a confirmation clears what an earlier one left in the field and th
   const dirty = confirmReducer(
     confirmReducer(initialConfirmState('open'), {
       type: 'type',
-      text: 'harbor-notes',
+      text: 'ploverpip-notes',
     }),
     { type: 'tick', isTicked: true },
   )
@@ -121,7 +121,7 @@ test('opening a confirmation clears what an earlier one left in the field and th
 test('pressing confirm before the name matches starts no work, and after it matches the work starts', () => {
   // Arrange
   const empty = initialConfirmState('open')
-  const typed = confirmReducer(empty, { type: 'type', text: 'harbor-notes' })
+  const typed = confirmReducer(empty, { type: 'type', text: 'ploverpip-notes' })
 
   // Act
   const tooEarly = confirmReducer(empty, { type: 'confirm' })
@@ -137,7 +137,7 @@ test('while the work runs Cancel and Escape are turned away and the field keeps 
   const working = confirmReducer(
     confirmReducer(initialConfirmState('open'), {
       type: 'type',
-      text: 'harbor-notes',
+      text: 'ploverpip-notes',
     }),
     { type: 'confirm' },
   )
@@ -148,7 +148,7 @@ test('while the work runs Cancel and Escape are turned away and the field keeps 
 
   // Assert
   expect(afterCancel.openCase).toBe('delete')
-  expect(afterTyping.typed).toBe('harbor-notes')
+  expect(afterTyping.typed).toBe('ploverpip-notes')
 })
 
 test('when the work ends the dialog closes and the status line says the project was deleted', () => {
@@ -156,7 +156,7 @@ test('when the work ends the dialog closes and the status line says the project 
   const working = confirmReducer(
     confirmReducer(initialConfirmState('open'), {
       type: 'type',
-      text: 'harbor-notes',
+      text: 'ploverpip-notes',
     }),
     { type: 'confirm' },
   )
@@ -167,7 +167,7 @@ test('when the work ends the dialog closes and the status line says the project 
   // Assert
   expect(state.openCase).toBeNull()
   expect(state.isWorking).toBe(false)
-  expect(state.message).toBe('Harbor Notes was deleted.')
+  expect(state.message).toBe('Ploverpip Notes was deleted.')
 })
 
 test('Cancel closes the confirmation and the status line says nothing changed', () => {
@@ -179,7 +179,7 @@ test('Cancel closes the confirmation and the status line says nothing changed', 
 
   // Assert
   expect(state.openCase).toBeNull()
-  expect(state.message).toBe('Nothing changed: Harbor Notes was kept.')
+  expect(state.message).toBe('Nothing changed: Ploverpip Notes was kept.')
 })
 
 test('ticking the box turns the removal on, and unticking it turns it off again', () => {

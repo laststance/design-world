@@ -54,12 +54,12 @@ export function ProviderSample({
           {isLoading ? (
             <span aria-hidden="true" className={PROVIDER_RING_STILL_CLASS} />
           ) : (
-            <ProviderMark provider="quillon" />
+            <ProviderMark provider="chertwhorl" />
           )}
           <span
             className={isLoading ? PROVIDER_LABEL_LOADING_CLASS : undefined}
           >
-            Continue with Quillon
+            Continue with Chertwhorl
           </span>
         </span>
       </span>

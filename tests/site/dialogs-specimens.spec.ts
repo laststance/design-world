@@ -497,19 +497,19 @@ test.describe('the confirmation dialog', () => {
     // Act
     await opener.click()
     const dialog = page.getByRole('alertdialog', {
-      name: 'Delete Harbor Notes?',
+      name: 'Delete Ploverpip Notes?',
     })
     const field = dialog.getByRole('textbox', {
-      name: 'Type harbor-notes to confirm',
+      name: 'Type ploverpip-notes to confirm',
     })
     const confirm = dialog.getByRole('button', { name: 'Delete project' })
 
     // Assert
     await expect(field).toBeFocused()
     await expect(confirm).toHaveAttribute('aria-disabled', 'true')
-    await field.fill('harbor')
+    await field.fill('ploverpip')
     await expect(confirm).toHaveAttribute('aria-disabled', 'true')
-    await field.fill('harbor-notes')
+    await field.fill('ploverpip-notes')
     await expect(confirm).not.toHaveAttribute('aria-disabled', 'true')
     await expect(dialog).toContainText(
       'The name matches. Delete project is on.',
@@ -528,10 +528,10 @@ test.describe('the confirmation dialog', () => {
     const opener = page.getByRole('button', { name: 'Delete project' })
     await opener.click()
     const dialog = page.getByRole('alertdialog', {
-      name: 'Delete Harbor Notes?',
+      name: 'Delete Ploverpip Notes?',
     })
     const field = dialog.getByRole('textbox', {
-      name: 'Type harbor-notes to confirm',
+      name: 'Type ploverpip-notes to confirm',
     })
     await expect(field).toBeVisible()
     await holdThePageClock(page)
@@ -545,7 +545,7 @@ test.describe('the confirmation dialog', () => {
     const startedByWrongName = await dialog
       .getByRole('button', { name: 'Deleting…' })
       .count()
-    await field.fill('harbor-notes')
+    await field.fill('ploverpip-notes')
     await field.press('Enter')
 
     // Assert
@@ -558,7 +558,7 @@ test.describe('the confirmation dialog', () => {
     )
     await turnThePageClock(page, 1200)
     // The work ends at its 1.2 s of the page's time and says so then, which bounds it as the wall's 3 s did
-    await expect(pageStatus(page)).toContainText('Harbor Notes was deleted.')
+    await expect(pageStatus(page)).toContainText('Ploverpip Notes was deleted.')
     // The dialog leaves by Base UI's exit, which waits for frames of the held clock: a frame at a time until it is gone,
     // bounded by the test's limit alone (#1069)
     while (await dialog.isVisible()) {
@@ -575,7 +575,7 @@ test.describe('the confirmation dialog', () => {
     await openSpecimen(page, CONFIRM_PAGE)
     await page.getByRole('button', { name: 'Remove all members' }).click()
     const dialog = page.getByRole('alertdialog', {
-      name: 'Remove 6 members from Harbor Notes?',
+      name: 'Remove 6 members from Ploverpip Notes?',
     })
     const confirm = dialog.getByRole('button', { name: 'Remove 6 members' })
 
@@ -602,7 +602,7 @@ test.describe('the confirmation dialog', () => {
     // Act
     await opener.click()
     const dialog = page.getByRole('alertdialog', {
-      name: 'Transfer ownership of Harbor Notes?',
+      name: 'Transfer ownership of Ploverpip Notes?',
     })
 
     // Assert
@@ -625,7 +625,7 @@ test.describe('the confirmation dialog', () => {
     await openSpecimen(page, CONFIRM_PAGE)
     await page.getByRole('button', { name: 'Transfer ownership' }).click()
     const transfer = page.getByRole('alertdialog', {
-      name: 'Transfer ownership of Harbor Notes?',
+      name: 'Transfer ownership of Ploverpip Notes?',
     })
 
     // Act
@@ -637,10 +637,10 @@ test.describe('the confirmation dialog', () => {
 
     // Assert
     expect(afterTransfer).toContain(
-      'Ownership of Harbor Notes moved to Alex Sample.',
+      'Ownership of Ploverpip Notes moved to Alex Sample.',
     )
     await expect(pageStatus(page)).toContainText(
-      'Nothing changed: Harbor Notes was kept.',
+      'Nothing changed: Ploverpip Notes was kept.',
     )
   })
 
@@ -656,9 +656,9 @@ test.describe('the confirmation dialog', () => {
       // Act
       await page.getByRole('button', { name: 'Delete project' }).tap()
       const dialog = page.getByRole('alertdialog', {
-        name: 'Delete Harbor Notes?',
+        name: 'Delete Ploverpip Notes?',
       })
-      await dialog.getByRole('textbox').fill('harbor-notes')
+      await dialog.getByRole('textbox').fill('ploverpip-notes')
       const areas = await settledHitAreas(page)
       await dialog.getByRole('button', { name: 'Delete project' }).tap()
 
@@ -666,7 +666,9 @@ test.describe('the confirmation dialog', () => {
       expect(areas.length).toBeGreaterThan(0)
       expect(areas.filter((area) => !area.isEnough)).toEqual([])
       await expect(dialog).toBeHidden({ timeout: WORK_WAIT_MS })
-      await expect(pageStatus(page)).toContainText('Harbor Notes was deleted.')
+      await expect(pageStatus(page)).toContainText(
+        'Ploverpip Notes was deleted.',
+      )
       await phone.close()
     },
   )

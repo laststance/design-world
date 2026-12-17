@@ -2,10 +2,10 @@
   - region "Confirm your email address":
     - heading "Confirm your email address" [level=1]
     - paragraph: Hi there,
-    - paragraph: "You just made a Pebblefield account with this address. One step is left: press the button so that we know the address is yours."
+    - paragraph: "You just made a Pipitquoll account with this address. One step is left: press the button so that we know the address is yours."
     - link "Confirm email":
       - /url: "#ecf-result"
-    - paragraph: The Pebblefield team
+    - paragraph: The Pipitquoll team
   - region "States":
     - heading "States" [level=2]
     - paragraph: The button answers a pointer, the keyboard and a press, and a mail app that shows no pictures leaves the drawing out. Each look is held still here and named.

@@ -1,7 +1,7 @@
 - main:
-  - region "You are about to get Quarrow":
-    - paragraph: Quarrow
-    - heading "You are about to get Quarrow" [level=1]
+  - region "You are about to get Stoatwhorl":
+    - paragraph: Stoatwhorl
+    - heading "You are about to get Stoatwhorl" [level=1]
     - paragraph: Your download starts by itself. If it does not, use the link below.
     - link "Download it by hand":
       - /url: "#download-note"

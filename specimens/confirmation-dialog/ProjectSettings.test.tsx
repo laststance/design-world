@@ -153,8 +153,8 @@ test('the open state asks to delete the project with a name field, and the confi
   const confirm = dialogButtonNamed('Delete project')
 
   // Assert
-  expect(dialog?.textContent).toContain('Delete Harbor Notes?')
-  expect(labelText).toBe('Type harbor-notes to confirm')
+  expect(dialog?.textContent).toContain('Delete Ploverpip Notes?')
+  expect(labelText).toBe('Type ploverpip-notes to confirm')
   expect(confirm.getAttribute('aria-disabled')).toBe('true')
   expect(confirm.getAttribute('aria-describedby')).not.toBeNull()
 })
@@ -162,7 +162,7 @@ test('the open state asks to delete the project with a name field, and the confi
 test('a press on the confirm before the name is typed starts no work and keeps the dialog as it was', async () => {
   // Arrange
   await drawSpecimen('open')
-  await typeName('harbor')
+  await typeName('ploverpip')
 
   // Act
   await press(dialogButtonNamed('Delete project'))
@@ -178,7 +178,7 @@ test('typing the whole name turns the confirm on, marks the field and says so in
   await drawSpecimen('open')
 
   // Act
-  await typeName('harbor-notes')
+  await typeName('ploverpip-notes')
   const confirm = dialogButtonNamed('Delete project')
   const field = openDialog()?.querySelector('input[type="text"]')
 
@@ -194,7 +194,7 @@ test('pressing the confirm after the name matches shows Deleting, and when the w
   // Arrange
   vi.useFakeTimers()
   await drawSpecimen('open')
-  await typeName('harbor-notes')
+  await typeName('ploverpip-notes')
 
   // Act
   await press(dialogButtonNamed('Delete project'))
@@ -212,7 +212,7 @@ test('pressing the confirm after the name matches shows Deleting, and when the w
   // Assert
   expect(whileWorking).toEqual(['true', 'true'])
   expect(openDialog()).toBeNull()
-  expect(lastResult()).toContain('Harbor Notes was deleted.')
+  expect(lastResult()).toContain('Ploverpip Notes was deleted.')
 })
 
 test('Transfer ownership asks plainly with its confirm on at once, and confirming says the ownership moved', async () => {
@@ -236,7 +236,7 @@ test('Transfer ownership asks plainly with its confirm on at once, and confirmin
   expect(startedOn).toBe(false)
   expect(openDialog()).toBeNull()
   expect(lastResult()).toContain(
-    'Ownership of Harbor Notes moved to Alex Sample.',
+    'Ownership of Ploverpip Notes moved to Alex Sample.',
   )
 })
 
@@ -270,5 +270,5 @@ test('Keep project closes the delete confirmation and the status line says nothi
 
   // Assert
   expect(openDialog()).toBeNull()
-  expect(lastResult()).toContain('Nothing changed: Harbor Notes was kept.')
+  expect(lastResult()).toContain('Nothing changed: Ploverpip Notes was kept.')
 })

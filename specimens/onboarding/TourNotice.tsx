@@ -55,7 +55,7 @@ function wordsOf(state: TourState): NoticeWords | null {
   if (state.status === 'skipped') {
     return {
       title: 'Welcome skipped',
-      body: 'Nothing was lost. The welcome waits under Help, and Quillmark works the same without it.',
+      body: 'Nothing was lost. The welcome waits under Help, and Madderwren works the same without it.',
       mainName: 'Take the welcome again',
       main: { type: 'restart' },
       otherName: null,

@@ -2248,9 +2248,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   it on a phone. A line held for the sentences a press brings says something at rest in the room it keeps: the hint
   whose place an error takes, or what the press will do, and that sentence is the longest the line holds, so that its
   room is never taller than its words at rest (#689, `pr608-wd-103`: the browser bubble's card held 64px of blank card
-  between the email box and Log in at 390px, and the social login's one card 60px under Continue with Quillon; the
+  between the email box and Log in at 390px, and the social login's one card 60px under Continue with Chertwhorl; the
   first says "Use the address you sign in with, such as name@example.com." there now, with an icon as its error has, and
-  the second "Quillon confirms who you are, then brings you back to this card."). A row whose send can bring several
+  the second "Chertwhorl confirms who you are, then brings you back to this card."). A row whose send can bring several
   errors at once keeps the room of all of them, one line each, and that room is the one band this rule allows: the
   table form's Address and Phone number rows show three errors together when an empty form is sent, so one line for a
   row's longest error would push the rows under it and Send membership from under the pointer (#756, `pr321-mi-102`,
@@ -2468,6 +2468,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   it has fallen, to the check box of a pressed label where that box still stands (the alert's and the inline alert's
   Close left the box that "Show it again" drew, which Chromium and Firefox focused on the press and Safari never did,
   issue #628, until both became buttons, #1039),
+  else to the field that the press emptied, where that field still stands (the search field states' clear control,
+  which goes once its field is empty, handed it to the next state's field, and the next letters typed changed that
+  state's sample, #1129),
   else to the control whose press brought it, when that one is back (the detail's Back
   gives it to the row that
   opened the detail, Start again to Send), else to the next control of the page that can take it (what takes its place:
@@ -2478,7 +2481,8 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   picture held in hover) moves nothing, since focusing the next field scrolled a phone's page 78px (the placeholder
   text's States). A press inside a popover is the popover rule's, below. Measured in `specimens/press-focus.test.ts`,
   and on the pages of issue #614 by `tests/site/specimen-presses.spec.ts` (the alerts' Close in WebKit too); the
-  controls of issues #626, #594 and #628 by a mouse, the keyboard and a finger in `tests/site/focus-after-press.spec.ts`.
+  controls of issues #626, #594, #628 and #1129 by a mouse, the keyboard and a finger in
+  `tests/site/focus-after-press.spec.ts`.
 - **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
   fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
   in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,
@@ -2496,6 +2500,16 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   the page body or stays in it, the focus goes to the button that opened it, unless the press chose another control,
   and a keyboard's focus on the button is brought into the window. Measured in `specimens/popover-focus.test.ts` and,
   by mouse, keyboard and touch, in `tests/site/focus-after-press.spec.ts`.
+- **A non-modal popover whose nested popup closes gives its controls their Tab stops back.** In Base UI 1.9, a non-modal
+  popover's portal sets `tabindex="-1"` (saving the old value in `data-tabindex`) on its controls when focus moves to a
+  nested dialog or menu portal, and restores them only when focus returns with a named `relatedTarget` (upstream fix
+  `mui/base-ui#6339` is not released yet). When the nested popup closes after removing its focused control, `relatedTarget`
+  is null and every control inside the open panel stays at `tabindex="-1"`, so Tab leaves the panel for the page (#1131,
+  #1133). A specimen with a dialog or menu nested inside a non-modal popover calls `giveBackTabStops(panelRef.current)`
+  (`specimens/shared/portal-tab-stops.ts`) when the nested popup closes, which restores each `data-tabindex` attribute
+  without touching the popup container itself and becomes a no-op once Base UI ships the fix. Measured in
+  `specimens/shared/portal-tab-stops.test.ts`, `tests/site/notification-center.spec.ts` (#1131) and
+  `tests/site/found-search.spec.ts` (#1133).
 - **A row of toggles that is one Tab stop is marked so.** A static specimen's row of check boxes drawn as toggles was a
   Tab stop for each, and no arrow key moved along it, while its entry's check says the group takes one Tab stop that
   the arrows walk (`v1-dr-105`, #943). A static specimen has no script of its own, so the element that holds such a row

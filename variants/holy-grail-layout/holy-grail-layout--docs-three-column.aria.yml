@@ -1,5 +1,5 @@
 - banner:
-  - text: Tallyfox docs
+  - text: Pennyquoll docs
   - navigation "Sections":
     - link "Start":
       - /url: "#"
@@ -59,12 +59,12 @@
         - listitem: Adopting an existing ledger
     - status
     - heading "Adopting an existing ledger" [level=1]
-    - paragraph: "Adopting is the step that tells Tallyfox to treat the entries that already exist as settled history. It fits a ledger that:"
+    - paragraph: "Adopting is the step that tells Pennyquoll to treat the entries that already exist as settled history. It fits a ledger that:"
     - list:
-      - listitem: was kept before you started using Tallyfox
+      - listitem: was kept before you started using Pennyquoll
       - listitem: holds figures that must be kept, so it cannot be wiped and started again
     - paragraph:
-      - text: Adopting tells Tallyfox that one or more years are
+      - text: Adopting tells Pennyquoll that one or more years are
       - strong: already closed
       - text: . That keeps a first sync from posting the same entries a second time.
     - note:
@@ -83,8 +83,8 @@
         - text: for those.
     - heading "Why the first import is marked" [level=2]
     - paragraph:
-      - text: When you add Tallyfox to a team that already keeps books, the first sync contains every entry needed to rebuild the books
-      - strong: as they stood before Tallyfox
+      - text: When you add Pennyquoll to a team that already keeps books, the first sync contains every entry needed to rebuild the books
+      - strong: as they stood before Pennyquoll
       - text: . Without a mark, that sync would try to post them all again.
     - group "The ledger, the mark and the new history":
       - paragraph: Existing ledger

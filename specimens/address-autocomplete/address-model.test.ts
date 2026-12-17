@@ -77,7 +77,7 @@ test('the list shows six matches and counts all of them', () => {
 test('an address with a second line is written on one line with every part', () => {
   // Arrange
   const record = {
-    line1: '14 Quillon Row',
+    line1: '14 Chertwhorl Row',
     line2: 'Flat 3',
     town: 'Marrowby',
     postcode: 'QX7 4TB',
@@ -87,7 +87,7 @@ test('an address with a second line is written on one line with every part', () 
   const line = summaryOf(record)
 
   // Assert
-  expect(line).toBe('14 Quillon Row, Flat 3, Marrowby, QX7 4TB')
+  expect(line).toBe('14 Chertwhorl Row, Flat 3, Marrowby, QX7 4TB')
 })
 
 test('an address with no second line is written without an empty part', () => {
@@ -163,7 +163,7 @@ test('one match is said in the singular', () => {
   const state = initialFinderState()
 
   // Act
-  const after = typed(state, '14 quillon')
+  const after = typed(state, '14 chertwhorl')
 
   // Assert
   expect(after.message).toBe(
@@ -245,17 +245,20 @@ test('Down with no matches changes nothing', () => {
 
 test('choosing the highlighted match fills the four fields, empties the input and shuts the list', () => {
   // Arrange
-  const highlighted = finderReducer(typed(initialFinderState(), '14 quillon'), {
-    type: 'move',
-    step: 1,
-  })
+  const highlighted = finderReducer(
+    typed(initialFinderState(), '14 chertwhorl'),
+    {
+      type: 'move',
+      step: 1,
+    },
+  )
 
   // Act
   const after = finderReducer(highlighted, { type: 'choose' })
 
   // Assert
   expect(after.fields).toEqual({
-    line1: '14 Quillon Row',
+    line1: '14 Chertwhorl Row',
     line2: 'Flat 3',
     town: 'Marrowby',
     postcode: 'QX7 4TB',
@@ -264,7 +267,7 @@ test('choosing the highlighted match fills the four fields, empties the input an
   expect(after.isOpen).toBe(false)
   expect(phaseOf(after)).toBe('chosen')
   expect(after.message).toBe(
-    'Chose 14 Quillon Row, Flat 3, Marrowby, QX7 4TB. The address fields below are filled in, and you can change them.',
+    'Chose 14 Chertwhorl Row, Flat 3, Marrowby, QX7 4TB. The address fields below are filled in, and you can change them.',
   )
 })
 

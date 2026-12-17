@@ -84,8 +84,8 @@ test('started open, the dialog shows the two provider buttons above the email di
   const words = openDialog()?.textContent ?? ''
 
   // Assert
-  expect(words.indexOf('Continue with Quillon')).toBeGreaterThan(-1)
-  expect(words.indexOf('Continue with Quillon')).toBeLessThan(
+  expect(words.indexOf('Continue with Chertwhorl')).toBeGreaterThan(-1)
+  expect(words.indexOf('Continue with Chertwhorl')).toBeLessThan(
     words.indexOf('Or log in with email'),
   )
 })
@@ -96,13 +96,13 @@ test('a press on a provider marks it busy and a second provider button takes no 
 
   // Act
   await act(async () => {
-    dialogButton('Continue with Quillon').click()
+    dialogButton('Continue with Chertwhorl').click()
   })
 
   // Assert
-  expect(dialogButton('Continue with Quillon').getAttribute('aria-busy')).toBe(
-    'true',
-  )
+  expect(
+    dialogButton('Continue with Chertwhorl').getAttribute('aria-busy'),
+  ).toBe('true')
   expect(
     dialogButton('Continue with single sign-on').getAttribute('aria-disabled'),
   ).toBe('true')

@@ -1,64 +1,64 @@
 - main:
   - heading "Rest" [level=2]
   - paragraph: "Press the settings button: a small panel opens above the bar, over the page, with a list of sections on the left and the chosen section on the right. A new group of settings is a new row in the list, not a longer card. In a narrow window the list moves above the chosen section. The button again, Escape or a press outside the panel closes it, and the focus goes back to the button. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
-  - group "Cueboard bar, panel live":
+  - group "Tineburl bar, panel live":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
   - heading "Folded" [level=2]
   - paragraph: "With the settings folded away the bar holds only what a running session needs: its state, the transcript and one red Stop."
-  - group "Cueboard bar, panel folded":
+  - group "Tineburl bar, panel folded":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
   - heading "Hover" [level=2]
   - paragraph: The control under the pointer brightens. The second bar holds the settings button hovered.
-  - group "Cueboard bar, panel hover live":
+  - group "Tineburl bar, panel hover live":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
-  - group "Cueboard bar, panel hover held":
+  - group "Tineburl bar, panel hover held":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
   - heading "Focus" [level=2]
   - paragraph: Tab to a button for the real ring. The second bar holds it on the settings button.
-  - group "Cueboard bar, panel focus live":
+  - group "Tineburl bar, panel focus live":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
-  - group "Cueboard bar, panel focus held":
+  - group "Tineburl bar, panel focus held":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
   - heading "Press" [level=2]
   - paragraph: "While Stop is held down it darkens: press it in the first bar to see it. The second bar holds the press on. On a real bar one press stops the session, with no question asked."
-  - group "Cueboard bar, panel press live":
+  - group "Tineburl bar, panel press live":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
-  - group "Cueboard bar, panel press held":
+  - group "Tineburl bar, panel press held":
     - text: Running
     - button "Show transcript"
     - button "Settings"
     - button "Stop"
   - heading "Disabled" [level=2]
   - paragraph: With nothing running there is nothing to stop, so Stop is switched off and takes no focus.
-  - group "Cueboard bar, panel idle":
+  - group "Tineburl bar, panel idle":
     - text: Idle
     - button "Show transcript"
     - button "Settings"
     - button "Stop" [disabled]
   - heading "Not in front" [level=2]
   - paragraph: When its app is not in front the bar dims but stays on top, so the Stop stays one press away.
-  - group "Cueboard bar, panel dim":
+  - group "Tineburl bar, panel dim":
     - text: Running
     - button "Show transcript"
     - button "Settings"

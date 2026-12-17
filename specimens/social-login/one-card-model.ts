@@ -19,9 +19,9 @@ interface ModeWords {
  */
 export const MODE_WORDS: Readonly<Record<CardMode, ModeWords>> = {
   'sign-in': {
-    title: 'Sign in to Brindlewick',
+    title: 'Sign in to Speltquoll',
     lead: 'Welcome back. Use the account you made your notebook with.',
-    ask: 'New to Brindlewick?',
+    ask: 'New to Speltquoll?',
     switchTo: 'Sign up',
   },
   'sign-up': {
@@ -54,4 +54,4 @@ export function otherMode(mode: CardMode): CardMode {
  * place the layout already has, never a blank band at rest").
  */
 export const RESTING_LINE =
-  'Quillon confirms who you are, then brings you back to this card.'
+  'Chertwhorl confirms who you are, then brings you back to this card.'

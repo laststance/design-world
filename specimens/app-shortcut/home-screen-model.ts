@@ -35,9 +35,9 @@ export interface HomeApp {
 
 /** The notes app, first on the screen: four shortcuts, one of them with a line under it. */
 export const NOTES_APP: HomeApp = {
-  id: 'fernnote',
-  name: 'Fernnote',
-  glyph: 'F',
+  id: 'sorrelnib',
+  name: 'Sorrelnib',
+  glyph: 'S',
   tone: 'emerald',
   actions: [
     { id: 'new-note', label: 'New note', icon: 'plus' },
@@ -75,9 +75,9 @@ export const UPDATING_APP: HomeApp = {
 export const HOME_APPS: readonly HomeApp[] = [
   NOTES_APP,
   {
-    id: 'tidewatch',
-    name: 'Tidewatch',
-    glyph: 'T',
+    id: 'curlewbox',
+    name: 'Curlewbox',
+    glyph: 'C',
     tone: 'sky',
     actions: [
       { id: 'todays-tides', label: "Today's tides", icon: 'clock' },
@@ -163,7 +163,7 @@ export function initialHomeScreenState(): HomeScreenState {
  *
  * @example
  * ```ts
- * appOf('tidewatch')?.name // => 'Tidewatch'
+ * appOf('curlewbox')?.name // => 'Curlewbox'
  * ```
  */
 export function appOf(id: string): HomeApp | undefined {
@@ -179,7 +179,7 @@ export function appOf(id: string): HomeApp | undefined {
  *
  * @example
  * ```ts
- * screenNameOf({ openAppId: 'fernnote', openActionId: 'new-note', message: '' }) // => 'Fernnote: New note'
+ * screenNameOf({ openAppId: 'sorrelnib', openActionId: 'new-note', message: '' }) // => 'Sorrelnib: New note'
  * ```
  */
 export function screenNameOf(state: HomeScreenState): string {
@@ -208,8 +208,8 @@ export function screenNameOf(state: HomeScreenState): string {
  *
  * @example
  * ```ts
- * reduceHomeScreen(initialHomeScreenState(), { type: 'shortcut', appId: 'fernnote', actionId: 'new-note' }).message
- * // => 'Fernnote opened straight on "New note". Its start screen was skipped.'
+ * reduceHomeScreen(initialHomeScreenState(), { type: 'shortcut', appId: 'sorrelnib', actionId: 'new-note' }).message
+ * // => 'Sorrelnib opened straight on "New note". Its start screen was skipped.'
  * ```
  */
 export function reduceHomeScreen(

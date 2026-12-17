@@ -1,5 +1,5 @@
 - main:
-  - link "Alder":
+  - link "Bramblepip":
     - /url: "#hp-top"
   - navigation "Main":
     - link "Download":
@@ -16,13 +16,13 @@
     - /url: "#hp-top"
   - region "Open anything in one keystroke.":
     - heading "Open anything in one keystroke." [level=1]
-    - paragraph: Alder is a small launcher for the files, links and commands you reach for every day.
+    - paragraph: Bramblepip is a small launcher for the files, links and commands you reach for every day.
     - link "Download for laptop":
       - /url: "#hp-top"
     - link "Join the desktop waitlist":
       - /url: "#hp-top"
-    - paragraph: v2.9.4 System 13 or later $ get alder
-    - link "New Alder for phones Download now":
+    - paragraph: v2.9.4 System 13 or later $ get bramblepip
+    - link "New Bramblepip for phones Download now":
       - /url: "#hp-top"
   - region "States":
     - heading "States" [level=2]

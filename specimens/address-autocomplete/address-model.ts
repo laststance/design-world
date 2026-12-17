@@ -30,35 +30,35 @@ export type AddressFields = Readonly<Record<AddressField, string>>
 export const ADDRESSES: readonly AddressRecord[] = [
   {
     id: 'a01',
-    line1: '3 Quillon Row',
+    line1: '3 Chertwhorl Row',
     line2: '',
     town: 'Marrowby',
     postcode: 'QX7 4TB',
   },
   {
     id: 'a02',
-    line1: '5 Quillon Row',
+    line1: '5 Chertwhorl Row',
     line2: '',
     town: 'Marrowby',
     postcode: 'QX7 4TB',
   },
   {
     id: 'a12',
-    line1: '9 Quillon Row',
+    line1: '9 Chertwhorl Row',
     line2: '',
     town: 'Marrowby',
     postcode: 'QX7 4TB',
   },
   {
     id: 'a13',
-    line1: '11 Quillon Row',
+    line1: '11 Chertwhorl Row',
     line2: '',
     town: 'Marrowby',
     postcode: 'QX7 4TB',
   },
   {
     id: 'a03',
-    line1: '14 Quillon Row',
+    line1: '14 Chertwhorl Row',
     line2: 'Flat 3',
     town: 'Marrowby',
     postcode: 'QX7 4TB',
@@ -213,7 +213,7 @@ function addressesPhrase(count: number): string {
  *
  * @example
  * ```ts
- * summaryOf(ADDRESSES[2]) // => '14 Quillon Row, Flat 3, Marrowby, QX7 4TB'
+ * summaryOf(ADDRESSES[4]) // => '14 Chertwhorl Row, Flat 3, Marrowby, QX7 4TB'
  * ```
  */
 export function summaryOf(

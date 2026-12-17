@@ -60,9 +60,9 @@ test('the pill arrives working: the label names the agent, the button says Stop 
   const label = container.querySelector('[role="group"] p')?.textContent
 
   // Assert
-  expect(label).toBe('Brindle is using the computer...')
+  expect(label).toBe('Tarnquoll is using the computer...')
   expect(pillButton().textContent).toBe('Stop')
-  expect(statusLine()).toBe('Brindle is using the computer.')
+  expect(statusLine()).toBe('Tarnquoll is using the computer.')
 })
 
 test('pressing Stop dims the button and says Stopping, and the focus stays on the button', async () => {
@@ -81,7 +81,7 @@ test('pressing Stop dims the button and says Stopping, and the focus stays on th
   expect(pillButton().textContent).toBe('Stopping')
   expect(pillButton().getAttribute('aria-disabled')).toBe('true')
   expect(document.activeElement).toBe(pillButton())
-  expect(statusLine()).toBe('Stopping Brindle.')
+  expect(statusLine()).toBe('Stopping Tarnquoll.')
 })
 
 test('a second after the stop the pill is stopped, the dots are gone and the button reads Resume', async () => {
@@ -101,7 +101,7 @@ test('a second after the stop the pill is stopped, the dots are gone and the but
   // Assert
   expect(pillButton().textContent).toBe('Resume')
   expect(container.querySelector('[role="group"] .wp-dots')).toBeNull()
-  expect(statusLine()).toBe('Brindle has stopped.')
+  expect(statusLine()).toBe('Tarnquoll has stopped.')
 })
 
 test('pressing Resume puts the dots and the Stop button back in the same place', async () => {
@@ -124,5 +124,5 @@ test('pressing Resume puts the dots and the Stop button back in the same place',
   // Assert
   expect(pillButton().textContent).toBe('Stop')
   expect(container.querySelector('[role="group"] .wp-dots')).not.toBeNull()
-  expect(statusLine()).toBe('Brindle is using the computer.')
+  expect(statusLine()).toBe('Tarnquoll is using the computer.')
 })

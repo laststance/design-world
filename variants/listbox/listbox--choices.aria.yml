@@ -1,5 +1,5 @@
 - main:
-  - 'heading "Settings: Fernlight" [level=1]'
+  - 'heading "Settings: Plinthwren" [level=1]'
   - paragraph: "Tab into a list, then use the arrow keys, Home, End or a letter. Nothing is saved: the line under the lists says what changed."
   - region "Try it":
     - heading "Reminder sound" [level=2]

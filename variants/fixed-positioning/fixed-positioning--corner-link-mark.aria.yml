@@ -1,7 +1,7 @@
 - main:
   - link "View the source on the code host":
     - /url: "#sp-top"
-  - text: Alder docs
+  - text: Bramblepip docs
   - button "Open menu"
   - heading "A page with a corner link" [level=1]
   - paragraph: "The mark in the top right corner is a link to the source. It is fixed to the window: scroll this page and it stays where it is, while the header keeps its own controls clear of it."

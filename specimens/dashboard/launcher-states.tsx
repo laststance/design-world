@@ -27,7 +27,7 @@ function CardSample({
           </span>
         </div>
         <span className="text-sm font-semibold text-neutral-950">
-          Pressroom
+          Woadplinth
         </span>
         <span className="rounded-xl bg-neutral-100 py-2 text-center text-sm font-medium text-neutral-900">
           Open

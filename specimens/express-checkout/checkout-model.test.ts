@@ -126,7 +126,7 @@ test('a payment ends in the thank-you, and the receipt says how it was paid', ()
 
   // Assert
   expect(paid.phase).toBe('paid')
-  expect(receiptOf(paid)).toBe('£5.00 paid with Marlow Pay.')
+  expect(receiptOf(paid)).toBe('£5.00 paid with Ploverpip Pay.')
 })
 
 test('the other wallets open and fold, and opening the sheet again starts it from the first state', () => {

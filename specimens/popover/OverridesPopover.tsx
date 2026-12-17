@@ -55,6 +55,7 @@ export default function OverridesPopover({
   // The element inside the page that the panel and its menus are drawn into
   const [host, setHost] = useState<HTMLDivElement | null>(null)
   const searchRef = useRef<HTMLInputElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const pillRef = useRef<HTMLDivElement>(null)
   const hasAppliedOverrides = canShare(state) && !state.isPaused
   return (
@@ -116,10 +117,12 @@ export default function OverridesPopover({
                     className={PANEL_CLASS}
                     data-specimen-overlay=""
                     initialFocus={searchRef}
+                    ref={panelRef}
                   >
                     <FlagsPanel
                       dispatch={dispatch}
                       host={host}
+                      panelRef={panelRef}
                       searchRef={searchRef}
                       state={state}
                     />

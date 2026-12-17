@@ -3,7 +3,7 @@
   - paragraph: "Logo, labelled navigation, search and sign-in. The current page is marked. At a phone's width the strip scrolls sideways. Press Tab: the first stop is the skip link."
   - link "Skip to content":
     - /url: "#sp-after-header"
-  - link "Tallybox":
+  - link "Vetchbox":
     - /url: "#sp-top"
   - navigation "Main, rest":
     - list:
@@ -29,7 +29,7 @@
   - paragraph: The first Tab stop shows in a row of its own above the logo and moves focus to the main content.
   - link "Skip to content":
     - /url: "#sp-top"
-  - link "Tallybox":
+  - link "Vetchbox":
     - /url: "#sp-top"
   - navigation "Main, skip link":
     - list:
@@ -53,7 +53,7 @@
           - /url: "#sp-top"
   - heading "Link hover and focus (held on)" [level=2]
   - paragraph: Invoices is hovered, Projects has focus. Hover adds a fill and an underline; focus adds a ring.
-  - link "Tallybox":
+  - link "Vetchbox":
     - /url: "#sp-top"
   - navigation "Main, held on":
     - list:
@@ -77,7 +77,7 @@
           - /url: "#sp-top"
   - heading "Scrolled shadow" [level=2]
   - paragraph: Once the page has scrolled, a shadow and a brighter edge show that content passes under the strip.
-  - link "Tallybox":
+  - link "Vetchbox":
     - /url: "#sp-top"
   - navigation "Main, scrolled":
     - list:
@@ -104,7 +104,7 @@
   - heading "Sticky" [level=2]
   - paragraph: "Scroll this preview: the strip stays at the top, and the rows pass under it."
   - region "Page preview, scroll to test the sticky bar":
-    - link "Tallybox":
+    - link "Vetchbox":
       - /url: "#sp-top"
     - navigation "Main, sticky":
       - list:
@@ -127,12 +127,12 @@
     - paragraph: Invoice 1048 · Draft · due 17 Jan
   - heading "Mobile collapsed" [level=2]
   - paragraph: The logo stays. The links wait behind one Menu control.
-  - link "Tallybox":
+  - link "Vetchbox":
     - /url: "#sp-top"
   - group: Menu
   - heading "Mobile open" [level=2]
   - paragraph: The Menu control opens the links below it. Enter or Space toggles it.
-  - link "Tallybox":
+  - link "Vetchbox":
     - /url: "#sp-top"
   - group:
     - text: Menu

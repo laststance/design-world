@@ -74,7 +74,7 @@ test('started closed, no bar is up and the heading shows the saved name', async 
 
   // Assert
   expect(isBarUp()).toBe(false)
-  expect(heading).toBe('Fieldnote')
+  expect(heading).toBe('Teaselpip')
 })
 
 test('started open, the bar is up with Reset and Save', async () => {
@@ -102,7 +102,7 @@ test('Reset puts the saved name back in the box and the bar leaves', async () =>
   expect(isBarUp()).toBe(false)
   expect(
     container.querySelector<HTMLInputElement>('input[name="name"]')?.value,
-  ).toBe('Fieldnote')
+  ).toBe('Teaselpip')
 })
 
 test('Save dims both buttons, then the bar says the changes were saved and the heading takes the new name', async () => {
@@ -120,7 +120,7 @@ test('Save dims both buttons, then the bar says the changes were saved and the h
 
   // Assert
   expect(whileSaving).toBe('true')
-  expect(container.querySelector('h1')?.textContent).toBe('Fieldnote Beta')
+  expect(container.querySelector('h1')?.textContent).toBe('Teaselpip Beta')
   expect(container.querySelector('[role="region"]')?.textContent).toContain(
     'Changes saved',
   )

@@ -1,9 +1,9 @@
 - main:
-  - region "Brindle waitlist":
+  - region "Tarnquoll waitlist":
     - paragraph: Question 1 of 3
     - paragraph: "1"
     - heading "What should we call you?" [level=1]
-    - paragraph: Brindle is a pretend scheduling tool. A first name is enough.
+    - paragraph: Tarnquoll is a pretend scheduling tool. A first name is enough.
     - paragraph: Required
     - textbox "What should we call you?" [required]:
       - /placeholder: Your first name

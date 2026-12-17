@@ -27,7 +27,7 @@ const NAMED_STATES: readonly NamedState[] = [
         count="Step 1 of 4"
         id="first-step"
         reached={1}
-        title="Welcome to Quillmark"
+        title="Welcome to Madderwren"
       />
     ),
   },

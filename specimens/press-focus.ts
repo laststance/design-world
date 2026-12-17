@@ -8,6 +8,9 @@ const PRESSED_CONTROL = 'button, input, select, textarea, summary, label'
 const FOCUSABLE =
   'button, input:not([type="hidden"]), select, textarea, summary, a[href], [tabindex]:not([tabindex="-1"])'
 
+/** What a reader types into, and what a press can empty: a field's own clear, or a form's reset, takes away its words. */
+const TYPED_FIELD = 'input, textarea'
+
 /** How long a control that leaves with a transition (a toast that fades) is waited for before the focus is judged, in ms. */
 const LONGEST_LEAVING_MS = 1000
 
@@ -109,6 +112,44 @@ async function pressSettled(pressed: Element, root: Element): Promise<void> {
 }
 
 /**
+ * Notes the fields of the specimen that hold words as a press begins, before the press does what it does, so that its
+ * answer can tell which of them the press emptied.
+ *
+ * @param root - The specimen's block.
+ * @returns The fields that hold words.
+ */
+function fieldsWithWords(
+  root: Element,
+): ReadonlySet<HTMLInputElement | HTMLTextAreaElement> {
+  return new Set(
+    Array.from(
+      root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        TYPED_FIELD,
+      ),
+    ).filter((field) => field.value !== ''),
+  )
+}
+
+/**
+ * Finds the field that a press emptied and that still stands where a reader reaches it: the search field whose clear
+ * control goes once the field is empty (`.field input:not(:placeholder-shown) ~ .clear`). The focus goes back to it, so
+ * that the next words a reader types land where they cleared, as a clear control leaves the caret in its own field
+ * (`DESIGN.md`, "Focus never falls to the page body": a Clear hands the focus to the field it cleared).
+ *
+ * @param filled - The fields that held words as the press began ({@link fieldsWithWords}).
+ * @returns The first such field that is empty now, or none when the press emptied no field.
+ */
+function emptiedFieldOf(
+  filled: ReadonlySet<HTMLInputElement | HTMLTextAreaElement>,
+): HTMLElement | null {
+  return (
+    Array.from(filled).find(
+      (field) => field.value === '' && isReachable(field),
+    ) ?? null
+  )
+}
+
+/**
  * Finds the control that the focus goes to once a pressed control has gone: the control whose press brought this one
  * (the section's row, when the detail's Back takes itself away), when it is back; else the next control after it in the
  * page's order that the focus can stand on (what takes its place, the next tag's cross, the field after the last token);
@@ -145,7 +186,8 @@ function successorOf(
 /**
  * Gives a static specimen the rule "Focus never falls to the page body" (`DESIGN.md`): a press that takes away the
  * control it was made on, or the label it was made on, hands the focus to the label's check box where that still stands,
- * else to the control that takes its place, the next control of the page, or the control that brought the gone one. The
+ * else to the field the press emptied (a search field's clear, which goes once its field is empty), else to the control
+ * that takes its place, the next control of the page, or the control that brought the gone one. The
  * focus says whose it is ({@link handFocus}): the keyboard's ring, brought into the window, after a key, and none after a
  * press of a mouse or a finger, which Safari drew on every focus a script made (`pr632-dr-101`).
  *
@@ -175,7 +217,16 @@ export function passFocusFromGoneControls(root: HTMLElement): () => void {
   // The controls the focus could stand on as the latest press began, noted by its pointer or its key before the press
   // changed anything; none before the first such press (a click a script makes)
   let reachableAtStart: ReadonlySet<HTMLElement> | null = null
-  const noteStart = (): void => {
+  // Monotonic sequence number so an earlier press settling late never steals focus from a newer press; a label's
+  // click and the browser's synthetic click on its associated control share one control and therefore one sequence
+  let pressSequence = 0
+  let latestControl: HTMLElement | null = null
+  const noteStart = (event: Event): void => {
+    latestControl = null
+    // A pointer press beginning on a control supersedes any earlier press still waiting on an exit transition
+    if (event.type === 'pointerdown' && pressOf(event.target) !== null) {
+      pressSequence += 1
+    }
     reachableAtStart = new Set(
       Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
         isReachable,
@@ -185,10 +236,13 @@ export function passFocusFromGoneControls(root: HTMLElement): () => void {
   const answerPress = async (
     { pressed, control }: Press,
     before: ReadonlySet<HTMLElement> | null,
+    filled: ReadonlySet<HTMLInputElement | HTMLTextAreaElement>,
+    sequence: number,
   ): Promise<void> => {
     await pressSettled(pressed, root)
-    // What was pressed stays, or a focus that stands on a control, has nothing to hand on
+    // Ignore an earlier press that settled after a newer press began, or a control that stayed reachable / kept focus
     if (
+      sequence !== pressSequence ||
       isReachable(pressed) ||
       !isFocusLost(root.ownerDocument.activeElement)
     ) {
@@ -196,10 +250,11 @@ export function passFocusFromGoneControls(root: HTMLElement): () => void {
     }
     // A label that went with its press leaves its check box standing where the reader reaches it (the alert's Close,
     // whose box brings the alert back): the box takes the focus, as Chromium and Firefox give it on the press and Safari,
-    // which focuses no pressed control, never does
+    // which focuses no pressed control, never does; else a clear that went with the words it took away gives the focus
+    // back to the field it emptied
     const successor = isReachable(control)
       ? control
-      : successorOf(control, root, openerOf)
+      : (emptiedFieldOf(filled) ?? successorOf(control, root, openerOf))
     // A specimen with no other control has nowhere to give the focus
     if (successor === null) {
       return
@@ -225,7 +280,13 @@ export function passFocusFromGoneControls(root: HTMLElement): () => void {
     ) {
       return
     }
-    void answerPress(press, before)
+    // Advance the sequence only for a new control so a label's click and its synthetic control click stay one press
+    if (press.control !== latestControl) {
+      pressSequence += 1
+      latestControl = press.control
+    }
+    // The fields are read in the click's capture, before a reset empties them
+    void answerPress(press, before, fieldsWithWords(root), pressSequence)
   }
   // A pointer's press and a key's press begin before the click that the press makes
   root.addEventListener('pointerdown', noteStart, true)

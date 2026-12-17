@@ -1,21 +1,21 @@
 - main:
-  - paragraph: Ostrel
-  - navigation "Ostrel":
+  - paragraph: Sloepip
+  - navigation "Sloepip":
     - link "Guides":
       - /url: "#cp-foot"
     - link "Support":
       - /url: "#cp-foot"
   - link "Join the waitlist":
     - /url: "#cp-foot"
-  - region "Thanks for downloading Ostrel":
-    - heading "Thanks for downloading Ostrel" [level=1]
+  - region "Thanks for downloading Sloepip":
+    - heading "Thanks for downloading Sloepip" [level=1]
     - paragraph: Your download starts by itself. If it does not, use the link below.
     - link "Download it by hand":
       - /url: "#cp-started"
-    - paragraph: Beta Ostrel is still in beta.
+    - paragraph: Beta Sloepip is still in beta.
     - paragraph: Runs on laptops with 8 GB of memory or more.
     - paragraph: Sign up with the address that your invitation was sent to.
-  - paragraph: Ostrel
+  - paragraph: Sloepip
   - list "Product":
     - listitem:
       - link "Release notes":
@@ -30,7 +30,7 @@
     - listitem:
       - link "Privacy":
         - /url: "#cp-foot"
-  - paragraph: Ostrel is a made-up product, drawn for this page.
+  - paragraph: Sloepip is a made-up product, drawn for this page.
   - region "States":
     - heading "States" [level=2]
     - paragraph: "Scroll the page: the bar stays and blurs what passes under it. The links answer a pointer, the keyboard and a press. Each look is held still here and named."

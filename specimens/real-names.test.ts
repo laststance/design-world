@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 
+import { decodeHTML } from 'entities'
 import { expect, test } from 'vitest'
 
 import { mayHold } from '../text-words.ts'
@@ -220,8 +221,58 @@ const REAL_NAMES: readonly KindOfName[] = [
       'Nielsen Norman Group',
       'easings.net',
       'apcacontrast.com',
+      'Tallyfox',
+      'Tallybox',
+      'Tallymark',
+      'Alder & Finch',
+      'Alder & Co',
+      'Alder docs',
+      'Marrow & Pine',
+      'Gannet Studio',
+      'Northwind Studio',
+      'Foldwork Studio',
+      'Cueboard',
+      'Fernbook',
+      'Fernlight',
+      'Fernnote',
+      'Fieldnote',
+      'Harborline',
+      'Pinecrest',
+      'Quillon',
+      'Tidewell',
+      'Quillmark',
+      'Reelcut',
+      'Pressroom',
+      'Inkwell',
+      'Thistle Works',
+      'Tidewatch',
+      'Tillow',
+      'Brindlewick',
+      'Cindermoss',
+      'Alderfold',
+      'Orrery Hall',
+      'Ostrel',
+      'Pebblefield',
+      'Quarrow',
+      'Harbor Notes',
+      'Marlow Pay',
+      'Hedgerow',
+      'Brindle Labs',
+      'Get Brindle',
+      'Zephyrion',
+      'Wrenfield',
+      'Tarnpool',
+      'Thimblebox',
     ],
-    exactCase: ['Slack', 'Notion', 'Stripe', 'Amazon', 'Claude', 'Outlook'],
+    exactCase: [
+      'Slack',
+      'Notion',
+      'Stripe',
+      'Amazon',
+      'Claude',
+      'Outlook',
+      'Brindle',
+    ],
   },
   {
     kind: 'author of a published method',
@@ -379,8 +430,10 @@ const KEPT_CAPITALS = new RegExp(
  * @returns Whether the file has to be parsed.
  */
 function mayShowAName(file: string, text: string): boolean {
-  // The comments of a module are no text a reader sees, and the parser is what a comment would cost
-  const words = file.endsWith('.html') ? text : withoutComments(text)
+  // Decode HTML entities so names with `&amp;` (such as "Alder &amp; Finch") match before parsing; strip comments in modules
+  const words = file.endsWith('.html')
+    ? decodeHTML(text)
+    : withoutComments(text)
   return mayHold(words, ANY_CAPITALS) || mayHold(words, KEPT_CAPITALS)
 }
 
@@ -424,6 +477,23 @@ const ALLOWED_WORDS: readonly AllowedWords[] = [
     phrase: 'easings.net',
     reason:
       'The label of the source that holds the name of a curve and its numbers, which the exhibition shows beside the curve.',
+  },
+  {
+    scope: 'specimens/form/personal-details.html',
+    phrase: 'Brindle',
+    reason:
+      "A made-up person's family name and library branch street name (Brindle Lane), not a product or company.",
+  },
+  {
+    scope: 'specimens/required-field-indicator/badge-in-label-cell.html',
+    phrase: 'Brindle Lane',
+    reason: 'A made-up library branch street name, not a product or company.',
+  },
+  {
+    scope: 'specimens/character-counter/limits-model.ts',
+    phrase: 'Brindle',
+    reason:
+      "A made-up person's family name on a conference name tag, not a product or company.",
   },
 ]
 
@@ -727,6 +797,19 @@ test('holds each name in the words that decide whether a file is parsed: in any 
 
   // Assert
   expect(missed).toEqual([])
+})
+
+test('finds a name written with an HTML entity such as &amp; in markup before parsing', () => {
+  // Arrange
+  const encoded = '<a class="brand" href="#top">Alder &amp; Finch</a>'
+
+  // Act
+  const found = realNamesIn('specimens/x/a.html', encoded)
+
+  // Assert
+  expect(found).toEqual([
+    'specimens/x/a.html: company, product or service "Alder & Finch" in "Alder & Finch"',
+  ])
 })
 
 test('leaves a file unparsed when it holds a name only in part of a word, in other capitals than the name keeps, or in a comment of a module', () => {

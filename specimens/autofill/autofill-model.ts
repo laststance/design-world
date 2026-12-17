@@ -41,7 +41,7 @@ export interface FieldSpec {
 export const COUNTRIES: readonly string[] = [
   'Aldermere',
   'Valdrenn',
-  'Quillon Isles',
+  'Chertwhorl Isles',
 ]
 
 /** The fields of the form: each with its label, its control and what the pretend browser has saved for it. */
@@ -78,7 +78,7 @@ export const FIELDS: readonly FieldSpec[] = [
     id: 'street-address',
     label: 'Street address',
     control: 'textarea',
-    saved: '14 Quillon Row\nFlat 3',
+    saved: '14 Chertwhorl Row\nFlat 3',
     isRequired: true,
   },
   {
@@ -202,7 +202,7 @@ function specOf(id: FieldId): FieldSpec {
  *
  * @example
  * ```ts
- * savedEntryOf() // => { name: 'Tamsin Orlefeld', firstLine: '14 Quillon Row' }
+ * savedEntryOf() // => { name: 'Tamsin Orlefeld', firstLine: '14 Chertwhorl Row' }
  * ```
  */
 export function savedEntryOf(): { name: string; firstLine: string } {

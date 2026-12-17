@@ -1,6 +1,6 @@
 - main:
   - img "A drawing of a tortoise with a clock on its shell"
-  - heading "Alder is taking a while to answer." [level=1]
+  - heading "Bramblepip is taking a while to answer." [level=1]
   - paragraph: Your request did not finish in time. Load the page again in a minute, and write to us if it keeps happening.
   - list "Ways to get help":
     - listitem:

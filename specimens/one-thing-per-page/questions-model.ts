@@ -30,7 +30,7 @@ const QUESTIONS: readonly Question[] = [
   {
     id: 'name',
     prompt: 'What should we call you?',
-    hint: 'Brindle is a pretend scheduling tool. A first name is enough.',
+    hint: 'Tarnquoll is a pretend scheduling tool. A first name is enough.',
     isRequired: true,
     inputType: 'text',
     placeholder: 'Your first name',
@@ -47,7 +47,7 @@ const QUESTIONS: readonly Question[] = [
   },
   {
     id: 'plan',
-    prompt: 'What would you plan with Brindle first?',
+    prompt: 'What would you plan with Tarnquoll first?',
     hint: 'A trip, a rota or a week of lessons. You can leave this one empty.',
     isRequired: false,
     inputType: 'text',
