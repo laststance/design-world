@@ -1,34 +1,145 @@
 import { expect, test } from '@playwright/test'
+import { createJiti } from 'jiti'
 
-test('the Changelog page shows v1 as the newest row with 464 entries, 634 variants, 13 of 14 areas, 462 names added and the four review counts', async ({
+import type {
+  Changelog,
+  ChangelogVersion,
+  REVIEWS,
+} from '../../lib/changelog.ts'
+
+/** The slice of `lib/changelog.ts` this spec reads at runtime through jiti. */
+interface ChangelogModule {
+  readonly readChangelog: () => Changelog
+  readonly REVIEWS: typeof REVIEWS
+}
+
+/** Loader that lets Playwright's Node process import `lib/changelog.ts`, whose catalog error import reaches `blume`'s `.ts` files under `node_modules`. */
+const jiti = createJiti(import.meta.url)
+
+/** Cached promise for `lib/changelog.ts` so each worker loads the module once. */
+let loadedChangelogModule: Promise<ChangelogModule> | undefined
+
+/**
+ * Loads `lib/changelog.ts` through jiti once per worker.
+ *
+ * @returns The changelog reader and {@link REVIEWS} list from `lib/changelog.ts`.
+ */
+async function changelogModule(): Promise<ChangelogModule> {
+  loadedChangelogModule ??= jiti.import<ChangelogModule>(
+    '../../lib/changelog.ts',
+  )
+  return loadedChangelogModule
+}
+
+/**
+ * Formats a count with its singular or plural noun, matching how `/changelog` renders row headings and summaries.
+ *
+ * @param count - The whole number.
+ * @param one - The singular noun.
+ * @param many - The plural noun.
+ * @returns The count and noun.
+ */
+function plural(count: number, one: string, many: string): string {
+  // Singular for 1, plural for every other count
+  return `${count} ${count === 1 ? one : many}`
+}
+
+/**
+ * Formats an ISO calendar day (`YYYY-MM-DD`) in UTC medium style (`Dec 9, 2026`), matching `/changelog`.
+ *
+ * @param date - The day from `CHANGELOG.md`.
+ * @returns The formatted day label.
+ */
+function dayLabel(date: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00Z`))
+}
+
+/**
+ * Reads the newest numbered version from `CHANGELOG.md` so the spec holds any version record without editing tests.
+ *
+ * @returns The newest version entry in `CHANGELOG.md` and the ordered review list.
+ */
+async function newestVersion(): Promise<{
+  readonly newest: ChangelogVersion
+  readonly reviews: typeof REVIEWS
+}> {
+  const { readChangelog, REVIEWS: reviewList } = await changelogModule()
+  const [newest] = readChangelog().versions
+  // A released changelog always lists a version above Baseline
+  if (newest === undefined || newest.label === 'Baseline') {
+    throw new Error('CHANGELOG.md lists no version above Baseline.')
+  }
+  return { newest, reviews: reviewList }
+}
+
+/**
+ * Counts how many added names and versions in `CHANGELOG.md` match a case-insensitive query, matching the filter status.
+ *
+ * @param query - The substring typed into the Name filter.
+ * @returns The expected status text (`Showing N name(s) in M version(s).`).
+ */
+async function expectedFilterStatus(query: string): Promise<string> {
+  const { readChangelog } = await changelogModule()
+  const needle = query.toLowerCase()
+  let names = 0
+  let versions = 0
+  // Count matches across every version recorded in CHANGELOG.md
+  for (const version of readChangelog().versions) {
+    const matched = version.added
+      .flatMap((group) => group.names)
+      .filter((name) => name.toLowerCase().includes(needle)).length
+    // Only versions with at least one matching name count toward the shown versions
+    if (matched > 0) {
+      names += matched
+      versions += 1
+    }
+  }
+  return `Showing ${plural(names, 'name', 'names')} in ${plural(versions, 'version', 'versions')}.`
+}
+
+test('the Changelog page shows the newest version from CHANGELOG.md with its counts, date, commit and four reviews', async ({
   page,
 }) => {
   // Arrange
+  const { newest, reviews: reviewList } = await newestVersion()
+  const addedCount = newest.added.reduce(
+    (total, { names }) => total + names.length,
+    0,
+  )
+  const expectedSummary = [
+    plural(newest.variantCount, 'variant', 'variants'),
+    `${newest.liveAreaCount} of ${newest.areaCount} areas`,
+    `${plural(addedCount, 'name', 'names')} added`,
+  ].join(' · ')
+  const expectedReviews = reviewList.map(
+    ({ id, label }) => `${label} ${newest.findings[id]}`,
+  )
   await page.goto('/changelog')
-  const v1 = page.locator('[data-version="v1"]')
+  const row = page.locator(`[data-version="${newest.label.toLowerCase()}"]`)
 
   // Act
-  const reviews = await v1.locator('dl > div').allInnerTexts()
+  const reviews = await row.locator('dl > div').allInnerTexts()
 
   // Assert
   await expect(
-    v1.getByRole('heading', { level: 2, name: 'v1: 464 entries' }),
+    row.getByRole('heading', {
+      level: 2,
+      name: `${newest.label}: ${plural(newest.entryCount, 'entry', 'entries')}`,
+    }),
   ).toBeVisible()
+  await expect(row.getByText(expectedSummary)).toBeVisible()
+  await expect(row.getByText(dayLabel(newest.date))).toBeVisible()
+  expect(reviews.map((review) => review.replaceAll(/\s+/gu, ' '))).toEqual(
+    expectedReviews,
+  )
   await expect(
-    v1.getByText('634 variants · 13 of 14 areas · 462 names added'),
-  ).toBeVisible()
-  await expect(v1.getByText('Dec 9, 2026')).toBeVisible()
-  expect(reviews.map((review) => review.replaceAll(/\s+/gu, ' '))).toEqual([
-    '/design-review 12',
-    '/visual-lint 10',
-    'web-designer agent 15',
-    '/make-interfaces-feel-better 14',
-  ])
-  await expect(
-    v1.getByRole('link', { name: 'Commit 6237512' }),
+    row.getByRole('link', { name: `Commit ${newest.commit}` }),
   ).toHaveAttribute(
     'href',
-    'https://github.com/laststance/design-world/commit/6237512',
+    `https://github.com/laststance/design-world/commit/${newest.commit}`,
   )
 })
 
@@ -106,7 +217,7 @@ test('the filter by area and by the words of a name shows the versions and names
   await nameField.fill('dra')
 
   // Assert
-  await expect(status).toHaveText('Showing 2 names in 2 versions.')
+  await expect(status).toHaveText(await expectedFilterStatus('dra'))
   await expect(
     baseline.getByRole('link', { name: 'Drawer', exact: true }),
   ).toBeVisible()
@@ -212,21 +323,22 @@ test.describe('on a touch screen', () => {
   })
 })
 
-test('the changelog gives agents its Markdown copy with the baseline, its four reviews and its names as links, and the list is no component tag', async ({
+test('the changelog gives agents its Markdown copy with the newest version, the baseline, their four reviews and their names as links, and the list is no component tag', async ({
   request,
 }) => {
   // Arrange
+  const { newest, reviews } = await newestVersion()
   const markdownPath = '/changelog.md'
 
   // Act
   const markdown = await (await request.get(markdownPath)).text()
 
   // Assert
-  expect(markdown).toContain('## v1 (2026-12-09)')
-  expect(markdown).toContain('- /design-review: 12\n')
-  expect(markdown).toContain('- /visual-lint: 10\n')
-  expect(markdown).toContain('- web-designer agent: 15\n')
-  expect(markdown).toContain('- /make-interfaces-feel-better: 14\n')
+  expect(markdown).toContain(`## ${newest.label} (${newest.date})`)
+  // Every review count of the newest version stands in the Markdown copy
+  for (const { id, label } of reviews) {
+    expect(markdown).toContain(`- ${label}: ${newest.findings[id]}\n`)
+  }
   expect(markdown).toContain('## Baseline (2026-12-03)')
   expect(markdown).toContain('- /design-review: not run\n')
   expect(markdown).toContain(
