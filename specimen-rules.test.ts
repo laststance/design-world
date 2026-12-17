@@ -1044,6 +1044,24 @@ function firstDescendantLabelableInert(
 }
 
 /**
+ * Checks a JSX element (`<tag ...>...</tag>`) for the first labelable control and its inertness.
+ *
+ * @param element - A JSX element node.
+ * @param inheritedInert - Whether an enclosing wrapper inside the label is inert.
+ * @returns `true` if inert, `false` if live, or `undefined` if no labelable control is inside.
+ */
+function labelableInertInElement(
+  element: ts.JsxElement,
+  inheritedInert: boolean,
+): boolean | undefined {
+  const nextInert =
+    inheritedInert || hasActiveInertAttribute(element.openingElement.attributes)
+  return isLabelableJsxTag(element.openingElement)
+    ? nextInert
+    : firstDescendantLabelableInert(element.children, nextInert)
+}
+
+/**
  * Checks one JSX child node for the first labelable control and its inertness.
  *
  * @param child - A JSX child node.
@@ -1062,11 +1080,11 @@ function labelableInertInChild(
   }
   // Element with children such as <span><input inert /></span>
   if (ts.isJsxElement(child)) {
-    const nextInert =
-      inheritedInert || hasActiveInertAttribute(child.openingElement.attributes)
-    return isLabelableJsxTag(child.openingElement)
-      ? nextInert
-      : firstDescendantLabelableInert(child.children, nextInert)
+    return labelableInertInElement(child, inheritedInert)
+  }
+  // Fragment child such as <><input inert /></> renders its children directly into the DOM
+  if (ts.isJsxFragment(child)) {
+    return firstDescendantLabelableInert(child.children, inheritedInert)
   }
   // Expression child such as {cond && <input inert />}
   if (ts.isJsxExpression(child) && child.expression !== undefined) {
@@ -1076,19 +1094,50 @@ function labelableInertInChild(
 }
 
 /**
- * Walks a JS expression inside a `<label>` looking for the first JSX labelable element.
+ * Merges the results of two mutually exclusive branches (such as a ternary expression): if either branch can render an
+ * inert first labelable control, the expression can violate the rule.
+ *
+ * @param left - Result of the truthy branch.
+ * @param right - Result of the falsy branch.
+ * @returns `true` if either branch renders an inert control, `false` if at least one renders a live control, else `undefined`.
+ */
+function mergeBranchResults(
+  left: boolean | undefined,
+  right: boolean | undefined,
+): boolean | undefined {
+  // Any branch that can render an inert associated control makes the label unsafe
+  if (left === true || right === true) {
+    return true
+  }
+  return left === false || right === false ? false : undefined
+}
+
+/**
+ * Walks a JS expression inside a `<label>` looking for the first JSX labelable element, checking both branches of a
+ * conditional expression.
  *
  * @param node - Any AST node inside a JSX expression.
  * @param inheritedInert - Whether an enclosing wrapper inside the label is inert.
- * @returns `true` if the first labelable control is inert, `false` if live, or `undefined` if none is found.
+ * @returns `true` if a branch's first labelable control is inert, `false` if live, or `undefined` if none is found.
  */
 function firstLabelableInExpression(
   node: ts.Node,
   inheritedInert: boolean,
 ): boolean | undefined {
   // Handle JSX nodes directly when reached inside a conditional or call expression
-  if (ts.isJsxSelfClosingElement(node) || ts.isJsxElement(node)) {
+  if (
+    ts.isJsxSelfClosingElement(node) ||
+    ts.isJsxElement(node) ||
+    ts.isJsxFragment(node)
+  ) {
     return labelableInertInChild(node, inheritedInert)
+  }
+  // Both branches of a ternary can become the rendered first control at runtime
+  if (ts.isConditionalExpression(node)) {
+    return mergeBranchResults(
+      firstLabelableInExpression(node.whenTrue, inheritedInert),
+      firstLabelableInExpression(node.whenFalse, inheritedInert),
+    )
   }
   let result: boolean | undefined
   ts.forEachChild(node, (child) => {
@@ -1293,6 +1342,8 @@ test('no React specimen source puts inert inside or targeted by a live <label>, 
     '<label style={{ color: "red" }}><input inert type="checkbox" /></label>',
     '<label title="inert example"><input inert type="checkbox" /></label>',
     '<label inert={false}><input inert type="checkbox" /></label>',
+    '<label><><input inert type="checkbox" /></></label>',
+    '<label>{showLive ? <input type="checkbox" /> : <input inert type="checkbox" />}</label>',
   ]
   const rightCases = [
     '<label inert><input inert type="checkbox" /></label>',
@@ -1300,6 +1351,7 @@ test('no React specimen source puts inert inside or targeted by a live <label>, 
     '<label><input inert={false} type="checkbox" /></label>',
     '<label><input type="checkbox" /><span inert>Hint</span></label>',
     '<label className="row" inert={isOpen}><input className="swt" type="checkbox" /></label>',
+    '<label>{showLive ? <input type="checkbox" /> : <input type="radio" />}</label>',
   ]
 
   // Act
@@ -1323,6 +1375,8 @@ test('no React specimen source puts inert inside or targeted by a live <label>, 
     'specimens/wrong/Wrong2.tsx: live <label> hands a press to an inert control',
     'specimens/wrong/Wrong3.tsx: live <label> hands a press to an inert control',
     'specimens/wrong/Wrong4.tsx: live <label> hands a press to an inert control',
+    'specimens/wrong/Wrong5.tsx: live <label> hands a press to an inert control',
+    'specimens/wrong/Wrong6.tsx: live <label> hands a press to an inert control',
   ])
   expect(foundInRight).toEqual([])
 })
