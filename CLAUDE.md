@@ -49,8 +49,8 @@ What the agents take from it:
   `/gstack-ship` expects, and which findings of its secret scan are known to be harmless).
 - Never commit, move, change or delete `Web UI/`, the owner's found designs (their captures, recordings and the owner's
   notes beside them, 132 MB). The owner copied them into the main checkout's root on 2026-12-06 and told every worker to
-  read that copy: it stands there only, in no worktree, and git ignores it (`.gitignore`; `ignored-files.test.ts` fails
-  without the line), so that ESLint, fallow, Prettier and Tailwind's scanner leave it out as they leave `reference/` out.
+  read that copy: it stands there only, in no worktree, and git ignores it (`.gitignore`), so that ESLint, fallow,
+  Prettier and Tailwind's scanner leave it out as they leave `reference/` out.
   None of it goes into a commit, a pull request or a build: a variant made from a capture names it by `sourceHash` only.
   Never run `git add` in the main checkout.
 - Never run a command that walks `reference/`. Name folders in every glob (Vitest, `tsconfig.json`), or exclude it as
