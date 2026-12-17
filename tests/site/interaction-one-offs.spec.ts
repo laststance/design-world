@@ -805,6 +805,9 @@ for (const { name, size, isTouch } of [
       page,
     }) => {
       // Arrange
+      // Deleting lasts a timer of 1200 ms, which the test holds from before the press: on the wall's clock a loaded
+      // runner can finish the button's box read past 1200 ms and read the closing dialog (#1145)
+      await page.clock.install()
       await openSpecimen(
         page,
         '/specimens/confirmation-dialog--name-and-phrase',
@@ -813,6 +816,7 @@ for (const { name, size, isTouch } of [
       await page
         .getByLabel(/^Type delete my project/u)
         .fill('delete my project')
+      await holdThePageClock(page)
       const dialog = page.getByRole('alertdialog')
       const del = page.getByRole('button', { name: 'Delete project' }).last()
       const cardBefore = await dialog.boundingBox()
