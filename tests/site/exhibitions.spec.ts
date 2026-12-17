@@ -1553,33 +1553,19 @@ const CLEARANCE_EXHIBITIONS = [
 ] as const
 
 /**
- * Waits until the page's vertical scroll position holds steady for six animation frames.
+ * Waits two animation frames so layout and sticky positioning reflect a hash jump.
  *
  * @param page - The page.
  */
-async function waitForScrollSettle(page: Page): Promise<void> {
+async function waitTwoFrames(page: Page): Promise<void> {
   await page.evaluate(
     async () =>
       new Promise<void>((resolve) => {
-        let lastY = window.scrollY
-        let stableFrames = 0
-        const step = (): void => {
-          const y = window.scrollY
-          // Count consecutive frames with the same vertical scroll offset
-          if (Math.abs(y - lastY) < 0.5) {
-            stableFrames += 1
-          } else {
-            stableFrames = 0
-            lastY = y
-          }
-          // Six stable frames confirms the jump has settled
-          if (stableFrames >= 6) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
             resolve()
-          } else {
-            requestAnimationFrame(step)
-          }
-        }
-        requestAnimationFrame(step)
+          })
+        })
       }),
   )
 }
@@ -1590,7 +1576,7 @@ async function waitForScrollSettle(page: Page): Promise<void> {
  * @param page - The exhibition page.
  * @param href - The pill's `#id` fragment.
  * @param via - Whether to trigger the pill by `'click'` or `'enter'`.
- * @returns A fault string when `headingTop < navBottom`, or `null` when clear.
+ * @returns A fault string when `headingTop < navBottom` or outside the viewport, or `null` when clear.
  */
 async function pillClearanceFault(
   page: Page,
@@ -1609,7 +1595,7 @@ async function pillClearanceFault(
     await pill.click()
   }
   await expect.poll(() => new URL(page.url()).hash).toBe(href)
-  await waitForScrollSettle(page)
+  await waitTwoFrames(page)
   const measured = await exhibitionHeadingClearance(page, href.slice(1))
   const isClearAndInView =
     measured.headingTop >= measured.navBottom &&
@@ -1623,13 +1609,15 @@ async function pillClearanceFault(
 
 // Each sticky-track viewport and exhibition gets its own fast test
 for (const viewport of STICKY_TRACK_VIEWPORTS) {
-  // Check each of the three exhibitions individually so smooth scroll stays well under timeout
+  // Check each of the three exhibitions individually
   for (const [name, address] of CLEARANCE_EXHIBITIONS) {
     // protects=every section-track pill on the three exhibitions lands its target h2 clear below the sticky .exhibition-pills and inside the viewport (#1135, v1-dr-1250); fails_when=.exhibition-article > h2 has scroll-margin-top: 0px and lands behind the sticky track, fails to scroll into view, or article pills disappear; no_claim=narrow viewports below 640px where the track is static
     test(`${name}: every section-track pill lands its heading clear below the sticky track at ${String(viewport.width)}x${String(viewport.height)} (#1135)`, async ({
       page,
     }) => {
       // Arrange
+      // Instant scroll (`scroll-behavior: auto`) isolates scroll-margin-top clearance from smooth-scroll compositor timing
+      await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize(viewport)
       await page.goto(address)
       const hrefs = await page
