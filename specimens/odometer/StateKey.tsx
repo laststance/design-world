@@ -1,8 +1,8 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
-import { ArrowIcon } from '../shared/popup-icons.tsx'
 import { PinnedButton } from '../shared/PinnedButton.tsx'
+import { ArrowIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
