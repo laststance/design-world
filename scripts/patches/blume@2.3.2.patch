@@ -1,7 +1,103 @@
-diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
-index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..d3955bd64ab6ab76a152b250b2dfcbb273a1cc41 100644
---- a/dist/cli/chunk-8qc6p7b7.js
-+++ b/dist/cli/chunk-8qc6p7b7.js
+diff --git a/dist/cli/chunk-2bdj8dre.js b/dist/cli/chunk-2bdj8dre.js
+index 5c7ff0b..8f970cb 100644
+--- a/dist/cli/chunk-2bdj8dre.js
++++ b/dist/cli/chunk-2bdj8dre.js
+@@ -1509,9 +1509,23 @@ export function getStaticPaths() {
+     });
+   };
+   // A custom page wins over a content route sharing its path, so add it first.
+-  // Its description is unknown at generate time, so it takes the site subtitle.
++  // Patched for Design World (#535): such a page stands in for the content
++  // page at its path, so it takes that page's title and description and its
++  // card says the page's own sentence. Only a custom page with no content page
++  // behind it takes the site subtitle.
++  const contentRoutes = new Map(
++    data.routes.map((route) => [
++      route.path === "/" ? "index" : route.path.slice(1),
++      route,
++    ])
++  );
+   for (const route of customRoutes) {
+-    add(route.slug, route.title, null);
++    const content = contentRoutes.get(route.slug);
++    add(
++      route.slug,
++      content?.title ?? route.title,
++      content?.description ?? null
++    );
+   }
+   for (const route of data.routes) {
+     add(
+@@ -2097,7 +2111,8 @@ const LayoutComponent = resolveSlot(layoutOverrides.Layout, RootLayout);
+   structuredDataEnabled={data.config.structuredData}
+ >
+   {pageChrome && <h1 id={titleId}>{title}</h1>}
+-  {pageChrome && frontmatter.description && <p class="text-lg text-muted-foreground">{frontmatter.description}</p>}
++  {/* Patched for Design World (#1103): each run of characters between two spaces that holds a word joined by hyphens, with every mark that touches it, stands in a span that a site may keep whole, so that no line breaks a name such as prefers-reduced-motion at its hyphen */}
++  {pageChrome && frontmatter.description && <p class="text-lg text-muted-foreground">{frontmatter.description.split(/(\\S*[a-z0-9]+(?:-[a-z0-9]+)+\\S*)/i).map((part, index) => index % 2 === 1 ? <span class="whole-word">{part}</span> : part)}</p>}
+   {narration && (
+     <NarrationPlayer
+       audioBase={narration.generated ? withMountedBase("/blume-narration/audio/") : undefined}
+diff --git a/dist/cli/chunk-9cegneh7.js b/dist/cli/chunk-9cegneh7.js
+index 43e1ca2..e7eb5ac 100644
+--- a/dist/cli/chunk-9cegneh7.js
++++ b/dist/cli/chunk-9cegneh7.js
+@@ -15823,7 +15823,7 @@ var uiStringsObject = z70.object({
+     assistantHint: z70.string().default("Get an instant answer from AI"),
+     button: z70.string().default("Search"),
+     devOnly: z70.string().default("Search is available in the production build."),
+-    docs: z70.string().default("Docs"),
++    docs: z70.string().default("About"),
+     error: z70.string().default("Something went wrong. Please try again."),
+     label: z70.string().default("Search docs"),
+     latest: z70.string().default("latest"),
+@@ -17027,6 +17027,7 @@ var agentsConfigSchema = z71.strictObject({
+     message: "Expected a serializer function."
+   })).default({}),
+   mcp: mcpConfigSchema.prefault({}),
++  omitFrontmatter: z71.array(z71.string().min(1)).default([]),
+   skillMd: z71.boolean().default(true),
+   skills: z71.string().min(1).optional(),
+   webBotAuth: z71.strictObject({
+@@ -24819,6 +24820,25 @@ ${details}` : header;
+ var buildLlmsIndex = (project, options = {}) => renderLlmsIndex(project, options).text;
+ 
+ // src/ai/markdown.ts
++var FRONT_MATTER_BLOCK = /^(---\r?\n)([\s\S]*?\r?\n)(---(?:\r?\n|$))/u;
++var TOP_LEVEL_KEY = /^(?<key>[^\s#'"-][^:]*):/u;
++var omitFrontmatterKeys = (markdown, keys) => {
++  const block = keys.length === 0 ? null : FRONT_MATTER_BLOCK.exec(markdown);
++  if (!block) {
++    return markdown;
++  }
++  const [whole, open, body, close] = block;
++  const omitted = new Set(keys);
++  let dropping = false;
++  const kept = body.split(/(?<=\n)/u).filter((line) => {
++    const key = TOP_LEVEL_KEY.exec(line)?.groups?.key?.trim();
++    if (key !== void 0) {
++      dropping = omitted.has(key);
++    }
++    return !dropping;
++  });
++  return `${open}${kept.join("")}${close}${markdown.slice(whole.length)}`;
++};
+ var agentMarkdown = (entry) => entry.md ?? entry.mdx;
+ var markdownTokenCount = (text) => Math.ceil(text.length / 4);
+ var buildRawMarkdown = async (project) => {
+@@ -24850,7 +24870,7 @@ var buildRawMarkdown = async (project) => {
+       sourcePath: route.sourcePath
+     });
+     const source = applyAgentVisibility(text);
+-    const md = downlevelComponents(source, components, frontmatter_default(source).data);
++    const md = omitFrontmatterKeys(downlevelComponents(source, components, frontmatter_default(source).data), project.config.agents.omitFrontmatter);
+     const entry = md === source ? { mdx: source } : { md, mdx: source };
+     return [route.path, entry];
+   }));
+diff --git a/dist/cli/chunk-tpfvcprg.js b/dist/cli/chunk-tpfvcprg.js
+index 9228374..ae569d9 100644
+--- a/dist/cli/chunk-tpfvcprg.js
++++ b/dist/cli/chunk-tpfvcprg.js
 @@ -1,7 +1,7 @@
  #!/usr/bin/env node
  import {
@@ -11,7 +107,7 @@ index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..d3955bd64ab6ab76a152b250b2dfcbb2
    BlumeError,
    enrichDiagnostic,
    formatDiagnostic
-@@ -1917,10 +1917,14 @@ ${THEME_MAPPING}
+@@ -1944,10 +1944,14 @@ ${THEME_MAPPING}
    opacity: 0;
    transition: opacity 0.15s ease;
  }
@@ -27,7 +123,7 @@ index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..d3955bd64ab6ab76a152b250b2dfcbb2
  
  /* A [toc]-marked heading exists only for the table of contents: it stays in
     the flow as a zero-height, invisible anchor target so its TOC entry (and any
-@@ -2187,8 +2191,10 @@ pre[data-wrap] code {
+@@ -2214,8 +2218,10 @@ pre[data-wrap] code {
    width: 100%;
  }
  
@@ -40,7 +136,7 @@ index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..d3955bd64ab6ab76a152b250b2dfcbb2
  }
  
  [data-blume-code-expand] svg {
-@@ -2428,9 +2434,11 @@ pre:has(.line.focused) .line:not(.focused) {
+@@ -2455,9 +2461,11 @@ pre:has(.line.focused) .line:not(.focused) {
      opacity 0.2s ease;
  }
  
@@ -55,7 +151,7 @@ index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..d3955bd64ab6ab76a152b250b2dfcbb2
  }
  
  @media (prefers-reduced-motion: reduce) {
-@@ -2693,9 +2701,22 @@ var OVERRIDES = `
+@@ -2720,9 +2728,22 @@ var OVERRIDES = `
    max-width: min(90vw, 36rem);
  }
  `;
@@ -79,7 +175,7 @@ index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..d3955bd64ab6ab76a152b250b2dfcbb2
  ${OVERRIDES}`;
  };
  
-@@ -2892,7 +2913,7 @@ var readUserCss = async (file, outputDir) => {
+@@ -2888,7 +2909,7 @@ var readUserCss = async (file, outputDir) => {
  var detectNeedsReact = async (root) => {
    const matches = await glob(["**/*.{tsx,jsx}"], {
      cwd: root,
@@ -88,7 +184,7 @@ index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..d3955bd64ab6ab76a152b250b2dfcbb2
      onlyFiles: true
    });
    return matches.length > 0;
-@@ -2902,7 +2923,7 @@ var READ_CONCURRENCY = 16;
+@@ -2898,7 +2919,7 @@ var READ_CONCURRENCY = 16;
  var detectUsesMath = async (root, staged = []) => {
    const files = await glob(["**/*.{md,mdx}"], {
      cwd: root,
@@ -96,8 +192,8 @@ index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..d3955bd64ab6ab76a152b250b2dfcbb2
 +    ignore: ["**/node_modules/**", "**/.blume/**", "**/dist/**", "**/reference/**"],
      onlyFiles: true
    });
-   const contents = await pMap(files, (file) => readOptional(join11(root, file)), {
-@@ -3741,7 +3762,7 @@ var generateRuntime = async (project) => {
+   const contents = await pMap(files, (file) => readOptional(join10(root, file)), {
+@@ -3739,7 +3760,7 @@ var generateRuntime = async (project) => {
        ...projectOgFonts(project),
        cache: {
          dir: ogCacheDir(project.context),
@@ -106,10 +202,10 @@ index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..d3955bd64ab6ab76a152b250b2dfcbb2
        },
        pageDescriptions: config.seo.og.description !== false
      }, changelogIndex));
-diff --git a/dist/cli/chunk-93ac4ym0.js b/dist/cli/chunk-93ac4ym0.js
-index 29ed7e6ac6d886e58bde9887bd81bb56f8473a92..b6880a626f72e75602fe5fc9ad9ef251c955f83d 100644
---- a/dist/cli/chunk-93ac4ym0.js
-+++ b/dist/cli/chunk-93ac4ym0.js
+diff --git a/dist/cli/chunk-yt2pprya.js b/dist/cli/chunk-yt2pprya.js
+index dad490f..83e7f13 100644
+--- a/dist/cli/chunk-yt2pprya.js
++++ b/dist/cli/chunk-yt2pprya.js
 @@ -1,8 +1,9 @@
  #!/usr/bin/env node
  
@@ -144,19 +240,19 @@ index 29ed7e6ac6d886e58bde9887bd81bb56f8473a92..b6880a626f72e75602fe5fc9ad9ef251
  
  // src/cli/command-meta.ts
  var commandMeta = {
-@@ -580,7 +596,7 @@ var closestMatch = (name, candidates) => {
+@@ -597,7 +613,7 @@ var closestMatch = (name, candidates) => {
    return best?.candidate;
  };
  
--export { packageRoot, getBlumeVersion, commandMeta, loadEnvFiles, normalizeHostArgs, normalizeHost, reportInternalError, BlumeError, enrichDiagnostic, locatePath, locateFrontmatterKey, diagnosticsFromIssues, diagnosticsFromZod, formatDiagnostic, hasErrors, countBySeverity, logger, flushStdout, reportDiagnosticsJson, reportDiagnostics, reportDiagnosticsUnlessRepeated, closestMatch };
-+export { packageRoot, getBlumeVersion, getOgCardVersion, commandMeta, loadEnvFiles, normalizeHostArgs, normalizeHost, reportInternalError, BlumeError, enrichDiagnostic, locatePath, locateFrontmatterKey, diagnosticsFromIssues, diagnosticsFromZod, formatDiagnostic, hasErrors, countBySeverity, logger, flushStdout, reportDiagnosticsJson, reportDiagnostics, reportDiagnosticsUnlessRepeated, closestMatch };
+-export { packageRoot, getBlumeVersion, commandMeta, loadEnvFiles, reportInternalError, installFatalErrorHandlers, leaveUnhandledRejectionsToAstro, normalizeHostArgs, normalizeHost, BlumeError, enrichDiagnostic, locatePath, locateFrontmatterKey, diagnosticsFromIssues, diagnosticsFromZod, formatDiagnostic, hasErrors, countBySeverity, logger, flushStdout, reportDiagnosticsJson, reportDiagnostics, reportDiagnosticsUnlessRepeated, closestMatch };
++export { packageRoot, getBlumeVersion, getOgCardVersion, commandMeta, loadEnvFiles, reportInternalError, installFatalErrorHandlers, leaveUnhandledRejectionsToAstro, normalizeHostArgs, normalizeHost, BlumeError, enrichDiagnostic, locatePath, locateFrontmatterKey, diagnosticsFromIssues, diagnosticsFromZod, formatDiagnostic, hasErrors, countBySeverity, logger, flushStdout, reportDiagnosticsJson, reportDiagnostics, reportDiagnosticsUnlessRepeated, closestMatch };
  
- //# debugId=DC9255B8A4589C6564756E2164756E21
- //# sourceMappingURL=chunk-93ac4ym0.js.map
-diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
-index a2716b352b90ddf24032c0184d9cc99a2872b3e5..5c4d7f08b3736adb309da206b48015560cfa361b 100644
---- a/dist/cli/chunk-mpx8er7q.js
-+++ b/dist/cli/chunk-mpx8er7q.js
+ //# debugId=EF2C997CC326C89864756E2164756E21
+ //# sourceMappingURL=chunk-yt2pprya.js.map
+diff --git a/dist/cli/chunk-zfx9pmyc.js b/dist/cli/chunk-zfx9pmyc.js
+index aad986a..007a9b9 100644
+--- a/dist/cli/chunk-zfx9pmyc.js
++++ b/dist/cli/chunk-zfx9pmyc.js
 @@ -73,6 +73,7 @@ var pageFacets = (page, config) => {
  // src/search/documents.ts
  var HTML_OR_JSX = /<\/?[a-zA-Z][^\n<>]*>|<\/?>/gu;
@@ -192,104 +288,8 @@ index a2716b352b90ddf24032c0184d9cc99a2872b3e5..5c4d7f08b3736adb309da206b4801556
  };
  var buildCrumbIndex = (sidebar) => {
    const index = new Map;
-diff --git a/dist/cli/chunk-vnr4fm5s.js b/dist/cli/chunk-vnr4fm5s.js
-index 677151a352814e88dad99f26dd782bb429a5b4b6..3813536278fe67a9000f2ae3026634070c77e83a 100644
---- a/dist/cli/chunk-vnr4fm5s.js
-+++ b/dist/cli/chunk-vnr4fm5s.js
-@@ -14956,7 +14956,7 @@ var uiStringsObject = z68.object({
-     assistantHint: z68.string().default("Get an instant answer from AI"),
-     button: z68.string().default("Search"),
-     devOnly: z68.string().default("Search is available in the production build."),
--    docs: z68.string().default("Docs"),
-+    docs: z68.string().default("About"),
-     error: z68.string().default("Something went wrong. Please try again."),
-     label: z68.string().default("Search docs"),
-     latest: z68.string().default("latest"),
-@@ -16158,6 +16158,7 @@ var agentsConfigSchema = z69.strictObject({
-     message: "Expected a serializer function."
-   })).default({}),
-   mcp: mcpConfigSchema.prefault({}),
-+  omitFrontmatter: z69.array(z69.string().min(1)).default([]),
-   skillMd: z69.boolean().default(true),
-   skills: z69.string().min(1).optional(),
-   webBotAuth: z69.strictObject({
-@@ -23839,6 +23840,25 @@ ${details}` : header;
- };
- 
- // src/ai/markdown.ts
-+var FRONT_MATTER_BLOCK = /^(---\r?\n)([\s\S]*?\r?\n)(---(?:\r?\n|$))/u;
-+var TOP_LEVEL_KEY = /^(?<key>[^\s#'"-][^:]*):/u;
-+var omitFrontmatterKeys = (markdown, keys) => {
-+  const block = keys.length === 0 ? null : FRONT_MATTER_BLOCK.exec(markdown);
-+  if (!block) {
-+    return markdown;
-+  }
-+  const [whole, open, body, close] = block;
-+  const omitted = new Set(keys);
-+  let dropping = false;
-+  const kept = body.split(/(?<=\n)/u).filter((line) => {
-+    const key = TOP_LEVEL_KEY.exec(line)?.groups?.key?.trim();
-+    if (key !== void 0) {
-+      dropping = omitted.has(key);
-+    }
-+    return !dropping;
-+  });
-+  return `${open}${kept.join("")}${close}${markdown.slice(whole.length)}`;
-+};
- var agentMarkdown = (entry) => entry.md ?? entry.mdx;
- var markdownTokenCount = (text) => Math.ceil(text.length / 4);
- var buildRawMarkdown = async (project) => {
-@@ -23870,7 +23890,7 @@ var buildRawMarkdown = async (project) => {
-       sourcePath: route.sourcePath
-     });
-     const source = applyAgentVisibility(text);
--    const md = downlevelComponents(source, components, frontmatter_default(source).data);
-+    const md = omitFrontmatterKeys(downlevelComponents(source, components, frontmatter_default(source).data), project.config.agents.omitFrontmatter);
-     const entry = md === source ? { mdx: source } : { md, mdx: source };
-     return [route.path, entry];
-   }));
-diff --git a/dist/cli/chunk-yxv8yw3t.js b/dist/cli/chunk-yxv8yw3t.js
-index 9e2e0c20ace2e4967772ece08395b2731e414417..e302ac69ab26722f5e5077fc72881eb23a4e37e8 100644
---- a/dist/cli/chunk-yxv8yw3t.js
-+++ b/dist/cli/chunk-yxv8yw3t.js
-@@ -1494,9 +1494,23 @@ export function getStaticPaths() {
-     });
-   };
-   // A custom page wins over a content route sharing its path, so add it first.
--  // Its description is unknown at generate time, so it takes the site subtitle.
-+  // Patched for Design World (#535): such a page stands in for the content
-+  // page at its path, so it takes that page's title and description and its
-+  // card says the page's own sentence. Only a custom page with no content page
-+  // behind it takes the site subtitle.
-+  const contentRoutes = new Map(
-+    data.routes.map((route) => [
-+      route.path === "/" ? "index" : route.path.slice(1),
-+      route,
-+    ])
-+  );
-   for (const route of customRoutes) {
--    add(route.slug, route.title, null);
-+    const content = contentRoutes.get(route.slug);
-+    add(
-+      route.slug,
-+      content?.title ?? route.title,
-+      content?.description ?? null
-+    );
-   }
-   for (const route of data.routes) {
-     add(
-@@ -2077,7 +2091,8 @@ const LayoutComponent = resolveSlot(layoutOverrides.Layout, RootLayout);
-   structuredDataEnabled={data.config.structuredData}
- >
-   {pageChrome && <h1 id={titleId}>{title}</h1>}
--  {pageChrome && frontmatter.description && <p class="text-lg text-muted-foreground">{frontmatter.description}</p>}
-+  {/* Patched for Design World (#1103): each run of characters between two spaces that holds a word joined by hyphens, with every mark that touches it, stands in a span that a site may keep whole, so that no line breaks a name such as prefers-reduced-motion at its hyphen */}
-+  {pageChrome && frontmatter.description && <p class="text-lg text-muted-foreground">{frontmatter.description.split(/(\\S*[a-z0-9]+(?:-[a-z0-9]+)+\\S*)/i).map((part, index) => index % 2 === 1 ? <span class="whole-word">{part}</span> : part)}</p>}
-   {narration && (
-     <NarrationPlayer
-       audioBase={narration.generated ? withMountedBase("/blume-narration/audio/") : undefined}
 diff --git a/dist/types/components/layout/search/types.d.ts b/dist/types/components/layout/search/types.d.ts
-index 335ff4e22c00fc4f59db2d033f7b7debe6ef0f18..79c444f6c5c37d592f3fe712322a5809525ad9d1 100644
+index 335ff4e..79c444f 100644
 --- a/dist/types/components/layout/search/types.d.ts
 +++ b/dist/types/components/layout/search/types.d.ts
 @@ -26,6 +26,13 @@ export interface SectionCount {
@@ -365,10 +365,10 @@ index 335ff4e22c00fc4f59db2d033f7b7debe6ef0f18..79c444f6c5c37d592f3fe712322a5809
 -export declare const buildResult: (docs: IndexedDocument[], query: string, section?: string) => SearchResult;
 +export declare const buildResult: (docs: IndexedDocument[], query: string, section?: string, suggest?: () => string | undefined) => SearchResult;
 diff --git a/dist/types/core/config-input.d.ts b/dist/types/core/config-input.d.ts
-index 61b8ca4569ceed2bd2c1783c8b60d47e44eac07a..5930641b6cc6644286ca95299b1e63565226d141 100644
+index 103d1fb..97d0279 100644
 --- a/dist/types/core/config-input.d.ts
 +++ b/dist/types/core/config-input.d.ts
-@@ -927,6 +927,12 @@ export interface AgentsConfig {
+@@ -938,6 +938,12 @@ export interface AgentsConfig {
      markdownComponents?: Record<string, ComponentMarkdown>;
      /** Expose the docs as an MCP server for agents. */
      mcp?: McpConfig;
@@ -382,10 +382,10 @@ index 61b8ca4569ceed2bd2c1783c8b60d47e44eac07a..5930641b6cc6644286ca95299b1e6356
       * Generate the site's own agent skill: a `SKILL.md` named after the site,
       * built from its navigation and page descriptions, served at `/skill.md`
 diff --git a/dist/types/core/schema.d.ts b/dist/types/core/schema.d.ts
-index 09bbc0d09010eeff45e9874dff7ba7cf32c980c7..d58497655f6aa1cc06da1d82803da96b1d9ade1c 100644
+index 6a036c4..ccf3b86 100644
 --- a/dist/types/core/schema.d.ts
 +++ b/dist/types/core/schema.d.ts
-@@ -1207,6 +1207,7 @@ export declare const blumeConfigSchema: z.ZodObject<{
+@@ -1221,6 +1221,7 @@ export declare const blumeConfigSchema: z.ZodObject<{
              details?: string | undefined;
          }>>;
          markdownComponents: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodCustom<ComponentMarkdown, ComponentMarkdown>>>;
@@ -393,9 +393,9 @@ index 09bbc0d09010eeff45e9874dff7ba7cf32c980c7..d58497655f6aa1cc06da1d82803da96b
          mcp: z.ZodPrefault<z.ZodObject<{
              clients: z.ZodPipe<z.ZodDefault<z.ZodUnion<readonly [z.ZodBoolean, z.ZodArray<z.ZodUnion<readonly [z.ZodEnum<{
                  "claude-code": "claude-code";
-diff --git a/dist/types/search/meaning.d.ts b/dist/types/search/meaning.d.ts
+diff --git a/b/dist/types/search/meaning.d.ts b/dist/types/search/meaning.d.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..528c437a015bfa98061888ab687a640aaab035b6
+index 0000000..528c437
 --- /dev/null
 +++ b/dist/types/search/meaning.d.ts
 @@ -0,0 +1,234 @@
@@ -634,7 +634,7 @@ index 0000000000000000000000000000000000000000..528c437a015bfa98061888ab687a640a
 + */
 +export declare const holdsJapanese: (term: string) => boolean;
 diff --git a/dist/types/search/orama-index.d.ts b/dist/types/search/orama-index.d.ts
-index 2ec5e638d061db890393322af2cc09a3364224c6..f174bfa5a495eee666854902baad47f8e9eb0349 100644
+index 8ef610c..598e7e5 100644
 --- a/dist/types/search/orama-index.d.ts
 +++ b/dist/types/search/orama-index.d.ts
 @@ -1,3 +1,4 @@
@@ -673,7 +673,7 @@ index 2ec5e638d061db890393322af2cc09a3364224c6..f174bfa5a495eee666854902baad47f8
 + */
 +export declare const suggestSpelling: (db: AnyOrama, query: string) => string | undefined;
 diff --git a/src/ai/markdown.ts b/src/ai/markdown.ts
-index c1ed398cfd07da24543f6ab82bc36136714a95b7..ff4f5246f3c3b6608c0f6ed529c48072324fd1e0 100644
+index d3930a5..0226055 100644
 --- a/src/ai/markdown.ts
 +++ b/src/ai/markdown.ts
 @@ -30,6 +30,40 @@ export interface RawMarkdownEntry {
@@ -717,23 +717,24 @@ index c1ed398cfd07da24543f6ab82bc36136714a95b7..ff4f5246f3c3b6608c0f6ed529c48072
  /** The Markdown an agent should read for a route. */
  export const agentMarkdown = (entry: RawMarkdownEntry): string =>
    entry.md ?? entry.mdx;
-@@ -99,7 +133,10 @@ export const buildRawMarkdown = async (
+@@ -102,8 +136,10 @@ export const buildRawMarkdown = async (
        const source = applyAgentVisibility(text);
        // The `.md` variant keeps the front-matter block in the output, but its
        // data must also be in scope for `prop={frontmatter.*}` expressions.
 -      const md = downlevelComponents(source, components, matter(source).data);
+-
 +      const md = omitFrontmatterKeys(
 +        downlevelComponents(source, components, matter(source).data),
 +        project.config.agents.omitFrontmatter
 +      );
        const entry: RawMarkdownEntry =
          md === source ? { mdx: source } : { md, mdx: source };
-       return [route.path, entry] as const;
+ 
 diff --git a/src/astro/templates.ts b/src/astro/templates.ts
-index 7c1527a64892eb29f8a5f53ddfc424dfc08051e0..31c6b27d4d45c218dbbea575efb8cee97042132f 100644
+index 558ffa1..63a5845 100644
 --- a/src/astro/templates.ts
 +++ b/src/astro/templates.ts
-@@ -2255,9 +2255,23 @@ export function getStaticPaths() {
+@@ -2374,9 +2374,23 @@ export function getStaticPaths() {
      });
    };
    // A custom page wins over a content route sharing its path, so add it first.
@@ -759,7 +760,7 @@ index 7c1527a64892eb29f8a5f53ddfc424dfc08051e0..31c6b27d4d45c218dbbea575efb8cee9
    }
    for (const route of data.routes) {
      add(
-@@ -2889,7 +2903,8 @@ const LayoutComponent = resolveSlot(layoutOverrides.Layout, RootLayout);
+@@ -3016,7 +3030,8 @@ const LayoutComponent = resolveSlot(layoutOverrides.Layout, RootLayout);
    structuredDataEnabled={data.config.structuredData}
  >
    {pageChrome && <h1 id={titleId}>{title}</h1>}
@@ -770,7 +771,7 @@ index 7c1527a64892eb29f8a5f53ddfc424dfc08051e0..31c6b27d4d45c218dbbea575efb8cee9
      <NarrationPlayer
        audioBase={narration.generated ? withMountedBase("/blume-narration/audio/") : undefined}
 diff --git a/src/components/content/Tooltip.astro b/src/components/content/Tooltip.astro
-index f033a43b48d0858fe161f58dd3a235fb9d1f52fe..8b6fe8b4118ea834abfd4751f8d201a43eafee2a 100644
+index f033a43..8b6fe8b 100644
 --- a/src/components/content/Tooltip.astro
 +++ b/src/components/content/Tooltip.astro
 @@ -69,11 +69,16 @@ const tooltipId = tooltipIdFor(Astro.locals, [
@@ -792,10 +793,10 @@ index f033a43b48d0858fe161f58dd3a235fb9d1f52fe..8b6fe8b4118ea834abfd4751f8d201a4
       hovered on its way to the panel's link (WCAG 1.4.13). The extra pixel is
       the bottom border, which top: 100% starts inside. */
 diff --git a/src/components/islands/assistant.tsx b/src/components/islands/assistant.tsx
-index 927f9e14cd55e7ddf42344a5ae42550bbf6c3a1c..9b89740d1e322c4b2a7c8aca77e3421e0158753c 100644
+index 4d5b6c6..a739917 100644
 --- a/src/components/islands/assistant.tsx
 +++ b/src/components/islands/assistant.tsx
-@@ -151,7 +151,7 @@ const ICON_BUTTON_CLASS =
+@@ -159,7 +159,7 @@ const ICON_BUTTON_CLASS =
  // `.prose a` rule; `leading-none` drops the inherited prose line-height so the
  // pill hugs its label.
  const ANSWER_CLASS =
@@ -805,7 +806,7 @@ index 927f9e14cd55e7ddf42344a5ae42550bbf6c3a1c..9b89740d1e322c4b2a7c8aca77e3421e
  /** A reader's message bubble. */
  const USER_MESSAGE_CLASS =
 diff --git a/src/components/layout/NarrationPlayer.astro b/src/components/layout/NarrationPlayer.astro
-index 6dbfce5b102a5a5150968b3748d3ed28de46dab8..3819e8f298d335fad6329c22a15fdb095262c616 100644
+index 6dbfce5..3819e8f 100644
 --- a/src/components/layout/NarrationPlayer.astro
 +++ b/src/components/layout/NarrationPlayer.astro
 @@ -148,8 +148,10 @@ const iconButton =
@@ -822,7 +823,7 @@ index 6dbfce5b102a5a5150968b3748d3ed28de46dab8..3819e8f298d335fad6329c22a15fdb09
    /* The seek bar: a thin track filled with the accent up to the thumb.
       Firefox fills it natively; elsewhere the fill is a gradient stopping at
 diff --git a/src/components/layout/NavTree.astro b/src/components/layout/NavTree.astro
-index 477584d844b8e3ae0e9345dd3a90abbeb5d4e461..b65dc927e736bfbe221a43de1b0ec3200c3f2492 100644
+index 477584d..b65dc92 100644
 --- a/src/components/layout/NavTree.astro
 +++ b/src/components/layout/NavTree.astro
 @@ -399,42 +399,21 @@ const initialId =
@@ -920,10 +921,10 @@ index 477584d844b8e3ae0e9345dd3a90abbeb5d4e461..b65dc927e736bfbe221a43de1b0ec320
                        element on first open) when it has a fragment. */}
                    {!open && fragmentFor(item, id) ? null : active ? (
 diff --git a/src/components/layout/PageActions.astro b/src/components/layout/PageActions.astro
-index f82d4b4434b0c405de38a0fa8c196df787fd3340..6d9fe9c8a6c604391a8d54cb8a69e671c46ae349 100644
+index b2bfda0..8b83cdb 100644
 --- a/src/components/layout/PageActions.astro
 +++ b/src/components/layout/PageActions.astro
-@@ -360,8 +360,10 @@ const panelClass =
+@@ -349,8 +349,10 @@ const panelClass =
      padding-inline-start: 0.5rem;
      box-shadow: none;
    }
@@ -937,10 +938,10 @@ index f82d4b4434b0c405de38a0fa8c196df787fd3340..6d9fe9c8a6c604391a8d54cb8a69e671
  </style>
  
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
-index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea06f60fd4f 100644
+index 627ed43..23341e3 100644
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
-@@ -138,12 +138,40 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -142,12 +142,40 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          type="search"
        />
        <kbd class={`${kbd} text-[0.7rem]`}>Esc</kbd>
@@ -981,7 +982,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
          {/* The cap shows two full rows of pills plus most of a third as the
              scroll cue: pills are 26px (PILL_BASE below: text-xs, py-1, 1px
              border — change that string and this cap together) on a 32px pitch
-@@ -154,25 +182,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -158,25 +186,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
              the arithmetic holds for long section labels; one wider than the
              column is clipped rather than growing a horizontal bar. */}
          <div
@@ -1008,7 +1009,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
        </div>
        <div
          class="hidden min-h-0 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-5 md:block"
-@@ -180,6 +194,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -184,6 +198,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        >
        </div>
      </div>
@@ -1039,7 +1040,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
      <div
        class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"
      >
-@@ -211,7 +249,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -215,7 +253,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            <span />
          )
        }
@@ -1048,12 +1049,12 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
          <span class="flex items-center gap-1">
            <kbd class={`${kbd} text-[0.65rem]`}>↑</kbd>
            <kbd class={`${kbd} text-[0.65rem]`}>↓</kbd>
-@@ -243,19 +281,25 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -247,19 +285,25 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
    <script>
      import { navigate } from "astro:transitions/client";
      import { chromeIcons as icons } from "../../theme/chrome-icons.ts";
--    import { mountBase } from "../islands/base-path.ts";
-+    import { joinBase, mountBase } from "../islands/base-path.ts";
+-    import { withMountedBase } from "../islands/base-path.ts";
++    import { joinBase, mountBase, withMountedBase } from "../islands/base-path.ts";
      import { escape as escapeHtml } from "html-escaper";
  
      import { track } from "./analytics-client.ts";
@@ -1077,7 +1078,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
        url?: string;
      }
  
-@@ -267,7 +311,34 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -271,7 +315,34 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        label: string;
      }
  
@@ -1112,7 +1113,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
      const ROW_CLASS =
        "flex w-full cursor-pointer items-start gap-2.5 rounded-blume border border-transparent px-2.5 py-2 text-start text-inherit transition-colors hover:no-underline";
      // A transparent border sits on every row so selecting one only recolors it
-@@ -325,6 +396,22 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -329,6 +400,22 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        return searchClient;
      };
  
@@ -1135,7 +1136,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
      class BlumeSearch extends HTMLElement {
        dialog!: HTMLDialogElement;
        input!: HTMLInputElement;
-@@ -333,6 +420,8 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -337,6 +424,8 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        results!: HTMLElement;
        message!: HTMLElement;
        preview!: HTMLElement;
@@ -1144,7 +1145,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
        searchFn: SearchFn | null = null;
        /** Records settled queries and picked results (search/analytics.ts). */
        tracker!: SearchTracker;
-@@ -342,12 +431,37 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -346,12 +435,37 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        loading = false;
        assistantEnabled = false;
        popular: PopularPage[] = [];
@@ -1182,7 +1183,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
        /** Monotonic id source for option rows (aria-activedescendant). */
        optionSeq = 0;
        previewOn = true;
-@@ -370,6 +484,28 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -374,6 +488,28 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        version = "";
        allVersions = false;
  
@@ -1211,7 +1212,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
        // Document-level, so it outlives this element unless removed: each
        // client-router swap rebuilds the header (and this element with it), and
        // an orphaned copy would keep toggling a dialog that is no longer in the
-@@ -428,6 +564,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -432,6 +568,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.results = this.querySelector("[data-blume-search-results]")!;
          this.message = this.querySelector("[data-blume-search-message]")!;
          this.preview = this.querySelector("[data-blume-search-preview]")!;
@@ -1222,7 +1223,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
          this.assistantEnabled = this.hasAttribute("data-ask");
          // `search.analytics.queries: false` keeps query text off providers.
          this.tracker = createSearchTracker(track, {
-@@ -442,6 +582,31 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -446,6 +586,31 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          } catch {
            this.popular = [];
          }
@@ -1254,7 +1255,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
  
          this.previewOn = readStorage("blume-search-preview") !== "0";
          this.applyPreviewState();
-@@ -503,16 +668,60 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -507,19 +672,63 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            "click",
            () => this.open()
          );
@@ -1292,8 +1293,11 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
 +          { passive: true }
 +        );
  
--        this.input.addEventListener("input", () => this.render());
-+        this.input.addEventListener("input", () => this.settle());
+         this.input.addEventListener("input", () => {
+           this.tracker.entered();
+-          this.render();
++          this.settle();
+         });
          this.dialog.addEventListener("keydown", (event) =>
            this.onKeydown(event)
          );
@@ -1316,7 +1320,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
          });
          this.dialog.addEventListener("click", (event) => {
            if (event.target === this.dialog) {
-@@ -523,6 +732,9 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -530,6 +739,9 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
  
        disconnectedCallback() {
          document.removeEventListener("keydown", this.#onDocumentKeydown);
@@ -1326,7 +1330,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
          this.unlockPageScroll();
        }
  
-@@ -542,32 +754,61 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -549,32 +761,61 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          if (this.dialog.open) {
            return;
          }
@@ -1404,7 +1408,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
        lockPageScroll() {
          document.documentElement.setAttribute("data-blume-search-dialog-open", "");
        }
-@@ -576,20 +817,94 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -583,20 +824,94 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          document.documentElement.removeAttribute("data-blume-search-dialog-open");
        }
  
@@ -1504,7 +1508,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
            }
          } else if (
            (event.key === "j" || event.key === "J") &&
-@@ -600,19 +915,126 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -607,19 +922,126 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          }
        }
  
@@ -1637,7 +1641,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
  
          if (!query) {
            this.renderFilters([]);
-@@ -627,11 +1049,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -634,11 +1056,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            if (this.loading) {
              // Typing while the first-open load (client import + index fetch)
              // is still in flight: the dev-only hint would be wrong in
@@ -1653,7 +1657,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
            }
            return;
          }
-@@ -649,11 +1071,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -656,11 +1078,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            });
          } catch {
            // A hosted provider can reject (network error, outage); the results
@@ -1668,7 +1672,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
            }
            return;
          }
-@@ -664,6 +1087,20 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -671,6 +1094,20 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            return;
          }
  
@@ -1689,7 +1693,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
          // A section picked for an earlier query can be missing from the new
          // pool — and when the pool has fewer than two sections the pills that
          // would clear it are hidden too, so the stale filter would silently
-@@ -686,19 +1123,55 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -693,19 +1130,55 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            this.selectables.push(ask);
          }
  
@@ -1753,7 +1757,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
        }
  
        renderEmpty() {
-@@ -708,6 +1181,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -715,6 +1188,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            group.appendChild(ask.el);
            this.selectables.push(ask);
          }
@@ -1770,7 +1774,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
          if (this.popular.length > 0) {
            const group = this.addGroup(this.popularMsg);
            for (const page of this.popular) {
-@@ -793,6 +1276,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -800,6 +1283,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          return item;
        }
  
@@ -1792,7 +1796,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
        createHitRow(hit: SearchHit, query: string): Selectable {
          const el = document.createElement("a");
          // Index URLs are base-less logical routes; mount them under the
-@@ -845,12 +1343,35 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -852,12 +1350,35 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          // every row needs a stable id and an aria-selected to flip.
          item.el.setAttribute("role", "option");
          item.el.setAttribute("aria-selected", "false");
@@ -1830,7 +1834,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
            item.el.addEventListener("click", (event) => {
              event.preventDefault();
              this.activate(item);
-@@ -891,12 +1412,14 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -898,12 +1419,14 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            current.el.classList.remove(...ROW_ON);
            current.el.classList.add(...ROW_OFF);
            current.el.setAttribute("aria-selected", "false");
@@ -1845,7 +1849,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
          // Focus stays on the input; the selection is surfaced to assistive
          // tech through the active descendant.
          this.input.setAttribute("aria-activedescendant", next.el.id);
-@@ -914,7 +1437,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -921,7 +1444,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        }
  
        activate(item: Selectable) {
@@ -1859,7 +1863,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
            const query = this.input.value.trim();
            this.dialog.close();
            window.dispatchEvent(
-@@ -932,6 +1460,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -939,6 +1467,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            // Close first so the dialog isn't left open over the transition;
            // navigate() rides the client router (and falls back to a normal
            // full load on pages without it).
@@ -1867,7 +1871,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
            this.dialog.close();
            navigate(item.url);
          }
-@@ -946,14 +1475,26 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -953,14 +1482,26 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            return;
          }
          const item = this.selectables[this.selectedIndex];
@@ -1896,7 +1900,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..a2d6b94c209931e40e9ce458cdeceea0
          this.preview.innerHTML = `
            <h3 class="m-0 mb-3 font-medium text-foreground text-lg ${MARK}">${hit.title}</h3>
 diff --git a/src/components/layout/search/orama.ts b/src/components/layout/search/orama.ts
-index a5f293201411c863b30215678cac9ded502d5f00..c2ee941f5028bd4e3f9dd01d388c3cdd750d9a62 100644
+index 78c8387..c2ee941 100644
 --- a/src/components/layout/search/orama.ts
 +++ b/src/components/layout/search/orama.ts
 @@ -1,10 +1,67 @@
@@ -1967,10 +1971,15 @@ index a5f293201411c863b30215678cac9ded502d5f00..c2ee941f5028bd4e3f9dd01d388c3cdd
  /**
   * Orama (default): fetch the static `blume-search.json` index, build an
   * in-memory full-text database in the browser, and query it. Keyless and
-@@ -25,11 +82,53 @@ export const createSearch = async (opts: {
+@@ -25,12 +82,53 @@ export const createSearch = async (opts: {
    const documents = (await response.json()) as IndexedDocument[];
    const db = await buildOramaIndex(documents, opts.locale);
  
+-  return async (query, options) => {
+-    const docs = await queryOramaIndex(db, query, RESULT_POOL, {
+-      locale: options?.locale,
+-      version: options?.version,
+-    });
 +  // The words answer from here on; the meaning layer is fetched after the
 +  // index is built, so that the first answer never waits for its megabytes, and
 +  // answers the queries that come once it has been read. The dialog is told, so
@@ -1987,13 +1996,9 @@ index a5f293201411c863b30215678cac9ded502d5f00..c2ee941f5028bd4e3f9dd01d388c3cdd
 +      window.dispatchEvent(new CustomEvent(MEANING_READY_EVENT));
 +    }
 +  });
-+
-   return async (query, options) => {
--    const docs = await queryOramaIndex(db, query, RESULT_POOL, {
--      locale: options?.locale,
--      version: options?.version,
--    });
+ 
 -    return buildResult(docs, query, options?.section);
++  return async (query, options) => {
 +    const filters = { locale: options?.locale, version: options?.version };
 +    // The first question that holds a Japanese character fetches the Japanese table, once; the dialog is told when
 +    // it has been read, as for the layer, and refines under the same guards
@@ -2027,7 +2032,7 @@ index a5f293201411c863b30215678cac9ded502d5f00..c2ee941f5028bd4e3f9dd01d388c3cdd
    };
  };
 diff --git a/src/components/layout/search/types.ts b/src/components/layout/search/types.ts
-index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e15683a75221a 100644
+index af73fd2..0b0f66b 100644
 --- a/src/components/layout/search/types.ts
 +++ b/src/components/layout/search/types.ts
 @@ -1,6 +1,17 @@
@@ -2076,7 +2081,7 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
  export const SEARCH_LIMIT = 12;
  
  /**
-@@ -98,38 +120,149 @@ export const SEARCH_LIMIT = 12;
+@@ -98,41 +120,149 @@ export const SEARCH_LIMIT = 12;
   */
  export const RESULT_POOL = 48;
  
@@ -2222,16 +2227,9 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
   */
  export const highlight = (text: string, query: string): string => {
 -  const tokens = queryTokens(query);
+-
 -  if (tokens.length === 0) {
 -    return escape(text);
--  }
--  const pattern = new RegExp(`(${tokens.join("|")})`, "giu");
--  return text
--    .split(pattern)
--    .map((segment, index) =>
--      index % 2 === 1 ? `<mark>${escape(segment)}</mark>` : escape(segment)
--    )
--    .join("");
 +  let marked = "";
 +  let cursor = 0;
 +  for (const [start, end] of matchRanges(text, query)) {
@@ -2242,12 +2240,21 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
 +    const from = Math.max(start, cursor);
 +    marked += `${escape(text.slice(cursor, from))}<mark>${escape(text.slice(from, end))}</mark>`;
 +    cursor = end;
-+  }
+   }
+-
+-  const pattern = new RegExp(`(${tokens.join("|")})`, "giu");
+-
+-  return text
+-    .split(pattern)
+-    .map((segment, index) =>
+-      index % 2 === 1 ? `<mark>${escape(segment)}</mark>` : escape(segment)
+-    )
+-    .join("");
 +  return marked + escape(text.slice(cursor));
  };
  
  // Either a tag-shaped run — an opening `<` with a letter or `/` after it,
-@@ -165,51 +298,316 @@ export const sanitizeExcerpt = (html: string): string =>
+@@ -169,60 +299,317 @@ export const sanitizeExcerpt = (html: string): string =>
      .join("");
  
  /**
@@ -2258,13 +2265,14 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
   */
 -const matchIndex = (text: string, query: string): number => {
 -  const tokens = queryTokens(query);
+-
 -  if (tokens.length === 0) {
 -    return -1;
 -  }
--  return text.search(new RegExp(tokens.join("|"), "iu"));
 +const matchIndex = (text: string, query: string): number =>
 +  matchRanges(text, query)[0]?.[0] ?? -1;
-+
+ 
+-  return text.search(new RegExp(tokens.join("|"), "iu"));
 +/**
 + * A character a word of a Latin text is made of: a letter, a digit, and the
 + * `_`, `'` and `-` that join the parts of one word ("signed-in", "don't").
@@ -2329,14 +2337,6 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
 +  length = radius
  ): string => {
 -  const index = matchIndex(text, query);
--  if (index < 0) {
--    const head = text.slice(0, radius).trim();
--    return head.length < text.length ? `${head}…` : head;
--  }
--  const start = Math.max(0, index - Math.floor(radius / 3));
--  const end = Math.min(text.length, start + radius);
--  const slice = text.slice(start, end).trim();
--  return `${start > 0 ? "…" : ""}${slice}${end < text.length ? "…" : ""}`;
 +  // Where the match begins, which the window keeps; the head of the text when nothing matches
 +  const keep = Math.max(0, matchIndex(text, query));
 +  let start = Math.max(0, keep - Math.floor(radius / 3));
@@ -2374,13 +2374,17 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
 +    /^\s*\n/u.test(text.slice(end));
 +  return `${beginsASentence ? "" : "…"}${slice}${endsASentence ? "" : "…"}`;
 +};
-+
+ 
+-  if (index < 0) {
+-    const head = text.slice(0, radius).trim();
 +/**
 + * Where the preview's window opens: a third of this before the first match
 + * ({@link matchSnippet}), or on the first word of the match's line.
 + */
 +export const PREVIEW_RADIUS = 600;
-+
+ 
+-    return head.length < text.length ? `${head}…` : head;
+-  }
 +/**
 + * How much text the preview's window holds: more than the pane shows at its
 + * largest, so that the pane's foot, which fades, is where a part is cut, never
@@ -2392,7 +2396,10 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
 + * characters, took 23ms).
 + */
 +export const PREVIEW_LENGTH = 3000;
-+
+ 
+-  const start = Math.max(0, index - Math.floor(radius / 3));
+-  const end = Math.min(text.length, start + radius);
+-  const slice = text.slice(start, end).trim();
 +/**
 + * How the preview shows one line of a page's plain text: a label that stands
 + * alone ("Used for", "Not the same as:"), a label before its text ("Also
@@ -2402,7 +2409,8 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
 + */
 +const PREVIEW_LABEL =
 +  /^(?<label>[^.!?:;\u2026\u3002\uFF01\uFF1F\uFF1A]{1,40})(?::(?:\s+(?<rest>\S.*))?)?$/u;
-+
+ 
+-  return `${start > 0 ? "…" : ""}${slice}${end < text.length ? "…" : ""}`;
 +/**
 + * A line of a page's copy that is for a coding agent: a label and an address
 + * alone (a path of the site, or a whole address where the build has the
@@ -2466,8 +2474,9 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
 +const isLoneLabel = (line: string): boolean => {
 +  const parts = PREVIEW_LABEL.exec(line.trim())?.groups;
 +  return parts?.label !== undefined && parts.rest === undefined;
-+};
-+
+ };
+ 
+-/** Build the excerpt shown under a result title. */
 +/**
 + * The part of a page's plain text that the character at `index` stands in: its
 + * line (the plain text ends each block, a heading, a paragraph or a list item,
@@ -2488,9 +2497,8 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
 +  const nextEnd = text.indexOf("\n", end + 1);
 +  const next = text.slice(end + 1, nextEnd < 0 ? text.length : nextEnd).trim();
 +  return next === "" ? line : `${line} ${next}`;
- };
- 
--/** Build the excerpt shown under a result title. */
++};
++
 +/**
 + * The window of a page's plain text that the preview pane shows: it opens on
 + * the page's first line, an entry's definition, and goes on to the part that
@@ -2578,10 +2586,13 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
 +    const part = (found.find((candidate) => !isIncidental(candidate)) ?? found[0])?.part;
 +    return matchSnippet(part ?? "", query, 160);
    }
+ 
    if (description) {
      return description;
    }
+-
 -  const head = content.slice(0, 140);
+-
 -  return head.length < content.length ? `${head}…` : head;
 +  // The head of the first part, cut between words like every other window
 +  const firstWord = Math.max(0, content.search(/\S/u));
@@ -2589,7 +2600,7 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
  };
  
  /** Tally how many matches fall into each section, in first-seen order. */
-@@ -223,28 +621,57 @@ const countSections = (docs: IndexedDocument[]): SectionCount[] => {
+@@ -238,31 +625,58 @@ const countSections = (docs: IndexedDocument[]): SectionCount[] => {
    return [...counts].map(([label, count]) => ({ count, label }));
  };
  
@@ -2642,9 +2653,11 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
 +  suggest?: () => string | undefined
  ): SearchResult => {
    const sections = countSections(docs);
+ 
    const filtered = section
      ? docs.filter((doc) => doc.section === section)
      : docs;
+-
 -  const hits = filtered.slice(0, SEARCH_LIMIT).map((doc) => ({
 -    breadcrumb: doc.breadcrumb ?? [],
 -    content: doc.content,
@@ -2654,6 +2667,7 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
 -    url: doc.route,
 -    version: doc.version,
 -  }));
+-
 -  return { hits, sections };
 +  const hits = filtered.map((doc) => hitOf(doc, query));
 +  // A search that found no page may offer the question spelt as the pages' names spell it
@@ -2661,10 +2675,10 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..449beabfb9b99bfd5ad5c042b44e1568
 +  return suggestion === undefined ? { hits, sections } : { hits, sections, suggestion };
  };
 diff --git a/src/core/config-input.ts b/src/core/config-input.ts
-index faeee6076938a005013a313fda82493040020e97..1d51362de98ca958682e79f1c45166b4501532bd 100644
+index 99b36e1..8f382f8 100644
 --- a/src/core/config-input.ts
 +++ b/src/core/config-input.ts
-@@ -1042,6 +1042,12 @@ export interface AgentsConfig {
+@@ -1056,6 +1056,12 @@ export interface AgentsConfig {
    markdownComponents?: Record<string, ComponentMarkdown>;
    /** Expose the docs as an MCP server for agents. */
    mcp?: McpConfig;
@@ -2678,10 +2692,10 @@ index faeee6076938a005013a313fda82493040020e97..1d51362de98ca958682e79f1c45166b4
     * Generate the site's own agent skill: a `SKILL.md` named after the site,
     * built from its navigation and page descriptions, served at `/skill.md`
 diff --git a/src/core/i18n-ui.ts b/src/core/i18n-ui.ts
-index 09925672d4c16e186c3d70d30be4243aec87d725..752bcb4f76d2f1ab9bbdcc5e0d47d8e90f6cb1e7 100644
+index bfd6404..38a1fd8 100644
 --- a/src/core/i18n-ui.ts
 +++ b/src/core/i18n-ui.ts
-@@ -487,7 +487,7 @@ const uiStringsObject = z.object({
+@@ -504,7 +504,7 @@ const uiStringsObject = z.object({
          .string()
          .default("Search is available in the production build."),
        // The section a hit falls under when its page sits in no sidebar group.
@@ -2691,10 +2705,10 @@ index 09925672d4c16e186c3d70d30be4243aec87d725..752bcb4f76d2f1ab9bbdcc5e0d47d8e9
        label: z.string().default("Search docs"),
        // The version tag on a result from the current docs in an all-versions
 diff --git a/src/core/schema.ts b/src/core/schema.ts
-index c69f5e9845569e03bf290383ce880a5f1c848835..2d5c8971afbcd53953eee52585a3cf37f9352343 100644
+index b36bcc7..91c9c23 100644
 --- a/src/core/schema.ts
 +++ b/src/core/schema.ts
-@@ -1889,6 +1889,14 @@ const agentsConfigSchema = z.strictObject({
+@@ -1938,6 +1938,14 @@ const agentsConfigSchema = z.strictObject({
      .default({}),
    /** Expose the docs as an MCP server for connecting agents. */
    mcp: mcpConfigSchema.prefault({}),
@@ -2710,10 +2724,10 @@ index c69f5e9845569e03bf290383ce880a5f1c848835..2d5c8971afbcd53953eee52585a3cf37
     * Generate the site's own agent skill: a `SKILL.md` named after the site,
     * built from its navigation, page descriptions, and agent surfaces, served
 diff --git a/src/og/card.ts b/src/og/card.ts
-index 31f43b841117825ead73e3ca975ee8d43adb3e63..6a23c609ce083c20f9b01c7e8f98708a46ddba79 100644
+index 4d9d243..cf569b9 100644
 --- a/src/og/card.ts
 +++ b/src/og/card.ts
-@@ -366,20 +366,39 @@ const resolvePalette = (
+@@ -379,21 +379,39 @@ const resolvePalette = (
  });
  
  /**
@@ -2727,6 +2741,7 @@ index 31f43b841117825ead73e3ca975ee8d43adb3e63..6a23c609ce083c20f9b01c7e8f98708a
   */
  export const truncate = (value: string, max: number): string => {
    const chars = [...value];
+-
 -  return chars.length > max
 -    ? `${chars
 -        .slice(0, max - 1)
@@ -2762,7 +2777,7 @@ index 31f43b841117825ead73e3ca975ee8d43adb3e63..6a23c609ce083c20f9b01c7e8f98708a
  // Brand mark sizing: target this height, but scale down so an extremely wide
  // logo stays within the lockup. The cap leaves room for a wordmark to render
  // at full height — it stands alone as the brand (no text label beside it).
-@@ -528,7 +547,7 @@ export const renderOgImage = async (
+@@ -553,7 +571,7 @@ export const renderOgImage = async (
              fontSize: 30,
              lineHeight: 1.4,
              marginTop: 28,
@@ -2772,7 +2787,7 @@ index 31f43b841117825ead73e3ca975ee8d43adb3e63..6a23c609ce083c20f9b01c7e8f98708a
              ...bodyFamily,
            })
 diff --git a/src/search/fold.ts b/src/search/fold.ts
-index 46ae4afb41debb64c86f163ed05950a942fe4f18..9610f610b13f5cdcb4f3aa0c2a317e6a930edd18 100644
+index b46f201..bd92a34 100644
 --- a/src/search/fold.ts
 +++ b/src/search/fold.ts
 @@ -36,6 +36,9 @@ const LATIN_FOLDS = new Map([
@@ -2784,36 +2799,36 @@ index 46ae4afb41debb64c86f163ed05950a942fe4f18..9610f610b13f5cdcb4f3aa0c2a317e6a
 +
  /** `text` without its soft hyphens. */
  export const stripSoftHyphens = (text: string): string =>
-   text.replace(SOFT_HYPHEN, "");
+   text.replaceAll(SOFT_HYPHEN, "");
 @@ -49,14 +52,17 @@ export const stripSoftHyphens = (text: string): string =>
   * (the keycap in 1️⃣), stay.
   */
  export const foldLatin = (lowered: string): string =>
 -  stripSoftHyphens(lowered)
 -    .normalize("NFD")
--    .replace(
+-    .replaceAll(
 -      NON_ASCII_LATIN,
 -      (letter) =>
 -        LATIN_FOLDS.get(letter) ?? letter.normalize("NFKD").toLowerCase()
 -    )
--    .replace(LATIN_ACCENTS, "$<letter>");
+-    .replaceAll(LATIN_ACCENTS, "$<letter>");
 +  // ASCII has no accent, no soft hyphen and no compatibility form to fold: most of the site's text is as it stands
 +  ASCII_ONLY.test(lowered)
 +    ? lowered
 +    : stripSoftHyphens(lowered)
 +        .normalize("NFD")
-+        .replace(
++        .replaceAll(
 +          NON_ASCII_LATIN,
 +          (letter) =>
 +            LATIN_FOLDS.get(letter) ?? letter.normalize("NFKD").toLowerCase()
 +        )
-+        .replace(LATIN_ACCENTS, "$<letter>");
++        .replaceAll(LATIN_ACCENTS, "$<letter>");
  
  /**
   * A run of Latin letters and the marks on them (lowercase İ is i plus a
-diff --git a/src/search/meaning.ts b/src/search/meaning.ts
+diff --git a/b/src/search/meaning.ts b/src/search/meaning.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..ec84a2700658c0527bb1e36825a0ae2fb5a5dd87
+index 0000000..ec84a27
 --- /dev/null
 +++ b/src/search/meaning.ts
 @@ -0,0 +1,1425 @@
@@ -4243,7 +4258,7 @@ index 0000000000000000000000000000000000000000..ec84a2700658c0527bb1e36825a0ae2f
 +  ];
 +};
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
-index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012ec97c0a0 100644
+index 86abf35..8b241b2 100644
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
 @@ -9,6 +9,29 @@ import type {
@@ -4318,7 +4333,109 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012
  
  /** Databases holding a boosted page, which rank by boosted score. */
  const boostedDatabases = new WeakSet<AnyOrama>();
-@@ -184,24 +224,180 @@ const BIGRAM_SCRIPTS =
+@@ -73,97 +113,12 @@ const boostedDatabases = new WeakSet<AnyOrama>();
+ /** A search match as Orama's sort function sees it: id, score, document. */
+ type RankedMatch = [number, number, OramaDoc];
+ 
+-/** Fold spelling and punctuation while keeping word order and boundaries. */
+-const normalizePhrase = (value: string): string =>
+-  foldLatinTerm(stripSoftHyphens(value).normalize("NFC").toLowerCase())
+-    .replaceAll(/[^\p{L}\p{M}\p{N}]+/gu, " ")
+-    .trim();
+-
+-/** A page's title and keywords, normalized for {@link phraseMatcher}. */
+-type PhraseFields = WeakMap<OramaDoc, string[]>;
+-
+-/**
+- * Each index's pages' titles and keywords, normalized and led by a space so a
+- * phrase is only found starting at a word. Kept for the life of the index,
+- * which hands every query the same document objects: the dialog searches on
+- * each keystroke, and normalizing every matched page again would cost more
+- * than the search itself. Kept per index, so one built again from edited pages
+- * reads their new titles.
+- */
+-const phraseFields = new WeakMap<AnyOrama, PhraseFields>();
+-
+-const phraseFieldsOf = (db: AnyOrama): PhraseFields => {
+-  let fields = phraseFields.get(db);
+-
+-  if (!fields) {
+-    fields = new WeakMap();
+-    phraseFields.set(db, fields);
+-  }
+-
+-  return fields;
+-};
+-
+-/**
+- * Whether a page's title or one of its keywords holds a multiword query as a
+- * phrase. Every word but the last must be whole. The last matches as a prefix,
+- * the way Orama matches it, so a page keeps its place while a reader is still
+- * typing the word: `coding agen` finds "Memory for coding agents" as surely
+- * as `coding agents` does. A one-word query has no phrase to find.
+- */
+-const phraseMatcher = (
+-  db: AnyOrama,
+-  term: string
+-): ((doc: OramaDoc) => boolean) | undefined => {
+-  const phrase = normalizePhrase(term);
+-
+-  if (!phrase.includes(" ")) {
+-    return;
+-  }
+-
+-  const needle = ` ${phrase}`;
+-  const normalized = phraseFieldsOf(db);
+-
+-  return (doc) => {
+-    let fields = normalized.get(doc);
+-
+-    if (!fields) {
+-      fields = [doc.title, ...(doc.keywords ?? [])].map(
+-        (value) => ` ${normalizePhrase(value)}`
+-      );
+-      normalized.set(doc, fields);
+-    }
+-
+-    return fields.some((field) => field.includes(needle));
+-  };
+-};
+-
+ /**
+- * Use the same ranking before each locale's limit and when merging locales.
+- * Pages holding the query as a phrase come first, and relevance times the
+- * page's `search.boost` orders each group. The phrase is the stronger signal
+- * on purpose, so a boost never moves a page from one group to the other.
++ * Sort comparator honoring `search.boost`: relevance times the page's boost,
++ * highest first.
+  */
+-const searchRanking = (db: AnyOrama, term: string) => {
+-  const hasBoosts = boostedDatabases.has(db);
+-  const matchesPhrase = phraseMatcher(db, term);
+-
+-  const compareRank = (
+-    a: OramaDoc,
+-    aScore: number,
+-    b: OramaDoc,
+-    bScore: number
+-  ): number =>
+-    Number(matchesPhrase?.(b) ?? false) - Number(matchesPhrase?.(a) ?? false) ||
+-    bScore * (b.boost ?? 1) - aScore * (a.boost ?? 1);
+-
+-  const sortBy =
+-    matchesPhrase || hasBoosts
+-      ? (a: RankedMatch, b: RankedMatch): number =>
+-          compareRank(a[2], a[1], b[2], b[1]) || (hasBoosts ? 0 : a[0] - b[0])
+-      : undefined;
+-
+-  return { compareRank, sortBy };
+-};
++const byBoostedScore = (a: RankedMatch, b: RankedMatch): number =>
++  b[1] * (b[2].boost ?? 1) - a[1] * (a[2].boost ?? 1);
+ 
+ /**
+  * The script {@link latinTokenizer} indexes. {@link LATIN_SEPARATOR} splits on
+@@ -276,24 +231,180 @@ const BIGRAM_SCRIPTS =
  const TERM =
    /[\p{L}\p{M}\p{N}]+(?:(?:['’](?=\p{L})|(?<=\p{N})[.,](?=\p{N}))[\p{L}\p{M}\p{N}]+)*/gu;
  
@@ -4506,7 +4623,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012
  /**
   * Emit every overlapping 2-character window of `run`, or the lone character.
   * Windows are cut by code point: an ideograph outside the basic plane is a
-@@ -352,11 +548,102 @@ const dispatchingTokenizer = (
+@@ -468,11 +579,102 @@ const dispatchingTokenizer = (
    return {
      language: standard.language,
      normalizationCache: standard.normalizationCache,
@@ -4611,13 +4728,14 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012
  /**
   * Build an in-memory Orama full-text index from search documents. Shared by the
   * Orama client loader (browser), the MCP server, and assistant grounding (Node),
-@@ -373,9 +660,10 @@ export const buildOramaIndex = async (
+@@ -489,10 +691,10 @@ export const buildOramaIndex = async (
    documents: OramaDoc[],
    locale?: string
  ): Promise<AnyOrama> => {
 -  const rows = documents.map((doc) =>
 -    doc.facets ? { ...doc, facetTerms: toFacetTerms(doc.facets) } : doc
 -  );
+-
 +  const rows = documents.map((doc) => ({
 +    ...(doc.facets ? { ...doc, facetTerms: toFacetTerms(doc.facets) } : doc),
 +    ...splitKeywords(doc.keywords),
@@ -4625,10 +4743,11 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012
    const tokenizer = segmentingTokenizer(locale);
    const translations = tokenizer ? undefined : localeTokenizers(documents);
    let db: AnyOrama;
-@@ -399,6 +687,34 @@ export const buildOramaIndex = async (
+@@ -520,7 +722,34 @@ export const buildOramaIndex = async (
    if (documents.some((doc) => (doc.boost ?? 1) !== 1)) {
      boostedDatabases.add(db);
    }
+-
 +  const { full, head } = termsOfPages(db, rows);
 +  pageTerms.set(db, full);
 +  pageHeadTerms.set(db, head);
@@ -4660,7 +4779,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012
    return db;
  };
  
-@@ -438,6 +754,15 @@ interface OramaWhereClause {
+@@ -560,6 +789,15 @@ interface OramaWhereClause {
  /** A ranked match, scored and carrying its document. */
  type Hit = Result<OramaDoc>;
  
@@ -4676,8 +4795,8 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012
  /**
   * One search, with the term tokenized under `language`. On a bigrammed
   * tokenizer the strict pass runs first: a term is only meant to match where
-@@ -475,23 +800,321 @@ const boostedScore = (hit: Hit): number =>
-   hit.score * (hit.document.boost ?? 1);
+@@ -595,23 +833,325 @@ const rankedHits = async (
+ };
  
  /**
 - * Query the index, returning the matching documents (highest-ranked first).
@@ -4819,6 +4938,10 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012
 + */
 +const STEM_SHARE = 0.4;
 +
++/** A hit's rank across searches: its relevance times the page's boost. */
++const boostedScore = (hit: Hit): number =>
++  hit.score * (hit.document.boost ?? 1);
++
 +/**
 + * Rank the matches again by relevance times the share of the query's weight
 + * the page holds. A question is a bag of words, and the relevance of Orama sums
@@ -4831,7 +4954,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012
 - * On an index whose translations have tokenizers of their own, a query scoped
 - * to a locale is tokenized with that locale's tokenizer. An unscoped query
 - * searches each locale's pages with its own tokenizer, and the Latin-script
-- * pages with {@link latinTokenizer}, then merges the matches by score: every
+- * pages with {@link latinTokenizer}, then merges the ranked matches: every
 - * search runs over the one index, so their scores share its term statistics.
 + * A term weighs what BM25 gives a term for its rarity: the more of the index's
 + * pages hold it, the less it counts, so that a word every page holds ("screen",
@@ -5008,22 +5131,34 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012
 +) => {
    const facetTerms = filters?.facets ? toFacetTerms(filters.facets) : [];
    const where: OramaWhereClause = {};
-   if (filters?.locale) {
-@@ -513,17 +1136,47 @@ export const queryOramaIndex = async (
+ 
+@@ -633,29 +1173,54 @@ export const queryOramaIndex = async (
+   }
+ 
+   // Sort before Orama limits each result list (it sorts the whole match set
+-  // with a sort function), so a page can rise past matches outside the first
+-  // page. A phrase in the title or a keyword ranks first, then relevance
+-  // times the page's boost.
+-  const { compareRank, sortBy } = searchRanking(db, term);
+-
++  // with a sort function), so a boost can lift a page past matches outside the
++  // first page.
    const unfiltered = {
      boost: BOOST,
      limit,
 -    properties: ["title", "keywords", "description", "content"],
+-    sortBy,
 +    relevance: { b: LENGTH_NORMALIZATION },
 +    properties: ["title", "keywords", "keywordsCjk", "description", "content"],
-     ...(boostedDatabases.has(db) && { sortBy: byBoostedScore }),
++    ...(boostedDatabases.has(db) && { sortBy: byBoostedScore }),
      term,
    };
+ 
    const params =
      Object.keys(where).length > 0 ? { ...unfiltered, where } : unfiltered;
 +  return { params, where };
 +};
-+
+ 
 +/**
 + * Query the index, returning the matching documents (highest-ranked first).
 + * `filters` narrows results by exact `where` matches on the enum fields:
@@ -5044,9 +5179,11 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012
 +): Promise<OramaDoc[]> => {
 +  const { params, where } = searchParamsOf(db, term, limit, filters);
    const translations = translationTokenizers.get(db);
+ 
    if (!translations) {
      const bigrammed = isBigramLanguage(db.tokenizer?.language ?? "");
 -    const hits = await rankedHits(db, params, undefined, bigrammed);
+-
 -    return hits.map((hit) => hit.document);
 +    const hits = await rankedHits(
 +      db,
@@ -5058,9 +5195,14 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012
 +      .slice(0, limit)
 +      .map((hit) => hit.document);
    }
+ 
    if (filters?.locale) {
-     const { language = "" } = translations.get(filters.locale) ?? {};
-@@ -560,3 +1213,369 @@ export const queryOramaIndex = async (
+@@ -693,7 +1258,373 @@ export const queryOramaIndex = async (
+ 
+   return found
+     .flat()
+-    .toSorted((a, b) => compareRank(a.document, a.score, b.document, b.score))
++    .toSorted((a, b) => boostedScore(b) - boostedScore(a))
      .slice(0, limit)
      .map((hit) => hit.document);
  };
@@ -5430,9 +5572,9 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..816904af742f31bc29a6de0b2cad8012
 +  });
 +  return isChanged ? suggested.join("") : undefined;
 +};
-diff --git a/src/search/words.ts b/src/search/words.ts
+diff --git a/b/src/search/words.ts b/src/search/words.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..251834e052be49ba6b5ea17f589e30de67144933
+index 0000000..251834e
 --- /dev/null
 +++ b/src/search/words.ts
 @@ -0,0 +1,2635 @@
@@ -8072,10 +8214,10 @@ index 0000000000000000000000000000000000000000..251834e052be49ba6b5ea17f589e30de
 +  return { start: label.index, end, names };
 +};
 diff --git a/src/theme/entry.ts b/src/theme/entry.ts
-index 28706f7afffdb0daea8ea88c1a6f60286337959a..129bda37b559eb6de8c94b1192dfb93f170e4b8b 100644
+index 5fa9420..9687eec 100644
 --- a/src/theme/entry.ts
 +++ b/src/theme/entry.ts
-@@ -397,10 +397,14 @@ ${THEME_MAPPING}
+@@ -429,10 +429,14 @@ ${THEME_MAPPING}
    opacity: 0;
    transition: opacity 0.15s ease;
  }
@@ -8091,7 +8233,7 @@ index 28706f7afffdb0daea8ea88c1a6f60286337959a..129bda37b559eb6de8c94b1192dfb93f
  
  /* A [toc]-marked heading exists only for the table of contents: it stays in
     the flow as a zero-height, invisible anchor target so its TOC entry (and any
-@@ -667,8 +671,10 @@ pre[data-wrap] code {
+@@ -699,8 +703,10 @@ pre[data-wrap] code {
    width: 100%;
  }
  
@@ -8104,7 +8246,7 @@ index 28706f7afffdb0daea8ea88c1a6f60286337959a..129bda37b559eb6de8c94b1192dfb93f
  }
  
  [data-blume-code-expand] svg {
-@@ -908,9 +914,11 @@ pre:has(.line.focused) .line:not(.focused) {
+@@ -940,9 +946,11 @@ pre:has(.line.focused) .line:not(.focused) {
      opacity 0.2s ease;
  }
  
@@ -8120,10 +8262,10 @@ index 28706f7afffdb0daea8ea88c1a6f60286337959a..129bda37b559eb6de8c94b1192dfb93f
  
  @media (prefers-reduced-motion: reduce) {
 diff --git a/src/theme/twoslash.ts b/src/theme/twoslash.ts
-index c9c3060b461b453db58480ee506fd23bad38977e..0f3b88f4e231e520dd59c240a0c5a3f0ddbae663 100644
+index c568d2b..0f3b88f 100644
 --- a/src/theme/twoslash.ts
 +++ b/src/theme/twoslash.ts
-@@ -89,8 +89,26 @@ const OVERRIDES = `
+@@ -89,9 +89,26 @@ const OVERRIDES = `
  }
  `;
  
@@ -8148,6 +8290,7 @@ index c9c3060b461b453db58480ee506fd23bad38977e..0f3b88f4e231e520dd59c240a0c5a3f0
  /** The full Twoslash stylesheet (shipped rich styles + Blume overrides). */
  export const twoslashCss = (): string => {
    const file = require.resolve("@shikijs/twoslash/style-rich.css");
+-
 -  return `${readFileSync(file, "utf-8")}\n${OVERRIDES}`;
 +  return `${guardHoverRules(readFileSync(file, "utf-8"))}\n${OVERRIDES}`;
  };

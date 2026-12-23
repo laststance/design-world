@@ -16,7 +16,7 @@ const ADDRESS = /https?:\/\/[^\s)"'<>\]`]+/giu
 /** The one repository of Storybook stories that a page may link to: it is a repository, not a hosted Storybook. */
 const MUI_STORYBOOK_REPOSITORY = 'https://github.com/laststance/mui-storybook'
 
-test('pins Blume to exactly 2.2.7 and every other dependency to an exact release, with no range, and the installed Blume is 2.2.7', () => {
+test('pins Blume to exactly 2.3.2 and every other dependency to an exact release, with no range, and the installed Blume is 2.3.2', () => {
   // Arrange
   const manifest: {
     dependencies: Record<string, string>
@@ -35,12 +35,12 @@ test('pins Blume to exactly 2.2.7 and every other dependency to an exact release
     .map(([name, release]) => `${name}@${release}`)
 
   // Assert
-  expect(manifest.dependencies.blume).toBe('2.2.7')
-  expect(installedBlume.version).toBe('2.2.7')
+  expect(manifest.dependencies.blume).toBe('2.3.2')
+  expect(installedBlume.version).toBe('2.3.2')
   expect(dependenciesWithARange).toEqual([])
 })
 
-test('runs on Blume 2.2.7 with Astro 7 and Tailwind v4, with React, Base UI and Zod, on Node 24 with pnpm and strict TypeScript', () => {
+test('runs on Blume 2.3.2 with Astro 7 and Tailwind v4, with React, Base UI and Zod, on Node 24 with pnpm and strict TypeScript', () => {
   // Arrange
   const manifest: {
     dependencies: Record<string, string>
@@ -69,7 +69,7 @@ test('runs on Blume 2.2.7 with Astro 7 and Tailwind v4, with React, Base UI and 
   )
 
   // Assert
-  expect(manifest.dependencies.blume).toBe('2.2.7')
+  expect(manifest.dependencies.blume).toBe('2.3.2')
   expect(installedAstro.version).toMatch(/^7\./u)
   expect(installedTailwind.version).toMatch(/^4\./u)
   expect(Object.keys(manifest.dependencies)).toEqual(

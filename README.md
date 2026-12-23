@@ -16,7 +16,7 @@ stage), with what the entry is used for and the entry's checks.
 
 ## Install and run
 
-You need Node.js 24 (`.node-version`) and pnpm 12.23.0 (the `packageManager` field of `package.json`).
+You need Node.js 24 (`.node-version`) and pnpm 12.30.1 (the `packageManager` field of `package.json`).
 
 ```sh
 pnpm install          # install the pinned dependencies
@@ -59,7 +59,7 @@ moves each over its place, and removes its folders once they are empty. It never
 every place as it was. A later move that fails leaves a set part new and part old, which the error names place by
 place: make the set whole again with git or a new run.
 
-The site runs on Blume 2.2.7 (Astro 7). Markdown and MDX pages live in `content/`, the theme in `blume.config.ts` and
+The site runs on Blume 2.3.2 (Astro 7). Markdown and MDX pages live in `content/`, the theme in `blume.config.ts` and
 `theme.css`, and the site's own components in `components/` (the header) and `features/` (the entry page with its
 stage, the index lists, the variant files). The specimens (React, Base UI and Tailwind) live in `specimens/`, and their
 one route in `pages/_specimens/[id].astro`. `DESIGN.md` holds the design values and rules, `ERRORS.md` the content

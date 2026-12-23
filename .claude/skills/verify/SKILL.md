@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Serve Design World's static build (Blume 2.2.7 on Astro 7) on a port of its own and drive it the way a reader does, with a mouse, the keyboard and a phone's touch screen, through the repo's Playwright, keeping a video, a trace, pictures, accessibility trees and a focus journal as evidence. Use to prove that a change to a page, an entry's stage, a specimen, the search dialog, the menu and page tree or an index works in the real site, on this worktree's build: never on the deployed site, which bills each request.
+description: Serve Design World's static build (Blume 2.3.2 on Astro 7) on a port of its own and drive it the way a reader does, with a mouse, the keyboard and a phone's touch screen, through the repo's Playwright, keeping a video, a trace, pictures, accessibility trees and a focus journal as evidence. Use to prove that a change to a page, an entry's stage, a specimen, the search dialog, the menu and page tree or an index works in the real site, on this worktree's build: never on the deployed site, which bills each request.
 ---
 
 # Verify Design World

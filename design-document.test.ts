@@ -817,8 +817,8 @@ test('DESIGN.md records the terms of the two typefaces the site serves, the SIL 
     return `${name} ${String(Reflect.get(Object(manifest), 'version'))} ${String(Reflect.get(Object(manifest), 'license'))}`
   })
   const termsAsRecorded = [
-    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0, with `tnum` added (`fonts/albert-sans/`) |',
-    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0                                            |',
+    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.1, with `tnum` added (`fonts/albert-sans/`) |',
+    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.1                                            |',
     '- **Albert Sans**: SIL Open Font License 1.1 (`OFL-1.1`).',
     '- **Geist Mono**: SIL Open Font License 1.1 (`OFL-1.1`).',
     'The OFL lets the site use, bundle and serve both fonts.',
@@ -826,12 +826,12 @@ test('DESIGN.md records the terms of the two typefaces the site serves, the SIL 
 
   // Assert
   expect(installedPackages).toEqual([
-    '@fontsource/albert-sans 5.3.0 OFL-1.1',
-    '@fontsource/geist-mono 5.3.0 OFL-1.1',
+    '@fontsource/albert-sans 5.3.1 OFL-1.1',
+    '@fontsource/geist-mono 5.3.1 OFL-1.1',
   ])
   expect(termsAsRecorded).toEqual([
-    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0, with `tnum` added (`fonts/albert-sans/`) |',
-    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0                                            |',
+    '| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.1, with `tnum` added (`fonts/albert-sans/`) |',
+    '| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.1                                            |',
     '- **Albert Sans**: SIL Open Font License 1.1 (`OFL-1.1`).',
     '- **Geist Mono**: SIL Open Font License 1.1 (`OFL-1.1`).',
     'The OFL lets the site use, bundle and serve both fonts.',

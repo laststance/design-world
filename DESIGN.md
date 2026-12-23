@@ -250,7 +250,7 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   index, A to Z, the sitemap and the pager.
 - **A summary is one control.** Its label and its chevron are the whole of it: a press anywhere on the row, or Enter and
   Space on it, opens or closes the group, and goes nowhere. The group's own page is the first row inside the group,
-  named "Overview" (`scripts/patches/blume@2.2.7.patch`: Blume put a link to that page inside the summary, which is a
+  named "Overview" (`scripts/patches/blume@2.3.2.patch`: Blume put a link to that page inside the summary, which is a
   control inside a control on every page, and two stops of the keyboard for one row). A group has such a row only where
   it has an own page (an area's index, the Atlas), and
   "you are here" stands on it when that page is on screen. The chevron turns a quarter turn over `--dur-hint` (`rotate`
@@ -1263,7 +1263,7 @@ word), so a front door's sentence is written to fit whole.
   the page's own sentence, and the card of a page it finds under `pages/` from the site's one subtitle (such a page has
   no frontmatter to read). Every page of `pages/` that a search engine may list stands in for a content page at the
   same address (the two front doors, `/decisions`, `/exhibitions`, `/systems`, `/variants`, A to Z, and each decision,
-  exhibition and system), so the patch of Blume's card endpoint (`scripts/patches/blume@2.2.7.patch`) has such a page
+  exhibition and system), so the patch of Blume's card endpoint (`scripts/patches/blume@2.3.2.patch`) has such a page
   take that content page's title and sentence: 17 pages showed "A Z" or "Decisions" over the site's subtitle, and their
   heads named no card at all (#535). Blume's layout writes the head of a card (`og:image`, its size, `og:url`, the
   canonical link, `twitter:card` "summary_large_image") only on its own pages, so `components/SiteLayout.astro` names
@@ -3472,8 +3472,8 @@ print, from 12px to 13px.
 
 | Role           | Family      | Faces served                     | Package                                                                   |
 | -------------- | ----------- | -------------------------------- | ------------------------------------------------------------------------- |
-| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.0, with `tnum` added (`fonts/albert-sans/`) |
-| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.0                                            |
+| Text, headings | Albert Sans | 400, 400 italic, 500, 600, Latin | `@fontsource/albert-sans` 5.3.1, with `tnum` added (`fonts/albert-sans/`) |
+| Code           | Geist Mono  | 400, 500, Latin                  | `@fontsource/geist-mono` 5.3.1                                            |
 
 `blume.config.ts` points Blume's font configuration at the woff2 files of Geist Mono's package and at the site's own
 build of Albert Sans (`fonts/albert-sans/`), so the site serves the fonts itself and the build fetches nothing from a

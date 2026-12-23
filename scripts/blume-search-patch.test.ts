@@ -253,7 +253,7 @@ test("Blume's search dialog gives a site a slot for a close control, a slot for 
 
 /** The installed Blume's bundle that reduces a page to the plain text of the search index. */
 const BLUME_PLAIN_TEXT = new URL(
-  '../node_modules/blume/dist/cli/chunk-mpx8er7q.js',
+  '../node_modules/blume/dist/cli/chunk-zfx9pmyc.js',
   import.meta.url,
 )
 
@@ -427,7 +427,7 @@ const BLUME_UI_STRINGS = new URL(
 
 /** The chunk of Blume's command line that holds the same strings as the build reads them. */
 const BLUME_CLI_STRINGS = new URL(
-  '../node_modules/blume/dist/cli/chunk-vnr4fm5s.js',
+  '../node_modules/blume/dist/cli/chunk-9cegneh7.js',
   import.meta.url,
 )
 
@@ -516,7 +516,7 @@ test('Blume files a page that sits in no sidebar group under "About", the name o
   // Act
   const reading = {
     sourceSaysAbout: source.includes('docs: z.string().default("About"),'),
-    buildSaysAbout: built.includes('docs: z68.string().default("About"),'),
+    buildSaysAbout: built.includes('docs: z70.string().default("About"),'),
   }
 
   // Assert
@@ -531,7 +531,7 @@ test("Blume's search dialog answers a typed query once the field has rested for 
   const reading = {
     namesTheRest: code.includes('const SETTLE_MS = 150;'),
     inputSettles: code.includes(
-      'this.input.addEventListener("input", () => this.settle());',
+      'this.input.addEventListener("input", () => {\n          this.tracker.entered();\n          this.settle();\n        });',
     ),
     emptiedAnswersAtOnce:
       code.includes('if (!this.input.value.trim()) {') &&

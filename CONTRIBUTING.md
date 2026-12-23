@@ -22,7 +22,7 @@ See [README.md](README.md) for the content model, [DESIGN.md](DESIGN.md) for vis
 
 ## Requirements
 
-You need Node.js 24 (`.node-version`) and pnpm 12.23.0 (`packageManager` in `package.json`).
+You need Node.js 24 (`.node-version`) and pnpm 12.30.1 (`packageManager` in `package.json`).
 
 ```sh
 pnpm install

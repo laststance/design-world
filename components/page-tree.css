@@ -1,6 +1,6 @@
 /* The page tree (DESIGN.md, "The page tree"): Blume's navigation, the sidebar from 64rem and the menu below it, with
    every group a disclosure. A group is a `<details>` whose `<summary>` is its label and its chevron, one control that
-   opens and closes it; the group's own page is the first row inside it ("Overview"; scripts/patches/blume@2.2.7.patch,
+   opens and closes it; the group's own page is the first row inside it ("Overview"; scripts/patches/blume@2.3.2.patch,
    which keeps a link out of the summary, where axe finds a control inside a control). Blume leaves the rows of a closed
    group out of the page and fetches them when the group opens, so a page carries the rows of the area it is in and no
    others. Blume's utilities are in a cascade layer, and these rules are not: they win without a selector's weight. */

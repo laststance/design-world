@@ -15,7 +15,7 @@ interface SocialCard {
  * head says what the head of a page Blume builds says: the card `/og/<slug>.png` (named index for the home page), its
  * size and its own address. Each such page that a search engine may list stands in for a content page at the same
  * address (a front door, an index, a decision, an exhibition, a system), and Blume draws that page's card from its own
- * title and sentence (`scripts/patches/blume@2.2.7.patch`: Blume gave a page of `pages/` the site's one subtitle, #535).
+ * title and sentence (`scripts/patches/blume@2.3.2.patch`: Blume gave a page of `pages/` the site's one subtitle, #535).
  * Blume's layout writes that head only on its own pages, so a page of `pages/` names it here and a link to it keeps its
  * preview.
  *

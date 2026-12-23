@@ -485,8 +485,8 @@ test("reports fallow audit, flags, security candidates, similar code and suppres
   expect(scriptsOutsideTheSummary).toEqual([])
   expect(modelSetups).toHaveLength(1)
   expect(job?.['continue-on-error']).toBe(true)
-  expect(manifest.devDependencies['fallow-similar-code']).toBe('3.50.0')
-  expect(manifest.devDependencies.fallow).toBe('3.50.0')
+  expect(manifest.devDependencies['fallow-similar-code']).toBe('3.59.1')
+  expect(manifest.devDependencies.fallow).toBe('3.59.1')
 })
 
 test('scores fallow health from the measured coverage of the unit tests: the job that merges the shards’ coverage runs health after it, and the health script reads coverage/coverage-final.json, which fallow will not do without', () => {

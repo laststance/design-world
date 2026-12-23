@@ -222,7 +222,7 @@ test('an item names only the packages on the owner’s list, at the range this s
   expect(staticItem?.dependencies).toEqual([])
   expect(overlay?.dependencies).toEqual([
     'react@^19.3.1',
-    '@base-ui/react@^1.9.0',
+    '@base-ui/react@^1.10.0',
   ])
 })
 

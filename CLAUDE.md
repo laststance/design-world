@@ -1,6 +1,6 @@
 # Design World
 
-The site runs on Blume 2.2.7 (Astro 7). Its purpose, the first section below, decides every judgement.
+The site runs on Blume 2.3.2 (Astro 7). Its purpose, the first section below, decides every judgement.
 `README.md` lists the commands, the one build and the content model. `DESIGN.md` holds the design values and rules.
 `ERRORS.md` explains each content problem code. `PRODUCT_GOAL.md` holds the purpose in full (2026-12-11) and the goal
 the owner set on 2026-12-04. `PR_CYCLE.md` is the procedure every pull request follows.
@@ -379,7 +379,7 @@ What the agents take from it:
   between words, and a row's excerpt is cut from the one line of the page's text that holds the match, never across
   the end of a part of the entry (`excerptFor`; `components/layout/search/types.ts`); `Search.astro` gets a `close` slot, a `miss` slot (shown in
   place of the results, the query written into `data-blume-search-miss-query`) and `data-blume-search-hints` on the
-  key hints; the plain text of a page (`dist/cli/chunk-mpx8er7q.js`) ends each block with a line break, which the
+  key hints; the plain text of a page (`dist/cli/chunk-zfx9pmyc.js`) ends each block with a line break, which the
   preview shows. The site fills the slots in `components/SiteHeader.astro` (`SearchClose.astro`,
   `SearchMissPanel.astro`) and draws the dialog in `components/search-dialog.css` (`DESIGN.md`, "Search"). An upgrade
   of Blume needs the additions made anew; `scripts/blume-search-patch.test.ts`, `lib/blume-search.test.ts`,
@@ -426,14 +426,14 @@ What the agents take from it:
   `src/og/card.ts` cuts a card's sentence at the last whole word, where Blume cut inside a word (#427). Blume keeps the
   cards in `node_modules/.cache/blume/og`, which Vercel restores between builds, under a key that held Blume's version
   and not the patch, so production kept the old cards (#494): the patch gives the key `getOgCardVersion`
-  (`dist/cli/chunk-93ac4ym0.js`, used by the build in `dist/cli/chunk-8qc6p7b7.js`), Blume's version and a digest of
+  (`dist/cli/chunk-yt2pprya.js`, used by the build in `dist/cli/chunk-tpfvcprg.js`), Blume's version and a digest of
   every file of `src/` (the card's code in `src/og/` and what it imports), so that a patch of how a card is drawn draws
   every card again; a patch of another file of `src/` does too, which costs a build a few seconds. An upgrade of Blume
   needs it made anew; `scripts/blume-patch.test.ts` and `social-cards.test.ts` fail without it.
 - The same Blume patch holds a seventh change, to Blume's `:hover` rules: each stands inside `@media (hover: hover)`, so
   that a tap on a touch screen leaves nothing lit, as `DESIGN.md` ("Feedback: hover, press and focus") holds the site's
   own rules. It wraps the theme's rules (`src/theme/entry.ts` and its copy in
-  `dist/cli/chunk-8qc6p7b7.js`: the heading anchor, the code block's expand button, the lines of a block with focused
+  `dist/cli/chunk-tpfvcprg.js`: the heading anchor, the code block's expand button, the lines of a block with focused
   lines), the twoslash styles (`guardHoverRules` in `src/theme/twoslash.ts` and in the same chunk), the tooltip
   (`src/components/content/Tooltip.astro`), the page actions' menu (`src/components/layout/PageActions.astro`), the
   narration player (`src/components/layout/NarrationPlayer.astro`) and the assistant's links
@@ -444,10 +444,10 @@ What the agents take from it:
   MCP server's `get_page`; the `.mdx` mirror stays the source as written). `blume.config.ts` names `search`,
   `describedAs` and `describedAsJa` (#539): 7 to 11 KB of an entry's copy that only the search reads, and the search
   index reads them from the pages themselves. It stands in `src/ai/markdown.ts`, `src/core/schema.ts`,
-  `src/core/config-input.ts`, their copies in `dist/cli/chunk-vnr4fm5s.js` and `dist/types/`. An upgrade of Blume needs
+  `src/core/config-input.ts`, their copies in `dist/cli/chunk-9cegneh7.js` and `dist/types/`. An upgrade of Blume needs
   it made anew; `scripts/blume-patch.test.ts` and `tests/site/agents.spec.ts` fail without it.
 - The same Blume patch holds a ninth change, to the page's lede (`src/astro/templates.ts` and its copy in
-  `dist/cli/chunk-yxv8yw3t.js`): each run of a page's `description` between two spaces that holds a word joined by
+  `dist/cli/chunk-2bdj8dre.js`): each run of a page's `description` between two spaces that holds a word joined by
   hyphens stands in a `<span class="whole-word">`, which `features/entry/entry-page.css` draws as a box that moves to
   the next line whole on an entry page (`WHOLE_WORD` of `lib/code-spans.ts` is the same pattern), so that a phone never
   breaks a CSS name of a definition at its hyphen (#1103). An upgrade of Blume needs it made anew;

@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
+import { PinnedButton } from '../shared/PinnedButton.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -54,29 +55,6 @@ function SampleStatus({
     <p className={FORM_STATUS_CLASS} data-sample={id} data-tone={tone}>
       {words}
     </p>
-  )
-}
-
-/**
- * A button pinned in one state the pointer or the keyboard gives it, for the state key.
- *
- * @param props - The sample's id and the pinned look: a key of {@link PINNED_BUTTON_CLASS}.
- * @returns The sample button.
- */
-function SampleButton({
-  id,
-  pinned,
-}: {
-  readonly id: string
-  readonly pinned: keyof typeof PINNED_BUTTON_CLASS
-}): ReactElement {
-  return (
-    <span
-      className={`${SAMPLE_BUTTON_BASE_CLASS} ${PINNED_BUTTON_CLASS[pinned]}`}
-      data-sample={id}
-    >
-      Sign in
-    </span>
   )
 }
 
@@ -197,21 +175,39 @@ const NAMED_STATES: readonly NamedState[] = [
     name: 'Hover',
     description:
       'The pointer is over a button: its border and its surface get lighter. A touch screen has no hover.',
-    sample: <SampleButton id="hover" pinned="hover" />,
+    sample: (
+      <PinnedButton
+        id="hover"
+        look={`${SAMPLE_BUTTON_BASE_CLASS} ${PINNED_BUTTON_CLASS.hover}`}
+        words="Sign in"
+      />
+    ),
   },
   {
     id: 'focus',
     name: 'Focus',
     description:
       'The keyboard is on a button or an input: a white outline stands off its edge.',
-    sample: <SampleButton id="focus" pinned="focus" />,
+    sample: (
+      <PinnedButton
+        id="focus"
+        look={`${SAMPLE_BUTTON_BASE_CLASS} ${PINNED_BUTTON_CLASS.focus}`}
+        words="Sign in"
+      />
+    ),
   },
   {
     id: 'press',
     name: 'Press',
     description:
       'A mouse button or a finger is down on a button: it turns darker and its border brighter.',
-    sample: <SampleButton id="press" pinned="press" />,
+    sample: (
+      <PinnedButton
+        id="press"
+        look={`${SAMPLE_BUTTON_BASE_CLASS} ${PINNED_BUTTON_CLASS.press}`}
+        words="Sign in"
+      />
+    ),
   },
 ]
 
