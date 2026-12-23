@@ -73,7 +73,7 @@ async function holdMeaningFile(page: Page): Promise<() => void> {
 
 /**
  * How long the field rests before the dialog asks what it holds: `SETTLE_MS` of the search dialog
- * (`scripts/patches/blume@2.2.7.patch`), turned on the held clock.
+ * (`scripts/patches/blume@2.3.2.patch`), turned on the held clock.
  */
 const FIELD_REST_MS = 150
 

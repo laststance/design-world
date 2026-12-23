@@ -265,7 +265,7 @@ test("a change to the code that draws Blume's social cards gives every card a ne
   }
 
   // Assert
-  expect(versions.installed).toMatch(/^2\.2\.7\+src\.[0-9a-f]{16}$/u)
+  expect(versions.installed).toMatch(/^2\.3\.2\+src\.[0-9a-f]{16}$/u)
   expect(versions.installedNamed).toBe(versions.installed)
   expect(versions.sameCodeElsewhere).toBe(versions.sameCode)
   expect(
@@ -299,7 +299,7 @@ test("Blume's patched styles wrap :hover rules in @media (hover: hover) so taps 
   const files = [
     '../node_modules/blume/src/theme/entry.ts',
     '../node_modules/blume/src/theme/twoslash.ts',
-    '../node_modules/blume/dist/cli/chunk-8qc6p7b7.js',
+    '../node_modules/blume/dist/cli/chunk-tpfvcprg.js',
     '../node_modules/blume/src/components/content/Tooltip.astro',
     '../node_modules/blume/src/components/layout/PageActions.astro',
     '../node_modules/blume/src/components/layout/NarrationPlayer.astro',
@@ -346,7 +346,7 @@ test("Blume's patched styles wrap :hover rules in @media (hover: hover) so taps 
 
 /** Blume's templates of the files it generates, among them the endpoint that draws the social cards. */
 const BLUME_TEMPLATES = new URL(
-  '../node_modules/blume/dist/cli/chunk-yxv8yw3t.js',
+  '../node_modules/blume/dist/cli/chunk-2bdj8dre.js',
   import.meta.url,
 )
 
@@ -454,7 +454,7 @@ test("Blume's card endpoint draws a page of pages/ with the title and the senten
 test("Blume's patch leaves the front matter keys that agents.omitFrontmatter names out of the copy for an agent, in the build's code and in its source, and accepts the option in its configuration", () => {
   // Arrange
   const files = [
-    '../node_modules/blume/dist/cli/chunk-vnr4fm5s.js',
+    '../node_modules/blume/dist/cli/chunk-9cegneh7.js',
     '../node_modules/blume/src/ai/markdown.ts',
     '../node_modules/blume/src/core/schema.ts',
     '../node_modules/blume/dist/types/core/config-input.d.ts',
@@ -466,7 +466,7 @@ test("Blume's patch leaves the front matter keys that agents.omitFrontmatter nam
   )
   const checks = {
     buildLeavesThemOut:
-      texts[0]?.includes('omitFrontmatter: z69.array(') === true &&
+      texts[0]?.includes('omitFrontmatter: z71.array(') === true &&
       texts[0].includes(
         'omitFrontmatterKeys(downlevelComponents(source, components, frontmatter_default(source).data), project.config.agents.omitFrontmatter)',
       ),
@@ -524,7 +524,7 @@ test("Blume's search dialog keeps a status in the page for its miss and failure 
 test("Blume's patched lede puts each run of a page's definition that holds a word joined by hyphens, with every mark that touches it, in a span of its own, in the build's code and in its source, so that a page can keep a name such as prefers-reduced-motion whole (#1103)", () => {
   // Arrange
   const files = [
-    '../node_modules/blume/dist/cli/chunk-yxv8yw3t.js',
+    '../node_modules/blume/dist/cli/chunk-2bdj8dre.js',
     '../node_modules/blume/src/astro/templates.ts',
   ]
 

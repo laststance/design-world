@@ -91,15 +91,15 @@ test("has CLAUDE.md say that Blume globs the whole project root on every build, 
     claudeItems.find((item) => item.includes('Blume globs the project root')) ??
     ''
   ).replace(/\s+/gu, ' ')
-  const patchPath = workspace.patchedDependencies['blume@2.2.7']
+  const patchPath = workspace.patchedDependencies['blume@2.3.2']
 
   // Assert
   expect(globItem).toContain(
     'On every build Blume globs the project root for `*.tsx`, `*.jsx`, `*.md` and `*.mdx` (to detect React and math) and no setting of its own excludes a folder: `scripts/patches/` patches it to leave `reference/` out (`patchedDependencies` in `pnpm-workspace.yaml`).',
   )
   expect(globItem).toContain('`scripts/blume-patch.test.ts` fails without it')
-  expect(patchPath).toBe('scripts/patches/blume@2.2.7.patch')
-  expect(existsSync('scripts/patches/blume@2.2.7.patch')).toBe(true)
+  expect(patchPath).toBe('scripts/patches/blume@2.3.2.patch')
+  expect(existsSync('scripts/patches/blume@2.3.2.patch')).toBe(true)
   expect(existsSync('scripts/blume-patch.test.ts')).toBe(true)
 })
 

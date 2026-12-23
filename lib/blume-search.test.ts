@@ -235,7 +235,7 @@ test('ranks by the meaningful words of a sentence, whatever little words stand b
   expect(routes?.[0]).toBe('/things/lantern')
 })
 
-// The ranking rules below are Blume's own, patched in scripts/patches/blume@2.2.7.patch: each test runs the search of the
+// The ranking rules below are Blume's own, patched in scripts/patches/blume@2.3.2.patch: each test runs the search of the
 // site's box on a small made-up index and fails when its rule is taken out
 
 test('ranks a page by the whole of its keywords, so that a page whose last keyword is only a little word does not outrank a page with a shorter keyword list', async () => {
