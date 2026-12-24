@@ -2,6 +2,8 @@
 # Review policy follows CLAUDE.md (code rules) and DESIGN.md (design rules). The CodeRabbit CLI reads this file on its
 # own, from the commit it reviews (PR_CYCLE.md, step 4, "The CodeRabbit CLI"); the bot reads it when asked to review.
 language: ja-JP
+# Values this file leaves out come from the CodeRabbit organization settings.
+inheritance: true
 tone_instructions: >-
   Be concise and evidence-based. Explain the trigger, the reader's impact and the
   smallest useful fix. Write review comments in Japanese; keep suggested code,
