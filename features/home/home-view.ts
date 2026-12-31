@@ -1,10 +1,8 @@
 import {
   ATLAS_ADDRESS,
-  entryById,
   isLive,
   shownDecisions,
   shownVariants,
-  shownVariantsOf,
   VARIANTS_ADDRESS,
 } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
@@ -121,17 +119,45 @@ export function homeOpening(catalog: Catalog): HomeOpening {
   }
 }
 
-/** The entry the home page's worked example names: the description a reader types leads to it. */
-export const WORKED_EXAMPLE_ENTRY_ID = 'drawer'
-
-/** The variant of {@link WORKED_EXAMPLE_ENTRY_ID} whose still the worked example shows, and which its link opens. */
-export const WORKED_EXAMPLE_VARIANT_ID = 'drawer--overlay'
+/**
+ * The variants that the home page's worked example is picked from, one on each arrival
+ * ({@link showRandomExample}). A person chose them by looking at each still beside the first plain phrase of its entry:
+ * at the example's width (36rem) the picture shows what the phrase says. Most stills are sheets of states whose text is
+ * too small there, so the list is written out and no rule over the catalog makes it. The first one is what the server
+ * draws, for a reader with no script and for the page's Markdown copy.
+ */
+const WORKED_EXAMPLE_VARIANT_IDS: readonly string[] = [
+  'drawer--overlay',
+  'modal--confirm',
+  'keyboard-shortcuts-dialog--two-column-keycaps',
+  'scheduler--week-grid-with-suggestion',
+  'clock-dial--hour-then-minute',
+  'color-picker--accent-colour',
+  'image-cropper--crop-box',
+  'hud-panel--states',
+  'lightbox--states',
+  'floating-navbar--pill-over-page',
+  'pie-chart--survey-answers',
+  'express-checkout--wallet-first-payment-modal',
+  'kanban-board--columns',
+  'spreadsheet--cells-and-formulas',
+  'offline-indicator--blurred-reconnect-overlay',
+  'one-thing-per-page--full-screen-question',
+  'notification-center--bell-rail-panel',
+  'comparison-slider--states',
+  'diff-viewer--unified-diff-gutters',
+  'node-graph--canvas',
+  'comparison-table--plans',
+  'bento-grid--states',
+  'calendar--booking-month',
+  'gauge--readouts',
+]
 
 /** The words over the worked example, which say that it is one case of what the search field above it does. */
 export const WORKED_EXAMPLE_LABEL = 'For example'
 
-/** The home page's one worked example: a description a reader might type, the name it returns and a still of it. */
-interface WorkedExample {
+/** A worked example of the home page: a description a reader might type, the name it returns and a still of it. */
+export interface WorkedExample {
   /** The entry's own first plain phrase (`describedAs`): "panel that slides out from the right edge". */
   readonly description: string
   /** The name the description returns: the entry's title. */
@@ -147,53 +173,55 @@ interface WorkedExample {
 }
 
 /**
- * Works out the home page's worked example under the search field: the first plain phrase of an entry, the entry's name and
- * the still of one of its variants, so that a reader sees what the field does before typing (the design's choice B of
- * 2026-11-30, #483). Every word comes from the catalog; the page writes out only the label.
+ * Works out the worked examples that the home page picks one of, under the search field: for each variant of
+ * {@link WORKED_EXAMPLE_VARIANT_IDS} the first plain phrase of its entry, the entry's name and the variant's still, so
+ * that a reader sees what the field does before typing (the design's choice B of 2026-11-30, #483; another one on each
+ * visit since #1157). Every word comes from the catalog; the page writes out only the label.
  *
- * `HomePage.astro` calls it while the page builds, and the home page's Markdown copy while Blume writes it.
+ * `HomePage.astro` calls it while the page builds, and the home page's Markdown copy, which takes the first, while Blume
+ * writes it.
  *
  * @param catalog - The catalog.
- * @returns The example; `null` while the entry, its variant, the variant's still or a plain phrase is not published, so
- * that the page draws no example that leads nowhere.
+ * @returns The examples in the order of the list, without one whose variant, still or plain phrase is not published, so
+ * that no example leads nowhere; none while no variant of the list is published.
  *
  * @example
  * ```ts
- * homeWorkedExample(catalog)
+ * homeWorkedExamples(catalog)[0]
  * // => { description: 'panel that slides out from the right edge', name: 'Drawer', address: '/atlas/components/drawer?variant=drawer--overlay', still: '/stills/drawer--overlay.png', stillWidth: 1024, stillHeight: 576 }
  * ```
  */
-export function homeWorkedExample(catalog: Catalog): WorkedExample | null {
-  const entry = entryById(catalog, WORKED_EXAMPLE_ENTRY_ID)
-  // An entry that is not published has no page to lead to
-  if (entry === undefined) {
-    return null
-  }
-  const variant = shownVariantsOf(catalog, entry).find(
-    (candidate) => candidate.id === WORKED_EXAMPLE_VARIANT_ID,
+export function homeWorkedExamples(catalog: Catalog): WorkedExample[] {
+  const shownById = new Map(
+    shownVariants(catalog).map((shown) => [shown.variant.id, shown]),
   )
-  const [description] = entry.describedAs
-  // No variant, no still or no plain phrase leaves the example nothing to show
-  if (variant === undefined || description === undefined) {
-    return null
-  }
-  const { address, still, stillWidth, stillHeight } = variantTile(
-    entry,
-    variant,
-    'eager',
-  )
-  // A variant whose still is not recorded would draw an empty box
-  if (still === null) {
-    return null
-  }
-  return {
-    description,
-    name: entry.title,
-    address,
-    still,
-    stillWidth,
-    stillHeight,
-  }
+  return WORKED_EXAMPLE_VARIANT_IDS.flatMap((id) => {
+    const shown = shownById.get(id)
+    // A variant that is not published has no page to lead to
+    if (shown === undefined) {
+      return []
+    }
+    const [description] = shown.entry.describedAs
+    const { address, still, stillWidth, stillHeight } = variantTile(
+      shown.entry,
+      shown.variant,
+      'eager',
+    )
+    // With no plain phrase, or no recorded still, the example has nothing to show
+    if (description === undefined || still === null) {
+      return []
+    }
+    return [
+      {
+        description,
+        name: shown.entry.title,
+        address,
+        still,
+        stillWidth,
+        stillHeight,
+      },
+    ]
+  })
 }
 
 /** The address of the page that tells a coding agent what to read, one of {@link ABOUT_PAGES}. */
