@@ -315,6 +315,19 @@ test('no document of the cycle sends a review to the deployed site: none names a
   expect(leftSaid).toEqual([])
 })
 
+test('the cycle refuses the look at the live site that the ship skill asks for after a release, so that no pull request ends with billed requests (the owner, 2026-12-31)', () => {
+  // Arrange
+  const cycle = readFileSync('PR_CYCLE.md', 'utf8').replace(/\s+/gu, ' ')
+
+  // Act
+  const isRefused = cycle.includes(
+    'The skill wants to look at the live site and its logs ten minutes after the release. Never do it',
+  )
+
+  // Assert
+  expect(isRefused).toBe(true)
+})
+
 test('the pre-gate list in .gstack/pregate.json allows the root files that the PR cycle added, so that the ship step does not stop on them as strays', () => {
   // Arrange
   const pregate: { strays: { allow: string[] } } = JSON.parse(

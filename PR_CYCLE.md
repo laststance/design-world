@@ -413,6 +413,9 @@ branch and opens the pull request. Read the file and follow it, and read each se
 - **The pre-gate.** The skill's pre-gate reads `.gstack/pregate.json`, the one tracked file of `.gstack/`, which lists the
   root files and folders it expects (`strays.allow`). A pull request that adds a file at the root, or a folder at the top
   level, adds its name there in the same pull request, and changes nothing else under `.gstack/`.
+- **The live site.** The skill wants to look at the live site and its logs ten minutes after the release. Never do it:
+  each request to the deployed site is billed (`CLAUDE.md`, "Never"). The work ends when the merge queue has merged the
+  pull request.
 - **Documents.** The skill runs a documentation audit before the push, and it may edit documents. Its edits follow
   `CLAUDE.md` and add no `CHANGELOG.md` row.
 
