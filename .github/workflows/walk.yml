@@ -138,7 +138,7 @@ jobs:
       # what else must hold in the three engines (tests/walk/). Playwright gives each half its share.
       - name: Walk
         timeout-minutes: 20
-        run: WALK_URL= pnpm exec playwright test --config playwright.walk.config.ts --shard ${{ matrix.shard }}/2
+        run: WALK_PORT= pnpm exec playwright test --config playwright.walk.config.ts --shard ${{ matrix.shard }}/2
 
       # A failed walk keeps what names its cause, one artifact for each half: each failed test's trace and error context,
       # which the walker writes to test-results/walk/ (#721). A job that failed before the walk has none to keep.

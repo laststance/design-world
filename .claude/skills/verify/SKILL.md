@@ -77,9 +77,8 @@ A journey is a `*.journey.ts` file of Playwright tests that use `journeyTest` fr
 
 ### Never the deployed site
 
-A journey drives this worktree's build, never https://design-world-two.vercel.app: each request to the deployed site is
-billed (over 40 dollars by 2026-12-15), and the build of the commit holds the same pages (`PR_CYCLE.md`). `run --url`
-refuses with that reason.
+A journey drives this worktree's build, never the deployed site: each request there is billed, and the build of the
+commit holds the same pages (`CLAUDE.md`, "Never"). `run` takes a port of this machine and no address.
 
 ## Evidence
 

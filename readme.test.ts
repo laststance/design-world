@@ -26,7 +26,7 @@ test('the README opens with the purpose, the name of a design or a UI part one h
   )
 })
 
-test('the README sends no review to the deployed site: every review reads a local build, Page QA opens a local build, and pnpm live alone asks the host, six requests that review no page (the owner, 2026-12-15)', () => {
+test('the README sends no review to the deployed site: every review reads a local build, Page QA opens a local build, and no command asks the host for anything (the owner, 2026-12-31)', () => {
   // Arrange
   const readme = readFileSync(
     new URL('./README.md', import.meta.url),
@@ -37,6 +37,7 @@ test('the README sends no review to the deployed site: every review reads a loca
   const leftSaid = [
     'pnpm qa:production',
     'pnpm qa:record',
+    'pnpm live',
     'qa: visual pending',
     "Production is this project's staging",
   ].filter((words) => readme.includes(words))
@@ -50,6 +51,6 @@ test('the README sends no review to the deployed site: every review reads a loca
     'pnpm qa:pages # after pnpm build:e2e: Page QA, every page of a local build in three engines in four windows, 768 px both ways (weekly in CI); it asks the deployed site for nothing',
   )
   expect(readme).toContain(
-    'These six requests are all that any workflow, script or step asks the deployed site, and they review no page',
+    'No workflow, script, test or review asks the deployed site for anything',
   )
 })

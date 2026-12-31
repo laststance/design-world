@@ -2555,7 +2555,7 @@ test('installs the browsers beside the builds in the E2E and Walk jobs: one para
   )
   expect(scripts['build:walk']).toBe('SITE_URL= VERCEL= pnpm build')
   expect(scripts.walk).toBe(
-    'pnpm build:walk && WALK_URL= playwright test --config playwright.walk.config.ts',
+    'pnpm build:walk && WALK_PORT= playwright test --config playwright.walk.config.ts',
   )
 })
 
@@ -3138,33 +3138,6 @@ test('builds the static site in CI with pnpm build and refuses a build that Astr
   expect(letsAStaticBuildPass).not.toThrow()
 })
 
-test('once Vercel reports the production deployment of a commit of main as done, the Live workflow asks the production site what it answers through pnpm live, and reads no preview, since Vercel deploys main alone (#793)', () => {
-  // Arrange
-  const scripts = packageScripts()
-  const source = readFileSync('.github/workflows/live.yml', 'utf8')
-  const workflow: {
-    readonly 'run-name'?: string
-    readonly on: Readonly<Record<string, unknown>>
-    readonly permissions: Readonly<Record<string, string>>
-    readonly jobs: Readonly<Record<string, Job>>
-  } = parse(source)
-
-  // Act
-  const job = workflow.jobs.live
-  const commands = runCommandsOf(job)
-
-  // Assert
-  expect(Object.keys(workflow.on)).toEqual(['status'])
-  expect(workflow['run-name']).toBeUndefined()
-  expect(workflow.permissions).toEqual({ contents: 'read' })
-  expect(job?.if).toBe(
-    "github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main')",
-  )
-  expect(commands).toEqual(['pnpm live'])
-  expect(scripts.live).toBe('jiti scripts/check-live-site.ts')
-  expect(source).not.toContain('preview')
-})
-
 test('once a week and on demand, the Source links workflow checks every distinct source URL of the catalog through pnpm sources:links, then every Japanese name on its page through pnpm names:check, then the hashes of the two copy checks against the pages they hold, each even after a failed check before it, with read-only permissions and no stored token', () => {
   // Arrange
   const scripts = packageScripts()
@@ -3657,20 +3630,22 @@ test('the shares of the Page QA workflow are as many as the matrix has, so that 
   expect(pages?.name).toBe('${{ matrix.engine }} ${{ matrix.shard }}/4')
 })
 
-test('starts no workflow but Live on the status of a deployment: a deploy asks the deployed site for what only it can tell, and no review of its pages (the owner, 2026-12-15)', () => {
+test('starts no workflow on a deployment, so that no deploy makes a run ask the billed deployed site for anything (the owner, 2026-12-31)', () => {
   // Arrange
   const files = readdirSync('.github/workflows').filter((file) =>
     /\.ya?ml$/u.test(file),
   )
 
   // Act
-  const startedByAStatus = files.filter((file) => {
+  const startedByADeployment = files.filter((file) => {
     const workflow: { readonly on: Readonly<Record<string, unknown>> } = parse(
       readFileSync(`.github/workflows/${file}`, 'utf8'),
     )
-    return 'status' in workflow.on
+    return ['status', 'deployment', 'deployment_status'].some(
+      (event) => event in workflow.on,
+    )
   })
 
   // Assert
-  expect(startedByAStatus).toEqual(['live.yml'])
+  expect(startedByADeployment).toEqual([])
 })

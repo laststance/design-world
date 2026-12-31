@@ -3,8 +3,6 @@ import { parseArgs } from 'node:util'
 
 import { z } from 'zod'
 
-import { PRODUCTION_ADDRESS } from './live-site.ts'
-
 /** The three engines Page QA opens every address in. */
 const QA_ENGINES = ['chromium', 'firefox', 'webkit'] as const
 
@@ -284,7 +282,7 @@ const QA_PORT = 8825
 export const HOSTED_BUILD_SITEMAP = '.hosted-build/dist/sitemap.xml'
 
 /** The host of the deployed site, which Page QA never asks for a page. */
-const DEPLOYED_HOST = new URL(PRODUCTION_ADDRESS).host
+const DEPLOYED_HOST = 'design-world-two.vercel.app'
 
 /** The hosts of this machine, the only ones a server given to Page QA may stand on. */
 const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '[::1]']
