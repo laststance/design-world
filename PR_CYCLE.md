@@ -28,7 +28,7 @@ deploys the site, and nothing judges the deployed pages after it: the reviews of
 (step 4), a version's round opens a local build of its commit (step 8), and Page QA opens every page of a local build
 once a week ("Page QA", below). No command, workflow or reviewer asks the host for anything, after a deploy neither. The
 owner, 2026-12-31: "速やかにこのプロジェクトからVercelにアクセスして検証するルール、メモリ、ドキュメント、コードを削除し、かならずデザインレビューはローカルで行うようCLAUDE.mdに記載してください。"
-`deployed-site.test.ts` fails on a workflow, a script or a test that could ask it.
+`deployed-site.test.ts` fails when a workflow, a script, a skill or a browser test names it.
 
 Ahead of the merge, CI is the gate: a pull request merges only when every check of its CI is green and its diff is
 read, and a branch rule on `main` holds it (step 6). The rule is on since 2026-12-11 00:35 JST. A pull request merges

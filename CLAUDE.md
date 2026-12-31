@@ -36,8 +36,9 @@ What the agents take from it:
   review, QA, script, workflow, test, `curl`, browser or subagent asks a `vercel.app` address of this project for a page
   or a file, not once and not to confirm a deploy. Build the commit and serve it on this machine (`pnpm build:e2e`, then
   `pnpm preview --host 127.0.0.1 --port <your own port>`, or the project skill `verify`), and give that address to
-  every reviewer. `deployed-site.test.ts` fails on a workflow, a script or a test that could ask the host. What a local
-  build cannot show (what the host itself answers) goes unchecked: tell the owner so, and do not look.
+  every reviewer. A script or a runner that opens pages takes a port and never an address (`lib/this-machine.ts`), and
+  `deployed-site.test.ts` fails when a workflow, a script, a skill or a browser test names the host. What a local build
+  cannot show (what the host itself answers) goes unchecked: tell the owner so, and do not look.
 - What is written is published. The site has no drafts and no owner gate: nothing waits for the owner to approve,
   choose or review (`PRODUCT_GOAL.md`). A page that says `draft: true` fails the build (DW1405). Never add a step that
   waits for the owner.

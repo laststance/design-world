@@ -1,7 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
+import { thisMachineAddress } from './lib/this-machine.ts'
+
 /** The port the walker serves the build (dist/) on, apart from the end-to-end suite's. */
-const OWN_PORT = 8824
+const OWN_PORT = '8824'
 
 /**
  * The port of a server that is already up on this machine, to walk another commit's build: `WALK_PORT=… pnpm exec
@@ -11,7 +13,7 @@ const OWN_PORT = 8824
 const OTHER_PORT = process.env.WALK_PORT ?? ''
 
 /** Where the build is served for the walker. */
-const WALK_URL = `http://127.0.0.1:${OTHER_PORT || OWN_PORT}`
+const WALK_URL = thisMachineAddress(OTHER_PORT || OWN_PORT)
 
 // The walker: every sequence of three of a reader's thirteen actions (`WALK_ALL=1`), or a seeded sample of them, in the
 // three engines, on the build. `pnpm walk` makes the build first.

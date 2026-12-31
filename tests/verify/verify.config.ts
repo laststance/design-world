@@ -2,6 +2,8 @@ import { join } from 'node:path'
 
 import { defineConfig, devices } from '@playwright/test'
 
+import { thisMachineAddress } from '../../lib/this-machine.ts'
+
 /**
  * The port of the instance a journey drives, which `verify.sh launch` serves. A port and no address: a journey can drive
  * this machine alone, never the deployed site, which bills each request.
@@ -40,7 +42,7 @@ export default defineConfig({
     ['html', { open: 'never', outputFolder: join(EVIDENCE_FOLDER, 'report') }],
   ],
   use: {
-    baseURL: `http://127.0.0.1:${VERIFY_PORT}`,
+    baseURL: thisMachineAddress(VERIFY_PORT),
     video: 'on',
     trace: 'on',
     screenshot: 'on',

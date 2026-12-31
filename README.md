@@ -771,8 +771,8 @@ release from `engines` in `package.json`, which names the major of `.node-versio
 
 No workflow, script, test or review asks the deployed site for anything: each request to it is billed, and on 2026-12-31
 the owner had every check that asked it removed (`CLAUDE.md`, "Never"). Every review reads a local build, and
-`deployed-site.test.ts` fails on a workflow, a script or a test that could ask the host. What the host itself answers
-goes unchecked.
+`deployed-site.test.ts` fails when a workflow, a script, a skill or a browser test names the host. What the host itself
+answers goes unchecked.
 
 ## Licence
 

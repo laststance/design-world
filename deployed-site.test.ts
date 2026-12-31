@@ -8,7 +8,8 @@ import { projectFiles } from './git-files.ts'
  * Why this file exists. The checks of this project sent 16.86 million requests to its deployed site in December 2026,
  * and the bill from Vercel was five times the usual one. The owner had every check that asked the site removed
  * (2026-12-31): a review, a script, a workflow and a test read a local build. This file fails when one of them names
- * a host of Vercel again, or takes the address of a server from outside.
+ * a host of Vercel again, or when a runner's settings take an address from outside. A script that opens pages takes a
+ * port ({@link thisMachineAddress} of lib/this-machine.ts), or refuses any other host ({@link originProblem} of Page QA).
  */
 
 /** A host that Vercel serves a deployment at: the production site's, or a preview's. */
@@ -29,13 +30,6 @@ const NAMES_THE_HOST_ONLY: Readonly<Record<string, string>> = {
     'the commands that the page For agents shows',
 }
 
-/** The settings of the runners that open pages. */
-const RUNNER_SETTINGS = [
-  'playwright.config.ts',
-  'playwright.walk.config.ts',
-  'tests/verify/verify.config.ts',
-]
-
 test('no workflow, script, skill or browser test names a host of Vercel, but the few that only write the name, so that no check can send a billed request to the deployed site', () => {
   // Arrange
   const files = projectFiles().filter((file) => RUNS_A_CHECK.test(file))
@@ -49,22 +43,29 @@ test('no workflow, script, skill or browser test names a host of Vercel, but the
   expect(naming).toEqual(Object.keys(NAMES_THE_HOST_ONLY).toSorted())
 })
 
-test('every runner that opens pages serves them from this machine and takes no address from outside, so that no variable can point it at the deployed site', () => {
+test('every settings file of Playwright serves its pages from this machine and reads no address from outside, so that no variable can point a runner at the deployed site', () => {
   // Arrange
-  const settings = RUNNER_SETTINGS.map((file) => ({
-    file,
-    text: readFileSync(file, 'utf8'),
-  }))
+  const settings = projectFiles()
+    .filter((file) => file.endsWith('.config.ts'))
+    .map((file) => ({ file, text: readFileSync(file, 'utf8') }))
+    .filter(({ text }) => text.includes("from '@playwright/test'"))
 
   // Act
   const notOfThisMachine = settings
-    .filter(({ text }) => !text.includes('http://127.0.0.1:'))
+    .filter(
+      ({ text }) => !/thisMachineAddress\(|http:\/\/127\.0\.0\.1:/u.test(text),
+    )
     .map(({ file }) => file)
   const takingAnAddress = settings
     .filter(({ text }) => /process\.env\.\w*(?:URL|HOST|ORIGIN)\b/u.test(text))
     .map(({ file }) => file)
 
   // Assert
+  expect(settings.map(({ file }) => file)).toEqual([
+    'playwright.config.ts',
+    'playwright.walk.config.ts',
+    'tests/verify/verify.config.ts',
+  ])
   expect(notOfThisMachine).toEqual([])
   expect(takingAnAddress).toEqual([])
 })
