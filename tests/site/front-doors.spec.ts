@@ -737,11 +737,16 @@ test('a home page that comes in two parts asks for the still of the example it p
   })
 
   // Act
-  await page.goto(slowSite.address)
-  await expect
-    .poll(async () => hasPictureLoaded(page.locator('[data-home-example] img')))
-    .toBe(true)
-  slowSite.stop()
+  try {
+    await page.goto(slowSite.address)
+    await expect
+      .poll(async () =>
+        hasPictureLoaded(page.locator('[data-home-example] img')),
+      )
+      .toBe(true)
+  } finally {
+    slowSite.stop()
+  }
 
   // Assert
   expect(stillsAsked).toEqual(['/stills/gauge--readouts.png'])

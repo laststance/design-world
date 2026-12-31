@@ -1058,7 +1058,7 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
   is what the server draws, for a reader with no script and for the page's Markdown copy. The list stands as JSON before the
   example's markup and the script after it is short, so that a slow line, which brings the page in parts, does not show the
   first example before the picked one; and the still is lazy until the script has written the picked address, so that a
-  visit pays for one still. The whole example is one link, to the entry opened on that variant: the name is the link's
+  visit pays for one still (two only where the line stops in the few hundred bytes between the picture and the script's end). The whole example is one link, to the entry opened on that variant: the name is the link's
   words, its box
   spans the four rows (a subgrid), so that the keyboard's ring surrounds all of it, and its stretched `::after` takes the
   press. The still's alternative text is empty, since the name says what it is. A variant that is not
