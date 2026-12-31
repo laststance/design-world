@@ -161,8 +161,6 @@ cmd_run() {
     case $1 in
       --project) project=$2; shift 2 ;;
       --port) port=$2; shift 2 ;;
-      # The deployed site bills each request (over 40 dollars by 2026-12-15): a journey drives this worktree's build
-      --url) die "--url is gone: each request to the deployed site is billed. Drive this worktree's build (verify.sh launch, then --port)" ;;
       --) shift; extra=("$@"); break ;;
       *) die "unknown option $1" ;;
     esac
@@ -181,7 +179,7 @@ cmd_run() {
   printf '{"journey":"%s","project":"%s","url":"%s","build":%s,"commit":"%s","startedAt":"%s"}\n' \
     "${journey#"$ROOT"/}" "$project" "$site" "$build" "$(git -C "$ROOT" rev-parse --short=12 HEAD)" "$(date -u +%FT%TZ)" > "$run/run.json"
   cd "$ROOT"
-  VERIFY_URL=$site VERIFY_EVIDENCE=$run VERIFY_JOURNEYS=$(dirname "$journey") \
+  VERIFY_PORT=$port VERIFY_EVIDENCE=$run VERIFY_JOURNEYS=$(dirname "$journey") \
     heavy pw pnpm exec playwright test -c "$CONFIG" "$(basename "$journey")" --project "$project" ${extra[@]+"${extra[@]}"} || code=$?
   [ "$code" = 75 ] && die "the machine is loaded: slot.sh did not run the journey (exit 75); try again later"
   echo "evidence: $run"

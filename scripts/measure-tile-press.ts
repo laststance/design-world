@@ -10,14 +10,14 @@
  * made at once landed while the tiles that "Show more" and the scroll brought still decoded, and read 1216 ms on the
  * whole list for a move of about 360 ms (#912).
  *
- * Run it against a build that a server hands out, one browser at a time on a quiet machine:
+ * Run it against a build that a server of this machine hands out, named by its port, one browser at a time on a quiet machine:
  * `pnpm build && pnpm preview --host 127.0.0.1 --port 9800`, then
- * `pnpm exec jiti scripts/measure-tile-press.ts http://127.0.0.1:9800 chromium,firefox,webkit 10`.
+ * `pnpm exec jiti scripts/measure-tile-press.ts 9800 chromium,firefox,webkit 10`.
  * It prints the median and the worst of each list in each engine, and the load average it ran under.
  *
  * @example
  * ```sh
- * pnpm exec jiti scripts/measure-tile-press.ts http://127.0.0.1:9800 webkit 10
+ * pnpm exec jiti scripts/measure-tile-press.ts 9800 webkit 10
  * ```
  */
 
@@ -31,6 +31,7 @@ import {
   entryOnVariantAddress,
   VARIANTS_ADDRESS,
 } from '../lib/catalog.ts'
+import { thisMachineAddress } from '../lib/this-machine.ts'
 
 /** The tile pressed: a variant of an area with a short list of its own. */
 const TILE = 'elevation--levels'
@@ -224,11 +225,10 @@ async function measureEngine(
   await browser.close()
 }
 
-const [
-  origin = 'http://127.0.0.1:9800',
-  engines = 'chromium,firefox,webkit',
-  count = '10',
-] = process.argv.slice(2)
+const [port = '9800', engines = 'chromium,firefox,webkit', count = '10'] =
+  process.argv.slice(2)
+// A port and no address: the run loads dozens of pages, which the deployed site would bill
+const origin = thisMachineAddress(port)
 console.log(
   `Load average at the start: ${loadavg()
     .map((load) => load.toFixed(1))

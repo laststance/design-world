@@ -81,8 +81,11 @@ Amended on 2026-12-15 at the owner's request:
 "VercelのCDN料金が40ドルを超えたので、Productionレビューは中止し、ローカルホストでのデザインレビューに着替えてください。"
 Every review reads a local build of the commit, never the deployed site, which bills each request. The Proof's "本番の
 sitemap の全 URL が 200" is checked by Page QA on a local build of the commit production serves, every address of its
-sitemap, at no request to the host; `pnpm live` still asks the host whether it serves (`PR_CYCLE.md`). The prompt's own
-lines stay as they are.
+sitemap, at no request to the host (`PR_CYCLE.md`). The prompt's own lines stay as they are.
+
+Amended on 2026-12-31 at the owner's request, after a bill from Vercel five times the usual one: nothing asks the
+deployed site for anything in order to check it, and every design review runs on a local build. The check that asked the
+host after each deploy is gone.
 
 ```text
 design-world を「よく見るアレの名前が全部わかる辞典」として v99 まで作り切って、毎 version 本番に出せ。

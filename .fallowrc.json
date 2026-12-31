@@ -26,7 +26,6 @@
       "entryPoints": [
         "scripts/changelog-draft.ts",
         "scripts/check-content.ts",
-        "scripts/check-live-site.ts",
         "scripts/check-source-ledger.ts",
         "scripts/check-source-links.ts",
         "scripts/make-namethatui-runs.ts",

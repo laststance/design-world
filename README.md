@@ -38,7 +38,6 @@ pnpm search:dev:prune # take from the development sets the questions that nearly
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm sources:ledger   # on the owner's machine: walk the tried ideas, hash every file, and check each file and session has a row in the ledger
 pnpm sources:links    # check every distinct external source URL (read, see, galleries, picks' findIn); a bot wall's challenge passes unread, named in the log, only on a host BOT_WALL_HOSTS names (weekly in CI)
-pnpm live             # ask the production site what it answers: six requests, the only ones any command makes to it (the Live workflow runs it after each production deployment)
 pnpm qa:pages         # after pnpm build:e2e: Page QA, every page of a local build in three engines in four windows, 768 px both ways (weekly in CI); it asks the deployed site for nothing
 pnpm qa:plan          # whether this branch changes what a page shows, and the pages its design review opens on a local build
 pnpm qa:release 3     # the gate before version 3's tag: fixes merged, every workflow green on main, no open issue
@@ -620,8 +619,7 @@ and a merge group restore `main`'s caches, and only a push, a schedule or a run 
 and on demand (`gh workflow run e2e.yml --ref <branch>`, `gh workflow run walk.yml --ref <branch>`): in each of
 their jobs the browser download runs beside the builds (`parallel` steps). A pull request merges only when every one of
 those jobs is green ("The branch rule of main"). The Source links workflow (`.github/workflows/source-links.yml`) runs
-`pnpm sources:links` on a weekly schedule and on demand to verify every distinct external source URL in the catalog. The
-Live workflow is in "Hosting".
+`pnpm sources:links` on a weekly schedule and on demand to verify every distinct external source URL in the catalog.
 
 The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome), `firefox` (Desktop Firefox), `webkit`
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
@@ -771,12 +769,10 @@ dashboard: no framework preset, `pnpm build`, the output folder `dist`, and the 
 `ENABLE_EXPERIMENTAL_COREPACK=1`, so that a build runs the pnpm that `package.json` names. Vercel takes the Node.js
 release from `engines` in `package.json`, which names the major of `.node-version` (`node-version.test.ts`).
 
-Vercel reports each deployment as a status of its commit, and the Live workflow (`.github/workflows/live.yml`) then
-asks the production site what it answers (`pnpm live`; `scripts/live-site.ts`), for a commit of `main` alone. The
-production site must give its home page and its licence page under their titles, hold nothing at an address nobody
-wrote, send a specimen page's address with `frame-ancestors 'self'`, and serve the search meaning files within their
-budgets. These six requests are all that any workflow, script or step asks the deployed site, and they review no page:
-every review reads a local build, since each request to the deployed site is billed (`PR_CYCLE.md`).
+No workflow, script, test or review asks the deployed site for anything: each request to it is billed, and on 2026-12-31
+the owner had every check that asked it removed (`CLAUDE.md`, "Never"). Every review reads a local build, and
+`deployed-site.test.ts` fails when a workflow, a script, a skill or a browser test names the host. What the host itself
+answers goes unchecked.
 
 ## Licence
 
