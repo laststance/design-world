@@ -1,3 +1,7 @@
+import { once } from 'node:events'
+import { createServer } from 'node:http'
+import { setTimeout } from 'node:timers/promises'
+
 import { expect, test } from '@playwright/test'
 import type { Locator } from '@playwright/test'
 
@@ -63,6 +67,53 @@ test('the read of the Systems tile’s picture says it has not loaded when its f
   await expect(tile).toHaveAttribute('data-area-id', 'systems')
   expect(hasLoaded).toBe(false)
 })
+
+/** How long a slow line holds back the second half of the home page: long enough for the browser to draw the first. */
+const HELD_BACK_MS = 500
+
+/**
+ * Serves the site from an address of its own, as a slow line brings the home page: the first part of its HTML ends in
+ * the middle of the list of worked examples, and the rest comes {@link HELD_BACK_MS} later. Every other file comes from
+ * the build's own server as it is.
+ *
+ * @param site - The address of the build's server.
+ * @returns The address of the slow server, and the function that stops it.
+ */
+async function serveHomeInTwoParts(
+  site: string,
+): Promise<{ readonly address: string; readonly stop: () => void }> {
+  const server = createServer((request, response) => {
+    void (async (): Promise<void> => {
+      const answer = await fetch(new URL(request.url ?? '/', site))
+      const body = Buffer.from(await answer.arrayBuffer())
+      response.writeHead(answer.status, {
+        'content-type': answer.headers.get('content-type') ?? '',
+      })
+      // The home page alone comes in two parts
+      if (request.url === '/') {
+        const cut = body.indexOf('/stills/kanban-board--columns.png')
+        response.write(body.subarray(0, cut))
+        await setTimeout(HELD_BACK_MS)
+        response.end(body.subarray(cut))
+        return
+      }
+      response.end(body)
+    })()
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const address = server.address()
+  // A server that listens on a port has an address with that port
+  const port =
+    typeof address === 'object' && address !== null ? address.port : 0
+  return {
+    address: `http://127.0.0.1:${port}/`,
+    stop: (): void => {
+      server.closeAllConnections()
+      server.close()
+    },
+  }
+}
 
 // Each width is a set of tests of its own
 for (const width of WIDTHS_PX) {
@@ -134,7 +185,7 @@ for (const width of WIDTHS_PX) {
     await expect(page.locator('[data-home-page] img')).toHaveCount(1)
     await expect(
       page.locator('[data-home-example] .still-picture img'),
-    ).toHaveAttribute('src', '/stills/drawer--overlay.png')
+    ).toHaveAttribute('src', /^\/stills\/[\w-]+\.png$/u)
     await expect(page.locator('[data-home-parts] .home-part')).toHaveCount(6)
     // The order, top to bottom, and the gaps the design names: the field 32px under the facts, the pills 24px under the
     // field, the example 40px under the pills and the stage 48px under the example
@@ -335,39 +386,63 @@ for (const width of WIDTHS_PX) {
     )
   })
 
-  // protects=the worked example under the home page's field shows a description, the name it returns and a still, and the
-  // whole example is one link to the entry on that variant: a press on the still opens it; fails_when=a part of the
-  // example goes, the link leads elsewhere, or the still takes no press; no_claim=which entry is the example is chosen
-  // by a person, and its words are the entry's own (home-view.test.ts)
-  test(`the worked example shows a description, the name it returns and a still, and a press anywhere on it opens the entry on that variant (${width}px)`, async ({
-    page,
-  }) => {
-    // Arrange
-    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
-    await page.goto('/')
-    const example = page.locator('[data-home-example]')
+  // protects=the worked example under the home page's field is another one for another visit: its description, its name, its
+  // link and its still all of one entry, and a press on the still opens that entry on that variant; fails_when=every visit
+  // meets the same example, a part of it stays another entry's, the link leads elsewhere, or the still takes no press;
+  // no_claim=which entries are examples is chosen by a person, and their words are the entries' own (home-view.test.ts)
+  for (const { random, texts, still, address } of [
+    {
+      random: 0,
+      texts: [
+        'For example',
+        '"panel that slides out from the right edge"',
+        'Drawer',
+      ],
+      still: '/stills/drawer--overlay.png',
+      address: /\/atlas\/components\/drawer\?variant=drawer--overlay$/u,
+    },
+    {
+      random: 0.999,
+      texts: [
+        'For example',
+        '"a half-circle dial with a needle pointing at a number, like a car speedometer"',
+        'Gauge',
+      ],
+      still: '/stills/gauge--readouts.png',
+      address: /\/atlas\/components\/gauge\?variant=gauge--readouts$/u,
+    },
+  ]) {
+    test(`a visit whose random number is ${String(random)} meets a worked example of its own, and a press anywhere on it opens the entry on that variant (${width}px)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.addInitScript((held) => {
+        Math.random = () => held
+      }, random)
+      await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+      await page.goto('/')
+      const example = page.locator('[data-home-example]')
 
-    // Act
-    const texts = await example.locator('p, .home-example-name').allInnerTexts()
-    // The still lies under the link's stretched box: the press is aimed at the still's middle, where a finger lands
-    const still = example.locator('.still-picture')
-    await still.scrollIntoViewIfNeeded()
-    const box = await still.boundingBox()
-    await page.mouse.click(
-      (box?.x ?? 0) + (box?.width ?? 0) / 2,
-      (box?.y ?? 0) + (box?.height ?? 0) / 2,
-    )
+      // Act
+      const textsShown = await example
+        .locator('p, .home-example-name')
+        .allInnerTexts()
+      // The still lies under the link's stretched box: the press is aimed at the still's middle, where a finger lands
+      const picture = example.locator('.still-picture')
+      const stillShown = await picture.locator('img').getAttribute('src')
+      await picture.scrollIntoViewIfNeeded()
+      const box = await picture.boundingBox()
+      await page.mouse.click(
+        (box?.x ?? 0) + (box?.width ?? 0) / 2,
+        (box?.y ?? 0) + (box?.height ?? 0) / 2,
+      )
 
-    // Assert
-    expect(texts).toEqual([
-      'For example',
-      '"panel that slides out from the right edge"',
-      'Drawer',
-    ])
-    await expect(page).toHaveURL(
-      /\/atlas\/components\/drawer\?variant=drawer--overlay$/u,
-    )
-  })
+      // Assert
+      expect(textsShown).toEqual(texts)
+      expect(stillShown).toBe(still)
+      await expect(page).toHaveURL(address)
+    })
+  }
 
   // protects=the keyboard goes from the opening's last pill to the worked example and then to the stage's first part, so
   // the order from the opening to the stage holds end to end; fails_when=the example takes no stop, or a stop stands
@@ -378,6 +453,9 @@ for (const width of WIDTHS_PX) {
     // Arrange
     await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
     await page.goto('/')
+    const exampleLink = await page
+      .locator('[data-home-example] a')
+      .getAttribute('href')
     await page.getByRole('link', { name: 'See every variant' }).focus()
 
     // Act
@@ -395,8 +473,9 @@ for (const width of WIDTHS_PX) {
     )
 
     // Assert
+    expect(exampleLink).toMatch(/^\/atlas\/[\w-]+\/[\w-]+\?variant=[\w-]+$/u)
     expect([atTheExample, atTheStage]).toEqual([
-      '/atlas/components/drawer?variant=drawer--overlay',
+      exampleLink,
       'Segmented control',
     ])
   })
@@ -606,4 +685,121 @@ test('the home page, the Atlas index and the area page say the same sentence abo
     '/atlas': 1,
     '/atlas/components': 1,
   })
+})
+
+// protects=a visit pays for one still, the one it shows; fails_when=the browser fetches the still the server drew beside the
+// one the page picked; no_claim=how soon the still comes
+test("the home page asks for one still, the one of the example it picked, and never for the server's beside it", async ({
+  page,
+}) => {
+  // Arrange
+  const stillsAsked: string[] = []
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url())
+    // The page's other files are no still
+    if (pathname.startsWith('/stills/')) {
+      stillsAsked.push(pathname)
+    }
+  })
+  await page.addInitScript(() => {
+    Math.random = () => 0.999
+  })
+
+  // Act
+  await page.goto('/')
+  await expect
+    .poll(async () => hasPictureLoaded(page.locator('[data-home-example] img')))
+    .toBe(true)
+
+  // Assert
+  expect(stillsAsked).toEqual(['/stills/gauge--readouts.png'])
+})
+
+// protects=a reader on a slow line, whose page comes in parts, never sees the server's example first and pays for one still;
+// fails_when=the browser can draw the example while the list it is picked from is still on its way; no_claim=a line that
+// stops inside the short script after the example
+test('a home page that comes in two parts asks for the still of the example it picked alone', async ({
+  page,
+  baseURL,
+}) => {
+  // Arrange
+  const slowSite = await serveHomeInTwoParts(baseURL ?? '')
+  const stillsAsked: string[] = []
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url())
+    // The page's other files are no still
+    if (pathname.startsWith('/stills/')) {
+      stillsAsked.push(pathname)
+    }
+  })
+  await page.addInitScript(() => {
+    Math.random = () => 0.999
+  })
+
+  // Act
+  try {
+    await page.goto(slowSite.address)
+    await expect
+      .poll(async () =>
+        hasPictureLoaded(page.locator('[data-home-example] img')),
+      )
+      .toBe(true)
+  } finally {
+    slowSite.stop()
+  }
+
+  // Assert
+  expect(stillsAsked).toEqual(['/stills/gauge--readouts.png'])
+})
+
+// protects=a reader whose browser runs no script still meets a whole example; fails_when=the server draws none, or its still
+// waits for the script; no_claim=which example the server draws
+test.describe('with scripts off', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('the home page shows the example the server drew, its still included', async ({
+    page,
+  }) => {
+    // Arrange
+    const still = page.waitForResponse('**/stills/drawer--overlay.png')
+
+    // Act
+    await page.goto('/')
+    await page.locator('[data-home-example]').scrollIntoViewIfNeeded()
+    const answer = await still
+
+    // Assert
+    expect(answer.ok()).toBe(true)
+    await expect(page.locator('.home-example-name')).toHaveText('Drawer')
+  })
+})
+
+// protects=a reader who comes back to the home page by a link inside the site meets another example, as one who loads the page
+// does; fails_when=the router runs the page's inline script once in a visit and the server's example stands from then on;
+// no_claim=two picks in a row may be the same entry
+test('a return to the home page by its link picks the example again', async ({
+  page,
+}) => {
+  // Arrange
+  await page.addInitScript(() => {
+    Math.random = () => 0.999
+  })
+  await page.goto('/')
+  const name = page.locator('.home-example-name')
+  await expect(name).toHaveText('Gauge')
+  await page.getByRole('link', { name: 'Browse the Atlas' }).click()
+  await expect(page).toHaveURL(/\/atlas$/u)
+  await page.evaluate(() => {
+    Math.random = () => 0.05
+  })
+
+  // Act
+  await page
+    .locator('header')
+    .getByRole('link', { name: 'Design World' })
+    .click()
+
+  // Assert
+  await expect(page).toHaveURL(/\/$/u)
+  await expect(name).toHaveText('Modal')
 })

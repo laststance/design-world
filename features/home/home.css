@@ -80,7 +80,7 @@
   letter-spacing: -0.015em;
 }
 
-/* The still is shown whole: the drawer at the window's edge is what the description says. The box keeps its 16:9 room
+/* The still is shown whole: where the part stands in its window is what the description says. The box keeps its 16:9 room
    before the picture arrives. */
 [data-home-page] .home-example-art {
   display: block;

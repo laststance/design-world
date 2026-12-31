@@ -19,9 +19,7 @@ import {
   homeAgentsPanel,
   homeFacts,
   homeOpening,
-  homeWorkedExample,
-  WORKED_EXAMPLE_ENTRY_ID,
-  WORKED_EXAMPLE_VARIANT_ID,
+  homeWorkedExamples,
 } from './home-view.ts'
 
 // The test files sit in features/home/, two levels under the project root
@@ -187,34 +185,49 @@ test('heads the home page\'s list of areas with the name the top bar gives the A
   expect(names).toEqual(['Atlas', 'Atlas'])
 })
 
-test("the worked example shows the entry's first plain phrase, its name and the still of the chosen variant, linking to the entry on that variant", () => {
+test("each worked example shows its entry's first plain phrase, its name and the still of the chosen variant, linking to the entry on that variant", () => {
   // Arrange
   const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, entryFile('drawer', 'Drawer')],
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer'),
+      entryFile('modal', 'Modal'),
+    ],
     variantFiles: [
+      variantFile('modal--confirm', 'modal', 'Confirm'),
       variantFile('drawer--push', 'drawer', 'Push'),
       variantFile('drawer--overlay', 'drawer', 'Overlay'),
     ],
   })
 
   // Act
-  const example = homeWorkedExample(catalog)
+  const examples = homeWorkedExamples(catalog)
 
   // Assert
-  expect(example).toEqual({
-    description: 'Drawer in plain words',
-    name: 'Drawer',
-    address: '/atlas/components/drawer?variant=drawer--overlay',
-    still: '/stills/drawer--overlay.png',
-    stillWidth: 1024,
-    stillHeight: 576,
-  })
+  expect(examples).toEqual([
+    {
+      description: 'Drawer in plain words',
+      name: 'Drawer',
+      address: '/atlas/components/drawer?variant=drawer--overlay',
+      still: '/stills/drawer--overlay.png',
+      stillWidth: 1024,
+      stillHeight: 576,
+    },
+    {
+      description: 'Modal in plain words',
+      name: 'Modal',
+      address: '/atlas/components/modal?variant=modal--confirm',
+      still: '/stills/modal--confirm.png',
+      stillWidth: 1024,
+      stillHeight: 576,
+    },
+  ])
 })
 
-test("draws no worked example while its entry, its variant or the variant's still is not published, so that it never leads nowhere", () => {
+test("leaves out a worked example while its entry, its variant or the variant's still is not published, so that none leads nowhere", () => {
   // Arrange
   const withoutEntry = buildCatalog({
-    contentFiles: [...INDEX_FILES, entryFile('modal', 'Modal')],
+    contentFiles: [...INDEX_FILES, entryFile('tooltip', 'Tooltip')],
     variantFiles: [],
   })
   const withoutVariant = buildCatalog({
@@ -228,26 +241,55 @@ test("draws no worked example while its entry, its variant or the variant's stil
 
   // Act
   const examples = [withoutEntry, withoutVariant, withoutStill].map(
-    homeWorkedExample,
+    homeWorkedExamples,
   )
 
   // Assert
-  expect(examples).toEqual([null, null, null])
+  expect(examples).toEqual([[], [], []])
 })
 
-test('the worked example of the real catalog names a published entry whose chosen variant has a still, so the home page draws it', () => {
+test('every variant the worked example is picked from is published with a phrase and a still of a window, so that no visit meets a missing or a cut picture', () => {
   // Arrange
   const catalog = loadCatalog()
 
   // Act
-  const example = homeWorkedExample(catalog)
+  const examples = homeWorkedExamples(catalog)
+  const variantsShown = examples.map(({ address }) =>
+    address.slice(address.indexOf('=') + 1),
+  )
+  const notOfAWindow = examples.filter(
+    ({ stillWidth, stillHeight }) => stillWidth !== 1024 || stillHeight !== 576,
+  )
 
   // Assert
-  expect([WORKED_EXAMPLE_ENTRY_ID, WORKED_EXAMPLE_VARIANT_ID]).toEqual([
-    'drawer',
+  expect(variantsShown).toEqual([
     'drawer--overlay',
+    'modal--confirm',
+    'keyboard-shortcuts-dialog--two-column-keycaps',
+    'scheduler--week-grid-with-suggestion',
+    'clock-dial--hour-then-minute',
+    'color-picker--accent-colour',
+    'image-cropper--crop-box',
+    'hud-panel--states',
+    'lightbox--states',
+    'floating-navbar--pill-over-page',
+    'pie-chart--survey-answers',
+    'express-checkout--wallet-first-payment-modal',
+    'kanban-board--columns',
+    'spreadsheet--cells-and-formulas',
+    'offline-indicator--blurred-reconnect-overlay',
+    'one-thing-per-page--full-screen-question',
+    'notification-center--bell-rail-panel',
+    'comparison-slider--states',
+    'diff-viewer--unified-diff-gutters',
+    'node-graph--canvas',
+    'comparison-table--plans',
+    'bento-grid--states',
+    'calendar--booking-month',
+    'gauge--readouts',
   ])
-  expect(example).toEqual({
+  expect(notOfAWindow).toEqual([])
+  expect(examples[0]).toEqual({
     description: 'panel that slides out from the right edge',
     name: 'Drawer',
     address: '/atlas/components/drawer?variant=drawer--overlay',

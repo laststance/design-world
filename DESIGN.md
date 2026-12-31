@@ -1050,11 +1050,19 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
   label "For example" (14px, the third grey), a description in straight quotes (17px, the second grey), the name it returns
   (22px, weight 500) and the still of one of the entry's variants, shown whole, in the box with the image outline, as wide
   as the field (36rem at most). The description is the entry's own first `describedAs` phrase and the name its title, read
-  from the catalog by the two ids of `features/home/home-view.ts` (`drawer`, `drawer--overlay`); the page writes out the
-  label alone. The whole example is one link, to the entry opened on that variant: the name is the link's words, its box
+  from the catalog; the page writes out the label alone. **Each visit shows another example** (#1157, the owner,
+  2026-12-31): an inline script right after the example's markup picks one of the 24 variants of
+  `WORKED_EXAMPLE_VARIANT_IDS` (`features/home/home-view.ts`) before the first paint, on a load and on a return by a link
+  (`features/home/random-example.ts`). A variant is on the list because a person saw that its still, at the example's
+  width, shows what the phrase says: most stills are sheets of states whose text is too small there. The first of the list
+  is what the server draws, for a reader with no script and for the page's Markdown copy. The list stands as JSON before the
+  example's markup and the script after it is short, so that a slow line, which brings the page in parts, does not show the
+  first example before the picked one; and the still is lazy until the script has written the picked address, so that a
+  visit pays for one still (two only where the line stops in the few hundred bytes between the picture and the script's end). The whole example is one link, to the entry opened on that variant: the name is the link's
+  words, its box
   spans the four rows (a subgrid), so that the keyboard's ring surrounds all of it, and its stretched `::after` takes the
-  press. The still's alternative text is empty, since the name says what it is. It is not drawn while the entry, the
-  variant or its still is not published.
+  press. The still's alternative text is empty, since the name says what it is. A variant that is not
+  published, or has no still, is left out, and with none left the example is not drawn.
 - **The panel for agents** closes the home page: a panel on the first surface with a 1px `--line` border and the panel
   radius, 64px under the decisions, holding the heading "For agents" (the page's own title, `ABOUT_PAGES` of `lib/site.ts`),
   one sentence of what the page offers an agent (balanced, as a centred line is) and a dark pill of the same words to

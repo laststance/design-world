@@ -12,13 +12,14 @@ import {
   HOME_ATLAS_HEADING,
   homeAgentsPanel,
   homeOpening,
-  homeWorkedExample,
+  homeWorkedExamples,
   WORKED_EXAMPLE_LABEL,
 } from './home-view.ts'
 
 /**
  * Writes the home page's worked example as Markdown: its label, the description in quotes and the name it returns, linked
- * to the entry on the variant whose still the page shows. Nothing stands while the page draws no example.
+ * to the entry on the variant whose still the page shows. The page picks one of several on each visit; the copy, and with
+ * it the search index, always holds the first, which the server draws. Nothing stands while the page draws no example.
  *
  * {@link homePageList} calls it; tests call it with plain catalogs.
  *
@@ -33,9 +34,9 @@ import {
  * ```
  */
 function workedExampleLine(catalog: Catalog, siteUrl?: string): string {
-  const example = homeWorkedExample(catalog)
+  const [example] = homeWorkedExamples(catalog)
   // A page that draws no example has no words about it
-  if (example === null) {
+  if (example === undefined) {
     return ''
   }
   return `${WORKED_EXAMPLE_LABEL}, "${example.description}": ${markdownLink(example.name, absoluteAddress(example.address, siteUrl))}`

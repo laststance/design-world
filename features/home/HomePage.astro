@@ -2,9 +2,9 @@
 /**
  * The home page's body, in the site's frame at the whole width: the opening (the headline at the display step, the lead,
  * the facts, the search field, the pills, of which the white one is the page's main action, and one worked example of
- * what the field does: a description, the name it returns and a still, all one link), the stage where six parts run
- * ({@link HomeParts}), the "Atlas" list of areas with a sentence each, the newest decisions and a closing panel that
- * points coding agents to the page written for them.
+ * what the field does: a description, the name it returns and a still, all one link, another one on each visit), the
+ * stage where six parts run ({@link HomeParts}), the "Atlas" list of areas with a sentence each, the newest decisions
+ * and a closing panel that points coding agents to the page written for them.
  *
  * Registered as an MDX component in components.ts and used as the only body of `content/index.mdx`, which Blume writes
  * the home page's Markdown copy, search record and `llms.txt` line from ({@link homePageMarkdown}); the route
@@ -31,13 +31,15 @@ import {
   HOME_LEAD,
   homeAgentsPanel,
   homeOpening,
-  homeWorkedExample,
+  homeWorkedExamples,
   WORKED_EXAMPLE_LABEL,
 } from './home-view.ts'
+import { examplesJson, RANDOM_EXAMPLE_LINE } from './random-example.ts'
 
 const catalog = loadCatalog()
 const { facts, actions } = homeOpening(catalog)
-const example = homeWorkedExample(catalog)
+const examples = homeWorkedExamples(catalog)
+const [example] = examples
 const agents = homeAgentsPanel(catalog)
 ---
 
@@ -65,24 +67,33 @@ const agents = homeAgentsPanel(catalog)
         ))}
       </div>
     )}
-    {example !== null && (
-      <div class="home-example" data-home-example>
-        <p class="home-example-label">{WORKED_EXAMPLE_LABEL}</p>
-        <p class="home-example-description">"{example.description}"</p>
-        <a class="home-example-link" href={example.address}>
-          <span class="home-example-name">{example.name}</span>
-        </a>
-        <span class="home-example-art still-picture">
-          <img
-            alt=""
-            decoding="async"
-            height={example.stillHeight}
-            loading="eager"
-            src={example.still}
-            width={example.stillWidth}
-          />
-        </span>
-      </div>
+    {example !== undefined && (
+      <>
+        <script
+          data-home-examples
+          is:inline
+          set:html={examplesJson(examples)}
+          type="application/json"
+        />
+        <div class="home-example" data-home-example>
+          <p class="home-example-label">{WORKED_EXAMPLE_LABEL}</p>
+          <p class="home-example-description">"{example.description}"</p>
+          <a class="home-example-link" href={example.address}>
+            <span class="home-example-name">{example.name}</span>
+          </a>
+          <span class="home-example-art still-picture">
+            <img
+              alt=""
+              decoding="async"
+              height={example.stillHeight}
+              loading="lazy"
+              src={example.still}
+              width={example.stillWidth}
+            />
+          </span>
+        </div>
+        <script data-astro-rerun is:inline set:html={RANDOM_EXAMPLE_LINE} />
+      </>
     )}
   </div>
   <HomeParts />
