@@ -3,7 +3,11 @@ import { runInNewContext } from 'node:vm'
 
 import { expect, onTestFinished, test, vi } from 'vitest'
 
-import { randomExampleLine, showRandomExample } from './random-example.ts'
+import {
+  examplesJson,
+  RANDOM_EXAMPLE_LINE,
+  showRandomExample,
+} from './random-example.ts'
 
 /** The worked example as `HomePage.astro` draws it on the server: the drawer. */
 const DRAWN_BY_THE_SERVER = `
@@ -33,6 +37,20 @@ const EXAMPLES = [
     stillHeight: 576,
   },
 ]
+
+/**
+ * Puts the example in the page as the server sends it: the list to pick from, then the drawer.
+ *
+ * @param list - The list, as JSON.
+ */
+function openPageWith(list: string): void {
+  document.body.innerHTML = DRAWN_BY_THE_SERVER
+  const script = document.createElement('script')
+  script.type = 'application/json'
+  script.dataset.homeExamples = ''
+  script.textContent = list
+  document.body.prepend(script)
+}
 
 /**
  * Holds the page's random number for one test.
@@ -87,11 +105,11 @@ test.each([
   'a visit whose random number is %d meets one example whole: phrase, name, link and picture of the same entry',
   (random, expected) => {
     // Arrange
-    document.body.innerHTML = DRAWN_BY_THE_SERVER
+    openPageWith(examplesJson(EXAMPLES))
     holdRandomAt(random)
 
     // Act
-    showRandomExample(document, EXAMPLES)
+    showRandomExample(document)
 
     // Assert
     expect(exampleOnThePage()).toEqual(expected)
@@ -100,10 +118,10 @@ test.each([
 
 test('a page with nothing to pick from keeps the example the server drew', () => {
   // Arrange
-  document.body.innerHTML = DRAWN_BY_THE_SERVER
+  openPageWith('[]')
 
   // Act
-  showRandomExample(document, [])
+  showRandomExample(document)
 
   // Assert
   expect(exampleOnThePage()).toEqual([
@@ -115,19 +133,30 @@ test('a page with nothing to pick from keeps the example the server drew', () =>
   ])
 })
 
-test('the inline script runs on its own, and a phrase that holds a closing script tag neither ends it early nor loses a letter', () => {
+test('a page that lacks the list keeps the example the server drew', () => {
   // Arrange
   document.body.innerHTML = DRAWN_BY_THE_SERVER
+
+  // Act
+  showRandomExample(document)
+
+  // Assert
+  expect(exampleOnThePage()[1]).toBe('Drawer')
+})
+
+test('the inline script runs on its own, and a phrase that holds a closing script tag neither ends the list early nor loses a letter', () => {
+  // Arrange
   const examples = EXAMPLES.map((example) => ({
     ...example,
     description: 'a </script> in the words',
   }))
+  const list = examplesJson(examples)
+  openPageWith(list)
 
   // Act
-  const line = randomExampleLine(examples)
-  runInNewContext(line, { document })
+  runInNewContext(RANDOM_EXAMPLE_LINE, { document, window })
 
   // Assert
-  expect(line).not.toContain('</script>')
+  expect(list).not.toContain('</script>')
   expect(exampleOnThePage()[0]).toBe('"a </script> in the words"')
 })

@@ -1,3 +1,7 @@
+import { once } from 'node:events'
+import { createServer } from 'node:http'
+import { setTimeout } from 'node:timers/promises'
+
 import { expect, test } from '@playwright/test'
 import type { Locator } from '@playwright/test'
 
@@ -63,6 +67,53 @@ test('the read of the Systems tile’s picture says it has not loaded when its f
   await expect(tile).toHaveAttribute('data-area-id', 'systems')
   expect(hasLoaded).toBe(false)
 })
+
+/** How long a slow line holds back the second half of the home page: long enough for the browser to draw the first. */
+const HELD_BACK_MS = 500
+
+/**
+ * Serves the site from an address of its own, as a slow line brings the home page: the first part of its HTML ends in
+ * the middle of the list of worked examples, and the rest comes {@link HELD_BACK_MS} later. Every other file comes from
+ * the build's own server as it is.
+ *
+ * @param site - The address of the build's server.
+ * @returns The address of the slow server, and the function that stops it.
+ */
+async function serveHomeInTwoParts(
+  site: string,
+): Promise<{ readonly address: string; readonly stop: () => void }> {
+  const server = createServer((request, response) => {
+    void (async (): Promise<void> => {
+      const answer = await fetch(new URL(request.url ?? '/', site))
+      const body = Buffer.from(await answer.arrayBuffer())
+      response.writeHead(answer.status, {
+        'content-type': answer.headers.get('content-type') ?? '',
+      })
+      // The home page alone comes in two parts
+      if (request.url === '/') {
+        const cut = body.indexOf('/stills/kanban-board--columns.png')
+        response.write(body.subarray(0, cut))
+        await setTimeout(HELD_BACK_MS)
+        response.end(body.subarray(cut))
+        return
+      }
+      response.end(body)
+    })()
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const address = server.address()
+  // A server that listens on a port has an address with that port
+  const port =
+    typeof address === 'object' && address !== null ? address.port : 0
+  return {
+    address: `http://127.0.0.1:${port}/`,
+    stop: (): void => {
+      server.closeAllConnections()
+      server.close()
+    },
+  }
+}
 
 // Each width is a set of tests of its own
 for (const width of WIDTHS_PX) {
@@ -662,6 +713,60 @@ test("the home page asks for one still, the one of the example it picked, and ne
 
   // Assert
   expect(stillsAsked).toEqual(['/stills/gauge--readouts.png'])
+})
+
+// protects=a reader on a slow line, whose page comes in parts, never sees the server's example first and pays for one still;
+// fails_when=the browser can draw the example while the list it is picked from is still on its way; no_claim=a line that
+// stops inside the short script after the example
+test('a home page that comes in two parts asks for the still of the example it picked alone', async ({
+  page,
+  baseURL,
+}) => {
+  // Arrange
+  const slowSite = await serveHomeInTwoParts(baseURL ?? '')
+  const stillsAsked: string[] = []
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url())
+    // The page's other files are no still
+    if (pathname.startsWith('/stills/')) {
+      stillsAsked.push(pathname)
+    }
+  })
+  await page.addInitScript(() => {
+    Math.random = () => 0.999
+  })
+
+  // Act
+  await page.goto(slowSite.address)
+  await expect
+    .poll(async () => hasPictureLoaded(page.locator('[data-home-example] img')))
+    .toBe(true)
+  slowSite.stop()
+
+  // Assert
+  expect(stillsAsked).toEqual(['/stills/gauge--readouts.png'])
+})
+
+// protects=a reader whose browser runs no script still meets a whole example; fails_when=the server draws none, or its still
+// waits for the script; no_claim=which example the server draws
+test.describe('with scripts off', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('the home page shows the example the server drew, its still included', async ({
+    page,
+  }) => {
+    // Arrange
+    const still = page.waitForResponse('**/stills/drawer--overlay.png')
+
+    // Act
+    await page.goto('/')
+    await page.locator('[data-home-example]').scrollIntoViewIfNeeded()
+    const answer = await still
+
+    // Assert
+    expect(answer.ok()).toBe(true)
+    await expect(page.locator('.home-example-name')).toHaveText('Drawer')
+  })
 })
 
 // protects=a reader who comes back to the home page by a link inside the site meets another example, as one who loads the page

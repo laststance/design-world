@@ -2,9 +2,9 @@
 /**
  * The home page's body, in the site's frame at the whole width: the opening (the headline at the display step, the lead,
  * the facts, the search field, the pills, of which the white one is the page's main action, and one worked example of
- * what the field does: a description, the name it returns and a still, all one link, another one on each visit), the stage where six parts run
- * ({@link HomeParts}), the "Atlas" list of areas with a sentence each, the newest decisions and a closing panel that
- * points coding agents to the page written for them.
+ * what the field does: a description, the name it returns and a still, all one link, another one on each visit), the
+ * stage where six parts run ({@link HomeParts}), the "Atlas" list of areas with a sentence each, the newest decisions
+ * and a closing panel that points coding agents to the page written for them.
  *
  * Registered as an MDX component in components.ts and used as the only body of `content/index.mdx`, which Blume writes
  * the home page's Markdown copy, search record and `llms.txt` line from ({@link homePageMarkdown}); the route
@@ -34,7 +34,7 @@ import {
   homeWorkedExamples,
   WORKED_EXAMPLE_LABEL,
 } from './home-view.ts'
-import { randomExampleLine } from './random-example.ts'
+import { examplesJson, RANDOM_EXAMPLE_LINE } from './random-example.ts'
 
 const catalog = loadCatalog()
 const { facts, actions } = homeOpening(catalog)
@@ -69,6 +69,12 @@ const agents = homeAgentsPanel(catalog)
     )}
     {example !== undefined && (
       <>
+        <script
+          data-home-examples
+          is:inline
+          set:html={examplesJson(examples)}
+          type="application/json"
+        />
         <div class="home-example" data-home-example>
           <p class="home-example-label">{WORKED_EXAMPLE_LABEL}</p>
           <p class="home-example-description">"{example.description}"</p>
@@ -86,11 +92,7 @@ const agents = homeAgentsPanel(catalog)
             />
           </span>
         </div>
-        <script
-          data-astro-rerun
-          is:inline
-          set:html={randomExampleLine(examples)}
-        />
+        <script data-astro-rerun is:inline set:html={RANDOM_EXAMPLE_LINE} />
       </>
     )}
   </div>
