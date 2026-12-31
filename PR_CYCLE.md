@@ -26,8 +26,9 @@ Every review reads a local build of the commit, never the deployed site. The own
 Each request to the deployed site is billed, and a build of the commit holds the same pages. A merge to `main` still
 deploys the site, and nothing judges the deployed pages after it: the reviews of a pull request run before its merge
 (step 4), a version's round opens a local build of its commit (step 8), and Page QA opens every page of a local build
-once a week ("Page QA", below). `pnpm live` and the Live workflow alone ask the host, six requests after each deploy,
-for what only the host can tell; they review no page.
+once a week ("Page QA", below). No command, workflow or reviewer asks the host for anything, after a deploy neither. The
+owner, 2026-12-31: "速やかにこのプロジェクトからVercelにアクセスして検証するルール、メモリ、ドキュメント、コードを削除し、かならずデザインレビューはローカルで行うようCLAUDE.mdに記載してください。"
+`deployed-site.test.ts` fails when a workflow, a script, a skill or a browser test names it.
 
 Ahead of the merge, CI is the gate: a pull request merges only when every check of its CI is green and its diff is
 read, and a branch rule on `main` holds it (step 6). The rule is on since 2026-12-11 00:35 JST. A pull request merges
@@ -412,6 +413,9 @@ branch and opens the pull request. Read the file and follow it, and read each se
 - **The pre-gate.** The skill's pre-gate reads `.gstack/pregate.json`, the one tracked file of `.gstack/`, which lists the
   root files and folders it expects (`strays.allow`). A pull request that adds a file at the root, or a folder at the top
   level, adds its name there in the same pull request, and changes nothing else under `.gstack/`.
+- **The live site.** The skill wants to look at the live site and its logs ten minutes after the release. Never do it:
+  each request to the deployed site is billed (`CLAUDE.md`, "Never"). The work ends when the merge queue has merged the
+  pull request.
 - **Documents.** The skill runs a documentation audit before the push, and it may edit documents. Its edits follow
   `CLAUDE.md` and add no `CHANGELOG.md` row.
 
@@ -670,17 +674,17 @@ A failing run is a fault of the commit. Fix it in a pull request of its own, now
 
 ## Where the parts live
 
-| Part                                        | File                                                       |
-| ------------------------------------------- | ---------------------------------------------------------- |
-| Page QA, and its rules                      | `scripts/qa-pages.ts`, `scripts/page-qa.ts`                |
-| Page QA's workflow, weekly and by hand      | `.github/workflows/page-qa.yml`                            |
-| The plan of a review, and its rules         | `scripts/qa-plan.ts`, `scripts/page-plan.ts`               |
-| The rule of what a page shows               | `scripts/pull-request-qa.ts`                               |
-| The release gate                            | `scripts/qa-release.ts`, `scripts/release-gate.ts`         |
-| A version's round of pages, and its draw    | `versionRoundPages` of `scripts/release-gate.ts`           |
-| The version files                           | `reviews/v<N>.json`, read by `lib/review-record.ts`        |
-| The checklist of a pull request             | `.github/pull_request_template.md`                         |
-| The CodeRabbit CLI's review policy          | `.coderabbit.yaml`                                         |
-| The pre-gate's list of root files           | `.gstack/pregate.json`                                     |
-| What a finding becomes                      | `DESIGN.md`, "Rules" and "Patterns"                        |
-| What only the host can tell, after a deploy | `scripts/check-live-site.ts`, `.github/workflows/live.yml` |
+| Part                                     | File                                                |
+| ---------------------------------------- | --------------------------------------------------- |
+| Page QA, and its rules                   | `scripts/qa-pages.ts`, `scripts/page-qa.ts`         |
+| Page QA's workflow, weekly and by hand   | `.github/workflows/page-qa.yml`                     |
+| The plan of a review, and its rules      | `scripts/qa-plan.ts`, `scripts/page-plan.ts`        |
+| The rule of what a page shows            | `scripts/pull-request-qa.ts`                        |
+| The release gate                         | `scripts/qa-release.ts`, `scripts/release-gate.ts`  |
+| A version's round of pages, and its draw | `versionRoundPages` of `scripts/release-gate.ts`    |
+| The version files                        | `reviews/v<N>.json`, read by `lib/review-record.ts` |
+| The checklist of a pull request          | `.github/pull_request_template.md`                  |
+| The CodeRabbit CLI's review policy       | `.coderabbit.yaml`                                  |
+| The pre-gate's list of root files        | `.gstack/pregate.json`                              |
+| What a finding becomes                   | `DESIGN.md`, "Rules" and "Patterns"                 |
+| No check asks the deployed site          | `deployed-site.test.ts`                             |

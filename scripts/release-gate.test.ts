@@ -126,14 +126,14 @@ test('finds a workflow green when its newest run that says something is a succes
       runOf('success', '2026-12-05T11:00:00Z'),
       runOf('failure', '2026-12-05T10:00:00Z'),
     ],
-    'live.yml': [
+    'source-links.yml': [
       runOf('skipped', '2026-12-05T11:30:00Z'),
       runOf('success', '2026-12-05T11:00:00Z'),
     ],
   })
   const required = [
     { file: 'e2e.yml', name: 'E2E' },
-    { file: 'live.yml', name: 'Live' },
+    { file: 'source-links.yml', name: 'Source links' },
   ]
 
   // Act
@@ -1124,7 +1124,7 @@ test("passes the workflows that the merge queue tests when main's head has a gre
   ])
 })
 
-test("reads the runs of main's head for the eight workflows the merge queue tests, and the runs of the branch main for E2E's whole run (those of the schedule and those by hand), Live, Page QA and Source links", () => {
+test("reads the runs of main's head for the eight workflows the merge queue tests, and the runs of the branch main for E2E's whole run (those of the schedule and those by hand), Page QA and Source links", () => {
   // Arrange
   const calls: string[][] = []
   const gh = ghWithHead('84ebc6d57eb24962b7461ecd55357621625b68ea', {}, calls)
@@ -1151,7 +1151,6 @@ test("reads the runs of main's head for the eight workflows the merge queue test
     'fallow.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
     'format.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
     'lint.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
-    'live.yml --branch main',
     'page-qa.yml --branch main',
     'source-links.yml --branch main',
     'test.yml --commit 84ebc6d57eb24962b7461ecd55357621625b68ea',
@@ -1192,7 +1191,7 @@ test('marks as tested by the merge queue exactly the workflows of .github/workfl
   ])
 })
 
-test("requires every workflow of .github/workflows, each under the name its file gives, E2E's whole run of the five projects on its own, Live for production, and the weekly runs of Page QA and Source links 7 days old at most, so that no workflow falls out of the gate", () => {
+test("requires every workflow of .github/workflows, each under the name its file gives, E2E's whole run of the five projects on its own, and the weekly runs of Page QA and Source links 7 days old at most, so that no workflow falls out of the gate", () => {
   // Arrange
   const files = readdirSync('.github/workflows').filter((file) =>
     /\.ya?ml$/u.test(file),
@@ -1230,7 +1229,6 @@ test("requires every workflow of .github/workflows, each under the name its file
     { file: 'page-qa.yml', name: 'Page QA', maxAgeDays: 7 },
     { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },
   ])
-  expect(REQUIRED_WORKFLOWS).toContainEqual({ file: 'live.yml', name: 'Live' })
 })
 
 test('asks GitHub for the open issues and lists them by number', () => {

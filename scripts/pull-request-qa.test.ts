@@ -97,7 +97,7 @@ test('counts no change to a document, a script, a workflow or a unit test as a c
   const changes = [
     ['README.md', 'PR_CYCLE.md', 'DESIGN.md'],
     ['scripts/page-qa.ts'],
-    ['.github/workflows/live.yml'],
+    ['.github/workflows/page-qa.yml'],
     ['features/entry/entry-view.test.ts', 'lib/catalog.test.ts'],
     ['specimens/specimen-styles.test.ts'],
   ]

@@ -281,7 +281,7 @@ test('PR_CYCLE.md says, in step 4, how the CodeRabbit CLI reviews a branch befor
   expect(missing).toEqual([])
 })
 
-test('no document of the cycle sends a review to the deployed site: none names a command, a workflow, a label or a comment that left with Production QA, or calls production the staging (the owner, 2026-12-15)', () => {
+test('no document of the cycle sends a review to the deployed site: none names a command, a workflow, a label or a comment that left with Production QA, or calls production the staging (the owner, 2026-12-15 and 2026-12-31)', () => {
   // Arrange
   const files = [
     'CLAUDE.md',
@@ -300,6 +300,8 @@ test('no document of the cycle sends a review to the deployed site: none names a
       'pnpm qa:report',
       'pnpm qa:record',
       'production-qa.yml',
+      'pnpm live',
+      'live.yml',
       '## Visual review of the deployed pages',
       '## Production QA (mechanical)',
       "Production is this project's staging",
@@ -311,6 +313,19 @@ test('no document of the cycle sends a review to the deployed site: none names a
 
   // Assert
   expect(leftSaid).toEqual([])
+})
+
+test('the cycle refuses the look at the live site that the ship skill asks for after a release, so that no pull request ends with billed requests (the owner, 2026-12-31)', () => {
+  // Arrange
+  const cycle = readFileSync('PR_CYCLE.md', 'utf8').replace(/\s+/gu, ' ')
+
+  // Act
+  const isRefused = cycle.includes(
+    'The skill wants to look at the live site and its logs ten minutes after the release. Never do it',
+  )
+
+  // Assert
+  expect(isRefused).toBe(true)
 })
 
 test('the pre-gate list in .gstack/pregate.json allows the root files that the PR cycle added, so that the ship step does not stop on them as strays', () => {

@@ -31,6 +31,15 @@ What the agents take from it:
 
 ## Never
 
+- **Never open the deployed site to check anything. A design review always runs on a local build.** The owner,
+  2026-12-31: this project's checks sent so many requests to Vercel that the bill was five times the usual one. No
+  review, QA, script, workflow, test, `curl`, browser or subagent asks a `vercel.app` address of this project for a page
+  or a file, not once and not to confirm a deploy. Build the commit and serve it on this machine (`pnpm build:e2e`, then
+  `pnpm preview --host 127.0.0.1 --port <your own port>`, or the project skill `verify`), and give that address to
+  every reviewer. A script or a runner that opens pages takes a port and never an address (`lib/this-machine.ts`), and
+  `deployed-site.test.ts` fails when a workflow, a script, a skill or a browser test names the host. What a local build
+  cannot show (what the host itself answers) goes unchecked: tell the owner so, and do not look. A skill whose own steps
+  look at the live site (`/gstack-ship` after a release, `/canary`, `/benchmark`) skips that step here.
 - What is written is published. The site has no drafts and no owner gate: nothing waits for the owner to approve,
   choose or review (`PRODUCT_GOAL.md`). A page that says `draft: true` fails the build (DW1405). Never add a step that
   waits for the owner.
@@ -488,11 +497,10 @@ What the agents take from it:
   (`Closes #n`). The CodeRabbit bot reviews no pull request on its own (`.coderabbit.yaml`). Then: merge, the closing of
   every finding, and a version's round and gate. A fix for a review finding follows the same steps, and its issue names
   the finding's id. The procedure lives there, not here.
-- Every review reads a local build of the commit, never the deployed site (the owner, 2026-12-15: the bill for the
-  deployed site's CDN passed 40 dollars). A merge to `main` is the production deploy, and nothing judges the deployed
+- Every review reads a local build of the commit, never the deployed site ("Never", above). A merge to `main` is the production deploy, and nothing judges the deployed
   pages after it: a pull request's reviews run before its merge, a version's round opens a local build of its commit,
   and Page QA (`pnpm qa:pages`, `.github/workflows/page-qa.yml`) opens every page of a local build once a week and by
-  hand. `pnpm live` alone asks the host, six requests after each deploy. Ahead of the merge, CI is the gate (the owner, 2026-12-10): every pull request runs E2E (the
+  hand. Nothing asks the host after a deploy. Ahead of the merge, CI is the gate (the owner, 2026-12-10): every pull request runs E2E (the
   Chromium project) and Walk beside the quick checks, and merges only when every job of its CI is green and its diff is
   read. A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 6 (`README.md` holds the same
   table, and `ci-workflows.test.ts` holds both to the workflows' job names) and no bypass for an administrator; it is on
@@ -733,9 +741,6 @@ no-preference`.
     character pairs): `pnpm search:dev:prune` removes them from the development sets, never from the proof, and the
     test fails on a pair. A script that runs the proof or its checks prints ids, ranks and pages, never a question's
     words; whoever tunes the search never reads the proof's questions or writes one.
-    `check-live-site.ts` (`pnpm live`; its rules in `live-site.ts`) asks the production site what it answers, after
-    each production deployment: Vercel deploys `main` alone, so there is no preview to ask (#793). It is the one script
-    that asks the deployed site anything (six requests: what only the host can tell), and it reviews no page.
     `check-source-links.ts` (`pnpm sources:links`; pure logic in `lib/source-links.ts`,
     run weekly and on demand by `.github/workflows/source-links.yml`) checks every distinct external `read`, `see`,
     `galleries` and `findIn` URL across entries, decisions, systems, exhibitions, galleries and picks with retries,
@@ -913,9 +918,8 @@ no-preference`.
 
 - The site is deployed on Vercel, at https://design-world-two.vercel.app: the project `design-world` of the team
   `laststance` (`--scope laststance`), connected to this repository. A merge to `main` is the production deploy, and a push
-  to any other branch gets no deployment (`vercel.json`, #793). No review opens the deployed site: each request to it is
-  billed, so every review reads a local build of the commit (`PR_CYCLE.md`), and `pnpm live` alone asks it, six requests
-  after each deploy. Its settings are in Vercel's dashboard (README,
+  to any other branch gets no deployment (`vercel.json`, #793). No review, script or
+  workflow opens the deployed site: each request to it is billed ("Never", above). Its settings are in Vercel's dashboard (README,
   "Hosting"), and no check of the repository reads them. `vercel link` writes `.vercel/` and `.env.local` (a token),
   which git ignores: never commit them, and never run `vercel deploy` from the checkout, which walks `reference/`.
   Vercel takes the Node.js release from `engines` in `package.json`, which names the major of `.node-version`
@@ -1086,7 +1090,7 @@ no-preference`.
   can do (thirteen actions: tabs, skip links, Back, Forward, links, entering and leaving a specimen) in
   Chromium, Firefox and WebKit, without motion and with it. After every action it compares the page with a model, once
   nothing has moved for `SETTLED_MS`. `pnpm walk:all` takes every sequence of three (`WALK_ALL=1`; over an hour).
-  `WALK_URL` walks another commit's server; the two scripts clear it.
+  `WALK_PORT` walks another commit's server on this machine; the two scripts clear it.
   - A new action or a new promise of the stage belongs in its model, and whatever the walker waits for is also a rule it
     checks.
   - `cross.spec.ts` takes seeded bursts of the same actions without waiting (`walk-burst.ts`) and judges the page once it

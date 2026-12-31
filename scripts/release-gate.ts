@@ -305,7 +305,6 @@ export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
   { file: 'fallow.yml', name: 'Fallow', testedByTheQueue: true },
   { file: 'format.yml', name: 'Format', testedByTheQueue: true },
   { file: 'lint.yml', name: 'Lint', testedByTheQueue: true },
-  { file: 'live.yml', name: 'Live' },
   PAGE_QA,
   { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },
   { file: 'test.yml', name: 'Test', testedByTheQueue: true },
@@ -314,9 +313,8 @@ export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
 ]
 
 /**
- * How many of a workflow's newest runs the gate reads, on `main` or of its head, for each trigger a row names. Live
- * skips about half of its runs (every status of a commit starts it), so 100 holds a run that says something for every
- * workflow.
+ * How many of a workflow's newest runs the gate reads, on `main` or of its head, for each trigger a row names: enough
+ * to hold a run that says something behind the ones that were skipped or called off.
  */
 const RUNS_READ = 100
 
@@ -394,7 +392,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
  *
  * @example
  * ```ts
- * workflowRunsOf(gh, { file: 'live.yml', name: 'Live' }, { branch: 'main' })[0]?.conclusion // => 'success'
+ * workflowRunsOf(gh, { file: 'page-qa.yml', name: 'Page QA' }, { branch: 'main' })[0]?.conclusion // => 'success'
  * ```
  */
 export function workflowRunsOf(
