@@ -37,9 +37,9 @@ The concept decides every choice. Ask: **what does this do for a person who is l
   is billed. Build and serve on this machine: `pnpm build`, then `pnpm preview --host 127.0.0.1 --port <your own port>`,
   or the project skill `verify`. `deployed-site.test.ts` fails when a workflow, a script, a skill or a browser test names
   the host.
-- Never commit, change or delete `reference/` (third-party screenshots, 7.6 GB), `.gstack/` (private; only
-  `.gstack/pregate.json` is tracked) or `Web UI/` (found designs, in the main checkout alone). Never run a command that
-  walks `reference/`: name folders in every glob.
+- Never commit, change or delete `reference/` (third-party screenshots, 7.6 GB), `.gstack/` (private, all but the tracked
+  `.gstack/pregate.json`, which you may change) or `Web UI/` (found designs, in the main checkout alone). Never run a
+  command that walks `reference/`: name folders in every glob.
 - Other people's material stays out. Every specimen is written for this site, with no real product name, text, picture
   or personal data, and no sentence of a source is copied. A variant made from a private capture names it by
   `sourceHash` only.

@@ -422,7 +422,7 @@ non-entry page (`pnpm search:pages:check` verifies the meaning layer lowers 0 of
 of any text of its entry, its sources and its variants, or is only a name of it (`lib/search-dev-set.test.ts`). The
 sets are read while tuning the ranking: never add a question's words to an entry, never let a rule name one entry, and
 write the phrases of an entry (`describedAs`, up to twenty of each language) without opening any of the question files,
-the nine above and `lib/search-questions.json`, the search proof's frozen questions (below), which nobody who tunes
+the files listed above and `lib/search-questions.json`, the search proof's frozen questions (below), which nobody who tunes
 the search or writes an entry's phrases ever opens. 75 questions that nearly repeated a proof question were taken out
 of the sets on 2026-12-06 (#357): the first set is 223 English and 235 Japanese, the fresh set 181 and 181, the spent
 set 197 and 201, the meaning set 208 and 215, the held set 178 and 183, the reviewers' group 50 and 58, so an entry no
@@ -449,8 +449,8 @@ its area's title and the language for a writer who has never seen the entry). Th
 its area and the language, in four rounds (the third and fourth for `pointer:ja`, whose brief gained an `avoid` list of
 names, vocabulary keys and synonym words); none is flagged now, and `FLAGGED_AND_AWAITING_REPLACEMENT` of
 `lib/search-proof.test.ts` is empty (`README.md`, "The search proof", tells the story). Measured once after the hash
-was set: 170 of 180, under the 171 needed, so the test of the 95 % rate is red, which is the proof's state: whoever
-tunes the search starts from that number and never reads the proof's questions. No development question may nearly repeat a
+was set, the proof stood at 170 of 180, under the 171 needed. It has stood at 173 since round 15, which the committed
+results hold: whoever tunes the search starts from that number and never reads the proof's questions. No development question may nearly repeat a
 proof question (a run of four words or eight characters, or 0.6 of the shorter question's content words or
 character pairs): `pnpm search:dev:prune` removes them from the development sets, never from the proof, and the
 test fails on a pair. A script that runs the proof or its checks prints ids, ranks and pages, never a question's
