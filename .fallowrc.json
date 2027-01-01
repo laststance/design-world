@@ -35,6 +35,7 @@
         "scripts/search/prune-near-repeats.ts",
         "scripts/qa/qa-pages.ts",
         "scripts/qa/qa-plan.ts",
+        "scripts/qa/run-e2e.ts",
         "scripts/release/qa-release.ts",
         "scripts/specimens/record-specimens.ts",
         "scripts/search/search-proof.ts",

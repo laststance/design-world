@@ -6,52 +6,81 @@ loaded machine. Read the section you need before you write or repair a browser t
 ## The suite
 
 End-to-end tests: `pnpm test:e2e` makes the hosted build and the build (`pnpm build:e2e`), then runs Playwright
-(`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
-`firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
-(`playwright.config.ts`, specs in `tests/site/`). One project: `pnpm test:e2e:built --project=firefox` (after the
-builds). No workflow runs the suite (#1159): it runs on a developer's machine, by the specs a change touches, and
-whole in `pnpm verify`. `E2E_SHARD=3/13` still runs one share of a project's tests, dealt out one by one by the shard
-reporter (`tests/site/shard-reporter.ts`), and `E2E_WORKERS` names a run's number of workers (`playwright.config.ts`).
-A test never names a `channel` or runs headed, which would open a window on the machine that runs it
-(`ci-workflows.test.ts`). Each job of CI that installs a browser with its system libraries (Walk, Page QA) first moves
-every apt list but Ubuntu's own (`ubuntu.sources`) out of apt's reach: `--with-deps` updates every list of the image,
-and a 403 from packages.microsoft.com, which no library comes from, failed two installs on 2026-12-11; a failed
-install is tried again whole, update included, up to three times, since in another job the update fetched no list of
-Ubuntu's archive and ended without an error (#750). A try whose download crawls never fails, so each try but the last
-stops at 150 s, and `sudo pkill -x apt-get` stops the `apt-get` that Playwright started with `sudo`: the try's
-`timeout` cannot reach it, as the runner's user or as root, since no process group holds the whole try, and in a diag
-run it went on holding dpkg's lock through the next two tries. apt gives up on a download that sends nothing for 15 s
-and goes to the next mirror, and after the pause that follows a stopped try, dpkg sets up what the try left unpacked
-(#1005). That premise, that a second try on the same runner goes faster, was false: on the ten runners that ran into
-the limit on 2026-12-14 and 2026-12-15 Ubuntu's archive sent its packages at 55 to 340 kB/s through every try, while
-its lists came at 7 to 11 MB/s and GitHub's cache at 42 to 65 MB/s. So each such job restores from GitHub's cache the
-packages that the E2E workflow's daily run kept, until it was removed, for each browser it installs
+(`pnpm test:e2e:built`) in five projects, one after another ("One report for each project"), the tests of each in
+parallel (`fullyParallel`): `chromium` (Desktop Chrome), `firefox` (Desktop Firefox), `webkit` (Desktop Safari),
+`iphone` (iPhone 15) and `ipad` (iPad Pro 11) (`playwright.config.ts`, specs in `tests/site/`). One project:
+`pnpm test:e2e:built --project=firefox` (after the builds). No workflow runs the suite (#1159): it runs on a developer's
+machine, by the specs a change touches, and whole in `pnpm verify`. `E2E_SHARD=3/13` still runs one share of a project's
+tests, dealt out one by one by the shard reporter (`tests/site/shard-reporter.ts`), and `E2E_WORKERS` names a run's
+number of workers (`playwright.config.ts`). A test never names a `channel` or runs headed, which would open a window on
+the machine that runs it (`ci-workflows.test.ts`). Each job of CI that installs a browser with its system libraries
+(Walk, Page QA) first moves every apt list but Ubuntu's own (`ubuntu.sources`) out of apt's reach: `--with-deps` updates
+every list of the image, and a 403 from packages.microsoft.com, which no library comes from, failed two installs on
+2026-12-11; a failed install is tried again whole, update included, up to three times, since in another job the update
+fetched no list of Ubuntu's archive and ended without an error (#750). A try whose download crawls never fails, so each
+try but the last stops at 150 s, and `sudo pkill -x apt-get` stops the `apt-get` that Playwright started with `sudo`:
+the try's `timeout` cannot reach it, as the runner's user or as root, since no process group holds the whole try, and in
+a diag run it went on holding dpkg's lock through the next two tries. apt gives up on a download that sends nothing for
+15 s and goes to the next mirror, and after the pause that follows a stopped try, dpkg sets up what the try left
+unpacked (#1005). That premise, that a second try on the same runner goes faster, was false: on the ten runners that ran
+into the limit on 2026-12-14 and 2026-12-15 Ubuntu's archive sent its packages at 55 to 340 kB/s through every try,
+while its lists came at 7 to 11 MB/s and GitHub's cache at 42 to 65 MB/s. So each such job restores from GitHub's cache
+the packages that the E2E workflow's daily run kept, until it was removed, for each browser it installs
 (`~/browser-packages`, key `browser-packages-ubuntu-24.04-<browser>-`, the newest entry) and puts them into apt's own
 cache before the first try: apt still chooses each version from the archive's lists and takes that version's file from
 there when its size is the list's (the archive never issues a second file under a version), so the cache changes where
-the bytes come from and never which package apt installs; a restore whose segment is not done within a minute is a
-miss. No run keeps them anew, so apt fetches from the archive each package that has a newer version (#1050, #1159). A
-`parallel` group starts its one step that uses an action last: the runner writes the event's file
-(`GITHUB_EVENT_PATH`) anew as each step starts, and an install that started beside the download emptied it while the
-download's action read it (#751). `ci-workflows.test.ts` holds both. The scripts clear `SITE_URL` and `VERCEL` for
-every build the tests read, which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The
-build is served by `blume preview` on 127.0.0.1:8821: the suite adds `--host 127.0.0.1 --port 8821` to `pnpm preview`;
-run by hand, it serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`. Nothing else may
-hold the port when the tests start: Playwright starts its own server. On a Mac its listen queue holds 128 connections
-(`kern.ipc.somaxconn`), and macOS resets each connection past it (`connect ECONNRESET`): a test that asks the server
-for many files asks through the page (`fetch`), whose browser holds at most six connections to the server, never
-through Playwright's request context side by side, which opens a connection for each request in flight (`answersTo` of
-`links.spec.ts`: 16 workers asking 16 paths each failed 151 parts of the sweep, #904). The recording uses port 8823
-and the walker port 8824. Before acting on an island, wait for it to hydrate (the stage's `data-phase`, or an
-`astro-island` without `ssr`). An `astro-island` without `ssr` says only that React has the work (`@astrojs/react`
-hydrates in `startTransition`), not that it has rendered or run an effect: a test that reads what an island does to
-the page's own HTML waits for that island's own mark (the Variants index takes its head line's marks off `<html>` in
-the moment it shows its list, `islandShowsItsList` of `tests/site/variants-show-more.ts`; #710, #720). A test asks the
-search dialog a question once the dialog has built its index, by the page's own mark (`searchIsBuilt` of
-`tests/site/search-index.ts`), the test's limit its only bound: sixteen Firefox browsers built it in 3.3 to 4.8 s each
-on the release Mac, and the answer missed a read's 5 s (#1110). A local run gives three quarters of the cores to
-workers (`workers` of `playwright.config.ts`, 12 on the release Mac): every core stretched the heaviest tests of the
-five projects past their own limits (#1110).
+the bytes come from and never which package apt installs; a restore whose segment is not done within a minute is a miss.
+No run keeps them anew, so apt fetches from the archive each package that has a newer version (#1050, #1159). A
+`parallel` group starts its one step that uses an action last: the runner writes the event's file (`GITHUB_EVENT_PATH`)
+anew as each step starts, and an install that started beside the download emptied it while the download's action read it
+(#751). `ci-workflows.test.ts` holds both. The scripts clear `SITE_URL` and `VERCEL` for every build the tests read,
+which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The build is served by
+`blume preview` on 127.0.0.1:8821: the suite adds `--host 127.0.0.1 --port 8821` to `pnpm preview`; run by hand, it
+serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`. Nothing else may hold the port
+when the tests start: Playwright starts its own server. On a Mac its listen queue holds 128 connections
+(`kern.ipc.somaxconn`), and macOS resets each connection past it (`connect ECONNRESET`): a test that asks the server for
+many files asks through the page (`fetch`), whose browser holds at most six connections to the server, never through
+Playwright's request context side by side, which opens a connection for each request in flight (`answersTo` of
+`links.spec.ts`: 16 workers asking 16 paths each failed 151 parts of the sweep, #904). The recording uses port 8823 and
+the walker port 8824. Before acting on an island, wait for it to hydrate (the stage's `data-phase`, or an `astro-island`
+without `ssr`). An `astro-island` without `ssr` says only that React has the work (`@astrojs/react` hydrates in
+`startTransition`), not that it has rendered or run an effect: a test that reads what an island does to the page's own
+HTML waits for that island's own mark (the Variants index takes its head line's marks off `<html>` in the moment it
+shows its list, `islandShowsItsList` of `tests/site/variants-show-more.ts`; #710, #720). A test asks the search dialog a
+question once the dialog has built its index, by the page's own mark (`searchIsBuilt` of `tests/site/search-index.ts`),
+the test's limit its only bound: sixteen Firefox browsers built it in 3.3 to 4.8 s each on the release Mac, and the
+answer missed a read's 5 s (#1110). A local run gives three quarters of the cores to workers (`workers` of
+`playwright.config.ts`, 12 on the release Mac): every core stretched the heaviest tests of the five projects past their
+own limits (#1110).
+
+## One report for each project
+
+A whole run (`pnpm test:e2e:built` with no argument) is one run of Playwright for each project, one after another
+(`lib/e2e-runs.ts`, `scripts/qa/run-e2e.ts`). Playwright holds every step of its tests until it writes its HTML report,
+and one report of the five projects is past two limits, one behind the other (#1152): Node's default heap (4,288 MB), and
+V8's longest string (536,870,888 characters), since the results of `specimen-keyboard.spec.ts` become one text. Such a
+run ended red after every test had passed, and the walker and fallow after it in `pnpm verify` never ran.
+
+Measured on 2027-01-01 with Playwright 1.66.1 and Node 24.24.0, from the 216 blob reports of CI's last whole run
+(52943612171): merged together they end with exit 134, and with a heap of 16 GB with exit 1 (`Invalid string length`).
+Merged by project, each ends with exit 0:
+
+| Project    | Tests  | Longest text, characters | Heap of the merge | Heap of a live run, estimated |
+| ---------- | ------ | ------------------------ | ----------------- | ----------------------------- |
+| `chromium` | 13,282 | 111,623,316 (21 %)       | 1,494 MB          | 2,413 MB (56 %)               |
+| `firefox`  | 10,434 | 111,563,856 (21 %)       | 1,289 MB          | 2,069 MB (48 %)               |
+| `webkit`   | 10,432 | 111,090,544 (21 %)       | 1,285 MB          | 2,058 MB (48 %)               |
+| `iphone`   | 8,216  | 111,107,178 (21 %)       | 815 MB            | 1,616 MB (38 %)               |
+| `ipad`     | 8,216  | 111,096,567 (21 %)       | 817 MB            | 1,611 MB (38 %)               |
+
+The heap is the most that is left after a full collection, and a share is of its limit. A live run holds more than a
+merge. The last column is an estimate, not a measure: a live hundredth of the Chromium project (133 tests) started at
+216 MB and grew by about 90 KB a test, and the column adds to that what the merge's report added. Measure again when
+Chromium passes 20,000 tests, where the same sum comes near 80 % of the heap.
+
+A run with an argument (`--project=firefox`, a file, `-g`) is one run of Playwright, as it is asked. One project named
+alone keeps the folders that a whole run gives it, so `--project=firefox --last-failed` takes the tests that failed there
+again. To change a whole run, set `E2E_WORKERS` or `E2E_SHARD`.
 
 ## The walker
 

@@ -510,7 +510,7 @@ of them with the right entry among the first three results of the site's own sea
 | Content, Astro types | `pnpm check`        | `blume check --strict`: `astro check` of the components, and content diagnostics; a warning fails it |
 | Links                | `pnpm validate`     | `blume validate --strict`: internal links, anchors and assets; warnings fail it                      |
 | Builds               | `pnpm build`        | `blume build`, the one build                                                                         |
-| End-to-end tests     | `pnpm test:e2e`     | `pnpm build:e2e`, then Playwright (five projects, in parallel) on `tests/site/`, served on port 8821 |
+| End-to-end tests     | `pnpm test:e2e`     | `pnpm build:e2e`, then Playwright (five projects, one after another) on `tests/site/`, port 8821     |
 | Walker               | `pnpm walk`         | `pnpm build`, then Playwright (Chromium, Firefox, WebKit) on `tests/walk/`, served on port 8824      |
 | Dead code            | `pnpm dead-code`    | `fallow dead-code`                                                                                   |
 | Duplication          | `pnpm dupes`        | `fallow dupes`                                                                                       |
@@ -549,6 +549,11 @@ workers held the four measured under half of theirs (#1110; the measures stand b
 No workflow runs the suite (#1159, the owner, 2027-01-01): its 48 Chromium jobs on every pull request and merge group,
 and 216 jobs every day, held the 60 runners that the account shares among its projects. It runs on a developer's
 machine, by the specs a change touches, and whole in `pnpm verify` before a version's tag.
+
+A whole run (`pnpm test:e2e:built` with no argument) is one run of Playwright for each project, one after another
+(`scripts/qa/run-e2e.ts`): the one report of the five projects together was too large to write, so a whole run ended red
+after every test had passed (#1152). Each project writes its report to `playwright-report/<project>/`, and a red one
+stops none of those after it. The last lines name each project's verdict, and the command that opens a red report.
 
 `E2E_SHARD=3/12` runs one share of a project's tests and `E2E_WORKERS` names a run's number of workers
 (`playwright.config.ts`). The shares take about the same time because the tests are dealt out to them one by one

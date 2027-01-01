@@ -14,6 +14,7 @@ import ts from 'typescript'
 import { expect, test, vi } from 'vitest'
 import { parse } from 'yaml'
 
+import { e2eRunsOf } from '../../../lib/e2e-runs.ts'
 import { assertStaticBuild } from '../../../lib/host-headers.ts'
 import playwrightConfig, {
   CHROMIUM_ONLY_SPECS,
@@ -730,11 +731,26 @@ test('runs lint, type check and unit tests with V8 coverage as the jobs of CI, a
     'pnpm build:hosted && SITE_URL= VERCEL= pnpm build',
   )
   expect(scripts['test:e2e']).toBe('pnpm build:e2e && pnpm test:e2e:built')
-  expect(scripts['test:e2e:built']).toBe('playwright test')
+  expect(scripts['test:e2e:built']).toBe('jiti scripts/qa/run-e2e.ts')
   expect(scripts['test:unit']).toBe('vitest run --coverage')
   // The lens test, which compares each specimen's accessibility tree with its committed one, is in the suite's folder
   expect(playwrightConfig.testDir).toBe('./tests/site')
   expect(lens).toContain('compareAccessibilityTree')
+})
+
+test('takes every project of the config in a whole run of the suite, each once and with a report folder of its own, so that the local run never goes back to one report of the five projects, which is too large to write (#1152)', () => {
+  // Arrange
+  const projects = (playwrightConfig.projects ?? []).map(({ name }) => name)
+
+  // Act
+  const wholeRun = e2eRunsOf([])
+  const reportFolders = wholeRun.map(
+    ({ env }) => env.PLAYWRIGHT_HTML_OUTPUT_DIR,
+  )
+
+  // Assert
+  expect(wholeRun.map(({ name }) => name)).toEqual(projects)
+  expect(new Set(reportFolders).size).toBe(5)
 })
 
 test('the lens, the keyboard, the flows and the widths are tested on the one build, which the suite serves on a port of its own', () => {

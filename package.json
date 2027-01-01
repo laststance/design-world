@@ -42,7 +42,7 @@
     "test:unit": "vitest run --coverage",
     "build:e2e": "pnpm build:hosted && SITE_URL= VERCEL= pnpm build",
     "test:e2e": "pnpm build:e2e && pnpm test:e2e:built",
-    "test:e2e:built": "playwright test",
+    "test:e2e:built": "jiti scripts/qa/run-e2e.ts",
     "build:walk": "SITE_URL= VERCEL= pnpm build",
     "walk": "pnpm build:walk && WALK_PORT= playwright test --config playwright.walk.config.ts",
     "walk:all": "pnpm build:walk && WALK_PORT= WALK_ALL=1 playwright test --config playwright.walk.config.ts",
