@@ -93,7 +93,7 @@ test('PR_CYCLE.md says how the chain of skills is used in this repo: nobody answ
     'The queue moves `main` to the commit of the group it tested, and the push of that commit runs no workflow (#728)',
     "`pnpm qa:release` reads their runs of the commit at `main`'s head (`gh run list --commit <sha>`), the group's among them; the rule lets nobody push past it, so a head with no such run came in another way and fails the gate.",
     'it lets nobody merge past it, an administrator neither',
-    'E2E and Walk with the rest',
+    'Walk with the rest',
     'The branch rule holds the merge until the check is green.',
     'No check is removed or weakened.',
     'Every workflow of `main` is green',
@@ -394,7 +394,7 @@ test('PR_CYCLE.md names only pnpm qa commands that package.json has, and only fi
   expect(ignored).toContain('.qa-pages/')
 })
 
-test('the pull request template asks for each step of the chain, DESIGN.md read, every check of CI green with E2E and Walk among them, screenshots of the local build at three widths and a rule for a class of fault', () => {
+test('the pull request template asks for each step of the chain, DESIGN.md read, every check of CI green with Walk among them, screenshots of the local build at three widths and a rule for a class of fault', () => {
   // Arrange
   const template = readFileSync(
     '.github/pull_request_template.md',
@@ -410,7 +410,7 @@ test('the pull request template asks for each step of the chain, DESIGN.md read,
     'opened with `/gstack-ship`',
     'I read `DESIGN.md`',
     '`pnpm exec vitest run`, `pnpm check`, `pnpm lint`, `pnpm exec fallow` and `pnpm format:check`',
-    "Every check of this pull request's CI is green, E2E and Walk among them.",
+    "Every check of this pull request's CI is green, Walk among them.",
     'The branch rule of `main` holds the merge until the checks of `PR_CYCLE.md`, step 6, are green, and the merge queue runs them again on the merge group (`gh pr merge <number> --auto`).',
     '390, 768 and 1280 px, taken on the local build',
     'class of fault',
@@ -428,7 +428,7 @@ test('the pull request template asks for each step of the chain, DESIGN.md read,
   expect(missing).toEqual([])
 })
 
-test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names the chain of skills with the CodeRabbit CLI as its last review and the bot that reviews nothing on its own, says that every review reads a local build, that nobody answers a question, that a pull request runs E2E and Walk and merges only when every job of its CI is green, and that a class of fault changes DESIGN.md', () => {
+test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names the chain of skills with the CodeRabbit CLI as its last review and the bot that reviews nothing on its own, says that every review reads a local build, that nobody answers a question, that a pull request runs Walk and merges only when every job of its CI is green, and that a class of fault changes DESIGN.md', () => {
   // Arrange
   const claude = readFileSync('CLAUDE.md', 'utf8')
 
@@ -454,7 +454,7 @@ test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names 
     'Every review reads a local build of the commit, never the deployed site',
   )
   expect(section).toContain(
-    'every pull request runs E2E (the Chromium project) and Walk beside the quick checks, and merges only when every job of its CI is green and its diff is read',
+    'every pull request runs Walk beside the quick checks, and merges only when every job of its CI is green and its diff is read',
   )
   expect(section).toContain(
     'A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 6',
@@ -503,7 +503,7 @@ test('no document of the cycle names coderabbit-resolver, the step that answered
   expect(namedIn).toEqual([])
 })
 
-test('no document of the cycle and no head of the E2E and Walk workflows says the rule of 2026-12-05 again, that a pull request merges on the quick checks while E2E and Walk are no gate, so that the documents hold one rule', () => {
+test('no document of the cycle and no head of the Walk workflow says the rule of 2026-12-05 again, that a pull request merges on the quick checks while Walk is no gate, so that the documents hold one rule', () => {
   // Arrange
   const files = [
     'CLAUDE.md',
@@ -511,7 +511,6 @@ test('no document of the cycle and no head of the E2E and Walk workflows says th
     'README.md',
     'CONTRIBUTING.md',
     '.github/pull_request_template.md',
-    '.github/workflows/e2e.yml',
     '.github/workflows/walk.yml',
   ]
 
@@ -593,7 +592,7 @@ test('PR_CYCLE.md asks every entry for at least ten English and ten Japanese des
   expect(hasTenOfEach).toBe(true)
 })
 
-test("PR_CYCLE.md says how many pages a version's round opens, on a local build, and on which commit it, Page QA's run, E2E's whole run and pnpm verify stand, with the record's merge alone between the round and the tag, so that no version is tagged on a state its round did not see (#510)", () => {
+test("PR_CYCLE.md says how many pages a version's round opens, on a local build, and on which commit it, Page QA's run and pnpm verify stand, with the record's merge alone between the round and the tag, so that no version is tagged on a state its round did not see (#510)", () => {
   // Arrange
   const step8 = sectionOf(
     readFileSync('PR_CYCLE.md', 'utf8'),
@@ -618,7 +617,7 @@ test("PR_CYCLE.md says how many pages a version's round opens, on a local build,
     "Merge every fix first and look once, on the last one's commit, which becomes the round's commit",
     "Page QA's run (\"Page QA\", below) is the workflow started by hand once the round's last fix has merged (`gh workflow run page-qa.yml`), so that it stands on the round's commit.",
     "`pnpm verify` runs whole on the commit the tag stands on, after the record's merge",
-    "`pnpm qa:release <N>` fails when `main`'s head does not follow the round's commit, the commit of Page QA's newest run, or the commit of E2E's whole run that counts when it is green, with the version's record alone between them",
+    "`pnpm qa:release <N>` fails when `main`'s head does not follow the round's commit or the commit of Page QA's newest run, with the version's record alone between them",
   ].filter((words) => !step8.includes(words))
 
   // Assert

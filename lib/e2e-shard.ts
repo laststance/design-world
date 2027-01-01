@@ -1,4 +1,4 @@
-/** The part of a run that one job of CI's matrix takes: the job's number from 1, and how many jobs there are. */
+/** The part of a run that one shard takes: the shard's number from 1, and how many shards there are. */
 interface Shard {
   readonly current: number
   readonly total: number
@@ -29,8 +29,8 @@ export function shardOfTestAt(index: number, total: number): number {
 /**
  * Picks the tests that another shard runs, so that the shard's reporter excludes them from this run.
  *
- * Called by the shard reporter (`tests/site/shard-reporter.ts`) before the run starts, once for each job of CI's E2E
- * matrix. Every shard reads the same list from the same build, so each test lands in exactly one shard.
+ * Called by the shard reporter (`tests/site/shard-reporter.ts`) before a run with `E2E_SHARD` starts.
+ * Every shard reads the same list from the same build, so each test lands in exactly one shard.
  *
  * @param tests - Every test of the suite, in the order Playwright lists them.
  * @param shard - The shard this run is.

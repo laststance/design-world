@@ -72,7 +72,7 @@ const NEEDS_ANOTHER_BROWSER_OR_A_DESKTOP = /@chromium|@firefox|@desktop/u
 /** Where the suite's own server answers. */
 const SITE_URL = `http://127.0.0.1:${SITE_PORT}`
 
-/** The part of the suite a run takes, as CI's matrix names it (`E2E_SHARD=2/4`); a run without it takes the whole. */
+/** The part of the suite a run takes (`E2E_SHARD=2/4`); a run without it takes the whole. */
 const [SHARD_CURRENT = 0, SHARD_TOTAL = 0] = (process.env.E2E_SHARD ?? '')
   .split('/')
   .map(Number)
@@ -80,7 +80,7 @@ const [SHARD_CURRENT = 0, SHARD_TOTAL = 0] = (process.env.E2E_SHARD ?? '')
 // End-to-end tests in five projects against the one build, which `pnpm test:e2e` makes first: Chrome (`chromium`),
 // Firefox (`firefox`), Safari (`webkit`), an iPhone (`iphone`) and an iPad (`ipad`). What is written is published, so the
 // build the tests read is the site as it is deployed. Playwright starts the server and stops it itself. The files of a
-// project's run are `pnpm exec playwright test --project=<name>`; CI runs each project in jobs of under 20 minutes, each the tests it is dealt (`.github/workflows/e2e.yml`).
+// project's run are `pnpm exec playwright test --project=<name>`. No workflow of CI runs the suite (#1159).
 export default defineConfig({
   testDir: './tests/site',
   outputDir: './test-results',
@@ -101,15 +101,14 @@ export default defineConfig({
   //     35.8 s of 50.
   // Sixteen Firefox browsers that build the search index at once take 3.3 to 4.8 s each, twelve 1.0 to 1.3 s, one 0.8 to
   // 1.0 s: the cores past the performance cores add no speed and stretch every test. Two or four `--shard` processes
-  // side by side took 211 to 383 s and failed tests, so a slice of the run is for CI alone, where each one has a machine
+  // side by side took 211 to 383 s and failed tests, so a slice of the run is for a machine
   // of its own (README, "How the run is split").
-  // CI runs half the cores, 2 workers on a runner of 4 cores, which stood 54 to 66 % idle. A job names its number in
-  // `E2E_WORKERS` (`e2e.yml`: the Chromium jobs name 2). Measured on 4 parts of 36 of the Chromium project, each twice
+  // Where `CI` is set, half the cores: 2 workers on a runner of 4 cores, which stood 54 to 66 % idle. `E2E_WORKERS` names
+  // another number. Measured on 4 parts of 36 of the Chromium project, each twice
   // under each setting (run 48485986899, issue #621): 3 workers took 0.68 to 0.78 of the time of 2 and 4 workers, one
   // for each core, 0.57 to 0.64. But more workers stretch a test's own time 1.7 to 2.7 times: in whole runs of the
   // project, 4 workers failed six tests on their own time limits and wall-clock windows (three runs) and 3 workers
-  // failed one of them (one run), so the jobs stay at 2, and #624 measures the step up again once those tests hold
-  // under load (#637). Playwright's guide to CI says more workers than cores cause "unnecessary timeouts and failures".
+  // failed one of them (one run) (#637). Playwright's guide to CI says more workers than cores cause "unnecessary timeouts and failures".
   // A number of workers is a number here: Playwright takes a string only as a share of the cores ('50%'), and stops on
   // '2' with "config.workers must be a number or percentage".
   workers:
@@ -118,14 +117,13 @@ export default defineConfig({
         ? '75%'
         : '50%'
       : Number(process.env.E2E_WORKERS),
-  // One job of CI's matrix runs one part of the suite. The shard reporter deals the tests out to the jobs one by one;
-  // Playwright's own ranges would put 3087 s of tests in one job and 2 s in another (README, "How the run is split")
+  // A run of one part of the suite. The shard reporter deals the tests out to the parts one by one; Playwright's own
+  // ranges would put 3087 s of tests in one part and 2 s in another (README, "How the run is split")
   shard:
     SHARD_CURRENT > 0 && SHARD_TOTAL > 0
       ? { current: SHARD_CURRENT, total: SHARD_TOTAL }
       : null,
-  // CI writes a blob report for each job and merges each project's blobs into an HTML report of its own
-  // (`.github/workflows/e2e.yml`)
+  // Where `CI` is set, a blob report too, so that the reports of several parts can be merged into one
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report' }],
