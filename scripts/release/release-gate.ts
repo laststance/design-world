@@ -3,10 +3,10 @@ import { createHash } from 'node:crypto'
 import { z } from 'zod'
 
 import type { readVersionRecords } from '../../lib/review-record.ts'
-
-import type { GitHubCli } from './github-cli.ts'
 import { fixedSample } from '../qa/page-plan.ts'
 import type { PlanCatalog } from '../qa/page-plan.ts'
+
+import type { GitHubCli } from './github-cli.ts'
 
 /** A list of pull requests or issues, as `gh pr list` and `gh issue list` give them with `--json number,title,url`. */
 const GITHUB_ITEMS = z.array(
@@ -97,7 +97,7 @@ function roundDrawKey(version: number, address: string): string {
 }
 
 /**
- * Lists the pages a version's round of the four reviews opens (`PR_CYCLE.md`, step 8): the fixed sample
+ * Lists the pages a version's round of the four reviews opens: the fixed sample
  * ({@link fixedSample}: each page of the sitemap that is no entry, and each area's first and last entry with their
  * specimen pages), and of each area's other entries one in {@link ROUND_DRAW_SHARE} of the
  * area's entries, rounded up and at least {@link ROUND_DRAW_LEAST}, those with the lowest {@link roundDrawKey}, each
@@ -263,8 +263,7 @@ const PAGE_QA: RequiredWorkflow = {
 }
 
 /**
- * The workflows that must be green on `main` before a version's tag: every file of `.github/workflows/`, since
- * `PRODUCT_GOAL.md` (Proof) asks for every workflow of `main`, and a pull request runs only some of what they judge.
+ * The workflows that must be green on `main` before a version's tag: every file of `.github/workflows/`, since a pull request runs only some of what they judge.
  * The seven that the merge queue runs (`merge_group`) run on no push: a commit reaches `main` only as the head of a
  * merge group, whose runs tested that very commit, so their rows read the runs of `main`'s head (`testedByTheQueue`).
  * A weekly run must also be recent: the link check, so that a source that died since its last run does not ship, and
@@ -459,7 +458,7 @@ function workflowProblem(
  * Asks GitHub for the runs of each required workflow, on `main` or of its head for a workflow the merge queue tests,
  * and lists the ones that are not green.
  *
- * `qa:release` calls it, since `main` must be all green when a version is tagged (`PRODUCT_GOAL.md`, Proof).
+ * `qa:release` calls it, since `main` must be all green when a version is tagged.
  *
  * @param gh - The GitHub command line.
  * @param now - The moment the gate runs.
@@ -528,8 +527,7 @@ function comparisonOf(
 }
 
 /** What to do when files beyond the version's record stand between the round's commit, or Page QA's run, and the head. */
-const LOOK_AGAIN =
-  "look again at the pages they changed, on main's head (PR_CYCLE.md, step 8)"
+const LOOK_AGAIN = "look again at the pages they changed, on main's head"
 
 /**
  * Says what keeps a commit from standing for `main`'s head, the commit to be tagged: the head is the commit, or follows
@@ -622,8 +620,7 @@ export function versionRoundProblems(
 }
 
 /**
- * Asks GitHub for the open issues of the repository: a version ships only when none is open (`PRODUCT_GOAL.md`,
- * Proof).
+ * Asks GitHub for the open issues of the repository: a version ships only when none is open.
  *
  * `qa:release` calls it before a version's tag.
  *
@@ -788,7 +785,7 @@ export function releaseProblems(findings: GateFindings): string[] {
 
 /** The line the gate prints after its verdict: `pnpm verify` runs on a machine, and no workflow runs it whole. */
 export const VERIFY_UNSEEN =
-  "The gate cannot see pnpm verify (PRODUCT_GOAL.md, Proof): run it whole on main's head, the commit to be tagged, once the version's record has merged, see it exit 0 and keep its log."
+  "The gate cannot see pnpm verify: run it whole on main's head, the commit to be tagged, once the version's record has merged, see it exit 0 and keep its log."
 
 /**
  * Words what `pnpm qa:release` prints: each problem on a line of its own, or the line that says there is none, and

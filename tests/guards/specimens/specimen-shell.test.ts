@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { parse } from 'yaml'
 
-import { projectFiles } from '../code/git-files.ts'
 import { specimenFile } from '../../../lib/catalog.ts'
 import type { VariantData } from '../../../lib/schemas.ts'
+import { projectFiles } from '../code/git-files.ts'
 
 /** The parts of a variant file that this test reads: its specimen, and its text written for readers, which no source file may copy. */
 type VariantShellParts = Pick<VariantData, 'specimen' | 'keptBecause'>

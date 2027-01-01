@@ -3,7 +3,7 @@
  * inventory row that names it), and writes `lib/vocab-design-runs.json`: for each page, the name of its term and the
  * hashes of the runs of six words of its main part, with no sentence of it (`lib/vocab-design-runs.ts`). The test
  * `lib/vocab-design-runs.test.ts` holds every entry's own words to its pages, so that no entry retells vocab.design's
- * text (`PRODUCT_GOAL.md`: "文は写さない").
+ * text.
  *
  * Run it with `pnpm vocab:runs` when an entry is tied to a vocab.design page the file lacks (the test names it) or when
  * the site's pages change, and commit the file it writes. With `--check` it writes nothing: it fetches the same pages,

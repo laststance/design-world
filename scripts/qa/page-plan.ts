@@ -154,7 +154,7 @@ interface ReviewPlan {
 }
 
 /**
- * Plans the review of a change's pages (`PR_CYCLE.md`, steps 4 and 8): the changed files that change what a page shows,
+ * Plans the review of a change's pages: the changed files that change what a page shows,
  * and the pages to open. A file names its own pages ({@link changedPages}); a file that shows and names none (the
  * theme, a component, a shared specimen file, a page that is gone) shapes pages it cannot name, so the fixed sample
  * ({@link fixedSample}) is opened too. A change whose files show nothing opens no page: `/design-review` is not needed.
@@ -220,7 +220,7 @@ const SHARED_FILES_NAMED = 5
  * @example
  * ```ts
  * reviewPlanReport({ review: { showingFiles: [], sharedFiles: [], pages: [] }, changedCount: 1, base: 'origin/main', sitemapProblems: [] })
- * // => ['1 file changed since origin/main, and none changes what a page shows: /plan-design-review and /design-review are not needed (PR_CYCLE.md, steps 2 and 4).']
+ * // => ['1 file changed since origin/main, and none changes what a page shows: /plan-design-review and /design-review are not needed.']
  * ```
  */
 export function reviewPlanReport(input: {
@@ -234,7 +234,7 @@ export function reviewPlanReport(input: {
   // A change that shows on no page needs no look at a page, and no sitemap
   if (review.showingFiles.length === 0) {
     return [
-      `${changed}, and none changes what a page shows: /plan-design-review and /design-review are not needed (PR_CYCLE.md, steps 2 and 4).`,
+      `${changed}, and none changes what a page shows: /plan-design-review and /design-review are not needed.`,
     ]
   }
   const showing = `${review.showingFiles.length} of the ${changed} change what a page shows`
@@ -245,7 +245,7 @@ export function reviewPlanReport(input: {
   const named = review.sharedFiles.slice(0, SHARED_FILES_NAMED).join(', ')
   const more = review.sharedFiles.length - SHARED_FILES_NAMED
   return [
-    `${showing}: run /design-review on a local build at 390, 768 and 1280 px, on these ${review.pages.length} pages (PR_CYCLE.md, step 4).`,
+    `${showing}: run /design-review on a local build at 390, 768 and 1280 px, on these ${review.pages.length} pages.`,
     // A shared file is why the fixed sample stands among the pages
     ...(review.sharedFiles.length === 0
       ? []

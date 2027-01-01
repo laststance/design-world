@@ -11,8 +11,9 @@ import { join, matchesGlob } from 'node:path'
 
 import { expect, test } from 'vitest'
 
-import { runFallow } from './fallow-run.ts'
 import { projectFiles } from '../code/git-files.ts'
+
+import { runFallow } from './fallow-run.ts'
 
 /** The keys that `.fallowrc.json` may hold: entry points, zones and boundary rules, and nothing that sets a threshold. */
 const ALLOWED_CONFIGURATION_KEYS = [

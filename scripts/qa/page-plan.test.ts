@@ -337,7 +337,7 @@ test('says a branch that shows on no page needs no design review, in one line th
 
   // Assert
   expect(lines).toEqual([
-    '3 files changed since origin/main, and none changes what a page shows: /plan-design-review and /design-review are not needed (PR_CYCLE.md, steps 2 and 4).',
+    '3 files changed since origin/main, and none changes what a page shows: /plan-design-review and /design-review are not needed.',
   ])
 })
 
@@ -359,7 +359,7 @@ test('lists the pages a branch asks the design review to open, one to a line, af
 
   // Assert
   expect(lines).toEqual([
-    '2 of the 4 files changed since v1-round change what a page shows: run /design-review on a local build at 390, 768 and 1280 px, on these 2 pages (PR_CYCLE.md, step 4).',
+    '2 of the 4 files changed since v1-round change what a page shows: run /design-review on a local build at 390, 768 and 1280 px, on these 2 pages.',
     'theme.css shape pages and name none, so the fixed sample is among them.',
     '/',
     '/atlas/components/drawer',

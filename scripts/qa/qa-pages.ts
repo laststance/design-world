@@ -12,7 +12,7 @@
  *
  * Run it with `pnpm qa:pages` after `pnpm build:e2e` (every page, all three engines at once, in one process) or, as the
  * Page QA workflow does, one engine and one share at a time (`--engine chromium --shard 2/4`). The rules it judges by
- * are in `page-qa.ts`; `PR_CYCLE.md` says where it stands in the cycle.
+ * are in `page-qa.ts`.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -26,8 +26,8 @@ import {
   specimenAddress,
 } from '../../lib/catalog.ts'
 import { readPageOverflow } from '../../lib/page-overflow.ts'
-
 import { ownBuildServer } from '../specimens/own-build-server.ts'
+
 import { hostedSitemapOf } from './page-plan.ts'
 import {
   contextOptionsOf,

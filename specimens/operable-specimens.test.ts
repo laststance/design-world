@@ -16,8 +16,7 @@ import { isStaticSpecimen, loadCatalog, specimenFile } from '../lib/catalog.ts'
 import type { Variant } from '../lib/catalog.ts'
 
 /**
- * Every entry has a specimen that a reader operates (`PRODUCT_GOAL.md`: "見本は mouse、keyboard、touch で操作できる";
- * `DESIGN.md`, "A concept's specimen is operated"; issue #530). The audit of version 1 found 40 entries whose every
+ * Every entry has a specimen that a reader operates by mouse, keyboard and touch (`DESIGN.md`, "A concept's specimen is operated"; issue #530). The audit of version 1 found 40 entries whose every
  * specimen was a drawing: no button, link, field or other control that takes the focus, so that a reader who entered
  * the stage had nothing to press. A specimen is operable when the reader can put the focus on something in it and
  * act on it. Three readings say so, the cheapest first:

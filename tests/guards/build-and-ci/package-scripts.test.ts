@@ -75,7 +75,7 @@ test('there is one build of the site, pnpm build, which publishes everything wri
   })
 })
 
-test('the commands of the PR cycle each run their own script of scripts/, and pnpm verify, which must run offline, calls none of them', () => {
+test('the commands of a review and a release each run their own script of scripts/, and pnpm verify, which must run offline, calls none of them', () => {
   // Arrange
   const scripts = packageScripts()
 

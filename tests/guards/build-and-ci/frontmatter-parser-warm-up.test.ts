@@ -3,8 +3,9 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, test } from 'vitest'
 
-import { frontmatterParserAddress } from './frontmatter-parser-warm-up.ts'
 import vitestConfig from '../../../vitest.config.ts'
+
+import { frontmatterParserAddress } from './frontmatter-parser-warm-up.ts'
 
 test('starts every test process with the warm-up of the frontmatter parser, before the coverage starts, so that a read of the catalog parses the pages without block counts', () => {
   // Arrange

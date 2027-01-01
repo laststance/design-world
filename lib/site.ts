@@ -25,8 +25,7 @@ export const SEARCH_PROMPT = 'Search or describe a UI'
  * What the site is for, in one sentence: the purpose the owner gave on 2026-12-11, which every judgement on the project
  * starts from.
  *
- * `PRODUCT_GOAL.md`, `README.md`, `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and `PR_CYCLE.md` hold it word for word
- * where they are read first, and `product-purpose.test.ts` fails when one of them lacks it.
+ * `README.md`, `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md` hold it word for word where they are read first, and `product-purpose.test.ts` fails when one of them lacks it.
  */
 export const PURPOSE =
   'Design World is where you find the name of a design or a UI part that you have seen and cannot name.'

@@ -2,7 +2,7 @@
  * Fetches NameThatUI's index and the page of each name it lists, and writes `lib/namethatui-runs.json`: for each name,
  * the hashes of the runs of six words of its page and of the index's line for it, with no sentence of either
  * (`lib/namethatui-runs.ts`). The test `lib/namethatui-runs.test.ts` holds every entry's own words to the file, so that
- * no entry copies a run of NameThatUI's text (`PRODUCT_GOAL.md`, "載せるもの 1": "文は写さない").
+ * no entry copies a run of NameThatUI's text.
  *
  * Run it with `pnpm namethatui:runs` when NameThatUI's pages change, and commit the file it writes. With `--check` it
  * writes nothing: it fetches the index and the same pages, compares their runs with the committed file and exits 1 when

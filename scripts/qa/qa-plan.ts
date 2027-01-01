@@ -1,5 +1,5 @@
 /**
- * The plan of a review (`PR_CYCLE.md`, steps 4 and 8): says whether the files a branch changed change what a page shows,
+ * The plan of a review: says whether the files a branch changed change what a page shows,
  * which decides whether `/design-review` runs, and lists the pages to open on a local build at 390, 768 and 1280 px.
  * The changed files are the branch's against the point where it left the base: committed and uncommitted changes, a
  * deleted or renamed file by each of its paths (`git diff --no-renames`), and new files not yet added.

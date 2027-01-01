@@ -362,7 +362,7 @@ test('every vocab.design page a live entry is tied to has its runs in the file, 
   expect(new Set(pagesInFile).size).toBe(pagesInFile.length)
 })
 
-test('no entry copies a run of six words from a vocab.design page it is tied to, cited or led to by its inventory row (PRODUCT_GOAL.md: 文は写さない)', () => {
+test('no entry copies a run of six words from a vocab.design page it is tied to, cited or led to by its inventory row', () => {
   // Arrange
   const catalog = catalogOnce()
   const runs = readVocabDesignRuns()

@@ -23,7 +23,7 @@ import {
  */
 export const VOCAB_DESIGN_RUNS_FILE = 'lib/vocab-design-runs.json'
 
-/** The address of vocab.design, the dictionary of interface words that `PRODUCT_GOAL.md` names as a source of names. */
+/** The address of vocab.design, the dictionary of interface words that is one of the sources of names. */
 const VOCAB_DESIGN_SITE = 'https://vocab.design'
 
 /** The site's host, whichever protocol or `www.` a citation writes it with. */

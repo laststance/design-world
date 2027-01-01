@@ -5,7 +5,7 @@ Run from the checkout, after `pnpm install` (the pages that only a browser draws
 
     python3 -I scripts/sources/build-inventory.py [--work <folder>] [--refresh]
 
-What it does (PRODUCT_GOAL.md, "載せるもの 3"):
+What it does:
   1. Reads the index of each source (curl through subprocess; Refero's lists and Dribbble's tags in headless
      Chromium) and keeps names and URLs only: no definition, no sentence of any source is stored.
   2. Fetches the page of every (name, URL) pair and records its status and whether the name occurs in the page text.
@@ -1654,7 +1654,7 @@ def inventory_document(rows: list[dict], generated_on: str, unreadable_sources: 
     }
 
 
-# Why the owner's captures and trials (PRODUCT_GOAL.md, "載せるもの 1" and "2") are no source of this file: their names
+# Why the owner's captures and trials are no source of this file: their names
 # are the rows of the entries they became. lib/inventory.test.ts holds the claim.
 CAPTURES_AND_TRIALS = (
     "The owner's captures and trials are read for names through lib/source-ledger.json, not here: each file or session "

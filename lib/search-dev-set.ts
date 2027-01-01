@@ -5,7 +5,7 @@ import type { Entry, Variant } from './catalog.ts'
 /**
  * The questions the search box is tuned on, and what a run of them over the search box's ranking reports.
  *
- * `PRODUCT_GOAL.md` asks that the right entry stands in the top three results for at least 95 % of the vague questions
+ * The right entry must stand in the top three results for at least 95 % of the vague questions
  * a person who does not know the name would type. A change to the ranking (the Blume patch, the derived keywords, the
  * index's settings) is judged on this set, which is a development set: it is read while tuning. A frozen set that is
  * never read while tuning judges the result. Never add a question's words to an entry to make it pass, and never let
@@ -305,7 +305,7 @@ interface Rate {
  * Counts the questions whose entry stands within the first places of the results.
  *
  * @param ranked - The ranked questions.
- * @param places - How many places count: 3 for the goal of `PRODUCT_GOAL.md`.
+ * @param places - How many places count: 3 for the goal, the first three.
  * @param language - Only the questions in this language; every question when left out.
  * @returns How many of them found their entry, and how many there are.
  *

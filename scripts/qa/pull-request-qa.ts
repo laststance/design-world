@@ -126,8 +126,7 @@ export function pageRenderingLibFiles(projectRoot: string): Set<string> {
 /**
  * Says whether a change changes what a page shows: the theme, a component, a feature, a specimen, a page, the content,
  * a variant, a patch of a package the site is built with, or a file of `lib/` that a page is rendered from. A unit test
- * shows nothing, wherever it stands. It is the rule of the PR cycle's chain (`PR_CYCLE.md`): a change that shows runs
- * `/plan-design-review` and `/design-review`, on a local build.
+ * shows nothing, wherever it stands. A change that shows gets a design review, on a local build.
  *
  * The plan of a review ({@link reviewPlan} of `page-plan.ts`, `pnpm qa:plan`) asks it of each changed file.
  *

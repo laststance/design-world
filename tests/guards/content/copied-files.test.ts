@@ -12,13 +12,13 @@ import { join } from 'node:path'
 
 import { expect, test } from 'vitest'
 
-import { projectFiles } from '../code/git-files.ts'
 import {
   copiedFiles,
   hashBytes,
   readSourceLedger,
   type RepositoryFile,
 } from '../../../lib/source-ledger.ts'
+import { projectFiles } from '../code/git-files.ts'
 
 /**
  * Hashes each path that is a file, so that the test can look each one up in the ledger. A symbolic link is left out,

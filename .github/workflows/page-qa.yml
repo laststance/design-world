@@ -1,6 +1,6 @@
 name: Page QA
 
-# Page QA (PR_CYCLE.md, "Page QA"): opens every address of the sitemap of a local build of the commit, and every
+# Page QA (README.md, "Pull requests and versions"): opens every address of the sitemap of a local build of the commit, and every
 # specimen page, in Chromium, Firefox and WebKit at 390 px (touch), 768 px (touch and mouse) and 1280 px (mouse), and
 # fails on an answer that is not 200, horizontal overflow, or a console or page error. tests/site/ holds none of these on
 # every page: no sweep of tests/site/ fails on a console error of every page, nor reads overflow at 768 px with a mouse or at
@@ -9,8 +9,7 @@ name: Page QA
 # It serves the build on the runner and asks the deployed site for nothing: each request to the host is billed (over 40
 # dollars by 2026-12-15, when the owner moved every review to a local build), and the build of the commit holds the
 # same pages. A page that asks the deployed site for a file fails, and the request is aborted (scripts/qa/page-qa.ts).
-# It runs once a week (Sunday) and when started by hand: before a version, on the round's commit (PR_CYCLE.md, step 8),
-# where the release gate reads its newest run. No pull request, merge group or deploy starts it.
+# It runs once a week (Sunday) and when started by hand: before a version, on the round's commit, where the release gate reads its newest run. No pull request, merge group or deploy starts it.
 on:
   schedule:
     - cron: '47 22 * * 0'

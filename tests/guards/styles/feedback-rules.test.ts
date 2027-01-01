@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 
 import { readCustomProperty } from '../../../lib/custom-property.ts'
+
 import { ownStyleRules } from './style-sheets.ts'
 
 test('every :hover rule of the site’s own style sheets stands under @media (hover: hover), so that a tap on a touch screen leaves nothing lit', () => {

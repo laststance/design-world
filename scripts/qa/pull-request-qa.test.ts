@@ -95,7 +95,7 @@ test('counts a change to a file of lib/ that a page is rendered from, and not on
 test('counts no change to a document, a script, a workflow or a unit test as a change of what a page shows, wherever the test stands', () => {
   // Arrange
   const changes = [
-    ['README.md', 'PR_CYCLE.md', 'DESIGN.md'],
+    ['README.md', 'CONTRIBUTING.md', 'DESIGN.md'],
     ['scripts/qa/page-qa.ts'],
     ['.github/workflows/page-qa.yml'],
     ['features/entry/entry-view.test.ts', 'lib/catalog.test.ts'],

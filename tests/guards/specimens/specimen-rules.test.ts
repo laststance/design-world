@@ -8,7 +8,6 @@ import type {
 import ts from 'typescript'
 import { afterAll, expect, test } from 'vitest'
 
-import { projectFiles } from '../code/git-files.ts'
 import { startScanThread } from '../../../lib/findings-without-coverage.ts'
 import {
   focusableHeldCopies,
@@ -16,6 +15,7 @@ import {
   HELD_COPY_WORDS,
 } from '../../../lib/held-copies-scan.ts'
 import { HELD_STATE_CLASSES } from '../../../lib/held-states.ts'
+import { projectFiles } from '../code/git-files.ts'
 import { readStaticSpecimen, staticSpecimens } from '../styles/style-sheets.ts'
 import type { StyleRule } from '../styles/style-sheets.ts'
 

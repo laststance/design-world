@@ -8,7 +8,7 @@ import { mayHold } from '../tests/guards/code/text-words.ts'
 import { shownFiles, shownIn } from './shown-words.ts'
 
 /**
- * What a specimen may show of the world's products. `PRODUCT_GOAL.md` bars every real product name from the site: a
+ * What a specimen may show of the world's products. No real product name stands on the site: a
  * specimen is made for it, and its words name no real operating system, device, browser, store, company, service, font
  * or brand. A reader meets those words as text, so this test reads what a reader sees or hears of a specimen (the text
  * of an `.html` specimen, the strings and the text between tags of a `.ts` or `.tsx` one with its data files and
@@ -450,7 +450,7 @@ interface AllowedWords {
 /**
  * The words that hold a name of the list and are no real name: an ordinary word at the start of a sentence, which the
  * capitals cannot tell from the product, the credit that a name of a variant's idea owes, or the source of a name that
- * an exhibition shows beside it (a name is a word that a source holds: `PRODUCT_GOAL.md`). Each is a decision of its own
+ * an exhibition shows beside it (a name is a word that a source holds). Each is a decision of its own
  * and carries its reason.
  */
 const ALLOWED_WORDS: readonly AllowedWords[] = [

@@ -48,8 +48,6 @@ const ROOT_DOCUMENTS = [
   'CONTRIBUTING.md',
   'DESIGN.md',
   'ERRORS.md',
-  'PRODUCT_GOAL.md',
-  'PR_CYCLE.md',
   'README.md',
 ]
 
@@ -62,7 +60,7 @@ const SPECIMEN_ROUTE_FOLDER = 'pages/_specimens'
 
 /**
  * Lists the paths a build's style sheets must not read for classes, beside what Blume has them read (the whole
- * project): the tests, the scripts, every test file, the documents at the root, the
+ * project): the tests, the scripts, every test file, the documents at the root and in `docs/`, the
  * inventory of names, the hashes of NameThatUI's and vocab.design's runs of words (whose names, such as Sticky and
  * Card, would write rules), the version files of the reviews and the agents' folder `.claude/`, whose skills git tracks.
  * When a build mounts no variants (`hasVariants: false`), it also leaves out `pages/_specimens` by its folder path so
@@ -81,7 +79,7 @@ const SPECIMEN_ROUTE_FOLDER = 'pages/_specimens'
  * @example
  * ```ts
  * sourcesLeftOutOfStyles('/project')
- * // => ['/project/tests', '/project/scripts', '/project/**\/*.test.{ts,tsx}', '/project/CHANGELOG.md', …]
+ * // => ['/project/tests', '/project/scripts', '/project/docs', '/project/**\/*.test.{ts,tsx}', '/project/CHANGELOG.md', …]
  * ```
  */
 export function sourcesLeftOutOfStyles(
@@ -92,6 +90,7 @@ export function sourcesLeftOutOfStyles(
   const paths = [
     join(projectRoot, 'tests'),
     join(projectRoot, 'scripts'),
+    join(projectRoot, 'docs'),
     join(projectRoot, '**', '*.test.{ts,tsx}'),
     ...ROOT_DOCUMENTS.map((document) => join(projectRoot, document)),
     join(projectRoot, INVENTORY_FILE),

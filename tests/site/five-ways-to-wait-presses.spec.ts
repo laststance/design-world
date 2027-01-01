@@ -27,7 +27,7 @@ const WIDTHS = [342, 390, 768, 1280] as const
  *
  * The page's arrival, whose blocks rise 28px over its first second, ends before a press is aimed (#715). The output that
  * says the length is the piece's answer to its range: a press before the piece answers changes nothing (an
- * `astro-island` without `ssr` says only that React has the work, `CLAUDE.md`, "Testing"; #710). The range is brought
+ * `astro-island` without `ssr` says only that React has the work, `docs/end-to-end-tests.md`; #710). The range is brought
  * into the window at once before it is set: Playwright's `fill` scrolls a field into view under the page's own
  * `scroll-behavior: smooth`, and on Linux that smooth scroll went on 15 to 108px past the instant scroll that aimed the
  * first press at 342px, so the press met the card under its Start (a job of 30 runs: 8 presses on the card,
@@ -263,7 +263,7 @@ declare global {
 
 /**
  * Starts a record, in the page, of every state the piece's markup goes through: at each change (a `MutationObserver`,
- * which no stalled frame skips, `CLAUDE.md`, "Testing") it reads each card's height and phase and the top of each control
+ * which no stalled frame skips, `docs/end-to-end-tests.md`) it reads each card's height and phase and the top of each control
  * in the document, so that a scroll of the window changes nothing that it reads.
  *
  * @param piece - The piece.

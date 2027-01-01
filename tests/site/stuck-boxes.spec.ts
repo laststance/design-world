@@ -549,7 +549,7 @@ for (const address of COLUMN_PAGES) {
     // on the column's link until the press (#1065: the column hid the focused link as the page reached its end, so the
     // focus had fallen to the body before the press); fails_when=the focus is on the body before the press, or the press
     // lands on anything but the footer's link; no_claim=where the focus goes under the press, the browser's own: Chromium
-    // and Firefox give it to the link, WebKit to no link (CLAUDE.md, "WebKit on a Mac")
+    // and Firefox give it to the link, WebKit to no link (docs/end-to-end-tests.md, "WebKit on a Mac and on Linux")
     test(
       `a press on a footer link at the page’s end lands on the link, the focus kept on the column’s link until it: ${address} at ${String(width)}x${String(height)} (#1065)`,
       { tag: '@desktop' },

@@ -19,7 +19,7 @@ test('the README opens with the purpose, the name of a design or a UI part one h
     /^\*\*Design World is where you find the name of a design or a UI part that you have seen and cannot name\.\*\*/u,
   )
   expect(openingOnOneLine).toContain(
-    'ask: **what does this do for a person who is looking for a name?**',
+    '**what does this do for a person who is looking for a name?**',
   )
   expect(openingOnOneLine).not.toContain(
     'for developers who build UI with a coding agent',

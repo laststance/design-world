@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs'
 
 import { expect, test } from 'vitest'
 
-import { projectFiles } from '../code/git-files.ts'
 import { filesNotInEnglishFirst } from '../../../lib/english-first-scan.ts'
 import { findingsWithoutCoverage } from '../../../lib/findings-without-coverage.ts'
+import { projectFiles } from '../code/git-files.ts'
 
 /** The module of the scan, which the test of every page and variant file runs in a worker thread. */
 const SCAN = new URL('../../../lib/english-first-scan.ts', import.meta.url)

@@ -19,7 +19,7 @@ import { BRITISH_OF } from './writing-rules.ts'
  */
 export const NAMETHATUI_RUNS_FILE = 'lib/namethatui-runs.json'
 
-/** NameThatUI's index of its names (`PRODUCT_GOAL.md`, "載せるもの 1"), which links the page of each one. */
+/** NameThatUI's index of its names, which links the page of each one. */
 export const NAMETHATUI_INDEX = 'https://namethatui.com/llms.txt'
 
 /**

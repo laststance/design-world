@@ -32,7 +32,7 @@ interface SessionRoot {
 }
 
 /**
- * The sessions of the owner's tried ideas, as `PRODUCT_GOAL.md` ("載せるもの 2", "試した案") lists them: four sessions
+ * The sessions of the owner's tried ideas: four sessions
  * of Product Inspiration, and the trial folders of four projects with the sessions archived inside two of them. The
  * archive of one project keeps the ideas that two of its sessions put aside, side by side: the ideas of the earlier
  * session stand beside that session's own folder, and the one idea of the later session beside them.

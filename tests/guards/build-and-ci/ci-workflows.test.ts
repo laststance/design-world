@@ -14,13 +14,14 @@ import ts from 'typescript'
 import { expect, test, vi } from 'vitest'
 import { parse } from 'yaml'
 
-import { runFallow } from './fallow-run.ts'
 import { assertStaticBuild } from '../../../lib/host-headers.ts'
 import playwrightConfig, {
   CHROMIUM_ONLY_SPECS,
 } from '../../../playwright.config.ts'
 import walkConfig from '../../../playwright.walk.config.ts'
 import vitestConfig from '../../../vitest.config.ts'
+
+import { runFallow } from './fallow-run.ts'
 
 /** One step of a job, as the workflow file holds it. */
 interface Step {
@@ -192,7 +193,7 @@ function checkNamesOf(jobId: string, job: Job): string[] {
  * Lists the checks that a document's table of the branch rule names: the first cell of each row, in backticks.
  *
  * @param document - The document's text.
- * @param heading - The heading line that opens the part of the document with the table, such as `## 6. Merge`.
+ * @param heading - The heading line that opens the part of the document with the table, such as `## The branch rule of main`.
  * @returns The names of the checks, in the table's order.
  */
 function requiredChecksIn(document: string, heading: string): string[] {
@@ -1300,41 +1301,26 @@ test("runs no workflow on a push to main: a commit reaches main only as the head
   ])
 })
 
-test('lists the same checks for the branch rule of main in PR_CYCLE.md and README.md, each the name of exactly one job of the workflows a pull request runs, so that no required check waits for ever for a job that was renamed and none means two jobs', () => {
+test('lists the checks of the branch rule of main in README.md, each the name of exactly one job of the workflows a pull request runs, so that no required check waits for ever for a job that was renamed and none means two jobs', () => {
   // Arrange
-  const cycle = readFileSync('PR_CYCLE.md', 'utf8')
   const readme = readFileSync('README.md', 'utf8')
   const workflowsOfAPullRequest = readdirSync('.github/workflows')
     .map(readWorkflow)
     .filter(runsOnPullRequestsToMain)
 
   // Act
-  const inTheCycle = requiredChecksIn(cycle, '## 6. Merge')
   const inTheReadme = requiredChecksIn(readme, '## The branch rule of main')
   const checksOfAPullRequest = workflowsOfAPullRequest.flatMap((workflow) =>
     Object.entries(workflow.jobs).flatMap(([jobId, job]) =>
       checkNamesOf(jobId, job),
     ),
   )
-  const jobsEachNameNames = inTheCycle.map((name) => [
+  const jobsEachNameNames = inTheReadme.map((name) => [
     name,
     checksOfAPullRequest.filter((check) => check === name).length,
   ])
 
   // Assert
-  expect(inTheCycle).toEqual([
-    'Build',
-    'Search proof',
-    'TypeCheck',
-    'Lint',
-    'Format',
-    'Unit tests',
-    'Fallow dupes',
-    'Fallow dead-code',
-    'Fallow architecture',
-    'Walk (1/2)',
-    'Walk (2/2)',
-  ])
   expect(inTheReadme).toEqual([
     'Build',
     'Search proof',
@@ -1366,7 +1352,10 @@ test('lists the same checks for the branch rule of main in PR_CYCLE.md and READM
 test('leaves no job of a pull request outside the branch rule of main: each is a required check, a job that a required check needs and fails without, or a report-only job, and no required check is a job that its own condition could skip, which GitHub would count as green', () => {
   // Arrange
   const required = new Set(
-    requiredChecksIn(readFileSync('PR_CYCLE.md', 'utf8'), '## 6. Merge'),
+    requiredChecksIn(
+      readFileSync('README.md', 'utf8'),
+      '## The branch rule of main',
+    ),
   )
   const workflowsOfAPullRequest = readdirSync('.github/workflows')
     .map((file) => ({ file, workflow: readWorkflow(file) }))
@@ -1445,7 +1434,10 @@ test('leaves no job of a pull request outside the branch rule of main: each is a
 test('runs every workflow that holds a required check of main on the merge groups of the merge queue as well as on pull requests, and lets no job a required check stands on tell a merge group from a pull request, so that the group of a queued pull request reports every required check and none waits for ever (#625)', () => {
   // Arrange
   const required = new Set(
-    requiredChecksIn(readFileSync('PR_CYCLE.md', 'utf8'), '## 6. Merge'),
+    requiredChecksIn(
+      readFileSync('README.md', 'utf8'),
+      '## The branch rule of main',
+    ),
   )
   const workflowsOfAPullRequest = readdirSync('.github/workflows')
     .map((file) => ({ file, workflow: readWorkflow(file) }))

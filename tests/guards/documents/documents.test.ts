@@ -44,11 +44,10 @@ test('has the README give the commands to install, run and build the site, the v
   )
 })
 
-test('has README and CLAUDE.md name the address of a preview run by hand (http://localhost:4321) and say that only the test suite adds --host 127.0.0.1 and its own port, which is the port the suite uses', () => {
+test('has README name the address of a preview run by hand (http://localhost:4321) and say that only the test suite adds --host 127.0.0.1 and its own port, which is the port the suite uses', () => {
   // Arrange
   const readme = readFileSync('README.md', 'utf8')
   const readmeOnOneLine = readOnOneLine('README.md')
-  const claudeOnOneLine = readOnOneLine('CLAUDE.md')
   const manifest: { scripts: Record<string, string> } = JSON.parse(
     readFileSync('package.json', 'utf8'),
   )
@@ -68,28 +67,24 @@ test('has README and CLAUDE.md name the address of a preview run by hand (http:/
   expect(readmeOnOneLine).toContain(
     'Only the test suite adds `--host 127.0.0.1` and a port of its own to it (8821).',
   )
-  expect(claudeOnOneLine).toContain(
-    'run by hand, it serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`',
-  )
-  expect(claudeOnOneLine).toContain(
-    'the suite adds `--host 127.0.0.1 --port 8821` to `pnpm preview`',
+  expect(readmeOnOneLine).toContain(
+    'Run by hand, `pnpm preview` serves at `http://localhost:4321`, which answers on `localhost` and not on `127.0.0.1`.',
   )
   // The script carries no host and no port, so that a run by hand takes the default address
   expect(manifest.scripts.preview).toBe('blume preview')
   expect(suiteCommands).toEqual(['pnpm preview --host 127.0.0.1 --port 8821'])
 })
 
-test("has CLAUDE.md say that Blume globs the whole project root on every build, reference/ included, and that the patch of Blume in scripts/patches/ keeps reference/ out, as pnpm-workspace.yaml's patchedDependencies has it", () => {
+test("has docs/blume-patches.md say that Blume globs the whole project root on every build, reference/ included, and that the patch of Blume in scripts/patches/ keeps reference/ out, as pnpm-workspace.yaml's patchedDependencies has it", () => {
   // Arrange
-  const claudeItems = readFileSync('CLAUDE.md', 'utf8').split('\n- ')
+  const sections = readFileSync('docs/blume-patches.md', 'utf8').split('\n## ')
   const workspace: { patchedDependencies: Record<string, string> } = parse(
     readFileSync('pnpm-workspace.yaml', 'utf8'),
   )
 
   // Act
   const globItem = (
-    claudeItems.find((item) => item.includes('Blume globs the project root')) ??
-    ''
+    sections.find((part) => part.includes('Blume globs the project root')) ?? ''
   ).replace(/\s+/gu, ' ')
   const patchPath = workspace.patchedDependencies['blume@2.3.2']
 

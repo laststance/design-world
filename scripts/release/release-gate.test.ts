@@ -669,13 +669,13 @@ test('ends what the gate prints with the line that it cannot see pnpm verify, wh
   expect(passing).toBe(
     [
       'Every fix is a merged pull request, every workflow of main is green and no issue is open.',
-      "The gate cannot see pnpm verify (PRODUCT_GOAL.md, Proof): run it whole on main's head, the commit to be tagged, once the version's record has merged, see it exit 0 and keep its log.",
+      "The gate cannot see pnpm verify: run it whole on main's head, the commit to be tagged, once the version's record has merged, see it exit 0 and keep its log.",
     ].join('\n'),
   )
   expect(failing).toBe(
     [
       'The workflow Walk (walk.yml) has no run on main.',
-      "The gate cannot see pnpm verify (PRODUCT_GOAL.md, Proof): run it whole on main's head, the commit to be tagged, once the version's record has merged, see it exit 0 and keep its log.",
+      "The gate cannot see pnpm verify: run it whole on main's head, the commit to be tagged, once the version's record has merged, see it exit 0 and keep its log.",
     ].join('\n'),
   )
 })
@@ -1015,7 +1015,7 @@ test("fails a version's round when another file than the version's record stands
 
   // Assert
   expect(problems).toEqual([
-    "The round of reviews/v1.json stands on aaaaaaa and main's head is bbbbbbb, with files beyond the version's record between them (specimens/toast/States.tsx): look again at the pages they changed, on main's head (PR_CYCLE.md, step 8).",
+    "The round of reviews/v1.json stands on aaaaaaa and main's head is bbbbbbb, with files beyond the version's record between them (specimens/toast/States.tsx): look again at the pages they changed, on main's head.",
     'Page QA\'s newest run stands on ddddddd and main\'s head is bbbbbbb, which does not follow it (GitHub says "diverged").',
   ])
 })

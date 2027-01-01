@@ -7,7 +7,7 @@
       "astro-components.d.ts",
       "components.ts",
       "CONTRIBUTING.md",
-      "PR_CYCLE.md",
+      "docs",
       "vercel.json",
       "api",
       "features",

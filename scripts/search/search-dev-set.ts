@@ -1,6 +1,6 @@
 /**
  * Asks the site's search box the questions of the development set and prints how often the right entry stands in the
- * first three results (the goal of `PRODUCT_GOAL.md` is 95 %), for all questions, for each language and for each area,
+ * first three results (the goal is 95 %), for all questions, for each language and for each area,
  * and each miss.
  *
  * Run it with `pnpm search:dev` after `pnpm build`: it reads the `dist/blume-search.json` that build writes ({@link readBuiltSearch}, which `pnpm search:proof` calls too), builds the
@@ -34,7 +34,7 @@
  * split as round 8 split them: an entry whose `sha256("round8:<entry id>")` starts with an even byte sends its
  * questions to half A (read and tuned on), an odd one to half B (only scored). It prints counts alone, for each half
  * and each language, so that a change of the ranking is judged by round 8's bar: B up by 9 or more and no language of
- * B lower (`CLAUDE.md`, search round 8). With `--words` the words alone rank.
+ * B lower (`docs/search-ranking.md`, round 8). With `--words` the words alone rank.
  *
  * `pnpm search:dev --prefixes` types the first letters of each entry title's first word (of four letters or more: its
  * first five letters, or all but its last), the way a reader types a name on the way to it, and counts how often the

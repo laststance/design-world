@@ -9,7 +9,7 @@ import { ENTRY_ID, VARIANT_ID } from './schemas.ts'
 
 /**
  * The file the ledger of destinations is kept in, from the project's root. It records where each file and each
- * session of the owner's tried ideas went (`PRODUCT_GOAL.md`, "載せるもの 2"): a variant, a check sentence of an entry,
+ * session of the owner's tried ideas went: a variant, a check sentence of an entry,
  * or "not brought in" with a reason. It holds hashes, ids and numbers only, never a path, a file name or a sentence of
  * the owner's. {@link readSourceLedger} is the one reader of it.
  */
@@ -433,7 +433,7 @@ function sessionWalkProblems(
  * design or a session with no row, and a row that matches no file.
  *
  * `pnpm sources:ledger` calls it with the walk of this machine; CI cannot, since the folders are not there. The found
- * designs (`PRODUCT_GOAL.md`, "載せるもの 2", "見つけた design") are files with no session: each has a row of its own,
+ * designs are files with no session: each has a row of its own,
  * by hash, and a capture with no row is named by the first characters of its hash.
  *
  * @param walked - The sessions the walk found.

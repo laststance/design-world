@@ -11,7 +11,7 @@ import { RANKINGS, type Ranking } from './search-ranking.ts'
 
 /**
  * The file the search proof's questions are kept in, from the project's root. It is data, written by hand and read by
- * {@link readQuestions} alone (`PRODUCT_GOAL.md`, "Proof"): what a person who has seen a thing but does not know its
+ * {@link readQuestions} alone: what a person who has seen a thing but does not know its
  * name would type into the site's search.
  */
 const QUESTIONS_FILE = 'lib/search-questions.json'
@@ -185,8 +185,7 @@ export function splitByLiveness(
 }
 
 /**
- * Says how many questions the proof needs: one for every three entries on the site, rounded up (`PRODUCT_GOAL.md`,
- * "Proof").
+ * Says how many questions the proof needs: one for every three entries on the site, rounded up.
  *
  * @param liveEntries - How many entries are on the site.
  * @returns The least number of active questions.
@@ -373,7 +372,7 @@ export function textsNotToCopy(
  */
 export const PROOF_FILE = 'lib/search-results.json'
 
-/** How far up the search's list the right entry must stand to count as found: the first three (`PRODUCT_GOAL.md`). */
+/** How far up the search's list the right entry must stand to count as found: the first three. */
 const TOP_RANKS = 3
 
 /** The share of the active questions whose entry must be among the first {@link TOP_RANKS}: 95 in 100. */

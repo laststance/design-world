@@ -506,8 +506,7 @@ export function formatSourceLinkReport(
 }
 
 /**
- * How many sources under Read a live entry must have that a run of the link check read: two, as `PRODUCT_GOAL.md` asks
- * of every entry (two or more sources that pass the CI link check). A source that a bot wall kept from the runner is
+ * How many sources under Read a live entry must have that a run of the link check read: two, as every entry needs two or more sources that pass the CI link check. A source that a bot wall kept from the runner is
  * not read, so the run cannot vouch for it (#822: ten entries stood on one source the run could read and one on
  * NameThatUI, whose every page Cloudflare challenges on GitHub's runner).
  */

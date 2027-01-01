@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 
 import { readCustomProperty } from '../../../lib/custom-property.ts'
+
 import { ownStyleRules } from './style-sheets.ts'
 
 /** A length written out: a number with a unit of length, where a token of the theme's scale belongs. */

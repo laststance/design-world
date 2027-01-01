@@ -23,7 +23,7 @@ interface CodeRabbitConfiguration {
   }
 }
 
-test('the CodeRabbit bot starts no review when a pull request opens, since the CodeRabbit CLI reviews the branch before it opens (PR_CYCLE.md, step 4): automatic reviews are off, and no label and no description keyword starts one', () => {
+test('the CodeRabbit bot starts no review when a pull request opens, since the CodeRabbit CLI reviews a branch when a person runs it: automatic reviews are off, and no label and no description keyword starts one', () => {
   // Arrange
   const configuration: CodeRabbitConfiguration = parse(
     readFileSync('.coderabbit.yaml', 'utf8'),

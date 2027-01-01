@@ -5,12 +5,12 @@ import { z } from 'zod'
 
 /**
  * The folder of the version files, from the project's root: `reviews/v<N>.json`, one for each version, written at
- * the version's release (`PR_CYCLE.md`, step 8). The folder holds nothing but those files, and a build leaves it out
+ * the version's release. The folder holds nothing but those files, and a build leaves it out
  * of Tailwind's sources (the list in `specimens/specimen-styles.ts`): the findings' words (`grid`, `container`) would write rules.
  */
 export const REVIEWS_FOLDER = 'reviews'
 
-/** The four reviews of `PRODUCT_GOAL.md`, in the order its goal names them. */
+/** The four reviews of a version, in the order its file counts them. */
 const REVIEW_NAMES = [
   'design-review',
   'visual-lint',
@@ -163,7 +163,7 @@ function checkIds(
 /**
  * A version file: the round's date and commit, the pages its four reviews each opened, the four counts, and every
  * finding of the version. `pages` came in after version 1's first round, whose file has none: `pnpm qa:release <N>`
- * fails on a version that lists none, or lacks a page of its round (`PR_CYCLE.md`, step 8).
+ * fails on a version that lists none, or lacks a page of its round.
  */
 const VERSION_RECORD = z
   .strictObject({
