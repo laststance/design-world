@@ -171,9 +171,9 @@ content/**/*.mdx + variants/**/*.json
 - `pnpm test:unit` runs Vitest. A test stands beside its code, and a test that reads the whole project in
   `tests/guards/`. No unit test may take over 2 s in CI. A scan parses only the files whose text can hold what it looks
   for (`mayHold`), and one that is still slow runs in a worker thread (`lib/findings-without-coverage.ts`).
-- `pnpm test:e2e` runs Playwright on five projects: Chrome, Firefox, Safari, an iPhone and an iPad. No workflow runs it:
-  run the specs that a change touches on your machine, in every project they belong to. Read `docs/end-to-end-tests.md`
-  before you write one.
+- `pnpm test:e2e` runs Playwright on five projects, one after another, each with its own report: Chrome, Firefox,
+  Safari, an iPhone and an iPad. No workflow runs it: run the specs that a change touches on your machine, in every
+  project they belong to. Read `docs/end-to-end-tests.md` before you write one.
 - `pnpm walk` follows seeded moves of a reader in three engines. CI runs it on every pull request.
 - `pnpm verify` runs every check in order.
 - Ports: 8821 the suite, 8823 the recording, 8824 the walker, 8825 Page QA, 8830 to 8899 the skill `verify`.

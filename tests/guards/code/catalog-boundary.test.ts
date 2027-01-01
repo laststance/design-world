@@ -455,6 +455,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'scripts/qa/pull-request-qa.ts',
     // The result file of a run of Page QA
     'scripts/qa/qa-pages.ts',
+    // The folder of the end-to-end suite's reports, which it empties before a whole run; no content of the site
+    'scripts/qa/run-e2e.ts',
     // The development questions it takes the near-repeats of the search proof out of (pnpm search:dev:prune)
     'scripts/search/prune-near-repeats.ts',
     // The search index a build writes (dist/blume-search.json) and the development questions (lib/search-dev-questions.json), neither of them content

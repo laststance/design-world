@@ -85,7 +85,7 @@ export default defineConfig({
   testDir: './tests/site',
   outputDir: './test-results',
   forbidOnly: true,
-  // Every test of a file runs on a worker of its own, so that the five projects share the machine's cores
+  // Every test of a file runs on a worker of its own, so that a project takes all the cores it is given
   fullyParallel: true,
   // On a developer's machine three quarters of the cores take a worker: 12 on the release Mac, an M4 Max of 12
   // performance cores and 4 efficiency cores. Every core was the setting while the suite was Chromium's speed alone (the
