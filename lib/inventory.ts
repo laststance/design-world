@@ -9,7 +9,7 @@ import type { AreaId } from './schemas.ts'
 /**
  * The file the inventory is kept in, from the project's root. It is the one list of the world's interface names the
  * site collects entries from (`PRODUCT_GOAL.md`, "載せるもの 3"): data, written from the sources' own indexes by
- * `scripts/build-inventory.py` (`python3 -I scripts/build-inventory.py`), which is not part of the site, and read by
+ * `scripts/sources/build-inventory.py` (`python3 -I scripts/sources/build-inventory.py`), which is not part of the site, and read by
  * {@link readInventory} alone.
  */
 export const INVENTORY_FILE = 'lib/inventory.json'

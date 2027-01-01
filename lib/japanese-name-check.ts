@@ -340,7 +340,7 @@ function verdictOfDocument(
  * the section the address's fragment names, on a page that is no redirect and no list of meanings (#513). A name that
  * stands only in a menu, a footnote or the data of a script is no name the page gives the thing.
  *
- * `scripts/check-japanese-names.ts` (`pnpm names:check`) calls it for every `namesJa` of the catalog with the page at
+ * `scripts/sources/check-japanese-names.ts` (`pnpm names:check`) calls it for every `namesJa` of the catalog with the page at
  * its address.
  *
  * @param item - The name and its address.

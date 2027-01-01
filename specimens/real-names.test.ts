@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { decodeHTML } from 'entities'
 import { expect, test } from 'vitest'
 
-import { mayHold } from '../text-words.ts'
+import { mayHold } from '../tests/guards/code/text-words.ts'
 
 import { shownFiles, shownIn } from './shown-words.ts'
 

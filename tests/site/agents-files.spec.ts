@@ -307,7 +307,7 @@ function headNamesOf(html: string): Record<keyof typeof HEAD_NAMES, string> {
 // protects=every page of the site has a social card of its own that its head names, with its own address (#535: the 17
 // pages of pages/, the decisions, the exhibitions, the systems, the Variants index and A to Z, named neither); fails_when=a
 // page of the sitemap names no card, a card the build does not hold, or no address of its own; no_claim=the words on the
-// cards, which scripts/blume-patch.test.ts holds
+// cards, which scripts/patches/blume-patch.test.ts holds
 test('with a base address every page of the sitemap names a large card of its own, which the build holds, and its own address as canonical and for link previews', () => {
   // Arrange
   const sitemap = readFileSync(`${HOSTED_SAMPLE_OUTPUT}sitemap.xml`, 'utf8')

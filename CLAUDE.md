@@ -67,7 +67,7 @@ What the agents take from it:
   scanner skip what `.gitignore` lists. On every build Blume globs the project root for `*.tsx`, `*.jsx`, `*.md` and
   `*.mdx` (to detect React and math) and no setting of its own excludes a folder: `scripts/patches/` patches it to leave
   `reference/` out (`patchedDependencies` in `pnpm-workspace.yaml`). An upgrade of Blume needs the patch made anew;
-  `scripts/blume-patch.test.ts` fails without it.
+  `scripts/patches/blume-patch.test.ts` fails without it.
 - The same patch holds a second change, to Blume's search (`src/search/orama-index.ts`): Japanese keywords were not
   indexed at all, the little words of a question ranked pages by their first letters, Orama scored an entry's keyword
   list by its last keyword alone (an entry whose last keyword was a little word outranked the rest for every word of
@@ -84,7 +84,7 @@ What the agents take from it:
   keyword of the vocabulary is written as the question holds it. Four rules came in round 3 (2026-12-06). The share
   of the question's weight a page holds counts squared (`COVERAGE_POWER`): a page that holds most of what a question
   says outranks one that holds half of it many times. An American spelling folds to the British one
-  (`foldSpelling`, the pairs of `lib/writing-rules.ts`, which `scripts/blume-search-patch.test.ts` holds together), on
+  (`foldSpelling`, the pairs of `lib/writing-rules.ts`, which `scripts/patches/blume-search-patch.test.ts` holds together), on
   the index and on the query, so a question in either spelling finds the other. A lone little word still being typed
   ("an", "for") matches by its first letters (`isDroppedLittleWord`), while a sentence of little words, or a little
   word with a space after it, finds nothing; the dialog's marks read the same rule and mark no little word of a text.
@@ -124,7 +124,7 @@ What the agents take from it:
   build took 712 ms and takes 448 ms (the real index 838 ms and 545 ms; the first build of a fresh process 640 ms and
   520 ms), and most of what is left is Orama's own insertion (about four fifths). The reader's browser pays that build
   when the dialog first opens, and it grows with each entry. An upgrade of Blume needs it made anew;
-  `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+  `lib/blume-search.test.ts` and `scripts/patches/blume-search-patch.test.ts` fail without it.
 - Round 7 (2026-12-06, issues #204 and #304) adds a meaning layer beside the words: a static table of word vectors
   (`minishlab/potion-multilingual-128M`, Model2Vec, MIT, distilled from BAAI/bge-m3, MIT; its notices, with the corpus its card names
   (allenai/c4, ODC-BY), are served at `/search-meaning-licence.txt` and linked as a row of `/licence`), cut to the 12,641 pieces that the catalog's text uses, in int8 (`features/search-meaning/data/`,
@@ -168,7 +168,7 @@ What the agents take from it:
   phrases' own vectors (19,800 rows, about 7 questions, 5 MB); the table's whole 500,353 pieces (1664 against 1665) and
   float in place of int8 (the same, within one question); lower-casing the text before the tokenizer (1675 against 1677);
   the entries that no word found (above). An upgrade of Blume needs the layer made anew; `lib/search-meaning.test.ts`,
-  `lib/blume-search.test.ts`, `scripts/blume-search-patch.test.ts` and `tests/site/search-meaning.spec.ts` fail without it.
+  `lib/blume-search.test.ts`, `scripts/patches/blume-search-patch.test.ts` and `tests/site/search-meaning.spec.ts` fail without it.
 - Round 8 (2026-12-06, issue #361) kept nothing, and says why. The read questions (1,774 once the proof's near repeats
   were pruned) were split once by `sha256("round8:<entry id>")`: a first byte that is even sends the entry's questions to
   a half that is read and tuned on (A, 857), an odd one to a half that is only scored (B, 917). Round 7 gives A 788 and B
@@ -356,7 +356,7 @@ What the agents take from it:
     edit away, before "modal", two. "progres bar" finds pages (Progress bar sixth), so it gets none. (#808 changed the
     order of the offer, not the ranking: all eleven get their name, "modle" gets "modal"; below.)
   - The proof, asked once: 173 of 180 (English 86, Japanese 87), every rank as `main` had it. An upgrade of Blume needs
-    the suggestion made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+    the suggestion made anew; `lib/blume-search.test.ts` and `scripts/patches/blume-search-patch.test.ts` fail without it.
 - Round 16 (2026-12-12, issues #828 and #827) put the design systems' names into the search. An entry's Markdown copy,
   the text the search indexes, lists "In design systems" as the page does (each system's name of the thing, linked to
   its page) and, for an entry read in every system, "no equivalent" for each system without the thing (`entryMarkdown`).
@@ -380,7 +380,7 @@ What the agents take from it:
   851, English 390, Japanese 408; B 846 of 918, English 421, Japanese 425); the proof 173 of 180 with every rank as
   `main` had it, the names 26 of 26, the pages 0 of 37 lowered, the prefixes 281 and 3, the held set 477 of 498. The
   search file stayed byte for byte (2,656,743 bytes, 854,038 gzipped); the dialog's client grew by 199 bytes (26
-  gzipped). An upgrade of Blume needs it made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts`
+  gzipped). An upgrade of Blume needs it made anew; `lib/blume-search.test.ts` and `scripts/patches/blume-search-patch.test.ts`
   fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
@@ -391,7 +391,7 @@ What the agents take from it:
   key hints; the plain text of a page (`dist/cli/chunk-zfx9pmyc.js`) ends each block with a line break, which the
   preview shows. The site fills the slots in `components/SiteHeader.astro` (`SearchClose.astro`,
   `SearchMissPanel.astro`) and draws the dialog in `components/search-dialog.css` (`DESIGN.md`, "Search"). An upgrade
-  of Blume needs the additions made anew; `scripts/blume-search-patch.test.ts`, `lib/blume-search.test.ts`,
+  of Blume needs the additions made anew; `scripts/patches/blume-search-patch.test.ts`, `lib/blume-search.test.ts`,
   `blume-internals.test.ts` and `tests/site/search-dialog.spec.ts` fail without them. A new list of links in the dialog
   asks `isLive`, as every list does. Since #485, #536 and #639 (2026-12-11) the dialog also reads from the `miss` slot
   (`SearchMissPanel.astro`, since `SiteHeader.astro` gives no other) a failure part with "Try again", the "Did you mean"
@@ -425,12 +425,12 @@ What the agents take from it:
   upgrade of Astro needs that patch made anew; `tests/walk/moves.spec.ts` fails without it. Astro's React renderer:
   React reports a root that a page swap unmounts while it still hydrates as error #424, and the patch has nothing
   reported for such a root. An upgrade of `@astrojs/react` needs that patch made anew;
-  `scripts/react-renderer-patch.test.ts` and `tests/walk/moves.spec.ts` fail without it.
+  `scripts/patches/react-renderer-patch.test.ts` and `tests/walk/moves.spec.ts` fail without it.
 - The same Blume patch holds a fifth change, to the page tree (`src/components/layout/NavTree.astro`): in the `group`
   display Blume put a link to the group's own page inside the group's `<summary>`, a control inside a control and two
   stops of the keyboard for one row on every page. The patch keeps the summary link-free and shows the group's own page
   as the first row inside the group, "Overview". An upgrade of Blume needs it made anew;
-  `scripts/blume-page-tree-patch.test.ts` and `tests/site/page-tree.spec.ts` fail without it.
+  `scripts/patches/blume-page-tree-patch.test.ts` and `tests/site/page-tree.spec.ts` fail without it.
 - The same Blume patch holds a sixth change, to the social cards (`DESIGN.md`, "Social cards"). `truncate` of
   `src/og/card.ts` cuts a card's sentence at the last whole word, where Blume cut inside a word (#427). Blume keeps the
   cards in `node_modules/.cache/blume/og`, which Vercel restores between builds, under a key that held Blume's version
@@ -438,7 +438,7 @@ What the agents take from it:
   (`dist/cli/chunk-yt2pprya.js`, used by the build in `dist/cli/chunk-tpfvcprg.js`), Blume's version and a digest of
   every file of `src/` (the card's code in `src/og/` and what it imports), so that a patch of how a card is drawn draws
   every card again; a patch of another file of `src/` does too, which costs a build a few seconds. An upgrade of Blume
-  needs it made anew; `scripts/blume-patch.test.ts` and `social-cards.test.ts` fail without it.
+  needs it made anew; `scripts/patches/blume-patch.test.ts` and `social-cards.test.ts` fail without it.
 - The same Blume patch holds a seventh change, to Blume's `:hover` rules: each stands inside `@media (hover: hover)`, so
   that a tap on a touch screen leaves nothing lit, as `DESIGN.md` ("Feedback: hover, press and focus") holds the site's
   own rules. It wraps the theme's rules (`src/theme/entry.ts` and its copy in
@@ -446,7 +446,7 @@ What the agents take from it:
   lines), the twoslash styles (`guardHoverRules` in `src/theme/twoslash.ts` and in the same chunk), the tooltip
   (`src/components/content/Tooltip.astro`), the page actions' menu (`src/components/layout/PageActions.astro`), the
   narration player (`src/components/layout/NarrationPlayer.astro`) and the assistant's links
-  (`src/components/islands/assistant.tsx`). An upgrade of Blume needs it made anew; `scripts/blume-patch.test.ts` fails
+  (`src/components/islands/assistant.tsx`). An upgrade of Blume needs it made anew; `scripts/patches/blume-patch.test.ts` fails
   without it.
 - The same Blume patch holds an eighth change, an option of its own: `agents.omitFrontmatter` names the front matter
   keys that the agent-facing Markdown leaves out (the `.md` mirror, so "Copy page", the JSON API's `markdown` and the
@@ -454,13 +454,13 @@ What the agents take from it:
   `describedAs` and `describedAsJa` (#539): 7 to 11 KB of an entry's copy that only the search reads, and the search
   index reads them from the pages themselves. It stands in `src/ai/markdown.ts`, `src/core/schema.ts`,
   `src/core/config-input.ts`, their copies in `dist/cli/chunk-9cegneh7.js` and `dist/types/`. An upgrade of Blume needs
-  it made anew; `scripts/blume-patch.test.ts` and `tests/site/agents.spec.ts` fail without it.
+  it made anew; `scripts/patches/blume-patch.test.ts` and `tests/site/agents.spec.ts` fail without it.
 - The same Blume patch holds a ninth change, to the page's lede (`src/astro/templates.ts` and its copy in
   `dist/cli/chunk-2bdj8dre.js`): each run of a page's `description` between two spaces that holds a word joined by
   hyphens stands in a `<span class="whole-word">`, which `features/entry/entry-page.css` draws as a box that moves to
   the next line whole on an entry page (`WHOLE_WORD` of `lib/code-spans.ts` is the same pattern), so that a phone never
   breaks a CSS name of a definition at its hyphen (#1103). An upgrade of Blume needs it made anew;
-  `scripts/blume-patch.test.ts` and `tests/site/frame-fit.spec.ts` fail without it.
+  `scripts/patches/blume-patch.test.ts` and `tests/site/frame-fit.spec.ts` fail without it.
 - The MCP server (#474) is a Vercel Function beside the static build, at `/api/mcp` (`api/mcp.ts`), with four read-only
   tools: `search` (the search dialog's own ranking, `searchOf` of `lib/blume-search.ts`), `list_pages`, `get_page` and
   `get_variant` (`features/agents/mcp-server.ts`). It reads the deployment's own files (`/api/docs/pages.json`, the
@@ -609,7 +609,7 @@ What the agents take from it:
     the prerendered routes `/search-meaning.bin.gz` and `/search-meaning-ja.bin.gz`, entry points of `.fallowrc.json`),
     the model's licence (`data/LICENSE-MODEL.txt`), the tokenizer's proof against the model's own and the budget of the
     file (`tokenizer.test.ts`, `meaning-budget.test.ts`). The maker's modules are in `lib/search-meaning-*.ts`
-    (`lib/search-meaning.ts` is the one file that imports the layer of Blume's patch) and `scripts/make-search-meaning.ts`.
+    (`lib/search-meaning.ts` is the one file that imports the layer of Blume's patch) and `scripts/search/make-search-meaning.ts`.
   - `agents/`: the list of addresses of "For agents" (`agent-addresses.ts`, written from the catalog), and the MCP
     server, its function and its bundle step (`mcp-server.ts`, `mcp-function.ts`, `mcp-bundle.ts`). `registry/`: the
     registry's items and index (`registry-item.ts`, `registry-addresses.ts`, the two endpoints). `changelog/`:
@@ -753,11 +753,11 @@ no-preference`.
     (#468), and it fails on a live entry with fewer than two sources under Read that the run read
     (`entriesShortOfReadSources`, #822), naming the entry's file and each source with its verdict; the same workflow
     then runs
-    `pnpm names:check` (`scripts/check-japanese-names.ts`), which opens the page of every `namesJa`, one at a time with a
-    pause (`scripts/fetch-slowly.ts`; `--cache <folder>` keeps the pages outside the repository for a run made again).
-    `pnpm search:names:check` (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in
+    `pnpm names:check` (`scripts/sources/check-japanese-names.ts`), which opens the page of every `namesJa`, one at a time with a
+    pause (`scripts/sources/fetch-slowly.ts`; `--cache <folder>` keeps the pages outside the repository for a run made again).
+    `pnpm search:names:check` (`scripts/search/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in
     `build.yml`'s `search-proof` job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does
-    not put its entry at rank 1, followed by `pnpm search:pages:check` (`scripts/search-dev-set.ts --pages-only`), which
+    not put its entry at rank 1, followed by `pnpm search:pages:check` (`scripts/search/search-dev-set.ts --pages-only`), which
     fails if the meaning layer lowers any non-entry page in `lib/search-pages-questions.json` below its words-only rank.
     `.fallowrc.json` names each script as an entry point, one by one.
   - The PR cycle's scripts. `qa-pages.ts` (`pnpm qa:pages`, after `pnpm build:e2e`; its rules in `page-qa.ts`) is Page
@@ -802,7 +802,7 @@ no-preference`.
   - `blume-command.ts` tells a command of Blume that ends (a build, a check) from `dev`: the catalog is read once for the
     first, and again at each change for the dev server.
   - `page-overflow.ts` is `readPageOverflow`, the one measure of how far a page reaches past its window, which runs in the
-    page: `page.evaluate` takes it in `tests/site/phone-overflow.spec.ts` and in `scripts/qa-pages.ts`, so it uses
+    page: `page.evaluate` takes it in `tests/site/phone-overflow.spec.ts` and in `scripts/qa/qa-pages.ts`, so it uses
     nothing outside itself.
   - `css-names.ts` says which words are CSS names, from the complete source `@webref/css` (a development dependency that
     no page loads): `content-names.test.ts` reads every sentence the pages draw with it, and the specimens' sweep every
@@ -824,7 +824,7 @@ no-preference`.
     one for each session (its hash, its manifest's hash, the entry it became) and one for each of the 52 `muiStorybook`
     items (30 layouts, 8 design tokens, 4 page examples, 10 documents). A capture of the found designs is a file with a row of its own and no session.
     It holds hashes, ids and numbers only: never a path, a file name or a sentence of the owner's.
-    `pnpm sources:ledger` (`scripts/check-source-ledger.ts`, the walk in `scripts/source-ledger-walk.ts`) runs on the
+    `pnpm sources:ledger` (`scripts/sources/check-source-ledger.ts`, the walk in `scripts/sources/source-ledger-walk.ts`) runs on the
     owner's machine, walks the sessions and the found designs (the copy in `Web UI/` of the main checkout, else
     `~/Pictures/Web UI`: the same hashes) and fails on a file, a capture or a session with no row, naming a capture by
     the first characters of its hash; CI runs `lib/source-ledger.test.ts` (every row's
@@ -853,7 +853,7 @@ no-preference`.
     live entry no row names and on a NameThatUI name that is no row. The file stands among the paths Tailwind leaves out
     (`sourcesLeftOutOfStyles`): its names (`container`, `table`) would write rules. A new row is a new line of the file
     made from the sources, never a name thought up.
-  - `scripts/build-inventory.py` writes `inventory.json` (`python3 -I scripts/build-inventory.py`, after `pnpm install`:
+  - `scripts/sources/build-inventory.py` writes `inventory.json` (`python3 -I scripts/sources/build-inventory.py`, after `pnpm install`:
     Refero's three lists and the Dribbble tags the picks cite are read in headless Chromium, with no sign-in). It keeps
     every page it fetches and the record of its run (what it dropped and why, the joins it refused) in a work folder
     outside the repository (`--work`, `~/.cache/design-world/inventory` by default), and writes the same rows again from

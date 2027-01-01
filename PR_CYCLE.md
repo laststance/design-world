@@ -60,7 +60,7 @@ Skill tool may not run it for you. One row is no skill: `coderabbit review` is t
 | `coderabbit review`          | 4    | Always, last of the reviews: the CodeRabbit CLI on the branch's commits, before the pull request opens                                                                       |
 | `/gstack-ship`               | 5    | Always                                                                                                                                                                       |
 
-"Changes what a page shows" is the repository's own rule, `changesWhatAPageShows` of `scripts/pull-request-qa.ts`: the
+"Changes what a page shows" is the repository's own rule, `changesWhatAPageShows` of `scripts/qa/pull-request-qa.ts`: the
 theme, a component, a feature, a specimen, a page, the content, a variant, a patch of a package the site is built with,
 or a file of `lib/` that a page is rendered from; a unit test shows nothing. In step 2 it is read on the files the
 issue names; from step 4 on, `pnpm qa:plan` reads it on the files the branch changed.
@@ -520,7 +520,7 @@ round's commit, at 390, 768 and 1280 px in Chromium, and in Firefox and WebKit w
 focus is judged. Their method is step 4's ("What a review opens, judges against, finds and returns"). The round is
 planned in parts of about 40 pages. The list:
 
-1. The fixed sample (`fixedSample` in `scripts/page-plan.ts`): every page of the sitemap that is no
+1. The fixed sample (`fixedSample` in `scripts/qa/page-plan.ts`): every page of the sitemap that is no
    entry, which is every page type but the entry page (the home page, the Atlas, each area's index, the A to Z index,
    the Variants index, the Decisions index and every decision, the Galleries page and every pick, the Exhibitions index
    and every exhibition, the Systems index and every system, About, For agents, the Changelog and the Licence), and each
@@ -563,7 +563,7 @@ Why that many:
    tests hold the row). The tag stands on that merge. So the row's Commit, written before the merge, is the round's
    commit, the tag's parent.
 3. A fix that a finding of the round needs is filed (step 7) and merged, and the four reviews look again, on a local
-   build of its commit, at the pages it changed: those of its files (`changedPages` in `scripts/page-plan.ts`) and, when
+   build of its commit, at the pages it changed: those of its files (`changedPages` in `scripts/qa/page-plan.ts`) and, when
    it changes a file that shapes every page and names no page of its own, the whole fixed sample
    (`pnpm qa:plan --base <the round's commit>` lists them). Merge every fix first and
    look once, on the last one's commit, which becomes the round's commit; that look's findings join the version's file.
@@ -592,7 +592,7 @@ Why that many:
    `reason`. `lib/review-record.test.ts` holds the shape. The `CHANGELOG.md` row of the version takes its four counts
    from this file, and its Commit is the file's commit. The file and the row merge together, as the record (above).
 5. `pnpm qa:release <N>` is the gate. It asks GitHub (`gh`) for the runs of every workflow of `.github/workflows/`
-   (`REQUIRED_WORKFLOWS` of `scripts/release-gate.ts`: the seven of the merge queue by their runs of the commit at
+   (`REQUIRED_WORKFLOWS` of `scripts/release/release-gate.ts`: the seven of the merge queue by their runs of the commit at
    `main`'s head, the others by their newest runs on `main`), and names a workflow with no run, with only cancelled or
    skipped runs, still running, red, or, for Source links and Page QA, older than 7 days; for the open issues (a version
    ships with none); and for the merged pull requests, which each `fixedBy` of `reviews/v<N>.json` must be. It names
@@ -614,7 +614,7 @@ Page QA is the mechanical check of every page, on a local build of the commit. `
 serves this checkout's `dist/` on a port of its own (8825; `--port` another) and opens every address of the hosted
 build's sitemap (`.hosted-build/dist/sitemap.xml`) and every specimen page (`/specimens/<variant-id>`) in Chromium,
 Firefox and WebKit in four windows: 390 px with a touch screen, 768 px with a touch screen, 768 px with a mouse and
-1280 px with a mouse (`QA_WINDOWS` in `scripts/page-qa.ts`). It fails on any of:
+1280 px with a mouse (`QA_WINDOWS` in `scripts/qa/page-qa.ts`). It fails on any of:
 
 - an answer that is not 200;
 - horizontal overflow of the page, with the element that reaches furthest named;
@@ -661,17 +661,17 @@ A failing run is a fault of the commit. Fix it in a pull request of its own, now
 
 ## Where the parts live
 
-| Part                                     | File                                                |
-| ---------------------------------------- | --------------------------------------------------- |
-| Page QA, and its rules                   | `scripts/qa-pages.ts`, `scripts/page-qa.ts`         |
-| Page QA's workflow, weekly and by hand   | `.github/workflows/page-qa.yml`                     |
-| The plan of a review, and its rules      | `scripts/qa-plan.ts`, `scripts/page-plan.ts`        |
-| The rule of what a page shows            | `scripts/pull-request-qa.ts`                        |
-| The release gate                         | `scripts/qa-release.ts`, `scripts/release-gate.ts`  |
-| A version's round of pages, and its draw | `versionRoundPages` of `scripts/release-gate.ts`    |
-| The version files                        | `reviews/v<N>.json`, read by `lib/review-record.ts` |
-| The checklist of a pull request          | `.github/pull_request_template.md`                  |
-| The CodeRabbit CLI's review policy       | `.coderabbit.yaml`                                  |
-| The pre-gate's list of root files        | `.gstack/pregate.json`                              |
-| What a finding becomes                   | `DESIGN.md`, "Rules" and "Patterns"                 |
-| No check asks the deployed site          | `deployed-site.test.ts`                             |
+| Part                                     | File                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------ |
+| Page QA, and its rules                   | `scripts/qa/qa-pages.ts`, `scripts/qa/page-qa.ts`                  |
+| Page QA's workflow, weekly and by hand   | `.github/workflows/page-qa.yml`                                    |
+| The plan of a review, and its rules      | `scripts/qa/qa-plan.ts`, `scripts/qa/page-plan.ts`                 |
+| The rule of what a page shows            | `scripts/qa/pull-request-qa.ts`                                    |
+| The release gate                         | `scripts/release/qa-release.ts`, `scripts/release/release-gate.ts` |
+| A version's round of pages, and its draw | `versionRoundPages` of `scripts/release/release-gate.ts`           |
+| The version files                        | `reviews/v<N>.json`, read by `lib/review-record.ts`                |
+| The checklist of a pull request          | `.github/pull_request_template.md`                                 |
+| The CodeRabbit CLI's review policy       | `.coderabbit.yaml`                                                 |
+| The pre-gate's list of root files        | `.gstack/pregate.json`                                             |
+| What a finding becomes                   | `DESIGN.md`, "Rules" and "Patterns"                                |
+| No check asks the deployed site          | `deployed-site.test.ts`                                            |

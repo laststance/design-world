@@ -4,7 +4,7 @@ import { Window } from 'happy-dom'
 import type { Element as ParsedElement } from 'happy-dom'
 import { expect, test } from 'vitest'
 
-import { mayHold } from '../text-words.ts'
+import { mayHold } from '../tests/guards/code/text-words.ts'
 
 /**
  * What a static specimen's text says when it sets code in a style that keeps the source's white space: a `white-space`

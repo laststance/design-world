@@ -2,12 +2,13 @@ import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'vitest/config'
 
-// Unit tests live beside what they test. Each pattern names its folder (or the root level alone), so the runner
-// never walks the whole project: reference/ holds 7.6 GB of screenshots. tests/ belongs to Playwright.
+// Unit tests live beside what they test, and the guard tests, which read the whole project, in tests/guards/. Each
+// pattern names its folder, so the runner never walks the whole project: reference/ holds 7.6 GB of screenshots. The
+// rest of tests/ belongs to Playwright.
 export default defineConfig({
   test: {
     include: [
-      '*.test.ts',
+      'tests/guards/**/*.test.ts',
       'content/**/*.test.ts',
       'lib/**/*.test.ts',
       'components/**/*.test.ts',
@@ -20,7 +21,10 @@ export default defineConfig({
     execArgv: [
       '--import',
       fileURLToPath(
-        new URL('./frontmatter-parser-warm-up.ts', import.meta.url),
+        new URL(
+          './tests/guards/build-and-ci/frontmatter-parser-warm-up.ts',
+          import.meta.url,
+        ),
       ),
     ],
     coverage: {

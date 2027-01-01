@@ -252,7 +252,7 @@ holds a tile at the top until that day. So a file on `main` names the day its fi
 another entry as `git log --follow` does; a file that is not on `main` yet names today, the day it enters `main` if it
 is merged now. Every day is read in Japan time (UTC+9, the zone of every commit of `main` before the merge queue, which
 dates its commits in UTC), so that a pull request, its merge group and `main` agree on the day. The catalog cannot see
-git's history, so the unit test `scripts/check-variant-days.test.ts` reports this code: CI's `Unit tests` check out the
+git's history, so the unit test `scripts/content/check-variant-days.test.ts` reports this code: CI's `Unit tests` check out the
 whole history (`fetch-depth: 0`), and a shallow clone fails the test rather than pass it. A pull request that waits past
 midnight in Japan before it merges writes the day again: the merge queue's run checks the day on which the group becomes
 `main`. A group made in the last minutes before midnight and checked after it fails once; queue it again with the new

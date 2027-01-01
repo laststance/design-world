@@ -123,7 +123,7 @@ export function readQuestions(
  * Hashes the questions as they are frozen: the SHA-256 of their entry, language and words, in the order of the file, as
  * JSON, so that a question reworded, added, removed or moved changes it and nothing else does.
  *
- * `lib/search-proof.test.ts` holds the hash of the frozen file, `scripts/search-proof.ts` records it in the results,
+ * `lib/search-proof.test.ts` holds the hash of the frozen file, `scripts/search/search-proof.ts` records it in the results,
  * and the check that ranks again compares the two. What a change of the hash requires is written at
  * {@link readQuestions}.
  *
@@ -455,7 +455,7 @@ function totalsOf(results: readonly QuestionResult[]): {
  * Turns what the search answered into the proof: the rank of each question's entry, the first three pages, and the
  * totals of all the questions and of each language.
  *
- * `scripts/search-proof.ts` calls it with the routes {@link searchRoutes} (`lib/blume-search.ts`) gives for the
+ * `scripts/search/search-proof.ts` calls it with the routes {@link searchRoutes} (`lib/blume-search.ts`) gives for the
  * questions; tests call it with routes written by hand.
  *
  * @param options.questionsSha256 - The hash of the question file that was ranked ({@link questionsHashOf}).
@@ -541,7 +541,7 @@ export function proofOf(options: {
  * question: the ranking of each question by its entry and language, the totals, the ranking used and the hash of the
  * questions.
  *
- * `scripts/search-proof.ts --check` (the "Search proof" check of a pull request) fails on any line, so that a change of
+ * `scripts/search/search-proof.ts --check` (the "Search proof" check of a pull request) fails on any line, so that a change of
  * an entry or of the search that moves a rank cannot leave the committed results behind.
  *
  * @param committed - The proof in `lib/search-results.json`.
@@ -613,7 +613,7 @@ export function differencesOf(
  * Says whether the search found the entries well enough: at least 95 in 100 of the active questions have their entry
  * among the first three pages.
  *
- * The unit test of the proof file and `scripts/search-proof.ts` ask it; integers are compared, so that no rounding
+ * The unit test of the proof file and `scripts/search/search-proof.ts` ask it; integers are compared, so that no rounding
  * decides a close case.
  *
  * @param proof - The proof.

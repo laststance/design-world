@@ -67,7 +67,7 @@ async function leavingPictureOf(page: Page): Promise<LeavingPicture> {
 // protects=a press on a tile of a long Variants index opens the entry without the browser drawing the whole list first
 // (#900: WebKit drew a picture of the column, 66 windows tall at 1280 by 720 with every tile shown, and a press waited
 // 600ms on it); fails_when=the page that leaves is a picture of more than the window shows and a window above and below
-// it; no_claim=how long the press takes, which no runner's clock can hold (scripts/measure-tile-press.ts measures it on
+// it; no_claim=how long the press takes, which no runner's clock can hold (scripts/specimens/measure-tile-press.ts measures it on
 // the whole list, which this test leaves alone: Firefox's own work to leave 635 tiles outlasts a read on a loaded
 // runner, #898)
 test('a tile pressed on the Variants index, a column of many windows, leaves a picture of what the window shows, never of the whole list', async ({

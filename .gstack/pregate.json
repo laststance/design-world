@@ -5,32 +5,9 @@
       ".gstack",
       "AGENTS.md",
       "astro-components.d.ts",
-      "browser-launch-tags.test.ts",
-      "code-rules-worker.ts",
-      "code-rules.ts",
-      "component-registry.test.ts",
       "components.ts",
       "CONTRIBUTING.md",
-      "content.test.ts",
-      "deployed-site.test.ts",
-      "file-picker-holds.test.ts",
-      "frontmatter-parser-warm-up.test.ts",
-      "frontmatter-parser-warm-up.ts",
-      "host-headers.test.ts",
-      "page-clock-holds.test.ts",
-      "pointer-move-reads.test.ts",
-      "pr-cycle-document.test.ts",
       "PR_CYCLE.md",
-      "product-purpose.test.ts",
-      "search-dialog-style.test.ts",
-      "site-marks.test.ts",
-      "social-cards.test.ts",
-      "specimen-files.test.ts",
-      "specimen-imports-worker.ts",
-      "specimen-lit-hover.test.ts",
-      "specimen-rules.test.ts",
-      "text-words.test.ts",
-      "text-words.ts",
       "vercel.json",
       "api",
       "features",
@@ -52,7 +29,7 @@
       "paths": [
         ".github/workflows/fallow.yml",
         ".github/workflows/test.yml",
-        "ci-workflows.test.ts"
+        "tests/guards/build-and-ci/ci-workflows.test.ts"
       ],
       "pattern": "fallow-parse-",
       "reason": "the key of fallow's parse cache in actions/cache (key:), made of the runner's system, the lockfile's hash and the commit; no secret value"
@@ -62,7 +39,7 @@
       "paths": [
         ".github/workflows/page-qa.yml",
         ".github/workflows/walk.yml",
-        "ci-workflows.test.ts"
+        "tests/guards/build-and-ci/ci-workflows.test.ts"
       ],
       "pattern": "browser-packages-",
       "reason": "the key of the browser's packages in actions/cache (key:, restore-keys:), made of Ubuntu's release and the browser; no secret value (#1050)"

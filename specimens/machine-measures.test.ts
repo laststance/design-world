@@ -6,7 +6,7 @@ import { expect, test } from 'vitest'
 
 import { VARIANT } from '../lib/schemas.ts'
 import type { VariantData } from '../lib/schemas.ts'
-import { mayHold } from '../text-words.ts'
+import { mayHold } from '../tests/guards/code/text-words.ts'
 
 /**
  * Where a specimen says in its own markup that the cause is its subject: a page about the machine's own serif face names

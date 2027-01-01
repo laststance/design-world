@@ -3,7 +3,7 @@
  * patch of Blume adds): a table of word vectors, a Unigram tokenizer, the mean of the vectors of a text, the fusion
  * of the words' order with the entries' closeness in meaning, and the reranker of its first rows.
  *
- * The table maker (`scripts/make-search-meaning.ts`), the build step that packs the files the dialog fetches
+ * The table maker (`scripts/search/make-search-meaning.ts`), the build step that packs the files the dialog fetches
  * (`features/search-meaning/`), the index tests (`lib/blume-search.ts`) and the unit tests all read the layer through
  * this file, and the search dialog runs the same module in a reader's browser, so that `pnpm search:dev` ranks as a
  * reader's browser does. `blume-internals.test.ts` holds the list of the files that import Blume's own modules.

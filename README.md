@@ -52,7 +52,7 @@ its `verify.sh` builds, serves `dist/` with `blume preview` on 127.0.0.1 at a po
 `tests/verify/journeys/` (Playwright, the suite's five devices) and keeps the video, the trace and the pictures outside
 the repository.
 
-`pnpm specimens:record` serves the build on port 8823 with `scripts/own-build-server.ts`, and refuses to start while
+`pnpm specimens:record` serves the build on port 8823 with `scripts/specimens/own-build-server.ts`, and refuses to start while
 anything answers on that port. It writes each file into a folder of its own beside the file's place (`.recording-*`),
 moves each over its place, and removes its folders once they are empty. It never removes a file. A failed write leaves
 every place as it was. A later move that fails leaves a set part new and part old, which the error names place by
@@ -163,7 +163,7 @@ file.
     The Variants index lists the newest first, and the variants of one day by entry title and then the entry's own
     order. A file with no `added` fails the build (`DW1101`). A file whose `added` is not a day it could have entered
     `main` (its first day on `main`, or today for a file not on `main` yet: a copied file's old day, a day in the
-    future) fails the unit test `scripts/check-variant-days.test.ts` (`DW1309`), which reads git's history: CI's unit
+    future) fails the unit test `scripts/content/check-variant-days.test.ts` (`DW1309`), which reads git's history: CI's unit
     tests check out the whole history.
   - Optional: `position` (1 is first; the first variant is the one the stage opens on; those without it follow by
     title), `chosen`, `sourceHash`, `siteKinds` and `areaCover` (`true`:
@@ -249,7 +249,7 @@ name or a sentence of the owner's; `lib/source-ledger.ts` is the one reader of i
 - A variant that came from a trial names its source by `sourceHash`: the hash of the file that stands for the idea
   (whose row sends the file into this variant), or, when the idea left no file, the hash of its session.
 - `pnpm sources:ledger` runs on the owner's machine: it walks the session folders (`SESSION_ROOTS` in
-  `scripts/source-ledger-walk.ts`) and the found designs (`Web UI/` in the main checkout, else `~/Pictures/Web UI`, with
+  `scripts/sources/source-ledger-walk.ts`) and the found designs (`Web UI/` in the main checkout, else `~/Pictures/Web UI`, with
   the same files and hashes: the captures, the recordings and the owner's notes beside them, each a file with a row and
   no session), hashes every file, and fails when a file, a capture or a session has no row (a capture is named by the
   first characters of its hash) or a row matches no file. In a session it leaves out `node_modules` (installed), `dist`

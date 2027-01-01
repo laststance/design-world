@@ -1492,7 +1492,7 @@ test('fails on a variant file whose JSON is not an object, naming the whole file
 
 test('reads no files from a folder without content or variants, rather than failing', () => {
   // Arrange
-  const folderWithoutContent = fileURLToPath(new URL('.', import.meta.url))
+  const folderWithoutContent = fileURLToPath(new URL('./', import.meta.url))
 
   // Act
   const files = readCatalogFiles(folderWithoutContent)

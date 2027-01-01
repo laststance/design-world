@@ -8,7 +8,7 @@ name: Page QA
 #
 # It serves the build on the runner and asks the deployed site for nothing: each request to the host is billed (over 40
 # dollars by 2026-12-15, when the owner moved every review to a local build), and the build of the commit holds the
-# same pages. A page that asks the deployed site for a file fails, and the request is aborted (scripts/page-qa.ts).
+# same pages. A page that asks the deployed site for a file fails, and the request is aborted (scripts/qa/page-qa.ts).
 # It runs once a week (Sunday) and when started by hand: before a version, on the round's commit (PR_CYCLE.md, step 8),
 # where the release gate reads its newest run. No pull request, merge group or deploy starts it.
 on:
@@ -63,7 +63,7 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    # Each engine of QA_ENGINES (scripts/page-qa.ts) and a share of the addresses each, so that the run takes the time of
+    # Each engine of QA_ENGINES (scripts/qa/page-qa.ts) and a share of the addresses each, so that the run takes the time of
     # the slowest share. A failing share does not stop the others, and fails the run.
     strategy:
       fail-fast: false

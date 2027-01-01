@@ -321,7 +321,7 @@ function coloursOfIndexes(
  * picture.
  *
  * `features/indexes/area-cover-crops.test.ts` and `features/indexes/cover-crop.test.ts` call it, to see whether the edges of an Atlas
- * tile's crop cross anything of its still; `blume-config.test.ts` and `scripts/blume-patch.test.ts` to read a drawn
+ * tile's crop cross anything of its still; `blume-config.test.ts` and `scripts/patches/blume-patch.test.ts` to read a drawn
  * social card; {@link faviconFile} of `features/site-icon/site-icon.ts`, at build time, to read the mark it sets on its plate,
  * and `tests/site/agents-files.spec.ts` to read the built `/favicon.ico`.
  *

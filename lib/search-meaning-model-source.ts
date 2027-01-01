@@ -45,7 +45,7 @@ interface TensorHead {
  * vectors, so that the maker never holds the whole table (500,353 pieces of 256 floats, 512 MB) in memory.
  *
  * The folder is the one `hf download minishlab/potion-multilingual-128M` writes, kept outside the repository
- * (`scripts/make-search-meaning.ts` says where). Only `pnpm meaning:make` calls it.
+ * (`scripts/search/make-search-meaning.ts` says where). Only `pnpm meaning:make` calls it.
  *
  * @param folder - The model folder.
  * @returns The vocabulary and the row reader.

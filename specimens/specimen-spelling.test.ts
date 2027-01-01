@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { expect, test } from 'vitest'
 
 import { BRITISH_OF, americanSpellingsIn } from '../lib/writing-rules.ts'
-import { mayHold } from '../text-words.ts'
+import { mayHold } from '../tests/guards/code/text-words.ts'
 
 import { shownFiles, shownIn } from './shown-words.ts'
 

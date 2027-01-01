@@ -15,7 +15,7 @@ import { BRITISH_OF } from './writing-rules.ts'
 
 /**
  * The file that holds a hash of each run of words of NameThatUI's pages, one list for each name, made by
- * `pnpm namethatui:runs` (`scripts/make-namethatui-runs.ts`). It holds names, addresses and hashes, never a sentence.
+ * `pnpm namethatui:runs` (`scripts/sources/make-namethatui-runs.ts`). It holds names, addresses and hashes, never a sentence.
  */
 export const NAMETHATUI_RUNS_FILE = 'lib/namethatui-runs.json'
 
@@ -62,7 +62,7 @@ interface NameThatUiName {
 /**
  * Lists the names NameThatUI's index holds, in its order, from the sections that list names.
  *
- * `scripts/make-namethatui-runs.ts` calls it on the index it fetched, then fetches the page of each name.
+ * `scripts/sources/make-namethatui-runs.ts` calls it on the index it fetched, then fetches the page of each name.
  *
  * @param text - The index's text (`llms.txt`).
  * @returns Each name with the address of its page.
@@ -162,7 +162,7 @@ function characterOf(reference: string): string {
  * list. A line break in the HTML of a paragraph is a space, as a browser draws it, and two parts of a sentence that the
  * page writes as two elements inside a line stay one line.
  *
- * `scripts/make-namethatui-runs.ts` and `scripts/make-vocab-design-runs.ts` call it on each page they fetched, and hash
+ * `scripts/sources/make-namethatui-runs.ts` and `scripts/sources/make-vocab-design-runs.ts` call it on each page they fetched, and hash
  * the runs of each line.
  *
  * @param html - The page's HTML.
@@ -353,7 +353,7 @@ interface FetchedPage extends NameThatUiName {
  * Makes the file's data from the pages fetched on one day: the hashes of the runs of each page ({@link linesOfPage},
  * {@link runHashesOf}) and of the index's line for its name, with no word of either.
  *
- * `scripts/make-namethatui-runs.ts` calls it once it has fetched every page, and writes what it returns.
+ * `scripts/sources/make-namethatui-runs.ts` calls it once it has fetched every page, and writes what it returns.
  *
  * @param fetchedOn - The day the pages were fetched, `YYYY-MM-DD`.
  * @param pages - The pages, in the index's order.
@@ -617,7 +617,7 @@ interface RunsDifference {
  * sees a page that changed since `pnpm namethatui:runs` or `pnpm vocab:runs` last ran (#606). The day of the fetch is
  * no difference.
  *
- * `scripts/make-namethatui-runs.ts` and `scripts/make-vocab-design-runs.ts` call it under `--check`.
+ * `scripts/sources/make-namethatui-runs.ts` and `scripts/sources/make-vocab-design-runs.ts` call it under `--check`.
  *
  * @param committed - The committed file's pages.
  * @param fresh - The pages read again, each with its name and the hashes of its runs.

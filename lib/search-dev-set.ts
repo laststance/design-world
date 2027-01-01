@@ -11,7 +11,7 @@ import type { Entry, Variant } from './catalog.ts'
  * never read while tuning judges the result. Never add a question's words to an entry to make it pass, and never let
  * a rule name one entry: each ranking change must hold without naming any question.
  *
- * `scripts/search-dev-set.ts` (`pnpm search:dev`) asks the search box each question and prints the rates and the
+ * `scripts/search/search-dev-set.ts` (`pnpm search:dev`) asks the search box each question and prints the rates and the
  * misses; `lib/search-dev-set.test.ts` holds the rules of the questions themselves.
  */
 
@@ -142,7 +142,7 @@ export function textsOfEntry(
 /**
  * Reads the question file's JSON and checks its shape.
  *
- * `scripts/search-dev-set.ts` and the tests call it, so that a question with a missing key or an unknown one fails
+ * `scripts/search/search-dev-set.ts` and the tests call it, so that a question with a missing key or an unknown one fails
  * where it is read.
  *
  * @param json - The parsed JSON of `lib/search-dev-questions.json`.
@@ -486,7 +486,7 @@ export function formatReport(
 /**
  * Finds the ranked questions whose entry did not take first place (rank 1).
  *
- * `scripts/search-dev-set.ts` (`pnpm search:names:check`) calls it on the Japanese names set so CI fails whenever a
+ * `scripts/search/search-dev-set.ts` (`pnpm search:names:check`) calls it on the Japanese names set so CI fails whenever a
  * Japanese name typed alone no longer puts its entry first against the whole built index.
  *
  * @param ranked - The ranked questions from {@link rankQuestions}.
@@ -507,7 +507,7 @@ export function namesNotFirst(
 /**
  * Formats the report for the Japanese names rank-1 check (`pnpm search:names:check`).
  *
- * `scripts/search-dev-set.ts` prints it before exiting with 0 when every name stands at rank 1 or 1 when any does not.
+ * `scripts/search/search-dev-set.ts` prints it before exiting with 0 when every name stands at rank 1 or 1 when any does not.
  *
  * @param ranked - The ranked Japanese name questions from {@link rankQuestions}.
  * @returns A single confirmation line when all names rank first, or a failure summary listing each miss.

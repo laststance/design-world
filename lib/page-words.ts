@@ -166,7 +166,7 @@ function collectWrittenTexts(
 /**
  * Lists every text a page's frontmatter or a variant file holds, each with its key and what it is.
  *
- * {@link pageWritingProblems} and {@link variantWritingProblems} call it, and `scripts/fix-writing.ts` reads the same
+ * {@link pageWritingProblems} and {@link variantWritingProblems} call it, and `scripts/content/fix-writing.ts` reads the same
  * texts to write the fix.
  *
  * @param value - The parsed frontmatter or JSON, or a part of it.

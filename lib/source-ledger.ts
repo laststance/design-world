@@ -232,7 +232,7 @@ export type SourceLedger = z.infer<typeof LEDGER>
 
 /**
  * What a walk of the owner's folders found for one session: the hash of each of its files, and its manifest hash.
- * `scripts/source-ledger-walk.ts` makes it; {@link walkProblems} compares it with the ledger.
+ * `scripts/sources/source-ledger-walk.ts` makes it; {@link walkProblems} compares it with the ledger.
  */
 export interface WalkedSession {
   /** The SHA-256 of each file of the session, in no order; two files with the same bytes give the same hash twice. */

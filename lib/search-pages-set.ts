@@ -4,7 +4,7 @@ import { z } from 'zod'
  * Questions for every kind of page that is not an Atlas entry, separate from the entry read sets, the frozen proof
  * and the held-aside half (issue #353).
  *
- * `scripts/search-dev-set.ts --pages-only` (`pnpm search:pages:check`) runs them against the built index with and
+ * `scripts/search/search-dev-set.ts --pages-only` (`pnpm search:pages:check`) runs them against the built index with and
  * without the meaning layer and fails if the meaning layer lowers any non-entry page below its words-only rank.
  */
 
@@ -56,7 +56,7 @@ interface ComparedPageQuestion extends PageQuestion {
 /**
  * Parses and validates the JSON of the non-entry page questions file, rejecting duplicate ids or duplicate pages.
  *
- * `scripts/search-dev-set.ts` and `lib/search-pages-set.test.ts` call it when reading {@link PAGES_QUESTION_FILE}.
+ * `scripts/search/search-dev-set.ts` and `lib/search-pages-set.test.ts` call it when reading {@link PAGES_QUESTION_FILE}.
  *
  * @param json - The parsed JSON value.
  * @returns The validated page questions, in file order.
@@ -87,7 +87,7 @@ export function parsePageQuestions(json: unknown): PageQuestion[] {
  * Finds every non-entry page question that the meaning layer lowered compared to words-only search, or that words-only
  * search failed to find at all.
  *
- * `scripts/search-dev-set.ts` (`pnpm search:pages:check`) calls it after ranking {@link PAGES_QUESTION_FILE} both
+ * `scripts/search/search-dev-set.ts` (`pnpm search:pages:check`) calls it after ranking {@link PAGES_QUESTION_FILE} both
  * without and with the meaning layer.
  *
  * @param questions - The non-entry page questions.
@@ -138,7 +138,7 @@ export function loweredPageQuestions(
 /**
  * Formats the report for the non-entry page check (`pnpm search:pages:check`).
  *
- * `scripts/search-dev-set.ts` prints it before exiting 0 when no page dropped or 1 when any page was lowered.
+ * `scripts/search/search-dev-set.ts` prints it before exiting 0 when no page dropped or 1 when any page was lowered.
  *
  * @param questions - The non-entry page questions.
  * @param wordsResults - Ranked routes per question from words-only search.

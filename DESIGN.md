@@ -256,7 +256,7 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   "you are here" stands on it when that page is on screen. The chevron turns a quarter turn over `--dur-hint` (`rotate`
   is in the control transition list of `theme.css`: a transition that names no `rotate` turns it in one frame, which
   the first version did), only under `prefers-reduced-motion: no-preference`; nothing else in the tree moves. A change of Blume that the patch no
-  longer applies to fails `scripts/blume-page-tree-patch.test.ts`.
+  longer applies to fails `scripts/patches/blume-page-tree-patch.test.ts`.
 - **Each level has a rank of its own** (`components/page-tree.css`), so that a group, an area and an entry are told apart
   by more than their place:
 
@@ -804,7 +804,7 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   has its ring clear of the red. It also opens "Copy page" on an entry with the clipboard refused, and with the
   Markdown refused ("The pill").
   `lib/blume-search.test.ts` holds the rules of the marks, the windows, the excerpt and the preview,
-  `scripts/blume-search-patch.test.ts` what the patch gives the dialog, `components/area-tiles.test.ts` the rows of the
+  `scripts/patches/blume-search-patch.test.ts` what the patch gives the dialog, `components/area-tiles.test.ts` the rows of the
   miss state's areas, and `search-dialog-style.test.ts` what the dialog's style sheet holds, tokens included.
 
 ## The decision page
@@ -1277,7 +1277,7 @@ word), so a front door's sentence is written to fit whole.
   canonical link, `twitter:card` "summary_large_image") only on its own pages, so `components/SiteLayout.astro` names
   them for every page of `pages/` that may be listed (`socialCardOf`), and the "Page not found" page names neither.
   `tests/site/agents-files.spec.ts` reads every page of the hosted build's sitemap for its card, its file and its own
-  address, and `scripts/blume-patch.test.ts` the card endpoint's titles and sentences.
+  address, and `scripts/patches/blume-patch.test.ts` the card endpoint's titles and sentences.
 - **No mark.** A card has nothing at its top left (`seo.og.logo: false` in `blume.config.ts`): the site has no mark of
   its own (the top bar names it in words), and Blume's stand-in, a tile of the accent with the site's initial in white,
   drew a blank white square on the site's white accent, the brightest shape of every card (the reviews' `pr549-wd-101`,
@@ -1287,7 +1287,7 @@ word), so a front door's sentence is written to fit whole.
   `src/og/card.ts`, as the patch has it: about 50 characters of the 30px text). Blume set it at 900px and balanced its
   lines, so a sentence of two lines (100 to 128 characters: `/decisions`, the home page) ran 62 characters to a line,
   nearly the card's width, while a sentence of three balanced to about 47 (the review's `pr564-vl-102`). A sentence of
-  140 characters still takes three lines. `scripts/blume-patch.test.ts` draws three cards and reads where their ink
+  140 characters still takes three lines. `scripts/patches/blume-patch.test.ts` draws three cards and reads where their ink
   ends.
 - **A cut sentence ends on a whole word.** An entry's definition is often longer than 140 characters (the entry's own
   `description` is its card's sentence), and its card shows it up to the last whole word, with "…": "… content and
@@ -1300,7 +1300,7 @@ word), so a front door's sentence is written to fit whole.
   (`getOgCardVersion`), the code the card endpoint compiles: the card's layout in `src/og/` and what it imports, such as
   `src/theme/palette.ts`. A patch of any of them gives every card a new key, and the next build draws them all again
   (512 cards took about 2 seconds more than reusing them); a build that changes none of them takes its cards from the
-  cache. `scripts/blume-patch.test.ts` fails when the key does not follow those files. The key holds the card's options
+  cache. `scripts/patches/blume-patch.test.ts` fails when the key does not follow those files. The key holds the card's options
   too, so a change of the configuration's card (`seo.og`, such as its `logo`) draws every card again as well.
 
 ## The site's icon
@@ -1935,7 +1935,7 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `<variant-id>.narrow.png` beside its still, taken at `narrowWindowOf(platform)` (342 by 576, 342 by 844 for a mobile
   variant: `lib/specimen-window.ts`) and written by `pnpm specimens:record`. Tests: `specimen-files.test.ts` (a narrow
   still beside every variant file, a mobile variant's too), `lib/specimen-window.test.ts` (the window each platform
-  gets) and `scripts/specimen-recording.test.ts` (the recorder takes both pictures of a variant).
+  gets) and `scripts/specimens/specimen-recording.test.ts` (the recorder takes both pictures of a variant).
   **The narrow still is taken as a phone** (the visual review of #186, `pr186-vl-2`): the stage shows it only to a reader on
   a phone, whose pointer is coarse, and the specimen that replaces it lays out with a finger's 44px targets
   (`any-pointer-coarse:`). Taken with a mouse's 40px, the content of the still stood 8 to 24px away from the content of the
@@ -3458,7 +3458,7 @@ only where it is wider than the line, so that no word widens the page. Every mar
 (the colon of `:focus-visible`, the `=` of `width=device-width`, a full stop or a comma after it): a line may break
 beside a box even before a full stop, which Firefox left alone on a line, and after a colon. A list of entries draws a
 definition the same way (`wholeWordRunsOf` of `lib/code-spans.ts`, in `LinkRows` and an exhibition's entries, #1106), by
-the same pattern (`WHOLE_WORD`, which `scripts/blume-patch.test.ts` holds the patch to). `tests/site/frame-fit.spec.ts`
+the same pattern (`WHOLE_WORD`, which `scripts/patches/blume-patch.test.ts` holds the patch to). `tests/site/frame-fit.spec.ts`
 reads six definitions and nine lists at 342, 360, 375 and 390px, for a word broken inside and for a full stop parted
 from its word, and `tests/site/phone-overflow.spec.ts` puts a word of 90 characters into the boxes themselves
 (`.whole-word`) of a definition, a list and an exhibition's entries, which widen no page. A name of
@@ -3807,7 +3807,7 @@ four pages at 342 and 390px with a touch screen).
   proves it fails on a page wider than 768px. Page QA opens its 390px width as a phone (Chromium and WebKit with
   `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and its 768px width both ways: as a
   tablet (`hasTouch` in all three engines) and as a narrow desktop window with a mouse, since a width is judged neither
-  in a desktop window alone nor in a touch window alone (`QA_WINDOWS` and `contextOptionsOf` in `scripts/page-qa.ts`,
+  in a desktop window alone nor in a touch window alone (`QA_WINDOWS` and `contextOptionsOf` in `scripts/qa/page-qa.ts`,
   #507).
 
 ## The pill
@@ -4143,7 +4143,7 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   A box of columns, a table, words or an inline element are never cut into parts: a browser cannot take a picture of a
   piece of them. `tests/site/leaving-picture.spec.ts` counts what the picture holds as a tile is pressed on the Variants
   index (its first 120 tiles, 13 windows: at most three windows from the picture's top to its foot), never a time, and
-  that an entry still leaves whole; `scripts/measure-tile-press.ts` measures the press on the whole list from the page's
+  that an entry still leaves whole; `scripts/specimens/measure-tile-press.ts` measures the press on the whole list from the page's
   own events.
 - The arrival is kept as it is, since it holds no wait with nothing to read. Measured on videos of the built site
   (Chromium, 1280 by 720, 25 frames a second, review round 1): the first screen's words are a quarter drawn 240ms after

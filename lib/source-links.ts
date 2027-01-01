@@ -130,7 +130,7 @@ const DEFAULT_RETRIES = 2
  * Collects every distinct external URL cited under `read`, `see`, `galleries` or `findIn` across entries, decisions,
  * systems, exhibitions, galleries and picks, paired with every content file that cites it.
  *
- * `scripts/check-source-links.ts` (`pnpm sources:links`) calls it so every distinct URL is checked once and any failure
+ * `scripts/sources/check-source-links.ts` (`pnpm sources:links`) calls it so every distinct URL is checked once and any failure
  * names every page citing that URL.
  *
  * @param catalog - The loaded catalog (its entries, decisions, systems, exhibitions, galleries and picks).
@@ -205,7 +205,7 @@ function hostOf(url: string): string {
 /**
  * Orders source links round-robin across hosts so concurrent requests do not burst against one server at a time.
  *
- * `scripts/check-source-links.ts` passes {@link collectSourceLinks}'s result through it before running
+ * `scripts/sources/check-source-links.ts` passes {@link collectSourceLinks}'s result through it before running
  * {@link checkSourceLinks}, keeping the schedule deterministic while avoiding rate limits.
  *
  * @param links - The source links to schedule.
@@ -294,7 +294,7 @@ function isBotWallHost(url: string): boolean {
  * Tells whether the bot wall of a host of {@link BOT_WALL_HOSTS} answered in place of a page, so that a script reading
  * the page knows it was not read, as the link check knows it, rather than failing on the wall's status.
  *
- * `scripts/fetch-slowly.ts` calls it for each page that `pnpm namethatui:runs --check` and `pnpm vocab:runs --check`
+ * `scripts/sources/fetch-slowly.ts` calls it for each page that `pnpm namethatui:runs --check` and `pnpm vocab:runs --check`
  * fetch again on the weekly Source links run (#606), whose runner meets Cloudflare on every NameThatUI page.
  *
  * @param url - The address that was asked.
@@ -421,7 +421,7 @@ async function checkOneLink(
 /**
  * Checks every source link using a bounded worker pool and returns outcomes sorted by URL.
  *
- * `scripts/check-source-links.ts` (`pnpm sources:links`) calls it against all catalog source links.
+ * `scripts/sources/check-source-links.ts` (`pnpm sources:links`) calls it against all catalog source links.
  *
  * @param links - The source links to check, in the order workers should pull them.
  * @param fetchStatus - Fetches one URL and resolves to its final HTTP status and the bot walls' headers.
@@ -466,7 +466,7 @@ export async function checkSourceLinks(
 /**
  * Formats the summary and failure lines of a source link check run for terminal or CI logs.
  *
- * `scripts/check-source-links.ts` prints its output before exiting with status 0 or 1.
+ * `scripts/sources/check-source-links.ts` prints its output before exiting with status 0 or 1.
  *
  * A link behind a known bot wall was never read, so the report names each one, so that a reader of the log sees which
  * sources nobody looked at.
@@ -531,7 +531,7 @@ interface EntryShortOfReadSources {
  * Finds the live entries that have fewer than {@link READ_SOURCES_PER_ENTRY} distinct pages under Read whose verdict
  * is `read` (two parts of one page are one page), so that no entry stands on one source the run can see.
  *
- * `scripts/check-source-links.ts` (`pnpm sources:links`) calls it with the catalog's entries once every link has its
+ * `scripts/sources/check-source-links.ts` (`pnpm sources:links`) calls it with the catalog's entries once every link has its
  * verdict, and fails the run when it finds one.
  *
  * @param entries - The live entries, each with its file and its sources under Read.
@@ -573,7 +573,7 @@ export function entriesShortOfReadSources(
  * Writes the entries short of read sources for the log of a run: a heading with their count, then one line for each
  * entry with its file and every source under Read with the run's verdict.
  *
- * `scripts/check-source-links.ts` prints it after {@link formatSourceLinkReport} when an entry is short.
+ * `scripts/sources/check-source-links.ts` prints it after {@link formatSourceLinkReport} when an entry is short.
  *
  * @param entries - What {@link entriesShortOfReadSources} found.
  * @returns The lines; an empty text when no entry is short.

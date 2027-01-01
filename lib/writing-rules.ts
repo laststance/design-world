@@ -1,7 +1,7 @@
 /**
  * The rules of the site's own words, each on one text: how a title is cased, which quotation marks a text holds and
  * which spelling a sentence uses. `lib/page-words.ts` says which text of a page each rule judges, the catalog turns a
- * broken rule into a content problem (`DW3101`, `DW3102`, `DW3103`), and `scripts/fix-writing.ts` writes the fix the
+ * broken rule into a content problem (`DW3101`, `DW3102`, `DW3103`), and `scripts/content/fix-writing.ts` writes the fix the
  * message names.
  *
  * Each rule is a fact the content already followed most (`DESIGN.md`, "The site's words"): sentence case in 144 of
@@ -66,7 +66,7 @@ function properNameRanges(
  * Writes a title in sentence case: the words of Title Case come down to small letters, and a word that is a proper
  * name, an initialism or a first word is left as it is.
  *
- * The catalog calls it to tell a title that is not in sentence case and to name the fix, and `scripts/fix-writing.ts`
+ * The catalog calls it to tell a title that is not in sentence case and to name the fix, and `scripts/content/fix-writing.ts`
  * writes the result into the file.
  *
  * @param title - A title as the file writes it.
@@ -236,7 +236,7 @@ const IRREGULAR_SPELLINGS: ReadonlyArray<readonly [string, string]> = [
 
 /**
  * Each American spelling the site's sentences do not use, in lower case, with the British spelling to write. The
- * search folds the same pairs (`foldSpelling` in the Blume patch), and `scripts/blume-search-patch.test.ts` holds the two
+ * search folds the same pairs (`foldSpelling` in the Blume patch), and `scripts/patches/blume-search-patch.test.ts` holds the two
  * tables together.
  */
 export const BRITISH_OF: ReadonlyMap<string, string> = new Map([
