@@ -39,20 +39,56 @@ test('runs the whole suite as one run of Playwright for each project, each with 
   ])
 })
 
-test('runs a part of the suite as it is asked, in one run: a project, a file or a test by its name', () => {
+test('gives one project named alone the folders that a whole run gives it, so that its failed tests can be taken again and the reports of the others stay', () => {
   // Arrange
-  const asked = ['tests/site/lens.spec.ts', '--project=chromium']
+  const failedInFirefox = ['--project=firefox', '--last-failed']
 
   // Act
-  const runs = e2eRunsOf(asked)
+  const runs = e2eRunsOf(failedInFirefox)
 
   // Assert
   expect(runs).toEqual([
     {
-      name: 'playwright',
-      args: ['test', 'tests/site/lens.spec.ts', '--project=chromium'],
-      env: {},
+      name: 'firefox',
+      args: [
+        'test',
+        '--project=firefox',
+        '--output=test-results/firefox',
+        '--last-failed',
+      ],
+      env: { PLAYWRIGHT_HTML_OUTPUT_DIR: 'playwright-report/firefox' },
     },
+  ])
+})
+
+test('runs any other part of the suite as it is asked, in one run: two projects, a file, or a test by its name', () => {
+  // Arrange
+  const asked = [
+    ['--project=firefox', '--project=webkit'],
+    ['tests/site/lens.spec.ts'],
+    ['-g', 'Escape'],
+  ]
+
+  // Act
+  const runs = asked.map((args) => e2eRunsOf(args))
+
+  // Assert
+  expect(runs).toEqual([
+    [
+      {
+        name: 'playwright',
+        args: ['test', '--project=firefox', '--project=webkit'],
+        env: {},
+      },
+    ],
+    [
+      {
+        name: 'playwright',
+        args: ['test', 'tests/site/lens.spec.ts'],
+        env: {},
+      },
+    ],
+    [{ name: 'playwright', args: ['test', '-g', 'Escape'], env: {} }],
   ])
 })
 
@@ -87,7 +123,7 @@ test('goes on to the projects after a red one, one at a time, and ends red with 
     status: 1,
     lines: [
       'chromium: passed',
-      'firefox: failed (exit 1). Its report: pnpm exec playwright show-report playwright-report/firefox',
+      'firefox: failed (exit 1)\n  Its report: pnpm exec playwright show-report playwright-report/firefox\n  Its failed tests again: pnpm test:e2e:built --project=firefox --last-failed',
       'webkit: passed',
       'iphone: passed',
       'ipad: passed',
@@ -128,7 +164,7 @@ test('starts no project after the one that a person stopped, and never calls a s
     status: 130,
     lines: [
       'chromium: passed',
-      'firefox: failed (exit 130). Its report: pnpm exec playwright show-report playwright-report/firefox',
+      'firefox: failed (exit 130)\n  Its report: pnpm exec playwright show-report playwright-report/firefox\n  Its failed tests again: pnpm test:e2e:built --project=firefox --last-failed',
       'webkit: did not run',
       'iphone: did not run',
       'ipad: did not run',

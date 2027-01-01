@@ -78,8 +78,9 @@ merge. The last column is an estimate, not a measure: a live hundredth of the Ch
 216 MB and grew by about 90 KB a test, and the column adds to that what the merge's report added. Measure again when
 Chromium passes 20,000 tests, where the same sum comes near 80 % of the heap.
 
-A run with an argument (`--project=firefox`, a file, `-g`) is one run of Playwright, as it is asked. To change a whole
-run, set `E2E_WORKERS` or `E2E_SHARD`.
+A run with an argument (`--project=firefox`, a file, `-g`) is one run of Playwright, as it is asked. One project named
+alone keeps the folders that a whole run gives it, so `--project=firefox --last-failed` takes the tests that failed there
+again. To change a whole run, set `E2E_WORKERS` or `E2E_SHARD`.
 
 ## The walker
 

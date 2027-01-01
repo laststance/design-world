@@ -4,7 +4,7 @@
  * projects ended red after every test had passed, since their one report is too large to write (#1152).
  *
  * Run it as `pnpm test:e2e:built`, which `pnpm test:e2e` and `pnpm verify` do. With arguments it is `playwright test`
- * with those arguments (`pnpm test:e2e:built --project=firefox`). Its rules are in `lib/e2e-runs.ts`.
+ * with those arguments (`pnpm test:e2e:built --project=firefox --last-failed`). Its rules are in `lib/e2e-runs.ts`.
  */
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'

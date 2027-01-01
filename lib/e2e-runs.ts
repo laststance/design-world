@@ -30,9 +30,36 @@ export const INTERRUPTED = 130
 /** The folder of the HTML reports, one folder in it for each project of a whole run. */
 export const E2E_REPORT_FOLDER = 'playwright-report'
 
+/** The option that names a project, as the documents write it (`--project=firefox`). */
+const PROJECT_OPTION = '--project='
+
+/**
+ * Makes the run of one project, with a report and an output folder of its own: Playwright empties both folders, so a
+ * shared one would lose the reports and the traces of the other projects. The output folder also keeps which tests
+ * failed, which `--last-failed` reads.
+ *
+ * @param project - The project.
+ * @param args - What else the run was asked; an option of it outranks the same one here, since Playwright takes the last.
+ * @returns The run.
+ */
+function runOfProject(project: string, args: readonly string[]): E2eRun {
+  return {
+    name: project,
+    args: [
+      'test',
+      `${PROJECT_OPTION}${project}`,
+      `--output=test-results/${project}`,
+      ...args,
+    ],
+    env: { PLAYWRIGHT_HTML_OUTPUT_DIR: `${E2E_REPORT_FOLDER}/${project}` },
+  }
+}
+
 /**
  * Lists the runs of Playwright that a run of the end-to-end suite takes: one for each project when it is asked for the
- * whole suite, each with a report and an output folder of its own, and one run as it is asked when it has arguments.
+ * whole suite, each with a report and an output folder of its own; the same run of one project when it is asked for that
+ * project alone, so that `--project=firefox --last-failed` takes the tests that failed in the whole run; and any other
+ * run as it is asked.
  *
  * It exists because a process of Playwright holds every step of its tests until it writes its HTML report, and the
  * report of the five projects together is past two limits (#1152): Node's default heap (4,288 MB), and behind it V8's
@@ -49,20 +76,24 @@ export const E2E_REPORT_FOLDER = 'playwright-report'
  * @example
  * ```ts
  * e2eRunsOf([])[0]?.args // => ['test', '--project=chromium', '--output=test-results/chromium']
- * e2eRunsOf(['--project=firefox']) // => [{ name: 'playwright', args: ['test', '--project=firefox'], env: {} }]
+ * e2eRunsOf(['-g', 'Escape']) // => [{ name: 'playwright', args: ['test', '-g', 'Escape'], env: {} }]
  * ```
  */
 export function e2eRunsOf(args: readonly string[]): E2eRun[] {
-  // A run that names a project, a file or a test is a part of the suite: one run and one report, as it is asked
-  if (args.length > 0) {
-    return [{ name: 'playwright', args: ['test', ...args], env: {} }]
+  // No argument asks for the whole suite
+  if (args.length === 0) {
+    return E2E_PROJECTS.map((project) => runOfProject(project, []))
   }
-  return E2E_PROJECTS.map((project) => ({
-    name: project,
-    // A run empties its output folder as it starts, so a shared one would lose the traces of the project before
-    args: ['test', `--project=${project}`, `--output=test-results/${project}`],
-    env: { PLAYWRIGHT_HTML_OUTPUT_DIR: `${E2E_REPORT_FOLDER}/${project}` },
-  }))
+  const named = E2E_PROJECTS.filter((project) =>
+    args.includes(`${PROJECT_OPTION}${project}`),
+  )
+  const [project] = named
+  // One project named alone gets the folders that a whole run gives it
+  if (project !== undefined && named.length === 1) {
+    const others = args.filter((arg) => arg !== `${PROJECT_OPTION}${project}`)
+    return [runOfProject(project, others)]
+  }
+  return [{ name: 'playwright', args: ['test', ...args], env: {} }]
 }
 
 /**
@@ -99,8 +130,8 @@ export async function takeE2eRuns(
 }
 
 /**
- * Says how a whole run of the suite ended: its exit status, and one line for each project, with the command that opens
- * the report of a red one.
+ * Says how a whole run of the suite ended: its exit status, and one part for each project, with the commands that
+ * open the report of a red one and take its failed tests again.
  *
  * `scripts/qa/run-e2e.ts` prints the lines after the last run, since the lines of the first projects have scrolled away
  * by then, and ends with the status.
@@ -113,7 +144,7 @@ export async function takeE2eRuns(
  * @example
  * ```ts
  * e2eVerdict(runs, [{ name: 'chromium', status: 1 }]).lines[0]
- * // => 'chromium: failed (exit 1). Its report: pnpm exec playwright show-report playwright-report/chromium'
+ * // => 'chromium: failed (exit 1)', then the two commands, each on a line of its own
  * ```
  */
 export function e2eVerdict(
@@ -132,7 +163,7 @@ export function e2eVerdict(
     }
     return outcome.status === 0
       ? `${name}: passed`
-      : `${name}: failed (exit ${outcome.status}). Its report: pnpm exec playwright show-report ${E2E_REPORT_FOLDER}/${name}`
+      : `${name}: failed (exit ${outcome.status})\n  Its report: pnpm exec playwright show-report ${E2E_REPORT_FOLDER}/${name}\n  Its failed tests again: pnpm test:e2e:built ${PROJECT_OPTION}${name} --last-failed`
   })
   return {
     status: allGreen ? 0 : redStatus,
