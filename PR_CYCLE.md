@@ -227,10 +227,9 @@ pnpm format:check
 
 Also run the end-to-end specs you touched, in Chromium, and once in Firefox and WebKit for a new operable specimen. Run
 them on a port of your own: copy `playwright.config.ts` to an untracked `playwright.local-<port>.config.ts`, and never
-commit that file. A pull request's CI runs the Chromium project alone, and the five projects run whole only in the
-daily run of E2E, so a change to a spec or a helper of `tests/site/` runs on GitHub's runners before it merges, through
-a `diag/` branch, in every project its tests belong to and as often as its claim needs (`CLAUDE.md`, "Testing", #1061):
-a proof in one project says nothing of another.
+commit that file. No workflow runs the end-to-end suite (#1159), so a change to a spec or a helper of `tests/site/` runs
+on your machine before it merges, in every project its tests belong to and as often as its claim needs (`CLAUDE.md`,
+"Testing", #1061): a proof in one project says nothing of another.
 
 Several agents often share one machine. A local Playwright run therefore takes a small fixed number of workers
 (`--workers=2`), never every core. A local timeout under load is no proof of a fault: run that test once more with
@@ -388,9 +387,8 @@ branch and opens the pull request. Read the file and follow it, and read each se
    video for anything that moves: motion is judged on frames, never on one still. The video of `/qa-video-evidence`
    (step 4) goes in too.
 4. Wait for every check of the pull request (`gh pr checks <number>`; step 6 lists the ones the branch rule requires),
-   E2E and Walk with the rest: E2E's Chromium jobs take about 18 minutes once they have runners (a build of 2 to 3
-   minutes, then 48 jobs, each inside the 18 minutes of its tests), longer while other pull requests' runs hold
-   the account's 60 runners (GitHub Team, since 2026-12-10). Fix every failure. A check that fails for a reason outside your change: prove it (the same failure on
+   Walk with the rest: 26 jobs, of the 60 that the account runs at once for all of its projects (GitHub Team, since
+   2026-12-10). Fix every failure. A check that fails for a reason outside your change: prove it (the same failure on
    `main`) and say so in the pull request, and name the issue that fixes it. The branch rule holds the merge until the
    check is green.
 5. A conflict with `main` is solved with `git merge origin/main`, never a rebase of a pushed branch. In
@@ -435,38 +433,36 @@ branch and opens the pull request. Read the file and follow it, and read each se
    matches a job by its name alone, so each name below is the `name` of one job of `.github/workflows/` that a pull
    request and a merge group run:
 
-   | Required check        | Workflow        | What it is                                     |
-   | --------------------- | --------------- | ---------------------------------------------- |
-   | `Build`               | `build.yml`     | The build, `pnpm check` and `pnpm validate`    |
-   | `Search proof`        | `build.yml`     | The search proof ranked again, after Build     |
-   | `TypeCheck`           | `typecheck.yml` | `pnpm typecheck`                               |
-   | `Lint`                | `lint.yml`      | `pnpm lint`                                    |
-   | `Format`              | `format.yml`    | `pnpm format:check`                            |
-   | `Unit tests`          | `test.yml`      | The unit tests' shards, coverage and health    |
-   | `Fallow dupes`        | `fallow.yml`    | `pnpm dupes`                                   |
-   | `Fallow dead-code`    | `fallow.yml`    | `pnpm dead-code`                               |
-   | `Fallow architecture` | `fallow.yml`    | `pnpm architecture`                            |
-   | `Report`              | `e2e.yml`       | E2E: `E2E build` and the Chromium project jobs |
-   | `Walk (1/2)`          | `walk.yml`      | The walker's first half, in three engines      |
-   | `Walk (2/2)`          | `walk.yml`      | The walker's second half, in three engines     |
+   | Required check        | Workflow        | What it is                                  |
+   | --------------------- | --------------- | ------------------------------------------- |
+   | `Build`               | `build.yml`     | The build, `pnpm check` and `pnpm validate` |
+   | `Search proof`        | `build.yml`     | The search proof ranked again, after Build  |
+   | `TypeCheck`           | `typecheck.yml` | `pnpm typecheck`                            |
+   | `Lint`                | `lint.yml`      | `pnpm lint`                                 |
+   | `Format`              | `format.yml`    | `pnpm format:check`                         |
+   | `Unit tests`          | `test.yml`      | The unit tests' shards, coverage and health |
+   | `Fallow dupes`        | `fallow.yml`    | `pnpm dupes`                                |
+   | `Fallow dead-code`    | `fallow.yml`    | `pnpm dead-code`                            |
+   | `Fallow architecture` | `fallow.yml`    | `pnpm architecture`                         |
+   | `Walk (1/2)`          | `walk.yml`      | The walker's first half, in three engines   |
+   | `Walk (2/2)`          | `walk.yml`      | The walker's second half, in three engines  |
 
 2. Search proof fails when `lib/search-results.json` is not what the search gives now or the rate is under 95 in 100. A
    job of shards is required through the job that stands for it, never by a shard's name, which holds the number of
-   shards and changes when the tests are dealt out anew: `Report` fails when `E2E build` or a Chromium job failed or was
-   called off, and `Unit tests` when a shard did not pass. `Fallow analyses (report only)` judges nothing, so it is not
-   required. `README.md` ("The branch rule of main") holds the same table, and `ci-workflows.test.ts` fails when the two
-   differ, when a name is not the name of exactly one job a pull request runs, or when a job a pull request runs is
-   neither in the table, nor needed by a job in it, nor report only. It also fails when a workflow of a required check
-   does not run on `merge_group`, or when a job a required check stands on tells a merge group from a pull request in
-   its condition: a check the group never reports holds the queue until its timeout. The queue moves `main` to the
-   commit of the group it tested, and the push of that commit runs no workflow (#728): the workflows of the checks below
-   run on no push, so each commit is tested once, as its group. `pnpm qa:release` reads their runs of the commit at
-   `main`'s head (`gh run list --commit <sha>`), the group's among them; the rule lets nobody push past it, so a head
-   with no such run came in another way and fails the gate. No review starts from a deploy: Page QA runs on its schedule
-   and by hand, so a merge group starts none. A pull request that renames, adds or removes a required job changes both
-   tables, and the branch rule on GitHub with them. A new check goes into the rule after the merge. A check that is
-   renamed or removed changes in the rule just before the merge, because the rule would otherwise wait for a check that
-   the pull request no longer runs.
+   shards and changes when the tests are dealt out anew: `Unit tests` fails when a shard did not pass.
+   `Fallow analyses (report only)` judges nothing, so it is not required. `README.md` ("The branch rule of main") holds
+   the same table, and `ci-workflows.test.ts` fails when the two differ, when a name is not the name of exactly one job
+   a pull request runs, or when a job a pull request runs is neither in the table, nor needed by a job in it, nor report
+   only. It also fails when a workflow of a required check does not run on `merge_group`, or when a job a required check
+   stands on tells a merge group from a pull request in its condition: a check the group never reports holds the queue
+   until its timeout. The queue moves `main` to the commit of the group it tested, and the push of that commit runs no
+   workflow (#728): the workflows of the checks below run on no push, so each commit is tested once, as its group.
+   `pnpm qa:release` reads their runs of the commit at `main`'s head (`gh run list --commit <sha>`), the group's among
+   them; the rule lets nobody push past it, so a head with no such run came in another way and fails the gate. No review
+   starts from a deploy: Page QA runs on its schedule and by hand, so a merge group starts none. A pull request that
+   renames, adds or removes a required job changes both tables, and the branch rule on GitHub with them. A new check
+   goes into the rule after the merge. A check that is renamed or removed changes in the rule just before the merge,
+   because the rule would otherwise wait for a check that the pull request no longer runs.
 3. No check is removed or weakened. `main` must be all green when a version is tagged (`PRODUCT_GOAL.md`, Proof), so
    step 8 checks every workflow of `main`. The one exception is a check that does not serve the purpose: it is removed
    whole, in a pull request whose issue names the purpose as the reason (step 3, "Rules that hold in every pull
@@ -573,27 +569,22 @@ Why that many:
    look once, on the last one's commit, which becomes the round's commit; that look's findings join the version's file.
    A page that no fix changed stands as the round saw it.
 4. Page QA's run ("Page QA", below) is the workflow started by hand once the round's last fix has merged
-   (`gh workflow run page-qa.yml`), so that it stands on the round's commit. E2E's whole run is started by hand beside
-   it (`gh workflow run e2e.yml --ref main`, all five projects), so that it stands on the round's commit too; it takes
-   43 to 96 minutes (the six runs by hand on `main` from 2026-12-12 to 2026-12-16).
+   (`gh workflow run page-qa.yml`), so that it stands on the round's commit.
 5. `pnpm verify` runs whole on the commit the tag stands on, after the record's merge, since the build and the tests
-   read `CHANGELOG.md`. Its log, with its exit status, is kept.
-6. `pnpm qa:release <N>` fails when `main`'s head does not follow the round's commit, the commit of Page QA's newest
-   run, or the commit of E2E's whole run that counts when it is green, with the version's record alone between them
-   (#1080; a red whole run is named as red, whatever its commit). A merge that changes another file (a fix for
-   `pnpm verify` or for the gate) is looked at again as in 3, and the record is written again on its commit.
+   read `CHANGELOG.md`. It is the one whole run of the end-to-end suite in five projects. Its log, with its exit status,
+   is kept.
+6. `pnpm qa:release <N>` fails when `main`'s head does not follow the round's commit or the commit of Page QA's newest
+   run, with the version's record alone between them. A merge that changes another file (a fix for `pnpm verify` or for
+   the gate) is looked at again as in 3, and the record is written again on its commit.
 
 ### Before the tag
 
-1. The round (above), and Page QA's run and E2E's whole run on the round's commit.
+1. The round (above), and Page QA's run on the round's commit.
 2. No finding is open.
-3. Every workflow of `main` is green. A pull request runs E2E's Chromium project alone, and E2E's other four projects,
-   Page QA and the weekly link check run on no pull request, so a version is where they are looked at. Start Page QA by
-   hand (`gh workflow run page-qa.yml`) when its newest run is older than 7 days. A run of E2E by hand on `main` with
-   all five projects (`gh workflow run e2e.yml --ref main`) counts as E2E's whole run, so a version need not wait for
-   the daily run; a green run of fewer projects (`-f projects=`) does not count, and a red one does. A red one is fixed
-   first. No check is removed or weakened to make it green; a check that does not serve the purpose leaves only as
-   step 6 says.
+3. Every workflow of `main` is green. Page QA and the weekly link check run on no pull request, so a version is where
+   they are looked at. Start Page QA by hand (`gh workflow run page-qa.yml`) when its newest run is older than 7 days. A
+   red one is fixed first. No check is removed or weakened to make it green; a check that does not serve the purpose
+   leaves only as step 6 says.
 4. The version's file is written: `reviews/v<N>.json`. It holds the round's date and commit, the pages it opened
    (`pages`), the four counts, and every finding of the version, each with its status (`open`, `fixed`,
    `fixed-with-rule` or `declined`) and its closing fields: `fixedBy` (the pull request that fixed it), `rule` (`heading`
@@ -601,20 +592,15 @@ Why that many:
    `reason`. `lib/review-record.test.ts` holds the shape. The `CHANGELOG.md` row of the version takes its four counts
    from this file, and its Commit is the file's commit. The file and the row merge together, as the record (above).
 5. `pnpm qa:release <N>` is the gate. It asks GitHub (`gh`) for the runs of every workflow of `.github/workflows/`
-   (`REQUIRED_WORKFLOWS` of `scripts/release-gate.ts`: the eight of the merge queue by their runs of the commit at
+   (`REQUIRED_WORKFLOWS` of `scripts/release-gate.ts`: the seven of the merge queue by their runs of the commit at
    `main`'s head, the others by their newest runs on `main`), and names a workflow with no run, with only cancelled or
-   skipped runs, still running, red, or, for Source links and Page QA, older than 7 days. E2E's whole run of the five
-   projects counts on its own, so that a green run of a part never hides a red run of the whole: the newest run on
-   `main` of the schedule or by hand, a green run by hand counting only when its jobs say that each of the five
-   projects ran in it, and a red one whatever it ran; for the open issues (a version ships with none); and for the
-   merged pull requests, which each `fixedBy` of `reviews/v<N>.json` must be. It names each problem and fails when
-   there is one. One red run by hand of `main`'s head can show on both lines of E2E with one address, since the row E2E
-   reads every run of the head. It also fails when `reviews/v<N>.json` is missing, has an open finding, lists no `pages` or
-   lacks a page of the round, or when its commit, the commit of Page QA's newest run or the commit of a green whole run
-   of E2E that counts does not stand for `main`'s head ("The round's commit", 6), naming the run and both commits. It
-   reads the round's pages from the sitemap of the checkout's local hosted build
-   (`pnpm verify` makes it), and fails when that sitemap is missing or lacks a page of the checkout. It cannot see
-   `pnpm verify`, and its last line says so.
+   skipped runs, still running, red, or, for Source links and Page QA, older than 7 days; for the open issues (a version
+   ships with none); and for the merged pull requests, which each `fixedBy` of `reviews/v<N>.json` must be. It names
+   each problem and fails when there is one. It also fails when `reviews/v<N>.json` is missing, has an open finding,
+   lists no `pages` or lacks a page of the round, or when its commit or the commit of Page QA's newest run does not
+   stand for `main`'s head ("The round's commit", 6), naming the run and both commits. It reads the round's pages from
+   the sitemap of the checkout's local hosted build (`pnpm verify` makes it), and fails when that sitemap is missing or
+   lacks a page of the checkout. It cannot see `pnpm verify`, and its last line says so.
 6. Once the record has merged: `pnpm verify` whole on `main`'s head, then `pnpm qa:release <N>` there, then the tag
    `v<N>` on that commit.
 
@@ -634,8 +620,9 @@ Firefox and WebKit in four windows: 390 px with a touch screen, 768 px with a to
 - horizontal overflow of the page, with the element that reaches furthest named;
 - a console error or a page error.
 
-E2E holds none of these on every page: no sweep of `tests/site/` fails on a console error of every page, and none reads
-overflow at 768 px with a mouse or at 1280 px on every page in three engines. Page QA runs no axe (#794).
+The end-to-end suite holds none of these on every page: no sweep of `tests/site/` fails on a console error of every
+page, and none reads overflow at 768 px with a mouse or at 1280 px on every page in three engines. Page QA runs no axe
+(#794).
 
 The 390 px width is opened as a phone: Chromium and WebKit with `isMobile` and `hasTouch` (a touch screen, so the
 pointer is coarse, as a phone's is), Firefox with `hasTouch` alone, since Playwright's Firefox has no mobile mode (its

@@ -497,19 +497,22 @@ What the agents take from it:
   (`Closes #n`). The CodeRabbit bot reviews no pull request on its own (`.coderabbit.yaml`). Then: merge, the closing of
   every finding, and a version's round and gate. A fix for a review finding follows the same steps, and its issue names
   the finding's id. The procedure lives there, not here.
-- Every review reads a local build of the commit, never the deployed site ("Never", above). A merge to `main` is the production deploy, and nothing judges the deployed
-  pages after it: a pull request's reviews run before its merge, a version's round opens a local build of its commit,
-  and Page QA (`pnpm qa:pages`, `.github/workflows/page-qa.yml`) opens every page of a local build once a week and by
-  hand. Nothing asks the host after a deploy. Ahead of the merge, CI is the gate (the owner, 2026-12-10): every pull request runs E2E (the
-  Chromium project) and Walk beside the quick checks, and merges only when every job of its CI is green and its diff is
-  read. A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 6 (`README.md` holds the same
-  table, and `ci-workflows.test.ts` holds both to the workflows' job names) and no bypass for an administrator; it is on
-  since 2026-12-11 00:35 JST. A pull request merges through the merge queue of `main` (`gh pr merge <n> --auto`; #625),
-  which runs every workflow of a required check on the merge group, the commit that becomes `main`, and none again on
-  the push that merges it (#728), so no branch is brought up to date by hand (`README.md`, "The merge queue"). A required job renamed, added or removed changes
-  both tables and the rule (step 6 says in which order). No check is removed or weakened but a check that does not
-  serve the purpose, which leaves whole as "Never" says, and `main` must be all green when a version is tagged
-  (`pnpm qa:release`), E2E's whole run of the five projects among them (the daily run, or a run by hand of all five).
+- Every review reads a local build of the commit, never the deployed site ("Never", above). A merge to `main` is the
+  production deploy, and nothing judges the deployed pages after it: a pull request's reviews run before its merge, a
+  version's round opens a local build of its commit, and Page QA (`pnpm qa:pages`, `.github/workflows/page-qa.yml`)
+  opens every page of a local build once a week and by hand. Nothing asks the host after a deploy. Ahead of the merge,
+  CI is the gate (the owner, 2026-12-10): every pull request runs Walk beside the quick checks, and merges only when
+  every job of its CI is green and its diff is read. A branch rule on `main` holds it: the checks of the table in
+  `PR_CYCLE.md`, step 6 (`README.md` holds the same table, and `ci-workflows.test.ts` holds both to the workflows' job
+  names) and no bypass for an administrator; it is on since 2026-12-11 00:35 JST. A pull request merges through the
+  merge queue of `main` (`gh pr merge <n> --auto`; #625), which runs every workflow of a required check on the merge
+  group, the commit that becomes `main`, and none again on the push that merges it (#728), so no branch is brought up to
+  date by hand (`README.md`, "The merge queue"). No workflow runs the end-to-end suite (#1159, the owner, 2027-01-01:
+  its 48 to 216 jobs held the runners of every other project): run the specs a change touches on your machine. A
+  required job renamed, added or removed changes both tables and the rule (step 6 says in which order). No check is
+  removed or weakened but a check that does not serve the purpose, which leaves whole as "Never" says, and `main` must
+  be all green when a version is tagged (`pnpm qa:release`), and `pnpm verify` runs the suite's five projects whole on
+  that commit.
 - Nobody answers a question in any skill of the chain: take the recommended option, write the choice down, and never
   take a destructive or irreversible option on your own.
 - The ship step leaves the version and the changelog alone (there is no `VERSION`, and a version's row in `CHANGELOG.md`
@@ -760,25 +763,24 @@ no-preference`.
   - The PR cycle's scripts. `qa-pages.ts` (`pnpm qa:pages`, after `pnpm build:e2e`; its rules in `page-qa.ts`) is Page
     QA: it serves this checkout's `dist/` on its own port (8825) and opens every address of the hosted build's sitemap
     and every specimen page in three engines in four windows (390 px touch, 768 px touch, 768 px mouse, 1280 px mouse:
-    `QA_WINDOWS`), failing on an answer that is not 200, overflow, or a console or page error; `.github/workflows/page-qa.yml`
-    runs it once a week and by hand, never on a deploy. It asks the deployed site for nothing: `--origin` takes a server
-    of this machine alone and refuses the deployed site with the bill (`originProblem`), and a page's request to the
-    deployed site is aborted and fails the page (`deployedSiteRequestProblem`). Page QA runs no axe. `qa-plan.ts`
-    (`pnpm qa:plan [--base <commit>]`, its rules in `page-plan.ts`) plans the review of a branch: whether its changed
-    files change what a page shows (`changesWhatAPageShows` of `pull-request-qa.ts`, with `pageRenderingLibFiles`, which
-    finds the files of `lib/` a page is rendered from by their imports) and the pages to open on a local build
-    (`changedPages`, and `fixedSample` for a file that shapes pages and names none). `qa-release.ts`
-    (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a workflow of `.github/workflows/` is not green on
-    `main` (`REQUIRED_WORKFLOWS`: the eight of the merge queue by their runs of `main`'s head, since no push runs them,
-    #728; E2E's whole run of the five projects counts on its own, the schedule's or a run by hand, a green one once its
-    jobs say that each project ran and a red one whatever it ran, Page QA and Source links 7 days old at most), while an
-    issue is open, while a `fixedBy` of the version's file is no merged pull request, and while the version's file lacks a page
-    of its round (`versionRoundPages`: every page that is no entry, each area's first and last entry and one in ten of
-    the others, drawn by `sha256("v<N>:<address>")`, with their specimen pages, read from the sitemap of the checkout's
-    local hosted build; `pnpm qa:release <N> --round` lists them) or `main`'s head does not follow the round's commit,
-    Page QA's newest run and a green whole run of E2E with the version's record alone between them (`PR_CYCLE.md`,
-    step 8, #510, #1080); it says that
-    it cannot see `pnpm verify`. Each GitHub call goes through `github-cli.ts` as a function the tests replace.
+    `QA_WINDOWS`), failing on an answer that is not 200, overflow, or a console or page error;
+    `.github/workflows/page-qa.yml` runs it once a week and by hand, never on a deploy. It asks the deployed site for
+    nothing: `--origin` takes a server of this machine alone and refuses the deployed site with the bill
+    (`originProblem`), and a page's request to the deployed site is aborted and fails the page
+    (`deployedSiteRequestProblem`). Page QA runs no axe. `qa-plan.ts` (`pnpm qa:plan [--base <commit>]`, its rules in
+    `page-plan.ts`) plans the review of a branch: whether its changed files change what a page shows
+    (`changesWhatAPageShows` of `pull-request-qa.ts`, with `pageRenderingLibFiles`, which finds the files of `lib/` a
+    page is rendered from by their imports) and the pages to open on a local build (`changedPages`, and `fixedSample`
+    for a file that shapes pages and names none). `qa-release.ts` (`pnpm qa:release`, its rules in `release-gate.ts`)
+    fails while a workflow of `.github/workflows/` is not green on `main` (`REQUIRED_WORKFLOWS`: the seven of the merge
+    queue by their runs of `main`'s head, since no push runs them, #728; Page QA and Source links 7 days old at most),
+    while an issue is open, while a `fixedBy` of the version's file is no merged pull request, and while the version's
+    file lacks a page of its round (`versionRoundPages`: every page that is no entry, each area's first and last entry
+    and one in ten of the others, drawn by `sha256("v<N>:<address>")`, with their specimen pages, read from the sitemap
+    of the checkout's local hosted build; `pnpm qa:release <N> --round` lists them) or `main`'s head does not follow the
+    round's commit and Page QA's newest run with the version's record alone between them (`PR_CYCLE.md`, step 8, #510);
+    it says that it cannot see `pnpm verify`. Each GitHub call goes through `github-cli.ts` as a function the tests
+    replace.
 - `lib/`: pure TypeScript shared across features.
   - `catalog.ts` is the one reader of content and the one builder of addresses. No other module reads content or builds
     a site address. `catalog-boundary.test.ts` lists the few modules that do, each with its reason: add one there only
@@ -1024,68 +1026,49 @@ no-preference`.
   (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
   `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
   (`playwright.config.ts`, specs in `tests/site/`). One project: `pnpm test:e2e:built --project=firefox` (after the
-  builds). CI (`.github/workflows/e2e.yml`: Chromium alone on every pull request to `main` and every merge group, never on a push (#728), all five
-  projects on a daily schedule and on demand, each kind of run in a concurrency group of its own) makes the builds once
-  in a `build` job (named `E2E build`), then runs each project as a matrix of jobs (`fail-fast: false`, one blob report
-  for each): the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
-  (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for a
-  longer limit (the 18 minutes of a job's tests, a limit of their own step after the browser's install, which has 10 of
-  its own, Walk's three browsers 30: #717). The Chromium project runs in 48 jobs (#861: in 36 the slowest took 17.1
-  of its 18 minutes; #1082: in 40 the slowest of five daily runs took 13.6, past two thirds of the 18), which start
-  beside a pull request's 26 other jobs, 74 against the 60 the account runs at once (GitHub Team since 2026-12-10; 20
-  under GitHub Free), so 14 wait at most for the quick checks to end. Each job runs
-  2 workers on the runner's 4 cores (`E2E_WORKERS: '2'`, which `workers` of `playwright.config.ts` reads; 4 workers
-  failed six tests on their own time limits and wall-clock windows and 3 failed one, #637), and
-  installs Chromium's headless shell alone (`playwright install --only-shell`): a test never names a `channel` or runs
-  headed, which would need the full browser (`ci-workflows.test.ts`). The other four projects take 2 workers, half the
-  cores, in 43 (Firefox), 57 (WebKit), 38 (iPhone) and 30 (iPad) jobs, so that each project's slowest test step stays
-  under two thirds of its 18 minutes (#624, #1082). Each job that installs a browser with its system libraries (E2E, Walk,
-  Page QA) first moves every apt list but Ubuntu's own (`ubuntu.sources`) out of apt's reach: `--with-deps`
-  updates every list of the image, and a 403 from packages.microsoft.com, which no library comes from, failed two
-  installs on 2026-12-11; a failed install is tried again whole, update included, up to three times, since in another
-  job the update fetched no list of Ubuntu's archive and ended without an error (#750). A try whose download crawls never
-  fails, so each try but the last stops at 150 s, and `sudo pkill -x apt-get` stops the `apt-get` that Playwright started
-  with `sudo`: the try's `timeout` cannot reach it, as the runner's user or as root, since no process group holds the
-  whole try, and in a diag run it went on holding dpkg's lock through the next two tries. apt gives up on a download that
-  sends nothing for 15 s and goes to the next mirror, and after the pause that follows a stopped try, dpkg sets up what
-  the try left unpacked (#1005). That premise, that a second try on the same runner goes faster, was false: on the ten
-  runners that ran into the limit on 2026-12-14 and 2026-12-15 Ubuntu's archive sent its packages at 55 to 340 kB/s
-  through every try, while its lists came at 7 to 11 MB/s and GitHub's cache at 42 to 65 MB/s. So each such job restores
-  from GitHub's cache the packages that the daily run of E2E kept for each browser it installs (`~/browser-packages`, key
-  `browser-packages-ubuntu-24.04-<browser>-`, the newest entry) and puts them into apt's own cache before the first try:
-  apt still chooses each version from the archive's lists and takes that version's file from there when its size is
-  the list's (the archive never issues a second file under a version), so the cache changes where the bytes come from
-  and never which package apt installs; a restore whose segment is not done within a minute is a miss. One job of each browser in a run of the schedule or by hand
-  keeps them again when they changed, named by their files; no pull request or merge group writes the cache (#1050). A
-  `parallel` group starts its one step that uses an action last: the runner writes the
-  event's file (`GITHUB_EVENT_PATH`) anew as each step starts, and an install that started beside the download emptied
-  it while the download's action read it (#751). `ci-workflows.test.ts` holds both. README, "How the run is split", holds
-  the measurement (issue #621). A `report` job merges the blobs of each project into an HTML report of its own, one
-  merge after another, each in a process of its own (the folders of the artifact `playwright-report`): one merge of a
-  whole run of the five projects held every step of its 50,024 tests at once, each with the lines of its code that the
-  HTML reporter writes beside it: its heap reached 4,239 MB against Node's default limit of 4,288 MB on the runner and
-  it ended out of memory, where Chromium's merge alone peaks at 1,253 MB (#1127). The report job
-  fails the run when the build or a job failed or was called off: it is the check `Report` that the branch rule of
-  `main` requires for the whole workflow. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
-  read, which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The build is served by
-  `blume preview` on 127.0.0.1:8821: the suite adds `--host 127.0.0.1 --port 8821` to `pnpm preview`; run by hand, it
-  serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`. Nothing else may hold the port
-  when the tests start: Playwright starts its own server. On a Mac its listen queue holds 128 connections
+  builds). No workflow runs the suite (#1159): it runs on a developer's machine, by the specs a change touches, and
+  whole in `pnpm verify`. `E2E_SHARD=3/13` still runs one share of a project's tests, dealt out one by one by the shard
+  reporter (`tests/site/shard-reporter.ts`), and `E2E_WORKERS` names a run's number of workers (`playwright.config.ts`).
+  A test never names a `channel` or runs headed, which would open a window on the machine that runs it
+  (`ci-workflows.test.ts`). Each job of CI that installs a browser with its system libraries (Walk, Page QA) first moves
+  every apt list but Ubuntu's own (`ubuntu.sources`) out of apt's reach: `--with-deps` updates every list of the image,
+  and a 403 from packages.microsoft.com, which no library comes from, failed two installs on 2026-12-11; a failed
+  install is tried again whole, update included, up to three times, since in another job the update fetched no list of
+  Ubuntu's archive and ended without an error (#750). A try whose download crawls never fails, so each try but the last
+  stops at 150 s, and `sudo pkill -x apt-get` stops the `apt-get` that Playwright started with `sudo`: the try's
+  `timeout` cannot reach it, as the runner's user or as root, since no process group holds the whole try, and in a diag
+  run it went on holding dpkg's lock through the next two tries. apt gives up on a download that sends nothing for 15 s
+  and goes to the next mirror, and after the pause that follows a stopped try, dpkg sets up what the try left unpacked
+  (#1005). That premise, that a second try on the same runner goes faster, was false: on the ten runners that ran into
+  the limit on 2026-12-14 and 2026-12-15 Ubuntu's archive sent its packages at 55 to 340 kB/s through every try, while
+  its lists came at 7 to 11 MB/s and GitHub's cache at 42 to 65 MB/s. So each such job restores from GitHub's cache the
+  packages that the E2E workflow's daily run kept, until it was removed, for each browser it installs
+  (`~/browser-packages`, key `browser-packages-ubuntu-24.04-<browser>-`, the newest entry) and puts them into apt's own
+  cache before the first try: apt still chooses each version from the archive's lists and takes that version's file from
+  there when its size is the list's (the archive never issues a second file under a version), so the cache changes where
+  the bytes come from and never which package apt installs; a restore whose segment is not done within a minute is a
+  miss. No run keeps them anew, so apt fetches from the archive each package that has a newer version (#1050, #1159). A
+  `parallel` group starts its one step that uses an action last: the runner writes the event's file
+  (`GITHUB_EVENT_PATH`) anew as each step starts, and an install that started beside the download emptied it while the
+  download's action read it (#751). `ci-workflows.test.ts` holds both. The scripts clear `SITE_URL` and `VERCEL` for
+  every build the tests read, which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The
+  build is served by `blume preview` on 127.0.0.1:8821: the suite adds `--host 127.0.0.1 --port 8821` to `pnpm preview`;
+  run by hand, it serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`. Nothing else may
+  hold the port when the tests start: Playwright starts its own server. On a Mac its listen queue holds 128 connections
   (`kern.ipc.somaxconn`), and macOS resets each connection past it (`connect ECONNRESET`): a test that asks the server
   for many files asks through the page (`fetch`), whose browser holds at most six connections to the server, never
-  through Playwright's request context side by side, which opens a connection for each request in flight (`answersTo`
-  of `links.spec.ts`: 16 workers asking 16 paths each failed 151 parts of the sweep, #904). The recording uses port
-  8823 and the walker port 8824. Before acting on an island, wait for it to hydrate (the stage's `data-phase`, or an
-  `astro-island` without `ssr`).
-  An `astro-island` without `ssr` says only that React has the work (`@astrojs/react` hydrates in `startTransition`),
-  not that it has rendered or run an effect: a test that reads what an island does to the page's own HTML waits for
-  that island's own mark (the Variants index takes its head line's marks off `<html>` in the moment it shows its list,
-  `islandShowsItsList` of `tests/site/variants-show-more.ts`; #710, #720). A test asks the search dialog a question
-  once the dialog has built its index, by the page's own mark (`searchIsBuilt` of `tests/site/search-index.ts`), the
-  test's limit its only bound: sixteen Firefox browsers built it in 3.3 to 4.8 s each on the release Mac, and the
-  answer missed a read's 5 s (#1110). A local run gives three quarters of the cores to workers (`workers` of
-  `playwright.config.ts`, 12 on the release Mac): every core stretched the heaviest tests of the five projects past
-  their own limits (#1110).
+  through Playwright's request context side by side, which opens a connection for each request in flight (`answersTo` of
+  `links.spec.ts`: 16 workers asking 16 paths each failed 151 parts of the sweep, #904). The recording uses port 8823
+  and the walker port 8824. Before acting on an island, wait for it to hydrate (the stage's `data-phase`, or an
+  `astro-island` without `ssr`). An `astro-island` without `ssr` says only that React has the work (`@astrojs/react`
+  hydrates in `startTransition`), not that it has rendered or run an effect: a test that reads what an island does to
+  the page's own HTML waits for that island's own mark (the Variants index takes its head line's marks off `<html>` in
+  the moment it shows its list, `islandShowsItsList` of `tests/site/variants-show-more.ts`; #710, #720). A test asks the
+  search dialog a question once the dialog has built its index, by the page's own mark (`searchIsBuilt` of
+  `tests/site/search-index.ts`), the test's limit its only bound: sixteen Firefox browsers built it in 3.3 to 4.8 s each
+  on the release Mac, and the answer missed a read's 5 s (#1110). A local run gives three quarters of the cores to
+  workers (`workers` of `playwright.config.ts`, 12 on the release Mac): every core stretched the heaviest tests of the
+  five projects past their own limits (#1110).
 - The walker: `pnpm walk` (`playwright.walk.config.ts`, specs in `tests/walk/`) follows a seeded sample of what a reader
   can do (thirteen actions: tabs, skip links, Back, Forward, links, entering and leaving a specimen) in
   Chromium, Firefox and WebKit, without motion and with it. After every action it compares the page with a model, once
@@ -1172,13 +1155,13 @@ no-preference`.
   The film's look also gives the drawn box's edges, the background colour and the length of the transition on each
   element (a slide by `translate`, as the meter's fill makes: a sampler of the iPad's frames saw one frame of its 200 ms
   and called it a jump, #913).
-- A proof in one project says nothing of another. A pull request runs the Chromium project alone, so a change to a spec
-  or a helper of `tests/site/` runs on runners, through a `diag/` branch, in every project its tests belong to before it
-  merges, as often as its claim needs: #1053's turn was proved once in WebKit and ran two walks out of their 30 s in the
-  iPhone project, whose engine draws a phone's page at three device pixels to one, the slowest for a page that draws as
-  it goes (#1061). The daily run is some 47,000 tests in 216 jobs with no retry, so a class of fault that fails one test
-  in twenty thousand shows twice a run under new names: a fix holds a class (a test near its limit, a clock moved before
-  the page answered), never the names one run gave.
+- A proof in one project says nothing of another. No pull request runs the suite (#1159), so a change to a spec or a
+  helper of `tests/site/` runs on your machine in every project its tests belong to before it merges, as often as its
+  claim needs: #1053's turn was proved once in WebKit and ran two walks out of their 30 s in the iPhone project, whose
+  engine draws a phone's page at three device pixels to one, the slowest for a page that draws as it goes (#1061). A
+  whole run is some 47,000 tests with no retry, so a class of fault that fails one test in twenty thousand shows twice a
+  run under new names: a fix holds a class (a test near its limit, a clock moved before the page answered), never the
+  names one run gave.
 - A test stays under two thirds of its own limit in every project's longest run: the five daily runs of 2026-12-13 to
   2026-12-16 held 15 tests nearer, of which 12 were cut into parts (a width, a bar, a share of a walk or of a sweep to a
   test), the data table's pager walk was cut before (#1052), and the two walks of a clock became a call each; none was

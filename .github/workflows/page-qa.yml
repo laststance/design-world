@@ -2,8 +2,8 @@ name: Page QA
 
 # Page QA (PR_CYCLE.md, "Page QA"): opens every address of the sitemap of a local build of the commit, and every
 # specimen page, in Chromium, Firefox and WebKit at 390 px (touch), 768 px (touch and mouse) and 1280 px (mouse), and
-# fails on an answer that is not 200, horizontal overflow, or a console or page error. E2E holds none of these on every
-# page: no sweep of tests/site/ fails on a console error of every page, nor reads overflow at 768 px with a mouse or at
+# fails on an answer that is not 200, horizontal overflow, or a console or page error. tests/site/ holds none of these on
+# every page: no sweep of tests/site/ fails on a console error of every page, nor reads overflow at 768 px with a mouse or at
 # 1280 px in three engines.
 #
 # It serves the build on the runner and asks the deployed site for nothing: each request to the host is billed (over 40
@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Makes the two builds once, as E2E's build job does: dist/, which each page job serves, and the hosted build, whose
+  # Makes the two builds once: dist/, which each page job serves, and the hosted build, whose
   # sitemap lists the pages to open.
   build:
     name: Page QA build
@@ -108,13 +108,13 @@ jobs:
           key: browser-packages-ubuntu-24.04-${{ matrix.engine }}-
           restore-keys: browser-packages-ubuntu-24.04-${{ matrix.engine }}-
 
-      # One engine; --with-deps adds the system libraries it needs on the runner. At most 10 minutes, as in the E2E
-      # jobs (#717), so that the pages keep at least 33 of the job's 45.
+      # One engine; --with-deps adds the system libraries it needs on the runner. At most 10 minutes
+      # (#717), so that the pages keep at least 33 of the job's 45.
       # An install that fails is tried again whole, the update of apt's lists and the install, up to three times: in
       # run 48737674213 apt fetched no list of Ubuntu's archive and its update ended without an error, so the install
       # found no package ("Unable to locate package libavcodec60", #750). Each failed try leaves a warning that names
       # the lists apt had. A try that crawls never fails, so it ends at a limit of its own (#1005): in the daily run
-      # 49356223523 apt fetched a runner's packages at 60 kB/s for the 10 minutes an E2E job's install has, while
+      # 49356223523 apt fetched a runner's packages at 60 kB/s for the whole 10 minutes of an install's limit, while
       # other runners fetched the same 220 MB in seconds. Tries 1 and 2 stop at 150 s, and try 3 has what the step
       # has left (a limit of 0 is none). A stopped try leaves the apt-get that Playwright started with sudo running: no
       # process group holds the whole try (Playwright's node leads one of its own) and sudo hands a signal on to its own

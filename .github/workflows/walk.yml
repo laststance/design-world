@@ -104,7 +104,7 @@ jobs:
           # run 48737674213 apt fetched no list of Ubuntu's archive and its update ended without an error, so the install
           # found no package ("Unable to locate package libavcodec60", #750). Each failed try leaves a warning that names
           # the lists apt had. A try that crawls never fails, so it ends at a limit of its own (#1005): in the daily run
-          # 49356223523 apt fetched a runner's packages at 60 kB/s for the 10 minutes an E2E job's install has, while
+          # 49356223523 apt fetched a runner's packages at 60 kB/s for the whole 10 minutes of an install's limit, while
           # other runners fetched the same 220 MB in seconds. Tries 1 and 2 stop at 150 s, and try 3 has what the step
           # has left (a limit of 0 is none). A stopped try leaves the apt-get that Playwright started with sudo running:
           # no process group holds the whole try (Playwright's node leads one of its own) and sudo hands a signal on to

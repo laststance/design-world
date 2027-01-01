@@ -8,7 +8,7 @@ import type {
 import { testsOfOtherShards } from '../../lib/e2e-shard.ts'
 
 /**
- * Deals the suite's tests out to the shards of CI's E2E matrix one by one, in place of Playwright's own sharding,
+ * Deals the suite's tests out to the shards of a run (`E2E_SHARD`) one by one, in place of Playwright's own sharding,
  * which cuts the list into contiguous ranges and so puts the slow tests that lie side by side into a few shards.
  *
  * `playwright.config.ts` names it as a reporter; Playwright calls {@link ShardReporter.preprocess} once, with the

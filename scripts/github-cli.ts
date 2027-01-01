@@ -9,8 +9,8 @@ export type GitHubCli = (args: readonly string[]) => string
 /**
  * Wraps a GitHub command line so that one run of the gate asks each question once: a question asked again gets its
  * first answer, and a question whose asking failed is asked again. So every check of one run judges one state of
- * GitHub: the round's check and the row of E2E's whole run read the same runs, and a run that turns green between them
- * is never judged twice (#1080).
+ * GitHub: the round's check and the row of Page QA read the same runs, and a run that turns green between them is never
+ * judged twice (#1080).
  *
  * `qa:release` wraps {@link runGitHubCli} with it once for each run of the gate.
  *

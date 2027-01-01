@@ -26,8 +26,8 @@ it was not needed.
       `TODOS.md`, and links an issue for each follow-up.
 - [ ] I read `DESIGN.md` and built from its tokens, rules and patterns.
 - [ ] `pnpm exec vitest run`, `pnpm check`, `pnpm lint`, `pnpm exec fallow` and `pnpm format:check` are green.
-- [ ] Every check of this pull request's CI is green, E2E and Walk among them. The branch rule of `main` holds the merge
-      until the checks of `PR_CYCLE.md`, step 6, are green, and the merge queue runs them again on the merge group
+- [ ] Every check of this pull request's CI is green, Walk among them. The branch rule of `main` holds the merge until
+      the checks of `PR_CYCLE.md`, step 6, are green, and the merge queue runs them again on the merge group
       (`gh pr merge <number> --auto`).
 - [ ] Screenshots of each changed screen at 390, 768 and 1280 px, taken on the local build, are attached, and a video
       where something moves.
