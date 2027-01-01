@@ -1,7 +1,7 @@
 # Changelog
 
 Every version of Design World, newest first: how many entries it holds, which names it added, and how many findings
-each of the four reviews raised (`PRODUCT_GOAL.md`, "Proof"). The page at `/changelog` reads this file, and
+each of the four reviews raised. The page at `/changelog` reads this file, and
 `pnpm changelog:draft` prints the section of the next version from the catalog and from git.
 
 A version's heading is `## v1 (2026-12-06)`, and the oldest is `## Baseline (2026-12-03)`. Under it stand the fields
@@ -11,7 +11,7 @@ here fails every command with a code from `ERRORS.md` (DW2201 to DW2206).
 
 Commit is the commit whose content a version counts and whose pages its round looked at, the commit of
 `reviews/v<N>.json`. The version's row and that file merge on top of it, and the tag stands on that merge, so Commit is
-the tag's parent (`PR_CYCLE.md`, step 8). Version 1 was first tagged on 2026-12-09 at c6002477 before that rule (#510):
+the tag's parent. Version 1 was first tagged on 2026-12-09 at c6002477 before that rule (#510):
 its first round opened about 50 of 1,145 pages on d498db82, nine merges before the tag, and `pnpm verify` had not run
 whole, so that tag was replaced by the full round recorded below.
 

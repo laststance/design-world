@@ -1121,7 +1121,7 @@ function vercelRulesForSpecimenPages(
  * folder's `index.html` too; a rule for `/(.*).svg` cannot reach one ({@link mayMatchSpecimenPage}).
  *
  * {@link withSpecimenFrameRule} calls it before it adds the rule; the production tests judge the build's
- * `vercel.json` with it, and the root guard test the root's.
+ * `vercel.json` with it, and the guard test the root's.
  *
  * @param config - The configuration's text.
  * @returns Whether it has the rule.
@@ -1630,7 +1630,7 @@ function namesIn(folder: string, names: readonly string[]): string[] {
  * as a project of its own, so what is refused at the checkout's root is refused there too, beside the names only an
  * output has. A link of such a name counts too, wherever it leads.
  *
- * The root guard test and {@link assertCheckoutRootLetsOnlyTheSiteFrame} call it on the checkout's root,
+ * The guard test and {@link assertCheckoutRootLetsOnlyTheSiteFrame} call it on the checkout's root,
  * {@link addSpecimenFrameRule} on a build's output, and the production tests on the build's; each must hold none of
  * them.
  *
@@ -1843,7 +1843,7 @@ export function vercelFunctionAddressesIn(projectRoot: string): `/${string}`[] {
  * checkout reads it: it holds no file or folder through which a host can rewrite an address
  * ({@link hostRewriteFilesIn}), and its `vercel.json`, which a Git-connected Vercel project reads instead of the
  * build's, carries the rule as these checks read it ({@link vercelConfigHasSpecimenFrameRule}); a missing one counts as
- * one without it. The root guard test checks the same in CI, but a host builds a preview of every push without waiting
+ * one without it. The guard test checks the same in CI, but a host builds a preview of every push without waiting
  * for CI, so the build checks it too.
  *
  * The site's integration in `blume.config.ts` calls it once a build has put the rule into its own host files, with the

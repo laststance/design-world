@@ -68,7 +68,7 @@ time out instead of taking its token.
   fills a box which cuts what reaches past its edge draws the ring inside its own edge (`outline-offset: -4px`, the black
   ring inset), as a code block's scrolling text does (`pre.astro-code > code`, `theme.css`); `tests/site/site-rules.spec.ts`
   holds it on every page.
-- A review finding becomes a rule in one of three ways (`PR_CYCLE.md`, step 7). This document is what the next
+- A review finding becomes a rule in one of three ways. This document is what the next
   implementer builds from, so a lesson that is not written here is learnt again:
   - `fixed`: a one-off fault. A pull request fixes the code, and this document stays as it is.
   - `fixed-with-rule`: a class of fault. The pull request that fixes it also changes this document: a token in its
@@ -256,7 +256,7 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   "you are here" stands on it when that page is on screen. The chevron turns a quarter turn over `--dur-hint` (`rotate`
   is in the control transition list of `theme.css`: a transition that names no `rotate` turns it in one frame, which
   the first version did), only under `prefers-reduced-motion: no-preference`; nothing else in the tree moves. A change of Blume that the patch no
-  longer applies to fails `scripts/blume-page-tree-patch.test.ts`.
+  longer applies to fails `scripts/patches/blume-page-tree-patch.test.ts`.
 - **Each level has a rank of its own** (`components/page-tree.css`), so that a group, an area and an entry are told apart
   by more than their place:
 
@@ -804,7 +804,7 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   has its ring clear of the red. It also opens "Copy page" on an entry with the clipboard refused, and with the
   Markdown refused ("The pill").
   `lib/blume-search.test.ts` holds the rules of the marks, the windows, the excerpt and the preview,
-  `scripts/blume-search-patch.test.ts` what the patch gives the dialog, `components/area-tiles.test.ts` the rows of the
+  `scripts/patches/blume-search-patch.test.ts` what the patch gives the dialog, `components/area-tiles.test.ts` the rows of the
   miss state's areas, and `search-dialog-style.test.ts` what the dialog's style sheet holds, tokens included.
 
 ## The decision page
@@ -1073,7 +1073,7 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
 - **The main action** is the white pill ("The pill"): "Browse the Atlas" on the home page, "Browse all entries" (the A to Z
   index) on the Atlas, which no longer has the link at the foot of its list. A second pill beside it is dark grey ("See
   every variant"). Home says what the site is for in its headline, never the site's name alone: the tab says the name.
-- **Home's words say the purpose** (`PRODUCT_GOAL.md`, "The purpose", #797). The headline is the question of a person
+- **Home's words say the purpose** (`CLAUDE.md`, "The core concept", #797). The headline is the question of a person
   who has seen a thing and cannot name it ("What is that thing called?"), and the lead says what they do here, to every
   visitor and never "for developers": describe the thing in their own words and find the name to give a coding agent.
   The lead is the site's sentence (`SITE_DESCRIPTION` of `lib/site.ts`), so the page, its description, its card and
@@ -1277,7 +1277,7 @@ word), so a front door's sentence is written to fit whole.
   canonical link, `twitter:card` "summary_large_image") only on its own pages, so `components/SiteLayout.astro` names
   them for every page of `pages/` that may be listed (`socialCardOf`), and the "Page not found" page names neither.
   `tests/site/agents-files.spec.ts` reads every page of the hosted build's sitemap for its card, its file and its own
-  address, and `scripts/blume-patch.test.ts` the card endpoint's titles and sentences.
+  address, and `scripts/patches/blume-patch.test.ts` the card endpoint's titles and sentences.
 - **No mark.** A card has nothing at its top left (`seo.og.logo: false` in `blume.config.ts`): the site has no mark of
   its own (the top bar names it in words), and Blume's stand-in, a tile of the accent with the site's initial in white,
   drew a blank white square on the site's white accent, the brightest shape of every card (the reviews' `pr549-wd-101`,
@@ -1287,7 +1287,7 @@ word), so a front door's sentence is written to fit whole.
   `src/og/card.ts`, as the patch has it: about 50 characters of the 30px text). Blume set it at 900px and balanced its
   lines, so a sentence of two lines (100 to 128 characters: `/decisions`, the home page) ran 62 characters to a line,
   nearly the card's width, while a sentence of three balanced to about 47 (the review's `pr564-vl-102`). A sentence of
-  140 characters still takes three lines. `scripts/blume-patch.test.ts` draws three cards and reads where their ink
+  140 characters still takes three lines. `scripts/patches/blume-patch.test.ts` draws three cards and reads where their ink
   ends.
 - **A cut sentence ends on a whole word.** An entry's definition is often longer than 140 characters (the entry's own
   `description` is its card's sentence), and its card shows it up to the last whole word, with "…": "… content and
@@ -1300,7 +1300,7 @@ word), so a front door's sentence is written to fit whole.
   (`getOgCardVersion`), the code the card endpoint compiles: the card's layout in `src/og/` and what it imports, such as
   `src/theme/palette.ts`. A patch of any of them gives every card a new key, and the next build draws them all again
   (512 cards took about 2 seconds more than reusing them); a build that changes none of them takes its cards from the
-  cache. `scripts/blume-patch.test.ts` fails when the key does not follow those files. The key holds the card's options
+  cache. `scripts/patches/blume-patch.test.ts` fails when the key does not follow those files. The key holds the card's options
   too, so a change of the configuration's card (`seo.og`, such as its `logo`) draws every card again as well.
 
 ## The site's icon
@@ -1935,7 +1935,7 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `<variant-id>.narrow.png` beside its still, taken at `narrowWindowOf(platform)` (342 by 576, 342 by 844 for a mobile
   variant: `lib/specimen-window.ts`) and written by `pnpm specimens:record`. Tests: `specimen-files.test.ts` (a narrow
   still beside every variant file, a mobile variant's too), `lib/specimen-window.test.ts` (the window each platform
-  gets) and `scripts/specimen-recording.test.ts` (the recorder takes both pictures of a variant).
+  gets) and `scripts/specimens/specimen-recording.test.ts` (the recorder takes both pictures of a variant).
   **The narrow still is taken as a phone** (the visual review of #186, `pr186-vl-2`): the stage shows it only to a reader on
   a phone, whose pointer is coarse, and the specimen that replaces it lays out with a finger's 44px targets
   (`any-pointer-coarse:`). Taken with a mouse's 40px, the content of the still stood 8 to 24px away from the content of the
@@ -3458,7 +3458,7 @@ only where it is wider than the line, so that no word widens the page. Every mar
 (the colon of `:focus-visible`, the `=` of `width=device-width`, a full stop or a comma after it): a line may break
 beside a box even before a full stop, which Firefox left alone on a line, and after a colon. A list of entries draws a
 definition the same way (`wholeWordRunsOf` of `lib/code-spans.ts`, in `LinkRows` and an exhibition's entries, #1106), by
-the same pattern (`WHOLE_WORD`, which `scripts/blume-patch.test.ts` holds the patch to). `tests/site/frame-fit.spec.ts`
+the same pattern (`WHOLE_WORD`, which `scripts/patches/blume-patch.test.ts` holds the patch to). `tests/site/frame-fit.spec.ts`
 reads six definitions and nine lists at 342, 360, 375 and 390px, for a word broken inside and for a full stop parted
 from its word, and `tests/site/phone-overflow.spec.ts` puts a word of 90 characters into the boxes themselves
 (`.whole-word`) of a definition, a list and an exhibition's entries, which widen no page. A name of
@@ -3575,24 +3575,24 @@ a single prominent colour`: a sentence is in one spelling, and a name is the sou
 Beside the three rules of form stands one of origin: **a sentence is the site's own, never a source's**. An entry's own
 words (the definition, Used for, the checks, the plain phrases, the differences, what to look for in a source, a
 variant's title and its reason) share no run of six words with the NameThatUI page of a name the entry is tied to: its
-row of the inventory (every entry the row's names name, `entriesCalled`), or a page it cites (`PRODUCT_GOAL.md`,
-"文は写さない"). `lib/namethatui-runs.test.ts` fails on one, naming the file, the field and the words; `pnpm
-namethatui:runs` hashes the pages again when they change, and the file it writes keeps hashes, never a sentence. Why: in
-version 1, 94 entries held a run of six or more words of those pages (up to 21), and 13 more held one of their
-sentences with words swapped. Against the pages of names an entry is not tied to, six or seven words in a row are a
-common phrase ("in the middle of the screen"), and eight are a copy: the same test fails on a run of eight words or more
-shared with any NameThatUI page (`LONG_RUN_WORDS`; #547 found ten words of the Dock page in Dock badge's first phrase).
-The same holds for vocab.design, the other dictionary of names the goal reads: an entry's own words share no run of six
-words with a vocab.design page the entry is tied to, a page it cites under Read or See or the page of an inventory row
-that names it (`tiedVocabPagesOf`), so that an entry that drops its Read line is still held to the page of its term
-(#606: 117 entries were tied to 124 pages they did not cite, and 24 runs were found there). `lib/vocab-design-runs.test.ts`
-fails on one, naming the file, the field and the words, and fails when a tied page has no hashes; `pnpm vocab:runs`
-hashes the tied pages again (a new citation needs it), into `lib/vocab-design-runs.json`, hashes only. The weekly Source
-links workflow runs both scripts with `--check`, which fetches the same pages, writes nothing and fails on a page whose
-runs differ from the committed file, naming it; a page behind a bot wall that `BOT_WALL_HOSTS` names is named as not
-read (GitHub's runner meets Cloudflare on every NameThatUI page). Why: after #551, four texts still retold vocab.design
-with words swapped (`pr551-mi-106`, `pr551-mi-107`, `pr561-mi-101`), and the check, once built, found 428 shared runs in
-196 entries, 48 of them Read lines that quoted the page's line of other names whole.
+row of the inventory (every entry the row's names name, `entriesCalled`), or a page it cites.
+`lib/namethatui-runs.test.ts` fails on one, naming the file, the field and the words; `pnpm namethatui:runs` hashes the
+pages again when they change, and the file it writes keeps hashes, never a sentence. Why: in version 1, 94 entries held
+a run of six or more words of those pages (up to 21), and 13 more held one of their sentences with words swapped.
+Against the pages of names an entry is not tied to, six or seven words in a row are a common phrase ("in the middle of
+the screen"), and eight are a copy: the same test fails on a run of eight words or more shared with any NameThatUI page
+(`LONG_RUN_WORDS`; #547 found ten words of the Dock page in Dock badge's first phrase). The same holds for vocab.design,
+the other dictionary of names the goal reads: an entry's own words share no run of six words with a vocab.design page
+the entry is tied to, a page it cites under Read or See or the page of an inventory row that names it
+(`tiedVocabPagesOf`), so that an entry that drops its Read line is still held to the page of its term (#606: 117 entries
+were tied to 124 pages they did not cite, and 24 runs were found there). `lib/vocab-design-runs.test.ts` fails on one,
+naming the file, the field and the words, and fails when a tied page has no hashes; `pnpm vocab:runs` hashes the tied
+pages again (a new citation needs it), into `lib/vocab-design-runs.json`, hashes only. The weekly Source links workflow
+runs both scripts with `--check`, which fetches the same pages, writes nothing and fails on a page whose runs differ
+from the committed file, naming it; a page behind a bot wall that `BOT_WALL_HOSTS` names is named as not read (GitHub's
+runner meets Cloudflare on every NameThatUI page). Why: after #551, four texts still retold vocab.design with words
+swapped (`pr551-mi-106`, `pr551-mi-107`, `pr561-mi-101`), and the check, once built, found 428 shared runs in 196
+entries, 48 of them Read lines that quoted the page's line of other names whole.
 
 A specimen is held as its entry is: no file of the folder of an entry's specimens (`specimens/<entry-id>/`, its tests
 aside) shares a run of six words with the NameThatUI page of a name the entry is tied to, in what it shows, its
@@ -3618,7 +3618,7 @@ sentence reworded, and no run of six words matched. A text of the site's own pic
 specimen, in an order of its own (#661). No check measures it: matching each sentence of a Used for to the cited page's
 sentence with the most content words in common, and counting the sentences that follow the page's order, flagged 31 and
 6 other entries at three and four words in common and none of the three texts the reviewers found retold, and 76 entries
-at two, one of the three among them, so the rule is held by the reviews of the pages, on a local build (`PR_CYCLE.md`).
+at two, one of the three among them, so the rule is held by the reviews of the pages, on a local build.
 Every live entry also names two sources or more under Read that the weekly link check reads (`READ_SOURCES_PER_ENTRY` of
 `lib/source-links.ts`): a source behind a bot wall is not read, so it vouches for nothing the run can see, and the run
 fails on an entry short of two, naming its file and each source with its verdict (#822). A source whose own host stops
@@ -3807,7 +3807,7 @@ four pages at 342 and 390px with a touch screen).
   proves it fails on a page wider than 768px. Page QA opens its 390px width as a phone (Chromium and WebKit with
   `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and its 768px width both ways: as a
   tablet (`hasTouch` in all three engines) and as a narrow desktop window with a mouse, since a width is judged neither
-  in a desktop window alone nor in a touch window alone (`QA_WINDOWS` and `contextOptionsOf` in `scripts/page-qa.ts`,
+  in a desktop window alone nor in a touch window alone (`QA_WINDOWS` and `contextOptionsOf` in `scripts/qa/page-qa.ts`,
   #507).
 
 ## The pill
@@ -4143,7 +4143,7 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   A box of columns, a table, words or an inline element are never cut into parts: a browser cannot take a picture of a
   piece of them. `tests/site/leaving-picture.spec.ts` counts what the picture holds as a tile is pressed on the Variants
   index (its first 120 tiles, 13 windows: at most three windows from the picture's top to its foot), never a time, and
-  that an entry still leaves whole; `scripts/measure-tile-press.ts` measures the press on the whole list from the page's
+  that an entry still leaves whole; `scripts/specimens/measure-tile-press.ts` measures the press on the whole list from the page's
   own events.
 - The arrival is kept as it is, since it holds no wait with nothing to read. Measured on videos of the built site
   (Chromium, 1280 by 720, 25 frames a second, review round 1): the first screen's words are a quarter drawn 240ms after
@@ -4300,52 +4300,51 @@ no list of exceptions kept in a test.
   and 390px by `tests/site/window-states.spec.ts`. The pointer page's cursor zones (`pointer--states`) invite a drag
   too ("Move", "Resize") and take the same two lines: a drag down past a zone selected its words and the note under it
   in Safari (#1038), `tests/site/pointer-states.spec.ts`.
-- **A concept's specimen is operated, and a drawn control works or is a picture** (the audit of version 1, issue
-  #530). Every entry has a specimen that a reader operates with a mouse, the keyboard and a finger (`PRODUCT_GOAL.md`:
-  "見本は mouse、keyboard、touch で操作できる"). Forty entries had only drawings (Ascender, Cap height, Em and the colour
-  concepts among them) with nothing that takes the focus, so the stage's "Operate the specimen" let the reader into a
-  frame with nothing to press. A concept that is only looked at takes a switch between the states its drawing shows: a
-  row of chips that draw hidden radios or check boxes (`label.pick` round `input.vh`, the drawing read by
-  `:has(input:checked)`, no script), standing above what it changes, which keeps one room for every choice (the parts
-  that change share one grid cell or a box as tall as the tallest, and the one not chosen is `visibility: hidden`), so
-  that a press moves nothing on the page; the choice checked at rest is the tallest state, so that the held room is no
-  blank band at rest (fourteen switches left 28 to 209px of empty card under a shorter first state), and the cell they
-  share is `minmax(0, 1fr)` wide, so that a state with a box of a set width never lays the others out past the card. A
-  control that a specimen draws works (a size is a radio; a button that says what it does opens it through
-  `popovertarget`) or is plainly a picture: inside an `aria-hidden` box or a `role="img"` drawing, with nothing in it
-  that takes the focus, no hover, no press and no button's fill (Product page's wireframe draws its "Add to cart" region
-  with the dashed edge of every region; Picture in picture's cross is part of the drawn player, and the switch's "Closed
-  with its cross" is its press). A drawn button beside one that works works too, and an answer does what its words say:
-  the scrim's sample dialog drew a red Delete that took no press beside a Cancel that closed it (#950; both are buttons of
-  the dialog's popover now, #1016), and Modal's Confirmation said the file moves to the bin while its Delete only
-  closed the dialog, six files still listed (#949: the file leaves the list, its room kept, the count follows and a line
-  under the list offers Undo; `tests/site/scrim-dialog.spec.ts`, `tests/site/specimens.spec.ts`). A static view's one
-  main button works with no script as "A static specimen that must answer a press with no script" says, a `<button popovertarget>` that toggles a hidden `popover="manual"` element (a hidden check box, tried first,
-  took no Enter: CodeRabbit's review of #1001; a control drawn as a button is a button where it can be, since a label
-  of a shown box is no Tab stop and a hidden box took Space and no Enter until the host pressed it on Enter, #1063: the
-  scrim's Cancel and Delete, which no
-  key reached, #1016, and the live upload, which Enter did not start, #1018, `tests/site/scrim-dialog.spec.ts`,
-  `tests/site/visibility-of-system-status-specimens.spec.ts`): open, the view shows what the action brings in the room of what it
-  showed, which it keeps (one grid cell, the face not shown `visibility: hidden`, read by `:has([popover]:popover-open)`),
-  the button's words for both states share one cell, and a second press brings the first state back; a field whose
-  word a script would change is `readonly` (the empty state's four views, whose buttons and search field answered
-  nothing: #988, the reviews' `v1-vl-500`, `tests/site/empty-state-views.spec.ts`). The models are
-  `ascender--lines` (a typographic concept: the height of a
-  box round the ink, shorter than the ink or as tall) and `additive-colour--states` (a colour concept: three emitters,
-  added by the screen blend in the swatch beside them). Test: `specimens/operable-specimens.test.ts` counts the entries
-  with no specimen whose recorded tree lists a control, whose static markup holds an element that takes the focus, or
-  whose JSX does, and fails above 0; it is proved on a drawing, a control that is `inert`, `aria-hidden` or disabled,
-  and a chip, a summary and a scrolling region. **What a
+- **A concept's specimen is operated, and a drawn control works or is a picture** (the audit of version 1, issue #530).
+  Every entry has a specimen that a reader operates with a mouse, the keyboard and a finger. Forty entries had only
+  drawings (Ascender, Cap height, Em and the colour concepts among them) with nothing that takes the focus, so the
+  stage's "Operate the specimen" let the reader into a frame with nothing to press. A concept that is only looked at
+  takes a switch between the states its drawing shows: a row of chips that draw hidden radios or check boxes
+  (`label.pick` round `input.vh`, the drawing read by `:has(input:checked)`, no script), standing above what it changes,
+  which keeps one room for every choice (the parts that change share one grid cell or a box as tall as the tallest, and
+  the one not chosen is `visibility: hidden`), so that a press moves nothing on the page; the choice checked at rest is
+  the tallest state, so that the held room is no blank band at rest (fourteen switches left 28 to 209px of empty card
+  under a shorter first state), and the cell they share is `minmax(0, 1fr)` wide, so that a state with a box of a set
+  width never lays the others out past the card. A control that a specimen draws works (a size is a radio; a button that
+  says what it does opens it through `popovertarget`) or is plainly a picture: inside an `aria-hidden` box or a
+  `role="img"` drawing, with nothing in it that takes the focus, no hover, no press and no button's fill (Product page's
+  wireframe draws its "Add to cart" region with the dashed edge of every region; Picture in picture's cross is part of
+  the drawn player, and the switch's "Closed with its cross" is its press). A drawn button beside one that works works
+  too, and an answer does what its words say: the scrim's sample dialog drew a red Delete that took no press beside a
+  Cancel that closed it (#950; both are buttons of the dialog's popover now, #1016), and Modal's Confirmation said the
+  file moves to the bin while its Delete only closed the dialog, six files still listed (#949: the file leaves the list,
+  its room kept, the count follows and a line under the list offers Undo; `tests/site/scrim-dialog.spec.ts`,
+  `tests/site/specimens.spec.ts`). A static view's one main button works with no script as "A static specimen that must
+  answer a press with no script" says, a `<button popovertarget>` that toggles a hidden `popover="manual"` element (a
+  hidden check box, tried first, took no Enter: CodeRabbit's review of #1001; a control drawn as a button is a button
+  where it can be, since a label of a shown box is no Tab stop and a hidden box took Space and no Enter until the host
+  pressed it on Enter, #1063: the scrim's Cancel and Delete, which no key reached, #1016, and the live upload, which
+  Enter did not start, #1018, `tests/site/scrim-dialog.spec.ts`,
+  `tests/site/visibility-of-system-status-specimens.spec.ts`): open, the view shows what the action brings in the room
+  of what it showed, which it keeps (one grid cell, the face not shown `visibility: hidden`, read by
+  `:has([popover]:popover-open)`), the button's words for both states share one cell, and a second press brings the
+  first state back; a field whose word a script would change is `readonly` (the empty state's four views, whose buttons
+  and search field answered nothing: #988, the reviews' `v1-vl-500`, `tests/site/empty-state-views.spec.ts`). The models
+  are `ascender--lines` (a typographic concept: the height of a box round the ink, shorter than the ink or as tall) and
+  `additive-colour--states` (a colour concept: three emitters, added by the screen blend in the swatch beside them).
+  Test: `specimens/operable-specimens.test.ts` counts the entries with no specimen whose recorded tree lists a control,
+  whose static markup holds an element that takes the focus, or whose JSX does, and fails above 0; it is proved on a
+  drawing, a control that is `inert`, `aria-hidden` or disabled, and a chip, a summary and a scrolling region. **What a
   switch's words say is true of every state it draws, at every width** (#815, #816). A note under a drawing that two
   choices change has one sentence for each pair of choices, sharing one cell: the 60-30-10 rule's note followed the
   Accent choice alone and called its greyscale drawing blue and amber (`pr652-mi-102`, `pr652-wd-103`); the multi-column
   layout's frame line was picked by the width alone and said three panes over a frame of two (`pr651-vl-106`). A sample
   shows its state at every width: line clamp's text was three lines in a card of 736px, so "3" drew the same block as
   "All" (`pr652-wd-102`), and it is longer than three lines at every width now. A choice that changes nothing at a width
-  is not offered there: a phone's frame of the multi-column layout shows one pane under both layouts, so its Layout chips
-  leave below that width (`pr651-wd-104`). A sentence about a place says what holds at every width (the printed receipt
-  is "on this page", not "beside this text", which it is only from 768px, `pr651-vl-105`). A switch stands where the
-  stage shows it and the drawing it changes: the 60-30-10 switch stood under the card of the three shares, at the
+  is not offered there: a phone's frame of the multi-column layout shows one pane under both layouts, so its Layout
+  chips leave below that width (`pr651-wd-104`). A sentence about a place says what holds at every width (the printed
+  receipt is "on this page", not "beside this text", which it is only from 768px, `pr651-vl-105`). A switch stands where
+  the stage shows it and the drawing it changes: the 60-30-10 switch stood under the card of the three shares, at the
   stage's foot with its drawing below the view, and stands first now (`pr652-wd-106`). A drawn control marks its state
   as a drawing does: a drawn anchor has a dashed edge and no fill, and a drawn current tab or section a bar under its
   words (a row of a column, a bar beside them), never a chip of its own (`pr652-vl-102`, `pr652-wd-101`: the anchor

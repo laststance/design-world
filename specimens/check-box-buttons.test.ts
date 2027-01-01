@@ -5,7 +5,7 @@ import {
   checkBoxButtonsIn,
 } from '../lib/check-box-buttons-scan.ts'
 import { startScanThread } from '../lib/findings-without-coverage.ts'
-import { staticSpecimens } from '../style-sheets.ts'
+import { staticSpecimens } from '../tests/guards/styles/style-sheets.ts'
 
 /**
  * The worker thread of the scan, where V8's coverage does not run: started with the file, so that it loads happy-dom

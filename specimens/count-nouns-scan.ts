@@ -1,4 +1,4 @@
-import { mayHold } from '../text-words.ts'
+import { mayHold } from '../tests/guards/code/text-words.ts'
 
 import { valuesBeforeWords } from './shown-words.ts'
 import type { ValueBeforeWords } from './shown-words.ts'

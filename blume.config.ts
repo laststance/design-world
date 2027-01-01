@@ -96,7 +96,7 @@ import {
 } from './specimens/specimen-styles.ts'
 
 /** The project's folder. */
-const PROJECT_ROOT = fileURLToPath(new URL('.', import.meta.url))
+const PROJECT_ROOT = fileURLToPath(new URL('./', import.meta.url))
 
 // The catalog reads every entry, variant and decision when Blume loads this file, so that a wrong file (an unknown
 // entry, a near entry or a variant's entry that does not exist, keywords out of step, a specimen file that is not

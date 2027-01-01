@@ -2,7 +2,7 @@ import { Window } from 'happy-dom'
 import ts from 'typescript'
 import { z } from 'zod'
 
-import { projectFiles } from '../git-files.ts'
+import { projectFiles } from '../tests/guards/code/git-files.ts'
 
 /**
  * What a reader sees or hears of a specimen or of a variant, read from the files: the text of an `.html` specimen, the

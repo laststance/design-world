@@ -205,7 +205,7 @@ export function flagOf(
 /**
  * Finds the questions that the proof's checks flag, as ids and a rule and nothing of their words.
  *
- * `scripts/search-proof-flags.ts` writes the result to a file outside the repository, and `lib/search-proof.test.ts`
+ * `scripts/search/search-proof-flags.ts` writes the result to a file outside the repository, and `lib/search-proof.test.ts`
  * holds the list of ids that are flagged and wait for their replacement.
  *
  * @param questions - The questions of the file.
@@ -336,7 +336,7 @@ function overlapOf(
  * content words (English, the little words left out, from {@link FEWEST_CONTENT_WORDS} words on) or character pairs
  * (Japanese, from {@link FEWEST_CHARACTER_PAIRS} pairs on). The exam must not be in the practice book.
  *
- * `lib/search-proof.test.ts` fails on a pair, and `scripts/prune-near-repeats.ts` removes the development question.
+ * `lib/search-proof.test.ts` fails on a pair, and `scripts/search/prune-near-repeats.ts` removes the development question.
  *
  * @param proofQuestion - A question of the proof.
  * @param developmentQuestion - The text of a development question, in the same language and about the same entry.

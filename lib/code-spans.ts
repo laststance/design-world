@@ -329,7 +329,7 @@ export const WORD_JOINED_BY_HYPHENS = /(?::{1,2}|@)?[a-z0-9]+(?:-[a-z0-9]+)+/iu
  * The run of characters between two spaces that holds a word joined by hyphens, with every mark that touches it (the
  * colon of `:focus-visible`, the `=` of `width=device-width`, the full stop or the comma after it): what a definition
  * keeps whole on its line, as one box. Blume's lede splits an entry's definition by the same pattern, which
- * `scripts/blume-patch.test.ts` holds to this one.
+ * `scripts/patches/blume-patch.test.ts` holds to this one.
  */
 export const WHOLE_WORD = /\S*[a-z0-9]+(?:-[a-z0-9]+)+\S*/iu
 

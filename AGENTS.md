@@ -1,34 +1,25 @@
 # Design World
 
-Read the first section before any work. It is the first section of `CLAUDE.md`, word for word.
-
-## The purpose: decide by it
+## The core concept
 
 **Design World is where you find the name of a design or a UI part that you have seen and cannot name.** A person
 describes the thing in their own words, or sees it running, and learns its name.
 
-The purpose is the principle of every judgement, the owner's and every agent's. Before a feature, an issue, a rule, a
-check or a review finding is taken on, ask: **what does this do for a person who is looking for a name?** It may help
-them find the name from everyday words, in English or in Japanese; know the thing by sight; trust that the name is the
-real one; or hand the name to a coding agent. Work that does one of these is done well. Work that does none of them is
-not needed here, however good a practice it is elsewhere, and it is declined with the purpose as the reason. The
-owner's own example (2026-12-11): this is no public-service site, so ARIA attributes and accessibility conformance for
-their own sake are not needed.
+People meet these things every day, on websites and in apps, whether they build software or not: the picture that moves
+more slowly than the page, the three lines that open a menu, the grey shapes that stand where the content will be, the
+row of boxes for a one-time code. An AI builds what a person can name, and no page says what the thing is called. This
+site is that page.
 
-What the agents take from it:
+The concept decides every choice. Ask: **what does this do for a person who is looking for a name?**
 
-- Needed: a search that finds an entry from a description in everyday words; every name a thing goes by, its Japanese
-  names among them; a specimen that looks and acts like the thing, so that a person knows it at a glance; pages that
-  are quick and clear on a phone and on a laptop; a copy of each page that an agent can read.
-- A name is never invented: the purpose is the real name, so an entry's name is a word that a source holds.
-- What a visitor with a mouse, a finger or a keyboard sees and feels counts. What only a screen reader or an audit
-  tool would notice does not.
-
-`PRODUCT_GOAL.md` ("The purpose") holds the whole text and the owner's words.
+- The name is real: an entry's name is a word that a source holds, never one that is made up.
+- The search finds an entry from everyday words, in English and in Japanese, and knows every name a thing goes by.
+- A specimen looks and acts like the thing, so that a person knows it at a glance.
+- Pages are quick and clear on a phone and on a laptop, and a coding agent can read a copy of each page.
+- What a visitor with a mouse, a finger or a keyboard sees and feels counts. This is no public-service site: ARIA
+  attributes and accessibility conformance for their own sake are not needed.
 
 ## Where the rules are
 
-`CLAUDE.md` holds every rule of this repository: what never to do, the PR cycle, the layout, the styles, the content,
-the tests and the code. `PR_CYCLE.md` is the procedure every pull request follows, from the issue to the version.
-`DESIGN.md` holds the design values and rules that every page and specimen is built from. Read them before any work;
-a choice they leave open is made by the purpose above.
+`CLAUDE.md` holds what is particular to this codebase: its limits, its architecture, its tests and its code rules.
+`DESIGN.md` holds the design values and rules that every page and specimen is built from. Read both before any work.

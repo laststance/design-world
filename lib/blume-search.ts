@@ -57,7 +57,7 @@ const INDEX_DOCUMENT = z.looseObject({
  * twelve. This function makes the same two calls on the same file, so that the ranking the search proof records is the
  * ranking the box gives, with no ranking of the site's own. The site sets no `i18n`, so the index is built for no
  * locale, as the generated client builds it. It is the one file of the site that imports Blume's search
- * (`blume-internals.test.ts` holds the list), and `scripts/search-proof.ts` calls it.
+ * (`blume-internals.test.ts` holds the list), and `scripts/search/search-proof.ts` calls it.
  *
  * @param documents - The documents of the built site's `blume-search.json`, as the file holds them.
  * @param queries - The words typed into the search box, one string for each search.

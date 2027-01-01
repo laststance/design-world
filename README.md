@@ -4,15 +4,13 @@
 describes the thing in their own words, or sees it running, and learns its name. Each entry names a UI pattern, says
 what it is used for, gives checks for it, and runs the variants it has.
 
-The purpose decides every judgement on this project, the owner's and every agent's. Before a feature, an issue, a rule,
-a check or a review finding is taken on, ask: **what does this do for a person who is looking for a name?**
-`PRODUCT_GOAL.md` ("The purpose") holds the whole text, and `AGENTS.md` gives it to agents.
+The purpose decides every choice on this project: **what does this do for a person who is looking for a name?**
+`CLAUDE.md` ("The core concept") says what follows from it.
 
 The site is at [design-world-two.vercel.app](https://design-world-two.vercel.app).
 
-What is written is published at once: the site has no drafts and no step that waits for the owner. The goal is in
-`PRODUCT_GOAL.md`. An entry page opens on a stage where its variants run (each one a page of its own, framed on the
-stage), with what the entry is used for and the entry's checks.
+What is written is published at once: the site has no drafts. An entry page opens on a stage where its variants run
+(each one a page of its own, framed on the stage), with what the entry is used for and the entry's checks.
 
 ## Install and run
 
@@ -41,7 +39,7 @@ pnpm sources:links    # check every distinct external source URL (read, see, gal
 pnpm qa:pages         # after pnpm build:e2e: Page QA, every page of a local build in three engines in four windows, 768 px both ways (weekly in CI); it asks the deployed site for nothing
 pnpm qa:plan          # whether this branch changes what a page shows, and the pages its design review opens on a local build
 pnpm qa:release 3     # the gate before version 3's tag: fixes merged, every workflow green on main, no open issue
-pnpm qa:release 3 --round  # after pnpm build:hosted: the pages of version 3's round (PR_CYCLE.md, step 8), one to a line
+pnpm qa:release 3 --round  # after pnpm build:hosted: the pages of version 3's round, one to a line
 ```
 
 Run by hand, `pnpm preview` serves at `http://localhost:4321`, which answers on `localhost` and not on `127.0.0.1`.
@@ -52,7 +50,7 @@ its `verify.sh` builds, serves `dist/` with `blume preview` on 127.0.0.1 at a po
 `tests/verify/journeys/` (Playwright, the suite's five devices) and keeps the video, the trace and the pictures outside
 the repository.
 
-`pnpm specimens:record` serves the build on port 8823 with `scripts/own-build-server.ts`, and refuses to start while
+`pnpm specimens:record` serves the build on port 8823 with `scripts/specimens/own-build-server.ts`, and refuses to start while
 anything answers on that port. It writes each file into a folder of its own beside the file's place (`.recording-*`),
 moves each over its place, and removes its folders once they are empty. It never removes a file. A failed write leaves
 every place as it was. A later move that fails leaves a set part new and part old, which the error names place by
@@ -163,7 +161,7 @@ file.
     The Variants index lists the newest first, and the variants of one day by entry title and then the entry's own
     order. A file with no `added` fails the build (`DW1101`). A file whose `added` is not a day it could have entered
     `main` (its first day on `main`, or today for a file not on `main` yet: a copied file's old day, a day in the
-    future) fails the unit test `scripts/check-variant-days.test.ts` (`DW1309`), which reads git's history: CI's unit
+    future) fails the unit test `scripts/content/check-variant-days.test.ts` (`DW1309`), which reads git's history: CI's unit
     tests check out the whole history.
   - Optional: `position` (1 is first; the first variant is the one the stage opens on; those without it follow by
     title), `chosen`, `sourceHash`, `siteKinds` and `areaCover` (`true`:
@@ -214,24 +212,24 @@ reviews as `not run` for whoever runs them to replace. It writes no file: the se
 
 ## The inventory
 
-`lib/inventory.json` is the list of the world's interface names, from the most seen to the least (`PRODUCT_GOAL.md`,
-"載せるもの 3"), alongside `unreadableSources` recording candidate galleries that blocked non-browser fetches or held no
-English interface-name taxonomy. A row is one thing: its `name`, its other `spellings`, one `category` of the goal's thirteen
-(`techniques`, `components`, `patterns`, `colour`, `device-optimisation`, `interaction-moments`, `layout`, `typography`,
-`css-effects`, `animation`, `page-types`, `ux-laws`, `accessibility`) and the `sources` that hold it. A source of a row is
-a source's id, the page there and, when the source writes the name otherwise, that name: names and addresses only, never
-a definition or a sentence of a source. The rows stand in the order of how many distinct sources hold the name, then by
-name. A row's destination is not stored: it is the one live entry that `destinationOf` in `lib/inventory.ts`, the one
-reader of the file, picks among the entries whose title or other name matches a name of the row (`entriesCalled`; an all-caps acronym such as `CART`
-matches only an all-caps name). `lib/inventory.test.ts` counts the rows,
-the rows of each category and the rows with a destination, and fails on a row that names no page, on a name two rows
-share, on a NameThatUI name that is no row and on a live entry that no row names.
+`lib/inventory.json` is the list of the world's interface names, from the most seen to the least, alongside
+`unreadableSources` recording candidate galleries that blocked non-browser fetches or held no English interface-name
+taxonomy. A row is one thing: its `name`, its other `spellings`, one `category` of thirteen (`techniques`, `components`,
+`patterns`, `colour`, `device-optimisation`, `interaction-moments`, `layout`, `typography`, `css-effects`, `animation`,
+`page-types`, `ux-laws`, `accessibility`) and the `sources` that hold it. A source of a row is a source's id, the page
+there and, when the source writes the name otherwise, that name: names and addresses only, never a definition or a
+sentence of a source. The rows stand in the order of how many distinct sources hold the name, then by name. A row's
+destination is not stored: it is the one live entry that `destinationOf` in `lib/inventory.ts`, the one reader of the
+file, picks among the entries whose title or other name matches a name of the row (`entriesCalled`; an all-caps acronym
+such as `CART` matches only an all-caps name). `lib/inventory.test.ts` counts the rows, the rows of each category and
+the rows with a destination, and fails on a row that names no page, on a name two rows share, on a NameThatUI name that
+is no row and on a live entry that no row names.
 
 ## The ledger of destinations
 
-`lib/source-ledger.json` is the ledger of the owner's tried ideas (`PRODUCT_GOAL.md`, "載せるもの 2", "試した案"): where
-each file and each session of those folders went. It holds hashes, ids, numbers and reasons, and never a path, a file
-name or a sentence of the owner's; `lib/source-ledger.ts` is the one reader of it, with the Zod schema.
+`lib/source-ledger.json` is the ledger of the owner's tried ideas: where each file and each session of those folders
+went. It holds hashes, ids, numbers and reasons, and never a path, a file name or a sentence of the owner's;
+`lib/source-ledger.ts` is the one reader of it, with the Zod schema.
 
 - A **file row** is one SHA-256 and where the file went: into a variant (`kind: variant`), into a check sentence of an
   entry (`kind: check`, with `check` the sentence's 1-based place in the entry's `checks`), or nowhere
@@ -249,7 +247,7 @@ name or a sentence of the owner's; `lib/source-ledger.ts` is the one reader of i
 - A variant that came from a trial names its source by `sourceHash`: the hash of the file that stands for the idea
   (whose row sends the file into this variant), or, when the idea left no file, the hash of its session.
 - `pnpm sources:ledger` runs on the owner's machine: it walks the session folders (`SESSION_ROOTS` in
-  `scripts/source-ledger-walk.ts`) and the found designs (`Web UI/` in the main checkout, else `~/Pictures/Web UI`, with
+  `scripts/sources/source-ledger-walk.ts`) and the found designs (`Web UI/` in the main checkout, else `~/Pictures/Web UI`, with
   the same files and hashes: the captures, the recordings and the owner's notes beside them, each a file with a row and
   no session), hashes every file, and fails when a file, a capture or a session has no row (a capture is named by the
   first characters of its hash) or a row matches no file. In a session it leaves out `node_modules` (installed), `dist`
@@ -411,9 +409,9 @@ the site names.
 
 ## The search proof
 
-`PRODUCT_GOAL.md` asks that a person who does not know a name can still find the thing: at least one question for every
-three live entries, half in English and half in Japanese, each a vague description that copies nothing of the entry's
-text, and at least 95 in 100 of them with the right entry among the first three results of the site's own search.
+A person who does not know a name can still find the thing: at least one question for every three live entries, half in
+English and half in Japanese, each a vague description that copies nothing of the entry's text, and at least 95 in 100
+of them with the right entry among the first three results of the site's own search.
 
 - `lib/search-questions.json` holds the questions: `entry` (an entry id), `language` (`en` or `ja`) and `text`. A
   question whose entry is not on the site yet is pending and is not asked; it turns active when the entry is live, so a
@@ -597,18 +595,14 @@ a run of another kind. The Walk workflow runs the walker's three engines in two 
 On a new machine, `pnpm test:e2e` and `pnpm walk` need the browsers once: `pnpm exec playwright install chromium
 firefox webkit`.
 
-## The PR cycle
+## Pull requests and versions
 
-Every pull request follows `PR_CYCLE.md`, a chain of skills: `/spec` files the issue, the plan reviews read it
-(`/plan-eng-review` always, the others where their rule holds), `/pstack:poteto-mode` implements it from `DESIGN.md`,
-the reviews of a local build judge the branch (`/design-review` on the pages `pnpm qa:plan` lists when the branch
-changes what a page shows, `/open-code-review-delegate`, `/qa`, and last the CodeRabbit CLI on the branch's commits,
-`coderabbit review`), `/gstack-ship` opens the pull request that closes the issue, with its checklist
-(`.github/pull_request_template.md`) and screenshots at 390, 768 and 1280 px; then merge once every check of its CI is
-green ("The branch rule of main") and the diff is read. The CodeRabbit bot reviews no pull request on its own
-(`.coderabbit.yaml`). Every review reads a local build of the commit, never the deployed site: each request to it is
-billed (over 40 dollars by 2026-12-15), and nothing judges the deployed pages after a merge. A finding that is a class
-of fault changes `DESIGN.md` in the pull request that fixes it.
+A pull request merges once every check of its CI is green ("The branch rule of main"), and the merge is the production
+deploy. Before it, run the browser specs that the change touches and look at the changed pages on a local build, at 390,
+768 and 1280 px: `pnpm qa:plan` lists the pages. Every review reads a local build of the commit, never the deployed
+site: each request to it is billed (over 40 dollars by 2026-12-15), and nothing judges the deployed pages after a merge.
+The CodeRabbit bot reviews no pull request on its own (`.coderabbit.yaml`): `coderabbit review` reviews a branch from
+the command line. A fault of a class changes `DESIGN.md` in the pull request that fixes it ("Rules").
 
 Page QA is the mechanical check of every page: `pnpm qa:pages`, after `pnpm build:e2e`, serves the build on its own
 port and opens every address of the hosted build's sitemap and every specimen page in Chromium, Firefox and WebKit in
@@ -623,8 +617,8 @@ finding or a `fixedBy` that is no merged pull request, a workflow of `.github/wo
 seven of the merge queue by their runs of `main`'s head, the others by their newest run on `main`, and the newest runs
 of Page QA and of the link check must be 7 days old at most), an issue is open, the version's file lacks a page of its
 round (`pnpm qa:release <version> --round` lists them, from the sitemap of the local hosted build), or `main`'s head
-does not follow the round's commit and Page QA's newest run with the version's record alone between them (`PR_CYCLE.md`,
-step 8). It cannot see `pnpm verify`, and says so.
+does not follow the round's commit and Page QA's newest run with the version's record alone between them. It cannot see
+`pnpm verify`, and says so.
 
 ## The branch rule of main
 
@@ -649,12 +643,11 @@ merge past it, an administrator neither. A required check matches a job by its n
 
 A job of shards is required through the job that stands for it (`Unit tests`): a shard's own name holds the number of
 shards, which changes when the tests are dealt out anew. `Fallow analyses (report only)` judges nothing, so it is not
-required. `PR_CYCLE.md` (step 6) holds the same table, and `ci-workflows.test.ts` fails when the two differ, when a name
-is not the name of exactly one job a pull request runs, or when a job a pull request runs is neither required, nor
-needed by a required job, nor report only. A pull request that renames, adds or removes a required job changes both
-tables, and the branch rule on GitHub with them. A new check goes into the rule after the merge. A check that is renamed
-or removed changes in the rule just before the merge, because the rule would otherwise wait for a check that the pull
-request no longer runs.
+required. `ci-workflows.test.ts` fails when a name of the table is not the name of exactly one job a pull request runs,
+or when a job a pull request runs is neither required, nor needed by a required job, nor report only. A pull request
+that renames, adds or removes a required job changes the table, and the branch rule on GitHub with it. A new check goes
+into the rule after the merge. A check that is renamed or removed changes in the rule just before the merge, because the
+rule would otherwise wait for a check that the pull request no longer runs.
 
 ### The merge queue
 
@@ -664,8 +657,9 @@ every other open pull request back through its CI (#625 counts the runs). The qu
 top of `main` and of the pull requests ahead of it, as a merge group, and nobody updates a branch: the rule no longer
 asks for it.
 
-- An agent puts a pull request in the queue with `gh pr merge <number> --auto` once its checks are green, or before,
-  and names no merge method (`PR_CYCLE.md`, step 6, which also says what a failed group means).
+- An agent puts a pull request in the queue with `gh pr merge <number> --auto` once its checks are green, or before, and
+  names no merge method. A group that fails takes its pull request out of the queue: fix the cause on the branch and
+  queue it again.
 - The queue squashes each pull request into one commit, as every commit of `main` is; merges one pull request at a time
   (chosen when Production QA, gone since 2026-12-15, reported to the pull request of each deployed commit); builds two
   groups at once, since one group's CI was about 60 jobs, the 60 the account runs at once, while E2E ran; asks every

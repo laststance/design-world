@@ -294,7 +294,7 @@ function fixedBody(body: string): { body: string; fixes: WritingFix[] } {
  * straight marks, and the British spelling of its sentences. It writes only the texts a rule names, in the style
  * each had in the file, and refuses a fix that would change the YAML in any other way.
  *
- * `scripts/fix-writing.ts` (`pnpm writing:fix`) calls it for every page, and the messages of `DW3101` to `DW3103` name it.
+ * `scripts/content/fix-writing.ts` (`pnpm writing:fix`) calls it for every page, and the messages of `DW3101` to `DW3103` name it.
  *
  * @param source - The page's file.
  * @returns The new file, what changed and what the fix could not write.
@@ -326,7 +326,7 @@ export function fixedPage(source: string): FixedFile {
  * Writes the fixes of the marks and the spelling into a variant file, leaving every other character of the file as it
  * is.
  *
- * `scripts/fix-writing.ts` calls it for every variant file.
+ * `scripts/content/fix-writing.ts` calls it for every variant file.
  *
  * @param source - The variant file's JSON text.
  * @returns The new file and what changed.

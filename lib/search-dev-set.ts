@@ -5,13 +5,13 @@ import type { Entry, Variant } from './catalog.ts'
 /**
  * The questions the search box is tuned on, and what a run of them over the search box's ranking reports.
  *
- * `PRODUCT_GOAL.md` asks that the right entry stands in the top three results for at least 95 % of the vague questions
+ * The right entry must stand in the top three results for at least 95 % of the vague questions
  * a person who does not know the name would type. A change to the ranking (the Blume patch, the derived keywords, the
  * index's settings) is judged on this set, which is a development set: it is read while tuning. A frozen set that is
  * never read while tuning judges the result. Never add a question's words to an entry to make it pass, and never let
  * a rule name one entry: each ranking change must hold without naming any question.
  *
- * `scripts/search-dev-set.ts` (`pnpm search:dev`) asks the search box each question and prints the rates and the
+ * `scripts/search/search-dev-set.ts` (`pnpm search:dev`) asks the search box each question and prints the rates and the
  * misses; `lib/search-dev-set.test.ts` holds the rules of the questions themselves.
  */
 
@@ -142,7 +142,7 @@ export function textsOfEntry(
 /**
  * Reads the question file's JSON and checks its shape.
  *
- * `scripts/search-dev-set.ts` and the tests call it, so that a question with a missing key or an unknown one fails
+ * `scripts/search/search-dev-set.ts` and the tests call it, so that a question with a missing key or an unknown one fails
  * where it is read.
  *
  * @param json - The parsed JSON of `lib/search-dev-questions.json`.
@@ -305,7 +305,7 @@ interface Rate {
  * Counts the questions whose entry stands within the first places of the results.
  *
  * @param ranked - The ranked questions.
- * @param places - How many places count: 3 for the goal of `PRODUCT_GOAL.md`.
+ * @param places - How many places count: 3 for the goal, the first three.
  * @param language - Only the questions in this language; every question when left out.
  * @returns How many of them found their entry, and how many there are.
  *
@@ -486,7 +486,7 @@ export function formatReport(
 /**
  * Finds the ranked questions whose entry did not take first place (rank 1).
  *
- * `scripts/search-dev-set.ts` (`pnpm search:names:check`) calls it on the Japanese names set so CI fails whenever a
+ * `scripts/search/search-dev-set.ts` (`pnpm search:names:check`) calls it on the Japanese names set so CI fails whenever a
  * Japanese name typed alone no longer puts its entry first against the whole built index.
  *
  * @param ranked - The ranked questions from {@link rankQuestions}.
@@ -507,7 +507,7 @@ export function namesNotFirst(
 /**
  * Formats the report for the Japanese names rank-1 check (`pnpm search:names:check`).
  *
- * `scripts/search-dev-set.ts` prints it before exiting with 0 when every name stands at rank 1 or 1 when any does not.
+ * `scripts/search/search-dev-set.ts` prints it before exiting with 0 when every name stands at rank 1 or 1 when any does not.
  *
  * @param ranked - The ranked Japanese name questions from {@link rankQuestions}.
  * @returns A single confirmation line when all names rank first, or a failure summary listing each miss.

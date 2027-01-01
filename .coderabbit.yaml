@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 # Review policy follows CLAUDE.md (code rules) and DESIGN.md (design rules). The CodeRabbit CLI reads this file on its
-# own, from the commit it reviews (PR_CYCLE.md, step 4, "The CodeRabbit CLI"); the bot reads it when asked to review.
+# own, from the commit it reviews; the bot reads it when asked to review.
 language: ja-JP
 # Values this file leaves out come from the CodeRabbit organization settings.
 inheritance: true
@@ -23,8 +23,7 @@ reviews:
   in_progress_fortune: false
   auto_review:
     # The bot reviews no pull request on its own: the CodeRabbit CLI reviews the branch before its pull request opens
-    # (PR_CYCLE.md, step 4). A review by hand (@coderabbitai review) stays possible, and no step of the cycle asks for
-    # one. No labels and no description_keyword: either would start a review while enabled is false.
+    # A review by hand (@coderabbitai review) stays possible. No labels and no description_keyword: either would start a review while enabled is false.
     enabled: false
     # Fix commits are not reviewed again one by one (rate limit); ask for a new review when needed.
     auto_incremental_review: false

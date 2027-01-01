@@ -17,13 +17,13 @@ import {
 /**
  * The file that holds a hash of each run of words of the vocab.design pages the entries are tied to (each page an entry
  * cites, and the page of each inventory row that names one), one list for each page,
- * made by `pnpm vocab:runs` (`scripts/make-vocab-design-runs.ts`). It holds names, addresses and hashes, never a
+ * made by `pnpm vocab:runs` (`scripts/sources/make-vocab-design-runs.ts`). It holds names, addresses and hashes, never a
  * sentence. The words, the runs and the hashes are those of NameThatUI's file ({@link RUN_WORDS}, {@link HASH_DIGITS}),
  * so that one check reads both.
  */
 export const VOCAB_DESIGN_RUNS_FILE = 'lib/vocab-design-runs.json'
 
-/** The address of vocab.design, the dictionary of interface words that `PRODUCT_GOAL.md` names as a source of names. */
+/** The address of vocab.design, the dictionary of interface words that is one of the sources of names. */
 const VOCAB_DESIGN_SITE = 'https://vocab.design'
 
 /** The site's host, whichever protocol or `www.` a citation writes it with. */
@@ -138,7 +138,7 @@ export function tiedVocabPagesOf(
  * Lists every vocab.design page a live entry is tied to ({@link tiedVocabPagesOf}), the pages whose runs the file must
  * hold.
  *
- * `scripts/make-vocab-design-runs.ts` fetches the pages it lists, and the test of the file checks that each has its
+ * `scripts/sources/make-vocab-design-runs.ts` fetches the pages it lists, and the test of the file checks that each has its
  * hashes.
  *
  * @param catalog - The catalog.
@@ -201,7 +201,7 @@ interface FetchedVocabPage {
  * Makes the file's data from the pages fetched on one day: the name of each page's term and the hashes of the runs of
  * its main part ({@link linesOfPage}, {@link runHashesOf}), with no word of the page.
  *
- * `scripts/make-vocab-design-runs.ts` calls it once it has fetched every tied page, and writes what it returns.
+ * `scripts/sources/make-vocab-design-runs.ts` calls it once it has fetched every tied page, and writes what it returns.
  *
  * @param fetchedOn - The day the pages were fetched, `YYYY-MM-DD`.
  * @param pages - The pages, in the order of {@link vocabPagesOfFile}.

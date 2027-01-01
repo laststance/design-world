@@ -48,8 +48,6 @@ const ROOT_DOCUMENTS = [
   'CONTRIBUTING.md',
   'DESIGN.md',
   'ERRORS.md',
-  'PRODUCT_GOAL.md',
-  'PR_CYCLE.md',
   'README.md',
 ]
 
@@ -61,15 +59,8 @@ const ROOT_DOCUMENTS = [
 const SPECIMEN_ROUTE_FOLDER = 'pages/_specimens'
 
 /**
- * The modules at the root that hold the owner's code rules (`code-rules.test.ts` asks them): their sentences name words
- * of the rules (`if`, `for`, `table`, `container`) that were in a test file, which Tailwind does not read, and are no
- * source of the site's styles.
- */
-const CODE_RULE_MODULES = ['code-rules.ts', 'code-rules-worker.ts']
-
-/**
  * Lists the paths a build's style sheets must not read for classes, beside what Blume has them read (the whole
- * project): the tests, the scripts, every test file, the documents at the root, the modules of the code rules, the
+ * project): the tests, the scripts, every test file, the documents at the root and in `docs/`, the
  * inventory of names, the hashes of NameThatUI's and vocab.design's runs of words (whose names, such as Sticky and
  * Card, would write rules), the version files of the reviews and the agents' folder `.claude/`, whose skills git tracks.
  * When a build mounts no variants (`hasVariants: false`), it also leaves out `pages/_specimens` by its folder path so
@@ -88,7 +79,7 @@ const CODE_RULE_MODULES = ['code-rules.ts', 'code-rules-worker.ts']
  * @example
  * ```ts
  * sourcesLeftOutOfStyles('/project')
- * // => ['/project/tests', '/project/scripts', '/project/**\/*.test.{ts,tsx}', '/project/CHANGELOG.md', …]
+ * // => ['/project/tests', '/project/scripts', '/project/docs', '/project/**\/*.test.{ts,tsx}', '/project/CHANGELOG.md', …]
  * ```
  */
 export function sourcesLeftOutOfStyles(
@@ -99,9 +90,9 @@ export function sourcesLeftOutOfStyles(
   const paths = [
     join(projectRoot, 'tests'),
     join(projectRoot, 'scripts'),
+    join(projectRoot, 'docs'),
     join(projectRoot, '**', '*.test.{ts,tsx}'),
     ...ROOT_DOCUMENTS.map((document) => join(projectRoot, document)),
-    ...CODE_RULE_MODULES.map((module) => join(projectRoot, module)),
     join(projectRoot, INVENTORY_FILE),
     join(projectRoot, NAMETHATUI_RUNS_FILE),
     join(projectRoot, VOCAB_DESIGN_RUNS_FILE),

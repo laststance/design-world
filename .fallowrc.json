@@ -24,21 +24,21 @@
       "name": "scripts",
       "enablers": ["jiti"],
       "entryPoints": [
-        "scripts/changelog-draft.ts",
-        "scripts/check-content.ts",
-        "scripts/check-source-ledger.ts",
-        "scripts/check-source-links.ts",
-        "scripts/make-namethatui-runs.ts",
-        "scripts/make-search-meaning.ts",
-        "scripts/make-vocab-design-runs.ts",
-        "scripts/measure-tile-press.ts",
-        "scripts/prune-near-repeats.ts",
-        "scripts/qa-pages.ts",
-        "scripts/qa-plan.ts",
-        "scripts/qa-release.ts",
-        "scripts/record-specimens.ts",
-        "scripts/search-proof.ts",
-        "scripts/search-proof-flags.ts"
+        "scripts/release/changelog-draft.ts",
+        "scripts/content/check-content.ts",
+        "scripts/sources/check-source-ledger.ts",
+        "scripts/sources/check-source-links.ts",
+        "scripts/sources/make-namethatui-runs.ts",
+        "scripts/search/make-search-meaning.ts",
+        "scripts/sources/make-vocab-design-runs.ts",
+        "scripts/specimens/measure-tile-press.ts",
+        "scripts/search/prune-near-repeats.ts",
+        "scripts/qa/qa-pages.ts",
+        "scripts/qa/qa-plan.ts",
+        "scripts/release/qa-release.ts",
+        "scripts/specimens/record-specimens.ts",
+        "scripts/search/search-proof.ts",
+        "scripts/search/search-proof-flags.ts"
       ],
       "entryPointRole": "support"
     }
@@ -290,12 +290,20 @@
       { "name": "features", "patterns": ["features/**"] },
       { "name": "lib", "patterns": ["lib/**"] },
       { "name": "scripts", "patterns": ["scripts/**"] },
+      { "name": "guards", "patterns": ["tests/guards/**"] },
       { "name": "tests", "patterns": ["tests/**"] }
     ],
     "rules": [
       {
         "from": "root",
-        "allow": ["root", "lib", "components", "features", "specimen-registry"]
+        "allow": [
+          "root",
+          "lib",
+          "components",
+          "features",
+          "specimen-registry",
+          "guards"
+        ]
       },
       { "from": "content", "allow": ["content", "components", "lib"] },
       {
@@ -313,7 +321,7 @@
       { "from": "api", "allow": ["api"] },
       {
         "from": "specimen-guards",
-        "allow": ["specimen-guards", "specimens", "lib", "root"]
+        "allow": ["specimen-guards", "specimens", "lib", "guards"]
       },
       {
         "from": "specimens",
@@ -323,6 +331,17 @@
       { "from": "features", "allow": ["features", "lib"] },
       { "from": "lib", "allow": ["lib"] },
       { "from": "scripts", "allow": ["scripts", "lib"] },
+      {
+        "from": "guards",
+        "allow": [
+          "guards",
+          "root",
+          "lib",
+          "components",
+          "features",
+          "specimen-registry"
+        ]
+      },
       { "from": "tests", "allow": ["tests", "lib"] }
     ],
     "coverage": {

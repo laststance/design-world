@@ -36,7 +36,7 @@ publicHoistPattern:
 # first as a page whose title is (japaneseNameOf; the names an entry holds in namesJa stand among its keywords), a word
 # of the question that only the text of a page holds counts half in the share (TEXT_ONLY_SHARE), and the vocabulary
 # holds the words of the names that Japanese pages write. The dialog's marks stay on the query's own words.
-# lib/blume-search.test.ts and scripts/blume-search-patch.test.ts fail on a Blume without it.
+# lib/blume-search.test.ts and scripts/patches/blume-search-patch.test.ts fail on a Blume without it.
 # The same patch changes what a reader sees of a search (components/layout/Search.astro, components/layout/search/types.ts,
 # search/words.ts, and the plain text of a page in dist/cli/chunk-zfx9pmyc.js). The dialog's mark (highlight) stood on
 # every whitespace token of the question as letters, so a long question marked its little words and the letters inside
@@ -47,7 +47,7 @@ publicHoistPattern:
 # data-blume-search-miss-query and shows the slot in place of the results), and the footer's key hints are marked
 # (data-blume-search-hints). The plain text of a page ends each block (a heading, a paragraph, a list item) with a line
 # break, where it ran them together with one space, so that the preview pane can show an entry's parts on lines of their
-# own. scripts/blume-search-patch.test.ts, lib/blume-search.test.ts, blume-internals.test.ts and
+# own. scripts/patches/blume-search-patch.test.ts, lib/blume-search.test.ts, blume-internals.test.ts and
 # tests/site/search-dialog.spec.ts fail on a Blume without it.
 # Astro's router runs the update of a navigation that a newer one called off before its page came (a second link
 # pressed, or Back, while the first page was on its way): it put that page in place and gave it a history entry of its
@@ -58,12 +58,12 @@ publicHoistPattern:
 # Astro's React renderer unmounts an island's root when a page swap takes the island out, and React reports a root
 # unmounted while it still hydrates (the swap came before React had run) as an error, #424, though the page it was on
 # is gone. The patch has nothing reported for such a root and leaves every other report as React makes it.
-# scripts/react-renderer-patch.test.ts and tests/walk/moves.spec.ts fail on a renderer without it.
+# scripts/patches/react-renderer-patch.test.ts and tests/walk/moves.spec.ts fail on a renderer without it.
 # Blume's page tree (src/components/layout/NavTree.astro) in the `group` display put a link to the group's own page inside
 # the group's <summary>: a control inside a control, which axe reports as nested-interactive on every page (a serious
 # violation), and two stops of the keyboard for one row. The patch keeps the link out of the summary and shows the group's
 # own page as the first row inside the group, named Overview, in the markup the server writes (so a closed group whose
-# rows are fetched has it too). scripts/blume-page-tree-patch.test.ts and tests/site/page-tree.spec.ts fail on a Blume
+# rows are fetched has it too). scripts/patches/blume-page-tree-patch.test.ts and tests/site/page-tree.spec.ts fail on a Blume
 # without it.
 # Blume's social card (src/og/card.ts) cut a sentence longer than 140 characters inside a word ("... and the s..."): the
 # patch's truncate cuts it at the last whole word. Blume keeps the cards it has drawn in node_modules/.cache/blume/og,
@@ -73,11 +73,11 @@ publicHoistPattern:
 # digest of every file of src/ (the card's code in src/og/ and what it imports), so that a patch of how a card is drawn
 # draws every card again. The same file sets a card's sentence at most 680px wide (DESCRIPTION_MEASURE), where Blume's
 # 900px ran a sentence of two lines nearly the card's width and a sentence of three at about 47 characters (#586).
-# scripts/blume-patch.test.ts and social-cards.test.ts fail on a Blume without it.
+# scripts/patches/blume-patch.test.ts and social-cards.test.ts fail on a Blume without it.
 # Blume's card endpoint (the template of dist/cli/chunk-2bdj8dre.js and src/astro/templates.ts) gave a page of pages/ the
 # card of its path made into words ("A Z") over the site's one subtitle, though a content page at the same address had a
 # title and a sentence of its own: the patch has such a page take that content page's title and sentence, and only a page
-# with no content page behind it the subtitle (#535). scripts/blume-patch.test.ts fails on a Blume without it.
+# with no content page behind it the subtitle (#535). scripts/patches/blume-patch.test.ts fails on a Blume without it.
 patchedDependencies:
   '@astrojs/react-renderer@0.1.3': scripts/patches/@astrojs__react-renderer@0.1.3.patch
   astro@7.4.13: scripts/patches/astro@7.4.13.patch

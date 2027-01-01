@@ -1868,7 +1868,7 @@
       "fixedBy": 973,
       "rule": {
         "heading": "Specimens: feedback, motion and states",
-        "test": "specimen-rules.test.ts"
+        "test": "tests/guards/specimens/specimen-rules.test.ts"
       }
     },
     {
@@ -3305,7 +3305,7 @@
       "fixedBy": 1148,
       "rule": {
         "heading": "Specimens: feedback, motion and states",
-        "test": "specimen-rules.test.ts"
+        "test": "tests/guards/specimens/specimen-rules.test.ts"
       }
     },
     {
@@ -4084,7 +4084,7 @@
       "fixedBy": 1148,
       "rule": {
         "heading": "Specimens: feedback, motion and states",
-        "test": "specimen-rules.test.ts"
+        "test": "tests/guards/specimens/specimen-rules.test.ts"
       }
     },
     {

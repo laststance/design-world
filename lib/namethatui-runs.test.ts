@@ -577,7 +577,7 @@ test('the file of runs holds each of the 115 names of NameThatUI once, each with
   expect(withoutHashes).toEqual([])
 })
 
-test('no entry copies a run of six words from the NameThatUI page of a name it is tied to (PRODUCT_GOAL.md: 文は写さない)', () => {
+test('no entry copies a run of six words from the NameThatUI page of a name it is tied to', () => {
   // Arrange
   const catalog = catalogOnce()
   const runs = readNameThatUiRuns()
