@@ -75,8 +75,10 @@ Merged by project, each ends with exit 0:
 
 The heap is the most that is left after a full collection, and a share is of its limit. A live run holds more than a
 merge. The last column is an estimate, not a measure: a live hundredth of the Chromium project (133 tests) started at
-216 MB and grew by about 90 KB a test, and the column adds to that what the merge's report added. Measure again when
-Chromium passes 20,000 tests, where the same sum comes near 80 % of the heap.
+216 MB and grew by about 90 KB a test, and the column adds to that what the merge's report added. The whole run of
+2027-01-02 stayed under it: the resident size of Playwright's own process, read once a minute, was 1,273 MB at the most
+for `chromium`, 1,088 MB for `firefox`, 1,169 MB for `webkit`, 714 MB for `iphone` and 797 MB for `ipad`. Measure again
+when Chromium passes 20,000 tests, where the estimate comes near 80 % of the heap.
 
 A run with an argument (`--project=firefox`, a file, `-g`) is one run of Playwright, as it is asked. One project named
 alone keeps the folders that a whole run gives it, so `--project=firefox --last-failed` takes the tests that failed there
@@ -208,7 +210,9 @@ names one run gave.
 A test stays under two thirds of its own limit in every project's longest run: the five daily runs of 2026-12-13 to
 2026-12-16 held 15 tests nearer, of which 12 were cut into parts (a width, a bar, a share of a walk or of a sweep to a
 test), the data table's pager walk was cut before (#1052), and the two walks of a clock became a call each; none was
-given a longer limit, and a diag run of the cut specs in every project found none nearer (#1061). A share of a walk
+given a longer limit, and a diag run of the cut specs in every project found none nearer (#1061). The whole run of
+2027-01-02 on the release Mac held one test past its 30 s and five between 81 and 85 % of their limits, all in Chromium
+(three sweeps of `frame-fit.spec.ts`, two of `shell.spec.ts`, one of `entry-decisions.spec.ts`), and each was cut (#1165). A share of a walk
 walks to its first step by the same keys and reads only its own steps (`ringCutsOf`), so that each stop it reads is
 brought into view by a Tab, as a reader's is: its proof holds the shares' cuts equal to the whole walk's in a box that
 scrolls. A sweep deals its heaviest pages first, so that no part holds two of them (`specimen-presses.spec.ts`: the
@@ -308,7 +312,9 @@ played 773 ms of Bounce in WebKit.
 A test that reads where the parts of a page stand, top to bottom, reads them once the page's arrival has ended
 (`waitForArrivalToEnd` of `tests/site/arrival-settled.ts`): each block rises 28 px over the first second after a load,
 and WebKit on Linux moved the pager by up to 1.2 px within one `page.evaluate`, so that a read right after the load
-left the pager's own rule out (#715, `page-foot.spec.ts`).
+left the pager's own rule out (#715, `page-foot.spec.ts`). A test that scrolls to a part and then reads a point of it waits
+as well: after a scroll down the Atlas, WebKit moved its scroll back by 15 px over the 640 ms of the arrival, so the part
+stood lower at each read, in 24 loads of 24, and in none once the arrival had ended (#1165, `front-doors.spec.ts`).
 
 ## Pictures after a press
 

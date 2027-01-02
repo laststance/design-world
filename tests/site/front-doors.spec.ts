@@ -5,6 +5,7 @@ import { setTimeout } from 'node:timers/promises'
 import { expect, test } from '@playwright/test'
 import type { Locator } from '@playwright/test'
 
+import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { pressTab } from './tab-key.ts'
 
 /**
@@ -545,6 +546,8 @@ for (const width of WIDTHS_PX) {
     // Arrange
     await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
     await page.goto('/atlas')
+    // While the page arrives, WebKit moves its scroll under the row that is measured below (#1165)
+    await waitForArrivalToEnd(page)
     const section = page.locator('[data-reading-paths]')
 
     // Act

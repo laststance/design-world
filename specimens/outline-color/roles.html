@@ -536,10 +536,10 @@
   }
 
   /* The states share one place as tall as the tallest, and the chosen one shows (DESIGN.md, "A concept's specimen is
-     operated") */
+     operated"). The one column names no width of its own: each state may shrink already, and `minmax(0, 1fr)` here as
+     well made WebKit take 1.2 s for one layout of this page (#1164) */
   .sp .shown {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;

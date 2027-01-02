@@ -3,6 +3,7 @@ import type { Browser, Page } from '@playwright/test'
 
 import { WORD_JOINED_BY_HYPHENS } from '../../lib/code-spans.ts'
 
+import { pagesInParts } from './built-pages.ts'
 import { linesOf, readTitleLetters } from './name-lines.ts'
 
 // The details of the site's own frame and pages that a scan of every page found wrong at a width: a row of pills that
@@ -47,23 +48,28 @@ async function pageAt(browser: Browser, width: number): Promise<Page> {
   return context.newPage()
 }
 
-// Each width, a test of its own, so that the width that fails names itself and no test runs near its time limit: the
-// five widths in one test took 27.5 s of its 30 s on the iPhone (#1061)
-for (const width of [390, 640, 768, 1023, 1280]) {
-  test(`at ${String(width)}px the pills of an exhibition and of a system stand in one capsule on one row, where loose pills wrapped to a second row from 640 to 1023px`, async ({
+/** The pages with a section track: each exhibition and each system. */
+const TRACK_PAGES = [
+  ...EXHIBITIONS.map((slug) => `/exhibitions/${slug}`),
+  ...SYSTEMS.map((slug) => `/systems/${slug}`),
+]
+
+// Each width and half of the pages, a test of its own, so that the width that fails names itself and no test runs near
+// its time limit: the five widths in one test took 27.5 s of its 30 s on the iPhone (#1061), and the eleven pages at one
+// width 25 s in Chromium in a whole run (#1165)
+for (const { width, part } of [390, 640, 768, 1023, 1280].flatMap((each) =>
+  pagesInParts(TRACK_PAGES, 6).map((half) => ({ width: each, part: half })),
+)) {
+  test(`at ${String(width)}px the pills of an exhibition and of a system stand in one capsule on one row, where loose pills wrapped to a second row from 640 to 1023px (${part.name})`, async ({
     browser,
   }) => {
     // Arrange
-    const pages = [
-      ...EXHIBITIONS.map((slug) => `/exhibitions/${slug}`),
-      ...SYSTEMS.map((slug) => `/systems/${slug}`),
-    ]
     const faults: string[] = []
     const page = await pageAt(browser, width)
 
     // Act
     // Each page of the exhibitions and the systems
-    for (const address of pages) {
+    for (const address of part.addresses) {
       await page.goto(address)
       const track = await page.evaluate(() => {
         const element = document.querySelector('.section-track')
@@ -104,15 +110,16 @@ for (const width of [390, 640, 768, 1023, 1280]) {
   })
 }
 
-test('the principles and the tokens of every system stand in rows of equal cards at 390, 768 and 1280px: no card is alone on the last row', async ({
-  browser,
-}) => {
-  // Arrange
-  const lone: string[] = []
-
-  // Act
-  for (const width of [390, 768, 1280]) {
+// Each width, a test of its own: the three widths in one test ran out of its 30 s in Chromium in a whole run (#1165)
+for (const width of [390, 768, 1280]) {
+  test(`at ${String(width)}px the principles and the tokens of every system stand in rows of equal cards: no card is alone on the last row`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const lone: string[] = []
     const page = await pageAt(browser, width)
+
+    // Act
     // Each system page
     for (const slug of SYSTEMS) {
       await page.goto(`/systems/${slug}`)
@@ -139,11 +146,11 @@ test('the principles and the tokens of every system stand in rows of equal cards
       }
     }
     await page.context().close()
-  }
 
-  // Assert
-  expect(lone).toEqual([])
-})
+    // Assert
+    expect(lone).toEqual([])
+  })
+}
 
 test('on a phone the facts of a system page stand one to a line with no dot, where a dot began the second line', async ({
   browser,
@@ -1274,17 +1281,23 @@ async function rowCountsOf(page: Page, selector: string): Promise<number[]> {
   }, selector)
 }
 
-// One test per viewport width so each width runs in parallel and names itself on failure
-for (const width of [390, 768, 1024, 1280] as const) {
-  test(`at ${String(width)}px no equal tile or pill set leaves a lone orphan on its last row`, async ({
-    browser,
-  }) => {
-    // Arrange
-    const checks: readonly {
-      readonly address: string
-      readonly selector: string
-      readonly label: string
-    }[] = [
+/** A set of equal tiles or pills: the page it stands on, its members and its name in a failure. */
+interface EqualSetCheck {
+  readonly address: string
+  readonly selector: string
+  readonly label: string
+}
+
+/** The sets of equal tiles and pills of the site, by the kind of page that holds them. */
+const EQUAL_SETS: readonly {
+  readonly place: string
+  readonly hasTheMenu: boolean
+  readonly checks: readonly EqualSetCheck[]
+}[] = [
+  {
+    place: 'the front doors, the indexes and the menu',
+    hasTheMenu: true,
+    checks: [
       {
         address: '/atlas',
         selector: '.atlas-tiles > li',
@@ -1317,12 +1330,28 @@ for (const width of [390, 768, 1024, 1280] as const) {
         selector: '[data-piece="five"] > ul > li',
         label: 'Five ways to wait grid',
       },
-      ...SYSTEMS.map((slug) => ({
-        address: `/systems/${slug}`,
-        selector: '.system-opening-links > li',
-        label: `${slug} opening links`,
-      })),
-    ]
+    ],
+  },
+  {
+    place: 'the system pages',
+    hasTheMenu: false,
+    checks: SYSTEMS.map((slug) => ({
+      address: `/systems/${slug}`,
+      selector: '.system-opening-links > li',
+      label: `${slug} opening links`,
+    })),
+  },
+]
+
+// Each width and kind of page, a test of its own, so that each runs in parallel and names itself on failure: all the pages
+// at one width took 25.3 s of the 30 s in Chromium in a whole run (#1165)
+for (const { width, place, hasTheMenu, checks } of [
+  390, 768, 1024, 1280,
+].flatMap((each) => EQUAL_SETS.map((sets) => ({ width: each, ...sets })))) {
+  test(`at ${String(width)}px no equal tile or pill set leaves a lone orphan on its last row (${place})`, async ({
+    browser,
+  }) => {
+    // Arrange
     const orphans: string[] = []
     const page = await pageAt(browser, width)
 
@@ -1338,8 +1367,8 @@ for (const width of [390, 768, 1024, 1280] as const) {
         orphans.push(`${check.label}@${String(width)}:[${rows.join(',')}]`)
       }
     }
-    // Mobile menu sections stand in the drawer below 1024px
-    if (width < 1024) {
+    // Mobile menu sections stand in the drawer below 1024px, and the menu is one for every page
+    if (hasTheMenu && width < 1024) {
       await page.goto('/atlas')
       await page.locator('.menu-button').click()
       await expect(page.locator('#blume-nav-drawer')).toBeVisible()

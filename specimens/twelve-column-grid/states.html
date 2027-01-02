@@ -6,22 +6,24 @@
   </p>
   <section class="cell">
     <h2 class="state">Columns and spans</h2>
-    <fieldset class="choices">
+    <fieldset>
       <legend class="note">Gutter between columns</legend>
-      <label class="toggle" for="sp-g4"
-        ><input
-          type="radio"
-          name="sp-gutter"
-          id="sp-g4"
-          checked
-        />4&nbsp;px</label
-      >
-      <label class="toggle" for="sp-g8"
-        ><input type="radio" name="sp-gutter" id="sp-g8" />8&nbsp;px</label
-      >
-      <label class="toggle" for="sp-g12"
-        ><input type="radio" name="sp-gutter" id="sp-g12" />12&nbsp;px</label
-      >
+      <div class="choices">
+        <label class="toggle" for="sp-g4"
+          ><input
+            type="radio"
+            name="sp-gutter"
+            id="sp-g4"
+            checked
+          />4&nbsp;px</label
+        >
+        <label class="toggle" for="sp-g8"
+          ><input type="radio" name="sp-gutter" id="sp-g8" />8&nbsp;px</label
+        >
+        <label class="toggle" for="sp-g12"
+          ><input type="radio" name="sp-gutter" id="sp-g12" />12&nbsp;px</label
+        >
+      </div>
     </fieldset>
     <div class="g" aria-hidden="true">
       <div class="c">1</div>
@@ -226,7 +228,8 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   }
   /* Three equal choices stand in one column or in one row of three, never two and one: the card gives a row of three
-     the width of 20rem and more. */
+     the width of 20rem and more. The choices have a box of their own beside the legend: where the fieldset itself was
+     the grid, WebKit gave the legend the first cell and the third choice fell to a second row (#1164). */
   .sp .choices {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -239,7 +242,7 @@
       justify-content: start;
     }
   }
-  .sp .choices legend {
+  .sp legend {
     margin-bottom: 4px;
   }
   .sp .toggle {

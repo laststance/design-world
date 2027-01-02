@@ -3,6 +3,7 @@ import { readdirSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { pagesInParts } from './built-pages.ts'
 import { decisionStates, entryStates } from './content-state.ts'
 import { hitAreaOf } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
@@ -77,8 +78,17 @@ function entriesWithVariants(): EntryWithDecisions[] {
   })
 }
 
+/** Every entry with a variant, as the files of the build say. */
+const ENTRIES = entriesWithVariants()
+
+/**
+ * The most entries one test asks the server for, a page and a copy each: all of them in one test took 102 s of its 120 s
+ * in Chromium (#1165).
+ */
+const ENTRIES_PER_PART = 50
+
 /** The first entry with variants that no decision compares, as the files of the build say. */
-const [ENTRY_NO_DECISION_COMPARES] = entriesWithVariants().filter(
+const [ENTRY_NO_DECISION_COMPARES] = ENTRIES.filter(
   ({ decisionAddresses }) => decisionAddresses.length === 0,
 )
 
@@ -260,44 +270,62 @@ test('the Markdown copy of the Drawer page lists the decision between its Varian
   ])
 })
 
-// protects=every entry that has a variant a decision compares has the section, in its page and in its copy, and no other entry has it; fails_when=a decision is not found from one of its entries, or an entry shows a section for a decision that does not compare it; no_claim=the rows' look, which the Drawer tests judge
-test('every entry whose variants a decision compares has the Decisions section in its page and its Markdown copy, and no other entry has one', async ({
-  request,
-}) => {
+// protects=the sweep below reads entries; fails_when=no variant's folder names an entry any more, so that the sweep has no part and passes on nothing; no_claim=what the entries' pages say
+test('over 50 entries have a variant for the sweep of the Decisions sections to read', () => {
   // Arrange
-  test.setTimeout(120_000)
-  const entries = entriesWithVariants()
-  const wrong: string[] = []
+  const entries = ENTRIES
 
   // Act
-  // Each entry's page and copy, in turn
-  for (const entry of entries) {
-    const html = await (await request.get(entry.address)).text()
-    const markdown = await (await request.get(`${entry.address}.md`)).text()
-    // The page tree and the menu link every decision on every page, so the row's own markup is what is asked
-    const linkedDecisions = entry.decisionAddresses.filter((address) =>
-      html.includes(`<li class="entry-decision"><h3><a href="${address}">`),
-    )
-    const copiedDecisions = entry.decisionAddresses.filter((address) =>
-      markdown.includes(`](${address})`),
-    )
-    // A page lists each decision that compares it and has the heading only then
-    if (
-      linkedDecisions.length !== entry.decisionAddresses.length ||
-      copiedDecisions.length !== entry.decisionAddresses.length ||
-      html.includes('<h2 id="decisions">') !==
-        entry.decisionAddresses.length > 0 ||
-      markdown.includes('## Decisions') !== entry.decisionAddresses.length > 0
-    ) {
-      wrong.push(entry.address)
-    }
-  }
+  const count = entries.length
 
   // Assert
-  // A sweep over no entry would pass on nothing
-  expect(entries.length).toBeGreaterThan(50)
-  expect(wrong).toEqual([])
+  expect(count).toBeGreaterThan(50)
 })
+
+// protects=every entry that has a variant a decision compares has the section, in its page and in its copy, and no other entry has it; fails_when=a decision is not found from one of its entries, or an entry shows a section for a decision that does not compare it; no_claim=the rows' look, which the Drawer tests judge
+// One test for each part of the entries, so that the parts run side by side
+for (const part of pagesInParts(
+  ENTRIES.map(({ address }) => address),
+  ENTRIES_PER_PART,
+)) {
+  test(`every entry whose variants a decision compares has the Decisions section in its page and its Markdown copy, and no other entry has one (${part.name})`, async ({
+    request,
+  }) => {
+    // Arrange
+    const entries = ENTRIES.filter(({ address }) =>
+      part.addresses.includes(address),
+    )
+    const wrong: string[] = []
+
+    // Act
+    // Each entry's page and copy, in turn
+    for (const entry of entries) {
+      const html = await (await request.get(entry.address)).text()
+      const markdown = await (await request.get(`${entry.address}.md`)).text()
+      // The page tree and the menu link every decision on every page, so the row's own markup is what is asked
+      const linkedDecisions = entry.decisionAddresses.filter((address) =>
+        html.includes(`<li class="entry-decision"><h3><a href="${address}">`),
+      )
+      const copiedDecisions = entry.decisionAddresses.filter((address) =>
+        markdown.includes(`](${address})`),
+      )
+      // A page lists each decision that compares it and has the heading only then
+      if (
+        linkedDecisions.length !== entry.decisionAddresses.length ||
+        copiedDecisions.length !== entry.decisionAddresses.length ||
+        html.includes('<h2 id="decisions">') !==
+          entry.decisionAddresses.length > 0 ||
+        markdown.includes('## Decisions') !== entry.decisionAddresses.length > 0
+      ) {
+        wrong.push(entry.address)
+      }
+    }
+
+    // Assert
+    expect(entries.length).toBe(part.addresses.length)
+    expect(wrong).toEqual([])
+  })
+}
 
 test.describe(
   'the Decisions row answers the reader as every row of links does',

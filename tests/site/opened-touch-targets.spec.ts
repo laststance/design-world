@@ -8,6 +8,7 @@ import {
   measureOpenedOnSpecimen,
   openerSpecimenAddresses,
 } from './opened-surface.ts'
+import { searchIsBuilt } from './search-index.ts'
 import { touchScreenTest as test } from './touch-screen.ts'
 
 // A browser is launched once for the file with a touch screen as its one pointer, as a tablet's is (`touch-screen.ts`).
@@ -97,7 +98,8 @@ function undersizedLinesOf(
 }
 
 /**
- * Opens Blume's search dialog by tapping the top bar's Search button and returns its dialog locator.
+ * Opens Blume's search dialog by tapping the top bar's Search button and returns its dialog locator, once it can answer
+ * a question.
  *
  * @param page - The browser's page on a touch screen.
  * @returns The open search dialog locator.
@@ -111,6 +113,7 @@ async function openSearchDialog(page: Page): Promise<Locator> {
     .tap()
   const dialog = page.getByRole('dialog', { name: 'Search Design World' })
   await expect(dialog.getByRole('option').first()).toBeVisible()
+  await searchIsBuilt(page)
   return dialog
 }
 
