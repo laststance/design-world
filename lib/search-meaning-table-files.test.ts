@@ -1,9 +1,9 @@
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test } from 'vitest'
 
 import {
   readTableFiles,
@@ -12,9 +12,12 @@ import {
 
 test('reads back the pieces, the int8 rows and the scales that were written', () => {
   // Arrange
-  const folder = pathToFileURL(
-    `${mkdtempSync(join(tmpdir(), 'meaning-table-'))}/`,
-  )
+  const path = mkdtempSync(join(tmpdir(), 'meaning-table-'))
+  // The run leaves nothing in the machine's temporary folder, whether the test passes or fails
+  onTestFinished(() => {
+    rmSync(path, { force: true, recursive: true })
+  })
+  const folder = pathToFileURL(`${path}/`)
   const table = {
     dim: 2,
     pieces: [

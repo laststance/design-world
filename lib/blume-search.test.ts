@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test } from 'vitest'
 
 import {
   listedOf,
@@ -2005,6 +2005,20 @@ test('asks a Japanese name written as a compound of loan words in English as wel
 })
 
 /**
+ * Makes an empty folder for one test and removes it when the test ends, passed or failed, so that a run leaves nothing
+ * in the machine's temporary folder. The tests of {@link readBuiltSearch} call it, most through {@link builtSiteOf}.
+ *
+ * @returns The folder.
+ */
+function folderOfTheTest(): string {
+  const folder = mkdtempSync(join(tmpdir(), 'built-search-'))
+  onTestFinished(() => {
+    rmSync(folder, { force: true, recursive: true })
+  })
+  return folder
+}
+
+/**
  * Writes the files a build leaves for the search into a new folder: the index and, when given, the meaning layer's two
  * files.
  *
@@ -2016,7 +2030,7 @@ function builtSiteOf(
   documents: readonly ReturnType<typeof pageOf>[],
   meaningEntries?: readonly { route: string; text: string }[],
 ): string {
-  const root = mkdtempSync(join(tmpdir(), 'built-search-'))
+  const root = folderOfTheTest()
   mkdirSync(join(root, 'dist'))
   writeFileSync(
     join(root, 'dist', 'blume-search.json'),
@@ -2084,7 +2098,7 @@ test('reads the index alone for the words, as the dialog ranks until the layer h
 
 test('says to build first when the build left no index, and when it left no meaning layer for a ranking that needs it', () => {
   // Arrange
-  const empty = mkdtempSync(join(tmpdir(), 'built-search-'))
+  const empty = folderOfTheTest()
   const withoutLayer = builtSiteOf([pageOf('/things/dog', 'Dog', ['pet'])])
 
   // Act
