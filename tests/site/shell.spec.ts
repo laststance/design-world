@@ -20,6 +20,9 @@ const PAGES = builtAddresses('.html')
 /** The site's own pages: every page of the build but the specimens' pages. A rule of every page reads them in parts. */
 const SITE_PAGES = PAGES.filter((address) => !SPECIMEN_PAGE.test(address))
 
+/** The most pages one test of the frame opens: ten took up to 24.5 s of its 30 s in Chromium (#1165). */
+const FRAME_PAGES_PER_PART = 5
+
 /** The footer's words, as every page of the site reads them: three columns of links under their headings, then the licence line. */
 const FOOTER_WORDS =
   'Browse Decisions Atlas Variants Systems Galleries Exhibitions About Principles For agents Changelog Licence Project GitHub Issues Design World · content CC BY 4.0 · code MIT'
@@ -34,7 +37,7 @@ const PROJECT_ADDRESSES = [
 const FOCUS_MARK_REACH_PX = 4
 
 // One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(SITE_PAGES)) {
+for (const part of pagesInParts(SITE_PAGES, FRAME_PAGES_PER_PART)) {
   test(`every page of the site has one top bar, the site’s own with the same parts: a documentation page and the "Page not found" page alike (${part.name})`, async ({
     page,
   }) => {
@@ -208,7 +211,7 @@ test('below 64rem the sections are behind "Menu", which opens the full-screen me
 })
 
 // One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(SITE_PAGES)) {
+for (const part of pagesInParts(SITE_PAGES, FRAME_PAGES_PER_PART)) {
   test(`every page of the site ends with the shared footer: the columns Browse, About and Project with their links, the licence line, and links that each lead to a page the build has or to the repository (${part.name})`, async ({
     page,
   }) => {

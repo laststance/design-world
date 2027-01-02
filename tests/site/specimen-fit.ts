@@ -1733,7 +1733,7 @@ function loneMemberOf(set: EqualSet, noun: string): string | null {
  *
  * @example
  * ```ts
- * await fromPage(page, readLoneChoices) // => ['3 choices in fieldset.choices stand 2 and 1 on 2 rows']
+ * await fromPage(page, readLoneChoices) // => ['3 choices in div.choices stand 2 and 1 on 2 rows']
  * ```
  */
 export function readLoneChoices(): string[] {
