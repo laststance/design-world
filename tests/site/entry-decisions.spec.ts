@@ -270,6 +270,18 @@ test('the Markdown copy of the Drawer page lists the decision between its Varian
   ])
 })
 
+// protects=the sweep below reads entries; fails_when=no variant's folder names an entry any more, so that the sweep has no part and passes on nothing; no_claim=what the entries' pages say
+test('over 50 entries have a variant for the sweep of the Decisions sections to read', () => {
+  // Arrange
+  const entries = ENTRIES
+
+  // Act
+  const count = entries.length
+
+  // Assert
+  expect(count).toBeGreaterThan(50)
+})
+
 // protects=every entry that has a variant a decision compares has the section, in its page and in its copy, and no other entry has it; fails_when=a decision is not found from one of its entries, or an entry shows a section for a decision that does not compare it; no_claim=the rows' look, which the Drawer tests judge
 // One test for each part of the entries, so that the parts run side by side
 for (const part of pagesInParts(
@@ -310,8 +322,6 @@ for (const part of pagesInParts(
     }
 
     // Assert
-    // A sweep over no entry would pass on nothing
-    expect(ENTRIES.length).toBeGreaterThan(50)
     expect(entries.length).toBe(part.addresses.length)
     expect(wrong).toEqual([])
   })
