@@ -1,14 +1,35 @@
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test } from 'vitest'
 
 import { ensureModelFiles, openModel } from './search-meaning-model-source.ts'
 
 /** The SHA-256 of the five letters "alpha". */
 const ALPHA_HASH =
   '8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8'
+
+/**
+ * Makes an empty folder for one test and removes it when the test ends, passed or failed, so that a run leaves nothing
+ * in the machine's temporary folder. Every test of this file calls it, some through {@link modelFolderOf}.
+ *
+ * @param prefix - The start of the folder's name: what the test keeps in it.
+ * @returns The folder.
+ */
+function folderOfTheTest(prefix: string): string {
+  const folder = mkdtempSync(join(tmpdir(), prefix))
+  onTestFinished(() => {
+    rmSync(folder, { force: true, recursive: true })
+  })
+  return folder
+}
 
 /**
  * Writes a model folder of two files, as `hf download` leaves one: a Unigram tokenizer with three pieces, and a
@@ -19,7 +40,7 @@ const ALPHA_HASH =
  * @returns The folder.
  */
 function modelFolderOf(dtype: string, rows: number[][]): string {
-  const folder = mkdtempSync(join(tmpdir(), 'meaning-model-'))
+  const folder = folderOfTheTest('meaning-model-')
   writeFileSync(
     join(folder, 'tokenizer.json'),
     JSON.stringify({
@@ -152,7 +173,7 @@ test('refuses to read a row outside the table', () => {
 
 test('fetches a file that is missing, keeps it, and does not fetch it again on the next run', async () => {
   // Arrange
-  const folder = join(mkdtempSync(join(tmpdir(), 'meaning-cache-')), 'model')
+  const folder = join(folderOfTheTest('meaning-cache-'), 'model')
   const asked: string[] = []
   const fetchFile = async (address: string): Promise<Response> => {
     asked.push(address)
@@ -174,7 +195,7 @@ test('fetches a file that is missing, keeps it, and does not fetch it again on t
 
 test('refuses a file whose hash is not the one the maker was written for, so that another model never makes another table', async () => {
   // Arrange
-  const folder = mkdtempSync(join(tmpdir(), 'meaning-cache-'))
+  const folder = folderOfTheTest('meaning-cache-')
   const model = {
     address: 'https://models.example/potion',
     files: { 'tokenizer.json': ALPHA_HASH },
@@ -195,7 +216,7 @@ test('refuses a file whose hash is not the one the maker was written for, so tha
 
 test('refuses a download that failed and leaves no half file behind', async () => {
   // Arrange
-  const folder = mkdtempSync(join(tmpdir(), 'meaning-cache-'))
+  const folder = folderOfTheTest('meaning-cache-')
   const model = {
     address: 'https://models.example/potion',
     files: { 'tokenizer.json': ALPHA_HASH },
